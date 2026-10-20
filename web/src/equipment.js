@@ -90,6 +90,41 @@ export function equipGear(save,dinoId,uid){
  }
  return {ok:true,save:{...save,inventory:{...inventory,equipped:{...inventory.equipped,[dinoId]:{...(inventory.equipped[dinoId]||{}),[def.slot]:uid}}}}};
 }
+/**
+ * Equip the highest-scoring available gear in each slot for selected owned
+ * dinosaurs. Already-equipped items on OTHER dinosaurs are never taken.
+ * Existing better equipment on the target is never downgraded.
+ */
+export function autoEquipBest(save,dinoIds){
+ const ids=new Set(Array.isArray(dinoIds)?dinoIds:[dinoIds]);
+ const selected=(save.dinos||[]).filter(d=>ids.has(d.id)&&d.owned);
+ if(!selected.length)return {ok:false,reason:"Select a recruited dinosaur."};
+ const inv=save.inventory;
+ if(!inv||!Array.isArray(inv.items))return {ok:false,reason:"No equipment inventory available."};
+ const lookup=new Map(inv.items.map(item=>[item.uid,item]));
+ const equipped=Object.fromEntries(Object.entries(inv.equipped||{}).map(([id,slots])=>[id,{...slots}]));
+ // Preserve gear owned by ALL other dinosaurs; do not steal or duplicate.
+ const assigned=new Set(Object.values(equipped).flatMap(slots=>Object.values(slots)));
+ const score=item=>{const n=itemNumbers(item);return n.attack+n.hp/5;};
+ let count=0;
+ for(const d of selected){
+  const loadout=equipped[d.id]||{};
+  for(const {id:slot} of EQUIPMENT_SLOTS){
+   const current=lookup.get(loadout[slot]);
+   const currentScore=current?score(current):-1;
+   const best=inv.items.filter(item=>!assigned.has(item.uid)&&gearDefinition(item.baseId)?.slot===slot)
+    .sort((a,b)=>score(b)-score(a)||b.level-a.level||a.uid.localeCompare(b.uid))[0];
+   if(!best||score(best)<=currentScore)continue;
+   if(current)assigned.delete(current.uid);
+   loadout[slot]=best.uid;
+   assigned.add(best.uid);
+   count++;
+  }
+  equipped[d.id]=loadout;
+ }
+ if(count===0)return {ok:false,reason:"No available equipment improves these loadouts.",equipped:0};
+ return {ok:true,equipped:count,save:{...save,inventory:{...inv,equipped}}};
+}
 export function unequipGear(save,dinoId,slot){
  if(!EQUIPMENT_SLOTS.some(s=>s.id===slot))return {ok:false,reason:"Invalid equipment slot."};
  const current=save.inventory?.equipped?.[dinoId];

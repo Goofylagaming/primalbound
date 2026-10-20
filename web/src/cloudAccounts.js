@@ -26,6 +26,7 @@ export function useCloudAccount(save,setSave,guestSaveKey){
  const [sync,setSync]=useState("idle");
  const [error,setError]=useState("");
  const [lastSynced,setLastSynced]=useState(null);
+ const [history,setHistory]=useState([]);
  const revision=useRef(0);
  const lastPayload=useRef("");
  const queue=useRef(null);
@@ -68,6 +69,21 @@ export function useCloudAccount(save,setSave,guestSaveKey){
   }
  },[save,user,connected,guestSaveKey]);
 
+ async function refreshHistory(){
+  const result=await request("/api/cloud-save/history");
+  setHistory(result.history||[]);
+  return result.history||[];
+ }
+ function hasLocalAccountBackup(){
+  return Boolean(user&&localStorage.getItem(ACCOUNT_BACKUP(user.id)));
+ }
+ function loadDeviceBackup(){
+  if(!user)return false;
+  const raw=localStorage.getItem(ACCOUNT_BACKUP(user.id));
+  if(!raw){setError("No local account backup was found.");return false;}
+  try{setSave(restore(JSON.parse(raw)));setError("");return true;}
+  catch{setError("The local account backup is unreadable.");return false;}
+ }
  async function submit(mode,username,password){
   setError("");loading.current=true;
   try{
@@ -77,6 +93,7 @@ export function useCloudAccount(save,setSave,guestSaveKey){
    queue.current=null;revision.current=0;lastPayload.current="";
    const remote=await refreshRecord();
    setCloudRecord(remote);setOpen(true);setSync("idle");
+   await refreshHistory().catch(()=>setHistory([]));
    return true;
   }catch(err){setError(err.message);return false;}
   finally{loading.current=false;}
@@ -104,6 +121,7 @@ export function useCloudAccount(save,setSave,guestSaveKey){
    queue.current=null;connectedRef.current=true;
    setConnected(true);setCloudRecord({data:save,revision:result.revision,updatedAt:result.updatedAt});
    setSync("saved");setLastSynced(result.updatedAt||null);setOpen(false);
+   await refreshHistory().catch(()=>{});
    return true;
   }catch(err){setSync("error");setError(err.message);if(err.status===409)await refreshRecord().catch(()=>{});return false;}
  }
@@ -128,12 +146,40 @@ export function useCloudAccount(save,setSave,guestSaveKey){
       if(err.status===409)await refreshRecord().catch(()=>{});
       if(err.status===401){setUser(null);currentUser.current=null;}
      }else{
-      queue.current=entry;
+      if(!queue.current)queue.current=entry;
      }
      break;
     }
    }
   }finally{sending.current=false;}
+ }
+ useEffect(()=>{
+  const timer=setInterval(()=>{if(queue.current&&connectedRef.current&&!sending.current)void flush()},15000);
+  return ()=>clearInterval(timer);
+ },[]);
+ async function recoverRevision(restoreRevision){
+  if(!user||!connected)return false;
+  const found=history.find(h=>h.revision===restoreRevision);
+  if(!found){setError("That cloud backup is no longer available.");return false;}
+  if(!window.confirm("Restore revision "+restoreRevision+" from stage "+found.stage+"? Your current cloud save will be preserved as a newer backup."))return false;
+  setError("");setSync("saving");
+  try{
+   localStorage.setItem(ACCOUNT_BACKUP(user.id)+"-before-recovery",JSON.stringify(save));
+   const result=await request("/api/cloud-save/restore",{method:"POST",body:{revision:revision.current,restoreRevision}});
+   const restored=restore(result.data);
+   lastPayload.current=JSON.stringify(restored);
+   revision.current=result.revision;
+   queue.current=null;
+   setSave(restored);
+   setCloudRecord({data:restored,revision:result.revision,updatedAt:result.updatedAt});
+   setLastSynced(result.updatedAt);setSync("saved");setOpen(false);
+   await refreshHistory().catch(()=>{});
+   return true;
+  }catch(err){
+   setError(err.message);setSync("error");
+   if(err.status===409){connectedRef.current=false;setConnected(false);await refreshRecord().catch(()=>{});}
+   return false;
+  }
  }
  useEffect(()=>{
   if(!connected||!user)return;
@@ -159,13 +205,13 @@ export function useCloudAccount(save,setSave,guestSaveKey){
   try{await request("/api/auth/logout",{method:"POST",body:{}});}
   catch(err){setError(err.message);return;}
   setUser(null);currentUser.current=null;connectedRef.current=false;
-  setConnected(false);setCloudRecord(null);revision.current=0;
+  setConnected(false);setCloudRecord(null);setHistory([]);revision.current=0;
   queue.current=null;lastPayload.current="";
   const raw=localStorage.getItem(guestSaveKey);
   let restored=null;
   try{restored=raw?restore(JSON.parse(raw)):restore(null)}catch{restored=restore(null)}
   setSave(restored);setSync("idle");setOpen(false);
  }
- return {availability,temporary,user,open,setOpen,cloudRecord,connected,sync,error,setError,lastSynced,
-  submit,loadRemote,uploadDevice,syncNow,logout};
+ return {availability,temporary,user,open,setOpen,cloudRecord,connected,sync,error,setError,lastSynced,history,
+  submit,loadRemote,loadDeviceBackup,hasLocalAccountBackup,uploadDevice,syncNow,logout,refreshHistory,recoverRevision};
 }

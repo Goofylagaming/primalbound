@@ -1,0 +1,22 @@
+/* Five-tier 1,000-stage campaign navigator */
+.expedition-tiers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.expedition-tiers button{position:relative;border:1px solid #556953;border-radius:12px;min-height:112px;background:linear-gradient(145deg,#1a3427,#10231c);color:#dbe6cc;padding:13px 11px;display:flex;align-items:flex-start;gap:10px;text-align:left}
+.expedition-tiers button:hover{border-color:#a3d088}
+.expedition-tiers button.selected{background:linear-gradient(140deg,#3a5c39,#1e3b2a);border-color:#c7e5a2;box-shadow:0 0 21px #95cc7344,inset 0 0 0 1px #bddc9560}
+.expedition-tiers .tier-index{display:grid;place-items:center;width:28px;height:31px;flex:none;font:800 18px Cinzel,serif;color:#e0e9b1;border:1px solid #88aa78;background:#294936;border-radius:7px}
+.expedition-tiers button>span:nth-child(2){flex:1;min-width:0}
+.expedition-tiers strong{font-size:10px;letter-spacing:.5px;line-height:1.25;display:block;margin:3px 0 8px}
+.expedition-tiers small{display:block;font-size:9px;line-height:1.4;color:#acc6aa;margin:3px 0}
+.expedition-tiers button>svg{position:absolute;right:8px;bottom:9px;color:#add292}
+.expedition-tiers button.locked{opacity:.73}
+.expedition-tiers button.locked>svg{color:#adac99}
+.expedition-tiers button:nth-child(2){background-image:linear-gradient(135deg,#2d3c34,#162f27)}
+.expedition-tiers button:nth-child(3){background-image:linear-gradient(135deg,#3d3826,#162e23)}
+.expedition-tiers button:nth-child(4){background-image:linear-gradient(135deg,#37324b,#172a30)}
+.expedition-tiers button:nth-child(5){background-image:linear-gradient(135deg,#56372f,#212426)}
+.expedition-tiers button.selected{outline:1px solid #b4d89d}
+.expedition-biomes{grid-template-columns:repeat(4,minmax(0,1fr))}
+.first-clear-reward{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:linear-gradient(90deg,#56452a,#2d3324);border:1px solid #cfab5f;border-radius:8px;color:#f4dda3;padding:11px;font-size:10px;font-weight:800;margin:10px 0}
+.first-clear-reward b{font-size:11px}
+@media(max-width:1200px){.expedition-tiers{grid-template-columns:repeat(3,minmax(0,1fr))}.expedition-biomes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.expedition-tiers{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.expedition-tiers button{padding:10px 8px;min-height:100px}.expedition-tiers strong{font-size:9px}.expedition-tiers small{font-size:8px}.expedition-tiers .tier-index{width:24px;height:25px;font-size:14px}.expedition-biomes{grid-template-columns:repeat(2,minmax(0,1fr))}}

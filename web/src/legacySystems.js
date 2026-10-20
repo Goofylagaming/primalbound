@@ -18,9 +18,15 @@ export const MASTERY_TIERS=[
  {kills:250,bones:20000,essence:15,shards:20,label:"Eternal Conqueror"}
 ];
 const safeInt=(n,max=1_000_000)=>Math.min(max,Math.max(0,Math.floor(Number(n)||0)));
-export function normalizeTalents(raw){
+export function normalizeTalents(raw,maxPoints=10){
  const entries=raw&&typeof raw==="object"?raw:{};
- const result=Object.fromEntries(TALENT_BRANCHES.map(branch=>[branch.id,safeInt(entries[branch.id],branch.maxRank)]));
+ let remaining=safeInt(maxPoints,10);
+ const result={};
+ for(const branch of TALENT_BRANCHES){
+  const rank=Math.min(safeInt(entries[branch.id],branch.maxRank),remaining);
+  result[branch.id]=rank;
+  remaining-=rank;
+ }
  return result;
 }
 export function earnedTalentPoints(dino){return Math.floor(growthPercent(dino)/10);}

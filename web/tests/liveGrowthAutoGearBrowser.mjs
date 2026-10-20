@@ -36,8 +36,16 @@ try {
  await hold.waitFor();
  const before=parseInt((await page.locator(".growth-head strong").innerText()),10);
  const box=await hold.boundingBox();assert.ok(box);
+ await page.evaluate(()=>{
+   window.__pbEvents=[];
+   const b=document.querySelector(".growth-hold-button");
+   for(const e of ["pointerdown","pointerup","pointerleave","lostpointercapture","click"]){b.addEventListener(e,x=>window.__pbEvents.push([x.type,Date.now(),x.target.tagName]));}
+ });
+ const hoverTarget=await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.outerHTML?.slice(0,180),{x:box.x+box.width/2,y:box.y+box.height/2});
+ console.log("HOLD TARGET:",hoverTarget);
  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
  await page.mouse.down();await page.waitForTimeout(1000);await page.mouse.up();
+ console.log("HOLD EVENTS:",await page.evaluate(()=>window.__pbEvents));
  const after=parseInt((await page.locator(".growth-head strong").innerText()),10);
  console.log("HOLD DEBUG: level",before,"->",after,"button disabled:",await hold.isDisabled());
  assert.ok(after>=before+2,"Hold repeated multiple +1% growth purchases");

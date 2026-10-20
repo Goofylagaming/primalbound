@@ -1,4 +1,5 @@
 #include "PrimalboundBattleArena.h"
+#include "PrimalboundCampaignCatalog.h"
 #include "Engine/World.h"
 #include "TimerManager.h"
 
@@ -42,6 +43,60 @@ namespace
 APrimalboundBattleArena::APrimalboundBattleArena()
 {
     PrimaryActorTick.bCanEverTick = false;
+    CampaignCatalog = CreateDefaultSubobject<UPrimalboundCampaignCatalog>(TEXT("CampaignCatalog"));
+}
+
+void APrimalboundBattleArena::BeginPlay()
+{
+    Super::BeginPlay();
+    if (CampaignCatalog)
+    {
+        CampaignCatalog->OnCatalogLoaded.AddDynamic(this, &APrimalboundBattleArena::HandleCampaignCatalogLoaded);
+        CampaignCatalog->RefreshCampaign();
+    }
+}
+
+void APrimalboundBattleArena::HandleCampaignCatalogLoaded(bool bSuccess)
+{
+    if (bSuccess && bAutoStartFirstCampaignStage)
+    {
+        StartCampaignStage(0);
+    }
+}
+
+bool APrimalboundBattleArena::StartCampaignStage(int32 StageIndex)
+{
+    if (!CampaignCatalog || !CampaignCatalog->Stages.IsValidIndex(StageIndex))
+    {
+        UE_LOG(LogTemp, Warning, TEXT("Primalbound: campaign stage %d unavailable; check manifest"), StageIndex);
+        return false;
+    }
+    StopBattle();
+    const FPrimalboundCampaignStage& Stage = CampaignCatalog->Stages[StageIndex];
+
+    // Starter party matches the web version. Meshes and user save sync are separate milestones.
+    PlayerTeam = {
+        MakeDino(TEXT("Ragnar"), 160, 23, 6, 12),
+        MakeDino(TEXT("Thorne"), 225, 14, 10, 8),
+        MakeDino(TEXT("Swift"), 118, 19, 4, 18)
+    };
+    EnemyTeam = {
+        MakeDino(*Stage.Enemy, 140 + Stage.Power * 3,
+            FMath::Max(12, Stage.Power / 3), FMath::Max(2, Stage.Power / 18), 9)
+    };
+    CurrentRound = 0;
+    bBattleRunning = true;
+    bAutoAdvance = true;
+    UE_LOG(LogTemp, Display, TEXT("Primalbound: started %s against %s"),
+        *Stage.Name, *Stage.Enemy);
+
+    if (GetWorld())
+    {
+        GetWorldTimerManager().SetTimer(RoundTimer, this,
+            &APrimalboundBattleArena::AdvanceBattleRound,
+            FMath::Max(0.2f, SecondsPerRound), true);
+    }
+    return true;
 }
 
 void APrimalboundBattleArena::StartSampleBattle()

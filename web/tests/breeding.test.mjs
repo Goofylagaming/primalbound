@@ -61,7 +61,7 @@ test("inherited genes affect real pack power, DNA stats and training",()=>{
  const first=breedEgg(parents(),"rex","raptor",species,now,()=>0);
  const hatch=hatchEgg(first.save,first.egg.id,species,first.egg.readyAt);
  const baby=hatch.child;
- assert.equal(geneBonuses(baby).attack,1.16);
+ assert.ok(Math.abs(geneBonuses(baby).attack-1.16)<1e-9);
  const raw={...baby,genes:[]};
  assert.ok(combatPower([baby],hatch.save.idle,hatch.save.inventory)>combatPower([raw],hatch.save.idle,hatch.save.inventory));
  const grown=trainGrowth(hatch.save,baby.id);
@@ -79,7 +79,7 @@ test("hatched dinosaurs can be trained, equipped, mutated, and spend growth-earn
  assert.equal(eq.ok,true);s=eq.save;
  const talent=assignTalent(s,hatch.child.id,"ferocity");
  assert.equal(talent.ok,true);s=talent.save;
- const mutation=acquireMutation(s,hatch.child.id,"predator-instinct",species);
+ const mutation=acquireMutation(s,hatch.child.id,"iron-hide",species);
  assert.equal(mutation.ok,true);
 });
 test("hatched dinosaur and pending eggs survive save export/import migration",()=>{

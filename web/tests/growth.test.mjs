@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {newSave,restore,biomes,encounters} from "../src/game.js";
-import {GROWTH_BOOSTS,growthPercent,growthBonuses,nextGrowthReward,trainGrowth,awakenPrime,isPrimeActive,effectiveGrowthStats,growthCost} from "../src/growth.js";
+import {GROWTH_BOOSTS,growthPercent,growthBonuses,nextGrowthReward,trainGrowth,awakenPrime,isPrimeActive,effectiveGrowthStats,growthCost,quoteGrowth,trainGrowthBulk} from "../src/growth.js";
 import {combatPower,mutationEligibility,MUTATIONS,DUNGEONS} from "../src/endgame.js";
 const start=1_000_000_000;
 function stocked(){
@@ -108,4 +108,48 @@ test("Prime mutation is unavailable even to grandfathered Prime below 75%",()=>{
 test("the expanded campaign adds three new repeatable dungeons",()=>{
  assert.equal(DUNGEONS.length,6);
  assert.deepEqual(DUNGEONS.slice(3).map(x=>x.minStage),[260,420,620]);
+});
+
+test("bulk growth previews the exact intermediate costs for +1% and +10% across owned dinosaurs",()=>{
+ let s=stocked();const ids=s.dinos.filter(d=>d.owned).map(d=>d.id);
+ assert.equal(ids.length,3);
+ const one=quoteGrowth(s,ids,1);
+ assert.equal(one.ok,true);assert.equal(one.levels,3);assert.equal(one.cost,330);
+ const ten=quoteGrowth(s,ids,10);
+ assert.equal(ten.ok,true);assert.equal(ten.levels,30);
+ // 110 * (1 + ... + 10) = 6,050 per dinosaur.
+ assert.equal(ten.cost,18150);
+ const done=trainGrowthBulk(s,ids,10);
+ assert.equal(done.ok,true);assert.equal(done.save.bones,s.bones-ten.cost);
+ assert.ok(ids.every(id=>growthPercent(done.save.dinos.find(d=>d.id===id))===11));
+ assert.equal(done.save.dinos.find(d=>d.id==="carno").owned,false);
+ assert.equal(done.save.dinos.find(d=>d.id==="carno").level,s.dinos.find(d=>d.id==="carno").level);
+ const stepped=stocked();let result=stepped;for(let i=0;i<10;i++)result=trainGrowth(result,"rex").save;
+ const bulk=trainGrowthBulk(stepped,["rex"],10);
+ assert.deepEqual(bulk.save.dinos.find(d=>d.id==="rex"),result.dinos.find(d=>d.id==="rex"));
+});
+test("growth bulk never partially charges when short of Bones, and caps each creature at 100%",()=>{
+ let s=stocked();s={...s,dinos:s.dinos.map(d=>d.id==="rex"?{...d,level:98}:d.id==="tri"?{...d,level:100}:d.id==="raptor"?{...d,level:97}:d)};
+ const ids=["rex","tri","raptor"];
+ const q=quoteGrowth(s,ids,10);
+ assert.equal(q.levels,5);
+ assert.equal(q.changes.length,2);
+ assert.equal(q.cost,110*(98+99+97+98+99));
+ const noMoney={...s,bones:q.cost-1};
+ const fail=trainGrowthBulk(noMoney,ids,10);
+ assert.equal(fail.ok,false);assert.deepEqual(noMoney.dinos,s.dinos);
+ const trained=trainGrowthBulk({...s,bones:q.cost},ids,10);
+ assert.equal(trained.ok,true);assert.equal(trained.save.bones,0);
+ assert.ok(ids.every(id=>growthPercent(trained.save.dinos.find(d=>d.id===id))===100));
+ assert.equal(quoteGrowth(trained.save,ids,1).ok,false);
+ assert.equal(quoteGrowth(s,["carno"],1).ok,false);
+ assert.equal(quoteGrowth(s,["rex"],3).ok,false);
+});
+test("bulk growth grants crossed bonuses and retains Prime eligibility rules",()=>{
+ let s=stocked();s={...s,dinos:s.dinos.map(d=>d.id==="rex"?{...d,level:70}:d)};
+ const result=trainGrowthBulk(s,["rex"],10);
+ assert.equal(result.ok,true);
+ assert.ok(result.unlocked.some(x=>x.at===75&&x.dinoId==="rex"));
+ assert.equal(growthPercent(result.save.dinos.find(d=>d.id==="rex")),80);
+ assert.equal(awakenPrime(result.save,"rex").ok,true);
 });

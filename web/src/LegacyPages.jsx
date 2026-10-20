@@ -1,6 +1,6 @@
 import React,{useMemo,useState} from "react";
 import {Swords,Heart,Shield,Zap,Crown,Star,Coins,Flame,CheckCircle2,Lock,ArrowUpCircle,Trophy,Map,ChevronRight,Clock} from "lucide-react";
-import {species,biomes,encounters,art,money} from "./game.js";
+import {species,biomes,encounters,art,money,speciesForDino} from "./game.js";
 import {growthPercent} from "./growth.js";
 import {TALENT_BRANCHES,MASTERY_TIERS,earnedTalentPoints,spentTalentPoints,availableTalentPoints,talentBonuses,titanThreat,titanPowerBonus} from "./legacySystems.js";
 
@@ -12,14 +12,14 @@ export function TalentPage({save,onTalent}){
  const owned=save.dinos.filter(d=>d.owned);
  const [selected,setSelected]=useState(save.active[0]||"rex");
  const dino=owned.find(d=>d.id===selected)||owned[0];
- const s=dino?species.find(s=>s.id===dino.id):null;
+ const s=dino?speciesForDino(dino):null;
  const talents=dino?.talents||{};
  const earned=earnedTalentPoints(dino),spent=spentTalentPoints(dino),available=availableTalentPoints(dino);
  const bonus=talentBonuses(dino);
  return <div className="legacy-page"><div className="page-title"><span>DINOSAUR SPECIALISATIONS · PERSONAL SKILLS</span><h1>TALENT TREES</h1><p>Your dinosaurs earn one permanent talent point every 10% growth. Invest up to five ranks in each talent path and create distinct builds for hunting, endurance and survival.</p></div>
   <div className="talent-overview"><div><Star size={23}/><strong>{earned}</strong><small>POINTS EARNED</small></div><div><ArrowUpCircle size={23}/><strong>{spent}</strong><small>POINTS INVESTED</small></div><div><Zap size={23}/><strong>{available}</strong><small>AVAILABLE TO SPEND</small></div></div>
-  <div className="talent-layout"><section className="panel talent-select"><h2>YOUR DINOSAURS</h2><div>{owned.map(d=>{const def=species.find(x=>x.id===d.id);return <button key={d.id} onClick={()=>setSelected(d.id)} className={dino?.id===d.id?"selected":""}><DinosaurThumbnail id={d.id} name={def.species}/><span><b>{def.name}</b><small>{growthPercent(d)}% growth</small><small>{availableTalentPoints(d)} unused point(s)</small></span></button>})}</div></section>
-   <section className="panel talent-board">{dino&&<><header><DinosaurThumbnail id={dino.id} name={s.species}/><div><span>{s.species.toUpperCase()} · {s.role.toUpperCase()}</span><h2>{s.name}</h2><p>{growthPercent(dino)}% Growth · {available} points available</p></div></header>
+  <div className="talent-layout"><section className="panel talent-select"><h2>YOUR DINOSAURS</h2><div>{owned.map(d=>{const def=speciesForDino(d);return <button key={d.id} onClick={()=>setSelected(d.id)} className={dino?.id===d.id?"selected":""}><DinosaurThumbnail id={d.speciesId||d.id} name={def.species}/><span><b>{d.name||def.name}</b><small>{growthPercent(d)}% growth</small><small>{availableTalentPoints(d)} unused point(s)</small></span></button>})}</div></section>
+   <section className="panel talent-board">{dino&&<><header><DinosaurThumbnail id={dino.speciesId||dino.id} name={s.species}/><div><span>{s.species.toUpperCase()} · {s.role.toUpperCase()}</span><h2>{dino.name||s.name}</h2><p>{growthPercent(dino)}% Growth · {available} points available</p></div></header>
     <div className="talent-total"><span><Swords size={16}/> +{Math.round((bonus.attack-1)*100)}% ATK</span><span><Heart size={16}/> +{Math.round((bonus.hp-1)*100)}% HP</span><span><Zap size={16}/> {bonus.regen} healing on every fourth round</span></div>
     <div className="talent-branches">{TALENT_BRANCHES.map(branch=>{const rank=talents[branch.id]||0;return <article key={branch.id} className="talent-branch"><span className="talent-emoji">{branch.icon}</span><h3>{branch.name}</h3><p>{branch.description}</p><strong>{branch.perRank}</strong><div className="talent-pips">{Array.from({length:branch.maxRank},(_,i)=><span key={i} className={i<rank?"filled":""}/>)}</div><div className="talent-rank">RANK {rank}/{branch.maxRank}</div><button disabled={available===0||rank>=branch.maxRank} onClick={()=>onTalent(dino.id,branch.id)}><ArrowUpCircle size={15}/>{rank>=branch.maxRank?"MAX RANK":available===0?"NEED A TALENT POINT":"INVEST 1 POINT"}</button></article>})}</div>
     <div className="talent-footer"><b>NEXT TALENT POINT</b><span>{growthPercent(dino)>=100?"ALL 10 POINTS EARNED":Math.min(100,(earned+1)*10)+"% GROWTH"}</span></div>

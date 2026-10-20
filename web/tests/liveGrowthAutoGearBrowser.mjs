@@ -39,6 +39,7 @@ try {
  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
  await page.mouse.down();await page.waitForTimeout(1000);await page.mouse.up();
  const after=parseInt((await page.locator(".growth-head strong").innerText()),10);
+ console.log("HOLD DEBUG: level",before,"->",after,"button disabled:",await hold.isDisabled());
  assert.ok(after>=before+2,"Hold repeated multiple +1% growth purchases");
  await page.getByRole("button",{name:/UPGRADE \+10%/}).click();
  const ten=parseInt((await page.locator(".growth-head strong").innerText()),10);

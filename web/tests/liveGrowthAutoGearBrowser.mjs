@@ -35,6 +35,7 @@ try {
  const hold=page.locator(".growth-hold-button");
  await hold.waitFor();
  const before=parseInt((await page.locator(".growth-head strong").innerText()),10);
+ await hold.scrollIntoViewIfNeeded();
  const box=await hold.boundingBox();assert.ok(box);
  await page.evaluate(()=>{
    window.__pbEvents=[];

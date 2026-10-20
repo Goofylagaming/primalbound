@@ -107,3 +107,49 @@ nav button:hover,nav button.active{background:#28472e;color:#d9f1c4}
 @media(max-width:1160px){.sidebar{width:206px}.main{padding:0 20px 35px}.biomes{grid-template-columns:repeat(3,minmax(0,1fr))}.world-grid{grid-template-columns:minmax(0,1fr)}.encounter-art{height:160px}}
 @media(max-width:720px){.sidebar{position:fixed;transform:translateX(-110%);transition:transform .2s;width:265px;box-shadow:0 0 50px #000b}.sidebar-open{transform:translateX(0)}.mobile-menu{display:block}.main{padding:0 12px 25px}.top{height:68px}.breadcrumbs{font-size:9px;gap:5px}.breadcrumbs svg,.breadcrumbs b{display:none}.wallet span{padding:8px 7px;font-size:12px}.wallet small{display:none}.wallet{gap:4px}.hero{min-height:260px;background-position:62%}.hero>div{padding:20px}.hero h1{font-size:31px}.hero p{font-size:12px}.hero-tags span{font-size:9px}.biomes{grid-template-columns:repeat(2,minmax(0,1fr))}.biomes button{padding:9px;gap:6px}.biomes button>strong{font-size:20px}.biomes b{font-size:10px}.section-title h2{font-size:19px}.groups{gap:2px;padding:6px}.groups button{font-size:8px;padding:9px 2px}.stages{min-height:240px;padding:9px;gap:6px}.stages button{padding:8px 2px}.stages button>span{font-size:19px}.stages button>b{font-size:11px}.stages button>small{font-size:7px}.page-title{padding:30px 0 18px}.page-title h1{font-size:27px}.stats{gap:6px}.stats>div{padding:13px 8px}.stats b{font-size:20px}.stats small{font-size:8px}.roster{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}.dino-card{padding:9px}.dino-art{height:115px}.dino-head h3{font-size:16px}.dino-head>small{font-size:8px}.dino-head p{font-size:10px}.filters label{width:100%}.filters input{width:100%}.camp-summary{grid-template-columns:1fr 1fr}.camp-summary .primary{grid-column:1/-1}.job-grid{grid-template-columns:1fr}.job-grid button{padding:16px}.craft-grid{grid-template-columns:1fr}.forge-banner{flex-wrap:wrap}.combat-arena{padding:10px 5px;min-height:230px;gap:6px}.combat-side{width:44%}.battle-party>div{height:108px}.battle-party .portrait{height:91px}.battle-party small{font-size:8px}.enemy-portrait{height:110px}.combat-side h3{font-size:10px}.vs{font-size:16px}.combat-top{padding:10px;font-size:9px}.combat-top button{padding:4px 6px}.milestones>div{gap:8px;padding:13px}.milestones b{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.portrait img{animation:none}}
+
+
+/* Repeat-run stamina economy and assisted campaign progression */
+.wallet span:last-child svg{color:#e9a773}
+.world-settings{margin-top:15px;display:flex;align-items:center;justify-content:space-between;gap:15px;background:linear-gradient(105deg,#203b2b,#152a20);border:1px solid #4b7551;border-radius:10px;padding:15px 17px}
+.world-settings>div{display:flex;align-items:center;gap:11px;color:#bddd9f;min-width:0}
+.world-settings>div>span{display:flex;flex-direction:column;gap:5px}
+.world-settings b{font-size:11px;letter-spacing:1px;color:#e1f0d4}
+.world-settings small{font-size:11px;color:#b5c8b3;line-height:1.4}
+.world-settings>button{background:#334036;color:#b1bcb1;padding:9px 14px;border:1px solid #628068;border-radius:9px;min-width:64px;font-weight:800}
+.world-settings>button.enabled{background:#8cc77d;color:#142918;border-color:#c5e8a9}
+.repeat-runs{padding:15px 0 5px;border-bottom:1px solid #40583f}
+.repeat-title{display:flex;align-items:center;gap:7px;color:#f0d69b;font-size:10px;letter-spacing:.6px}
+.repeat-title small{margin-left:auto;color:#c7d4bf;letter-spacing:0}
+.repeat-buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.repeat-buttons button{border:1px solid #b8ac75;border-radius:7px;background:linear-gradient(140deg,#3d472e,#223a2a);color:#e8efce;padding:11px 6px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.repeat-buttons button:hover:not(:disabled){background:linear-gradient(140deg,#52603c,#30513c)}
+.repeat-buttons button>b{font-size:12px}
+.repeat-buttons button small{display:flex;align-items:center;gap:5px;color:#f1cf94;font-size:10px}
+.repeat-tip{color:#9fb9a3;font-size:10px;line-height:1.5;margin:10px 0}
+.daily-missions{margin:20px 0}
+.daily-head{padding:19px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #405b49}
+.daily-head h3{font-size:17px;margin:0}.daily-head small{color:#b7c9b8}
+.daily-row{display:flex;align-items:center;gap:17px;padding:15px 20px;border-bottom:1px solid #36513f}
+.daily-row>svg{color:#e7c58d;flex-shrink:0}
+.daily-row>div{flex:1;min-width:0}.daily-row strong{display:block;font-size:13px;color:#e3eed6}
+.daily-row small{display:block;font-size:10px;color:#b3c8ae;margin:5px 0 8px}
+.daily-meter{width:100%;height:5px;border-radius:8px;background:#284935;overflow:hidden}
+.daily-meter>div{height:100%;background:#a9d68b;transition:width .2s}
+.daily-row>span{font-size:12px;color:#d2e0bd;white-space:nowrap}
+.daily-row button{font-size:10px;letter-spacing:.5px;font-weight:800;border:1px solid #83a87b;border-radius:7px;padding:10px 12px;background:#355b38;color:#dcefcf}
+.cancel-auto{display:block;background:transparent;color:#ddbfa7;border:1px solid #8e6650;border-radius:7px;padding:9px 15px;margin:11px auto 0;font-weight:700}
+@media(max-width:720px){
+ .world-settings{padding:12px;align-items:flex-start}
+ .world-settings small{font-size:10px}
+ .world-settings>button{padding:8px 9px;min-width:48px}
+ .repeat-title{flex-wrap:wrap}
+ .repeat-title small{flex-basis:100%;margin-left:21px}
+ .daily-row{gap:9px;padding:12px}
+ .daily-row>svg{width:17px}
+ .daily-row button{padding:8px 6px;font-size:9px}
+ .daily-head{padding:14px}
+ .daily-head h3{font-size:14px}
+ .daily-head small{font-size:9px}
+ .wallet span:last-child{padding:8px 4px;font-size:10px}
+}

@@ -21,6 +21,7 @@ try{
   assert.equal(await page.locator(".expedition-biomes button").count(),20);
   assert.match(await page.locator(".expedition-tiers button").last().innerText(),/9,001/);
   assert.equal(await page.getByRole("button",{name:/CLEAR PREVIOUS STAGE/i}).isDisabled(),true);
+  await page.screenshot({path:"combat-v2-smoke-shots/"+device.name+"-tier10.png",fullPage:true});
   await page.getByRole("button",{name:/EXPEDITION TIER 2/i}).click();
   assert.match(await page.locator(".encounter .panel-heading").innerText(),/GLOBAL STAGE 1,001/);
   await page.locator(".expedition-tiers button").first().click();
@@ -31,7 +32,7 @@ try{
   await page.locator(".pb-attack-summary").waitFor({timeout:18000});
   assert.equal(errors.length,0,"Runtime exceptions: "+errors.join(" | "));
   await page.screenshot({path:"combat-v2-smoke-shots/"+device.name+"-combat.png"});
-  console.log("PASS: "+device.name+" 5-tier selector, 4 biome cards, individual HP bars, Combat V2 attack rounds");
+  console.log("PASS: "+device.name+" 10-tier selector, 20 biome cards, individual HP bars, Combat V2 attack rounds");
   await context.close();
  }
  const context=await browser.newContext({viewport:{width:1280,height:900}});

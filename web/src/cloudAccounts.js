@@ -45,7 +45,7 @@ export function useCloudAccount(save,setSave,guestSaveKey){
    try{
     const capabilities=await request("/api/capabilities");
     if(cancelled)return;
-    if(!capabilities.accounts)throw new Error("Accounts unavailable");
+    if(!capabilities.accounts){setAvailability(capabilities.pendingDatabaseConnection?"setup":"external");return;}
     setTemporary(Boolean(capabilities.temporaryDatabase));
     setAvailability("available");
     const me=await request("/api/auth/me");

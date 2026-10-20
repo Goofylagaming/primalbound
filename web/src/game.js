@@ -1,3 +1,4 @@
+import {staminaFresh,settleStamina,newDaily,dailyForNow} from "./progression.js";
 // Independent Primalbound campaign catalog. No Floot imports.
 export const species=[
 ["rex","Tyrannosaurus","Ragnar","Carnivore","Apex","burst","Primal Roar",160,23,1,"Legendary"],
@@ -97,11 +98,11 @@ export const encounters=biomes.flatMap((b,biome)=>Array.from({length:50},(_,i)=>
 }));
 export const money=n=>Math.floor(n).toLocaleString("en-AU");
 export const recruitCost=s=>Math.round(340+s.unlock*35+({Common:0,Rare:160,Epic:390,Legendary:850}[s.rarity]));
-export function newSave(now=Date.now()){return {version:2,stage:1,bones:450,essence:0,wins:0,dinos:species.map(s=>({id:s.id,level:1,atk:s.atk,hp:s.hp,prime:false,owned:["rex","tri","raptor"].includes(s.id)})),active:["rex","tri","raptor"],claimed:[],idle:{job:"fossils",last:now,herbs:0,stones:0,claws:0,guard:0},vip:null};}
+export function newSave(now=Date.now()){return {version:2,stage:1,bones:450,essence:0,wins:0,dinos:species.map(s=>({id:s.id,level:1,atk:s.atk,hp:s.hp,prime:false,owned:["rex","tri","raptor"].includes(s.id)})),active:["rex","tri","raptor"],claimed:[],idle:{job:"fossils",last:now,herbs:0,stones:0,claws:0,guard:0},stamina:staminaFresh(now),autoAdvance:true,daily:newDaily(now),vip:null};}
 export function restore(raw){const fresh=newSave();if(!raw||typeof raw!=="object")return fresh;const map=new Map(Array.isArray(raw.dinos)?raw.dinos.map(d=>[d.id,d]):[]);const dinos=species.map(s=>{const d=map.get(s.id)||{};return {id:s.id,level:Math.max(1,Math.min(500,Number(d.level)||1)),atk:Math.max(s.atk,Number(d.atk)||s.atk),hp:Math.max(s.hp,Number(d.hp)||s.hp),prime:!!d.prime,owned:!!d.owned||["rex","tri","raptor"].includes(s.id)}});
 const owned=new Set(dinos.filter(d=>d.owned).map(d=>d.id));const active=Array.isArray(raw.active)?raw.active.filter(id=>owned.has(id)).slice(0,3):["rex","tri","raptor"];
 const idle=raw.idle&&typeof raw.idle==="object"?{...fresh.idle,...raw.idle}:fresh.idle;
-return {...fresh,stage:Math.max(1,Math.min(251,Number(raw.stage)||1)),bones:Math.max(0,Number(raw.bones)||0),essence:Math.max(0,Number(raw.essence)||0),wins:Math.max(0,Number(raw.wins)||0),dinos,active:active.length?active:["rex","tri","raptor"],claimed:Array.isArray(raw.claimed)?raw.claimed:[],idle:{job:["fossils","forage","stone"].includes(idle.job)?idle.job:"fossils",last:Math.max(0,Number(idle.last)||Date.now()),herbs:Math.max(0,Number(idle.herbs)||0),stones:Math.max(0,Number(idle.stones)||0),claws:Math.max(0,Number(idle.claws)||0),guard:Math.max(0,Number(idle.guard)||0)},vip:null};}
+return {...fresh,stage:Math.max(1,Math.min(251,Number(raw.stage)||1)),bones:Math.max(0,Number(raw.bones)||0),essence:Math.max(0,Number(raw.essence)||0),wins:Math.max(0,Number(raw.wins)||0),dinos,active:active.length?active:["rex","tri","raptor"],claimed:Array.isArray(raw.claimed)?raw.claimed:[],idle:{job:["fossils","forage","stone"].includes(idle.job)?idle.job:"fossils",last:Math.max(0,Number(idle.last)||Date.now()),herbs:Math.max(0,Number(idle.herbs)||0),stones:Math.max(0,Number(idle.stones)||0),claws:Math.max(0,Number(idle.claws)||0),guard:Math.max(0,Number(idle.guard)||0)},stamina:settleStamina(raw.stamina),autoAdvance:raw.autoAdvance!==false,daily:dailyForNow(raw.daily),vip:null};}
 export function idleYield(idle,now=Date.now()){const elapsed=Math.min(8*3600000,Math.max(0,now-idle.last));const minutes=Math.floor(elapsed/60000);return {minutes,bones:idle.job==="fossils"?minutes*10:0,herbs:idle.job==="forage"?minutes:0,stones:idle.job==="stone"?Math.floor(minutes/2):0,capReached:now-idle.last>=8*3600000};}
 export function abilityEffect(skill,turn,enemyFraction){const round=turn+1;switch(skill){
  case "burst":return {bonus:round%5===1?.3:0};

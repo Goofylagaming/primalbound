@@ -35,6 +35,7 @@ export default function App(){
  const [speed,setSpeed]=useState(1);
  const [tick,setTick]=useState(Date.now());
  const [message,setMessage]=useState("");
+ const [migrationHidden,setMigrationHidden]=useState(()=>{try{return localStorage.getItem("primalbound-migration-hint-dismissed")==="yes";}catch{return false;}});
  const fileRef=useRef(null);
  // Guest and signed-in account backups are managed separately by useCloudAccount.
  useEffect(()=>{const timer=setInterval(()=>setTick(Date.now()),5000);return()=>clearInterval(timer);},[]);
@@ -210,6 +211,11 @@ export default function App(){
   </aside>
   <div className="main">
    <header className="top"><button className="mobile-menu" onClick={()=>setMenuOpen(v=>!v)} aria-label="Menu"><Menu size={22}/></button><div className="breadcrumbs"><Leaf size={16}/> PRIMALBOUND <ChevronRight size={15}/><b>{menu.find(x=>x[0]===tab)?.[2]}</b></div><div className="top-right"><AccountButton cloud={cloud}/><div className="wallet"><span><Coins size={17}/> {money(save.bones)} <small>BONES</small></span><span><Zap size={17}/> {money(save.essence)} <small>PRIME</small></span><span title={stamina.value===100?"Stamina full":"Next stamina in "+Math.ceil(staminaNext/60000)+" min"}><Flame size={17}/> {stamina.value}/100 <small>STAMINA</small></span></div></div></header>
+   {typeof window!=="undefined"&&window.location.pathname.startsWith("/primalbound")&&save.stage<=1&&!migrationHidden&&<div className="migration-banner">
+    <div><strong>Played Primalbound on the old Render website?</strong><p>Progress is stored per website address. Export your save from the old site, then import it here under Legacy. Your progress has not automatically transferred.</p>
+    <div className="migration-actions"><a href="https://primalbound-web-preview.onrender.com/" target="_blank" rel="noopener noreferrer">OPEN OLD GAME ↗</a><button onClick={()=>changeTab("legacy")}>GO TO SAVE IMPORT</button></div></div>
+    <button aria-label="Dismiss save migration reminder" className="migration-dismiss" onClick={()=>{setMigrationHidden(true);localStorage.setItem("primalbound-migration-hint-dismissed","yes");}}>✕</button>
+   </div>}
    {tab==="world"&&<>
     <section className="hero" style={{backgroundImage:biome<art.biome.length?`linear-gradient(90deg,rgba(6,22,14,.97),rgba(9,26,16,.76) 48%,rgba(9,26,16,.07)),url("${art.biome[biome]}")`:`radial-gradient(circle at 80% 30%,hsl(${(biome*44)%360} 35% 30%),transparent 56%),linear-gradient(130deg,#101b17,hsl(${(biome*44)%360} 35% 14%),#08130d)`}}><div><span className="eyebrow">CHAPTER {biome+1} · THE PRIME AGE</span><h1>{biomes[biome].name.toUpperCase()}</h1><p>{biomes[biome].subtitle}. Lead a pack of ancient creatures through 50 encounters and mighty guardians.</p><div className="hero-tags"><span>🌍 {biomes.length} BIOMES</span><span>⚔ {encounters.length} LEVELS</span><span>🦖 {species.length} SPECIES</span></div></div></section>
     <div className="world-settings"><div><Star size={17}/><span><b>AUTO-ADVANCE</b><small>Continue after a victory when your pack power exceeds the next stage's threat.</small></span></div><button type="button" role="switch" aria-checked={save.autoAdvance} className={save.autoAdvance?"enabled":""} onClick={()=>setSave(s=>({...s,autoAdvance:!s.autoAdvance}))}>{save.autoAdvance?"ON":"OFF"}</button></div>

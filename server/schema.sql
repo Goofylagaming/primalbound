@@ -22,3 +22,16 @@ CREATE TABLE IF NOT EXISTS pb_saves (
  revision integer NOT NULL DEFAULT 1,
  updated_at timestamptz NOT NULL DEFAULT now()
 );
+
+
+-- Keep previous validated revisions for recovery from accidental overwrites.
+-- These are stored in the same database: external backups remain essential.
+CREATE TABLE IF NOT EXISTS pb_save_history (
+ user_id uuid NOT NULL REFERENCES pb_users(id) ON DELETE CASCADE,
+ revision integer NOT NULL,
+ save_data jsonb NOT NULL,
+ saved_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY (user_id,revision)
+);
+CREATE INDEX IF NOT EXISTS pb_save_history_recency
+ ON pb_save_history(user_id,revision DESC);

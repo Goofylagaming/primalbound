@@ -6,7 +6,7 @@ const minute=60*1000;
 
 test("all 750 stages remain present and unique",()=>{
  assert.equal(encounters.length,750);
- assert.equal(new Set(encounters.map(x=>x.id)).size,250);
+ assert.equal(new Set(encounters.map(x=>x.id)).size,750);
  assert.equal(species.length,49);
  for(let biome=0;biome<15;biome++){
   const levels=encounters.filter(x=>x.biome===biome);

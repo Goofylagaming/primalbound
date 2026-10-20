@@ -589,3 +589,19 @@ nav button:hover,nav button.active{background:#28472e;color:#d9f1c4}
 .save-import-notice span{flex:1;min-width:0;font-size:12px}
 .save-import-notice button{background:transparent;border:0;color:inherit;font-size:18px;padding:0 3px}
 @media(max-width:720px){.save-import-notice{top:64px;flex-wrap:wrap;padding:11px}.save-import-notice strong{flex-basis:calc(100% - 25px)}.save-import-notice span{order:3;flex-basis:100%}.save-import-notice button{margin-left:auto}}
+
+
+/* Account cloud revision history and offline recovery */
+.cloud-history{border-top:1px solid #54765a;margin-top:22px;padding-top:17px}
+.cloud-history>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.cloud-history h3{font-size:14px;font-weight:800;letter-spacing:.6px;margin:0}
+.cloud-history>div:first-child button,.account-local-recovery{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 11px;border:1px solid #789b73;border-radius:6px;background:#30543a;color:#e1f1d0;font-size:10px;font-weight:800}
+.account-local-recovery{width:100%;margin:4px 0 12px}
+.cloud-history>p{font-size:11px;color:#bdd0b8;line-height:1.5}
+.cloud-history>small{font-size:11px;color:#acc4a6}
+.cloud-history-row{border:1px solid #45694d;border-radius:7px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;margin:7px 0;background:#1c3928}
+.cloud-history-row>span{display:flex;flex-direction:column;gap:5px}
+.cloud-history-row b{font-size:11px}
+.cloud-history-row small{font-size:10px;color:#bfd6b9}
+.cloud-history-row button{font-size:10px;font-weight:800;background:#456e49;border:1px solid #8eb980;border-radius:6px;color:#e5f1d5;padding:10px}
+.cloud-history-row button:disabled{opacity:.5}

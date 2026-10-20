@@ -161,7 +161,8 @@ test("auto equip never steals gear, downgrades a slot, or duplicates an item acr
  const result=autoEquipBest(s,s.active);
  assert.equal(result.ok,true);
  assert.equal(result.save.inventory.equipped.rex.fang,best.uid);
- assert.equal(result.save.inventory.equipped.tri.hide,hide.uid);
+ assert.equal(result.save.inventory.equipped.rex.hide,hide.uid);
+ assert.equal(result.save.inventory.equipped.tri.hide,"starter-armor");
  const used=Object.values(result.save.inventory.equipped).flatMap(slots=>Object.values(slots));
  assert.equal(new Set(used).size,used.length);
  const repeated=autoEquipBest(result.save,s.active);

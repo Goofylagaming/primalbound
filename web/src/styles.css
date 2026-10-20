@@ -579,3 +579,13 @@ nav button:hover,nav button.active{background:#28472e;color:#d9f1c4}
 .migration-actions a,.migration-actions button{padding:9px 11px;font-size:10px;font-weight:800;border:1px solid #e4c58d;border-radius:6px;color:#2b2f1e;background:#dbce9d;text-decoration:none}
 .migration-dismiss{background:transparent;border:0;color:#eed6ad;font-size:17px;padding:3px}
 @media(max-width:720px){.migration-banner{padding:10px}.migration-actions a,.migration-actions button{font-size:9px;padding:8px}}
+
+
+/* Persistent, accessible save-import confirmation */
+.save-import-notice{position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:145;width:min(650px,calc(100vw - 22px));display:flex;gap:12px;align-items:flex-start;padding:15px 17px;border-radius:10px;box-shadow:0 14px 45px #000a;line-height:1.5}
+.save-import-notice.success{color:#e6f5d6;background:#264f34;border:2px solid #a8dd85}
+.save-import-notice.failure{color:#ffe5d3;background:#603328;border:2px solid #db9179}
+.save-import-notice strong{font-size:11px;white-space:nowrap}
+.save-import-notice span{flex:1;min-width:0;font-size:12px}
+.save-import-notice button{background:transparent;border:0;color:inherit;font-size:18px;padding:0 3px}
+@media(max-width:720px){.save-import-notice{top:64px;flex-wrap:wrap;padding:11px}.save-import-notice strong{flex-basis:calc(100% - 25px)}.save-import-notice span{order:3;flex-basis:100%}.save-import-notice button{margin-left:auto}}

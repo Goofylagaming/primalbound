@@ -16,7 +16,7 @@ try {
  let allCard=page.locator(".growth-bulk-option").first();
  assert.match(await allCard.innerText(),/330/);
  await page.getByRole("button",{name:/UPGRADE ALL \+1%/}).click();
- await page.getByText("2% GROWTH").waitFor();
+ await page.locator(".growth-head strong").getByText("2% GROWTH").waitFor();
  console.log("PASS: upgrade all +1% charges 330 Bones and upgrades every owned dinosaur");
  // Give this disposable browser guest enough currency to exercise hold and +10.
  await page.waitForTimeout(500);

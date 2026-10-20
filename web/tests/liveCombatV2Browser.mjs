@@ -15,9 +15,14 @@ try{
     "body",(await page.locator("body").innerText()).slice(0,280),"JS errors",errors.slice(0,5));
   if(device.mobile)await page.getByRole("button",{name:"Menu"}).click();
   await page.getByRole("button",{name:/^EXPEDITION/}).click();
-  await page.getByRole("button",{name:/EXPEDITION TIER 5/i}).click();
+  await page.getByRole("button",{name:/EXPEDITION TIER 10/i}).click();
   await page.getByText("Primordial Throne").waitFor({timeout:12000});
-  assert.equal(await page.locator(".expedition-biomes button").count(),4);
+  assert.equal(await page.locator(".expedition-tiers button").count(),10);
+  assert.equal(await page.locator(".expedition-biomes button").count(),20);
+  assert.match(await page.locator(".expedition-tiers button").last().innerText(),/9,001/);
+  assert.equal(await page.getByRole("button",{name:/CLEAR PREVIOUS STAGE/i}).isDisabled(),true);
+  await page.getByRole("button",{name:/EXPEDITION TIER 2/i}).click();
+  assert.match(await page.locator(".encounter .panel-heading").innerText(),/GLOBAL STAGE 1,001/);
   await page.getByRole("button",{name:/EXPEDITION TIER 1/i}).click();
   await page.getByRole("button",{name:/ENTER AUTO BATTLE/i}).click();
   await page.locator(".pb-battle-modal").waitFor({timeout:15000});

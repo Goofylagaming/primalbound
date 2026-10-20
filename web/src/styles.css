@@ -294,3 +294,63 @@ nav button:hover,nav button.active{background:#28472e;color:#d9f1c4}
 .empty-inventory h3{margin:12px 0;font-size:16px}.empty-inventory p{font-size:12px}
 @media(max-width:1250px){.gear-layout{grid-template-columns:1fr}.gear-dino-selector{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-width:720px){.gear-dashboard{grid-template-columns:repeat(2,1fr);gap:7px}.gear-dashboard>div{padding:11px}.gear-dashboard strong{font-size:17px}.gear-dashboard small{font-size:8px}.gear-loadout,.gear-bag{padding:12px}.gear-dino-selector{grid-template-columns:repeat(3,minmax(0,1fr))}.gear-grid{grid-template-columns:1fr}.gear-bag-head{flex-wrap:wrap}.gear-hero .gear-dino-portrait{height:70px;width:70px}.gear-card>p{min-height:0}}
+
+
+/* Per-creature 1%-per-level growth, 25/50/75 permanent passives */
+.growth-mini{margin:2px 0 10px;padding:2px 1px 0}
+.growth-mini-bar{width:100%;height:7px;border:1px solid #66836a;border-radius:7px;background:#193429;overflow:hidden}
+.growth-mini-bar>div{height:100%;background:linear-gradient(90deg,#7eae78,#c1e898);transition:width .15s}
+.growth-mini span{font-size:9px;letter-spacing:.45px;color:#c7d9b5;display:block;margin:6px 0 0}
+.growth-layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:start}
+.growth-selector,.growth-detail{padding:17px;min-width:0}
+.growth-selector h2{font-size:14px;margin:4px 0 14px}
+.growth-dino-options{display:flex;flex-direction:column;gap:7px;max-height:720px;overflow-y:auto}
+.growth-dino-options button{display:flex;align-items:center;gap:9px;border:1px solid #426146;border-radius:8px;padding:11px 9px;background:#1b3627;color:#e1ebd6;text-align:left}
+.growth-dino-options button.chosen{border-color:#b7df95;background:#37553d}
+.growth-dino-options button>span{font-size:22px}
+.growth-dino-options button>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.growth-dino-options strong{font-size:12px}
+.growth-dino-options small{font-size:9px;color:#b7cbac}
+.growth-head{display:flex;gap:20px;align-items:center;border-bottom:1px solid #466448;padding-bottom:19px}
+.growth-portrait{flex-shrink:0;width:160px;height:150px;overflow:hidden;position:relative;border:1px solid #7c9b6e;border-radius:9px;background:radial-gradient(circle,#435c42,#132b20)}
+.growth-portrait img{width:100%;height:100%;object-fit:contain}
+.growth-portrait>span{font-size:46px;display:grid;place-items:center;height:100%}
+.growth-portrait>b{position:absolute;bottom:5px;right:5px;font-size:9px;background:#483920;color:#edcf83;padding:5px;border-radius:4px}
+.growth-head>div:last-child{flex:1;min-width:0}
+.growth-head h2{font-size:25px;margin:7px 0}
+.growth-head small{display:block;color:#b8d0b5;font-size:11px;margin:7px 0}
+.growth-head strong{font:700 22px Cinzel,serif;color:#c5e8a7}
+.growth-progress{height:10px;background:#243b30;border:1px solid #466b4a;border-radius:8px;overflow:hidden;margin-top:10px}
+.growth-progress div{height:100%;background:linear-gradient(90deg,#6b9958,#c5e69a);transition:width .2s}
+.growth-current{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}
+.growth-current span{display:flex;gap:8px;align-items:center;background:#25432e;border:1px solid #537053;padding:11px;border-radius:6px;font-size:11px;color:#d0eabb;font-weight:700}
+.growth-next{display:flex;justify-content:space-between;align-items:center;gap:15px;background:#1c3827;border:1px solid #496846;border-radius:9px;padding:15px}
+.growth-next>div{flex:1}.growth-next small{color:#abc9aa;letter-spacing:.9px;font-size:9px}
+.growth-next b{display:block;font:700 14px Cinzel,serif;margin:5px 0}
+.growth-next p{font-size:10px;color:#bcd5b8;margin:0}
+.growth-next button,.growth-prime button{display:flex;align-items:center;justify-content:center;gap:8px;background:#a4cf82;border:1px solid #c4e9a8;color:#152e1a;padding:12px;border-radius:7px;font-weight:800;font-size:10px;min-width:170px}
+.growth-next button:disabled,.growth-prime button:disabled{background:#2a4831;color:#a1bea1;border-color:#54765a}
+.growth-prime{display:flex;align-items:center;gap:12px;padding:16px;margin-top:12px;background:linear-gradient(90deg,#403721,#1c3028);border:1px solid #8b7648;border-radius:9px}
+.growth-prime>svg{color:#f1d393;flex-shrink:0}
+.growth-prime>div{flex:1;min-width:0}
+.growth-prime b{display:block;font-size:12px;color:#eed7a6;margin-bottom:6px}
+.growth-prime small{font-size:10px;line-height:1.5;color:#d3cdb2}
+.growth-prime button{background:#e4c27f;color:#342713;flex-shrink:0}
+.growth-milestone-title{margin:25px 0 13px}
+.growth-milestone-title small{color:#acd591;font-size:10px;letter-spacing:1.3px}
+.growth-milestone-title h2{font-size:23px;margin:8px 0}
+.growth-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.growth-reward{background:#183025;border:1px solid #4b654d;border-radius:9px;padding:14px}
+.growth-reward.earned{background:#254530;border-color:#8bbf77}
+.growth-reward.passive{border-color:#a08e55;box-shadow:inset 0 0 0 1px #baa76824}
+.growth-reward.passive.earned{background:linear-gradient(135deg,#465036,#273629);border-color:#e0c178}
+.growth-reward-threshold{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;color:#aedca0}
+.growth-reward-threshold strong{font:700 27px Cinzel,serif;color:#c4e5a6}
+.growth-reward.locked .growth-reward-threshold{color:#8fa28c}
+.growth-reward.locked .growth-reward-threshold strong{color:#9eaf9b}
+.growth-reward>span{color:#ebcb86;font-size:9px;letter-spacing:1px;font-weight:800}
+.growth-reward h3{font-size:14px;margin:8px 0}
+.growth-reward p{font-size:11px;color:#aec5ac;margin:0}
+@media(max-width:1250px){.growth-track{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:970px){.growth-layout{grid-template-columns:1fr}.growth-dino-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-height:300px}}
+@media(max-width:720px){.growth-track{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.growth-layout{gap:10px}.growth-selector,.growth-detail{padding:12px}.growth-dino-options{grid-template-columns:repeat(2,minmax(0,1fr))}.growth-head{gap:9px}.growth-portrait{width:95px;height:108px}.growth-head h2{font-size:19px}.growth-head strong{font-size:18px}.growth-next,.growth-prime{flex-wrap:wrap}.growth-next button,.growth-prime button{width:100%}.growth-reward{padding:10px}.growth-reward h3{font-size:12px}}

@@ -1,0 +1,33 @@
+name: Primalbound Ten Full Expedition Tiers
+
+on:
+  push:
+    branches:
+      - feature/ten-full-expedition-tiers-20261021
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  catalog-save-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install browser dependencies
+        working-directory: web
+        run: npm install --no-audit --no-fund
+      - name: Run gameplay and save compatibility tests
+        working-directory: web
+        run: npm test
+      - name: Build production web game
+        working-directory: web
+        run: npm run build
+      - name: Check production build
+        run: |
+          test -f web/dist/index.html
+          test -d web/dist/assets

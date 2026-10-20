@@ -114,7 +114,7 @@ export const recruitCost=s=>Math.round(340+s.unlock*35+({Common:0,Rare:160,Epic:
 export function newSave(now=Date.now()){return {version:6,stage:1,bones:450,essence:0,shards:0,wins:0,dinos:species.map(s=>({id:s.id,level:1,atk:s.atk,hp:s.hp,prime:false,mutations:[],talents:{ferocity:0,fortitude:0,instinct:0},owned:["rex","tri","raptor"].includes(s.id)})),active:["rex","tri","raptor"],claimed:[],idle:{job:"fossils",last:now,herbs:0,stones:0,claws:0,guard:0},stamina:staminaFresh(now),autoAdvance:true,daily:newDaily(now),dungeons:{runs:0,clears:{},best:{}},inventory:inventoryFresh(),mastery:normalizeMastery(null,biomes.map(x=>x.id)),titans:normalizeTitans(null,biomes.map(x=>x.id)),vip:null};}
 export function restore(raw){const fresh=newSave();if(!raw||typeof raw!=="object")return fresh;const map=new Map(Array.isArray(raw.dinos)?raw.dinos.map(d=>[d.id,d]):[]);const dinos=species.map(s=>{const d=map.get(s.id)||{};return {id:s.id,level:Math.max(1,Math.min(100,Number(d.level)||1)),atk:Math.max(s.atk,Number(d.atk)||s.atk),hp:Math.max(s.hp,Number(d.hp)||s.hp),prime:!!d.prime,
 mutations:Array.isArray(d.mutations)?[...new Set(d.mutations.filter(id=>typeof id==="string"&&MUTATIONS.some(m=>m.id===id&&(m.diet==="Any"||m.diet===s.diet))))].slice(0,MUTATION_LIMIT):[],
-talents:normalizeTalents(d.talents),
+talents:normalizeTalents(d.talents,Math.floor(Math.max(1,Math.min(100,Number(d.level)||1))/10)),
 owned:!!d.owned||["rex","tri","raptor"].includes(s.id)}});
 const owned=new Set(dinos.filter(d=>d.owned).map(d=>d.id));const active=Array.isArray(raw.active)?raw.active.filter(id=>owned.has(id)).slice(0,3):["rex","tri","raptor"];
 const idle=raw.idle&&typeof raw.idle==="object"?{...fresh.idle,...raw.idle}:fresh.idle;

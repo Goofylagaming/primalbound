@@ -110,7 +110,7 @@ test("first Titan kill rewards shards, unique permanent aura, and resets next UT
 test("later Titans unlock additional permanent aura but not beyond 15%",()=>{
  let save=stocked();
  for(let i=0;i<biomes.length;i++){
-  const r=challengeTitan(save,i,1e9,biomes,encounters,now);
+  const r=challengeTitan(save,i,1e9,biomes,encounters,now+i*24*3600*1000);
   assert.equal(r.ok,true,biomes[i].name+" should be available");
   save=r.save;
  }

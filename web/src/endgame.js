@@ -5,6 +5,7 @@
  */
 import {settleStamina,spendStamina} from "./progression.js";
 import {equipmentStats} from "./equipment.js";
+import {growthBonuses,isPrimeActive,effectiveGrowthStats} from "./growth.js";
 
 export const MUTATION_LIMIT=3;
 export const MUTATIONS=[
@@ -37,7 +38,7 @@ export function mutationEligibility(save,dino,species,mutation){
  if(mutation.diet!=="Any"&&mutation.diet!==species.diet)return "This mutation is incompatible with its diet.";
  if((Number(dino.level)||0)<mutation.minLevel)return "Requires dinosaur level "+mutation.minLevel+".";
  if((Number(save.stage)||0)<mutation.minStage)return "Reach campaign stage "+mutation.minStage+".";
- if(mutation.requiresPrime&&!dino.prime)return "Awaken Prime first.";
+ if(mutation.requiresPrime&&!isPrimeActive(dino))return "Awaken Prime at 75% growth first.";
  if((Number(save.shards)||0)<mutation.shards)return "Not enough mutation shards.";
  if((Number(save.bones)||0)<mutation.bones)return "Not enough Bones.";
  return null;
@@ -50,7 +51,10 @@ export function acquireMutation(save,dinoId,mutationId,speciesCatalog){
 export const DUNGEONS=[
  {id:"fangwood-depths",name:"Fangwood Depths",subtitle:"A forgotten hunting ground beneath the ancient forest.",icon:"🌲",minStage:10,stamina:15,baseThreat:145,bones:750,essence:3,shards:3,firstClearShards:5,gradient:"forest"},
  {id:"sunken-catacombs",name:"Sunken Catacombs",subtitle:"Survive predators lurking in drowned halls.",icon:"🌊",minStage:55,stamina:25,baseThreat:540,bones:2100,essence:8,shards:6,firstClearShards:10,gradient:"delta"},
- {id:"obsidian-trials",name:"Obsidian Trials",subtitle:"Five ruthless trials before the Prime throne.",icon:"👑",minStage:120,stamina:40,baseThreat:1170,bones:5600,essence:20,shards:12,firstClearShards:20}
+ {id:"obsidian-trials",name:"Obsidian Trials",subtitle:"Five ruthless trials before the Prime throne.",icon:"👑",minStage:120,stamina:40,baseThreat:1170,bones:5600,essence:20,shards:12,firstClearShards:20},
+ {id:"crystal-labyrinth",name:"Crystal Labyrinth",subtitle:"Fight echoes of yourself beneath crystalline caverns.",icon:"💎",minStage:260,stamina:50,baseThreat:2300,bones:10500,essence:30,shards:18,firstClearShards:30},
+ {id:"stormscar-gauntlet",name:"Stormscar Gauntlet",subtitle:"Survive five punishing challenges against the lightning.",icon:"⛈️",minStage:420,stamina:65,baseThreat:3900,bones:18000,essence:45,shards:25,firstClearShards:45},
+ {id:"eternal-prime-trial",name:"Eternal Prime Trial",subtitle:"Challenge the last five guardian forms of the ancient world.",icon:"🌀",minStage:620,stamina:80,baseThreat:5700,bones:30000,essence:75,shards:40,firstClearShards:70}
 ];
 export const dungeonOf=id=>DUNGEONS.find(d=>d.id===id);
 export function dungeonFloors(dungeon){
@@ -101,7 +105,7 @@ export function enterDungeon(save,id,packPower,now=Date.now()){
 }
 export function combatPower(team,gear={claws:0,guard:0},inventory=null){
  return team.reduce((sum,d)=>{
-  const bonuses=mutationBonus(d),equipment=equipmentStats(d.id,inventory);
-  return sum+((d.atk*bonuses.attack+equipment.attack)*2)+((d.hp*bonuses.hp+equipment.hp)*.1)+(d.level-1)*9+(d.prime?65:0)+(gear.claws||0)*12+(gear.guard||0)*14;
+  const bonuses=mutationBonus(d),growth=growthBonuses(d),base=effectiveGrowthStats(d),equipment=equipmentStats(d.id,inventory);
+  return sum+((base.atk*bonuses.attack*growth.attack+equipment.attack)*2)+((base.hp*bonuses.hp*growth.hp+equipment.hp)*.1)+(d.level-1)*9+(isPrimeActive(d)?65:0)+(gear.claws||0)*12+(gear.guard||0)*14;
  },0);
 }

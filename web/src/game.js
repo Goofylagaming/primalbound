@@ -1,5 +1,5 @@
 import {staminaFresh,settleStamina,newDaily,dailyForNow} from "./progression.js";
-import {MUTATIONS,MUTATION_LIMIT} from "./endgame.js";
+import {MUTATIONS,MUTATION_LIMIT,DUNGEONS} from "./endgame.js";
 import {inventoryFresh,normalizeInventory} from "./equipment.js";
 // Independent Primalbound campaign catalog. No Floot imports.
 export const species=[
@@ -117,8 +117,8 @@ owned:!!d.owned||["rex","tri","raptor"].includes(s.id)}});
 const owned=new Set(dinos.filter(d=>d.owned).map(d=>d.id));const active=Array.isArray(raw.active)?raw.active.filter(id=>owned.has(id)).slice(0,3):["rex","tri","raptor"];
 const idle=raw.idle&&typeof raw.idle==="object"?{...fresh.idle,...raw.idle}:fresh.idle;
 return {...fresh,stage:Math.max(1,Math.min(encounters.length+1,Number(raw.stage)||1)),bones:Math.max(0,Number(raw.bones)||0),essence:Math.max(0,Number(raw.essence)||0),shards:Math.max(0,Math.floor(Number(raw.shards)||0)),wins:Math.max(0,Number(raw.wins)||0),dinos,active:active.length?active:["rex","tri","raptor"],claimed:Array.isArray(raw.claimed)?raw.claimed:[],idle:{job:["fossils","forage","stone"].includes(idle.job)?idle.job:"fossils",last:Math.max(0,Number(idle.last)||Date.now()),herbs:Math.max(0,Number(idle.herbs)||0),stones:Math.max(0,Number(idle.stones)||0),claws:Math.max(0,Number(idle.claws)||0),guard:Math.max(0,Number(idle.guard)||0)},stamina:settleStamina(raw.stamina),autoAdvance:raw.autoAdvance!==false,daily:dailyForNow(raw.daily),dungeons:{runs:Math.max(0,Number(raw.dungeons?.runs)||0),
- clears:Object.fromEntries(Object.entries(raw.dungeons?.clears||{}).filter(([id])=>["fangwood-depths","sunken-catacombs","obsidian-trials"].includes(id)).map(([id,n])=>[id,Math.max(0,Math.floor(Number(n)||0))])),
- best:Object.fromEntries(Object.entries(raw.dungeons?.best||{}).filter(([id])=>["fangwood-depths","sunken-catacombs","obsidian-trials"].includes(id)).map(([id,n])=>[id,Math.min(5,Math.max(0,Math.floor(Number(n)||0)))]))},inventory:normalizeInventory(raw.inventory,[...owned]),vip:null};}
+ clears:Object.fromEntries(Object.entries(raw.dungeons?.clears||{}).filter(([id])=>DUNGEONS.some(d=>d.id===id)).map(([id,n])=>[id,Math.max(0,Math.floor(Number(n)||0))])),
+ best:Object.fromEntries(Object.entries(raw.dungeons?.best||{}).filter(([id])=>DUNGEONS.some(d=>d.id===id)).map(([id,n])=>[id,Math.min(5,Math.max(0,Math.floor(Number(n)||0)))]))},inventory:normalizeInventory(raw.inventory,[...owned]),vip:null};}
 export function idleYield(idle,now=Date.now()){const elapsed=Math.min(8*3600000,Math.max(0,now-idle.last));const minutes=Math.floor(elapsed/60000);return {minutes,bones:idle.job==="fossils"?minutes*10:0,herbs:idle.job==="forage"?minutes:0,stones:idle.job==="stone"?Math.floor(minutes/2):0,capReached:now-idle.last>=8*3600000};}
 export function abilityEffect(skill,turn,enemyFraction){const round=turn+1;switch(skill){
  case "burst":return {bonus:round%5===1?.3:0};

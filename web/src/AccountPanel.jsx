@@ -5,6 +5,7 @@ import {money} from "./game.js";
 
 export function AccountButton({cloud}){
  if(cloud.availability==="checking")return <span className="account-status">CLOUD CHECK…</span>;
+ if(cloud.availability==="setup")return <span className="account-status" title="Database connection is not configured yet.">CLOUD SETUP PENDING</span>;
  if(cloud.availability==="external")return <a className="account-launch" href={CLOUD_PREVIEW_URL} target="_blank" rel="noopener noreferrer" title="Open the separate Primalbound accounts preview"><Cloud size={15}/> CLOUD PREVIEW <ExternalLink size={13}/></a>;
  return <button className="account-launch" onClick={()=>cloud.setOpen(true)}>
   {cloud.user?<><UserRound size={15}/> {cloud.user.username} <small>{cloud.connected?(cloud.sync==="saved"?"✓ CLOUD":cloud.sync==="saving"?"SAVING…":"OFFLINE BACKUP"):"SELECT SAVE"}</small></>:<><Cloud size={16}/> PLAYER ACCOUNT</>}

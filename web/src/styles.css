@@ -503,3 +503,9 @@ nav button:hover,nav button.active{background:#28472e;color:#d9f1c4}
 .nursery-wide{min-height:185px}
 @media(max-width:1250px){.nursery-columns{grid-template-columns:1fr}.nursery-collection{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:750px){.nursery-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.nursery-summary>div{padding:12px}.nursery-summary b{font-size:20px}.nursery-breed,.nursery-incubation{padding:13px}.nursery-parents{gap:7px}.nursery-parent{padding:8px}.nursery-thumb{height:84px}.nursery-parent strong{font-size:12px}.nursery-requirements{gap:5px}.nursery-requirements>span{padding:7px;font-size:9px}.nursery-collection{grid-template-columns:1fr}.nursery-family{flex-wrap:wrap}.nursery-child>.nursery-thumb{width:75px;height:85px}}
+
+
+.nursery-rename{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:9px 0}
+.nursery-rename input{background:#172d21;border:1px solid #83ae7c;border-radius:5px;color:#e6f2dc;max-width:145px;min-width:0;padding:8px;font-size:11px}
+.nursery-rename button{background:#34523a;color:#d3e8c8;border:1px solid #75966a;border-radius:5px;padding:7px 9px;font-size:9px;font-weight:700}
+.nursery-rename button:hover{background:#456b46}

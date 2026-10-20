@@ -100,15 +100,34 @@ export const biomes=[
  {id:"celestial-plateau",name:"Celestial Plateau",subtitle:"The mountain where stars touch earth",icon:"🌌",mobs:["Starlit Parasaurolophus","Crested Pteranodon","Astral Iguanodon","Starfall Troodon"],elites:["Celestial Brachiosaurus","Meteor Allosaurus","Skyward Argentinosaurus","Comet Giganotosaurus","THE STARSPIRE GUARDIAN"]},
  {id:"verdigris-abyss",name:"Verdigris Abyss",subtitle:"Uncharted jungles older than history",icon:"🪸",mobs:["Ancient Dilophosaurus","Deepforest Omniraptor","Verdigris Stegosaurus","Spore Ceratosaurus"],elites:["Mossjaw Suchomimus","Ancient Deinocheirus","Emerald Shantungosaurus","Overgrown Giganotosaurus","THE ABYSSAL ANCIENT"]},
  {id:"stormscar-archipelago",name:"Stormscar Archipelago",subtitle:"A chain of islands ruled by apex beasts",icon:"🏝️",mobs:["Island Oviraptor","Cliffside Pteranodon","Stormscar Carnotaurus","Coralback Kentrosaurus"],elites:["Typhoon Deinosuchus","Hurricane Tyrannosaurus","Island Titan Brachiosaurus","Stormscale Acrocanthosaurus","THE ARCHIPELAGO SOVEREIGN"]},
- {id:"eternal-prime-rift",name:"Eternal Prime Rift",subtitle:"The last challenge beyond the ancient world",icon:"🌀",mobs:["Riftbound Raptor","Prime Shadow Allosaurus","Riftguard Triceratops","Voidfang Spinosaurus"],elites:["Eternal Deinosuchus","Primordial Giganotosaurus","Ancient Titan Argentinosaurus","Apex Worldbreaker","THE ETERNAL PRIME"]}
+ {id:"eternal-prime-rift",name:"Eternal Prime Rift",subtitle:"The last challenge beyond the ancient world",icon:"🌀",mobs:["Riftbound Raptor","Prime Shadow Allosaurus","Riftguard Triceratops","Voidfang Spinosaurus"],elites:["Eternal Deinosuchus","Primordial Giganotosaurus","Ancient Titan Argentinosaurus","Apex Worldbreaker","THE ETERNAL PRIME"]},
+ {id:"amber-temple",name:"Amber Temple",subtitle:"Resin-covered sanctuaries hide the oldest predators",icon:"🟠",mobs:["Amberback Stegosaurus","Resin Raptor","Temple Ceratosaurus","Golden Pachycephalosaurus"],elites:["Amberfang Tyrannosaurus","Crowned Therizinosaurus","Obsidian Temple Guard","Ancient Amber Titan","THE AMBER ARCHON"]},
+ {id:"ironroot-jungle",name:"Ironroot Jungle",subtitle:"Ancient trees and colossal herbivores bar the way",icon:"🌳",mobs:["Ironroot Tenontosaurus","Vinefang Allosaurus","Jungle Carnotaurus","Barkshield Ankylosaurus"],elites:["Ironhide Triceratops","Verdant Giganotosaurus","Elder Deinocheirus","Rootbreaker Argentinosaurus","THE IRONROOT COLOSSUS"]},
+ {id:"sulfur-maw",name:"Sulfur Maw",subtitle:"Toxic volcanic vents beneath burning peaks",icon:"🌋",mobs:["Sulfur Ceratosaurus","Ashclaw Omniraptor","Magma Carno","Venomous Troodon"],elites:["Scalding Spinosaurus","Volcanic Deinosuchus","Searing Tyrannosaurus","Blistering Acrocanthosaurus","THE SULFUR TYRANT"]},
+ {id:"lunar-basin",name:"Lunar Basin",subtitle:"A moonlit crater where ancient giants gather",icon:"🌙",mobs:["Mooncrest Parasaurolophus","Starfall Raptor","Crescent Styracosaurus","Lunar Baryonyx"],elites:["Moonshard Allosaurus","Twilight Therizinosaurus","Lunar Giganotosaurus","Celestial Argentinosaurus","THE MOONFALL TITAN"]},
+ {id:"primordial-throne",name:"Primordial Throne",subtitle:"The final ancient dominion beyond the rift",icon:"⚜️",mobs:["Primordial Carnotaurus","Elder Spinosaurus","Imperial Triceratops","Thronebound Raptor"],elites:["Crown of the Deinosuchus","Sovereign Rex","Immortal Giganotosaurus","The First Worldbreaker","THE PRIMALBOUND EMPEROR"]}
 ];
+export const EXPEDITION_TIERS=[
+ {id:1,name:"Expedition Tier 1",title:"Wilderness Trail",min:1,max:200,rewardMultiplier:1.2},
+ {id:2,name:"Expedition Tier 2",title:"The Deep Frontier",min:201,max:400,rewardMultiplier:1.6},
+ {id:3,name:"Expedition Tier 3",title:"Ancient Dominion",min:401,max:600,rewardMultiplier:2.2},
+ {id:4,name:"Expedition Tier 4",title:"Prime Ascension",min:601,max:800,rewardMultiplier:3},
+ {id:5,name:"Expedition Tier 5",title:"The Final Throne",min:801,max:1000,rewardMultiplier:4}
+];
+export function expeditionTier(global){return EXPEDITION_TIERS[Math.min(4,Math.max(0,Math.floor((global-1)/200)))]||EXPEDITION_TIERS[0];}
 const places=["Trail","Crossing","Hollow","Ridge","Glen","Outpost","Approach","Basin","Passage","Sanctum"];
 export const encounters=biomes.flatMap((b,biome)=>Array.from({length:50},(_,i)=>{
- const level=i+1,global=biome*50+level,boss=level%10===0;
+ const level=i+1,global=biome*50+level,boss=level%10===0,finalGuardian=level===50,tier=expeditionTier(global);
  const enemy=boss?b.elites[Math.floor((level-1)/10)]:b.mobs[(i+biome)%b.mobs.length];
  const e=enemy.toLowerCase();
- const creature=e.includes("sovereign")?"giga":e.includes("colossus")?"rex":e.includes("deino")?"deino":e.includes("giga")?"giga":e.includes("rex")?"rex":e.includes("spino")?"spino":e.includes("carnotaurus")?"carno":e.includes("anky")?"anky":e.includes("stego")?"stego":e.includes("triceratops")?"tri":"raptor";
- return {id:b.id+"-"+String(level).padStart(2,"0"),biome,global,level,boss,name:level===50?b.elites[4]:boss?"Guardian Gate "+level/10:b.name.split(" ")[0]+" "+places[Math.floor(i/5)%10]+" "+(i%5+1),enemy,creature,power:Math.round(36+global*4.9+Math.pow(global,1.17)*.6+(boss?global*1.9:0)),reward:Math.round(85+global*22+(boss?global*19:0)),essence:boss?2+biome*3+Math.floor(level/10):Math.floor(level/9)};
+ const creature=e.includes("sovereign")?"giga":e.includes("colossus")?"rex":e.includes("deino")?"deino":e.includes("giga")?"giga":e.includes("rex")?"rex":e.includes("spino")?"spino":e.includes("carnotaurus")||e.includes("carno")?"carno":e.includes("anky")?"anky":e.includes("stego")?"stego":e.includes("triceratops")?"tri":"raptor";
+ const baselinePower=Math.round(36+global*4.9+Math.pow(global,1.17)*.6+(boss?global*1.9:0));
+ const baselineBones=Math.round(85+global*22+(boss?global*19:0));
+ const reward=Math.round(baselineBones*tier.rewardMultiplier);
+ const essence=Math.round((boss?2+biome*3+Math.floor(level/10):Math.floor(level/9))*Math.sqrt(tier.rewardMultiplier));
+ return {id:b.id+"-"+String(level).padStart(2,"0"),biome,global,level,boss,finalGuardian,tier:tier.id,name:finalGuardian?b.elites[4]:boss?"Guardian Gate "+level/10:b.name.split(" ")[0]+" "+places[Math.floor(i/5)%10]+" "+(i%5+1),enemy,creature,power:Math.round(baselinePower*(1+(tier.id-1)*.08)),reward,essence,
+  shards:boss?tier.id:0,
+  firstClear:{bones:boss?Math.round(reward*(finalGuardian?.9:.35)):0,essence:boss?tier.id*(finalGuardian?3:1):0,shards:boss?tier.id*(finalGuardian?4:2):0}};
 }));
 export const speciesForDino=d=>species.find(s=>s.id===(d?.speciesId||d?.id));
 export const money=n=>Math.floor(n).toLocaleString("en-AU");

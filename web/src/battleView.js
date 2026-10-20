@@ -14,10 +14,15 @@ const themes=[
  ["#d4d3fc","#36446d","#c9d3fe"],
  ["#92d9a5","#1b504b","#90e3c4"],
  ["#79bede","#2b4c60","#93bcca"],
- ["#e39ddb","#4e325c","#c3a1ed"]
+ ["#e39ddb","#4e325c","#c3a1ed"],
+ ["#e6c56e","#554b2c","#dfb76a"],
+ ["#93c67b","#234c31","#a2c798"],
+ ["#ed9870","#683b26","#e6ac7c"],
+ ["#a9bcef","#314763","#c6d3ee"],
+ ["#e5c28c","#583c2a","#e5cb96"]
 ];
 export function battleAppearance(index){
- const i=Number.isFinite(index)?Math.min(14,Math.max(0,Math.floor(index))):0;
+ const i=Number.isFinite(index)?Math.min(19,Math.max(0,Math.floor(index))):0;
  const [glow,sky,mist]=themes[i];
  return {glow,sky,mist};
 }

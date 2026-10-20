@@ -23,7 +23,7 @@ try{
   assert.equal(await page.getByRole("button",{name:/CLEAR PREVIOUS STAGE/i}).isDisabled(),true);
   await page.getByRole("button",{name:/EXPEDITION TIER 2/i}).click();
   assert.match(await page.locator(".encounter .panel-heading").innerText(),/GLOBAL STAGE 1,001/);
-  await page.getByRole("button",{name:/EXPEDITION TIER 1/i}).click();
+  await page.locator(".expedition-tiers button").first().click();
   await page.getByRole("button",{name:/ENTER AUTO BATTLE/i}).click();
   await page.locator(".pb-battle-modal").waitFor({timeout:15000});
   assert.equal(await page.locator(".pb-unit-health").count(),3);

@@ -12,10 +12,10 @@ try {
  page.on("pageerror",e=>errors.push(e.message));
  await page.goto("https://hollowvalleyisle.com/primalbound/",{waitUntil:"domcontentloaded",timeout:60000});
  await page.getByRole("button",{name:"GROWTH"}).click();
- await page.getByRole("button",{name:/UPGRADE ALL \\+1%/}).waitFor();
+ await page.getByRole("button",{name:/UPGRADE ALL \+1%/}).waitFor();
  let allCard=page.locator(".growth-bulk-option").first();
  assert.match(await allCard.innerText(),/330/);
- await page.getByRole("button",{name:/UPGRADE ALL \\+1%/}).click();
+ await page.getByRole("button",{name:/UPGRADE ALL \+1%/}).click();
  await page.getByText("2% GROWTH").waitFor();
  console.log("PASS: upgrade all +1% charges 330 Bones and upgrades every owned dinosaur");
  // Give this disposable browser guest enough currency to exercise hold and +10.
@@ -40,7 +40,7 @@ try {
  await page.mouse.down();await page.waitForTimeout(1000);await page.mouse.up();
  const after=parseInt((await page.locator(".growth-head strong").innerText()),10);
  assert.ok(after>=before+2,"Hold repeated multiple +1% growth purchases");
- await page.getByRole("button",{name:/UPGRADE \\+10%/}).click();
+ await page.getByRole("button",{name:/UPGRADE \+10%/}).click();
  const ten=parseInt((await page.locator(".growth-head strong").innerText()),10);
  assert.equal(ten,Math.min(100,after+10));
  assert.equal(errors.length,0,"Unexpected game JS errors: "+errors.join(" | "));

@@ -4,11 +4,11 @@ import {staminaFresh,settleStamina,staminaNextIn,repeatStage,canAutoAdvance,cred
 import {newSave,restore,encounters,species} from "../src/game.js";
 const minute=60*1000;
 
-test("all 750 stages remain present and unique",()=>{
- assert.equal(encounters.length,750);
- assert.equal(new Set(encounters.map(x=>x.id)).size,750);
+test("all 1000 stages remain present and unique",()=>{
+ assert.equal(encounters.length,1000);
+ assert.equal(new Set(encounters.map(x=>x.id)).size,1000);
  assert.equal(species.length,49);
- for(let biome=0;biome<15;biome++){
+ for(let biome=0;biome<20;biome++){
   const levels=encounters.filter(x=>x.biome===biome);
   assert.equal(levels.length,50);
   assert.equal(levels.filter(x=>x.boss).length,5);

@@ -272,7 +272,7 @@ export default function App(){
     <strong>{importNotice.ok?"SAVE IMPORT COMPLETE":"SAVE IMPORT NOT COMPLETED"}</strong>
     <span>{importNotice.text}</span>
     <button aria-label="Dismiss import notice" onClick={()=>setImportNotice(null)}>✕</button>
-  </div>
+  </div>}
   {message&&<div role="status" className="toast">{message}</div>}
  </div>;
 }

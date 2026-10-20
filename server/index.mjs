@@ -126,10 +126,11 @@ async function handleApi(req,res,pathname){
   return json(res,200,{ok:true,accountsConfigured:!sqliteMode||backupVerified,storage:sqliteMode?"sqlite":"postgres"});
  }
  if(pathname==="/api/capabilities"&&req.method==="GET"){
-  if(!pool)return json(res,200,{accounts:false,cloudSaves:false,pendingDatabaseConnection:true,warning:"Database connection must be configured in Render before accounts can be used."});
+  if(!pool||!backupVerified)return json(res,200,{accounts:false,cloudSaves:false,pendingDatabaseConnection:true,
+   warning:sqliteMode?"Verified encrypted off-site backups are required before Primalbound accounts can open.":"Database connection must be configured."});
   return json(res,200,{accounts:true,cloudSaves:true,
-   temporaryDatabase:process.env.TEMP_DATABASE==="true",
-   warning:process.env.TEMP_DATABASE==="true"?
+   temporaryDatabase:!sqliteMode&&process.env.TEMP_DATABASE==="true",
+   warning:!sqliteMode&&process.env.TEMP_DATABASE==="true"?
     "Preview only: this free Render database expires after 30 days and has no backups. Keep a JSON export.":null});
  }
  if(!pool||!backupVerified)return fail(res,503,sqliteMode?"Cloud accounts are protected while verified off-site backups are unavailable.":"Cloud accounts are not configured yet. Database connection required.");

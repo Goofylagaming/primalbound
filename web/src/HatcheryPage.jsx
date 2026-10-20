@@ -10,9 +10,10 @@ function DinoThumbnail({dino}){
  return <div className="nursery-thumb">{img&&!failed?<img src={img} alt={speciesForDino(dino)?.species||"Dinosaur"} onError={()=>setFailed(true)}/>:<span>🦖</span>}</div>;
 }
 function remaining(until,now){const seconds=Math.max(0,Math.ceil((until-now)/1000));return seconds<=0?"Ready":Math.floor(seconds/3600)>0?Math.floor(seconds/3600)+"h "+Math.floor(seconds%3600/60)+"m":Math.floor(seconds/60)+"m "+seconds%60+"s";}
-export default function HatcheryPage({save,onBreed,onHatch,onActivate,now}){
+export default function HatcheryPage({save,onBreed,onHatch,onActivate,onRename,now}){
  const available=save.dinos.filter(d=>d.owned),hatchery=save.hatchery||{eggs:[],cooldowns:{},totalHatched:0};
  const [first,setFirst]=useState("rex"),[second,setSecond]=useState("raptor");
+ const [renaming,setRenaming]=useState(null),[newName,setNewName]=useState("");
  const a=available.find(d=>d.id===first)||available[0],b=available.find(d=>d.id===second)||available.find(x=>x.id!==a?.id);
  const offspring=available.filter(d=>d.speciesId);
  const ready=hatchery.eggs.filter(x=>x.readyAt<=now).length;
@@ -38,7 +39,11 @@ export default function HatcheryPage({save,onBreed,onHatch,onActivate,now}){
   {offspring.length===0&&<div className="nursery-empty nursery-wide"><span>🦖</span><b>Your breeding legacy begins here</b><small>Hatched dinosaurs join the Sanctuary, Growth, Talent, Gene Lab and Armoury systems.</small></div>}
   <div className="nursery-collection">{offspring.map(d=>{
     const s=speciesForDino(d),bonus=geneBonuses(d);
-    return <article key={d.id} className="nursery-child"><DinoThumbnail dino={d}/><div><span>GEN {d.generation} · {s?.diet.toUpperCase()}</span><h3>{d.name}</h3><p>{s?.species} · {growthPercent(d)}% Growth</p><small>Inherited: +{Math.round((bonus.attack-1)*100)}% Attack · +{Math.round((bonus.hp-1)*100)}% Health</small><div className="nursery-genes">{d.genes?.map((id,i)=><span key={i}>{GENES.find(g=>g.id===id)?.name}</span>)}</div><button disabled={save.active.includes(d.id)||save.active.length>=3} onClick={()=>onActivate(d.id)}>{save.active.includes(d.id)?"✓ IN BATTLE PARTY":save.active.length>=3?"PARTY FULL":"+ DEPLOY TO PARTY"}</button></div></article>
+    return <article key={d.id} className="nursery-child"><DinoThumbnail dino={d}/><div><span>GEN {d.generation} · {s?.diet.toUpperCase()}</span><h3>{d.name}</h3><p>{s?.species} · {growthPercent(d)}% Growth</p><small>Inherited: +{Math.round((bonus.attack-1)*100)}% Attack · +{Math.round((bonus.hp-1)*100)}% Health</small><div className="nursery-genes">{d.genes?.map((id,i)=><span key={i}>{GENES.find(g=>g.id===id)?.name}</span>)}</div>
+ <div className="nursery-rename">
+ {renaming===d.id?<><input aria-label="New hatchling name" maxLength={24} value={newName} onChange={e=>setNewName(e.target.value)}/><button onClick={()=>{if(onRename(d.id,newName))setRenaming(null)}}>SAVE NAME</button><button onClick={()=>setRenaming(null)}>CANCEL</button></>:<button onClick={()=>{setRenaming(d.id);setNewName(d.name)}}>✎ RENAME</button>}
+ </div>
+ <button disabled={save.active.includes(d.id)||save.active.length>=3} onClick={()=>onActivate(d.id)}>{save.active.includes(d.id)?"✓ IN BATTLE PARTY":save.active.length>=3?"PARTY FULL":"+ DEPLOY TO PARTY"}</button></div></article>
   })}</div>
   <p className="muted-note">Hatchlings are separate dinosaurs with their own identity, growth, mutations, talents and equipment slots. Breeding and incubation currently use browser-local saves; multiplayer trading and real-money accelerators are not enabled.</p>
  </div>;

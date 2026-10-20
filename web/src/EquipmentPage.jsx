@@ -1,3 +1,4 @@
+import "./bulkControls.css";
 import React,{useMemo,useState} from "react";
 import {Backpack,Shield,Swords,Coins,Pickaxe,Star,ArrowUpCircle,Trash2,ChevronRight,CheckCircle2,Lock} from "lucide-react";
 import {species,art,money,speciesForDino} from "./game.js";

@@ -24,13 +24,16 @@ function HoldGrowthButton({disabled,onStep,cost}){
    onPointerDown={e=>{
      if(disabled||e.button!==0)return;
      release();repeated.current=false;setHolding(true);
+     // Capture the pointer even if the button's cost label rerenders under it.
+     // Releasing the mouse/finger (or cancellation) is the only stop signal.
+     try{e.currentTarget.setPointerCapture(e.pointerId);}catch{}
      delay.current=setTimeout(()=>{
        repeated.current=true;
        onStep(true);
        interval.current=setInterval(()=>onStep(true),140);
      },350);
    }}
-   onPointerUp={release} onPointerCancel={release} onPointerLeave={release} onBlur={release}
+   onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release} onBlur={release}
    onClick={()=>{
      if(repeated.current){repeated.current=false;return;}
      onStep(false);

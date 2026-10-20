@@ -8,12 +8,14 @@ import EquipmentPage from "./EquipmentPage.jsx";
 import {equipGear,unequipGear,upgradeGear,salvageGear,awardGear,rollEncounterLoot,rollDungeonLoot,equipmentStats,gearDefinition} from "./equipment.js";
 import {growthBonuses,growthPercent,isPrimeActive,trainGrowth,awakenPrime,growthCost,MAX_GROWTH,PRIME_GROWTH,nextGrowthReward,effectiveGrowthStats} from "./growth.js";
 import GrowthPage from "./GrowthPage.jsx";
+import {assignTalent,talentBonuses,talentRegen,recordMastery,claimMastery,challengeTitan,titanPowerBonus} from "./legacySystems.js";
+import {TalentPage,HuntsPage} from "./LegacyPages.jsx";
 
 const SAVE_KEY="primalbound-independent-v2";
 const fallback={rex:"🦖",tri:"🦕",stego:"🦕",deino:"🐊",ptera:"🪽",anky:"🦕",giga:"🦖"};
 function loadSave(){try{return restore(JSON.parse(localStorage.getItem(SAVE_KEY)||"null"));}catch{return newSave();}}
 function Portrait({id,name,prime=false,className=""}){const [failed,setFailed]=useState(false);return <div className={"portrait "+className}>{art.creature[id]&&!failed?<img loading="lazy" src={art.creature[id]} alt={name} onError={()=>setFailed(true)}/>:<span className="silhouette">{fallback[id]||"🦖"}</span>}{prime&&<span className="prime-ribbon">✦ PRIME</span>}</div>}
-const menu=[["world",Map,"EXPEDITION"],["roster",Users,"SANCTUARY"],["growth",ArrowUpCircle,"GROWTH"],["camp",Pickaxe,"IDLE CAMP"],["equipment",Shield,"ARMOURY"],["mutations",Dna,"GENE LAB"],["dungeons",Castle,"DUNGEONS"],["forge",Flame,"PRIME FORGE"],["legacy",Trophy,"LEGACY"]];
+const menu=[["world",Map,"EXPEDITION"],["roster",Users,"SANCTUARY"],["growth",ArrowUpCircle,"GROWTH"],["talents",Star,"TALENTS"],["camp",Pickaxe,"IDLE CAMP"],["equipment",Shield,"ARMOURY"],["mutations",Dna,"GENE LAB"],["dungeons",Castle,"DUNGEONS"],["hunts",Crown,"TITAN HUNTS"],["forge",Flame,"PRIME FORGE"],["legacy",Trophy,"LEGACY"]];
 export default function App(){
  const [save,setSave]=useState(loadSave);
  const [tab,setTab]=useState("world");
@@ -33,7 +35,7 @@ export default function App(){
  useEffect(()=>{const timer=setInterval(()=>setTick(Date.now()),5000);return()=>clearInterval(timer);},[]);
  const showMessage=(s)=>{setMessage(s);window.setTimeout(()=>setMessage(""),3300)};
  const party=save.dinos.filter(d=>d.owned&&save.active.includes(d.id));
- const packPower=combatPower(party,save.idle,save.inventory);
+ const packPower=combatPower(party,save.idle,save.inventory,save.titans);
  const owned=save.dinos.filter(d=>d.owned).length;
  const current=encounters[Math.max(0,Math.min(encounters.length-1,stage-1))];
  const visible=useMemo(()=>save.dinos.filter(d=>{const s=species.find(x=>x.id===d.id);return s&&(filter==="All"||filter==="Owned"&&d.owned||s.diet===filter)&&(s.name.toLowerCase().includes(search.toLowerCase())||s.species.toLowerCase().includes(search.toLowerCase()));}),[save.dinos,filter,search]);
@@ -65,7 +67,7 @@ export default function App(){
   if(!result.ok){showMessage(result.reason);return;}
   setSave(previous=>{
     const applied=repeatStage(previous,current,runs,Date.now());
-    return applied.ok?{...awardGear(applied.save,drops),daily:creditDaily(previous.daily,{wins:runs,sweeps:runs})}:previous;
+    return applied.ok?{...recordMastery(awardGear(applied.save,drops),biomes[current.biome].id,runs),daily:creditDaily(previous.daily,{wins:runs,sweeps:runs})}:previous;
   });
   showMessage(runs+"× CLEARED! +"+money(result.reward.bones)+" Bones"+(drops.length?" · "+drops.length+" gear drop"+(drops.length===1?"":"s"):""));
  }
@@ -93,6 +95,25 @@ export default function App(){
   setSave(previous=>{const latest=salvageGear(previous,uid);return latest.ok?latest.save:previous;});
   showMessage("Salvaged: +"+outcome.reward.stones+" Stone, +"+outcome.reward.bones+" Bones.");
  }
+ function investTalent(dinoId,branchId){
+  const outcome=assignTalent(save,dinoId,branchId);
+  if(!outcome.ok){showMessage(outcome.reason);return;}
+  setSave(previous=>{const updated=assignTalent(previous,dinoId,branchId);return updated.ok?updated.save:previous;});
+  showMessage(outcome.branch.name+" has gained a rank!");
+ }
+ function claimBiomeMastery(biomeId,threshold){
+  const outcome=claimMastery(save,biomeId,threshold);
+  if(!outcome.ok){showMessage(outcome.reason);return;}
+  setSave(previous=>{const updated=claimMastery(previous,biomeId,threshold);return updated.ok?updated.save:previous;});
+  showMessage("Biome mastery achieved! +"+money(outcome.reward.bones)+" Bones, +"+outcome.reward.shards+" Shards");
+ }
+ function fightTitan(index){
+  const result=challengeTitan(save,index,packPower,biomes,encounters,Date.now());
+  if(!result.ok){showMessage(result.reason);return result;}
+  setSave(previous=>{const updated=challengeTitan(previous,index,packPower,biomes,encounters,Date.now());return updated.ok?(updated.victory?recordMastery(updated.save,biomes[index].id,3):updated.save):previous;});
+  showMessage(result.victory?"Titan conquered! A permanent trophy aura unlocked.":"Your pack survived "+result.cleared+" of 3 Titan phases.");
+  return result;
+ }
  function claimMission(id){
   const outcome=claimDaily(save,id,Date.now());
   if(!outcome.ok){showMessage(outcome.reason);return;}
@@ -115,12 +136,12 @@ export default function App(){
     outcome.loot=loot;
    return outcome;
  }
- function startBattle(index,autoFromVictory=false){if(!Number.isInteger(index)||index<1||index>encounters.length||(index>save.stage&&!autoFromVictory)){showMessage("Clear the previous stage first");return;}const e=encounters[index-1],heroHP=party.reduce((a,d)=>a+(effectiveGrowthStats(d).hp*mutationBonus(d).hp*growthBonuses(d).hp+equipmentStats(d.id,save.inventory).hp)*.55,0)*(1+save.idle.guard*.12),enemyHP=140+e.power*3.2;setCombat({index,heroHP:Math.round(heroHP),heroMax:Math.round(heroHP),enemyHP:Math.round(enemyHP),enemyMax:Math.round(enemyHP),turn:0,feed:["Your pack enters "+e.name,"Enemy approaches: "+e.enemy],ended:false,victory:false});setPaused(false);}
+ function startBattle(index,autoFromVictory=false){if(!Number.isInteger(index)||index<1||index>encounters.length||(index>save.stage&&!autoFromVictory)){showMessage("Clear the previous stage first");return;}const e=encounters[index-1],heroHP=party.reduce((a,d)=>a+(effectiveGrowthStats(d).hp*mutationBonus(d).hp*growthBonuses(d).hp*talentBonuses(d).hp+equipmentStats(d.id,save.inventory).hp)*.55,0)*(1+save.idle.guard*.12),enemyHP=140+e.power*3.2;setCombat({index,heroHP:Math.round(heroHP),heroMax:Math.round(heroHP),enemyHP:Math.round(enemyHP),enemyMax:Math.round(enemyHP),turn:0,feed:["Your pack enters "+e.name,"Enemy approaches: "+e.enemy],ended:false,victory:false});setPaused(false);}
  useEffect(()=>{if(!combat||combat.ended||paused)return;const timer=setTimeout(()=>{
    const e=encounters[combat.index-1];const modifiers=party.map(d=>{const s=species.find(x=>x.id===d.id);return {d,effect:abilityEffect(s.skill,combat.turn,combat.enemyHP/combat.enemyMax)};});
-   const bonus=modifiers.reduce((v,x)=>v+(x.effect.bonus||0)*(effectiveGrowthStats(x.d).atk*mutationBonus(x.d).attack*growthBonuses(x.d).attack+equipmentStats(x.d.id,save.inventory).attack),0),dot=modifiers.reduce((v,x)=>v+(x.effect.dot||0),0),guard=Math.min(.6,modifiers.reduce((v,x)=>v+(x.effect.guard||0),0));
-   const heal=modifiers.reduce((v,x)=>v+(x.effect.heal||0),0),stun=modifiers.some(x=>x.effect.stun);
-   const base=party.reduce((v,d)=>v+(effectiveGrowthStats(d).atk*mutationBonus(d).attack*growthBonuses(d).attack+equipmentStats(d.id,save.inventory).attack)*(isPrimeActive(d)?1.35:1),0)*(1+save.idle.claws*.1);
+   const bonus=modifiers.reduce((v,x)=>v+(x.effect.bonus||0)*(effectiveGrowthStats(x.d).atk*mutationBonus(x.d).attack*growthBonuses(x.d).attack*talentBonuses(x.d).attack*titanPowerBonus(save.titans)+equipmentStats(x.d.id,save.inventory).attack),0),dot=modifiers.reduce((v,x)=>v+(x.effect.dot||0),0),guard=Math.min(.6,modifiers.reduce((v,x)=>v+(x.effect.guard||0),0));
+   const heal=modifiers.reduce((v,x)=>v+(x.effect.heal||0)+talentRegen(x.d,combat.turn),0),stun=modifiers.some(x=>x.effect.stun);
+   const base=party.reduce((v,d)=>v+(effectiveGrowthStats(d).atk*mutationBonus(d).attack*growthBonuses(d).attack*talentBonuses(d).attack*titanPowerBonus(save.titans)+equipmentStats(d.id,save.inventory).attack)*(isPrimeActive(d)?1.35:1),0)*(1+save.idle.claws*.1);
    const dmg=Math.max(1,Math.round((base+bonus)*(0.78+Math.random()*.42)+dot)),nextEnemy=Math.max(0,combat.enemyHP-dmg);
    const reply=Math.round(e.power*(.27+Math.random()*.13)*(1-guard));
    const nextHero=Math.max(0,Math.min(combat.heroMax,combat.heroHP-(nextEnemy>0&&!stun?reply:0)+(nextEnemy>0?heal:0)));
@@ -129,10 +150,10 @@ export default function App(){
    const next=encounters[combat.index];
    const nextAuto=won&&combat.index===save.stage&&canAutoAdvance(combat.index,next,packPower,save.autoAdvance)?combat.index+1:null;
    const drops=won?rollEncounterLoot(e,1):[];
-    if(won){lines.push("VICTORY — rewards collected!");if(drops.length)lines.push("Found "+drops.map(x=>gearDefinition(x.baseId)?.name).join(", ")+"!");if(nextAuto)lines.push("Auto-advance: next stage ready!");setSave(s=>awardGear({...s,wins:s.wins+1,stage:Math.max(s.stage,e.global+1),bones:s.bones+e.reward,essence:s.essence+e.essence,shards:(s.shards||0)+(e.boss?(e.global>=s.stage?3:1):0),daily:creditDaily(s.daily,{wins:1})},drops));}
+    if(won){lines.push("VICTORY — rewards collected!");if(drops.length)lines.push("Found "+drops.map(x=>gearDefinition(x.baseId)?.name).join(", ")+"!");if(nextAuto)lines.push("Auto-advance: next stage ready!");setSave(s=>recordMastery(awardGear({...s,wins:s.wins+1,stage:Math.max(s.stage,e.global+1),bones:s.bones+e.reward,essence:s.essence+e.essence,shards:(s.shards||0)+(e.boss?(e.global>=s.stage?3:1):0),daily:creditDaily(s.daily,{wins:1})},drops),biomes[e.biome].id,1));}
    if(lost)lines.push("DEFEAT — upgrade your party");
    setCombat({...combat,turn:combat.turn+1,heroHP:nextHero,enemyHP:nextEnemy,feed:lines.slice(-5),ended:won||lost,victory:won,autoNext:nextAuto,lootDrops:drops});
- },speed===2?450:940);return()=>clearTimeout(timer);},[combat,paused,speed,party,save.idle.claws,save.idle.guard,save.autoAdvance,save.stage,packPower,save.inventory]);
+ },speed===2?450:940);return()=>clearTimeout(timer);},[combat,paused,speed,party,save.idle.claws,save.idle.guard,save.autoAdvance,save.stage,packPower,save.inventory,save.titans]);
  useEffect(()=>{if(!combat?.ended||!combat.victory||!combat.autoNext)return;
    const timer=setTimeout(()=>{
       const next=combat.autoNext;
@@ -167,6 +188,8 @@ export default function App(){
     <div className="pack-power"><Shield size={16}/> PACK POWER <b>{money(packPower)}</b></div></section></div>
    </>}
    {tab==="growth"&&<GrowthPage save={save} onTrain={train} onPrime={awaken}/>}
+   {tab==="talents"&&<TalentPage save={save} onTalent={investTalent}/>}
+   {tab==="hunts"&&<HuntsPage save={save} stamina={stamina} packPower={packPower} onHunt={fightTitan} onClaim={claimBiomeMastery}/>}
     {tab==="roster"&&<><div className="page-title"><span>THE SANCTUARY · BESTIARY</span><h1>DINOSAUR COLLECTION</h1><p>Recruit prehistoric creatures, master signature skills and select a battle party of up to three.</p></div><div className="stats"><div><b>{owned}/{species.length}</b><small>SPECIES RECRUITED</small></div><div><b>{party.length}/3</b><small>ACTIVE PARTY</small></div><div><b>{money(packPower)}</b><small>PACK POWER</small></div></div><div className="filters"><div>{["All","Owned","Carnivore","Herbivore","Omnivore"].map(f=><button key={f} className={filter===f?"active":""} onClick={()=>setFilter(f)}>{f}</button>)}</div><label><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search dinosaurs"/></label></div><div className="roster">{visible.map(d=>{const s=species.find(x=>x.id===d.id),cost=recruitCost(s);return <article className="dino-card" key={d.id}><div className="dino-art"><Portrait id={d.id} name={s.species} prime={isPrimeActive(d)}/>{!d.owned&&<div className="lock-overlay"><Lock size={19}/>{save.stage>=s.unlock?"RECRUITABLE":"UNLOCK AT LV "+s.unlock}</div>}</div><div className="dino-head"><small>{s.diet.toUpperCase()} · {s.role.toUpperCase()} <i>{s.rarity.toUpperCase()}</i></small><h3>{s.name}</h3><p>{s.species}</p><small>{growthPercent(d)}% GROWTH {isPrimeActive(d)?" · PRIME":d.prime?" · PRIME DORMANT":""}{save.active.includes(d.id)?" · ACTIVE":""}</small></div><div className="growth-mini"><div className="growth-mini-bar"><div style={{width:growthPercent(d)+"%"}}/></div><span>{d.owned&&nextGrowthReward(d)?"NEXT: "+nextGrowthReward(d).at+"% "+nextGrowthReward(d).name:growthPercent(d)>=100?"FULLY GROWN":"GROW TO UNLOCK BOOSTS"}</span></div><div className="skill"><Zap size={14}/><span><b>{s.ability}</b><small>{s.skill.toUpperCase()} SPECIALITY</small></span></div><div className="stats-row"><span><Swords size={14}/> ATK {Math.round(effectiveGrowthStats(d).atk*growthBonuses(d).attack*mutationBonus(d).attack)+equipmentStats(d.id,save.inventory).attack}</span><span><Heart size={14}/> HP {Math.round(effectiveGrowthStats(d).hp*growthBonuses(d).hp*mutationBonus(d).hp)+equipmentStats(d.id,save.inventory).hp}</span></div>{d.owned?<><button disabled={growthPercent(d)>=MAX_GROWTH} onClick={()=>train(d.id)} className="small-action"><ArrowUpCircle size={15}/> {growthPercent(d)>=MAX_GROWTH?"100% · FULLY GROWN":"GROW +1% · "+money(growthCost(d))+" BONES"}</button><button onClick={()=>toggle(d.id)} className={"lineup "+(save.active.includes(d.id)?"in-party":"")}>{save.active.includes(d.id)?"✓ IN BATTLE PARTY":"+ ADD TO BATTLE PARTY"}</button></>:<button onClick={()=>recruit(d.id)} disabled={save.stage<s.unlock} className="small-action">{save.stage>=s.unlock?<>RECRUIT · {money(cost)} BONES</>:"REACH LEVEL "+s.unlock}</button>}</article>})}</div></>}
    {tab==="camp"&&<><div className="page-title"><span>YOUR RESOURCE OUTPOST</span><h1>IDLE EXPEDITIONS</h1><p>Assign your dinosaurs an activity. Rewards accrue while you're away, capped at eight hours.</p></div><section className="camp-summary panel"><div><strong>{yields.minutes} MIN</strong><small>UNCLAIMED IDLE TIME</small></div><div><strong>{money(yields.bones)}</strong><small>BONES READY</small></div><div><strong>{yields.herbs+yields.stones}</strong><small>MATERIALS READY</small></div><button className="primary" onClick={claimIdle}>CLAIM REWARDS <ChevronRight size={16}/></button></section><div className="section-title"><div><span>GATHERING</span><h2>Choose an expedition</h2></div><small>8h offline cap</small></div><div className="job-grid">{[{id:"fossils",icon:"🦴",title:"Fossil Quarry",desc:"10 Bones per minute"},{id:"forage",icon:"🌿",title:"Forager's Route",desc:"1 Herb per minute"},{id:"stone",icon:"⛏️",title:"Ancient Stone",desc:"1 Stone every 2 minutes"}].map(j=><button className={save.idle.job===j.id?"active":""} key={j.id} onClick={()=>chooseJob(j.id)}><span>{j.icon}</span><h3>{j.title}</h3><p>{j.desc}</p><b>{save.idle.job===j.id?"● ACTIVE":"ASSIGN TEAM →"}</b></button>)}</div><div className="section-title"><div><span>CRAFTING</span><h2>Equipment upgrades</h2></div></div><div className="craft-grid"><div className="panel"><h3>⚔ Razor Claws · +10% Damage / Tier</h3><p>Current level: {save.idle.claws} · Cost: 220 Bones + 5 Stone</p><button className="small-action" onClick={()=>craft("claws")}>CRAFT CLAWS</button></div><div className="panel"><h3>🛡 Scale Guard · +12% Health / Tier</h3><p>Current level: {save.idle.guard} · Cost: 180 Bones + 8 Herbs</p><button className="small-action" onClick={()=>craft("guard")}>CRAFT ARMOUR</button></div></div><p className="muted-note">Inventory: {save.idle.herbs} Herbs · {save.idle.stones} Stone. Idle progression in this prototype is calculated locally; server-verified progression will come with cloud accounts.</p></>}
    {tab==="equipment"&&<EquipmentPage save={save} onEquip={equipToDino} onUnequip={removeFromDino} onUpgrade={upgradeItem} onSalvage={salvageItem}/>}

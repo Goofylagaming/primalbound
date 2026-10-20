@@ -18,6 +18,7 @@ function HoldGrowthButton({disabled,onStep,cost}){
   delay.current=null;interval.current=null;setHolding(false);
  }
  useEffect(()=>()=>{clearTimeout(delay.current);clearInterval(interval.current);},[]);
+ useEffect(()=>{if(disabled){clearTimeout(delay.current);clearInterval(interval.current);delay.current=null;interval.current=null;setHolding(false);}},[disabled]);
  return <button type="button" className={"growth-hold-button"+(holding?" holding":"")} disabled={disabled}
    title="Tap once for +1%. Hold down to upgrade repeatedly while you have enough Bones."
    onPointerDown={e=>{

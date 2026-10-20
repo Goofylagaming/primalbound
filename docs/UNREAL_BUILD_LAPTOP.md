@@ -10,7 +10,7 @@ This is the one-time setup to make the spare laptop our build worker. AI can pre
 
 ## One-time installations
 1. Install Epic Games Launcher and Unreal Engine **5.8**, matching `Primalbound.uproject` EngineAssociation.
-2. Install Visual Studio 2022 with **Game development with C++**, the Windows SDK and relevant C++ toolchain components.
+2. Install Visual Studio 2022 **17.14 or later** with **Game development with C++**, the Windows SDK and relevant C++ toolchain components (or Visual Studio 2026, supported by UE 5.8).
 3. Install Git for Windows. Consider Git LFS before adding 3D assets.
 4. Set a system environment variable named `UE_ROOT` to the actual installed Unreal root, e.g. `C:\Program Files\Epic Games\UE_5.8`.
 5. Prefer a Windows account dedicated to builds with ordinary permissions. Keep personal documents/secrets off the runner.
@@ -22,11 +22,13 @@ This is the one-time setup to make the spare laptop our build worker. AI can pre
 - During setup, add the extra label `primalbound-unreal`. Default labels `self-hosted`, `Windows`, and `X64` are added automatically.
 - Choose to run as a Windows service, so it can reconnect after a restart. Use an elevated PowerShell during configuration if installing a service.
 - Registration tokens are short-lived. Never commit or send tokens in chat.
-- In GitHub Settings > Actions > Runners, verify your laptop says **Idle**.
+- In GitHub Settings > Actions > Runners, verify your laptop says **Idle**. The custom label **primalbound-unreal** is essential because the job selects it.
+- For safety, keep the repository private and use a dedicated build account with limited permissions; self-hosted runners execute repository code on the laptop.
 
 ## Start an automated compile
 - Open https://github.com/Goofylagaming/primalbound/actions/workflows/primalbound-unreal-build.yml
-- Select **Run workflow** > **Compile**. It queues a job on your laptop.
+- First select **Run workflow** > **Check laptop**. It produces a diagnostic report containing RAM, CPU, graphics, disk capacity and whether Unreal/Git are installed. The check works before installing Unreal, but needs the GitHub runner connected.
+- After installing Unreal and Visual Studio, select **Run workflow** > **Compile**. It queues a real Unreal C++ build on your laptop.
 - If it fails, download the action's `Primalbound-Unreal-build-logs` artifact and/or inspect the job logs. AI can read the failure via the GitHub connector and propose fixes.
 - `Package` is intentionally blocked until an actual playable `.umap` level is committed.
 - Later, once compiling reliably, we can run builds on trusted main-branch pushes automatically. Do **not** enable PR-triggered jobs on this personal machine.

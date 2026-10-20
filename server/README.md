@@ -46,3 +46,27 @@ cd ../server && npm install && DATABASE_URL='postgres://...' PORT=3000 npm start
 - Automated account abuse controls beyond a single free server's in-process IP limits.
 - Server-authoritative battle rewards and economy before multiplayer/VIP/trading.
 - Dedicated production hostname and cutover from old URL after save-migration testing.
+
+
+## Current deployment — 20 October 2026
+
+- Static game: `primalbound-web-preview` at `https://primalbound-web-preview.onrender.com` (live).
+- Cloud account app: `primalbound-cloud-preview` at `https://primalbound-cloud-preview.onrender.com`, service `srv-dbbhn3c9v7es73f9n0p0` (deployed in setup-only mode).
+- Separate free PostgreSQL: `primalbound-cloud-preview-db`, ID `dpg-dbbgtm8u01pc73bb0ncg-a`, Singapore.
+- Free database expiration is **2026-11-19**; no Render-managed backups. Browser backup and up to 10 cloud revisions are NOT protection against expiry.
+- Database credentials are not exposed by our connected Render tools, so the final private-network binding must be completed in the Render Dashboard by the account owner.
+
+### One-time private DB connection (owner only, never paste credentials into chat)
+
+1. Open `https://dashboard.render.com/d/dpg-dbbgtm8u01pc73bb0ncg-a`.
+2. Open **Connect**, copy the **Internal Database URL**, not the External URL. Both the account service and PostgreSQL are in Singapore.
+3. Open `primalbound-cloud-preview` in Render, select **Environment** and add **DATABASE_URL** containing that internal URL; select **Save, rebuild, and deploy**.
+4. Wait for the account app's `/api/health` endpoint to report `accountsConfigured: true` and `/api/capabilities` to report `accounts: true`. Server startup automatically creates `pb_users`, `pb_sessions`, `pb_saves` and `pb_save_history` tables only in the Primalbound database.
+5. On the account preview, create a test account, upload a JSON-imported game save, sign out, sign back in, load it, and verify saved stage, inventory, dinosaur growth, hatchery eggs and talents.
+6. **Do not route production Hollow Valley visitors to cloud accounts before upgrading the free database to a backed-up durable plan.** After testing and upgrade, set `PRIMALBOUND_CLOUD_API_URL=https://primalbound-cloud-preview.onrender.com` on the Hollow Valley website service to enable namespaced `/primalbound/api` gateway routing.
+
+Cloud recoverability:
+- Each successful revision write retains the previous save, up to 10 on-server revisions.
+- Client offers a history browser and one-click recovery, plus separate per-account offline browser backups.
+- Concurrent writes require a current revision and return HTTP 409 on conflict.
+- The database snapshots are in the SAME database. Export JSON and implement external backups before treating it as durable.

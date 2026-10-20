@@ -14,7 +14,7 @@ export function expeditionCacheForTier(tierId){
   tierId:tier.id,max:tier.max,
   bones:Math.round(guardian.reward*8),
   essence:Math.round(guardian.essence*12),
-  shards:Math.max(10,Math.round(guardian.shards*15))
+  shards:Math.max(10,tier.id*75,Math.round(guardian.shards*15))
  };
 }
 

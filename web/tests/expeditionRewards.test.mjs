@@ -30,14 +30,14 @@ test("cache cannot be claimed until its guardian is defeated",()=>{
 });
 
 test("previously completed tiers can claim once without altering unrelated save progress",()=>{
- const initial=restore({...newSave(1000),stage:3050,bones:120,essence:3,shards:2,claimed:["original-claim"]});
+ const initial=restore({...newSave(1000),stage:2050,bones:120,essence:3,shards:2,claimed:["original-claim"]});
  const first=claimExpeditionCache(initial,1);
  assert.equal(first.ok,true);
  assert.equal(initial.bones,120);
  assert.equal(first.save.bones,120+first.reward.bones);
  assert.equal(first.save.essence,3+first.reward.essence);
  assert.equal(first.save.shards,2+first.reward.shards);
- assert.equal(first.save.stage,3050);
+ assert.equal(first.save.stage,2050);
  assert.ok(first.save.claimed.includes("original-claim"));
  assert.equal(claimExpeditionCache(first.save,1).ok,false);
  const second=claimExpeditionCache(first.save,2);

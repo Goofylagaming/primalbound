@@ -6,11 +6,12 @@ on:
   workflow_dispatch:
     inputs:
       build_mode:
-        description: "Compile checks, or package Windows game once levels exist"
+        description: "Check laptop first, compile Unreal, or package once levels exist"
         required: true
-        default: Compile
+        default: Check laptop
         type: choice
         options:
+          - Check laptop
           - Compile
           - Package
 
@@ -40,13 +41,17 @@ jobs:
         run: |
           Write-Host "Computer: $env:COMPUTERNAME"
           Write-Host "PowerShell: $($PSVersionTable.PSVersion)"
-          Write-Host "Git: $(git --version)"
+          if (Get-Command git -ErrorAction SilentlyContinue) { Write-Host "Git: $(git --version)" } else { Write-Warning "Git is not installed yet." }
           Write-Host "UE_ROOT: $env:UE_ROOT"
           if (-not $env:UE_ROOT) {
             Write-Warning "UE_ROOT not set; build script will try standard install folders."
           }
 
+      - name: Check laptop hardware and prerequisites
+        run: ./scripts/Test-PrimalboundLaptop.ps1
+
       - name: Build Primalbound
+        if: ${{ inputs.build_mode != 'Check laptop' }}
         run: ./scripts/Build-Primalbound.ps1 -Mode "${{ inputs.build_mode }}"
 
       - name: Upload Unreal logs

@@ -42,7 +42,7 @@ test("mutation slots capped at 3; Prime trait requires Prime",()=>{
  }
  assert.equal(acquireMutation(s,"rex","prime-resonance",species).ok,false);
  let other=advanced();assert.match(mutationEligibility(other,other.dinos.find(d=>d.id==="rex"),species.find(d=>d.id==="rex"),MUTATIONS.find(m=>m.id==="prime-resonance")),/Prime/);
- other={...other,dinos:other.dinos.map(d=>d.id==="rex"?{...d,prime:true}:d)};
+ other={...other,dinos:other.dinos.map(d=>d.id==="rex"?{...d,level:75,prime:true}:d)};
  assert.equal(acquireMutation(other,"rex","prime-resonance",species).ok,true);
 });
 test("mutation percentage bonuses translate into actual party combat power",()=>{
@@ -54,7 +54,7 @@ test("mutation percentage bonuses translate into actual party combat power",()=>
  assert.equal(Math.round(mutationBonus(s.dinos.find(d=>d.id==="rex")).attack*100),113);
 });
 test("every dungeon defines five increasing floors",()=>{
- assert.equal(DUNGEONS.length,3);
+ assert.equal(DUNGEONS.length,6);
  for(const dungeon of DUNGEONS){
   const floors=dungeonFloors(dungeon);
   assert.equal(floors.length,5);

@@ -1,6 +1,6 @@
 import React,{useEffect,useMemo,useRef,useState} from "react";
 import {Swords,Map,Users,Pickaxe,Flame,Trophy,Menu,X,Shield,Zap,Heart,Coins,ChevronRight,ChevronLeft,Lock,CheckCircle2,Search,Download,Upload,Play,Pause,RotateCcw,Crown,Star,ArrowUpCircle,Leaf,Dna,Castle} from "lucide-react";
-import {species,art,biomes,encounters,EXPEDITION_TIERS,money,recruitCost,newSave,restore,idleYield,speciesForDino} from "./game.js";
+import {species,art,biomes,encounters,EXPEDITION_TIERS,STAGES_PER_TIER,STAGES_PER_BIOME,campaignPosition,expeditionAscension,money,recruitCost,newSave,restore,idleYield,speciesForDino} from "./game.js";
 import {settleStamina,staminaNextIn,repeatStage,canAutoAdvance,DAILY_MISSIONS,dailyForNow,creditDaily,claimDaily} from "./progression.js";
 import {acquireMutation,enterDungeon,mutationBonus,combatPower} from "./endgame.js";
 import {MutationsPage,DungeonsPage} from "./EndgamePages.jsx";
@@ -29,10 +29,10 @@ export default function App(){
  const cloud=useCloudAccount(save,setSave,SAVE_KEY);
  const [tab,setTab]=useState("world");
  const [menuOpen,setMenuOpen]=useState(false);
- const [biome,setBiome]=useState(Math.min(biomes.length-1,Math.floor((Math.min(encounters.length,save.stage)-1)/50)));
- const [group,setGroup]=useState(Math.floor(((Math.min(encounters.length,save.stage)-1)%50)/10));
+ const [biome,setBiome]=useState(Math.min(biomes.length-1,campaignPosition(save.stage).biome));
+ const [group,setGroup]=useState(campaignPosition(save.stage).group);
  const [stage,setStage]=useState(Math.max(1,Math.min(encounters.length,save.stage)));
- const [expeditionTierIndex,setExpeditionTierIndex]=useState(Math.floor((Math.min(encounters.length,save.stage)-1)/200));
+ const [expeditionTierIndex,setExpeditionTierIndex]=useState(campaignPosition(save.stage).tierIndex);
  const [search,setSearch]=useState("");
  const [filter,setFilter]=useState("All");
  const [combat,setCombat]=useState(null);
@@ -47,7 +47,7 @@ export default function App(){
  useEffect(()=>{const timer=setInterval(()=>setTick(Date.now()),5000);return()=>clearInterval(timer);},[]);
  const showMessage=(s)=>{setMessage(s);window.setTimeout(()=>setMessage(""),3300)};
  const party=save.dinos.filter(d=>d.owned&&save.active.includes(d.id));
- const packPower=combatPower(party,save.idle,save.inventory,save.titans);
+ const packPower=combatPower(party,save.idle,save.inventory,save.titans)*expeditionAscension(save.stage);
  const owned=save.dinos.filter(d=>d.owned).length;
  const current=encounters[Math.max(0,Math.min(encounters.length-1,stage-1))];
  const visible=useMemo(()=>save.dinos.filter(d=>{const s=speciesForDino(d);return s&&(filter==="All"||filter==="Owned"&&d.owned||s.diet===filter)&&(s.name.toLowerCase().includes(search.toLowerCase())||s.species.toLowerCase().includes(search.toLowerCase()));}),[save.dinos,filter,search]);
@@ -56,9 +56,22 @@ export default function App(){
  const staminaNext=staminaNextIn(save.stamina,tick);
  const daily=dailyForNow(save.daily,tick);
  function changeTab(key){setTab(key);setMenuOpen(false);}
- function changeBiome(i){setBiome(i);setGroup(0);setExpeditionTierIndex(Math.floor(i/4));setStage(Math.min(i*50+50,Math.max(i*50+1,save.stage)));}
- function changeTier(i){if(i<0||i>=EXPEDITION_TIERS.length)return;setExpeditionTierIndex(i);const first=i*4;setBiome(first);setGroup(0);setStage(Math.min(first*50+50,Math.max(first*50+1,save.stage)));}
- function chooseStage(n){setStage(n);setGroup(Math.floor(((n-1)%50)/10));setBiome(Math.floor((n-1)/50));setExpeditionTierIndex(Math.floor((n-1)/200));}
+ function changeBiome(i){
+  if(!Number.isInteger(i)||i<0||i>=biomes.length)return;
+  const start=expeditionTierIndex*STAGES_PER_TIER+i*STAGES_PER_BIOME+1;
+  const selected=Math.max(start,Math.min(start+49,save.stage));
+  setBiome(i);setGroup(Math.floor((selected-start)/10));setStage(selected);
+ }
+ function changeTier(i){
+  if(!Number.isInteger(i)||i<0||i>=EXPEDITION_TIERS.length)return;
+  const tier=EXPEDITION_TIERS[i],selected=Math.max(tier.min,Math.min(tier.max,save.stage));
+  const position=campaignPosition(selected);
+  setExpeditionTierIndex(i);setBiome(position.biome);setGroup(position.group);setStage(selected);
+ }
+ function chooseStage(n){
+  const position=campaignPosition(n);
+  setStage(position.global);setGroup(position.group);setBiome(position.biome);setExpeditionTierIndex(position.tierIndex);
+ }
  function breedParents(first,second){
   const result=breedEgg(save,first,second,species,Date.now());
   if(!result.ok){showMessage(result.reason);return;}
@@ -278,20 +291,34 @@ export default function App(){
     <button aria-label="Dismiss save migration reminder" className="migration-dismiss" onClick={()=>{setMigrationHidden(true);localStorage.setItem("primalbound-migration-hint-dismissed","yes");}}>✕</button>
    </div>}
    {tab==="world"&&<>
-    <section className="hero" style={{backgroundImage:biome<art.biome.length?`linear-gradient(90deg,rgba(6,22,14,.97),rgba(9,26,16,.76) 48%,rgba(9,26,16,.07)),url("${art.biome[biome]}")`:`radial-gradient(circle at 80% 30%,hsl(${(biome*44)%360} 35% 30%),transparent 56%),linear-gradient(130deg,#101b17,hsl(${(biome*44)%360} 35% 14%),#08130d)`}}><div><span className="eyebrow">CHAPTER {biome+1} · THE PRIME AGE</span><h1>{biomes[biome].name.toUpperCase()}</h1><p>{biomes[biome].subtitle}. Lead a pack of ancient creatures through 50 encounters and mighty guardians.</p><div className="hero-tags"><span>🌍 {biomes.length} BIOMES</span><span>⚔ {encounters.length} LEVELS</span><span>🦖 {species.length} SPECIES</span></div></div></section>
+    <section className="hero" style={{backgroundImage:biome<art.biome.length?`linear-gradient(90deg,rgba(6,22,14,.97),rgba(9,26,16,.76) 48%,rgba(9,26,16,.07)),url("${art.biome[biome]}")`:`radial-gradient(circle at 80% 30%,hsl(${(biome*44)%360} 35% 30%),transparent 56%),linear-gradient(130deg,#101b17,hsl(${(biome*44)%360} 35% 14%),#08130d)`}}><div><span className="eyebrow">EXPEDITION TIER {expeditionTierIndex+1} · BIOME {biome+1}</span><h1>{biomes[biome].name.toUpperCase()}</h1><p>{biomes[biome].subtitle}. Lead a pack of ancient creatures through 50 encounters and mighty guardians. Each expedition tier contains 1,000 levels across all 20 biomes.</p><div className="hero-tags"><span>🌍 {biomes.length} BIOMES</span><span>⚔ {encounters.length} LEVELS</span><span>🦖 {species.length} SPECIES</span></div></div></section>
     <div className="world-settings"><div><Star size={17}/><span><b>AUTO-ADVANCE</b><small>Continue after a victory when your pack power exceeds the next stage's threat.</small></span></div><button type="button" role="switch" aria-checked={save.autoAdvance} className={save.autoAdvance?"enabled":""} onClick={()=>setSave(s=>({...s,autoAdvance:!s.autoAdvance}))}>{save.autoAdvance?"ON":"OFF"}</button></div>
-    <div className="section-title"><div><span>THE GREAT EXPEDITIONS · 1,000 STAGES</span><h2>Choose your expedition tier</h2></div><small>{Math.min(encounters.length,save.stage-1)}/{encounters.length} cleared</small></div>
-    <div className="expedition-tiers">{EXPEDITION_TIERS.map((tier,i)=><button key={tier.id} className={(expeditionTierIndex===i?"selected ":"")+(save.stage<tier.min?"locked":"unlocked")} onClick={()=>changeTier(i)}>
-      <span className="tier-index">0{tier.id}</span><span><strong>{tier.name.toUpperCase()}</strong><small>{tier.title} · LEVELS {tier.min}–{tier.max}</small><small>REWARDS ×{tier.rewardMultiplier}</small></span>
-      {save.stage<tier.min?<Lock size={14}/>:<CheckCircle2 size={15}/>}
-    </button>)}</div>
-    <div className="section-title"><div><span>{EXPEDITION_TIERS[expeditionTierIndex].name.toUpperCase()} · 200 LEVELS</span><h2>Choose your biome</h2></div><small>{Math.max(0,Math.min(200,save.stage-1-expeditionTierIndex*200))}/200 cleared</small></div>
-    <div className="biomes expedition-biomes">{biomes.slice(expeditionTierIndex*4,expeditionTierIndex*4+4).map((b,local)=>{const i=expeditionTierIndex*4+local;return <button key={b.id} className={biome===i?"selected":""} onClick={()=>changeBiome(i)}><strong>{b.icon}</strong><span><small>BIOME {i+1} / {biomes.length}</small><b>{b.name}</b><small>{Math.max(0,Math.min(50,save.stage-i*50-1))}/50 CLEARED</small></span>{save.stage<=i*50?<Lock size={15}/>:<ChevronRight size={15}/>}</button>})}</div>
-    <div className="section-title"><div><span>{biomes[biome].name.toUpperCase()} · 50 LEVELS</span><h2>Expedition trail</h2></div><small>LV {stage-biome*50}/50</small></div>
-    <div className="world-grid"><section className="panel"><div className="panel-heading"><span><Map size={17}/> {biomes[biome].name.toUpperCase()}</span><small>CHAPTER {biome+1}</small></div><div className="groups">{[0,1,2,3,4].map(i=><button className={group===i?"active":""} key={i} onClick={()=>{setGroup(i);setStage(biome*50+i*10+1)}}>LV {i*10+1}–{(i+1)*10}</button>)}</div><div className="stages">{Array.from({length:10},(_,i)=>{const n=biome*50+group*10+i+1,e=encounters[n-1];return <button key={n} onClick={()=>setStage(n)} className={(stage===n?"picked ":"")+(e.boss?"boss":"")}><span>{n>save.stage?"🔒":e.boss?"👑":"🦖"}</span><b>LV {e.level}</b><small>{n<save.stage?"CLEARED":n===save.stage?"READY":"LOCKED"}</small></button>})}</div><div className="panel-footer">Guardian every 10 levels · Final biome titan at level 50 · Tier-scaled rewards</div></section>
+    <div className="section-title"><div><span>THE GREAT EXPEDITIONS · {EXPEDITION_TIERS.length} × 1,000 LEVELS</span><h2>Choose your expedition tier</h2></div><small>{money(Math.min(encounters.length,save.stage-1))}/{money(encounters.length)} cleared</small></div>
+    <div className="expedition-tiers">{EXPEDITION_TIERS.map((tier,i)=>{
+      const cleared=Math.max(0,Math.min(STAGES_PER_TIER,save.stage-tier.min));
+      return <button key={tier.id} className={(expeditionTierIndex===i?"selected ":"")+(save.stage<tier.min?"locked":"unlocked")} onClick={()=>changeTier(i)}>
+       <span className="tier-index">{String(tier.id).padStart(2,"0")}</span><span><strong>{tier.name.toUpperCase()}</strong><small>{tier.title} · LEVELS {money(tier.min)}–{money(tier.max)}</small><small>{cleared}/1,000 cleared · {tier.id===1?"WILDLANDS REWARDS":"UPGRADED REWARDS ×"+tier.rewardMultiplier}</small></span>
+       {save.stage<tier.min?<Lock size={14}/>:cleared===STAGES_PER_TIER?<CheckCircle2 size={15}/>:<ChevronRight size={15}/>}
+      </button>;
+    })}</div>
+    <div className="section-title"><div><span>{EXPEDITION_TIERS[expeditionTierIndex].name.toUpperCase()} · 20 BIOMES × 50 LEVELS</span><h2>Choose your biome</h2></div><small>{Math.max(0,Math.min(STAGES_PER_TIER,save.stage-1-expeditionTierIndex*STAGES_PER_TIER))}/1,000 cleared</small></div>
+    <div className="biomes expedition-biomes">{biomes.map((b,i)=>{
+      const first=expeditionTierIndex*STAGES_PER_TIER+i*STAGES_PER_BIOME+1;
+      return <button key={b.id} className={biome===i?"selected":""} onClick={()=>changeBiome(i)}>
+       <strong>{b.icon}</strong><span><small>BIOME {i+1} / {biomes.length}</small><b>{b.name}</b><small>{Math.max(0,Math.min(50,save.stage-first))}/50 CLEARED</small></span>{save.stage<first?<Lock size={15}/>:<ChevronRight size={15}/>}
+      </button>;
+    })}</div>
+    <div className="section-title"><div><span>{biomes[biome].name.toUpperCase()} · {EXPEDITION_TIERS[expeditionTierIndex].name.toUpperCase()}</span><h2>Expedition trail</h2></div><small>BIOME LV {current.level}/50 · TIER LV {current.tierLevel}/1,000</small></div>
+    <div className="world-grid"><section className="panel"><div className="panel-heading"><span><Map size={17}/> {biomes[biome].name.toUpperCase()}</span><small>BIOME {biome+1} · TIER {expeditionTierIndex+1}</small></div><div className="groups">{[0,1,2,3,4].map(i=><button className={group===i?"active":""} key={i} onClick={()=>{
+      setGroup(i);setStage(expeditionTierIndex*STAGES_PER_TIER+biome*STAGES_PER_BIOME+i*10+1);
+    }}>LV {i*10+1}–{(i+1)*10}</button>)}</div>
+    <div className="stages">{Array.from({length:10},(_,i)=>{
+      const n=expeditionTierIndex*STAGES_PER_TIER+biome*STAGES_PER_BIOME+group*10+i+1,e=encounters[n-1];
+      return <button key={n} onClick={()=>setStage(n)} className={(stage===n?"picked ":"")+(e.boss?"boss":"")}><span>{n>save.stage?"🔒":e.boss?"👑":"🦖"}</span><b>LV {e.level}</b><small>{n<save.stage?"CLEARED":n===save.stage?"READY":"LOCKED"}</small></button>;
+    })}</div><div className="panel-footer">Each tier has 1,000 stages · Guardian every 10 levels · Better rewards and tougher enemies at each tier</div></section>
     <section className="panel encounter"><div className="panel-heading"><span>ENCOUNTER {String(current.level).padStart(2,"0")}/50</span><small>{stage<save.stage?"✓ CLEARED":stage===save.stage?"● READY":"🔒 LOCKED"}</small></div><div className="encounter-art"><Portrait id={current.creature} name={current.enemy} prime={current.boss}/></div><h3>{current.name}</h3>{current.boss&&<div className="boss-label"><Crown size={13}/> GUARDIAN ENCOUNTER</div>}<small>HOSTILE CREATURE</small><div className="enemy-title"><Swords size={18}/>{current.enemy}</div><div className="meter-caption"><span>Enemy threat</span><b>{money(current.power)} PWR</b></div><div className="meter"><div style={{width:Math.min(100,current.power/20)+"%"}}/></div><div className="loot"><span><Coins size={15}/> +{money(current.reward)} Bones</span><span><Zap size={15}/> +{current.essence} Prime</span>{current.boss&&<span><Dna size={15}/> +{current.shards} repeat Shards</span>}</div>{current.boss&&stage>=save.stage&&<div className="first-clear-reward"><Crown size={15}/> FIRST CLEAR BONUS <b>+{money(current.firstClear.bones)} Bones · +{current.firstClear.essence} Prime · +{current.firstClear.shards} Shards</b></div>}<button className="primary" disabled={stage>save.stage} onClick={()=>startBattle(stage)}><Swords size={17}/>{stage>save.stage?"CLEAR PREVIOUS STAGE":"ENTER AUTO BATTLE"}<ChevronRight size={16}/></button>
     {stage<save.stage&&<div className="repeat-runs"><div className="repeat-title"><Flame size={15}/><b>REPEAT CLEARED STAGE</b><small>{stamina.value} stamina ready · 1 per run</small></div><div className="repeat-buttons"><button disabled={stamina.value<5} onClick={()=>sweepStage(5)}><b>5× RUN</b><small><Flame size={13}/> 5 stamina</small></button><button disabled={stamina.value<10} onClick={()=>sweepStage(10)}><b>10× RUN</b><small><Flame size={13}/> 10 stamina</small></button></div><div className="repeat-tip">Each sweep grants the stage's standard Bones and Prime rewards. Stamina restores every 5 minutes.</div></div>}
-    <div className="pack-power"><Shield size={16}/> PACK POWER <b>{money(packPower)}</b></div></section></div>
+    <div className="pack-power"><Shield size={16}/> PACK POWER <b>{money(packPower)}</b>{expeditionAscension(save.stage)>1&&<small> · TIER ASCENSION ×{expeditionAscension(save.stage).toFixed(2)}</small>}</div></section></div>
    </>}
    {tab==="growth"&&<GrowthPage save={save} onTrain={train} onGrow={grow} onPrime={awaken}/>}
    {tab==="hatchery"&&<HatcheryPage save={save} onBreed={breedParents} onHatch={hatchBaby} onActivate={deployHatchling} onRename={renameBaby} now={tick}/>}

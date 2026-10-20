@@ -1,0 +1,133 @@
+import React,{useState} from "react";
+import {Swords,Pause,Play,Lock,X,Zap,Shield,Heart,FastForward,VolumeX,ChevronRight,Skull,Crown,Leaf} from "lucide-react";
+import {art,biomes,money,speciesForDino} from "./game.js";
+import {speciesIdOf} from "./breeding.js";
+import {isPrimeActive} from "./growth.js";
+import {gearDefinition} from "./equipment.js";
+import {battleAppearance,battleHeadline,healthPercent} from "./battleView.js";
+import "./battlePresentation.css";
+
+const fallback={rex:"🦖",tri:"🦕",stego:"🦕",deino:"🐊",ptera:"🪽",anky:"🦕",giga:"🦖"};
+function DinoActor({id,name,prime=false,enemy=false,index=0,lead=false}){
+  const [failed,setFailed]=useState(false);
+  const image=art.creature[id];
+  return <div className={["pb-actor",enemy?"pb-actor-enemy":"pb-actor-hero",prime?"is-prime":"",lead?"is-lead":""].filter(Boolean).join(" ")}
+    style={{"--actor-index":index}} aria-label={name} title={name}>
+    <div className="pb-actor-glow" aria-hidden="true"/>
+    <div className="pb-actor-shadow" aria-hidden="true"/>
+    <div className="pb-actor-model">
+      {image&&!failed?<img src={image} alt={name} onError={()=>setFailed(true)} draggable="false"/>:<span role="img" aria-label={name}>{fallback[id]||"🦖"}</span>}
+    </div>
+    <div className="pb-actor-plinth" aria-hidden="true"/>
+    {!enemy&&<div className="pb-actor-name">{prime&&<span>✦ </span>}{name}</div>}
+  </div>;
+}
+function HealthBar({value,max,enemy=false}){
+  const percent=healthPercent(value,max);
+  return <div className={enemy?"pb-health enemy":"pb-health"}>
+    <div className="pb-health-track" role="progressbar" aria-label={enemy?"Enemy health":"Pack health"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(percent)}>
+      <div className="pb-health-fill" style={{width:percent+"%"}}/>
+    </div>
+    <span>{money(value)} <em>/ {money(max)} HP</em></span>
+  </div>;
+}
+export default function BattlePresentation({combat,encounter,party,paused,speed,onSpeed,onPause,onClose,onContinue,onStopAuto}){
+  const [minimalFx,setMinimalFx]=useState(false);
+  const scene=battleAppearance(encounter.biome);
+  const biome=biomes[encounter.biome];
+  const event=combat.last||null;
+  const tickKey=String(combat.index)+"-"+String(combat.turn);
+  const name=encounter.enemy;
+  const lead=event?.lead||party[0]?.id;
+  const leadDino=party.find(d=>d.id===lead);
+  const skill=leadDino&&speciesForDino(leadDino)?.ability;
+  const fx=event&&!minimalFx&&!paused;
+  return <div className="pb-battle-shade">
+    <section className={"pb-battle-modal"+(encounter.boss?" boss-battle":"")+(minimalFx?" minimal-fx":"")+(paused?" is-paused":"")} role="dialog" aria-modal="true" aria-labelledby="pb-battle-heading"
+      style={{"--pb-glow":scene.glow,"--pb-sky":scene.sky,"--pb-mist":scene.mist,"--pb-beat":(speed===2?450:940)+"ms"}}>
+      <header className="pb-battle-header">
+        <div className="pb-battle-identity">
+          <div className="pb-battle-mark"><Swords size={23}/></div>
+          <div>
+            <small>{biome?.name?.toUpperCase()||"WILDERNESS"} <span> / </span> STAGE {encounter.global} OF 750</small>
+            <h2 id="pb-battle-heading">{encounter.boss?"GUARDIAN ENCOUNTER":"WILDERNESS ENCOUNTER"} <span>· ROUND {combat.turn+1}</span></h2>
+          </div>
+        </div>
+        <div className="pb-battle-controls">
+          <button type="button" className="pb-control pb-fx-button" aria-pressed={minimalFx} onClick={()=>setMinimalFx(v=>!v)} title="Toggle combat visual effects"><Zap size={14}/><span>{minimalFx?"FX OFF":"FX ON"}</span></button>
+          {!combat.ended&&<>
+            <button type="button" className="pb-control" onClick={onSpeed} title="Battle speed" aria-label={"Battle speed "+speed+" times"}><FastForward size={14}/><span>{speed}×</span></button>
+            <button type="button" className="pb-control" onClick={onPause} title={paused?"Resume battle":"Pause battle"} aria-label={paused?"Resume battle":"Pause battle"}>{paused?<Play size={16}/>:<Pause size={16}/>}</button>
+          </>}
+          <button type="button" className="pb-control pb-close" onClick={onClose} title={combat.ended?"Close battle":"Finish the battle before leaving"} aria-label={combat.ended?"Close battle":"Battle in progress"}>{combat.ended?<X size={18}/>:<Lock size={15}/>}</button>
+        </div>
+      </header>
+
+      <div className="pb-cinematic-arena">
+        <div className="pb-arena-backdrop" style={{backgroundImage:'url("'+(art.biome[encounter.biome%art.biome.length]||"")+'")'}}/>
+        <div className="pb-arena-atmosphere" aria-hidden="true"/>
+        <div className="pb-arena-mist" aria-hidden="true"/>
+        <div className="pb-arena-light" aria-hidden="true"/>
+        <div className="pb-arena-ground" aria-hidden="true"/>
+        <div className="pb-arena-ring" aria-hidden="true"/>
+        <div className="pb-arena-particles" aria-hidden="true">{Array.from({length:10},(_,i)=><i key={i} style={{"--i":i}}/>)}</div>
+
+        <div className="pb-team-hud">
+          <div className="pb-hud-kicker"><Leaf size={11}/> YOUR WARPACK <strong>{party.length} / 3</strong></div>
+          <HealthBar value={combat.heroHP} max={combat.heroMax}/>
+        </div>
+        <div className="pb-enemy-hud">
+          <div className="pb-hud-kicker">{encounter.boss?<Crown size={13}/>:<Skull size={13}/>} {encounter.boss?"BOSS":"ENEMY"} <strong>LV {encounter.level}</strong></div>
+          <h3>{name}</h3>
+          <HealthBar enemy value={combat.enemyHP} max={combat.enemyMax}/>
+        </div>
+
+        <div className="pb-combat-actors">
+          <div className={"pb-player-formation pb-party-"+Math.min(party.length,3)}>
+            {party.slice(0,3).map((d,i)=><DinoActor key={d.id} id={speciesIdOf(d)} name={d.name||speciesForDino(d)?.name||"Dinosaur"} prime={isPrimeActive(d)} index={i} lead={d.id===lead}/>)}
+          </div>
+          <div className="pb-battle-sigil" aria-hidden="true"><Swords size={23}/></div>
+          <div className="pb-enemy-formation"><DinoActor id={encounter.creature} name={name} enemy prime={encounter.boss}/></div>
+        </div>
+
+        {combat.turn>0&&<div className="pb-hit-effects" key={tickKey} aria-hidden="true">
+          <div className="pb-hero-attack" />
+          <div className="pb-impact-flash"/>
+          <div className="pb-damage-number pb-enemy-damage">−{money(event?.damage||0)}</div>
+          {event?.reply>0&&<><div className="pb-enemy-attack"/><div className="pb-damage-number pb-hero-damage">−{money(event.reply)}</div></>}
+          {event?.heal>0&&<div className="pb-damage-number pb-heal-number">+{money(event.heal)} <Heart size={13}/></div>}
+          {event?.stunned&&<div className="pb-status-stun"><Zap size={14}/> STUNNED</div>}
+        </div>}
+
+        {paused&&<div className="pb-arena-paused"><Pause size={21}/><span>BATTLE PAUSED</span></div>}
+        {combat.ended&&<div className={"pb-arena-finished "+(combat.victory?"is-victory":"is-defeat")}>
+          <div className="pb-result-emblem">{combat.victory?<Crown size={30}/>:<Skull size={29}/>}</div>
+          <strong>{combat.victory?"VICTORY":"DEFEAT"}</strong>
+          <small>{combat.victory?"THE WARPACK PREVAILS":"REGROUP AND RETURN STRONGER"}</small>
+        </div>}
+        {!combat.ended&&<div className="pb-scene-caption"><span className="pb-live-dot"/> {paused?"BATTLE HALTED":event?battleHeadline(event,leadDino&&speciesForDino(leadDino)):"YOUR PACK TAKES THE FIELD"} </div>}
+      </div>
+
+      <div className="pb-battle-bottom">
+        <div className="pb-chronicle">
+          <div className="pb-chronicle-title"><Zap size={13}/> LIVE COMBAT LOG <span>ROUND {combat.turn+1}</span></div>
+          <div className="pb-chronicle-messages" role="log" aria-live="off">{combat.feed.slice(-4).map((line,i)=><p key={i}>{line}</p>)}</div>
+        </div>
+        <div className="pb-battle-status">
+          {combat.ended?<>
+            <small>{combat.victory?"ENCOUNTER CLEARED":"ENCOUNTER FAILED"}</small>
+            <strong>{combat.victory?"REWARDS EARNED":"REBUILD YOUR PACK"}</strong>
+            <p>{combat.victory?<>{money(encounter.reward)} Bones · {encounter.essence} Prime Essence{encounter.boss?" · Mutation Shards":""}{combat.lootDrops?.length?" · "+combat.lootDrops.map(x=>gearDefinition(x.baseId)?.name).join(", "):""}</>:"Train, evolve or upgrade your dinosaurs and try again."}</p>
+            <button className="pb-continue" onClick={onContinue}>{combat.autoNext?"AUTO-ADVANCE STARTING…":"CONTINUE JOURNEY"} <ChevronRight size={16}/></button>
+            {combat.autoNext&&<button className="pb-stop-auto" onClick={onStopAuto}>STOP AUTO-ADVANCE</button>}
+          </>:<>
+            <div className="pb-status-orb"><Swords size={26}/></div>
+            <strong>{paused?"HOLDING POSITION":"AUTO BATTLE ACTIVE"}</strong>
+            <p>{paused?"Resume to continue the fight.":"Your dinosaurs fight as a team. Abilities, gear and mutations determine the result."}</p>
+            <div className="pb-round-indicator"><span className="pb-live-dot"/> {speed}× BATTLE SPEED</div>
+          </>}
+        </div>
+      </div>
+    </section>
+  </div>;
+}

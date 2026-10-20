@@ -1,3 +1,4 @@
+import "./bulkControls.css";
 import React,{useEffect,useRef,useState} from "react";
 import {Dna,ArrowUpCircle,Lock,CheckCircle2,Crown,Coins,Zap,Heart,Swords,Users} from "lucide-react";
 import {art,money,speciesForDino} from "./game.js";

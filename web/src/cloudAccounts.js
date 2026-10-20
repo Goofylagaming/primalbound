@@ -60,9 +60,9 @@ export function useCloudAccount(save,setSave,guestSaveKey){
   return ()=>{cancelled=true};
  },[]);
  useEffect(()=>{
-  if(!user){
+  if(!connected){
    localStorage.setItem(guestSaveKey,JSON.stringify(save));
-  }else if(connected){
+  }else if(user){
    localStorage.setItem(ACCOUNT_BACKUP(user.id),JSON.stringify(save));
   }
  },[save,user,connected,guestSaveKey]);
@@ -153,7 +153,7 @@ export function useCloudAccount(save,setSave,guestSaveKey){
   setError("");
   if(connected){
    await syncNow();
-   if(queue.current||sync==="error"){setError("Cloud save not confirmed. Export a backup before signing out.");return;}
+   if(queue.current||!connectedRef.current){setError("Cloud save not confirmed. Export a backup before signing out.");return;}
   }
   try{await request("/api/auth/logout",{method:"POST",body:{}});}
   catch(err){setError(err.message);return;}

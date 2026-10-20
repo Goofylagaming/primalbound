@@ -162,7 +162,7 @@ export const encounters=EXPEDITION_TIERS.flatMap((tier,tierIndex)=>biomes.flatMa
    Math.round((91000+tierLevel*100+(boss?tierLevel*47:0))*Math.pow(2.15,tierIndex-1));
   const essence=tierIndex===0?
    Math.round((boss?2+biome*3+Math.floor(level/10):Math.floor(level/9))*Math.sqrt(oldMultiplier)):
-   Math.round((75+tierLevel*.11+(boss?20+tierLevel*.1:0))*Math.pow(1.6,tierIndex-1));
+   Math.round((65+tierLevel*.04+(boss?20+tierLevel*.05:0))*Math.pow(1.8,tierIndex-1));
   const shards=boss?(tierIndex===0?Math.floor((global-1)/200)+1:Math.round(4*Math.pow(1.55,tierIndex-1))):0;
   const firstClear={bones:boss?Math.round(reward*(finalGuardian?.9:.35)):0,
    essence:boss?(tierIndex===0?(Math.floor((global-1)/200)+1)*(finalGuardian?3:1):tier.id*(finalGuardian?4:2)):0,

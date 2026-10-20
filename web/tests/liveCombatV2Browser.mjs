@@ -3,7 +3,7 @@ import fs from "node:fs";
 import {chromium} from "playwright";
 
 const browser=await chromium.launch({headless:true});
-const base="https://hollowvalleyisle.com/primalbound/";
+const base="https://hollowvalleyisle.com/primalbound/?campaign=ten-full-tiers-20261021";
 fs.mkdirSync("combat-v2-smoke-shots",{recursive:true});
 try{
  for(const device of [{name:"desktop",width:1360,height:940,mobile:false},{name:"phone",width:390,height:844,mobile:true}]){

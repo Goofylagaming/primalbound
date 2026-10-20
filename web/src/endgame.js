@@ -6,6 +6,7 @@
 import {settleStamina,spendStamina} from "./progression.js";
 import {equipmentStats} from "./equipment.js";
 import {growthBonuses,isPrimeActive,effectiveGrowthStats} from "./growth.js";
+import {talentBonuses,titanPowerBonus} from "./legacySystems.js";
 
 export const MUTATION_LIMIT=3;
 export const MUTATIONS=[
@@ -103,9 +104,9 @@ export function enterDungeon(save,id,packPower,now=Date.now()){
  };
  return {ok:true,victory,challenge:dungeon,floors,floorsCleared,reward,save:next};
 }
-export function combatPower(team,gear={claws:0,guard:0},inventory=null){
+export function combatPower(team,gear={claws:0,guard:0},inventory=null,titans=null){
  return team.reduce((sum,d)=>{
-  const bonuses=mutationBonus(d),growth=growthBonuses(d),base=effectiveGrowthStats(d),equipment=equipmentStats(d.id,inventory);
-  return sum+((base.atk*bonuses.attack*growth.attack+equipment.attack)*2)+((base.hp*bonuses.hp*growth.hp+equipment.hp)*.1)+(d.level-1)*9+(isPrimeActive(d)?65:0)+(gear.claws||0)*12+(gear.guard||0)*14;
+  const bonuses=mutationBonus(d),growth=growthBonuses(d),talent=talentBonuses(d),base=effectiveGrowthStats(d),equipment=equipmentStats(d.id,inventory);
+  return sum+((base.atk*bonuses.attack*growth.attack*talent.attack*titanPowerBonus(titans)+equipment.attack)*2)+((base.hp*bonuses.hp*growth.hp*talent.hp+equipment.hp)*.1)+(d.level-1)*9+(isPrimeActive(d)?65:0)+(gear.claws||0)*12+(gear.guard||0)*14;
  },0);
 }

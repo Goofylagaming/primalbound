@@ -54,6 +54,7 @@ export default function AccountPanel({cloud,save}){
      <div><span><Upload size={19}/> CURRENT DEVICE</span><strong>Stage {Math.max(1,(save.stage||1)-1)}</strong><small>{money(save.bones||0)} Bones · {money(save.wins||0)} victories</small><small>Import a JSON backup in the Legacy tab first if moving from the old website.</small></div>
     </div>
     <div className="account-actions"><button disabled={!hasCloud||busy} onClick={()=>action(cloud.loadRemote)}><Download size={18}/> LOAD CLOUD PROGRESS</button><button disabled={busy} onClick={()=>action(cloud.uploadDevice)}><Upload size={18}/> {hasCloud?"REPLACE CLOUD WITH DEVICE":"UPLOAD THIS DEVICE TO CLOUD"}</button></div>
+    {cloud.hasLocalAccountBackup()&&<button className="account-local-recovery" disabled={busy} onClick={()=>action(async()=>{cloud.loadDeviceBackup();})}><RefreshCw size={15}/> RESTORE AN UNSYNCED LOCAL BACKUP FROM THIS DEVICE</button>}
     <p className="account-footnote"><AlertTriangle size={14}/> Previous progress on primalbound-web-preview.onrender.com cannot automatically transfer to a different address. Export your JSON from the old game's Legacy tab, then import it on the cloud preview before uploading.</p>
     <button className="account-link" disabled={busy} onClick={()=>action(cloud.logout)}><LogOut size={14}/> SIGN OUT</button>
    </div>:<div className="account-content">
@@ -61,6 +62,14 @@ export default function AccountPanel({cloud,save}){
     <div className="account-connected"><CheckCircle2 size={25}/><div><h2>{cloud.sync==="saved"?"PROGRESS SYNCED":cloud.sync==="saving"?"SAVING PROGRESS":"CLOUD SAVE CONNECTED"}</h2><p>Cloud progress is saved under your username, with a separate local backup for this device.</p></div></div>
     <div className="account-details"><div><b>Campaign Stage</b><span>{Math.max(1,save.stage-1)}</span></div><div><b>Dinosaur Collection</b><span>{save.dinos.filter(d=>d.owned).length}</span></div><div><b>Sync Status</b><span>{cloud.sync.toUpperCase()}</span></div><div><b>Last Saved</b><span>{cloud.lastSynced?new Date(cloud.lastSynced).toLocaleString("en-AU"):"Initialising"}</span></div></div>
     <div className="account-actions"><button disabled={busy} onClick={()=>action(cloud.syncNow)}><RefreshCw size={16}/> SAVE TO CLOUD NOW</button><button disabled={busy} onClick={()=>action(cloud.logout)}><LogOut size={16}/> SIGN OUT</button></div>
+    <section className="cloud-history">
+      <div><h3>RECOVER AN EARLIER SAVE</h3><button disabled={busy} onClick={()=>action(cloud.refreshHistory)}><RefreshCw size={14}/> REFRESH</button></div>
+      <p>Up to ten previous cloud revisions are kept in this account's database. This is not a replacement for an exported JSON backup.</p>
+      {cloud.history.length===0?<small>No earlier cloud revisions have been recorded.</small>:cloud.history.map(h=><div className="cloud-history-row" key={h.revision}>
+        <span><b>Revision {h.revision} · Stage {h.stage}</b><small>{money(h.bones)} Bones · {new Date(h.savedAt).toLocaleString("en-AU")}</small></span>
+        <button disabled={busy} onClick={()=>action(()=>cloud.recoverRevision(h.revision))}>RESTORE</button>
+      </div>)}
+    </section>
     {cloud.sync==="error"&&<p className="account-footnote"><AlertTriangle size={15}/> Cloud saving was interrupted. Your browser copy is retained; export a JSON backup before closing this page.</p>}
    </div>}
   </section>

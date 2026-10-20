@@ -354,3 +354,88 @@ nav button:hover,nav button.active{background:#28472e;color:#d9f1c4}
 @media(max-width:1250px){.growth-track{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:970px){.growth-layout{grid-template-columns:1fr}.growth-dino-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-height:300px}}
 @media(max-width:720px){.growth-track{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.growth-layout{gap:10px}.growth-selector,.growth-detail{padding:12px}.growth-dino-options{grid-template-columns:repeat(2,minmax(0,1fr))}.growth-head{gap:9px}.growth-portrait{width:95px;height:108px}.growth-head h2{font-size:19px}.growth-head strong{font-size:18px}.growth-next,.growth-prime{flex-wrap:wrap}.growth-next button,.growth-prime button{width:100%}.growth-reward{padding:10px}.growth-reward h3{font-size:12px}}
+
+
+/* Dinos can spend growth-earned talent points in three distinct paths */
+.legacy-page{padding-bottom:42px}
+.talent-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.talent-overview>div{display:flex;flex-direction:column;gap:7px;background:#1b3427;border:1px solid #4b7050;border-radius:9px;padding:17px}
+.talent-overview svg{color:#c6e5a8}.talent-overview strong{font:700 23px Cinzel,serif;color:#e0f0c5}
+.talent-overview small{font-size:10px;letter-spacing:.6px;color:#abc9b0}
+.talent-layout{display:grid;grid-template-columns:255px minmax(0,1fr);gap:14px;align-items:start}
+.talent-select,.talent-board{padding:15px;min-width:0}
+.talent-select h2{font-size:14px}.talent-select>div{display:flex;flex-direction:column;gap:7px;max-height:750px;overflow-y:auto}
+.talent-select button{display:flex;gap:9px;align-items:center;width:100%;text-align:left;padding:8px;border:1px solid #4c6a4c;border-radius:8px;background:#1b3326;color:#dfebd3}
+.talent-select button.selected{border-color:#bcdf9e;background:#304f38}
+.legacy-portrait{width:46px;height:46px;display:grid;place-items:center;background:#2a4934;border:1px solid #5b7856;border-radius:7px;overflow:hidden;flex-shrink:0}
+.legacy-portrait img{width:100%;height:100%;object-fit:cover}
+.legacy-portrait>span{font-size:25px}
+.talent-select button>span:last-child{display:flex;flex-direction:column;gap:4px;min-width:0}
+.talent-select b{font-size:12px}
+.talent-select small{font-size:9px;color:#b7c8ad}
+.talent-board>header{display:flex;align-items:center;gap:13px;border-bottom:1px solid #476148;padding-bottom:17px}
+.talent-board>header .legacy-portrait{width:84px;height:84px}
+.talent-board>header span{font-size:10px;color:#c1daa9}.talent-board h2{margin:8px 0;font-size:23px}
+.talent-board>header p{font-size:11px;color:#b3c9b2;margin:0}
+.talent-total{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}
+.talent-total span{display:flex;gap:6px;align-items:center;background:#274432;border:1px solid #557253;border-radius:6px;padding:9px;font-size:11px;color:#d4e6c3}
+.talent-branches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.talent-branch{background:#1c3727;border:1px solid #4d6e52;border-radius:9px;padding:13px;display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.talent-emoji{font-size:28px}
+.talent-branch h3{font-size:16px;margin:11px 0 7px}
+.talent-branch p{color:#b6cbb2;font-size:11px;line-height:1.5;min-height:49px}
+.talent-branch>strong{font-size:11px;color:#cce6a9;min-height:33px}
+.talent-pips{width:100%;display:flex;gap:5px;margin:11px 0}
+.talent-pips span{flex:1;height:9px;background:#273f30;border:1px solid #5c7454;border-radius:3px}
+.talent-pips span.filled{background:#a1d887;border-color:#c5e9a1}
+.talent-rank{color:#b9d0b3;font-size:10px;letter-spacing:1px}
+.talent-branch button{width:100%;display:flex;justify-content:center;align-items:center;gap:5px;border:1px solid #84b77d;color:#17301d;background:#a4d38c;padding:11px 5px;border-radius:7px;font-size:10px;font-weight:800;margin-top:15px}
+.talent-branch button:disabled{background:#2b4732;color:#9cb89e;border-color:#4e7053}
+.talent-footer{margin-top:17px;border-top:1px solid #476249;padding-top:15px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;color:#dfedc8}
+.talent-footer span{color:#c5e4a1}
+.hunt-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:15px;align-items:start}
+.hunt-select{padding:14px;max-height:1000px;overflow-y:auto}
+.hunt-select h2{font-size:14px;margin:4px 0 12px}
+.hunt-select>button{display:flex;align-items:center;gap:9px;width:100%;padding:9px 7px;margin:4px 0;background:#182d22;border:1px solid #48674a;border-radius:7px;text-align:left;color:#e0e9d2}
+.hunt-select>button.selected{border-color:#b4df93;background:#37543b}
+.hunt-select>button>span{font-size:22px}
+.hunt-select>button>div{min-width:0;flex:1}
+.hunt-select b{font-size:11px;display:block}
+.hunt-select small{display:block;font-size:9px;color:#b5caad;margin-top:5px;line-height:1.4}
+.hunt-main{display:flex;flex-direction:column;gap:15px;min-width:0}
+.titan-card{padding:22px}
+.titan-header{display:flex;align-items:center;gap:17px}
+.titan-header>span{display:grid;place-items:center;font-size:40px;background:#37543f;border-radius:12px;width:78px;height:78px;flex-shrink:0}
+.titan-header>div>small{color:#b9d69c;font-size:10px;letter-spacing:1px}
+.titan-header h2{font-size:22px;margin:9px 0}.titan-header p{font-size:12px;color:#c5d3b8;margin:0}
+.titan-phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:20px 0 14px}
+.titan-phases>div{padding:12px;background:#1e3928;border:1px solid #657961;border-radius:7px;display:flex;flex-direction:column;gap:8px}
+.titan-phases span{font-size:10px;color:#adc6a6}
+.titan-phases b{color:#e8d3a0;font-size:13px}
+.titan-details{display:flex;flex-wrap:wrap;gap:9px;color:#e4eaca;font-size:11px}
+.titan-details>span{display:flex;align-items:center;gap:5px;padding:7px;background:#264330;border-radius:6px}
+.titan-status{background:#243c2d;border:1px solid #53674d;border-radius:7px;padding:12px;margin:14px 0 5px;color:#d2e0c0;font-size:12px;line-height:1.5}
+.mastery-board{padding:17px}
+.mastery-board>header{display:flex;gap:11px;align-items:center;border-bottom:1px solid #527051;padding-bottom:15px}
+.mastery-board>header svg{color:#b5d99c}
+.mastery-board h2{font-size:18px;margin:0 0 5px}.mastery-board p{font-size:11px;color:#bad0af;margin:0}
+.mastery-tiers{display:flex;flex-direction:column;gap:7px;margin-top:15px}
+.mastery-tier{display:flex;align-items:center;gap:12px;padding:10px;background:#1b3727;border:1px solid #455f49;border-radius:8px}
+.mastery-medal{width:42px;height:42px;display:grid;place-items:center;border:1px solid #6f8961;background:#32513a;border-radius:8px;color:#c8e29c;flex-shrink:0}
+.mastery-tier>div{flex:1;min-width:0}
+.mastery-tier strong{font-size:11px}
+.mastery-tier small{color:#c3caa8;font-size:10px}
+.mastery-meter{background:#2c4533;height:6px;border-radius:5px;overflow:hidden;margin:7px 0}
+.mastery-meter>div{background:#aad684;height:100%;transition:width .2s}
+.mastery-tier button,.hunt-result button{border:1px solid #85ab76;background:#456c41;color:#e9f2d7;border-radius:6px;padding:10px;font-size:10px;font-weight:800}
+.mastery-tier button:disabled{background:#293b2e;color:#9db29a;border-color:#526b50}
+.hunt-result{padding:17px}
+.hunt-result.won{border-color:#b9d889}
+.hunt-result.lost{border-color:#cb9974}
+.hunt-result h2{font-size:20px;margin:0 0 8px;color:#e9d397}
+.hunt-result p{font-size:12px;color:#d8e2d0}
+.hunt-result-phases{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0}
+.hunt-result-phases span{background:#543e35;padding:8px;border-radius:6px;font-size:10px}
+.hunt-result-phases span.won{background:#345e39}
+@media(max-width:1200px){.talent-layout,.hunt-layout{grid-template-columns:1fr}.talent-select>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.hunt-select{max-height:350px}.hunt-select>button{display:inline-flex;width:calc(50% - 6px);margin-right:6px}}
+@media(max-width:720px){.talent-overview{gap:6px}.talent-overview>div{padding:9px}.talent-overview strong{font-size:17px}.talent-overview small{font-size:8px}.talent-select>div{grid-template-columns:repeat(2,minmax(0,1fr))}.talent-branches{grid-template-columns:1fr}.talent-branch p,.talent-branch>strong{min-height:0}.talent-total{gap:5px}.talent-total span{font-size:10px}.hunt-select>button{width:100%;margin-right:0}.titan-card{padding:13px}.titan-header{gap:8px}.titan-header>span{width:50px;height:50px;font-size:28px}.titan-header h2{font-size:17px}.titan-phases>div{padding:8px}.titan-phases b{font-size:10px}.titan-phases span{font-size:8px}.mastery-tier{gap:7px;padding:7px}.mastery-tier strong{font-size:10px}.mastery-tier small{font-size:9px}.mastery-tier button{padding:8px 6px;font-size:9px}}

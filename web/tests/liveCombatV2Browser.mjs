@@ -10,7 +10,9 @@ try{
   const context=await browser.newContext({viewport:{width:device.width,height:device.height},hasTouch:device.mobile,isMobile:device.mobile});
   const page=await context.newPage();
   const errors=[];page.on("pageerror",e=>errors.push(e.message));
-  await page.goto(base,{waitUntil:"domcontentloaded",timeout:45000});
+  const loaded=await page.goto(base,{waitUntil:"networkidle",timeout:45000});
+  console.log("DIAGNOSTIC:",device.name,"status",loaded.status(),"url",page.url(),"buttons",(await page.locator("button").allTextContents()).slice(0,12),
+    "body",(await page.locator("body").innerText()).slice(0,280),"JS errors",errors.slice(0,5));
   if(device.mobile)await page.getByRole("button",{name:"Menu"}).click();
   await page.getByRole("button",{name:"EXPEDITION",exact:true}).click();
   await page.getByRole("button",{name:/EXPEDITION TIER 5/i}).click();

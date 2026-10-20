@@ -12,16 +12,14 @@ import {
 const __dirname=path.dirname(fileURLToPath(import.meta.url));
 const publicDir=path.resolve(__dirname,"../web/dist");
 const port=Number(process.env.PORT||3000);
-if(!process.env.DATABASE_URL){
- process.stderr.write("Primalbound cloud server requires DATABASE_URL. Refusing to serve in insecure memory-only mode.\n");
- process.exit(1);
-}
-const pool=new Pool({
+// Never fall back to storing passwords or game saves in ephemeral process memory.
+const configured=Boolean(process.env.DATABASE_URL);
+const pool=configured?new Pool({
  connectionString:process.env.DATABASE_URL,
  max:5,idleTimeoutMillis:15000,connectionTimeoutMillis:10000,
  ssl:process.env.DATABASE_SSL==="require"?{rejectUnauthorized:true}:undefined
-});
-await pool.query(fs.readFileSync(path.join(__dirname,"schema.sql"),"utf8"));
+}):null;
+if(pool)await pool.query(fs.readFileSync(path.join(__dirname,"schema.sql"),"utf8"));
 const loginLimit=rateLimit(18,10*60*1000);
 const signupLimit=rateLimit(6,60*60*1000);
 const contentTypes={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".png":"image/png",".jpg":"image/jpeg",".jpeg":"image/jpeg",".webp":"image/webp",".svg":"image/svg+xml",".ico":"image/x-icon",".json":"application/json; charset=utf-8",".woff2":"font/woff2"};
@@ -71,14 +69,17 @@ async function getAuthenticated(req){
 const publicUser=u=>({id:u.id,username:u.username});
 async function handleApi(req,res,pathname){
  if(pathname==="/api/health"&&req.method==="GET"){
-  await pool.query("SELECT 1");return json(res,200,{ok:true});
+  if(!pool)return json(res,200,{ok:true,accountsConfigured:false});
+  await pool.query("SELECT 1");return json(res,200,{ok:true,accountsConfigured:true});
  }
  if(pathname==="/api/capabilities"&&req.method==="GET"){
+  if(!pool)return json(res,200,{accounts:false,cloudSaves:false,pendingDatabaseConnection:true,warning:"Database connection must be configured in Render before accounts can be used."});
   return json(res,200,{accounts:true,cloudSaves:true,
    temporaryDatabase:process.env.TEMP_DATABASE==="true",
    warning:process.env.TEMP_DATABASE==="true"?
     "Preview only: this free Render database expires after 30 days and has no backups. Keep a JSON export.":null});
  }
+ if(!pool)return fail(res,503,"Cloud accounts are not configured yet. Database connection required.");
  if(req.method==="POST"){
   if(!requireJson(req))return fail(res,415,"JSON content type required.");
   if(!safeOrigin(req.headers.origin,req.headers.host))return fail(res,403,"Invalid request origin.");
@@ -179,4 +180,4 @@ const server=http.createServer(async(req,res)=>{
  }
 });
 server.listen(port,"0.0.0.0",()=>console.log("Primalbound cloud preview listening on "+port));
-process.on("SIGTERM",async()=>{server.close();await pool.end();});
+process.on("SIGTERM",async()=>{server.close();if(pool)await pool.end();});

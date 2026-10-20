@@ -26,6 +26,11 @@ export function growthPercent(dino){
 export function isPrimeActive(dino){
  return Boolean(dino?.prime)&&growthPercent(dino)>=PRIME_GROWTH;
 }
+export function effectiveGrowthStats(dino){
+ const dormant=Boolean(dino?.prime)&&!isPrimeActive(dino);
+ return {atk:Math.max(1,(Number(dino?.atk)||1)-(dormant?25:0)),
+         hp:Math.max(1,(Number(dino?.hp)||1)-(dormant?110:0))};
+}
 export function growthBonuses(dino){
  const growth=growthPercent(dino);
  return GROWTH_BOOSTS.reduce((tot,boost)=>{

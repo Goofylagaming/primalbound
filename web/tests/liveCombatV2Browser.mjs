@@ -14,7 +14,7 @@ try{
   console.log("DIAGNOSTIC:",device.name,"status",loaded.status(),"url",page.url(),"buttons",(await page.locator("button").allTextContents()).slice(0,12),
     "body",(await page.locator("body").innerText()).slice(0,280),"JS errors",errors.slice(0,5));
   if(device.mobile)await page.getByRole("button",{name:"Menu"}).click();
-  await page.getByRole("button",{name:"EXPEDITION",exact:true}).click();
+  await page.getByRole("button",{name:/^EXPEDITION/}).click();
   await page.getByRole("button",{name:/EXPEDITION TIER 5/i}).click();
   await page.getByText("Primordial Throne").waitFor({timeout:12000});
   assert.equal(await page.locator(".expedition-biomes button").count(),4);

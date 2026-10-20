@@ -3,6 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {Pool} from "pg";
+import {openSqlitePool} from "./sqlite-pg-compat.mjs";
+import {backupConfig,s3BackingStore,preserveLegacyDisk,snapshotPrimalbound} from "./offsite-backups.mjs";
 import {
  validUsername,validPassword,normaliseUsername,newUserId,hashPassword,checkPassword,
  newSessionToken,hashSession,setSessionCookie,clearSessionCookie,tokenFromCookie,
@@ -13,13 +15,41 @@ const __dirname=path.dirname(fileURLToPath(import.meta.url));
 const publicDir=path.resolve(__dirname,"../web/dist");
 const port=Number(process.env.PORT||3000);
 // Never fall back to storing passwords or game saves in ephemeral process memory.
-const configured=Boolean(process.env.DATABASE_URL);
-const pool=configured?new Pool({
- connectionString:process.env.DATABASE_URL,
- max:5,idleTimeoutMillis:15000,connectionTimeoutMillis:10000,
- ssl:process.env.DATABASE_SSL==="require"?{rejectUnauthorized:true}:undefined
-}):null;
-if(pool)await pool.query(fs.readFileSync(path.join(__dirname,"schema.sql"),"utf8"));
+const sqliteMode=process.env.PRIMALBOUND_DB_ENGINE==="sqlite";
+const diskRoot=process.env.PRIMALBOUND_DATA_ROOT||"/app/data";
+const sqliteDir=path.join(diskRoot,"primalbound-cloud");
+const sqliteFilename=path.join(sqliteDir,"primalbound.sqlite");
+const pool=sqliteMode?openSqlitePool(sqliteFilename):
+  process.env.DATABASE_URL?new Pool({
+   connectionString:process.env.DATABASE_URL,max:5,idleTimeoutMillis:15000,connectionTimeoutMillis:10000,
+   ssl:process.env.DATABASE_SSL==="require"?{rejectUnauthorized:true}:undefined
+  }):null;
+if(pool&&!sqliteMode)await pool.query(fs.readFileSync(path.join(__dirname,"schema.sql"),"utf8"));
+let backupVerified=!sqliteMode;
+let backupError=sqliteMode?"Off-site backup verification is required.":"";
+let backingStore=null;
+let backupSettings=null;
+async function verifyDiskBackup(){
+ if(!sqliteMode)return;
+ backupVerified=false;
+ try{
+  backupSettings=backupConfig();
+  if(!backupSettings)throw Error("Encrypted off-site object storage is not configured");
+  backingStore=await s3BackingStore(backupSettings);
+  await preserveLegacyDisk(diskRoot,sqliteDir,backingStore,backupSettings);
+  await snapshotPrimalbound(pool,backingStore,backupSettings);
+  backupVerified=true;
+  backupError="";
+  console.log("Primalbound SQLite database and legacy disk protected by verified off-site backups");
+ }catch(e){
+  backupError=String(e?.message||"backup unavailable");
+  console.error("Cloud accounts locked: encrypted off-site backup verification did not pass",backupError);
+ }
+}
+if(sqliteMode)await verifyDiskBackup();
+const backupTimer=sqliteMode?setInterval(()=>{void verifyDiskBackup()},15*60*1000):null;
+if(backupTimer)backupTimer.unref();
+const configured=Boolean(pool)&&backupVerified;
 const loginLimit=rateLimit(18,10*60*1000);
 const signupLimit=rateLimit(6,60*60*1000);
 const contentTypes={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".png":"image/png",".jpg":"image/jpeg",".jpeg":"image/jpeg",".webp":"image/webp",".svg":"image/svg+xml",".ico":"image/x-icon",".json":"application/json; charset=utf-8",".woff2":"font/woff2"};
@@ -92,7 +122,8 @@ async function persistCloudSave(userId,revision,data){
 async function handleApi(req,res,pathname){
  if(pathname==="/api/health"&&req.method==="GET"){
   if(!pool)return json(res,200,{ok:true,accountsConfigured:false});
-  await pool.query("SELECT 1");return json(res,200,{ok:true,accountsConfigured:true});
+  await pool.query("SELECT 1");
+  return json(res,200,{ok:true,accountsConfigured:!sqliteMode||backupVerified,storage:sqliteMode?"sqlite":"postgres"});
  }
  if(pathname==="/api/capabilities"&&req.method==="GET"){
   if(!pool)return json(res,200,{accounts:false,cloudSaves:false,pendingDatabaseConnection:true,warning:"Database connection must be configured in Render before accounts can be used."});
@@ -101,7 +132,7 @@ async function handleApi(req,res,pathname){
    warning:process.env.TEMP_DATABASE==="true"?
     "Preview only: this free Render database expires after 30 days and has no backups. Keep a JSON export.":null});
  }
- if(!pool)return fail(res,503,"Cloud accounts are not configured yet. Database connection required.");
+ if(!pool||!backupVerified)return fail(res,503,sqliteMode?"Cloud accounts are protected while verified off-site backups are unavailable.":"Cloud accounts are not configured yet. Database connection required.");
  if(req.method==="POST"||req.method==="PUT"){
   if(!requireJson(req))return fail(res,415,"JSON content type required.");
   if(!safeOrigin(req.headers.origin,req.headers.host))return fail(res,403,"Invalid request origin.");
@@ -217,4 +248,4 @@ const server=http.createServer(async(req,res)=>{
  }
 });
 server.listen(port,"0.0.0.0",()=>console.log("Primalbound cloud preview listening on "+port));
-process.on("SIGTERM",async()=>{server.close();if(pool)await pool.end();});
+process.on("SIGTERM",async()=>{if(backupTimer)clearInterval(backupTimer);server.close();if(pool)await pool.end();});

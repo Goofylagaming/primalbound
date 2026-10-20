@@ -4,6 +4,7 @@
  * This local save prototype is NOT authoritative for multiplayer or paid currency.
  */
 import {settleStamina,spendStamina} from "./progression.js";
+import {equipmentStats} from "./equipment.js";
 
 export const MUTATION_LIMIT=3;
 export const MUTATIONS=[
@@ -98,9 +99,9 @@ export function enterDungeon(save,id,packPower,now=Date.now()){
  };
  return {ok:true,victory,challenge:dungeon,floors,floorsCleared,reward,save:next};
 }
-export function combatPower(team,gear={claws:0,guard:0}){
+export function combatPower(team,gear={claws:0,guard:0},inventory=null){
  return team.reduce((sum,d)=>{
-  const bonuses=mutationBonus(d);
-  return sum+(d.atk*bonuses.attack*2)+(d.hp*bonuses.hp*.1)+(d.level-1)*9+(d.prime?65:0)+(gear.claws||0)*12+(gear.guard||0)*14;
+  const bonuses=mutationBonus(d),equipment=equipmentStats(d.id,inventory);
+  return sum+((d.atk*bonuses.attack+equipment.attack)*2)+((d.hp*bonuses.hp+equipment.hp)*.1)+(d.level-1)*9+(d.prime?65:0)+(gear.claws||0)*12+(gear.guard||0)*14;
  },0);
 }

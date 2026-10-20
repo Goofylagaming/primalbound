@@ -114,7 +114,7 @@ test("later Titans unlock additional permanent aura but not beyond 15%",()=>{
   assert.equal(r.ok,true,biomes[i].name+" should be available");
   save=r.save;
  }
- assert.equal(Object.values(save.titans.clears).filter(x=>x>0).length,15);
+ assert.equal(Object.values(save.titans.clears).filter(x=>x>0).length,20);
  assert.equal(Math.round(titanPowerBonus(save.titans)*100),115);
 });
 test("legacy saves get safe default talents and new challenge data without losing existing growth",()=>{

@@ -1,6 +1,6 @@
 import React,{useState} from "react";
 import {Swords,Pause,Play,Lock,X,Zap,Shield,Heart,FastForward,VolumeX,ChevronRight,Skull,Crown,Leaf} from "lucide-react";
-import {art,biomes,money,speciesForDino} from "./game.js";
+import {art,biomes,encounters,money,speciesForDino} from "./game.js";
 import {speciesIdOf} from "./breeding.js";
 import {isPrimeActive} from "./growth.js";
 import {gearDefinition} from "./equipment.js";
@@ -8,10 +8,10 @@ import {battleAppearance,battleHeadline,healthPercent} from "./battleView.js";
 import "./battlePresentation.css";
 
 const fallback={rex:"🦖",tri:"🦕",stego:"🦕",deino:"🐊",ptera:"🪽",anky:"🦕",giga:"🦖"};
-function DinoActor({id,name,prime=false,enemy=false,index=0,lead=false}){
+function DinoActor({id,name,prime=false,enemy=false,index=0,lead=false,hp,max}){
   const [failed,setFailed]=useState(false);
   const image=art.creature[id];
-  return <div className={["pb-actor",enemy?"pb-actor-enemy":"pb-actor-hero",prime?"is-prime":"",lead?"is-lead":""].filter(Boolean).join(" ")}
+  return <div className={["pb-actor",enemy?"pb-actor-enemy":"pb-actor-hero",prime?"is-prime":"",lead?"is-lead":"",hp===0?"is-fallen":""].filter(Boolean).join(" ")}
     style={{"--actor-index":index}} aria-label={name} title={name}>
     <div className="pb-actor-glow" aria-hidden="true"/>
     <div className="pb-actor-shadow" aria-hidden="true"/>
@@ -19,7 +19,7 @@ function DinoActor({id,name,prime=false,enemy=false,index=0,lead=false}){
       {image&&!failed?<img src={image} alt={name} onError={()=>setFailed(true)} draggable="false"/>:<span role="img" aria-label={name}>{fallback[id]||"🦖"}</span>}
     </div>
     <div className="pb-actor-plinth" aria-hidden="true"/>
-    {!enemy&&<div className="pb-actor-name">{prime&&<span>✦ </span>}{name}</div>}
+    {!enemy&&<><div className="pb-actor-name">{prime&&<span>✦ </span>}{name}</div><div className="pb-unit-health" title={name+" "+hp+" / "+max+" HP"}><div style={{width:healthPercent(hp,max)+"%"}}/></div></>}
   </div>;
 }
 function HealthBar({value,max,enemy=false}){
@@ -34,6 +34,7 @@ function HealthBar({value,max,enemy=false}){
 export default function BattlePresentation({combat,encounter,party,paused,speed,onSpeed,onPause,onClose,onContinue,onStopAuto}){
   const [minimalFx,setMinimalFx]=useState(false);
   const scene=battleAppearance(encounter.biome);
+  const units=combat.units||[];
   const biome=biomes[encounter.biome];
   const event=combat.last||null;
   const tickKey=String(combat.index)+"-"+String(combat.turn);
@@ -49,7 +50,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
         <div className="pb-battle-identity">
           <div className="pb-battle-mark"><Swords size={23}/></div>
           <div>
-            <small>{biome?.name?.toUpperCase()||"WILDERNESS"} <span> / </span> STAGE {encounter.global} OF 750</small>
+            <small>{biome?.name?.toUpperCase()||"WILDERNESS"} <span> / </span> STAGE {encounter.global} OF {encounters.length}</small>
             <h2 id="pb-battle-heading">{encounter.boss?"GUARDIAN ENCOUNTER":"WILDERNESS ENCOUNTER"} <span>· ROUND {combat.turn+1}</span></h2>
           </div>
         </div>
@@ -73,7 +74,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
         <div className="pb-arena-particles" aria-hidden="true">{Array.from({length:10},(_,i)=><i key={i} style={{"--i":i}}/>)}</div>
 
         <div className="pb-team-hud">
-          <div className="pb-hud-kicker"><Leaf size={11}/> YOUR WARPACK <strong>{party.length} / 3</strong></div>
+          <div className="pb-hud-kicker"><Leaf size={11}/> YOUR WARPACK <strong>{units.filter(u=>u.hp>0).length} / {units.length} ALIVE</strong></div>
           <HealthBar value={combat.heroHP} max={combat.heroMax}/>
         </div>
         <div className="pb-enemy-hud">
@@ -83,8 +84,8 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
         </div>
 
         <div className="pb-combat-actors">
-          <div className={"pb-player-formation pb-party-"+Math.min(party.length,3)}>
-            {party.slice(0,3).map((d,i)=><DinoActor key={d.id} id={speciesIdOf(d)} name={d.name||speciesForDino(d)?.name||"Dinosaur"} prime={isPrimeActive(d)} index={i} lead={d.id===lead}/>)}
+          <div className={"pb-player-formation pb-party-"+Math.min(units.length,3)}>
+            {units.map((u,i)=><DinoActor key={u.id} id={u.speciesId} name={u.name} prime={u.prime} index={i} lead={u.id===lead} hp={u.hp} max={u.max}/>)}
           </div>
           <div className="pb-battle-sigil" aria-hidden="true"><Swords size={23}/></div>
           <div className="pb-enemy-formation"><DinoActor id={encounter.creature} name={name} enemy prime={encounter.boss}/></div>
@@ -99,6 +100,8 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
           {event?.stunned&&<div className="pb-status-stun"><Zap size={14}/> STUNNED</div>}
         </div>}
 
+        {combat.telegraph&&!combat.ended&&<div className="pb-guardian-warning"><Zap size={15}/> GUARDIAN SWEEP INCOMING — NEXT ROUND</div>}
+        {combat.bossPhase==="ENRAGED"&&!combat.ended&&<div className="pb-guardian-enraged">ENRAGED GUARDIAN</div>}
         {paused&&<div className="pb-arena-paused"><Pause size={21}/><span>BATTLE PAUSED</span></div>}
         {combat.ended&&<div className={"pb-arena-finished "+(combat.victory?"is-victory":"is-defeat")}>
           <div className="pb-result-emblem">{combat.victory?<Crown size={30}/>:<Skull size={29}/>}</div>
@@ -110,6 +113,8 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
 
       <div className="pb-battle-bottom">
         <div className="pb-chronicle">
+          {combat.synergies?.length>0&&<div className="pb-synergy-bar"><Shield size={12}/> {combat.synergies.map(x=>x.name).join(" · ")}</div>}
+          {event?.attacks?.length>0&&<div className="pb-attack-summary">{event.attacks.map(a=><span key={a.id}><b>{a.name}</b> +{money(a.damage)} DMG{a.ability&&<em> · {a.ability}</em>}</span>)}</div>}
           <div className="pb-chronicle-title"><Zap size={13}/> LIVE COMBAT LOG <span>ROUND {combat.turn+1}</span></div>
           <div className="pb-chronicle-messages" role="log" aria-live="off">{combat.feed.slice(-4).map((line,i)=><p key={i}>{line}</p>)}</div>
         </div>
@@ -117,7 +122,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
           {combat.ended?<>
             <small>{combat.victory?"ENCOUNTER CLEARED":"ENCOUNTER FAILED"}</small>
             <strong>{combat.victory?"REWARDS EARNED":"REBUILD YOUR PACK"}</strong>
-            <p>{combat.victory?<>{money(encounter.reward)} Bones · {encounter.essence} Prime Essence{encounter.boss?" · Mutation Shards":""}{combat.lootDrops?.length?" · "+combat.lootDrops.map(x=>gearDefinition(x.baseId)?.name).join(", "):""}</>:"Train, evolve or upgrade your dinosaurs and try again."}</p>
+            <p>{combat.victory?<>{money(encounter.reward+(combat.firstClearReward?.bones||0))} Bones · {encounter.essence+(combat.firstClearReward?.essence||0)} Prime Essence{encounter.boss?" · "+(encounter.shards+(combat.firstClearReward?.shards||0))+" Shards":""}{combat.lootDrops?.length?" · "+combat.lootDrops.map(x=>gearDefinition(x.baseId)?.name).join(", "):""}</>:"Train, evolve or upgrade your dinosaurs and try again."}</p>
             <button className="pb-continue" onClick={onContinue}>{combat.autoNext?"AUTO-ADVANCE STARTING…":"CONTINUE JOURNEY"} <ChevronRight size={16}/></button>
             {combat.autoNext&&<button className="pb-stop-auto" onClick={onStopAuto}>STOP AUTO-ADVANCE</button>}
           </>:<>

@@ -6,6 +6,7 @@ import {isPrimeActive} from "./growth.js";
 import {gearDefinition} from "./equipment.js";
 import {battleAppearance,battleHeadline,healthPercent} from "./battleView.js";
 import "./battlePresentation.css";
+import "./combatV2.css";
 
 const fallback={rex:"🦖",tri:"🦕",stego:"🦕",deino:"🐊",ptera:"🪽",anky:"🦕",giga:"🦖"};
 function DinoActor({id,name,prime=false,enemy=false,index=0,lead=false,hp,max}){

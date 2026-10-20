@@ -439,3 +439,67 @@ nav button:hover,nav button.active{background:#28472e;color:#d9f1c4}
 .hunt-result-phases span.won{background:#345e39}
 @media(max-width:1200px){.talent-layout,.hunt-layout{grid-template-columns:1fr}.talent-select>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.hunt-select{max-height:350px}.hunt-select>button{display:inline-flex;width:calc(50% - 6px);margin-right:6px}}
 @media(max-width:720px){.talent-overview{gap:6px}.talent-overview>div{padding:9px}.talent-overview strong{font-size:17px}.talent-overview small{font-size:8px}.talent-select>div{grid-template-columns:repeat(2,minmax(0,1fr))}.talent-branches{grid-template-columns:1fr}.talent-branch p,.talent-branch>strong{min-height:0}.talent-total{gap:5px}.talent-total span{font-size:10px}.hunt-select>button{width:100%;margin-right:0}.titan-card{padding:13px}.titan-header{gap:8px}.titan-header>span{width:50px;height:50px;font-size:28px}.titan-header h2{font-size:17px}.titan-phases>div{padding:8px}.titan-phases b{font-size:10px}.titan-phases span{font-size:8px}.mastery-tier{gap:7px;padding:7px}.mastery-tier strong{font-size:10px}.mastery-tier small{font-size:9px}.mastery-tier button{padding:8px 6px;font-size:9px}}
+
+
+/* Full dinosaur hatchery, lineage genetics and offline incubation */
+.nursery-page{padding-bottom:45px}
+.nursery-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 19px}
+.nursery-summary>div{border:1px solid #4d7554;border-radius:10px;background:#1c382a;padding:17px;display:flex;flex-direction:column;gap:8px}
+.nursery-summary svg{color:#b9db96}.nursery-summary b{font:700 24px Cinzel,serif;color:#e9e5c4}
+.nursery-summary small{font-size:9px;letter-spacing:.6px;color:#b9ceb6}
+.nursery-columns{display:grid;grid-template-columns:1.1fr 1fr;gap:15px;align-items:start}
+.nursery-breed,.nursery-incubation{padding:19px}
+.nursery-breed h2,.nursery-incubation h2{font:700 19px Cinzel,serif;margin-bottom:7px}
+.nursery-breed>p,.nursery-incubation>p{font-size:12px;color:#bed0b8;line-height:1.5}
+.nursery-parents{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:19px}
+.nursery-parent{background:linear-gradient(155deg,#244332,#152d23);border:1px solid #4c6c51;border-radius:9px;padding:12px;min-width:0;display:flex;flex-direction:column;gap:7px;text-align:center}
+.nursery-parent label{font-size:10px;letter-spacing:.8px;color:#bbdea5}
+.nursery-parent select{background:#1b3226;border:1px solid #78956a;border-radius:7px;padding:10px 5px;color:#e3eed5;font-size:11px;width:100%;min-width:0}
+.nursery-thumb{height:110px;display:grid;place-items:center;background:radial-gradient(circle,#41593e,#192e22);border-radius:8px;overflow:hidden}
+.nursery-thumb img{width:100%;height:100%;object-fit:contain}.nursery-thumb span{font-size:42px}
+.nursery-parent strong{font:700 15px Cinzel,serif;color:#e5efda}
+.nursery-parent small{font-size:10px;color:#b9c9b5}
+.nursery-parent>span{font-weight:800;font-size:12px;color:#aee1a3}
+.nursery-meter{height:7px;border:1px solid #566e56;border-radius:7px;background:#243929;overflow:hidden}
+.nursery-meter>div{height:100%;background:linear-gradient(90deg,#67a575,#b5e1a2);transition:width .3s}
+.nursery-requirements{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:17px 0}
+.nursery-requirements>span{display:flex;align-items:center;gap:6px;background:#3d302b;color:#e2b8a0;padding:9px;border:1px solid #765e51;border-radius:7px;font-size:10px}
+.nursery-requirements>span.ok{background:#254831;border-color:#668b65;color:#cde5b8}
+.nursery-breed>.primary{margin-top:8px}
+.nursery-note{margin:10px 0 0!important;color:#a9c0af!important;font-size:10px!important}
+.nursery-empty{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;text-align:center;min-height:160px;background:#183225;border:1px dashed #5a7b59;border-radius:9px;padding:23px;color:#d1e2bb}
+.nursery-empty>span{font-size:44px}.nursery-empty b{font-size:13px}
+.nursery-empty small{color:#afc5ad;font-size:11px}
+.nursery-eggs{display:flex;flex-direction:column;gap:11px}
+.nursery-egg{padding:14px;border:1px solid #6a7a56;border-radius:9px;background:#27382b}
+.nursery-egg.hatching{border-color:#e0c27a;background:linear-gradient(120deg,#3f442b,#2b382b)}
+.nursery-egg-title{display:flex;align-items:center;gap:13px;margin-bottom:12px}
+.nursery-egg-title>span{font-size:36px}
+.nursery-egg-title>div{display:flex;flex-direction:column;gap:6px}
+.nursery-egg-title strong{font:700 13px Cinzel,serif;color:#e9ead5}
+.nursery-egg-title small{font-size:10px;color:#d4c5a1}
+.nursery-genes{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0}
+.nursery-genes>span{display:inline-block;border:1px solid #7f916a;border-radius:5px;background:#334a32;color:#d2ecb9;font-size:9px;padding:5px 7px}
+.nursery-egg button{border:1px solid #b3d39d;border-radius:7px;background:#add58e;color:#19301e;font-size:11px;font-weight:800;width:100%;padding:11px}
+.nursery-egg button:disabled{border-color:#596c55;background:#324534;color:#96b095}
+.nursery-gene-guide{border-top:1px solid #577153;margin-top:20px;padding-top:16px}
+.nursery-gene-guide h3{font-size:15px}
+.nursery-gene-guide>div{display:flex;align-items:center;gap:7px;padding:8px 0;border-bottom:1px solid #3f5b40}
+.nursery-gene-guide svg{color:#b5de95}
+.nursery-gene-guide b{font-size:11px;flex:1}.nursery-gene-guide small{font-size:10px;color:#b4c7ab}
+.nursery-gene-guide p{font-size:10px;color:#aec9ac;line-height:1.5}
+.nursery-family{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:25px 0 13px}
+.nursery-family span{color:#acda96;letter-spacing:1px;font-size:10px;font-weight:800}
+.nursery-family h2{font-size:22px;margin:7px 0 0}
+.nursery-family>small{color:#b9caae;font-size:11px}
+.nursery-collection{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.nursery-child{background:linear-gradient(125deg,#223b2c,#152b21);border:1px solid #67895d;border-radius:9px;padding:13px;min-width:0;display:flex;gap:12px;align-items:center}
+.nursery-child>.nursery-thumb{width:95px;height:105px;flex-shrink:0}
+.nursery-child>div:last-child{min-width:0;flex:1}
+.nursery-child>div>span{color:#b3da9c;font-size:9px}
+.nursery-child h3{font-size:14px;margin:7px 0}.nursery-child p,.nursery-child small{font-size:10px;color:#b8cbb4}
+.nursery-child button{background:#91c07b;color:#18311d;border:1px solid #b6e29c;border-radius:6px;padding:8px;font-size:10px;font-weight:800}
+.nursery-child button:disabled{background:#385139;border-color:#597a55;color:#b0c5a6}
+.nursery-wide{min-height:185px}
+@media(max-width:1250px){.nursery-columns{grid-template-columns:1fr}.nursery-collection{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:750px){.nursery-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.nursery-summary>div{padding:12px}.nursery-summary b{font-size:20px}.nursery-breed,.nursery-incubation{padding:13px}.nursery-parents{gap:7px}.nursery-parent{padding:8px}.nursery-thumb{height:84px}.nursery-parent strong{font-size:12px}.nursery-requirements{gap:5px}.nursery-requirements>span{padding:7px;font-size:9px}.nursery-collection{grid-template-columns:1fr}.nursery-family{flex-wrap:wrap}.nursery-child>.nursery-thumb{width:75px;height:85px}}

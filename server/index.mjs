@@ -67,6 +67,28 @@ async function getAuthenticated(req){
  return result.rows[0]||null;
 }
 const publicUser=u=>({id:u.id,username:u.username});
+
+async function persistCloudSave(userId,revision,data){
+ const client=await pool.connect();
+ try{
+  await client.query("BEGIN");
+  let saved;
+  if(revision===0){
+   saved=await client.query("INSERT INTO pb_saves(user_id,save_data,revision) VALUES($1,$2::jsonb,1) ON CONFLICT(user_id) DO NOTHING RETURNING revision,updated_at",[userId,JSON.stringify(data)]);
+  }else{
+   const before=await client.query("SELECT revision,save_data FROM pb_saves WHERE user_id=$1 FOR UPDATE",[userId]);
+   if(!before.rowCount||before.rows[0].revision!==revision){await client.query("ROLLBACK");return null;}
+   saved=await client.query("UPDATE pb_saves SET save_data=$3::jsonb,revision=revision+1,updated_at=now() WHERE user_id=$1 AND revision=$2 RETURNING revision,updated_at",[userId,revision,JSON.stringify(data)]);
+   if(saved.rowCount){
+    await client.query("INSERT INTO pb_save_history(user_id,revision,save_data) VALUES($1,$2,$3::jsonb) ON CONFLICT DO NOTHING",[userId,revision,JSON.stringify(before.rows[0].save_data)]);
+    await client.query("DELETE FROM pb_save_history WHERE user_id=$1 AND revision NOT IN (SELECT revision FROM pb_save_history WHERE user_id=$1 ORDER BY revision DESC LIMIT 10)",[userId]);
+   }
+  }
+  await client.query("COMMIT");return saved.rows[0]||null;
+ }catch(error){await client.query("ROLLBACK").catch(()=>{});throw error;}
+ finally{client.release();}
+}
+
 async function handleApi(req,res,pathname){
  if(pathname==="/api/health"&&req.method==="GET"){
   if(!pool)return json(res,200,{ok:true,accountsConfigured:false});
@@ -80,7 +102,7 @@ async function handleApi(req,res,pathname){
     "Preview only: this free Render database expires after 30 days and has no backups. Keep a JSON export.":null});
  }
  if(!pool)return fail(res,503,"Cloud accounts are not configured yet. Database connection required.");
- if(req.method==="POST"){
+ if(req.method==="POST"||req.method==="PUT"){
   if(!requireJson(req))return fail(res,415,"JSON content type required.");
   if(!safeOrigin(req.headers.origin,req.headers.host))return fail(res,403,"Invalid request origin.");
  }
@@ -136,15 +158,30 @@ async function handleApi(req,res,pathname){
   if(!checkSaveRevision(body?.revision))return fail(res,400,"Invalid cloud save revision.");
   const problem=validateCloudSave(body.data);
   if(problem)return fail(res,400,problem);
-  const content=JSON.stringify(body.data);
-  let result;
-  if(body.revision===0){
-   result=await pool.query("INSERT INTO pb_saves(user_id,save_data,revision) VALUES($1,$2::jsonb,1) ON CONFLICT (user_id) DO NOTHING RETURNING revision,updated_at",[user.id,content]);
-  }else{
-   result=await pool.query("UPDATE pb_saves SET save_data=$3::jsonb,revision=revision+1,updated_at=now() WHERE user_id=$1 AND revision=$2 RETURNING revision,updated_at",[user.id,body.revision,content]);
-  }
-  if(!result.rowCount)return fail(res,409,"Your cloud save changed on another device. Reload it before saving again.");
-  return json(res,200,{revision:result.rows[0].revision,updatedAt:result.rows[0].updated_at});
+  const committed=await persistCloudSave(user.id,body.revision,body.data);
+  if(!committed)return fail(res,409,"Your cloud save changed on another device. Reload it before saving again.");
+  return json(res,200,{revision:committed.revision,updatedAt:committed.updated_at});
+ }
+
+ if(pathname==="/api/cloud-save/history"&&req.method==="GET"){
+  const user=await getAuthenticated(req);
+  if(!user)return fail(res,401,"Sign in before viewing cloud save history.");
+  const rows=await pool.query("SELECT revision,saved_at,save_data->>'stage' AS stage,save_data->>'bones' AS bones,save_data->>'wins' AS wins FROM pb_save_history WHERE user_id=$1 ORDER BY revision DESC LIMIT 10",[user.id]);
+  return json(res,200,{history:rows.rows.map(r=>({revision:r.revision,savedAt:r.saved_at,stage:Number(r.stage)||1,bones:Number(r.bones)||0,wins:Number(r.wins)||0}))});
+ }
+ if(pathname==="/api/cloud-save/restore"&&req.method==="POST"){
+  const user=await getAuthenticated(req);
+  if(!user)return fail(res,401,"Sign in before restoring a cloud backup.");
+  const body=await readBody(req);
+  if(!checkSaveRevision(body?.revision)||!checkSaveRevision(body?.restoreRevision)||body.restoreRevision===0)return fail(res,400,"Invalid cloud recovery revision.");
+  const found=await pool.query("SELECT save_data FROM pb_save_history WHERE user_id=$1 AND revision=$2",[user.id,body.restoreRevision]);
+  if(!found.rowCount)return fail(res,404,"That cloud backup was not found.");
+  const saved=found.rows[0].save_data;
+  const problem=validateCloudSave(saved);
+  if(problem)return fail(res,409,"That backup is not compatible with this game version.");
+  const restored=await persistCloudSave(user.id,body.revision,saved);
+  if(!restored)return fail(res,409,"Cloud progress changed on another device. Reload before recovering.");
+  return json(res,200,{data:saved,revision:restored.revision,updatedAt:restored.updated_at});
  }
  return fail(res,404,"API route not found.");
 }

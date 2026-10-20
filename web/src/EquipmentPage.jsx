@@ -1,10 +1,11 @@
+import "./bulkControls.css";
 import React,{useMemo,useState} from "react";
 import {Backpack,Shield,Swords,Coins,Pickaxe,Star,ArrowUpCircle,Trash2,ChevronRight,CheckCircle2,Lock} from "lucide-react";
 import {species,art,money,speciesForDino} from "./game.js";
 import {EQUIPMENT_SLOTS,INVENTORY_CAP,gearDefinition,itemNumbers,RARITY_COLOUR,equippedItems,equipmentStats} from "./equipment.js";
 
 function DinoArt({id,name}){const [broken,setBroken]=useState(false);const img=art.creature[id];return <div className="gear-dino-portrait">{img&&!broken?<img src={img} alt={name} onError={()=>setBroken(true)}/>:<span>🦖</span>}</div>}
-export default function EquipmentPage({save,onEquip,onUnequip,onUpgrade,onSalvage}){
+export default function EquipmentPage({save,onEquip,onAutoEquip,onUnequip,onUpgrade,onSalvage}){
  const [dinoId,setDinoId]=useState(save.active?.[0]||"rex");
  const [slot,setSlot]=useState("All");
  const [sort,setSort]=useState("Rarity");
@@ -35,9 +36,9 @@ export default function EquipmentPage({save,onEquip,onUnequip,onUpgrade,onSalvag
   </section>
   <div className="gear-layout">
    <section className="panel gear-loadout">
-    <h2>DINOSAUR LOADOUT</h2>
+    <div className="gear-auto-head"><h2>DINOSAUR LOADOUT</h2><span><Swords size={12}/> BEST AVAILABLE GEAR</span></div>
     <div className="gear-dino-selector">{owned.map(d=>{const e=speciesForDino(d);return <button key={d.id} className={dino?.id===d.id?"selected":""} onClick={()=>{setDinoId(d.id);setConfirmId(null)}}><DinoArt id={d.speciesId||d.id} name={e.species}/><span>{d.name||e.name}</span></button>})}</div>
-    {dino&&<><div className="gear-hero"><DinoArt id={dino.speciesId||dino.id} name={def.species}/><div><h3>{dino.name||def.name}</h3><span>{def.species}</span><small>LV {dino.level} · {dino.prime?"PRIME":"STANDARD"}</small></div></div>
+    {dino&&<><div className="gear-auto-actions"><button onClick={()=>onAutoEquip([dino.id])}><ArrowUpCircle size={16}/> AUTO EQUIP SELECTED</button><button onClick={()=>onAutoEquip(save.active)}><Swords size={16}/> AUTO EQUIP PARTY</button></div><p className="gear-auto-note">Fits the strongest available upgrades by Attack + Health. Items on other dinosaurs stay equipped; better gear is never replaced by weaker gear.</p><div className="gear-hero"><DinoArt id={dino.speciesId||dino.id} name={def.species}/><div><h3>{dino.name||def.name}</h3><span>{def.species}</span><small>LV {dino.level} · {dino.prime?"PRIME":"STANDARD"}</small></div></div>
       <div className="gear-equipped">{EQUIPMENT_SLOTS.map(sl=>{
         const uid=save.inventory?.equipped?.[dino.id]?.[sl.id];
         const item=save.inventory?.items?.find(x=>x.uid===uid);
@@ -67,6 +68,6 @@ export default function EquipmentPage({save,onEquip,onUnequip,onUpgrade,onSalvag
        </article>})}</div>
    </section>
   </div>
-  <p className="muted-note">Equipment and progress are currently stored in your browser. Save export/import is available in the Legacy tab. Server-backed inventory and cloud accounts are planned before multiplayer trading or paid purchases.</p>
+  <p className="muted-note">Equipment changes use the same game save as your dinosaur progress. If you use a Primalbound cloud account, remember to sync your changes to the cloud.</p>
  </div>;
 }

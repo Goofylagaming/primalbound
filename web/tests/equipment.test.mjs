@@ -4,7 +4,7 @@ import {species,newSave,restore,encounters} from "../src/game.js";
 import {combatPower} from "../src/endgame.js";
 import {
  EQUIPMENT,EQUIPMENT_SLOTS,INVENTORY_CAP,gearDefinition,inventoryFresh,normalizeInventory,equipGear,unequipGear,
- equippedItems,equipmentStats,itemNumbers,upgradeGear,salvageGear,rollEncounterLoot,rollDungeonLoot,awardGear,makeGear
+ equippedItems,equipmentStats,itemNumbers,upgradeGear,salvageGear,rollEncounterLoot,rollDungeonLoot,awardGear,makeGear,autoEquipBest
 } from "../src/equipment.js";
 const now=1_000_000_000;
 const fresh=()=>newSave(now);
@@ -133,4 +133,46 @@ test("restored equipment retains upgrades and strips invalid item references",()
  assert.equal(restored.inventory.items.find(x=>x.uid==="starter-weapon").level,2);
  assert.equal(restored.inventory.equipped.rex.fang,"starter-weapon");
  assert.equal(restored.inventory.equipped.rex.hide,undefined);
+});
+
+test("auto equip fills unused slots with the best free weapons, armour and relics",()=>{
+ let s=fresh();const extras=[
+  {...makeGear("stone-shell",now),uid:"new-armor"},
+  {...makeGear("bone-claws",now),uid:"new-fang"},
+  {...makeGear("fern-talisman",now),uid:"new-relic"}
+ ];
+ s=awardGear(s,extras);
+ const done=autoEquipBest(s,["rex"]);
+ assert.equal(done.ok,true);
+ assert.equal(done.save.inventory.equipped.rex.fang,"new-fang");
+ assert.equal(done.save.inventory.equipped.rex.hide,"new-armor");
+ assert.equal(done.save.inventory.equipped.rex.relic,"new-relic");
+ // Existing items on other dinosaurs never become unequipped or duplicated.
+ assert.equal(done.save.inventory.equipped.tri.hide,"starter-armor");
+ assert.equal(done.save.inventory.equipped.raptor.relic,"starter-relic");
+ assert.equal(equippedItems("rex",done.save.inventory).length,3);
+ assert.equal(equipmentStats("rex",done.save.inventory).attack>equipmentStats("rex",s.inventory).attack,true);
+});
+test("auto equip never steals gear, downgrades a slot, or duplicates an item across the active party",()=>{
+ let s=fresh();
+ const best=makeGear("prime-fang",now),hide=makeGear("iron-scales",now),weaker=makeGear("flint-fangs",now);
+ s=awardGear(s,[best,hide,weaker]);
+ s=equipGear(s,"rex",best.uid).save;
+ const result=autoEquipBest(s,s.active);
+ assert.equal(result.ok,true);
+ assert.equal(result.save.inventory.equipped.rex.fang,best.uid);
+ assert.equal(result.save.inventory.equipped.rex.hide,hide.uid);
+ assert.equal(result.save.inventory.equipped.tri.hide,"starter-armor");
+ const used=Object.values(result.save.inventory.equipped).flatMap(slots=>Object.values(slots));
+ assert.equal(new Set(used).size,used.length);
+ const repeated=autoEquipBest(result.save,s.active);
+ assert.equal(repeated.ok,false);
+ assert.match(repeated.reason,/No available equipment improves/);
+ assert.deepEqual(result.save.inventory.items,s.inventory.items);
+});
+test("auto equip rejects unowned or missing targets with no save mutation",()=>{
+ const s=fresh();
+ assert.equal(autoEquipBest(s,["carno"]).ok,false);
+ assert.equal(autoEquipBest(s,[]).ok,false);
+ assert.equal(autoEquipBest(s,["rex"]).ok,false);
 });

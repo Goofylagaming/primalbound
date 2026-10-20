@@ -10,7 +10,7 @@ import {
 } from "../src/legacySystems.js";
 
 const now=1_700_000_000_000;
-const stocked=()=>({...newSave(now),bones:100000,essence:200,shards:100,stage:751});
+const stocked=()=>({...newSave(now),bones:100000,essence:200,shards:100,stage:1001});
 test("growth creates ten spendable points at 100%, none below ten",()=>{
  assert.equal(earnedTalentPoints({level:1}),0);
  assert.equal(earnedTalentPoints({level:9}),0);
@@ -51,7 +51,7 @@ test("normalization rejects invalid ranks and masteries from imported saves",()=
  const mastery=normalizeMastery({"verdant-expanse":{wins:24,claimed:[10,10,999]}},biomes.map(b=>b.id));
  assert.equal(mastery["verdant-expanse"].wins,24);
  assert.deepEqual(mastery["verdant-expanse"].claimed,[10]);
- assert.equal(Object.keys(mastery).length,15);
+ assert.equal(Object.keys(mastery).length,20);
 });
 test("first-clear and repeat-run victories count toward the same mastery ledger",()=>{
  let save=stocked(),id=biomes[0].id;
@@ -126,6 +126,6 @@ test("legacy saves get safe default talents and new challenge data without losin
  assert.equal(migrated.dinos.find(d=>d.id==="rex").level,75);
  assert.equal(migrated.dinos.find(d=>d.id==="rex").prime,true);
  assert.equal(migrated.dinos.find(d=>d.id==="rex").talents.ferocity,0);
- assert.equal(Object.keys(migrated.mastery).length,15);
- assert.equal(Object.keys(migrated.titans.clears).length,15);
+ assert.equal(Object.keys(migrated.mastery).length,20);
+ assert.equal(Object.keys(migrated.titans.clears).length,20);
 });

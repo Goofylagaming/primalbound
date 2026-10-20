@@ -110,3 +110,13 @@ export function hatchEgg(save,eggId,speciesCatalog,now=Date.now()){
    eggs:hatchery.eggs.filter(e=>e.id!==eggId),totalHatched:hatchery.totalHatched+1}};
  return {ok:true,child,bonus,save:next};
 }
+
+/** Hatchlings have persistent identities and may be renamed without affecting lineage or stats. */
+export function renameOffspring(save,offspringId,rawName){
+ const d=save.dinos?.find(x=>x.id===offspringId&&x.owned&&isUid(x.id));
+ if(!d)return {ok:false,reason:"Only your own hatched dinosaurs can be renamed."};
+ const name=typeof rawName==="string"?rawName.trim().replace(/\s+/g," "):"";
+ if(name.length<2||name.length>24)return {ok:false,reason:"Choose a name between 2 and 24 characters."};
+ if(/[<>\u0000-\u001f\u007f]/.test(name))return {ok:false,reason:"This name contains unsupported characters."};
+ return {ok:true,save:{...save,dinos:save.dinos.map(x=>x.id===offspringId?{...x,name}:x)}};
+}

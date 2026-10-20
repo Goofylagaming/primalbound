@@ -153,3 +153,85 @@ nav button:hover,nav button.active{background:#28472e;color:#d9f1c4}
  .daily-head small{font-size:9px}
  .wallet span:last-child{padding:8px 4px;font-size:10px}
 }
+
+
+/* Ancient genetics & replayable dungeon systems */
+.endgame{padding-bottom:45px}
+.genome-banner{display:flex;align-items:center;gap:18px;padding:20px 24px;background:linear-gradient(105deg,#254732,#152b25 70%,#293f31);border:1px solid #618260;border-radius:12px;margin:0 0 22px}
+.genome-emblem{display:grid;place-items:center;min-width:66px;height:66px;border:1px solid #8fac88;border-radius:50%;background:#314b37;color:#bbeb9b;box-shadow:0 0 25px #9dc88620}
+.genome-banner>div:nth-child(2){flex:1;min-width:0}
+.genome-banner strong{font:700 17px Cinzel,serif}
+.genome-banner p{color:#bbd0b8;font-size:12px;margin:9px 0 0;max-width:560px}
+.shards-counter{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:7px;min-width:105px;color:#e3c287}
+.shards-counter b{font:700 24px Cinzel,serif}.shards-counter small{color:#c0d1a7;font-size:9px;letter-spacing:1px;flex-basis:100%;text-align:center}
+.genome-layout{display:grid;grid-template-columns:262px minmax(0,1fr);gap:16px;align-items:start}
+.genome-select{padding:13px;max-height:900px;overflow-y:auto}
+.genome-select h3{font-size:14px;margin:5px 0 13px;color:#d6e8c5}
+.genome-diet{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:13px}
+.genome-diet button{font-size:10px;color:#b6cbaf;border:1px solid #4f6e51;border-radius:5px;background:#203729;padding:6px 8px}
+.genome-diet button.active{background:#a9d28d;color:#14301c;font-weight:800}
+.genome-list{display:flex;flex-direction:column;gap:7px}
+.genome-list>button{display:flex;gap:9px;align-items:center;border:1px solid #48654c;background:#193023;border-radius:7px;text-align:left;padding:7px;color:#e4e7d7;width:100%}
+.genome-list>button.chosen{background:#305039;border:1px solid #b3d88d;box-shadow:inset 0 0 0 1px #64895b}
+.genome-list button>span{flex:1;display:flex;flex-direction:column;min-width:0;gap:3px}
+.genome-list button b{font-size:12px}.genome-list button small{font-size:9px;color:#aac5aa}
+.mutation-portrait{width:47px;height:47px;flex-shrink:0;border-radius:7px;background:radial-gradient(circle,#4c6946,#1a3224);overflow:hidden;display:grid;place-items:center}
+.mutation-portrait img{width:100%;height:100%;object-fit:cover}.mutation-portrait span{font-size:24px}
+.genome-detail{padding:20px;min-width:0}
+.genome-head{display:flex;align-items:center;gap:18px;border-bottom:1px solid #365a42;padding-bottom:19px}
+.genome-head .mutation-portrait{width:94px;height:94px;border:2px solid #80a06a;border-radius:12px}
+.genome-head h2{font-size:27px;margin:8px 0 5px}.genome-head small{color:#afc59e;letter-spacing:.7px;font-size:10px}.genome-head p{font-size:12px;color:#b8cdbc;margin:0}
+.genome-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0 23px}
+.genome-stats>span{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:13px;background:#233e2d;border:1px solid #435d44;border-radius:7px;font-size:10px;color:#aecda8;letter-spacing:.4px}
+.genome-stats b{font-size:17px;color:#d2efa9;margin-left:auto}
+.genome-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;color:#dcebd0;font:700 14px Cinzel,serif}
+.genome-heading small{font:400 10px Outfit,sans-serif;color:#a6c6a6}
+.mutation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mutation-card{border:1px solid #476447;border-radius:9px;background:#193428;padding:13px;display:flex;flex-direction:column}
+.mutation-card.equipped{border-color:#8eb87c;background:#294332}
+.mutation-card>div:first-child{display:flex;align-items:center;gap:10px}
+.mutation-card h3{font-size:13px;margin:0 0 5px}.mutation-card small{font-size:9px;color:#b7cfb0}
+.mutation-icon{color:#badd99;background:#2b4a31;border:1px solid #789276;border-radius:8px;display:grid;place-items:center;width:42px;height:42px;flex-shrink:0}
+.mutation-card p{font-size:11px;color:#bdcdbb;margin:11px 0;flex:1}
+.mutation-price{display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap;padding:9px 0;font-size:10px;color:#e2d6ad;border-top:1px solid #3a5640}
+.mutation-price span{display:flex;align-items:center;gap:4px}
+.mutation-card>button{display:flex;align-items:center;gap:7px;justify-content:center;text-align:center;width:100%;background:#3c6340;color:#dfefd3;border:1px solid #75a66e;border-radius:7px;font-size:10px;font-weight:800;padding:10px}
+.mutation-card>button:disabled{border-color:#496b50;color:#a8bda6;background:#273d30}
+.dungeon-overview{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.dungeon-overview>div{background:#1c3528;border:1px solid #48664d;border-radius:9px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.dungeon-overview svg{color:#c4dd9a}.dungeon-overview strong{font:700 15px Cinzel,serif}.dungeon-overview small{font-size:10px;color:#bdcbb8}
+.dungeon-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.dungeon-card{padding:16px;position:relative;min-width:0}
+.dungeon-card.forest{background:linear-gradient(135deg,#25442c,#10271d)}
+.dungeon-card.delta{background:linear-gradient(135deg,#244651,#102a2d)}
+.dungeon-card:not(.forest):not(.delta){background:linear-gradient(135deg,#42304c,#172334)}
+.dungeon-card header{display:flex;align-items:flex-start;gap:11px;min-height:123px}
+.dungeon-icon{width:54px;height:54px;flex-shrink:0;display:grid;place-items:center;font-size:30px;background:#b4cb9c1e;border:1px solid #ffffff2b;border-radius:10px}
+.dungeon-card header>div:last-child{min-width:0}
+.dungeon-card header span{font-size:9px;color:#cfddb8;letter-spacing:1px;font-weight:700}
+.dungeon-card h2{font-size:19px;margin:8px 0}.dungeon-card p{color:#bccfbc;font-size:11px}
+.dungeon-flags{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid #ffffff28;padding:0 0 13px}
+.dungeon-flags span{display:flex;gap:4px;align-items:center;color:#dce2cf;background:#122c259a;border:1px solid #74916f46;padding:5px 7px;border-radius:5px;font-size:9px}
+.dungeon-floors{display:flex;flex-direction:column;gap:6px;padding:13px 0}
+.dungeon-floors>div{display:flex;align-items:center;justify-content:space-between;padding:9px;border:1px solid #6b8a6850;background:#0e241a6e;border-radius:6px;color:#c9ddc1;font-size:10px}
+.dungeon-floors>div.floor-boss{color:#ead49d;border-color:#caaa704b}
+.dungeon-floors span{display:flex;align-items:center;gap:7px}.dungeon-floors b{white-space:nowrap}
+.dungeon-rewards{border-top:1px solid #ffffff28;display:flex;flex-wrap:wrap;gap:7px;padding:13px 0;min-height:89px}
+.dungeon-rewards>b{flex-basis:100%;font-size:10px;color:#e6d09f;letter-spacing:1px}
+.dungeon-rewards span{font-size:10px;display:flex;align-items:center;gap:4px;color:#dce4d1}
+.dungeon-card .primary{font-size:11px;line-height:1.3;margin-top:7px;min-height:48px}
+.dungeon-report{margin:0 0 20px;padding:15px 20px;border-color:#d2bf83}
+.dungeon-report.victory{background:linear-gradient(110deg,#2b432a,#173324)}
+.dungeon-report.defeat{background:linear-gradient(110deg,#4a3528,#2b2e24)}
+.dungeon-report>div:first-child{display:flex;gap:12px;align-items:center}
+.dungeon-report>div:first-child>svg{color:#e2c88d}
+.dungeon-report>div:first-child>div{flex:1}.dungeon-report h3{margin:0 0 6px;font-size:18px}
+.dungeon-report p{margin:0;font-size:12px;color:#d4decf}
+.dungeon-report>div:first-child>button{background:none;color:#eae9d5;font-size:22px;border:0}
+.floor-results{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.floor-results span{font-size:10px;background:#4f372e;border-radius:5px;padding:7px;color:#e2c1ad}
+.floor-results span.cleared{background:#395c38;color:#d5ebc0}
+.dungeon-report .dungeon-prizes{font-size:12px;color:#eed59e}
+@media(max-width:1250px){.dungeon-list{grid-template-columns:repeat(2,minmax(0,1fr))}.genome-layout{grid-template-columns:228px minmax(0,1fr)}}
+@media(max-width:1000px){.dungeon-list{grid-template-columns:1fr}.genome-layout{grid-template-columns:1fr}.genome-select{max-height:330px}.genome-list{display:grid;grid-template-columns:repeat(3,1fr)}.dungeon-card header{min-height:95px}.dungeon-overview{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:720px){.genome-banner{padding:13px;gap:10px;flex-wrap:wrap}.genome-emblem{width:48px;min-width:48px;height:48px}.genome-emblem svg{width:27px}.genome-banner strong{font-size:13px}.genome-banner p{font-size:10px}.shards-counter{min-width:100%;justify-content:flex-start}.shards-counter small{flex-basis:auto}.genome-list{grid-template-columns:repeat(2,minmax(0,1fr))}.genome-list>button{gap:6px}.genome-list button b{font-size:10px}.genome-detail{padding:12px}.genome-head .mutation-portrait{width:65px;height:65px}.genome-head h2{font-size:19px}.genome-stats{gap:5px}.genome-stats>span{padding:8px;font-size:9px}.genome-stats b{font-size:14px}.mutation-grid{grid-template-columns:1fr}.genome-heading{align-items:flex-start;flex-wrap:wrap}.dungeon-overview{gap:7px}.dungeon-overview>div{padding:9px}.dungeon-overview strong{font-size:12px}.dungeon-card{padding:13px}.dungeon-card h2{font-size:17px}}

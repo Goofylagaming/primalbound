@@ -1,0 +1,68 @@
+name: Primalbound Unreal build
+
+# Manual only until the laptop is connected and the first native compile is proven.
+# No pull_request trigger: never execute untrusted PR code on a personal laptop.
+on:
+  workflow_dispatch:
+    inputs:
+      build_mode:
+        description: "Compile checks, or package Windows game once levels exist"
+        required: true
+        default: Compile
+        type: choice
+        options:
+          - Compile
+          - Package
+
+permissions:
+  contents: read
+
+concurrency:
+  group: primalbound-unreal-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Unreal 5.8 on dedicated laptop
+    runs-on: [self-hosted, windows, x64, primalbound-unreal]
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout Primalbound
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          lfs: true
+
+      - name: Verify workstation requirements
+        run: |
+          Write-Host "Computer: $env:COMPUTERNAME"
+          Write-Host "PowerShell: $($PSVersionTable.PSVersion)"
+          Write-Host "Git: $(git --version)"
+          Write-Host "UE_ROOT: $env:UE_ROOT"
+          if (-not $env:UE_ROOT) {
+            Write-Warning "UE_ROOT not set; build script will try standard install folders."
+          }
+
+      - name: Build Primalbound
+        run: ./scripts/Build-Primalbound.ps1 -Mode "${{ inputs.build_mode }}"
+
+      - name: Upload Unreal logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Primalbound-Unreal-build-logs
+          path: CIReports/
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Upload playable Windows build
+        if: ${{ success() && inputs.build_mode == 'Package' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Primalbound-Win64
+          path: Packaged/
+          retention-days: 3
+          compression-level: 0

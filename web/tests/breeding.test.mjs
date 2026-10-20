@@ -7,7 +7,7 @@ import {assignTalent} from "../src/legacySystems.js";
 import {equipGear} from "../src/equipment.js";
 import {
  GENES,geneBonuses,speciesIdOf,breedEgg,hatchEgg,normalizeHatchery,normalizeOffspring,
- BREED_COST_BONES,BREED_COST_HERBS,BREED_COOLDOWN_MS,INCUBATION_MS
+ BREED_COST_BONES,BREED_COST_HERBS,BREED_COOLDOWN_MS,INCUBATION_MS,renameOffspring
 } from "../src/breeding.js";
 
 const now=1_700_000_000_000;
@@ -126,4 +126,21 @@ test("breed gene normalization rejects unknown genes or invalid parents",()=>{
  assert.deepEqual(clean.eggs[0].genes,["shell"]);
  assert.equal(clean.cooldowns["unknown-parent"],undefined);
  assert.equal(clean.totalHatched,0);
+});
+
+test("hatchling renaming persists across imports without changing genetics",()=>{
+ const egg=breedEgg(parents(),"rex","raptor",species,now,()=>0).egg;
+ const bred=breedEgg(parents(),"rex","raptor",species,now,()=>0);
+ const hatched=hatchEgg(bred.save,bred.egg.id,species,bred.egg.readyAt);
+ const before=hatched.child;
+ const renamed=renameOffspring(hatched.save,before.id,"Ashrunner");
+ assert.equal(renamed.ok,true);
+ const copy=restore(JSON.parse(JSON.stringify(renamed.save)));
+ const child=copy.dinos.find(d=>d.id===before.id);
+ assert.equal(child.name,"Ashrunner");
+ assert.deepEqual(child.genes,before.genes);
+ assert.equal(child.speciesId,before.speciesId);
+ assert.equal(renameOffspring(copy,before.id,"<script>").ok,false);
+ assert.equal(renameOffspring(copy,"rex","King").ok,false);
+ assert.equal(renameOffspring(copy,before.id,"").ok,false);
 });

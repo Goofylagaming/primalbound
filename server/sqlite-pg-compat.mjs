@@ -67,19 +67,6 @@ export class SqlitePgCompat {
  query(sql,args=[]){
   return this._queue(()=>this._query(sql,args));
  }
- connect(){
-  let releaseLock,releaseResolved=false;
-  const gate=new Promise(resolve=>releaseLock=resolve);
-  const ready=this._queue(()=>gate);
-  // The queue above waits on gate. Client runs after preceding queries finish.
-  let arrived;
-  const acquired=new Promise(resolve=>arrived=resolve);
-  // Instead, serialize acquisition with the queue predecessor snapshot.
-  const previous=this.tail;
-  // See override below in acquireConnection; never use this helper directly.
-  void ready;void acquired;void previous;
-  throw Error("Use acquireConnection() for transaction-safe operations.");
- }
  acquireConnection(){
   if(!this.open)throw Error("SQLite connection closed");
   const before=this.tail;

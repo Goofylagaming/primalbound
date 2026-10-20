@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import {battleAppearance,battleHeadline,healthPercent} from "../src/battleView.js";
 
 test("every campaign biome has a battle arena palette",()=>{
-  const colors=Array.from({length:15},(_,i)=>battleAppearance(i));
-  assert.equal(colors.length,15);
+  const colors=Array.from({length:20},(_,i)=>battleAppearance(i));
+  assert.equal(colors.length,20);
   for(const color of colors)for(const field of ["glow","sky","mist"])assert.match(color[field],/^#[0-9a-f]{6}$/i);
-  assert.deepEqual(battleAppearance(999),colors[14]);
+  assert.deepEqual(battleAppearance(999),colors[19]);
   assert.deepEqual(battleAppearance(-1),colors[0]);
 });
 test("health bar clamps negative, over-max, and invalid combat HP",()=>{

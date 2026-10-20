@@ -1,0 +1,109 @@
+/**
+ * Primalbound Combat V2: individual dinosaur health, ability turns, team synergy,
+ * targeted retaliation, guardian telegraphs and enrage. Combat state is ephemeral:
+ * no changes to cloud save formats or equipped dinosaur statistics.
+ */
+import {speciesForDino,abilityEffect} from "./game.js";
+import {growthBonuses,effectiveGrowthStats,isPrimeActive} from "./growth.js";
+import {mutationBonus} from "./endgame.js";
+import {geneBonuses} from "./breeding.js";
+import {talentBonuses,talentRegen,titanPowerBonus} from "./legacySystems.js";
+import {equipmentStats} from "./equipment.js";
+
+const integer=value=>Math.max(0,Math.round(value));
+const boundedChance=roll=>Math.min(0.999999,Math.max(0,Number(roll())||0));
+export function packSynergies(units){
+ const roles=units.map(x=>x.role);
+ const carnivores=units.filter(x=>x.diet==="Carnivore").length;
+ return [
+  ...(roles.includes("Tank")&&roles.some(x=>["Striker","Apex","Ambusher","Hunter"].includes(x))?[{id:"frontline",name:"Frontline Assault",description:"Tank protects attackers; +8% pack damage",attack:.08,defence:.05}]:[]),
+  ...(roles.some(x=>["Support","Defender","Guardian"].includes(x))&&roles.some(x=>["Tank","Brawler"].includes(x))?[{id:"bulwark",name:"Ancient Bulwark",description:"+12% damage reduction",attack:0,defence:.12}]:[]),
+  ...(carnivores>=2?[{id:"pack",name:"Pack Hunters",description:"Carnivore synergy: +7% pack damage",attack:.07,defence:0}]:[])
+ ];
+}
+export function createBattle(encounter,party,save){
+ if(!encounter||!party?.length)throw Error("Select an eligible dinosaur pack to enter battle.");
+ const units=party.filter(d=>d.owned).slice(0,3).map(d=>{
+  const species=speciesForDino(d),growth=growthBonuses(d),mutations=mutationBonus(d),genes=geneBonuses(d),talents=talentBonuses(d),base=effectiveGrowthStats(d),equipment=equipmentStats(d.id,save.inventory);
+  const max=Math.max(1,integer((base.hp*growth.hp*mutations.hp*genes.hp*talents.hp+equipment.hp)*.55*(1+(save.idle?.guard||0)*.12)));
+  const attack=Math.max(1,integer((base.atk*growth.attack*mutations.attack*genes.attack*talents.attack*titanPowerBonus(save.titans)+equipment.attack)*(isPrimeActive(d)?1.35:1)*(1+(save.idle?.claws||0)*.1)));
+  return {id:d.id,name:d.name||species?.name||d.id,speciesId:d.speciesId||d.id,role:species?.role||"Fighter",diet:species?.diet||"Unknown",
+   skill:species?.skill||"",ability:species?.ability||"Basic Attack",hp:max,max,attack,prime:isPrimeActive(d),talentRegen:talents.regen||0};
+ });
+ if(!units.length)throw Error("Battle requires at least one recruited dinosaur.");
+ const enemyMax=integer(140+encounter.power*3.2);
+ const heroMax=units.reduce((n,u)=>n+u.max,0);
+ const synergies=packSynergies(units);
+ return {index:encounter.global,units,heroHP:heroMax,heroMax,enemyHP:enemyMax,enemyMax,turn:0,
+  synergies,feed:["Your pack enters "+encounter.name,"Enemy approaches: "+encounter.enemy,...synergies.map(x=>"TEAM SYNERGY: "+x.name)],
+  ended:false,victory:false,last:null,bossPhase:"NORMAL",telegraph:false,autoNext:null,lootDrops:[]};
+}
+export function advanceBattle(combat,encounter,random=Math.random){
+ if(!combat||combat.ended)return combat;
+ if(!Array.isArray(combat.units)||!combat.units.length)throw Error("Invalid combat units");
+ let units=combat.units.map(u=>({...u}));
+ let enemyHP=combat.enemyHP,damage=0,heal=0,stunned=false;
+ const log=[],attacks=[];
+ const attackBonus=(combat.synergies||[]).reduce((n,x)=>n+(x.attack||0),0);
+ const defence=Math.min(.65,(combat.synergies||[]).reduce((n,x)=>n+(x.defence||0),0));
+ const turn=combat.turn;
+ for(const u of units){
+  if(u.hp<=0||enemyHP<=0)continue;
+  const effect=abilityEffect(u.skill,turn,enemyHP/combat.enemyMax);
+  const roll=.78+boundedChance(random)*.42;
+  const dealt=Math.max(1,integer(u.attack*(1+(effect.bonus||0)+attackBonus)*roll+(effect.dot||0)));
+  enemyHP=Math.max(0,enemyHP-dealt);
+  damage+=dealt;
+  const useAbility=Boolean(effect.stun||effect.heal||(effect.bonus||0)>.19||(effect.dot||0)>0||(turn%3===0&&["guard","rally","thorns","dodge","regen"].includes(u.skill)));
+  attacks.push({id:u.id,name:u.name,damage:dealt,ability:useAbility?u.ability:null});
+  log.push(u.name+(useAbility?" used "+u.ability:" strikes")+" · "+dealt+" damage");
+  if(effect.stun&&enemyHP>0)stunned=true;
+  const healing=(effect.heal||0)+(turn%4===3?(u.talentRegen||0):0);
+  if(healing>0){
+   const targets=units.filter(v=>v.hp>0&&v.hp<v.max).sort((a,b)=>a.hp/a.max-b.hp/b.max);
+   const target=targets[0];
+   if(target){const actual=Math.min(healing,target.max-target.hp);target.hp+=actual;heal+=actual;if(actual>0)log.push(u.name+" healed "+target.name+" for "+integer(actual));}
+  }
+ }
+ const hpRatio=enemyHP/combat.enemyMax;
+ const phase=encounter.boss&&hpRatio<=.4?"ENRAGED":"NORMAL";
+ let telegraph=false,reply=0,targetId=null,aoe=false;
+ if(enemyHP>0){
+  const round=turn+1;
+  const heavy=Boolean(encounter.boss&&round%4===0);
+  telegraph=Boolean(encounter.boss&&round%4===3);
+  if(stunned){log.push(encounter.enemy+" was stunned!");}
+  else if(heavy){
+   aoe=true;
+   const living=units.filter(u=>u.hp>0);
+   const total=Math.max(1,integer(encounter.power*(.35+.12*boundedChance(random))*(phase==="ENRAGED"?1.35:1)*(1-defence)));
+   for(const u of living){
+    const mitigation=["Tank","Defender","Guardian"].includes(u.role)?.72:1;
+    const dealt=Math.max(1,integer(total*mitigation/Math.max(1,living.length)));
+    const hit=Math.min(dealt,u.hp);u.hp-=hit;reply+=hit;
+   }
+   log.push(encounter.enemy+" unleashed "+(phase==="ENRAGED"?"ENRAGED ":"")+"GUARDIAN SWEEP · "+reply+" damage");
+  }else{
+   const living=units.filter(u=>u.hp>0);
+   const tanks=living.filter(u=>["Tank","Defender","Guardian"].includes(u.role));
+   const pool=tanks.length&&boundedChance(random)<.7?tanks:living;
+   const target=pool[Math.floor(boundedChance(random)*pool.length)];
+   if(target){
+    targetId=target.id;
+    const effect=abilityEffect(target.skill,turn,enemyHP/combat.enemyMax);
+    const mitigation=["Tank","Defender","Guardian"].includes(target.role)?.84:1;
+    const requested=Math.max(1,integer(encounter.power*(.27+boundedChance(random)*.13)*(phase==="ENRAGED"?1.3:1)*(1-defence)*(1-Math.min(.45,effect.guard||0))*mitigation));
+    const hit=Math.min(target.hp,requested);target.hp-=hit;reply=hit;
+    log.push(encounter.enemy+" attacked "+target.name+" for "+hit);
+   }
+  }
+  if(telegraph)log.push("WARNING: Guardian sweep incoming next round!");
+  if(phase==="ENRAGED"&&combat.bossPhase!=="ENRAGED")log.push("BOSS ENRAGED! Attacks deal more damage.");
+ }
+ const heroHP=units.reduce((n,u)=>n+u.hp,0),won=enemyHP===0,lost=heroHP===0;
+ if(won)log.push("VICTORY — rewards collected!");
+ if(lost)log.push("DEFEAT — upgrade your party");
+ return {...combat,turn:turn+1,units,heroHP,enemyHP,ended:won||lost,victory:won,bossPhase:phase,telegraph,
+   feed:[...combat.feed,...log].slice(-8),
+   last:{damage,reply,heal,stunned,lead:attacks.at(-1)?.id||null,targetId,aoe,attacks,telegraph,phase}};
+}

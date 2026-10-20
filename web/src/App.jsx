@@ -1,6 +1,6 @@
 import React,{useEffect,useMemo,useRef,useState} from "react";
 import {Swords,Map,Users,Pickaxe,Flame,Trophy,Menu,X,Shield,Zap,Heart,Coins,ChevronRight,ChevronLeft,Lock,CheckCircle2,Search,Download,Upload,Play,Pause,RotateCcw,Crown,Star,ArrowUpCircle,Leaf,Dna,Castle} from "lucide-react";
-import {species,art,biomes,encounters,money,recruitCost,newSave,restore,idleYield,abilityEffect,speciesForDino} from "./game.js";
+import {species,art,biomes,encounters,EXPEDITION_TIERS,money,recruitCost,newSave,restore,idleYield,speciesForDino} from "./game.js";
 import {settleStamina,staminaNextIn,repeatStage,canAutoAdvance,DAILY_MISSIONS,dailyForNow,creditDaily,claimDaily} from "./progression.js";
 import {acquireMutation,enterDungeon,mutationBonus,combatPower} from "./endgame.js";
 import {MutationsPage,DungeonsPage} from "./EndgamePages.jsx";
@@ -15,6 +15,8 @@ import {breedEgg,hatchEgg,geneBonuses,speciesIdOf,renameOffspring} from "./breed
 import {useCloudAccount} from "./cloudAccounts.js";
 import AccountPanel,{AccountButton} from "./AccountPanel.jsx";
 import BattlePresentation from "./BattlePresentation.jsx";
+import {createBattle,advanceBattle} from "./combatV2.js";
+import "./expeditionTiers.css";
 import {inspectSaveImport,commitGuestImport} from "./saveTransfer.js";
 
 const SAVE_KEY="primalbound-independent-v2";
@@ -30,6 +32,7 @@ export default function App(){
  const [biome,setBiome]=useState(Math.min(biomes.length-1,Math.floor((Math.min(encounters.length,save.stage)-1)/50)));
  const [group,setGroup]=useState(Math.floor(((Math.min(encounters.length,save.stage)-1)%50)/10));
  const [stage,setStage]=useState(Math.max(1,Math.min(encounters.length,save.stage)));
+ const [expeditionTierIndex,setExpeditionTierIndex]=useState(Math.floor((Math.min(encounters.length,save.stage)-1)/200));
  const [search,setSearch]=useState("");
  const [filter,setFilter]=useState("All");
  const [combat,setCombat]=useState(null);
@@ -53,8 +56,9 @@ export default function App(){
  const staminaNext=staminaNextIn(save.stamina,tick);
  const daily=dailyForNow(save.daily,tick);
  function changeTab(key){setTab(key);setMenuOpen(false);}
- function changeBiome(i){setBiome(i);setGroup(0);setStage(Math.min(i*50+50,Math.max(i*50+1,save.stage)));}
- function chooseStage(n){setStage(n);setGroup(Math.floor(((n-1)%50)/10));setBiome(Math.floor((n-1)/50));}
+ function changeBiome(i){setBiome(i);setGroup(0);setExpeditionTierIndex(Math.floor(i/4));setStage(Math.min(i*50+50,Math.max(i*50+1,save.stage)));}
+ function changeTier(i){if(i<0||i>=EXPEDITION_TIERS.length)return;setExpeditionTierIndex(i);const first=i*4;setBiome(first);setGroup(0);setStage(Math.min(first*50+50,Math.max(first*50+1,save.stage)));}
+ function chooseStage(n){setStage(n);setGroup(Math.floor(((n-1)%50)/10));setBiome(Math.floor((n-1)/50));setExpeditionTierIndex(Math.floor((n-1)/200));}
  function breedParents(first,second){
   const result=breedEgg(save,first,second,species,Date.now());
   if(!result.ok){showMessage(result.reason);return;}
@@ -187,29 +191,45 @@ export default function App(){
     outcome.loot=loot;
    return outcome;
  }
- function startBattle(index,autoFromVictory=false){if(!Number.isInteger(index)||index<1||index>encounters.length||(index>save.stage&&!autoFromVictory)){showMessage("Clear the previous stage first");return;}const e=encounters[index-1],heroHP=party.reduce((a,d)=>a+(effectiveGrowthStats(d).hp*mutationBonus(d).hp*growthBonuses(d).hp*geneBonuses(d).hp*talentBonuses(d).hp+equipmentStats(d.id,save.inventory).hp)*.55,0)*(1+save.idle.guard*.12),enemyHP=140+e.power*3.2;setCombat({index,heroHP:Math.round(heroHP),heroMax:Math.round(heroHP),enemyHP:Math.round(enemyHP),enemyMax:Math.round(enemyHP),turn:0,feed:["Your pack enters "+e.name,"Enemy approaches: "+e.enemy],ended:false,victory:false});setPaused(false);}
- useEffect(()=>{if(!combat||combat.ended||paused)return;const timer=setTimeout(()=>{
-   const e=encounters[combat.index-1];const modifiers=party.map(d=>{const s=speciesForDino(d);return {d,effect:abilityEffect(s.skill,combat.turn,combat.enemyHP/combat.enemyMax)};});
-   const bonus=modifiers.reduce((v,x)=>v+(x.effect.bonus||0)*(effectiveGrowthStats(x.d).atk*mutationBonus(x.d).attack*growthBonuses(x.d).attack*geneBonuses(x.d).attack*talentBonuses(x.d).attack*titanPowerBonus(save.titans)+equipmentStats(x.d.id,save.inventory).attack),0),dot=modifiers.reduce((v,x)=>v+(x.effect.dot||0),0),guard=Math.min(.6,modifiers.reduce((v,x)=>v+(x.effect.guard||0),0));
-   const heal=modifiers.reduce((v,x)=>v+(x.effect.heal||0)+talentRegen(x.d,combat.turn),0),stun=modifiers.some(x=>x.effect.stun);
-   const base=party.reduce((v,d)=>v+(effectiveGrowthStats(d).atk*mutationBonus(d).attack*growthBonuses(d).attack*geneBonuses(d).attack*talentBonuses(d).attack*titanPowerBonus(save.titans)+equipmentStats(d.id,save.inventory).attack)*(isPrimeActive(d)?1.35:1),0)*(1+save.idle.claws*.1);
-   const dmg=Math.max(1,Math.round((base+bonus)*(0.78+Math.random()*.42)+dot)),nextEnemy=Math.max(0,combat.enemyHP-dmg);
-   const reply=Math.round(e.power*(.27+Math.random()*.13)*(1-guard));
-   const nextHero=Math.max(0,Math.min(combat.heroMax,combat.heroHP-(nextEnemy>0&&!stun?reply:0)+(nextEnemy>0?heal:0)));
-   const won=nextEnemy===0,lost=nextHero===0;
-   const lines=[...combat.feed,"Your dinosaurs dealt "+money(dmg)+" damage",...(stun&&nextEnemy>0?["Enemy stunned!"]:[]),...(nextEnemy>0&&!stun?[e.enemy+" hit for "+reply]:[]),...(heal>0?["Party healed for "+heal]:[])].slice(-5);
-   const next=encounters[combat.index];
-   const nextAuto=won&&combat.index===save.stage&&canAutoAdvance(combat.index,next,packPower,save.autoAdvance)?combat.index+1:null;
-   const drops=won?rollEncounterLoot(e,1):[];
-    if(won){lines.push("VICTORY — rewards collected!");if(drops.length)lines.push("Found "+drops.map(x=>gearDefinition(x.baseId)?.name).join(", ")+"!");if(nextAuto)lines.push("Auto-advance: next stage ready!");setSave(s=>recordMastery(awardGear({...s,wins:s.wins+1,stage:Math.max(s.stage,e.global+1),bones:s.bones+e.reward,essence:s.essence+e.essence,shards:(s.shards||0)+(e.boss?(e.global>=s.stage?3:1):0),daily:creditDaily(s.daily,{wins:1})},drops),biomes[e.biome].id,1));}
-   if(lost)lines.push("DEFEAT — upgrade your party");
-   setCombat({...combat,turn:combat.turn+1,heroHP:nextHero,enemyHP:nextEnemy,feed:lines.slice(-5),ended:won||lost,victory:won,autoNext:nextAuto,lootDrops:drops,last:{damage:dmg,reply:nextEnemy>0&&!stun?reply:0,heal:nextEnemy>0?heal:0,stunned:stun&&nextEnemy>0,lead:party[combat.turn%party.length]?.id}});
- },speed===2?450:940);return()=>clearTimeout(timer);},[combat,paused,speed,party,save.idle.claws,save.idle.guard,save.autoAdvance,save.stage,packPower,save.inventory,save.titans]);
- useEffect(()=>{if(!combat?.ended||!combat.victory||!combat.autoNext)return;
-   const timer=setTimeout(()=>{
-      const next=combat.autoNext;
-      chooseStage(next);startBattle(next,true);
-   },1750);return()=>clearTimeout(timer);
+ function startBattle(index,autoFromVictory=false){
+  if(!Number.isInteger(index)||index<1||index>encounters.length||(index>save.stage&&!autoFromVictory)){showMessage("Clear the previous stage first");return;}
+  try{setCombat(createBattle(encounters[index-1],party,save));setPaused(false);}
+  catch(error){showMessage(error.message||"Unable to start battle");}
+ }
+ useEffect(()=>{
+  if(!combat||combat.ended||paused)return;
+  const timer=setTimeout(()=>{
+   const e=encounters[combat.index-1];
+   const progressed=advanceBattle(combat,e);
+   const won=progressed.ended&&progressed.victory,lost=progressed.ended&&!progressed.victory;
+   if(won){
+    const next=encounters[combat.index];
+    const nextAuto=combat.index===save.stage&&canAutoAdvance(combat.index,next,packPower,save.autoAdvance)?combat.index+1:null;
+    const drops=rollEncounterLoot(e,1);
+    const firstClear=e.global>=save.stage;
+    const reward=firstClear?e.firstClear:{bones:0,essence:0,shards:0};
+    const lines=[...progressed.feed];
+    if(firstClear&&e.boss)lines.push("FIRST CLEAR BONUS: +"+money(reward.bones)+" Bones, +"+reward.essence+" Prime, +"+reward.shards+" Shards");
+    if(drops.length)lines.push("Found "+drops.map(x=>gearDefinition(x.baseId)?.name).join(", ")+"!");
+    if(nextAuto)lines.push("Auto-advance: next stage ready!");
+    setSave(prev=>{
+     const first=e.global>=prev.stage,bonus=first?e.firstClear:{bones:0,essence:0,shards:0};
+     return recordMastery(awardGear({...prev,wins:prev.wins+1,stage:Math.max(prev.stage,e.global+1),
+      bones:prev.bones+e.reward+bonus.bones,essence:prev.essence+e.essence+bonus.essence,
+      shards:(prev.shards||0)+e.shards+bonus.shards,daily:creditDaily(prev.daily,{wins:1})},drops),biomes[e.biome].id,1);
+    });
+    setCombat({...progressed,feed:lines.slice(-8),autoNext:nextAuto,lootDrops:drops,firstClearReward:reward});
+   }else{setCombat(progressed);}
+  },speed===2?450:940);
+  return()=>clearTimeout(timer);
+ },[combat,paused,speed,packPower,save.autoAdvance,save.stage,save.inventory,save.titans]);
+ useEffect(()=>{
+  if(!combat?.ended||!combat.victory||!combat.autoNext)return;
+  const timer=setTimeout(()=>{
+   const next=combat.autoNext;
+   chooseStage(next);startBattle(next,true);
+  },1750);
+  return()=>clearTimeout(timer);
  },[combat]);
  function claimIdle(){if(!yields.minutes){showMessage("Your expedition hasn't finished a reward cycle yet");return;}setSave(s=>{const v=idleYield(s.idle);return {...s,bones:s.bones+v.bones,idle:{...s.idle,last:Date.now(),herbs:s.idle.herbs+v.herbs,stones:s.idle.stones+v.stones}};});showMessage("Collected offline supplies!");}
  function chooseJob(job){setSave(s=>{const v=idleYield(s.idle);return {...s,bones:s.bones+v.bones,idle:{...s.idle,last:Date.now(),herbs:s.idle.herbs+v.herbs,stones:s.idle.stones+v.stones,job}}});showMessage("Expedition changed! Accrued rewards collected.");}
@@ -260,11 +280,16 @@ export default function App(){
    {tab==="world"&&<>
     <section className="hero" style={{backgroundImage:biome<art.biome.length?`linear-gradient(90deg,rgba(6,22,14,.97),rgba(9,26,16,.76) 48%,rgba(9,26,16,.07)),url("${art.biome[biome]}")`:`radial-gradient(circle at 80% 30%,hsl(${(biome*44)%360} 35% 30%),transparent 56%),linear-gradient(130deg,#101b17,hsl(${(biome*44)%360} 35% 14%),#08130d)`}}><div><span className="eyebrow">CHAPTER {biome+1} · THE PRIME AGE</span><h1>{biomes[biome].name.toUpperCase()}</h1><p>{biomes[biome].subtitle}. Lead a pack of ancient creatures through 50 encounters and mighty guardians.</p><div className="hero-tags"><span>🌍 {biomes.length} BIOMES</span><span>⚔ {encounters.length} LEVELS</span><span>🦖 {species.length} SPECIES</span></div></div></section>
     <div className="world-settings"><div><Star size={17}/><span><b>AUTO-ADVANCE</b><small>Continue after a victory when your pack power exceeds the next stage's threat.</small></span></div><button type="button" role="switch" aria-checked={save.autoAdvance} className={save.autoAdvance?"enabled":""} onClick={()=>setSave(s=>({...s,autoAdvance:!s.autoAdvance}))}>{save.autoAdvance?"ON":"OFF"}</button></div>
-    <div className="section-title"><div><span>CAMPAIGN</span><h2>Choose your biome</h2></div><small>{Math.min(encounters.length,save.stage-1)}/{encounters.length} cleared</small></div>
-    <div className="biomes">{biomes.map((b,i)=><button key={b.id} className={biome===i?"selected":""} onClick={()=>changeBiome(i)}><strong>{b.icon}</strong><span><small>CHAPTER {i+1}</small><b>{b.name}</b><small>{Math.max(0,Math.min(50,save.stage-i*50-1))}/50 CLEARED</small></span>{save.stage<=i*50?<Lock size={15}/>:<ChevronRight size={15}/>}</button>)}</div>
+    <div className="section-title"><div><span>THE GREAT EXPEDITIONS · 1,000 STAGES</span><h2>Choose your expedition tier</h2></div><small>{Math.min(encounters.length,save.stage-1)}/{encounters.length} cleared</small></div>
+    <div className="expedition-tiers">{EXPEDITION_TIERS.map((tier,i)=><button key={tier.id} className={(expeditionTierIndex===i?"selected ":"")+(save.stage<tier.min?"locked":"unlocked")} onClick={()=>changeTier(i)}>
+      <span className="tier-index">0{tier.id}</span><span><strong>{tier.name.toUpperCase()}</strong><small>{tier.title} · LEVELS {tier.min}–{tier.max}</small><small>REWARDS ×{tier.rewardMultiplier}</small></span>
+      {save.stage<tier.min?<Lock size={14}/>:<CheckCircle2 size={15}/>}
+    </button>)}</div>
+    <div className="section-title"><div><span>{EXPEDITION_TIERS[expeditionTierIndex].name.toUpperCase()} · 200 LEVELS</span><h2>Choose your biome</h2></div><small>{Math.max(0,Math.min(200,save.stage-1-expeditionTierIndex*200))}/200 cleared</small></div>
+    <div className="biomes expedition-biomes">{biomes.slice(expeditionTierIndex*4,expeditionTierIndex*4+4).map((b,local)=>{const i=expeditionTierIndex*4+local;return <button key={b.id} className={biome===i?"selected":""} onClick={()=>changeBiome(i)}><strong>{b.icon}</strong><span><small>BIOME {i+1} / {biomes.length}</small><b>{b.name}</b><small>{Math.max(0,Math.min(50,save.stage-i*50-1))}/50 CLEARED</small></span>{save.stage<=i*50?<Lock size={15}/>:<ChevronRight size={15}/>}</button>})}</div>
     <div className="section-title"><div><span>{biomes[biome].name.toUpperCase()} · 50 LEVELS</span><h2>Expedition trail</h2></div><small>LV {stage-biome*50}/50</small></div>
-    <div className="world-grid"><section className="panel"><div className="panel-heading"><span><Map size={17}/> {biomes[biome].name.toUpperCase()}</span><small>CHAPTER {biome+1}</small></div><div className="groups">{[0,1,2,3,4].map(i=><button className={group===i?"active":""} key={i} onClick={()=>{setGroup(i);setStage(biome*50+i*10+1)}}>LV {i*10+1}–{(i+1)*10}</button>)}</div><div className="stages">{Array.from({length:10},(_,i)=>{const n=biome*50+group*10+i+1,e=encounters[n-1];return <button key={n} onClick={()=>setStage(n)} className={(stage===n?"picked ":"")+(e.boss?"boss":"")}><span>{n>save.stage?"🔒":e.boss?"👑":"🦖"}</span><b>LV {e.level}</b><small>{n<save.stage?"CLEARED":n===save.stage?"READY":"LOCKED"}</small></button>})}</div><div className="panel-footer">Elite guardian every 10 levels · Final Prime guardian at level 50</div></section>
-    <section className="panel encounter"><div className="panel-heading"><span>ENCOUNTER {String(current.level).padStart(2,"0")}/50</span><small>{stage<save.stage?"✓ CLEARED":stage===save.stage?"● READY":"🔒 LOCKED"}</small></div><div className="encounter-art"><Portrait id={current.creature} name={current.enemy} prime={current.boss}/></div><h3>{current.name}</h3>{current.boss&&<div className="boss-label"><Crown size={13}/> GUARDIAN ENCOUNTER</div>}<small>HOSTILE CREATURE</small><div className="enemy-title"><Swords size={18}/>{current.enemy}</div><div className="meter-caption"><span>Enemy threat</span><b>{money(current.power)} PWR</b></div><div className="meter"><div style={{width:Math.min(100,current.power/20)+"%"}}/></div><div className="loot"><span><Coins size={15}/> +{money(current.reward)} Bones</span><span><Zap size={15}/> +{current.essence} Prime</span>{current.boss&&<span><Dna size={15}/> +3 first-clear / +1 repeat shards</span>}</div><button className="primary" disabled={stage>save.stage} onClick={()=>startBattle(stage)}><Swords size={17}/>{stage>save.stage?"CLEAR PREVIOUS STAGE":"ENTER AUTO BATTLE"}<ChevronRight size={16}/></button>
+    <div className="world-grid"><section className="panel"><div className="panel-heading"><span><Map size={17}/> {biomes[biome].name.toUpperCase()}</span><small>CHAPTER {biome+1}</small></div><div className="groups">{[0,1,2,3,4].map(i=><button className={group===i?"active":""} key={i} onClick={()=>{setGroup(i);setStage(biome*50+i*10+1)}}>LV {i*10+1}–{(i+1)*10}</button>)}</div><div className="stages">{Array.from({length:10},(_,i)=>{const n=biome*50+group*10+i+1,e=encounters[n-1];return <button key={n} onClick={()=>setStage(n)} className={(stage===n?"picked ":"")+(e.boss?"boss":"")}><span>{n>save.stage?"🔒":e.boss?"👑":"🦖"}</span><b>LV {e.level}</b><small>{n<save.stage?"CLEARED":n===save.stage?"READY":"LOCKED"}</small></button>})}</div><div className="panel-footer">Guardian every 10 levels · Final biome titan at level 50 · Tier-scaled rewards</div></section>
+    <section className="panel encounter"><div className="panel-heading"><span>ENCOUNTER {String(current.level).padStart(2,"0")}/50</span><small>{stage<save.stage?"✓ CLEARED":stage===save.stage?"● READY":"🔒 LOCKED"}</small></div><div className="encounter-art"><Portrait id={current.creature} name={current.enemy} prime={current.boss}/></div><h3>{current.name}</h3>{current.boss&&<div className="boss-label"><Crown size={13}/> GUARDIAN ENCOUNTER</div>}<small>HOSTILE CREATURE</small><div className="enemy-title"><Swords size={18}/>{current.enemy}</div><div className="meter-caption"><span>Enemy threat</span><b>{money(current.power)} PWR</b></div><div className="meter"><div style={{width:Math.min(100,current.power/20)+"%"}}/></div><div className="loot"><span><Coins size={15}/> +{money(current.reward)} Bones</span><span><Zap size={15}/> +{current.essence} Prime</span>{current.boss&&<span><Dna size={15}/> +{current.shards} repeat Shards</span>}</div>{current.boss&&stage>=save.stage&&<div className="first-clear-reward"><Crown size={15}/> FIRST CLEAR BONUS <b>+{money(current.firstClear.bones)} Bones · +{current.firstClear.essence} Prime · +{current.firstClear.shards} Shards</b></div>}<button className="primary" disabled={stage>save.stage} onClick={()=>startBattle(stage)}><Swords size={17}/>{stage>save.stage?"CLEAR PREVIOUS STAGE":"ENTER AUTO BATTLE"}<ChevronRight size={16}/></button>
     {stage<save.stage&&<div className="repeat-runs"><div className="repeat-title"><Flame size={15}/><b>REPEAT CLEARED STAGE</b><small>{stamina.value} stamina ready · 1 per run</small></div><div className="repeat-buttons"><button disabled={stamina.value<5} onClick={()=>sweepStage(5)}><b>5× RUN</b><small><Flame size={13}/> 5 stamina</small></button><button disabled={stamina.value<10} onClick={()=>sweepStage(10)}><b>10× RUN</b><small><Flame size={13}/> 10 stamina</small></button></div><div className="repeat-tip">Each sweep grants the stage's standard Bones and Prime rewards. Stamina restores every 5 minutes.</div></div>}
     <div className="pack-power"><Shield size={16}/> PACK POWER <b>{money(packPower)}</b></div></section></div>
    </>}

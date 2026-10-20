@@ -45,6 +45,6 @@ test("missing or unrelated JSON is rejected without overwriting stored progress"
 test("import of newer stage beyond campaign cap discloses clamping",()=>{
  const save={...newSave(),stage:10000};
  const {restored,warning}=inspectSaveImport(save);
- assert.equal(restored.stage,751);
+ assert.equal(restored.stage,1001);
  assert.match(warning,/capped/);
 });

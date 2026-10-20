@@ -7,17 +7,18 @@ const start=1_000_000_000;
 function stocked(){
  const s=newSave(start);return {...s,bones:2_000_000,essence:100};
 }
-test("new content extends original biomes to 15 x 50 without changing first 250 stage identifiers",()=>{
- assert.equal(biomes.length,15);assert.equal(encounters.length,750);
- assert.equal(new Set(biomes.map(x=>x.id)).size,15);
- assert.equal(new Set(encounters.map(x=>x.id)).size,750);
+test("new content extends original biomes to 20 x 50 without changing first 250 stage identifiers",()=>{
+ assert.equal(biomes.length,20);assert.equal(encounters.length,1000);
+ assert.equal(new Set(biomes.map(x=>x.id)).size,20);
+ assert.equal(new Set(encounters.map(x=>x.id)).size,1000);
  assert.equal(encounters[0].id,"verdant-expanse-01");
  assert.equal(encounters[49].id,"verdant-expanse-50");
  assert.equal(encounters[50].id,"ashen-badlands-01");
  assert.equal(encounters[249].id,"obsidian-crown-50");
  assert.equal(encounters[250].id,"crystalline-caverns-01");
  assert.equal(encounters[749].id,"eternal-prime-rift-50");
- for(let i=0;i<15;i++){
+ assert.equal(encounters[999].id,"primordial-throne-50");
+ for(let i=0;i<20;i++){
   const block=encounters.slice(i*50,(i+1)*50);
   assert.equal(block.length,50);
   assert.deepEqual(block.filter(x=>x.boss).map(x=>x.level),[10,20,30,40,50]);
@@ -88,7 +89,7 @@ test("legacy saves preserve higher-stage progress and clamp historic growth to 1
  assert.equal(restored.dinos.find(d=>d.id==="rex").level,100);
  s.stage=751;restored=restore(s);
  assert.equal(restored.stage,751);
- assert.equal(restore({...s,stage:5000}).stage,751);
+ assert.equal(restore({...s,stage:5000}).stage,1001);
 });
 test("growth passives actually increase party power in dungeons and auto-battle checks",()=>{
  const base=stocked();const trio=base.dinos.filter(d=>base.active.includes(d.id));

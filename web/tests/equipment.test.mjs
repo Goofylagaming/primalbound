@@ -19,7 +19,7 @@ test("gear catalogue provides 3 slots and 18 items",()=>{
 });
 test("new save contains starter gear with three unique equipped slots",()=>{
  const save=fresh();
- assert.equal(save.version,4);
+ assert.equal(save.version,5);
  assert.equal(save.inventory.items.length,3);
  assert.equal(equippedItems("rex",save.inventory).length,1);
  assert.equal(equippedItems("tri",save.inventory).length,1);

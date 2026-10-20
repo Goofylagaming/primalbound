@@ -1,6 +1,6 @@
 import React,{useMemo,useState} from "react";
 import {Backpack,Shield,Swords,Coins,Pickaxe,Star,ArrowUpCircle,Trash2,ChevronRight,CheckCircle2,Lock} from "lucide-react";
-import {species,art,money} from "./game.js";
+import {species,art,money,speciesForDino} from "./game.js";
 import {EQUIPMENT_SLOTS,INVENTORY_CAP,gearDefinition,itemNumbers,RARITY_COLOUR,equippedItems,equipmentStats} from "./equipment.js";
 
 function DinoArt({id,name}){const [broken,setBroken]=useState(false);const img=art.creature[id];return <div className="gear-dino-portrait">{img&&!broken?<img src={img} alt={name} onError={()=>setBroken(true)}/>:<span>🦖</span>}</div>}
@@ -11,7 +11,7 @@ export default function EquipmentPage({save,onEquip,onUnequip,onUpgrade,onSalvag
  const [confirmId,setConfirmId]=useState(null);
  const owned=save.dinos.filter(x=>x.owned);
  const dino=owned.find(x=>x.id===dinoId)||owned[0];
- const def=dino&&species.find(x=>x.id===dino.id);
+ const def=dino&&speciesForDino(dino);
  const worn=dino?equippedItems(dino.id,save.inventory):[];
  const bonuses=dino?equipmentStats(dino.id,save.inventory):{attack:0,hp:0};
  const equippedBy=Object.fromEntries(Object.entries(save.inventory?.equipped||{}).flatMap(([owner,slots])=>Object.values(slots).map(uid=>[uid,owner])));
@@ -36,8 +36,8 @@ export default function EquipmentPage({save,onEquip,onUnequip,onUpgrade,onSalvag
   <div className="gear-layout">
    <section className="panel gear-loadout">
     <h2>DINOSAUR LOADOUT</h2>
-    <div className="gear-dino-selector">{owned.map(d=>{const e=species.find(x=>x.id===d.id);return <button key={d.id} className={dino?.id===d.id?"selected":""} onClick={()=>{setDinoId(d.id);setConfirmId(null)}}><DinoArt id={d.id} name={e.species}/><span>{e.name}</span></button>})}</div>
-    {dino&&<><div className="gear-hero"><DinoArt id={dino.id} name={def.species}/><div><h3>{def.name}</h3><span>{def.species}</span><small>LV {dino.level} · {dino.prime?"PRIME":"STANDARD"}</small></div></div>
+    <div className="gear-dino-selector">{owned.map(d=>{const e=speciesForDino(d);return <button key={d.id} className={dino?.id===d.id?"selected":""} onClick={()=>{setDinoId(d.id);setConfirmId(null)}}><DinoArt id={d.speciesId||d.id} name={e.species}/><span>{d.name||e.name}</span></button>})}</div>
+    {dino&&<><div className="gear-hero"><DinoArt id={dino.speciesId||dino.id} name={def.species}/><div><h3>{dino.name||def.name}</h3><span>{def.species}</span><small>LV {dino.level} · {dino.prime?"PRIME":"STANDARD"}</small></div></div>
       <div className="gear-equipped">{EQUIPMENT_SLOTS.map(sl=>{
         const uid=save.inventory?.equipped?.[dino.id]?.[sl.id];
         const item=save.inventory?.items?.find(x=>x.uid===uid);
@@ -59,7 +59,7 @@ export default function EquipmentPage({save,onEquip,onUnequip,onUpgrade,onSalvag
         <div className="gear-card-top"><span className="gear-item-icon">{entry.icon}</span><div><small style={{color:RARITY_COLOUR[entry.rarity]}}>{entry.rarity.toUpperCase()} · LEVEL {item.level}</small><h3>{entry.name}</h3><small>{EQUIPMENT_SLOTS.find(s=>s.id===entry.slot)?.label}</small></div></div>
         <p>{entry.description}</p>
         <div className="gear-stat-badges"><span><Swords size={13}/> +{stats.attack} ATK</span><span><Shield size={13}/> +{stats.hp} HP</span></div>
-        {owner&&<div className="gear-owner"><CheckCircle2 size={13}/> {owner===dino.id?"Equipped on selected dinosaur":"Equipped on "+(species.find(s=>s.id===owner)?.name||owner)}</div>}
+        {owner&&<div className="gear-owner"><CheckCircle2 size={13}/> {owner===dino.id?"Equipped on selected dinosaur":"Equipped on "+(save.dinos.find(d=>d.id===owner)?.name||speciesForDino(save.dinos.find(d=>d.id===owner))?.name||owner)}</div>}
         <div className="gear-actions"><button onClick={()=>onEquip(dino.id,item.uid)} disabled={!!owner||isOnSelected}>{isOnSelected?"EQUIPPED":owner?"IN USE":"EQUIP"} <ChevronRight size={13}/></button><button onClick={()=>onUpgrade(item.uid)} disabled={item.level>=10} title={"Upgrade costs "+cost.bones+" Bones and "+cost.stone+" Stone"}><ArrowUpCircle size={14}/> {item.level>=10?"MAX":"UPGRADE"}</button></div>
         <div className="gear-footer"><small>{item.level>=10?"MAX LEVEL":cost.bones+" Bones + "+cost.stone+" Stone to upgrade"}</small>
         {confirmId===item.uid?<button className="confirm-salvage" onClick={()=>{onSalvage(item.uid);setConfirmId(null)}} disabled={!!owner}>CONFIRM SALVAGE</button>:

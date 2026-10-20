@@ -7,6 +7,7 @@ import {settleStamina,spendStamina} from "./progression.js";
 import {equipmentStats} from "./equipment.js";
 import {growthBonuses,isPrimeActive,effectiveGrowthStats} from "./growth.js";
 import {talentBonuses,titanPowerBonus} from "./legacySystems.js";
+import {geneBonuses,speciesIdOf} from "./breeding.js";
 
 export const MUTATION_LIMIT=3;
 export const MUTATIONS=[
@@ -45,7 +46,7 @@ export function mutationEligibility(save,dino,species,mutation){
  return null;
 }
 export function acquireMutation(save,dinoId,mutationId,speciesCatalog){
- const d=save.dinos.find(x=>x.id===dinoId),s=speciesCatalog.find(x=>x.id===dinoId),m=mutationOf(mutationId);
+ const d=save.dinos.find(x=>x.id===dinoId),s=speciesCatalog.find(x=>x.id===speciesIdOf(d)),m=mutationOf(mutationId);
  const reason=mutationEligibility(save,d,s,m);if(reason)return {ok:false,reason};
  return {ok:true,mutation:m,save:{...save,shards:save.shards-m.shards,bones:save.bones-m.bones,dinos:save.dinos.map(x=>x.id===dinoId?{...x,mutations:[...(x.mutations||[]),mutationId]}:x)}};
 }
@@ -106,7 +107,7 @@ export function enterDungeon(save,id,packPower,now=Date.now()){
 }
 export function combatPower(team,gear={claws:0,guard:0},inventory=null,titans=null){
  return team.reduce((sum,d)=>{
-  const bonuses=mutationBonus(d),growth=growthBonuses(d),talent=talentBonuses(d),base=effectiveGrowthStats(d),equipment=equipmentStats(d.id,inventory);
-  return sum+((base.atk*bonuses.attack*growth.attack*talent.attack*titanPowerBonus(titans)+equipment.attack)*2)+((base.hp*bonuses.hp*growth.hp*talent.hp+equipment.hp)*.1)+(d.level-1)*9+(isPrimeActive(d)?65:0)+(gear.claws||0)*12+(gear.guard||0)*14;
+  const bonuses=mutationBonus(d),growth=growthBonuses(d),genes=geneBonuses(d),talent=talentBonuses(d),base=effectiveGrowthStats(d),equipment=equipmentStats(d.id,inventory);
+  return sum+((base.atk*bonuses.attack*growth.attack*genes.attack*talent.attack*titanPowerBonus(titans)+equipment.attack)*2)+((base.hp*bonuses.hp*growth.hp*genes.hp*talent.hp+equipment.hp)*.1)+(d.level-1)*9+(isPrimeActive(d)?65:0)+(gear.claws||0)*12+(gear.guard||0)*14;
  },0);
 }

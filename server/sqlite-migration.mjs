@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import {fileURLToPath} from "node:url";
 import {Pool} from "pg";
 import {openSqlitePool} from "./sqlite-pg-compat.mjs";
 import {backupConfig,s3BackingStore,preserveLegacyDisk,snapshotPrimalbound} from "./offsite-backups.mjs";
@@ -105,6 +106,6 @@ export async function runMigration(env=process.env){
   users:result.users,sessions:result.sessions,saves:result.saves,history:result.history}));
  return result;
 }
-if(import.meta.url===new URL("file://"+process.argv[1]).href){
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  runMigration().catch(err=>{console.error("SQLite import blocked:",err.message);process.exitCode=1});
 }

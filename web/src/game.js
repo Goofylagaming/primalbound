@@ -107,28 +107,73 @@ export const biomes=[
  {id:"lunar-basin",name:"Lunar Basin",subtitle:"A moonlit crater where ancient giants gather",icon:"🌙",mobs:["Mooncrest Parasaurolophus","Starfall Raptor","Crescent Styracosaurus","Lunar Baryonyx"],elites:["Moonshard Allosaurus","Twilight Therizinosaurus","Lunar Giganotosaurus","Celestial Argentinosaurus","THE MOONFALL TITAN"]},
  {id:"primordial-throne",name:"Primordial Throne",subtitle:"The final ancient dominion beyond the rift",icon:"⚜️",mobs:["Primordial Carnotaurus","Elder Spinosaurus","Imperial Triceratops","Thronebound Raptor"],elites:["Crown of the Deinosuchus","Sovereign Rex","Immortal Giganotosaurus","The First Worldbreaker","THE PRIMALBOUND EMPEROR"]}
 ];
+// 20 existing biomes × 50 stages each = 1,000 stages PER expedition tier.
+// All original stages 1–1,000 retain IDs, enemy catalogs and exact balancing.
+export const STAGES_PER_BIOME=50;
+export const STAGES_PER_TIER=biomes.length*STAGES_PER_BIOME;
 export const EXPEDITION_TIERS=[
- {id:1,name:"Expedition Tier 1",title:"Wilderness Trail",min:1,max:200,rewardMultiplier:1.2},
- {id:2,name:"Expedition Tier 2",title:"The Deep Frontier",min:201,max:400,rewardMultiplier:1.6},
- {id:3,name:"Expedition Tier 3",title:"Ancient Dominion",min:401,max:600,rewardMultiplier:2.2},
- {id:4,name:"Expedition Tier 4",title:"Prime Ascension",min:601,max:800,rewardMultiplier:3},
- {id:5,name:"Expedition Tier 5",title:"The Final Throne",min:801,max:1000,rewardMultiplier:4}
+ {id:1,name:"Expedition Tier 1",title:"The Wildlands",min:1,max:1000,rewardMultiplier:1,ascensionMultiplier:1},
+ {id:2,name:"Expedition Tier 2",title:"Savage Reawakening",min:1001,max:2000,rewardMultiplier:2.15,ascensionMultiplier:1.65},
+ {id:3,name:"Expedition Tier 3",title:"Ancient Dominion",min:2001,max:3000,rewardMultiplier:4.62,ascensionMultiplier:2.72},
+ {id:4,name:"Expedition Tier 4",title:"Prime Ascension",min:3001,max:4000,rewardMultiplier:9.94,ascensionMultiplier:4.49},
+ {id:5,name:"Expedition Tier 5",title:"The Sovereigns",min:4001,max:5000,rewardMultiplier:21.38,ascensionMultiplier:7.41},
+ {id:6,name:"Expedition Tier 6",title:"Extinction Storm",min:5001,max:6000,rewardMultiplier:45.97,ascensionMultiplier:12.23},
+ {id:7,name:"Expedition Tier 7",title:"The First Ancients",min:6001,max:7000,rewardMultiplier:98.84,ascensionMultiplier:20.18},
+ {id:8,name:"Expedition Tier 8",title:"Oblivion Rift",min:7001,max:8000,rewardMultiplier:212.51,ascensionMultiplier:33.30},
+ {id:9,name:"Expedition Tier 9",title:"Apex Eternity",min:8001,max:9000,rewardMultiplier:456.91,ascensionMultiplier:54.95},
+ {id:10,name:"Expedition Tier 10",title:"Primalbound Zenith",min:9001,max:10000,rewardMultiplier:982.36,ascensionMultiplier:90.67}
 ];
-export function expeditionTier(global){return EXPEDITION_TIERS[Math.min(4,Math.max(0,Math.floor((global-1)/200)))]||EXPEDITION_TIERS[0];}
+export const CAMPAIGN_STAGES=STAGES_PER_TIER*EXPEDITION_TIERS.length;
+export function expeditionTier(global){
+ const value=Math.min(CAMPAIGN_STAGES,Math.max(1,Math.floor(Number(global)||1)));
+ return EXPEDITION_TIERS[Math.floor((value-1)/STAGES_PER_TIER)];
+}
+export function campaignPosition(global){
+ const value=Math.min(CAMPAIGN_STAGES,Math.max(1,Math.floor(Number(global)||1)));
+ const tierIndex=Math.floor((value-1)/STAGES_PER_TIER);
+ const tierLevel=value-tierIndex*STAGES_PER_TIER;
+ return {global:value,tierIndex,tier:EXPEDITION_TIERS[tierIndex],
+  tierLevel,biome:Math.floor((tierLevel-1)/STAGES_PER_BIOME),
+  level:(tierLevel-1)%STAGES_PER_BIOME+1,
+  group:Math.floor(((tierLevel-1)%STAGES_PER_BIOME)/10)};
+}
+// A permanent, automatic party-strength bonus earned by reaching the next tier.
+// Derived from an existing stage field: no migration or new cloud-save field.
+export function expeditionAscension(stage){
+ return EXPEDITION_TIERS[Math.min(EXPEDITION_TIERS.length-1,Math.max(0,Math.floor((Math.max(1,Number(stage)||1)-1)/STAGES_PER_TIER)))].ascensionMultiplier;
+}
 const places=["Trail","Crossing","Hollow","Ridge","Glen","Outpost","Approach","Basin","Passage","Sanctum"];
-export const encounters=biomes.flatMap((b,biome)=>Array.from({length:50},(_,i)=>{
- const level=i+1,global=biome*50+level,boss=level%10===0,finalGuardian=level===50,tier=expeditionTier(global);
- const enemy=boss?b.elites[Math.floor((level-1)/10)]:b.mobs[(i+biome)%b.mobs.length];
- const e=enemy.toLowerCase();
- const creature=e.includes("sovereign")?"giga":e.includes("colossus")?"rex":e.includes("deino")?"deino":e.includes("giga")?"giga":e.includes("rex")?"rex":e.includes("spino")?"spino":e.includes("carnotaurus")||e.includes("carno")?"carno":e.includes("anky")?"anky":e.includes("stego")?"stego":e.includes("triceratops")?"tri":"raptor";
- const baselinePower=Math.round(36+global*4.9+Math.pow(global,1.17)*.6+(boss?global*1.9:0));
- const baselineBones=Math.round(85+global*22+(boss?global*19:0));
- const reward=Math.round(baselineBones*tier.rewardMultiplier);
- const essence=Math.round((boss?2+biome*3+Math.floor(level/10):Math.floor(level/9))*Math.sqrt(tier.rewardMultiplier));
- return {id:b.id+"-"+String(level).padStart(2,"0"),biome,global,level,boss,finalGuardian,tier:tier.id,name:finalGuardian?b.elites[4]:boss?"Guardian Gate "+level/10:b.name.split(" ")[0]+" "+places[Math.floor(i/5)%10]+" "+(i%5+1),enemy,creature,power:Math.round(baselinePower*(1+(tier.id-1)*.08)),reward,essence,
-  shards:boss?tier.id:0,
-  firstClear:{bones:boss?Math.round(reward*(finalGuardian?.9:.35)):0,essence:boss?tier.id*(finalGuardian?3:1):0,shards:boss?tier.id*(finalGuardian?4:2):0}};
-}));
+export const encounters=EXPEDITION_TIERS.flatMap((tier,tierIndex)=>biomes.flatMap((b,biome)=>
+ Array.from({length:STAGES_PER_BIOME},(_,i)=>{
+  const level=i+1,tierLevel=biome*STAGES_PER_BIOME+level,global=tierIndex*STAGES_PER_TIER+tierLevel;
+  const boss=level%10===0,finalGuardian=level===50;
+  const enemy=boss?b.elites[Math.floor((level-1)/10)]:b.mobs[(i+biome)%b.mobs.length];
+  const e=enemy.toLowerCase();
+  const creature=e.includes("sovereign")?"giga":e.includes("colossus")?"rex":e.includes("deino")?"deino":e.includes("giga")?"giga":e.includes("rex")?"rex":e.includes("spino")?"spino":e.includes("carnotaurus")||e.includes("carno")?"carno":e.includes("anky")?"anky":e.includes("stego")?"stego":e.includes("triceratops")?"tri":"raptor";
+  // Tier 1 retains EVERY pre-expansion reward and threat, including its old
+  // five 200-stage reward bands. Each higher tier is a 1,000-stage rematch.
+  const originalPower=Math.round(36+global*4.9+Math.pow(global,1.17)*.6+(boss?global*1.9:0));
+  const oldMultiplier=[1.2,1.6,2.2,3,4][Math.min(4,Math.floor((global-1)/200))];
+  const localThreat=Math.round(36+tierLevel*4.9+Math.pow(tierLevel,1.17)*.6+(boss?tierLevel*1.9:0));
+  const power=tierIndex===0?Math.round(originalPower*(1+(Math.min(4,Math.floor((global-1)/200)))*.08)):
+   Math.round((10100+localThreat*1.23)*Math.pow(1.85,tierIndex-1));
+  const originalBones=Math.round(85+global*22+(boss?global*19:0));
+  const reward=tierIndex===0?Math.round(originalBones*oldMultiplier):
+   Math.round((91000+tierLevel*100+(boss?tierLevel*47:0))*Math.pow(2.15,tierIndex-1));
+  const essence=tierIndex===0?
+   Math.round((boss?2+biome*3+Math.floor(level/10):Math.floor(level/9))*Math.sqrt(oldMultiplier)):
+   Math.round((65+tierLevel*.04+(boss?20+tierLevel*.05:0))*Math.pow(1.8,tierIndex-1));
+  const shards=boss?(tierIndex===0?Math.floor((global-1)/200)+1:Math.round(4*Math.pow(1.55,tierIndex-1))):0;
+  const firstClear={bones:boss?Math.round(reward*(finalGuardian?.9:.35)):0,
+   essence:boss?(tierIndex===0?(Math.floor((global-1)/200)+1)*(finalGuardian?3:1):tier.id*(finalGuardian?4:2)):0,
+   shards:boss?(tierIndex===0?(Math.floor((global-1)/200)+1)*(finalGuardian?4:2):Math.round(shards*(finalGuardian?4:2))):0};
+  return {id:tierIndex===0?b.id+"-"+String(level).padStart(2,"0"):
+     b.id+"-tier-"+tier.id+"-"+String(level).padStart(2,"0"),
+   biome,global,level,tierLevel,boss,finalGuardian,tier:tier.id,
+   name:finalGuardian?b.elites[4]:boss?"Guardian Gate "+level/10:b.name.split(" ")[0]+" "+places[Math.floor(i/5)%10]+" "+(i%5+1),
+   enemy,creature,power,reward,essence,shards,firstClear};
+ })));
+
 export const speciesForDino=d=>species.find(s=>s.id===(d?.speciesId||d?.id));
 export const money=n=>Math.floor(n).toLocaleString("en-AU");
 export const recruitCost=s=>Math.round(340+s.unlock*35+({Common:0,Rare:160,Epic:390,Legendary:850}[s.rarity]));

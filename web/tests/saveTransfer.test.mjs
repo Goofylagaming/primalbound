@@ -43,8 +43,8 @@ test("missing or unrelated JSON is rejected without overwriting stored progress"
  assert.equal(storage.getItem(key),original);
 });
 test("import of newer stage beyond campaign cap discloses clamping",()=>{
- const save={...newSave(),stage:10000};
+ const save={...newSave(),stage:100000};
  const {restored,warning}=inspectSaveImport(save);
- assert.equal(restored.stage,1001);
+ assert.equal(restored.stage,10001);
  assert.match(warning,/capped/);
 });

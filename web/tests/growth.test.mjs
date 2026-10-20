@@ -7,10 +7,10 @@ const start=1_000_000_000;
 function stocked(){
  const s=newSave(start);return {...s,bones:2_000_000,essence:100};
 }
-test("new content extends original biomes to 20 x 50 without changing first 250 stage identifiers",()=>{
- assert.equal(biomes.length,20);assert.equal(encounters.length,1000);
+test("new content extends original biomes to 10 tiers of 20 x 50 without changing first 250 stage identifiers",()=>{
+ assert.equal(biomes.length,20);assert.equal(encounters.length,10000);
  assert.equal(new Set(biomes.map(x=>x.id)).size,20);
- assert.equal(new Set(encounters.map(x=>x.id)).size,1000);
+ assert.equal(new Set(encounters.map(x=>x.id)).size,10000);
  assert.equal(encounters[0].id,"verdant-expanse-01");
  assert.equal(encounters[49].id,"verdant-expanse-50");
  assert.equal(encounters[50].id,"ashen-badlands-01");
@@ -89,7 +89,7 @@ test("legacy saves preserve higher-stage progress and clamp historic growth to 1
  assert.equal(restored.dinos.find(d=>d.id==="rex").level,100);
  s.stage=751;restored=restore(s);
  assert.equal(restored.stage,751);
- assert.equal(restore({...s,stage:5000}).stage,1001);
+ assert.equal(restore({...s,stage:50000}).stage,10001);
 });
 test("growth passives actually increase party power in dungeons and auto-battle checks",()=>{
  const base=stocked();const trio=base.dinos.filter(d=>base.active.includes(d.id));

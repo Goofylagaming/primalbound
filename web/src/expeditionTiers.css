@@ -1,4 +1,4 @@
-/* Five-tier 1,000-stage campaign navigator */
+/* Ten expedition tiers × 1,000 levels = 10,000 stages. */
 .expedition-tiers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
 .expedition-tiers button{position:relative;border:1px solid #556953;border-radius:12px;min-height:112px;background:linear-gradient(145deg,#1a3427,#10231c);color:#dbe6cc;padding:13px 11px;display:flex;align-items:flex-start;gap:10px;text-align:left}
 .expedition-tiers button:hover{border-color:#a3d088}
@@ -20,3 +20,9 @@
 .first-clear-reward b{font-size:11px}
 @media(max-width:1200px){.expedition-tiers{grid-template-columns:repeat(3,minmax(0,1fr))}.expedition-biomes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.expedition-tiers{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.expedition-tiers button{padding:10px 8px;min-height:100px}.expedition-tiers strong{font-size:9px}.expedition-tiers small{font-size:8px}.expedition-tiers .tier-index{width:24px;height:25px;font-size:14px}.expedition-biomes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Keep 20 biome cards compact even when all ten tiers are available. */
+.expedition-biomes{grid-template-columns:repeat(4,minmax(0,1fr));max-height:440px;overflow-y:auto;align-content:start;padding:2px 6px 5px 2px;scrollbar-color:#547651 #132a1d}
+.expedition-tiers button{min-height:122px}.expedition-tiers button:nth-child(n+6){background-image:linear-gradient(135deg,#403128,#172d2b)}
+.expedition-tiers button.locked:hover{opacity:1}
+@media(max-width:720px){.expedition-tiers{grid-template-columns:repeat(2,minmax(0,1fr))}.expedition-biomes{grid-template-columns:repeat(2,minmax(0,1fr));max-height:450px}.expedition-tiers button{min-height:110px}}

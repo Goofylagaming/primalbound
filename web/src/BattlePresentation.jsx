@@ -51,7 +51,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
         <div className="pb-battle-identity">
           <div className="pb-battle-mark"><Swords size={23}/></div>
           <div>
-            <small>{biome?.name?.toUpperCase()||"WILDERNESS"} <span> / </span> STAGE {encounter.global} OF {encounters.length}</small>
+            <small>{biome?.name?.toUpperCase()||"WILDERNESS"} <span> / </span> TIER {encounter.tier} · LV {encounter.tierLevel}/1,000 · STAGE {encounter.global}/{encounters.length}</small>
             <h2 id="pb-battle-heading">{encounter.boss?"GUARDIAN ENCOUNTER":"WILDERNESS ENCOUNTER"} <span>· ROUND {combat.turn+1}</span></h2>
           </div>
         </div>

@@ -1,0 +1,31 @@
+name: Primalbound Paid SQLite Cloud Tests
+
+on:
+  push:
+    branches:
+      - feature/primalbound-paid-sqlite-cloud-20261020
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sqlite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install server dependencies
+        run: cd server && npm install --no-audit --no-fund
+      - name: Check SQLite code
+        run: |
+          node --check server/sqlite-pg-compat.mjs
+          node --check server/offsite-backups.mjs
+          node --check server/index.mjs
+      - name: Run SQLite persistence and restore suite
+        run: node --disable-warning=ExperimentalWarning --test server/tests/sqlite-persistence.test.mjs
+      - name: Keep PostgreSQL authentication tests green
+        run: node --disable-warning=ExperimentalWarning --test server/tests/account-core.test.mjs server/tests/server-smoke.test.mjs

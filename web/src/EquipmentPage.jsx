@@ -1,0 +1,72 @@
+import React,{useMemo,useState} from "react";
+import {Backpack,Shield,Swords,Coins,Pickaxe,Star,ArrowUpCircle,Trash2,ChevronRight,CheckCircle2,Lock} from "lucide-react";
+import {species,art,money} from "./game.js";
+import {EQUIPMENT_SLOTS,INVENTORY_CAP,gearDefinition,itemNumbers,RARITY_COLOUR,equippedItems,equipmentStats} from "./equipment.js";
+
+function DinoArt({id,name}){const [broken,setBroken]=useState(false);const img=art.creature[id];return <div className="gear-dino-portrait">{img&&!broken?<img src={img} alt={name} onError={()=>setBroken(true)}/>:<span>🦖</span>}</div>}
+export default function EquipmentPage({save,onEquip,onUnequip,onUpgrade,onSalvage}){
+ const [dinoId,setDinoId]=useState(save.active?.[0]||"rex");
+ const [slot,setSlot]=useState("All");
+ const [sort,setSort]=useState("Rarity");
+ const [confirmId,setConfirmId]=useState(null);
+ const owned=save.dinos.filter(x=>x.owned);
+ const dino=owned.find(x=>x.id===dinoId)||owned[0];
+ const def=dino&&species.find(x=>x.id===dino.id);
+ const worn=dino?equippedItems(dino.id,save.inventory):[];
+ const bonuses=dino?equipmentStats(dino.id,save.inventory):{attack:0,hp:0};
+ const equippedBy=Object.fromEntries(Object.entries(save.inventory?.equipped||{}).flatMap(([owner,slots])=>Object.values(slots).map(uid=>[uid,owner])));
+ const rarityRank={Legendary:4,Epic:3,Rare:2,Common:1};
+ const gear=useMemo(()=>{
+   const filtered=(save.inventory?.items||[]).filter(x=>slot==="All"||gearDefinition(x.baseId)?.slot===slot);
+   return filtered.slice().sort((a,b)=>{
+    const da=gearDefinition(a.baseId),db=gearDefinition(b.baseId);
+    return sort==="Rarity"?rarityRank[db.rarity]-rarityRank[da.rarity]||b.level-a.level:
+      sort==="Power"?(itemNumbers(b).attack+itemNumbers(b).hp/5)-(itemNumbers(a).attack+itemNumbers(a).hp/5):
+      b.obtainedAt-a.obtainedAt;
+   });
+ },[save.inventory,slot,sort]);
+ return <div className="equipment-page">
+  <div className="page-title"><span>YOUR ARMOURY · COLLECTION</span><h1>EQUIPMENT & INVENTORY</h1><p>Find gear in the wild, repeat cleared stages for loot, upgrade equipment and customise your dinosaurs. Each creature can wear one weapon, one armour piece and one relic.</p></div>
+  <section className="gear-dashboard">
+   <div><Backpack size={22}/><strong>{save.inventory?.items.length||0}/{INVENTORY_CAP}</strong><small>ITEM SLOTS</small></div>
+   <div><Star size={22}/><strong>{save.inventory?.items.filter(x=>gearDefinition(x.baseId)?.rarity==="Epic"||gearDefinition(x.baseId)?.rarity==="Legendary").length||0}</strong><small>RARE FINDS</small></div>
+   <div><Swords size={22}/><strong>+{money(bonuses.attack)}</strong><small>SELECTED DINO ATK</small></div>
+   <div><Shield size={22}/><strong>+{money(bonuses.hp)}</strong><small>SELECTED DINO HP</small></div>
+  </section>
+  <div className="gear-layout">
+   <section className="panel gear-loadout">
+    <h2>DINOSAUR LOADOUT</h2>
+    <div className="gear-dino-selector">{owned.map(d=>{const e=species.find(x=>x.id===d.id);return <button key={d.id} className={dino?.id===d.id?"selected":""} onClick={()=>{setDinoId(d.id);setConfirmId(null)}}><DinoArt id={d.id} name={e.species}/><span>{e.name}</span></button>})}</div>
+    {dino&&<><div className="gear-hero"><DinoArt id={dino.id} name={def.species}/><div><h3>{def.name}</h3><span>{def.species}</span><small>LV {dino.level} · {dino.prime?"PRIME":"STANDARD"}</small></div></div>
+      <div className="gear-equipped">{EQUIPMENT_SLOTS.map(sl=>{
+        const uid=save.inventory?.equipped?.[dino.id]?.[sl.id];
+        const item=save.inventory?.items?.find(x=>x.uid===uid);
+        const entry=item&&gearDefinition(item.baseId);
+        const stats=item&&itemNumbers(item);
+        return <div key={sl.id} className="gear-equipped-slot"><span className="slot-symbol">{entry?.icon||sl.icon}</span><div><small>{sl.label.toUpperCase()}</small><strong>{entry?entry.name:"Empty slot"}</strong>{entry&&<em>LV {item.level} · +{stats.attack} ATK · +{stats.hp} HP</em>}</div>{entry?<button onClick={()=>onUnequip(dino.id,sl.id)}>REMOVE</button>:<span className="empty-slot">—</span>}</div>
+       })}</div>
+      <p className="muted-note">Items cannot be equipped on more than one dinosaur simultaneously. Unequip them before switching owners.</p>
+     </>}
+   </section>
+   <section className="panel gear-bag">
+     <div className="gear-bag-head"><div><h2>YOUR INVENTORY</h2><p>{gear.length} items shown · {save.idle.stones||0} Stone available for forging</p></div><div className="gear-sort"><label>Sort <select value={sort} onChange={e=>setSort(e.target.value)}><option>Rarity</option><option>Power</option><option>Newest</option></select></label></div></div>
+     <div className="gear-filters">{["All",...EQUIPMENT_SLOTS.map(s=>s.id)].map(f=><button key={f} className={slot===f?"active":""} onClick={()=>setSlot(f)}>{f==="All"?"All Gear":EQUIPMENT_SLOTS.find(s=>s.id===f)?.label}</button>)}</div>
+     {!gear.length&&<div className="empty-inventory"><Backpack size={32}/><h3>No equipment in this category</h3><p>Defeat campaign enemies, sweep cleared stages or conquer dungeons to discover loot.</p></div>}
+     <div className="gear-grid">{gear.map(item=>{
+      const entry=gearDefinition(item.baseId),stats=itemNumbers(item),owner=equippedBy[item.uid],isOnSelected=owner===dino?.id;
+      const cost={bones:120*item.level,stone:3*item.level};
+      return <article key={item.uid} className="gear-card" style={{borderColor:RARITY_COLOUR[entry.rarity]+"75"}}>
+        <div className="gear-card-top"><span className="gear-item-icon">{entry.icon}</span><div><small style={{color:RARITY_COLOUR[entry.rarity]}}>{entry.rarity.toUpperCase()} · LEVEL {item.level}</small><h3>{entry.name}</h3><small>{EQUIPMENT_SLOTS.find(s=>s.id===entry.slot)?.label}</small></div></div>
+        <p>{entry.description}</p>
+        <div className="gear-stat-badges"><span><Swords size={13}/> +{stats.attack} ATK</span><span><Shield size={13}/> +{stats.hp} HP</span></div>
+        {owner&&<div className="gear-owner"><CheckCircle2 size={13}/> {owner===dino.id?"Equipped on selected dinosaur":"Equipped on "+(species.find(s=>s.id===owner)?.name||owner)}</div>}
+        <div className="gear-actions"><button onClick={()=>onEquip(dino.id,item.uid)} disabled={!!owner||isOnSelected}>{isOnSelected?"EQUIPPED":owner?"IN USE":"EQUIP"} <ChevronRight size={13}/></button><button onClick={()=>onUpgrade(item.uid)} disabled={item.level>=10} title={"Upgrade costs "+cost.bones+" Bones and "+cost.stone+" Stone"}><ArrowUpCircle size={14}/> {item.level>=10?"MAX":"UPGRADE"}</button></div>
+        <div className="gear-footer"><small>{item.level>=10?"MAX LEVEL":cost.bones+" Bones + "+cost.stone+" Stone to upgrade"}</small>
+        {confirmId===item.uid?<button className="confirm-salvage" onClick={()=>{onSalvage(item.uid);setConfirmId(null)}} disabled={!!owner}>CONFIRM SALVAGE</button>:
+        <button className="gear-salvage" disabled={!!owner} onClick={()=>setConfirmId(item.uid)}><Trash2 size={12}/> Salvage</button>}</div>
+       </article>})}</div>
+   </section>
+  </div>
+  <p className="muted-note">Equipment and progress are currently stored in your browser. Save export/import is available in the Legacy tab. Server-backed inventory and cloud accounts are planned before multiplayer trading or paid purchases.</p>
+ </div>;
+}

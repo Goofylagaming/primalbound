@@ -568,3 +568,14 @@ nav button:hover,nav button.active{background:#28472e;color:#d9f1c4}
 .account-details span{color:#e6e8cd;text-align:right}
 @media(max-width:1100px){.top{flex-wrap:wrap;min-height:78px;height:auto;padding:10px 0}.top-right{margin-left:auto}}
 @media(max-width:720px){.top-right{gap:4px}.account-launch{font-size:9px;padding:8px 7px}.account-launch small{display:none}.account-overlay{padding:8px}.account-content{padding:14px}.account-modal>header{padding:12px 13px}.account-modal>header>div{font-size:11px}.account-compare{grid-template-columns:1fr}.account-actions{grid-template-columns:1fr}.account-content h2{font-size:19px}}
+
+
+/* Move from the original Render origin to Hollow Valley without losing guest progress */
+.migration-banner{display:flex;gap:14px;align-items:flex-start;padding:14px 17px;margin:14px 0;border-radius:9px;border:1px solid #a38b55;background:#423b26;color:#ead9ac}
+.migration-banner>div{flex:1;min-width:0}
+.migration-banner strong{font-size:12px;color:#f4e4b5}
+.migration-banner p{margin:7px 0;font-size:11px;line-height:1.5;color:#ebdcbb}
+.migration-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.migration-actions a,.migration-actions button{padding:9px 11px;font-size:10px;font-weight:800;border:1px solid #e4c58d;border-radius:6px;color:#2b2f1e;background:#dbce9d;text-decoration:none}
+.migration-dismiss{background:transparent;border:0;color:#eed6ad;font-size:17px;padding:3px}
+@media(max-width:720px){.migration-banner{padding:10px}.migration-actions a,.migration-actions button{font-size:9px;padding:8px}}

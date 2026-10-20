@@ -2,7 +2,8 @@ import {useEffect,useRef,useState} from "react";
 import {restore} from "./game.js";
 export const CLOUD_PREVIEW_URL="https://primalbound-cloud-preview.onrender.com";
 async function request(path,{method="GET",body}={}){
- const response=await fetch(path,{
+ const apiPath=typeof window!=="undefined"&&window.location.pathname.startsWith("/primalbound")?"/primalbound"+path:path;
+ const response=await fetch(apiPath,{
   method,credentials:"same-origin",cache:"no-store",
   headers:body===undefined?{}:{"Content-Type":"application/json"},
   body:body===undefined?undefined:JSON.stringify(body)

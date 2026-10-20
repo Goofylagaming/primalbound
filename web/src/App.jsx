@@ -14,6 +14,7 @@ import HatcheryPage from "./HatcheryPage.jsx";
 import {breedEgg,hatchEgg,geneBonuses,speciesIdOf,renameOffspring} from "./breeding.js";
 import {useCloudAccount} from "./cloudAccounts.js";
 import AccountPanel,{AccountButton} from "./AccountPanel.jsx";
+import {inspectSaveImport,commitGuestImport} from "./saveTransfer.js";
 
 const SAVE_KEY="primalbound-independent-v2";
 const fallback={rex:"🦖",tri:"🦕",stego:"🦕",deino:"🐊",ptera:"🪽",anky:"🦕",giga:"🦖"};
@@ -35,6 +36,7 @@ export default function App(){
  const [speed,setSpeed]=useState(1);
  const [tick,setTick]=useState(Date.now());
  const [message,setMessage]=useState("");
+ const [importNotice,setImportNotice]=useState(null);
  const [migrationHidden,setMigrationHidden]=useState(()=>{try{return localStorage.getItem("primalbound-migration-hint-dismissed")==="yes";}catch{return false;}});
  const fileRef=useRef(null);
  // Guest and signed-in account backups are managed separately by useCloudAccount.
@@ -201,7 +203,32 @@ export default function App(){
  else {if(save.bones<180||save.idle.herbs<8){showMessage("Need 180 Bones and 8 Herbs");return;}setSave(s=>({...s,bones:s.bones-180,idle:{...s.idle,herbs:s.idle.herbs-8,guard:s.idle.guard+1}}));}
  showMessage("Equipment upgraded!");}
  function exportSave(){const blob=new Blob([JSON.stringify({...save,exportedAt:new Date().toISOString()},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="primalbound-save.json";a.click();URL.revokeObjectURL(url);}
- async function importSave(event){const file=event.target.files?.[0];if(!file)return;try{if(file.size>1000000)throw new Error("Save file too large");const json=JSON.parse(await file.text());if(!Array.isArray(json.dinos))throw new Error("Not a Primalbound save file");if(!window.confirm("Replace this browser's progress with the imported save?"))return;const imported=restore(json);setSave(imported);setCombat(null);chooseStage(Math.max(1,Math.min(encounters.length,imported.stage)));showMessage("Save imported successfully");}catch(e){showMessage(e.message||"Import failed");}finally{event.target.value="";}}
+  async function importSave(event){
+    const file=event.target.files?.[0];
+    if(!file)return;
+    try{
+      if(file.size>1000000)throw new Error("Save exceeds the 1 MB import limit.");
+      const source=JSON.parse(await file.text());
+      const {restored,summary,warning}=inspectSaveImport(source);
+      const action=cloud.connected?"Your account is connected to cloud saving, so importing will replace its current progress. ":"";
+      const message=action+"Import "+file.name+"?\n\nStage: "+summary.stage+" (currently "+save.stage+")\nDinosaurs: "+summary.dinosaurs+"\nBones: "+money(summary.bones)+"\n\nA local backup of your current save will be kept.";
+      if(!window.confirm(message)){
+        setImportNotice({ok:false,text:"Import cancelled. Your current save was not replaced."});return;
+      }
+      commitGuestImport(localStorage,SAVE_KEY,restored);
+      setSave(restored);
+      setCombat(null);
+      chooseStage(Math.max(1,Math.min(encounters.length,restored.stage)));
+      setTab("world");
+      setImportNotice({ok:true,text:"Save restored to stage "+summary.stage+" · "+summary.dinosaurs+" dinosaurs · "+money(summary.bones)+" Bones."+(warning?" "+warning:"")+" A local backup of your previous save is retained."});
+      showMessage("Imported stage "+summary.stage+" successfully!");
+    }catch(e){
+      setImportNotice({ok:false,text:"Import failed: "+(e.message||"Unrecognized save")+". Your previous progress was kept."});
+      setTab("legacy");
+    }finally{
+      event.target.value="";
+    }
+  }
  const items=[{label:"FIRST VICTORY",target:1,value:save.wins},{label:"TRAILBLAZER",target:50,value:save.stage-1},{label:"BIOME CONQUEROR",target:encounters.length,value:save.stage-1},{label:"SANCTUARY KEEPER",target:15,value:owned},{label:"PRIME AWAKENING",target:1,value:save.dinos.filter(isPrimeActive).length},{label:"GENETICIST",target:3,value:save.dinos.reduce((sum,d)=>sum+(d.mutations||[]).length,0)},{label:"DUNGEON DELVER",target:5,value:Object.values(save.dungeons?.clears||{}).reduce((a,b)=>a+b,0)}];
  return <div className="shell">
   <aside className={"sidebar "+(menuOpen?"sidebar-open":"")}>
@@ -241,6 +268,11 @@ export default function App(){
   </div>
   {combat&&<div className="combat-shade"><div className="combat-modal"><div className="combat-top"><span><Swords size={17}/> AUTO BATTLE · ROUND {combat.turn+1}</span><div>{!combat.ended&&<><button onClick={()=>setSpeed(v=>v===1?2:1)}>{speed}× SPEED</button><button onClick={()=>setPaused(v=>!v)}>{paused?<Play size={18}/>:<Pause size={18}/>}</button></>}<button onClick={()=>combat.ended?setCombat(null):showMessage("Finish the fight first")}>{combat.ended?<X size={19}/>:<Lock size={17}/>}</button></div></div><div className="combat-arena" style={{backgroundImage:`linear-gradient(0deg,#11291cd6,#10251864),url("${art.biome[encounters[combat.index-1].biome % art.biome.length]}")`}}><div className="combat-side"><div className="battle-party">{party.map(d=><div key={d.id}><Portrait id={speciesIdOf(d)} name={d.name||speciesForDino(d)?.name} prime={isPrimeActive(d)}/><small>{d.name||speciesForDino(d)?.name}</small></div>)}</div><h3>YOUR PACK</h3><div className="hp"><div style={{width:combat.heroHP/combat.heroMax*100+"%"}}/></div><small>{money(combat.heroHP)} / {money(combat.heroMax)} HP</small></div><strong className="vs">VS</strong><div className="combat-side"><div className="enemy-portrait"><Portrait id={encounters[combat.index-1].creature} name={encounters[combat.index-1].enemy} prime={encounters[combat.index-1].boss}/></div><h3>{encounters[combat.index-1].enemy}</h3><div className="hp enemy-hp"><div style={{width:combat.enemyHP/combat.enemyMax*100+"%"}}/></div><small>{money(combat.enemyHP)} / {money(combat.enemyMax)} HP</small></div></div><div className="combat-log">{combat.feed.map((line,i)=><div key={i}>{line}</div>)}</div>{combat.ended?<div className="combat-result"><h2>{combat.victory?"VICTORY!":"PACK DEFEATED"}</h2><p>{combat.victory?"+"+money(encounters[combat.index-1].reward)+" Bones · +"+encounters[combat.index-1].essence+" Prime Essence"+(encounters[combat.index-1].boss?" · Mutation Shards":"")+(combat.lootDrops?.length?" · "+combat.lootDrops.map(x=>gearDefinition(x.baseId)?.name).join(", "):""):"Train, craft and try again"}</p><button className="primary" onClick={()=>{if(combat.victory)chooseStage(Math.min(encounters.length,combat.index+1));setCombat(null);}}>{combat.autoNext?"AUTO-ADVANCE STARTING…":"CONTINUE JOURNEY"} <ChevronRight size={17}/></button>{combat.autoNext&&<button className="cancel-auto" onClick={()=>setCombat(x=>({...x,autoNext:null}))}>STOP AUTO-ADVANCE</button>}</div>:<div className="combat-hint">{paused?"Battle paused":"Your dinosaurs fight automatically…"}</div>}</div></div>}
   <AccountPanel cloud={cloud} save={save}/>
+  {importNotice&&<div role={importNotice.ok?"status":"alert"} className={"save-import-notice "+(importNotice.ok?"success":"failure")}>
+    <strong>{importNotice.ok?"SAVE IMPORT COMPLETE":"SAVE IMPORT NOT COMPLETED"}</strong>
+    <span>{importNotice.text}</span>
+    <button aria-label="Dismiss import notice" onClick={()=>setImportNotice(null)}>✕</button>
+  </div>
   {message&&<div role="status" className="toast">{message}</div>}
  </div>;
 }

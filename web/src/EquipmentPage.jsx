@@ -1,13 +1,13 @@
 import "./bulkControls.css";
 import React,{useMemo,useState} from "react";
-import {Backpack,Shield,Swords,Coins,Pickaxe,Star,ArrowUpCircle,Trash2,ChevronRight,CheckCircle2,Lock} from "lucide-react";
+import {Backpack,Shield,Swords,Coins,Pickaxe,Star,ArrowUpCircle,Trash2,ChevronRight,CheckCircle2,Lock,Unlock} from "lucide-react";
 import {species,art,money,speciesForDino} from "./game.js";
 import {EQUIPMENT_SLOTS,INVENTORY_CAP,gearDefinition,itemNumbers,RARITY_COLOUR,equippedItems,equipmentStats} from "./equipment.js";
 import {salvageValue} from "./gearSalvage.js";
 import GearBreakdown from "./GearBreakdown.jsx";
 
 function DinoArt({id,name}){const [broken,setBroken]=useState(false);const img=art.creature[id];return <div className="gear-dino-portrait">{img&&!broken?<img loading="lazy" src={img} alt={name} onError={()=>setBroken(true)}/>:<span>🦖</span>}</div>}
-export default function EquipmentPage({save,onEquip,onAutoEquip,onUnequip,onUpgrade,onSalvage}){
+export default function EquipmentPage({save,onEquip,onAutoEquip,onUnequip,onUpgrade,onSalvage,onLock}){
  const [dinoId,setDinoId]=useState(save.active?.[0]||"rex");
  const [slot,setSlot]=useState("All");
  const [sort,setSort]=useState("Rarity");
@@ -37,6 +37,7 @@ export default function EquipmentPage({save,onEquip,onAutoEquip,onUnequip,onUpgr
    <div><Shield size={22}/><strong>+{money(bonuses.hp)}</strong><small>SELECTED DINO HP</small></div>
   </section>
   <GearBreakdown save={save} onSalvage={onSalvage}/>
+  <p className="gear-lock-note"><Lock size={14}/> Lock favourites to protect them from every breakdown action. Locked gear can still be equipped and upgraded.</p>
   <div className="gear-layout">
    <section className="panel gear-loadout">
     <div className="gear-auto-head"><h2>DINOSAUR LOADOUT</h2><span><Swords size={12}/> BEST AVAILABLE GEAR</span></div>
@@ -62,13 +63,14 @@ export default function EquipmentPage({save,onEquip,onAutoEquip,onUnequip,onUpgr
       return <article key={item.uid} className="gear-card" style={{borderColor:RARITY_COLOUR[entry.rarity]+"75"}}>
         <div className="gear-card-top"><span className="gear-item-icon">{entry.icon}</span><div><small style={{color:RARITY_COLOUR[entry.rarity]}}>{entry.rarity.toUpperCase()} · LEVEL {item.level}</small><h3>{entry.name}</h3><small>{EQUIPMENT_SLOTS.find(s=>s.id===entry.slot)?.label}</small></div></div>
         <p>{entry.description}</p>
+        <button type="button" className={"gear-lock-toggle"+(item.locked?" is-locked":"")} aria-pressed={item.locked===true} aria-label={(item.locked?"Unlock ":"Lock ")+entry.name} onClick={()=>{onLock(item.uid,item.locked!==true);setConfirmId(null);}}>{item.locked?<Lock size={14}/>:<Unlock size={14}/>} {item.locked?"LOCKED · PROTECTED":"LOCK ITEM"}</button>
         <div className="gear-stat-badges"><span><Swords size={13}/> +{stats.attack} ATK</span><span><Shield size={13}/> +{stats.hp} HP</span></div>
         {owner&&<div className="gear-owner"><CheckCircle2 size={13}/> {owner===dino?.id?"Equipped on selected dinosaur":"Equipped on "+(save.dinos.find(d=>d.id===owner)?.name||speciesForDino(save.dinos.find(d=>d.id===owner))?.name||owner)}</div>}
         <div className="gear-actions"><button onClick={()=>onEquip(dino.id,item.uid)} disabled={!dino||!!owner||isOnSelected}>{isOnSelected?"EQUIPPED":owner?"IN USE":"EQUIP"} <ChevronRight size={13}/></button><button onClick={()=>onUpgrade(item.uid)} disabled={item.level>=10} title={"Upgrade costs "+cost.bones+" Bones and "+cost.stone+" Stone"}><ArrowUpCircle size={14}/> {item.level>=10?"MAX":"UPGRADE"}</button></div>
         <div className="gear-footer"><small>{item.level>=10?"MAX LEVEL":cost.bones+" Bones + "+cost.stone+" Stone to upgrade"}</small></div>
-        <div className="gear-single-breakdown"><small>{owner?"Unequip to break down this item.":returns?"Breakdown: +"+money(returns.bones)+" Bones + "+returns.stones+" Stone · frees 1 slot":"Invalid item data"}</small>
-        {confirmId===item.uid?<><span className="gear-single-breakdown-warning">Permanently remove {entry.rarity} {entry.name}?</span><div className="gear-single-breakdown-actions"><button type="button" onClick={()=>setConfirmId(null)}>CANCEL</button><button type="button" className="confirm-salvage" onClick={()=>{onSalvage(item.uid);setConfirmId(null)}} disabled={!!owner||!returns}>CONFIRM BREAKDOWN</button></div></>:
-        <button type="button" className="gear-salvage" disabled={!!owner||!returns} onClick={()=>setConfirmId(item.uid)}><Trash2 size={12}/> BREAK DOWN</button>}</div>
+        <div className="gear-single-breakdown"><small>{item.locked?"Unlock this item before breaking it down.":owner?"Unequip to break down this item.":returns?"Breakdown: +"+money(returns.bones)+" Bones + "+returns.stones+" Stone · frees 1 slot":"Invalid item data"}</small>
+        {confirmId===item.uid?<><span className="gear-single-breakdown-warning">Permanently remove {entry.rarity} {entry.name}?</span><div className="gear-single-breakdown-actions"><button type="button" onClick={()=>setConfirmId(null)}>CANCEL</button><button type="button" className="confirm-salvage" onClick={()=>{onSalvage(item.uid);setConfirmId(null)}} disabled={!!owner||item.locked===true||!returns}>CONFIRM BREAKDOWN</button></div></>:
+        <button type="button" className="gear-salvage" disabled={!!owner||item.locked===true||!returns} onClick={()=>setConfirmId(item.uid)}><Trash2 size={12}/> BREAK DOWN</button>}</div>
        </article>})}</div>
    </section>
   </div>

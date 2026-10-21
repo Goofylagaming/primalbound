@@ -28,6 +28,7 @@ export function quoteGearSalvage(save,selection,catalog){
  for(const uid of ids){
   const matches=inventory.items.filter(item=>item?.uid===uid);
   if(matches.length!==1)return {ok:false,reason:"An item changed or is no longer in your inventory. Review your selection."};
+  if(matches[0].locked===true)return {ok:false,reason:"Unlock selected gear before breaking it down. Nothing was removed."};
   if(equipped.has(uid))return {ok:false,reason:"Unequip selected gear before breaking it down. Nothing was removed."};
   const item=matches[0],definition=definitions.get(item.baseId),reward=salvageValue(item,definition);
   if(!reward)return {ok:false,reason:"An item has invalid equipment data. Nothing was removed."};

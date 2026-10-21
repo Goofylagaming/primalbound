@@ -3,6 +3,8 @@ import {biomes, campaignPosition, encounters, idleYield, STAGES_PER_TIER} from '
 import {DAILY_MISSIONS, dailyForNow, settleStamina, staminaNextIn, STAMINA_CAP} from './progression.js';
 import {BREW_BONES, BREW_HERBS, brewReadyIn} from './staminaRecovery.js';
 import {INVENTORY_CAP} from './equipment.js';
+import {previewGathering,actionMastery,normalizeSkills} from './campSkills.js';
+import {normalizeWorkshop} from './workshop.js';
 
 export const OUTPOST_NAV = [
  {label:'Fieldwork', items:[['overview','Outpost','LayoutDashboard'],['world','Expedition','Compass'],['camp','Idle Camp','Pickaxe'],['dungeons','Dungeons','Castle'],['hunts','Titan Hunts','Swords']]},
@@ -26,12 +28,11 @@ export function outpostView(save,now=Date.now()) {
  const frontier=encounters[position.global-1];
  const cleared=bounded(save.stage-1,encounters.length);
  const tierCleared=bounded(cleared-position.tierIndex*STAGES_PER_TIER,STAGES_PER_TIER);
- const job=CAMP_JOBS[save.idle?.job]||CAMP_JOBS.fossils;
- const supplies=idleYield(save.idle,now);
- const stamp=Number(save.idle.last);
- const elapsed=Math.max(0,now-(Number.isFinite(stamp)?stamp:now));
- const cycle=supplies.capReached?100:(elapsed%job.interval)/job.interval*100;
- const nextYield=supplies.capReached?0:job.interval-elapsed%job.interval;
+ const supplies=previewGathering(save,now),activity=supplies.activity;
+ const bonus=actionMastery(normalizeSkills(save.skills).actions[activity.id]).bonus;
+ const resource={bones:'Bones',herbs:'Herbs',stones:'Stone'}[activity.resource];
+ const job={name:activity.name,resource,rate:`${activity.amount} ${resource} / ${formatWait(activity.ms)}${bonus?' + '+bonus+'% mastery':''}`,interval:activity.ms};
+ const cycle=supplies.cycle,nextYield=supplies.nextYield;
  const stamina=settleStamina(save.stamina,now);
  const full=stamina.value>=STAMINA_CAP;
  const daily=dailyForNow(save.daily,now);
@@ -42,7 +43,7 @@ export function outpostView(save,now=Date.now()) {
  return {position,frontier,biome:biomes[position.biome],cleared,tierCleared,tierPercent:tierCleared/STAGES_PER_TIER*100,
   complete:cleared===encounters.length,job,supplies,cycle,nextYield,
   hasSupplies:supplies.bones+supplies.herbs+supplies.stones>0,
-  stamina,nextStamina:staminaNextIn(save.stamina,now),full,contracts,
+  tonics:normalizeWorkshop(save.workshop).tonics,stamina,nextStamina:staminaNextIn(save.stamina,now),full,contracts,
   readyContracts:contracts.filter(m=>m.ready).length,
   eggs:eggs.length,readyEggs:eggs.filter(e=>e.readyAt<=now).length,
   nextEgg:eggs.filter(e=>e.readyAt>now).reduce((min,e)=>Math.min(min,e.readyAt-now),Infinity),

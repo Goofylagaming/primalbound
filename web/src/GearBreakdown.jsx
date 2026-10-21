@@ -13,10 +13,10 @@ export default function GearBreakdown({save,onSalvage}){
  const selectedSet=new Set(selected);
  const quote=quoteGearSalvage(save,review||selected,EQUIPMENT);
  const free=Math.max(0,INVENTORY_CAP-items.length);
- const common=items.filter(item=>!equipped.has(item.uid)&&item.level===1&&gearDefinition(item.baseId)?.rarity==="Common");
+ const common=items.filter(item=>!equipped.has(item.uid)&&item.locked!==true&&item.level===1&&gearDefinition(item.baseId)?.rarity==="Common");
  function toggle(uid){setReview(null);setAcknowledged(false);setSelected(previous=>previous.includes(uid)?previous.filter(x=>x!==uid):[...previous,uid]);}
  function chooseSpare(includeRare=false){
-  setSelected(items.filter(item=>!equipped.has(item.uid)&&item.level===1&&["Common",...(includeRare?["Rare"]:[])].includes(gearDefinition(item.baseId)?.rarity)).map(item=>item.uid));
+  setSelected(items.filter(item=>!equipped.has(item.uid)&&item.locked!==true&&item.level===1&&["Common",...(includeRare?["Rare"]:[])].includes(gearDefinition(item.baseId)?.rarity)).map(item=>item.uid));
   setReview(null);setAcknowledged(false);setOpen(true);
  }
  function beginReview(){if(!quote.ok)return;setReview([...quote.ids]);setAcknowledged(false);}
@@ -32,15 +32,15 @@ export default function GearBreakdown({save,onSalvage}){
   {free<2&&<p className="gear-breakdown-warning" role="status"><AlertTriangle size={16}/> Free at least two slots before a first-clear mutant boss fight.</p>}
   <div className="gear-breakdown-capacity" role="progressbar" aria-label="Equipment storage used" aria-valuemin={0} aria-valuemax={INVENTORY_CAP} aria-valuenow={items.length}><span style={{width:Math.min(100,items.length/INVENTORY_CAP*100)+"%"}}/></div>
   {open&&<div id="gear-breakdown-controls">
-   <p className="gear-breakdown-protection"><ShieldCheck size={16}/> Equipped items are protected. Quick selections exclude upgraded, Epic and Legendary gear. Nothing is removed until you confirm.</p>
+   <p className="gear-breakdown-protection"><ShieldCheck size={16}/> Equipped and locked items are protected. Quick selections exclude upgraded, Epic and Legendary gear. Nothing is removed until you confirm.</p>
    <div className="gear-breakdown-actions"><button type="button" disabled={!common.length} onClick={()=>chooseSpare(false)}>SELECT SPARE COMMON</button><button type="button" onClick={()=>chooseSpare(true)}>SELECT SPARE COMMON + RARE</button><button type="button" disabled={!selected.length} onClick={()=>{setSelected([]);setReview(null);}}>CLEAR SELECTION</button></div>
    <div className="gear-breakdown-filters" aria-label="Filter gear by rarity">{["All","Common","Rare","Epic","Legendary"].map(value=><button type="button" key={value} aria-pressed={rarity===value} onClick={()=>setRarity(value)}>{value}</button>)}</div>
    <div className="gear-breakdown-items">{visible.map(item=>{
-    const definition=gearDefinition(item.baseId),reward=salvageValue(item,definition),protectedItem=equipped.has(item.uid);
+    const definition=gearDefinition(item.baseId),reward=salvageValue(item,definition),protectedItem=equipped.has(item.uid)||item.locked===true;
     if(!definition||!reward)return null;
     return <label key={item.uid} className={"gear-breakdown-row"+(protectedItem?" protected":"")+(selectedSet.has(item.uid)?" selected":"")}>
      <input type="checkbox" checked={selectedSet.has(item.uid)} disabled={protectedItem||!!review} onChange={()=>toggle(item.uid)} aria-label={"Select "+definition.name+" level "+item.level+" for breakdown"}/>
-     <span><b>{definition.name}</b><small>{definition.rarity} · Level {item.level}{protectedItem?" · EQUIPPED — PROTECTED":""}</small><small>+{format(reward.bones)} Bones · +{reward.stones} Stone</small></span>
+     <span><b>{definition.name}</b><small>{definition.rarity} · Level {item.level}{item.locked?" · LOCKED — PROTECTED":protectedItem?" · EQUIPPED — PROTECTED":""}</small><small>+{format(reward.bones)} Bones · +{reward.stones} Stone</small></span>
      {protectedItem&&<ShieldCheck size={17}/>}</label>;
    })}{!visible.length&&<p>No gear in this category.</p>}</div>
    {!review&&<div className="gear-breakdown-summary" aria-live="polite"><span>{quote.ok?<><b>{quote.count} selected · {quote.count} slots freed</b><small>Receive {format(quote.reward.bones)} Bones and {format(quote.reward.stones)} Stone</small></>:selected.length?<b>{quote.reason}</b>:<b>Select unequipped gear above.</b>}</span><button type="button" disabled={!quote.ok} onClick={beginReview}>REVIEW BREAKDOWN</button></div>}

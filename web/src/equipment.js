@@ -61,7 +61,7 @@ export function normalizeInventory(raw,ownedIds=[]){
   seen.add(x.uid);return true;
  }).slice(0,INVENTORY_CAP).map(x=>({
   uid:x.uid,baseId:x.baseId,level:Math.max(1,Math.min(10,Math.floor(Number(x.level)||1))),
-  obtainedAt:Math.max(0,Number(x.obtainedAt)||0)
+  obtainedAt:Math.max(0,Number(x.obtainedAt)||0),...(x.locked===true?{locked:true}:{})
  }));
  const lookup=new Map(items.map(x=>[x.uid,x]));
  const equipped={},used=new Set(),owned=new Set(ownedIds);
@@ -208,4 +208,11 @@ export function rollDungeonLoot(dungeon,victory,random=Math.random,now=Date.now(
  const candidates=EQUIPMENT.filter(x=>x.rarity===rarity&&x.unlock<=min+30);
  if(!candidates.length)return [];
  return [makeGear(candidates[Math.min(candidates.length-1,Math.floor(random()*candidates.length))].id,now)];
+}
+
+/** A lock prevents destructive breakdown, not equipping or upgrading. */
+export function setGearLocked(save,uid,locked){
+ if(typeof locked!=="boolean")return {ok:false,reason:"Invalid gear lock value."};
+ if(!save.inventory?.items?.some(item=>item.uid===uid))return {ok:false,reason:"Equipment item not found."};
+ return {ok:true,save:{...save,inventory:{...save.inventory,items:save.inventory.items.map(item=>item.uid===uid?{...item,locked}:item)}}};
 }

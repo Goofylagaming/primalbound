@@ -48,11 +48,15 @@ export function advanceBattle(combat,encounter,random=Math.random){
  const attackBonus=(combat.synergies||[]).reduce((n,x)=>n+(x.attack||0),0);
  const defence=Math.min(.65,(combat.synergies||[]).reduce((n,x)=>n+(x.defence||0),0));
  const turn=combat.turn;
+ const mutation=encounter.mutation||null;
+ const camouflage=mutation?.special==="camouflage"&&turn%4===0;
+ const carapace=mutation?.special==="iron-carapace"&&enemyHP/combat.enemyMax>.4;
+ if(camouflage)log.push(mutation.name+" faded into the mist — incoming damage reduced!");
  for(const u of units){
   if(u.hp<=0||enemyHP<=0)continue;
   const effect=abilityEffect(u.skill,turn,enemyHP/combat.enemyMax);
   const roll=.78+boundedChance(random)*.42;
-  const dealt=Math.max(1,integer(u.attack*(1+(effect.bonus||0)+attackBonus)*roll+(effect.dot||0)));
+  const dealt=Math.max(1,integer((u.attack*(1+(effect.bonus||0)+attackBonus)*roll+(effect.dot||0))*(camouflage?.64:carapace?.8:1)));
   enemyHP=Math.max(0,enemyHP-dealt);
   damage+=dealt;
   const useAbility=Boolean(effect.stun||effect.heal||(effect.bonus||0)>.19||(effect.dot||0)>0||(turn%3===0&&["guard","rally","thorns","dodge","regen"].includes(u.skill)));
@@ -68,7 +72,7 @@ export function advanceBattle(combat,encounter,random=Math.random){
  }
  const hpRatio=enemyHP/combat.enemyMax;
  const phase=encounter.boss&&hpRatio<=.4?"ENRAGED":"NORMAL";
- let telegraph=false,reply=0,targetId=null,aoe=false;
+ let telegraph=false,reply=0,targetId=null,aoe=false,mutationAbility=null;
  if(enemyHP>0){
   const round=turn+1;
   const heavy=Boolean(encounter.boss&&round%4===0);
@@ -98,6 +102,34 @@ export function advanceBattle(combat,encounter,random=Math.random){
     log.push(encounter.enemy+" attacked "+target.name+" for "+hit);
    }
   }
+  if(mutation&& !stunned){
+   const targets=units.filter(u=>u.hp>0);
+   const hurt=(u,requested)=>{
+    const applied=Math.min(u.hp,Math.max(1,integer(requested)));
+    u.hp-=applied;reply+=applied;
+    return applied;
+   };
+   if(mutation.special==="twin-jaws"&&round%3===2&&targets.length){
+    // Both heads retaliate independently against up to two pack members.
+    for(const u of targets.slice(0,2))hurt(u,encounter.power*.16*(1-defence));
+    mutationAbility=mutation.attackName;aoe=true;
+   }else if(mutation.special==="venom-flood"&&round%3===0&&targets.length){
+    for(const u of targets)hurt(u,u.max*.085);
+    mutationAbility=mutation.attackName;aoe=true;
+   }else if(mutation.special==="iron-carapace"&&round%4===2&&targets.length){
+    for(const u of targets)hurt(u,encounter.power*.12*(1-defence)/targets.length);
+    mutationAbility=mutation.attackName;aoe=true;
+   }else if(mutation.special==="predator-frenzy"&&round%3===1&&targets.length){
+    hurt(targets[0],encounter.power*.24*(phase==="ENRAGED"?1.5:1)*(1-defence));
+    mutationAbility=mutation.attackName;
+   }else if(mutation.special==="frost-howl"&&round%4===2&&targets.length){
+    for(const u of targets)hurt(u,u.max*.11);
+    mutationAbility=mutation.attackName;aoe=true;
+   }else if(camouflage){
+    mutationAbility=mutation.attackName;
+   }
+   if(mutationAbility)log.push(mutation.name+" unleashed "+mutationAbility+"!");
+  }
   if(telegraph)log.push("WARNING: Guardian sweep incoming next round!");
   if(phase==="ENRAGED"&&combat.bossPhase!=="ENRAGED")log.push("BOSS ENRAGED! Attacks deal more damage.");
  }
@@ -106,5 +138,5 @@ export function advanceBattle(combat,encounter,random=Math.random){
  if(lost)log.push("DEFEAT — upgrade your party");
  return {...combat,turn:turn+1,units,heroHP,enemyHP,ended:won||lost,victory:won,bossPhase:phase,telegraph,
    feed:[...combat.feed,...log].slice(-8),
-   last:{damage,reply,heal,stunned,lead:attacks.at(-1)?.id||null,targetId,aoe,attacks,telegraph,phase}};
+   last:{damage,reply,heal,stunned,lead:attacks.at(-1)?.id||null,targetId,aoe,attacks,telegraph,phase,mutationAbility}};
 }

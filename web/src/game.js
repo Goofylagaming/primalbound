@@ -3,6 +3,8 @@ import {MUTATIONS,MUTATION_LIMIT,DUNGEONS} from "./endgame.js";
 import {inventoryFresh,normalizeInventory} from "./equipment.js";
 import {normalizeTalents,normalizeMastery,normalizeTitans} from "./legacySystems.js";
 import {freshHatchery,normalizeHatchery,normalizeOffspring} from "./breeding.js";
+import {ARK_EXPANSION_SPECIES} from "./arkRoster.js";
+import {mutantForStage} from "./mutantBosses.js";
 // Independent Primalbound campaign catalog. No Floot imports.
 export const species=[
 ["rex","Tyrannosaurus","Ragnar","Carnivore","Apex","burst","Primal Roar",160,23,1,"Legendary"],
@@ -54,7 +56,7 @@ export const species=[
 ["pachyrhino","Pachyrhinosaurus","Bulwark","Herbivore","Tank","guard","Stone Nose",245,19,58,"Rare"],
 ["protoceratops","Protoceratops","Tumble","Herbivore","Support","rally","Little Herd",144,16,33,"Common"],
 ["monolopho","Monolophosaurus","Crestfang","Carnivore","Debuffer","venom","Crest Venom",177,26,119,"Epic"]
-].map(([id,species,name,diet,role,skill,ability,hp,atk,unlock,rarity])=>({id,species,name,diet,role,skill,ability,hp,atk,unlock,rarity}));
+].map(([id,species,name,diet,role,skill,ability,hp,atk,unlock,rarity])=>({id,species,name,diet,role,skill,ability,hp,atk,unlock,rarity,group:"Dinosaurs",origin:"Primalbound"})).concat(ARK_EXPANSION_SPECIES);
 
 const assetBase="https://primalbound-game.floot.app/_cdn/static/";
 export const art={
@@ -147,31 +149,37 @@ export const encounters=EXPEDITION_TIERS.flatMap((tier,tierIndex)=>biomes.flatMa
  Array.from({length:STAGES_PER_BIOME},(_,i)=>{
   const level=i+1,tierLevel=biome*STAGES_PER_BIOME+level,global=tierIndex*STAGES_PER_TIER+tierLevel;
   const boss=level%10===0,finalGuardian=level===50;
-  const enemy=boss?b.elites[Math.floor((level-1)/10)]:b.mobs[(i+biome)%b.mobs.length];
+  const mutation=boss?mutantForStage(tierIndex,biome,level):null;
+  const enemy=mutation?.name||(boss?b.elites[Math.floor((level-1)/10)]:b.mobs[(i+biome)%b.mobs.length]);
   const e=enemy.toLowerCase();
-  const creature=e.includes("sovereign")?"giga":e.includes("colossus")?"rex":e.includes("deino")?"deino":e.includes("giga")?"giga":e.includes("rex")?"rex":e.includes("spino")?"spino":e.includes("carnotaurus")||e.includes("carno")?"carno":e.includes("anky")?"anky":e.includes("stego")?"stego":e.includes("triceratops")?"tri":"raptor";
+  const detectedCreature=e.includes("sovereign")?"giga":e.includes("colossus")?"rex":e.includes("deino")?"deino":e.includes("giga")?"giga":e.includes("rex")?"rex":e.includes("spino")?"spino":e.includes("carnotaurus")||e.includes("carno")?"carno":e.includes("anky")?"anky":e.includes("stego")?"stego":e.includes("triceratops")?"tri":"raptor";
+  const creature=mutation?.portrait||detectedCreature;
   // Tier 1 retains EVERY pre-expansion reward and threat, including its old
   // five 200-stage reward bands. Each higher tier is a 1,000-stage rematch.
   const originalPower=Math.round(36+global*4.9+Math.pow(global,1.17)*.6+(boss?global*1.9:0));
   const oldMultiplier=[1.2,1.6,2.2,3,4][Math.min(4,Math.floor((global-1)/200))];
   const localThreat=Math.round(36+tierLevel*4.9+Math.pow(tierLevel,1.17)*.6+(boss?tierLevel*1.9:0));
-  const power=tierIndex===0?Math.round(originalPower*(1+(Math.min(4,Math.floor((global-1)/200)))*.08)):
+  const basePower=tierIndex===0?Math.round(originalPower*(1+(Math.min(4,Math.floor((global-1)/200)))*.08)):
    Math.round((10100+localThreat*1.23)*Math.pow(1.85,tierIndex-1));
+  const power=mutation?Math.round(basePower*mutation.threat):basePower;
   const originalBones=Math.round(85+global*22+(boss?global*19:0));
-  const reward=tierIndex===0?Math.round(originalBones*oldMultiplier):
+  const baseReward=tierIndex===0?Math.round(originalBones*oldMultiplier):
    Math.round((91000+tierLevel*100+(boss?tierLevel*47:0))*Math.pow(2.15,tierIndex-1));
-  const essence=tierIndex===0?
+  const reward=mutation?Math.round(baseReward*mutation.bonus):baseReward;
+  const baseEssence=tierIndex===0?
    Math.round((boss?2+biome*3+Math.floor(level/10):Math.floor(level/9))*Math.sqrt(oldMultiplier)):
    Math.round((65+tierLevel*.04+(boss?20+tierLevel*.05:0))*Math.pow(1.8,tierIndex-1));
-  const shards=boss?(tierIndex===0?Math.floor((global-1)/200)+1:Math.round(4*Math.pow(1.55,tierIndex-1))):0;
+  const essence=mutation?Math.round(baseEssence*mutation.bonus):baseEssence;
+  const baseShards=boss?(tierIndex===0?Math.floor((global-1)/200)+1:Math.round(4*Math.pow(1.55,tierIndex-1))):0;
+  const shards=mutation?Math.max(baseShards+1,Math.round(baseShards*mutation.bonus)):baseShards;
   const firstClear={bones:boss?Math.round(reward*(finalGuardian?.9:.35)):0,
    essence:boss?(tierIndex===0?(Math.floor((global-1)/200)+1)*(finalGuardian?3:1):tier.id*(finalGuardian?4:2)):0,
    shards:boss?(tierIndex===0?(Math.floor((global-1)/200)+1)*(finalGuardian?4:2):Math.round(shards*(finalGuardian?4:2))):0};
   return {id:tierIndex===0?b.id+"-"+String(level).padStart(2,"0"):
      b.id+"-tier-"+tier.id+"-"+String(level).padStart(2,"0"),
    biome,global,level,tierLevel,boss,finalGuardian,tier:tier.id,
-   name:finalGuardian?b.elites[4]:boss?"Guardian Gate "+level/10:b.name.split(" ")[0]+" "+places[Math.floor(i/5)%10]+" "+(i%5+1),
-   enemy,creature,power,reward,essence,shards,firstClear};
+   name:mutation?.name||(finalGuardian?b.elites[4]:boss?"Guardian Gate "+level/10:b.name.split(" ")[0]+" "+places[Math.floor(i/5)%10]+" "+(i%5+1)),
+   enemy,creature,power,reward,essence,shards,firstClear,...(mutation?{mutation}:{} )};
  })));
 
 export const speciesForDino=d=>species.find(s=>s.id===(d?.speciesId||d?.id));

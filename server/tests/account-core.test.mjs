@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
  validUsername,validPassword,normaliseUsername,hashPassword,checkPassword,
  newSessionToken,hashSession,setSessionCookie,clearSessionCookie,tokenFromCookie,
- safeOrigin,validateCloudSave,checkSaveRevision,rateLimit
+ safeOrigin,validateCloudSave,checkSaveRevision,rateLimit,MAX_CAMPAIGN_STAGE,BASE_DINOSAUR_COUNT,MAX_DINOSAUR_COUNT
 } from "../account-core.mjs";
 const validSave={version:7,stage:75,dinos:Array.from({length:49},(_,i)=>({id:"creature-"+i,owned:true,level:1})),active:["creature-0"],bones:250,inventory:{items:[],equipped:{}},hatchery:{eggs:[]}};
 test("restrict account usernames and strong non-common passwords",()=>{
@@ -54,7 +54,15 @@ test("API writes require origin equal to HTTPS account service host",()=>{
 });
 test("cloud saves are bounded, minimally structured and use optimistic integer revisions",()=>{
  assert.equal(validateCloudSave(validSave),null);
- assert.equal(validateCloudSave({...validSave,stage:752}),"Invalid campaign stage.");
+ assert.equal(MAX_CAMPAIGN_STAGE,10001);
+ assert.equal(validateCloudSave({...validSave,stage:752}),null);
+ assert.equal(validateCloudSave({...validSave,stage:10001}),null);
+ assert.equal(validateCloudSave({...validSave,stage:10002}),"Invalid campaign stage.");
+ assert.equal(validateCloudSave({...validSave,stage:73.5}),"Invalid campaign stage.");
+ assert.ok(BASE_DINOSAUR_COUNT>49);
+ assert.equal(MAX_DINOSAUR_COUNT,BASE_DINOSAUR_COUNT+20);
+ assert.equal(validateCloudSave({...validSave,stage:10001,dinos:Array.from({length:BASE_DINOSAUR_COUNT+20},(_,i)=>({id:"creature-"+i,owned:true,level:1}))}),null);
+ assert.ok(validateCloudSave({...validSave,dinos:Array.from({length:BASE_DINOSAUR_COUNT+21},(_,i)=>({id:"creature-"+i}))}));
  assert.ok(validateCloudSave({...validSave,version:8}));
  assert.ok(validateCloudSave({...validSave,active:[]}));
  assert.ok(validateCloudSave({...validSave,bones:-1}));

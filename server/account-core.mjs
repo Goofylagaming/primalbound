@@ -1,4 +1,5 @@
 import {randomBytes,randomUUID,scrypt as cryptoScrypt,timingSafeEqual,createHash} from "node:crypto";
+import {ARK_EXPANSION_SPECIES} from "../web/src/arkRoster.js";
 import {promisify} from "node:util";
 const scrypt=promisify(cryptoScrypt);
 export const USERNAME_PATTERN=/^[A-Za-z][A-Za-z0-9_]{2,23}$/;
@@ -6,6 +7,9 @@ export const SESSION_SECONDS=14*24*60*60;
 export const MAX_SAVE_BYTES=250_000;
 export const ACCOUNT_COOKIE="__Host-primalbound_session";
 export const ALLOWED_SAVE_VERSION=7;
+export const MAX_CAMPAIGN_STAGE=10001; // All 10,000 levels completed.
+export const BASE_DINOSAUR_COUNT=49+ARK_EXPANSION_SPECIES.length;
+export const MAX_DINOSAUR_COUNT=BASE_DINOSAUR_COUNT+20; // Hatchlings
 export function validUsername(value){return typeof value==="string"&&USERNAME_PATTERN.test(value);}
 export function validPassword(value){
  if(typeof value!=="string"||value.length<12||value.length>128)return false;
@@ -51,8 +55,8 @@ export function safeOrigin(origin,host){
 export function validateCloudSave(save,expectedVersion=ALLOWED_SAVE_VERSION){
  if(!save||typeof save!=="object"||Array.isArray(save))return "Save must be a JSON object.";
  if(save.version>expectedVersion)return "Newer save version is not supported by this server.";
- if(!Number.isFinite(save.stage)||save.stage<1||save.stage>751)return "Invalid campaign stage.";
- if(!Array.isArray(save.dinos)||save.dinos.length<49||save.dinos.length>69)return "Invalid dinosaur roster.";
+ if(!Number.isSafeInteger(save.stage)||save.stage<1||save.stage>MAX_CAMPAIGN_STAGE)return "Invalid campaign stage.";
+ if(!Array.isArray(save.dinos)||save.dinos.length<49||save.dinos.length>MAX_DINOSAUR_COUNT)return "Invalid dinosaur roster.";
  if(!Array.isArray(save.active)||save.active.length<1||save.active.length>3)return "Invalid battle party.";
  if(!save.inventory||typeof save.inventory!=="object")return "Missing inventory.";
  if(!save.hatchery||typeof save.hatchery!=="object")return "Missing hatchery data.";

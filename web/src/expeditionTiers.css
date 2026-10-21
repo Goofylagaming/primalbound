@@ -39,3 +39,8 @@
 .tier-cache-claim:hover:not(:disabled){filter:brightness(1.17)}
 .tier-cache-claim:disabled{cursor:default;opacity:.61;background:#334138;border-color:#687968;color:#c0cebb}
 @media(max-width:720px){.tier-cache{gap:11px;padding:13px}.tier-cache-prizes{flex-basis:100%}.tier-cache-prizes span{font-size:10px}.tier-cache-claim{width:100%}}
+
+.pb-encounter-mutation{display:flex;flex-direction:column;gap:5px;border:1px solid #cb6d76;background:linear-gradient(125deg,#432631,#26242b);border-radius:9px;padding:11px 12px;margin:10px 0;color:#ffd3ce}
+.pb-encounter-mutation strong{font-size:11px;letter-spacing:.4px}
+.pb-encounter-mutation span{font-size:11px;line-height:1.45;color:#e1c4c5}
+.pb-encounter-mutation small{font-size:10px;color:#f5b6b0;font-weight:750}

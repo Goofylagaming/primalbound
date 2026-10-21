@@ -140,3 +140,16 @@
  .pb-battle-modal .pb-hit-effects{display:none}
  .pb-battle-modal .pb-live-dot{animation:none}
 }
+
+/* Combined portrait mockups distinguish genetic-anomaly bosses until
+ * individually commissioned two-head / hybrid artwork is supplied. */
+.pb-mutant-portrait{position:relative;width:100%;height:100%;filter:drop-shadow(0 0 20px #d46b84b0)}
+.pb-actor-model .pb-mutant-portrait img{position:absolute;top:4%;width:72%;height:91%;object-fit:contain}
+.pb-actor-model .pb-mutant-portrait img:first-child{left:-4%;transform:rotate(-9deg) scale(.93)}
+.pb-actor-model .pb-mutant-portrait img:nth-child(2){right:-4%;transform:scaleX(-1) rotate(-9deg) scale(.92);filter:hue-rotate(32deg) contrast(1.24) saturate(.87)}
+.pb-mutant-portrait:after{content:"";position:absolute;left:19%;bottom:10%;width:57%;height:13%;border-radius:50%;background:radial-gradient(ellipse,#751e3288,transparent);filter:blur(12px)}
+.pb-mutant-symbol{position:absolute;top:14%;left:48%;z-index:3;font-size:clamp(18px,2.5vw,28px);color:#ffb8c4;text-shadow:0 0 14px #ff2774,0 2px 6px #180000}
+.pb-mutant-warning{font-size:9px;font-weight:900;letter-spacing:.5px;color:#ffb9c1;margin:4px 0 7px;text-shadow:0 1px 4px #000;max-width:290px}
+.pb-mutant-hit{position:absolute;top:29%;right:17%;z-index:10;color:#ffd1d5;font-size:12px;font-weight:900;text-shadow:0 0 9px #ff396f,0 2px 5px #000;animation:pbMutantFlash 700ms ease-out both}
+@keyframes pbMutantFlash{0%{transform:scale(.7);opacity:0}30%{transform:scale(1.1);opacity:1}100%{transform:translateY(-17px);opacity:0}}
+@media(max-width:720px){.pb-mutant-warning{font-size:8px;max-width:190px}.pb-mutant-hit{font-size:9px;right:3%}}

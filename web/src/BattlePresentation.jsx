@@ -9,7 +9,7 @@ import "./battlePresentation.css";
 import "./combatV2.css";
 
 const fallback={rex:"🦖",tri:"🦕",stego:"🦕",deino:"🐊",ptera:"🪽",anky:"🦕",giga:"🦖"};
-function DinoActor({id,name,prime=false,enemy=false,index=0,lead=false,hp,max}){
+function DinoActor({id,name,prime=false,enemy=false,index=0,lead=false,hp,max,mutation=null}){
   const [failed,setFailed]=useState(false);
   const image=art.creature[id];
   return <div className={["pb-actor",enemy?"pb-actor-enemy":"pb-actor-hero",prime?"is-prime":"",lead?"is-lead":"",hp===0?"is-fallen":""].filter(Boolean).join(" ")}
@@ -17,7 +17,10 @@ function DinoActor({id,name,prime=false,enemy=false,index=0,lead=false,hp,max}){
     <div className="pb-actor-glow" aria-hidden="true"/>
     <div className="pb-actor-shadow" aria-hidden="true"/>
     <div className="pb-actor-model">
-      {image&&!failed?<img src={image} alt={name} onError={()=>setFailed(true)} draggable="false"/>:<span role="img" aria-label={name}>{fallback[id]||"🦖"}</span>}
+      {mutation?.parts?.length&&enemy?<div className={"pb-mutant-portrait "+mutation.id} aria-label={mutation.kind}>
+        {mutation.parts.map((part,i)=>art.creature[part]?<img key={part+"-"+i} src={art.creature[part]} alt="" draggable="false"/>:<span key={part+"-"+i} aria-hidden="true">🦖</span>)}
+        <b className="pb-mutant-symbol" aria-hidden="true">☣</b>
+       </div>:image&&!failed?<img src={image} alt={name} onError={()=>setFailed(true)} draggable="false"/>:<span role="img" aria-label={name}>{fallback[id]||({"Oceans":"🐋","Fliers":"🦅","Mammals":"🐾","Aberration":"👾","Mythic and Genesis":"🐉"}[speciesForDino({id})?.group])||"🦖"}</span>}
     </div>
     <div className="pb-actor-plinth" aria-hidden="true"/>
     {!enemy&&<><div className="pb-actor-name">{prime&&<span>✦ </span>}{name}</div><div className="pb-unit-health" title={name+" "+hp+" / "+max+" HP"}><div style={{width:healthPercent(hp,max)+"%"}}/></div></>}
@@ -81,6 +84,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
         <div className="pb-enemy-hud">
           <div className="pb-hud-kicker">{encounter.boss?<Crown size={13}/>:<Skull size={13}/>} {encounter.boss?"BOSS":"ENEMY"} <strong>LV {encounter.level}</strong></div>
           <h3>{name}</h3>
+          {encounter.mutation&&<div className="pb-mutant-warning">☣ {encounter.mutation.kind} · {encounter.mutation.attackName}</div>}
           <HealthBar enemy value={combat.enemyHP} max={combat.enemyMax}/>
         </div>
 
@@ -89,7 +93,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
             {units.map((u,i)=><DinoActor key={u.id} id={u.speciesId} name={u.name} prime={u.prime} index={i} lead={u.id===lead} hp={u.hp} max={u.max}/>)}
           </div>
           <div className="pb-battle-sigil" aria-hidden="true"><Swords size={23}/></div>
-          <div className="pb-enemy-formation"><DinoActor id={encounter.creature} name={name} enemy prime={encounter.boss}/></div>
+          <div className="pb-enemy-formation"><DinoActor id={encounter.creature} name={name} enemy prime={encounter.boss} mutation={encounter.mutation}/></div>
         </div>
 
         {combat.turn>0&&<div className="pb-hit-effects" key={tickKey} aria-hidden="true">
@@ -98,7 +102,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
           <div className="pb-damage-number pb-enemy-damage">−{money(event?.damage||0)}</div>
           {event?.reply>0&&<><div className="pb-enemy-attack"/><div className="pb-damage-number pb-hero-damage">−{money(event.reply)}</div></>}
           {event?.heal>0&&<div className="pb-damage-number pb-heal-number">+{money(event.heal)} <Heart size={13}/></div>}
-          {event?.stunned&&<div className="pb-status-stun"><Zap size={14}/> STUNNED</div>}
+          {event?.stunned&&<div className="pb-status-stun"><Zap size={14}/> STUNNED</div>}{event?.mutationAbility&&<div className="pb-mutant-hit">☣ {event.mutationAbility}</div>}
         </div>}
 
         {combat.telegraph&&!combat.ended&&<div className="pb-guardian-warning"><Zap size={15}/> GUARDIAN SWEEP INCOMING — NEXT ROUND</div>}

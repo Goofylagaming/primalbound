@@ -9,7 +9,7 @@ import GeneticLab from "./GeneticLab.jsx";
 import {acquireMutation,enterDungeon,mutationBonus,combatPower} from "./endgame.js";
 import {MutationsPage,DungeonsPage} from "./EndgamePages.jsx";
 import EquipmentPage from "./EquipmentPage.jsx";
-import {equipGear,unequipGear,upgradeGear,salvageGear,awardGear,rollEncounterLoot,rollDungeonLoot,equipmentStats,gearDefinition,autoEquipBest} from "./equipment.js";
+import {equipGear,unequipGear,upgradeGear,salvageGear,awardGear,rollEncounterLoot,rollDungeonLoot,firstClearGuardianGear,equipmentStats,gearDefinition,autoEquipBest} from "./equipment.js";
 import {growthBonuses,growthPercent,isPrimeActive,trainGrowth,trainGrowthBulk,awakenPrime,growthCost,MAX_GROWTH,PRIME_GROWTH,nextGrowthReward,effectiveGrowthStats} from "./growth.js";
 import GrowthPage from "./GrowthPage.jsx";
 import {assignTalent,talentBonuses,talentRegen,recordMastery,claimMastery,challengeTitan,titanPowerBonus} from "./legacySystems.js";
@@ -248,9 +248,10 @@ export default function App(){
    const won=progressed.ended&&progressed.victory,lost=progressed.ended&&!progressed.victory;
    if(won){
     const next=encounters[combat.index];
-    const nextAuto=combat.index===save.stage&&canAutoAdvance(combat.index,next,packPower,save.autoAdvance)?combat.index+1:null;
-    const drops=rollEncounterLoot(e,1);
+    const nextAuto=combat.index===save.stage&&save.autoAdvance&&next&&(
+    save.autoMode==="continuous"||canAutoAdvance(combat.index,next,packPower,true))?combat.index+1:null;
     const firstClear=e.global>=save.stage;
+    const drops=[...rollEncounterLoot(e,1),...(firstClear?firstClearGuardianGear(e):[])];
     const reward=firstClear?e.firstClear:{bones:0,essence:0,shards:0};
     const lines=[...progressed.feed];
     if(firstClear&&e.mutation)lines.push("DNA RESEARCH: +"+dnaAmount(e)+" fragments (first clear only)");
@@ -267,9 +268,9 @@ export default function App(){
     });
     setCombat({...progressed,feed:lines.slice(-8),autoNext:nextAuto,lootDrops:drops,firstClearReward:reward});
    }else{setCombat(progressed);}
-  },speed===2?450:940);
+  },speed===4?240:speed===2?450:940);
   return()=>clearTimeout(timer);
- },[combat,paused,speed,packPower,save.autoAdvance,save.stage,save.inventory,save.titans]);
+ },[combat,paused,speed,packPower,save.autoAdvance,save.autoMode,save.stage,save.inventory,save.titans]);
  useEffect(()=>{
   if(!combat?.ended||!combat.victory||!combat.autoNext)return;
   const timer=setTimeout(()=>{
@@ -334,6 +335,8 @@ export default function App(){
       <button disabled={stamina.value>=100||brewReadyIn(save,tick)>0||save.idle.herbs<BREW_HERBS||save.bones<BREW_BONES} onClick={()=>recoverEnergy("brew")}>🧪 HERB TONIC +{BREW_AMOUNT}<small>{brewReadyIn(save,tick)>0?"Ready in "+Math.ceil(brewReadyIn(save,tick)/60000)+" min":BREW_HERBS+" Herbs + "+BREW_BONES+" Bones"}</small></button>
      </section>
     <div className="world-settings"><div><Star size={17}/><span><b>AUTO-ADVANCE</b><small>Continue after a victory when your pack power exceeds the next stage's threat.</small></span></div><button type="button" role="switch" aria-checked={save.autoAdvance} className={save.autoAdvance?"enabled":""} onClick={()=>setSave(s=>({...s,autoAdvance:!s.autoAdvance}))}>{save.autoAdvance?"ON":"OFF"}</button></div>
+    <section className="panel auto-modes"><div><strong>AUTO JOURNEY</strong><small>Continuous mode keeps fighting until your pack is defeated, even if the next stage is stronger. Cautious mode advances only when pack power exceeds the next enemy. Both stop at stage 10,000.</small></div>
+      <div><button className={save.autoMode!=="continuous"?"selected":""} onClick={()=>setSave(s=>({...s,autoMode:"cautious"}))}>CAUTIOUS</button><button className={save.autoMode==="continuous"?"selected":""} onClick={()=>setSave(s=>({...s,autoMode:"continuous"}))}>CONTINUOUS</button></div></section>
     <div className="section-title"><div><span>THE GREAT EXPEDITIONS · {EXPEDITION_TIERS.length} × 1,000 LEVELS</span><h2>Choose your expedition tier</h2></div><small>{money(Math.min(encounters.length,save.stage-1))}/{money(encounters.length)} cleared</small></div>
     <div className="expedition-tiers">{EXPEDITION_TIERS.map((tier,i)=>{
       const cleared=Math.max(0,Math.min(STAGES_PER_TIER,save.stage-tier.min));
@@ -381,7 +384,7 @@ export default function App(){
     {tab==="forge"&&<><div className="page-title"><span>ANCIENT ASCENSION</span><h1>PRIME FORGE</h1><p>Prime evolution requires at least 75% dinosaur growth and 10 Prime Essence. Permanent passives unlock automatically at 25%, 50% and 75%.</p></div><div className="forge-banner"><span>✦</span><div><h2>AWAKEN PRIME POWER</h2><p>Your mightiest creatures are waiting to ascend beyond the ancient world.</p></div><strong>{save.essence} ✦</strong></div><div className="roster">{save.dinos.filter(d=>d.owned).map(d=>{const s=speciesForDino(d);return <article className="dino-card" key={d.id}><div className="dino-art"><Portrait id={speciesIdOf(d)} name={s.species} prime={isPrimeActive(d)}/></div><div className="dino-head"><small>PRIME ASCENSION</small><h3>{d.name||s.name}</h3><p>{growthPercent(d)}% GROWTH · {s.species}{d.prime&&!isPrimeActive(d)?" · PRIME DORMANT":""}</p></div><button className="small-action" disabled={d.prime||growthPercent(d)<PRIME_GROWTH||save.essence<10} onClick={()=>awaken(d.id)}>{isPrimeActive(d)?"✦ AWAKENED":d.prime?"PRIME DORMANT UNTIL 75%":growthPercent(d)<PRIME_GROWTH?"LOCKED · "+(PRIME_GROWTH-growthPercent(d))+"% REMAINING":"ASCEND · 10 ESSENCE"}</button></article>})}</div></>}
    {tab==="legacy"&&<><div className="page-title"><span>JOURNAL OF THE ANCIENTS</span><h1>YOUR LEGACY</h1><p>Write your story across {encounters.length} encounters and the entire dinosaur collection.</p></div><div className="stats"><div><b>{money(save.wins)}</b><small>BATTLES WON</small></div><div><b>{Math.min(encounters.length,save.stage-1)}</b><small>STAGES CLEARED</small></div><div><b>{save.dinos.filter(isPrimeActive).length}</b><small>PRIME CREATURES</small></div></div><div className="milestones panel">{items.map(it=><div key={it.label}><Trophy size={22}/><b>{it.label}</b><span>{Math.min(it.target,it.value)} / {it.target} {it.value>=it.target?"✓":""}</span></div>)}</div><div className="daily-missions panel"><div className="daily-head"><h3>DAILY HUNTING CONTRACTS</h3><small>Resets at 00:00 UTC</small></div>{DAILY_MISSIONS.map(m=>{const value=Math.min(daily[m.key]||0,m.target),claimed=daily.claimed.includes(m.id);return <div className="daily-row" key={m.id}><Trophy size={22}/><div><strong>{m.name}</strong><small>{m.description}</small><div className="daily-meter"><div style={{width:(value/m.target*100)+"%"}}/></div></div><span>{value}/{m.target}</span><button disabled={claimed||value<m.target} onClick={()=>claimMission(m.id)}>{claimed?"✓ CLAIMED":"CLAIM"}</button></div>})}</div><div className="vip panel"><Crown size={28}/><div><h3>VIP AND SUPPORTER PACKAGES — PLANNED</h3><p>No purchases are enabled yet. We'll design fair cosmetics and supporter rewards later.</p></div></div><div className="save-tools panel"><h3>SAVE DATA TOOLS</h3><p>Download a backup or import an existing Primalbound JSON save. This protects progress until cloud accounts are implemented.</p><button onClick={exportSave}><Download size={16}/> EXPORT SAVE</button><button onClick={()=>fileRef.current?.click()}><Upload size={16}/> IMPORT SAVE</button><input ref={fileRef} hidden type="file" accept=".json,application/json" onChange={importSave}/><button className="restart" onClick={()=>{if(confirm("Permanently reset progress on this browser?")){setSave(newSave());chooseStage(1);setCombat(null);}}}><RotateCcw size={16}/> RESET CAMPAIGN</button></div></>}
   </div>
-   {combat&&<BattlePresentation combat={combat} encounter={encounters[combat.index-1]} party={party} paused={paused} speed={speed} onSpeed={()=>setSpeed(v=>v===1?2:1)} onPause={()=>setPaused(v=>!v)} onClose={()=>combat.ended?setCombat(null):showMessage("Finish the fight first")} onContinue={()=>{if(combat.victory)chooseStage(Math.min(encounters.length,combat.index+1));setCombat(null);}} onStopAuto={()=>setCombat(x=>({...x,autoNext:null}))}/>}
+   {combat&&<BattlePresentation combat={combat} encounter={encounters[combat.index-1]} party={party} paused={paused} speed={speed} onSpeed={()=>setSpeed(v=>v===1?2:v===2?4:1)} onPause={()=>setPaused(v=>!v)} onClose={()=>combat.ended?setCombat(null):showMessage("Finish the fight first")} onContinue={()=>{if(combat.victory)chooseStage(Math.min(encounters.length,combat.index+1));setCombat(null);}} onStopAuto={()=>setCombat(x=>({...x,autoNext:null}))}/>}
   <AccountPanel cloud={cloud} save={save}/>
   {importNotice&&<div role={importNotice.ok?"status":"alert"} className={"save-import-notice "+(importNotice.ok?"success":"failure")}>
     <strong>{importNotice.ok?"SAVE IMPORT COMPLETE":"SAVE IMPORT NOT COMPLETED"}</strong>

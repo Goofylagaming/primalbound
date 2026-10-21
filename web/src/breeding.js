@@ -65,27 +65,55 @@ export function normalizeOffspring(rawDinos,speciesCatalog,allowedMutationIds=[]
     hatchedAt:clamp(d.hatchedAt,1e15)};
   });
 }
-export function breedEgg(save,parentAId,parentBId,speciesCatalog,now=Date.now(),random=Math.random){
+/** An exact, non-random preview of the existing breeding rules. */
+export function breedingPlan(save,parentAId,parentBId,speciesCatalog,now=Date.now()){
+ const issues=[];
+ const base={cost:{bones:BREED_COST_BONES,herbs:BREED_COST_HERBS},restMs:BREED_COOLDOWN_MS};
  const a=save.dinos?.find(d=>d.id===parentAId),b=save.dinos?.find(d=>d.id===parentBId);
- if(!a?.owned||!b?.owned||a.id===b.id)return {ok:false,reason:"Choose two different owned dinosaurs."};
+ if(!a?.owned||!b?.owned||a.id===b.id)return {...base,ok:false,reason:"Choose two different owned dinosaurs."};
  const archetypeA=speciesCatalog.find(s=>s.id===speciesIdOf(a)),archetypeB=speciesCatalog.find(s=>s.id===speciesIdOf(b));
- if(!archetypeA||!archetypeB||archetypeA.diet!==archetypeB.diet)return {ok:false,reason:"Parents must share the same diet."};
- if(Math.min(a.level,b.level)<BREED_GROWTH)return {ok:false,reason:"Both parents need at least 25% growth."};
+ if(!archetypeA||!archetypeB||archetypeA.diet!==archetypeB.diet)return {...base,ok:false,reason:"Parents must share the same diet."};
+ if(Math.min(a.level,b.level)<BREED_GROWTH)issues.push("Both parents need at least 25% growth.");
  const hatchery=save.hatchery||freshHatchery();
- if(hatchery.eggs.length>=HATCHERY_EGG_CAP)return {ok:false,reason:"Hatchery is full (2 eggs maximum)."};
+ if(hatchery.eggs.length>=HATCHERY_EGG_CAP)issues.push("Hatchery is full (2 eggs maximum).");
  const babies=(save.dinos||[]).filter(d=>isUid(d.id));
- if(babies.length+hatchery.eggs.length>=HATCHERY_OFFSPRING_CAP)return {ok:false,reason:"Nursery is full (20 offspring maximum)."};
- if((hatchery.cooldowns[a.id]||0)>now||(hatchery.cooldowns[b.id]||0)>now)return {ok:false,reason:"A parent is still resting after breeding."};
- if(save.bones<BREED_COST_BONES)return {ok:false,reason:"Need "+BREED_COST_BONES+" Bones."};
- if((save.idle?.herbs||0)<BREED_COST_HERBS)return {ok:false,reason:"Need "+BREED_COST_HERBS+" Herbs from Idle Camp."};
+ if(babies.length+hatchery.eggs.length>=HATCHERY_OFFSPRING_CAP)issues.push("Nursery is full (20 offspring maximum).");
+ if((hatchery.cooldowns[a.id]||0)>now||(hatchery.cooldowns[b.id]||0)>now)issues.push("A parent is still resting after breeding.");
+ if(save.bones<BREED_COST_BONES)issues.push("Need "+BREED_COST_BONES+" Bones.");
+ if((save.idle?.herbs||0)<BREED_COST_HERBS)issues.push("Need "+BREED_COST_HERBS+" Herbs from Idle Camp.");
+ const parentGrowth=Math.floor((a.level+b.level)/2);
+ const duration=Math.max(15*60*1000,INCUBATION_MS-Math.floor(parentGrowth/25)*5*60*1000);
+ const natural=d=>d.genes?.length?d.genes:[speciesCatalog.find(s=>s.id===speciesIdOf(d))?.diet==="Herbivore"?"shell":speciesCatalog.find(s=>s.id===speciesIdOf(d))?.diet==="Carnivore"?"apex":"adapt"];
+ const poolA=natural(a),poolB=natural(b),pairs=new Map(),outcomes=new Map();
+ for(const ga of poolA)for(const gb of poolB){
+  const genes=[ga,gb].sort(),key=genes.join('|');
+  const old=pairs.get(key),chance=1/(poolA.length*poolB.length);
+  pairs.set(key,{genes,chance:(old?.chance||0)+chance,bonus:geneBonuses({genes})});
+ }
+ for(const archetype of [archetypeA,archetypeB]){
+  const old=outcomes.get(archetype.id);
+  outcomes.set(archetype.id,{id:archetype.id,name:archetype.species,chance:(old?.chance||0)+.5});
+ }
+ const pool=[...(a.mutations||[]),...(b.mutations||[])].filter(id=>typeof id==='string');
+ const mutations=[...new Set(pool)].map(id=>({id,chance:.28*pool.filter(x=>x===id).length/pool.length}));
+ return {...base,ok:issues.length===0,hasForecast:true,reason:issues[0]||"",issues,parents:[a,b],speciesOutcomes:[...outcomes.values()],geneOutcomes:[...pairs.values()],
+  mutations,noMutationChance:pool.length?.72:1,duration,readyAt:now+duration,
+  generation:Math.min(20,Math.max(a.generation||0,b.generation||0)+1),
+  eggSlots:HATCHERY_EGG_CAP-hatchery.eggs.length,offspringSlots:HATCHERY_OFFSPRING_CAP-babies.length-hatchery.eggs.length};
+}
+export function breedEgg(save,parentAId,parentBId,speciesCatalog,now=Date.now(),random=Math.random){
+ const plan=breedingPlan(save,parentAId,parentBId,speciesCatalog,now);
+ if(!plan.ok)return {ok:false,reason:plan.reason};
+ const [a,b]=plan.parents;
+ const archetypeA=speciesCatalog.find(s=>s.id===speciesIdOf(a)),archetypeB=speciesCatalog.find(s=>s.id===speciesIdOf(b));
+ const hatchery=save.hatchery||freshHatchery();
  const pick=arr=>arr[Math.min(arr.length-1,Math.floor(Math.max(0,Math.min(.999999,Number(random()))) * arr.length))];
  const naturalGene=d=>d.genes?.length?pick(d.genes):speciesCatalog.find(x=>x.id===speciesIdOf(d))?.diet==="Herbivore"?"shell":speciesCatalog.find(x=>x.id===speciesIdOf(d))?.diet==="Carnivore"?"apex":"adapt";
  const genes=[naturalGene(a),naturalGene(b)];
  const offspringSpecies=pick([archetypeA,archetypeB]);
  const compatibleMutations=[...(a.mutations||[]),...(b.mutations||[])].filter((id)=>typeof id==="string");
  const inheritedMutation=compatibleMutations.length&&random()<.28?pick(compatibleMutations):null;
- const parentGrowth=Math.floor((a.level+b.level)/2);
- const duration=Math.max(15*60*1000,INCUBATION_MS-Math.floor(parentGrowth/25)*5*60*1000);
+ const duration=plan.duration;
  const egg={id:newId("egg-"),parentA:a.id,parentB:b.id,speciesId:offspringSpecies.id,
   startedAt:now,readyAt:now+duration,genes,inheritedMutation,
   generation:Math.min(20,Math.max(a.generation||0,b.generation||0)+1)};

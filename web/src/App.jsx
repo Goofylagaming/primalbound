@@ -1,3 +1,5 @@
+import FieldContractsPage from "./FieldContractsPage.jsx";
+import {creditWeekly,creditGatheringContracts,claimWeekly,claimAllWeekly} from "./weeklyContracts.js";
 import CampPage from "./CampPage.jsx";
 import {collectGathering,selectGatheringActivity} from "./campSkills.js";
 import {startCrafting,collectCrafting,cancelCrafting,useCraftedTonic} from "./crafting.js";
@@ -92,9 +94,9 @@ export default function App(){
   showMessage("Egg created! Visit the Hatchery when incubation finishes.");
  }
  function hatchBaby(eggId){
-  const result=hatchEgg(save,eggId,species,Date.now());
+  const now=Date.now(),result=hatchEgg(save,eggId,species,now);
   if(!result.ok){showMessage(result.reason);return;}
-  setSave(prev=>{const latest=hatchEgg(prev,eggId,species,Date.now());return latest.ok?latest.save:prev;});
+  setSave(prev=>{const latest=hatchEgg(prev,eggId,species,now);return latest.ok?creditWeekly(latest.save,{type:"hatch",count:1},now):prev;});
   showMessage(result.child.name+" hatched! New dinosaur added to Sanctuary.");
  }
  function renameBaby(id,name){
@@ -134,12 +136,12 @@ export default function App(){
   showMessage("PRIME AWAKENED! Permanent evolution unlocked.");
  }
  function sweepStage(runs){
-  const result=repeatStage(save,current,runs,Date.now());
+  const now=Date.now(),result=repeatStage(save,current,runs,now);
   const drops=result.ok?rollEncounterLoot(current,runs):[];
   if(!result.ok){showMessage(result.reason);return;}
   setSave(previous=>{
-    const applied=repeatStage(previous,current,runs,Date.now());
-    return applied.ok?{...recordMastery(awardGear(applied.save,drops),biomes[current.biome].id,runs),daily:creditDaily(previous.daily,{wins:runs,sweeps:runs})}:previous;
+    const applied=repeatStage(previous,current,runs,now);
+    return applied.ok?creditWeekly({...recordMastery(awardGear(applied.save,drops),biomes[current.biome].id,runs),daily:creditDaily(previous.daily,{wins:runs,sweeps:runs})},{type:"battle",count:runs,biome:current.biome,mutant:!!current.mutation},now):previous;
   });
   showMessage(runs+"× CLEARED! +"+money(result.reward.bones)+" Bones"+(drops.length?" · "+drops.length+" gear drop"+(drops.length===1?"":"s"):""));
  }
@@ -197,6 +199,18 @@ export default function App(){
   setSave(previous=>{const updated=challengeTitan(previous,index,packPower,biomes,encounters,Date.now());return updated.ok?(updated.victory?recordMastery(updated.save,biomes[index].id,3):updated.save):previous;});
   showMessage(result.victory?"Titan conquered! A permanent trophy aura unlocked.":"Your pack survived "+result.cleared+" of 3 Titan phases.");
   return result;
+ }
+ function claimContract(id,week){
+  const now=Date.now(),result=claimWeekly(save,id,week,now);
+  if(!result.ok){showMessage(result.reason);return;}
+  setSave(previous=>{const latest=claimWeekly(previous,id,week,now);return latest.ok?latest.save:previous;});
+  showMessage(result.contract.name+" — weekly reward claimed!");
+ }
+ function claimContracts(week){
+  const now=Date.now(),result=claimAllWeekly(save,week,now);
+  if(!result.ok){showMessage(result.reason);return;}
+  setSave(previous=>{const latest=claimAllWeekly(previous,week,now);return latest.ok?latest.save:previous;});
+  showMessage(result.count+" weekly rewards claimed!");
  }
  function claimMission(id){
   const outcome=claimDaily(save,id,Date.now());
@@ -258,6 +272,7 @@ export default function App(){
    const progressed=advanceBattle(combat,e);
    const won=progressed.ended&&progressed.victory,lost=progressed.ended&&!progressed.victory;
    if(won){
+    const completedAt=Date.now();
     const next=encounters[combat.index];
     const nextAuto=autoJourneyNext(combat.index,save.stage,next,packPower,save.autoAdvance,save.autoMode);
     const firstClear=e.global>=save.stage;
@@ -274,7 +289,7 @@ export default function App(){
       bones:prev.bones+e.reward+bonus.bones,essence:prev.essence+e.essence+bonus.essence,
       shards:(prev.shards||0)+e.shards+bonus.shards,daily:creditDaily(prev.daily,{wins:1})},drops);
      const dna=first?grantMutantDNA(rewardSave,e):{ok:false};
-     return recordMastery(dna.ok?dna.save:rewardSave,biomes[e.biome].id,1);
+     return creditWeekly(recordMastery(dna.ok?dna.save:rewardSave,biomes[e.biome].id,1),{type:"battle",count:1,biome:e.biome,mutant:!!e.mutation},completedAt);
     });
     setCombat({...progressed,feed:lines.slice(-8),autoNext:nextAuto,lootDrops:drops,firstClearReward:reward});
    }else{setCombat(progressed);}
@@ -296,10 +311,10 @@ export default function App(){
   setSave(previous=>{const next=operation(previous);return next.ok?next.save:previous;});
   setTick(Date.now());showMessage(message(outcome));
  }
- function claimIdle(){const now=Date.now();applyCampOperation(s=>collectGathering(s,now),r=>"Collected "+r.preview.cycles+" cycles · +"+r.preview.xp+" skill XP.");}
- function chooseActivity(id){const now=Date.now();applyCampOperation(s=>selectGatheringActivity(s,id,now),()=>"Gathering assigned. Earned supplies and partial progress kept.");}
+ function claimIdle(){const now=Date.now();applyCampOperation(s=>creditGatheringContracts(s,collectGathering(s,now),now),r=>"Collected "+r.preview.cycles+" cycles · +"+r.preview.xp+" skill XP.");}
+ function chooseActivity(id){const now=Date.now();applyCampOperation(s=>creditGatheringContracts(s,selectGatheringActivity(s,id,now),now),()=>"Gathering assigned. Earned supplies and partial progress kept.");}
  function queueCraft(id,quantity){const now=Date.now(),serial=save.workshop?.serial??0;applyCampOperation(s=>startCrafting(s,id,quantity,now,serial),()=>"Order started. Materials reserved until collection or cancellation.");}
- function claimCraft(id){const now=Date.now();applyCampOperation(s=>collectCrafting(s,id,now),r=>"Collected "+r.quantity+" × "+r.recipe.name+" · +"+r.xp+" Crafting XP.");}
+ function claimCraft(id){const now=Date.now();applyCampOperation(s=>{const result=collectCrafting(s,id,now);return result.ok?{...result,save:creditWeekly(result.save,{type:"craft",count:result.quantity,completedAt:s.workshop.job.readyAt},now)}:result;},r=>"Collected "+r.quantity+" × "+r.recipe.name+" · +"+r.xp+" Crafting XP.");}
  function cancelCraft(id){applyCampOperation(s=>cancelCrafting(s,id),()=>"Order cancelled. All reserved materials returned; no XP granted.");}
  function drinkStoredTonic(){const now=Date.now();applyCampOperation(s=>useCraftedTonic(s,now),r=>"Stored tonic used: +"+r.gained+" stamina.");}
  function exportSave(){const blob=new Blob([JSON.stringify({...save,exportedAt:new Date().toISOString()},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="primalbound-save.json";a.click();URL.revokeObjectURL(url);}
@@ -392,6 +407,7 @@ export default function App(){
    {tab==="talents"&&<TalentPage save={save} onTalent={investTalent}/>}
    {tab==="hunts"&&<HuntsPage save={save} stamina={stamina} packPower={packPower} onHunt={fightTitan} onClaim={claimBiomeMastery}/>}
     {tab==="roster"&&<><div className="page-title"><span>THE SANCTUARY · BESTIARY</span><h1>DINOSAUR COLLECTION</h1><p>Recruit prehistoric creatures, master signature skills and select a battle party of up to three.</p></div><div className="stats"><div><b>{owned}</b><small>DINOSAURS OWNED · {species.length} SPECIES</small></div><div><b>{party.length}/3</b><small>ACTIVE PARTY</small></div><div><b>{money(packPower)}</b><small>PACK POWER</small></div></div><div className="filters"><div>{["All","Owned","EXPANDED ROSTER","Hybrids","Dinosaurs","Fliers","Oceans","Mammals","Deepwilds","Carnivore","Herbivore","Omnivore"].map(f=><button key={f} className={filter===f?"active":""} onClick={()=>setFilter(f)}>{f}</button>)}</div><label><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search dinosaurs"/></label></div><div className="roster">{visible.map(d=>{const s=speciesForDino(d),cost=recruitCost(s);return <article className="dino-card" key={d.id}><div className="dino-art"><Portrait id={speciesIdOf(d)} name={s.species} prime={isPrimeActive(d)}/>{!d.owned&&<div className="lock-overlay"><Lock size={19}/>{save.stage>=s.unlock?"RECRUITABLE":"UNLOCK AT LV "+s.unlock}</div>}</div><div className="dino-head"><small>{s.diet.toUpperCase()} · {s.role.toUpperCase()} <i>{s.rarity.toUpperCase()}</i></small>{s.id.startsWith("ark-")&&<small>PRIMALBOUND · {s.group.toUpperCase()}</small>}<h3>{d.name||s.name}</h3><p>{s.species}{d.generation?" · GEN "+d.generation:""}</p><small>{growthPercent(d)}% GROWTH {isPrimeActive(d)?" · PRIME":d.prime?" · PRIME DORMANT":""}{save.active.includes(d.id)?" · ACTIVE":""}</small></div><div className="growth-mini"><div className="growth-mini-bar"><div style={{width:growthPercent(d)+"%"}}/></div><span>{d.owned&&nextGrowthReward(d)?"NEXT: "+nextGrowthReward(d).at+"% "+nextGrowthReward(d).name:growthPercent(d)>=100?"FULLY GROWN":"GROW TO UNLOCK BOOSTS"}</span></div><div className="skill"><Zap size={14}/><span><b>{s.ability}</b><small>{s.skill.toUpperCase()} SPECIALITY</small></span></div><div className="stats-row"><span><Swords size={14}/> ATK {Math.round(effectiveGrowthStats(d).atk*growthBonuses(d).attack*geneBonuses(d).attack*mutationBonus(d).attack)+equipmentStats(d.id,save.inventory).attack}</span><span><Heart size={14}/> HP {Math.round(effectiveGrowthStats(d).hp*growthBonuses(d).hp*geneBonuses(d).hp*mutationBonus(d).hp)+equipmentStats(d.id,save.inventory).hp}</span></div>{d.owned?<><button disabled={growthPercent(d)>=MAX_GROWTH} onClick={()=>train(d.id)} className="small-action"><ArrowUpCircle size={15}/> {growthPercent(d)>=MAX_GROWTH?"100% · FULLY GROWN":"GROW +1% · "+money(growthCost(d))+" BONES"}</button><button onClick={()=>toggle(d.id)} className={"lineup "+(save.active.includes(d.id)?"in-party":"")}>{save.active.includes(d.id)?"✓ IN BATTLE PARTY":"+ ADD TO BATTLE PARTY"}</button></>:<button onClick={()=>recruit(d.id)} disabled={save.stage<s.unlock} className="small-action">{save.stage>=s.unlock?<>{s.group==="Hybrids"?"EVOLVE IN DNA LAB":"RECRUIT · "+money(cost)+" BONES"}</>:"REACH LEVEL "+s.unlock}</button>}</article>})}</div></>}
+   {tab==="contracts"&&<FieldContractsPage save={save} now={tick} onClaim={claimContract} onClaimAll={claimContracts} onNavigate={changeTab} onSurvey={n=>{chooseStage(n);changeTab("world");}}/>}
    {tab==="camp"&&<CampPage save={save} now={tick} onSelect={chooseActivity} onCollect={claimIdle} onQueue={queueCraft} onClaim={claimCraft} onCancel={cancelCraft} onTonic={drinkStoredTonic}/>}
    {tab==="equipment"&&<EquipmentPage save={save} onEquip={equipToDino} onAutoEquip={autoEquip} onUnequip={removeFromDino} onUpgrade={upgradeItem} onSalvage={salvageItem} onSetLock={lockItem} onFindBoss={n=>{chooseStage(n);changeTab("world");}}/>}
     {tab==="mutations"&&<MutationsPage save={save} onMutate={applyTrait}/>}

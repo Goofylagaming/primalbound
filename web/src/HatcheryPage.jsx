@@ -3,6 +3,8 @@ import {Dna,Clock,Heart,Zap,Coins,ChevronRight,CheckCircle2,Shield,Users,Lock,Ar
 import {species,art,money,speciesForDino} from "./game.js";
 import {geneBonuses,GENES,BREED_GROWTH,BREED_COST_BONES,BREED_COST_HERBS,BREED_COOLDOWN_MS,HATCHERY_EGG_CAP,HATCHERY_OFFSPRING_CAP} from "./breeding.js";
 import {growthPercent} from "./growth.js";
+import {breedingPlan} from "./breeding.js";
+import BreedingPreview from "./BreedingPreview.jsx";
 
 function DinoThumbnail({dino}){
  const [failed,setFailed]=useState(false);
@@ -15,17 +17,23 @@ export default function HatcheryPage({save,onBreed,onHatch,onActivate,onRename,n
  const [first,setFirst]=useState("rex"),[second,setSecond]=useState("raptor");
  const [renaming,setRenaming]=useState(null),[newName,setNewName]=useState("");
  const a=available.find(d=>d.id===first)||available[0],b=available.find(d=>d.id===second)||available.find(x=>x.id!==a?.id);
+ const [reviewPair,setReviewPair]=useState(null);
+ const pairKey=[a?.id,b?.id,a?.level,b?.level,JSON.stringify(a?.genes),JSON.stringify(b?.genes),JSON.stringify(a?.mutations),JSON.stringify(b?.mutations)].join("|");
+ const plan=breedingPlan(save,a?.id,b?.id,species,now);
  const offspring=available.filter(d=>d.speciesId);
  const ready=hatchery.eggs.filter(x=>x.readyAt<=now).length;
  const compatible=a&&b&&a.id!==b.id&&speciesForDino(a)?.diet===speciesForDino(b)?.diet;
- const breedingReady=compatible&&growthPercent(a)>=BREED_GROWTH&&growthPercent(b)>=BREED_GROWTH&&(hatchery.cooldowns[a.id]||0)<=now&&(hatchery.cooldowns[b.id]||0)<=now&&hatchery.eggs.length<HATCHERY_EGG_CAP&&offspring.length+hatchery.eggs.length<HATCHERY_OFFSPRING_CAP&&save.bones>=BREED_COST_BONES&&save.idle.herbs>=BREED_COST_HERBS;
+ const breedingReady=plan.ok;
  return <div className="nursery-page">
   <div className="page-title"><span>PREHISTORIC GENETICS · FAMILY LINEAGES</span><h1>HATCHERY & BREEDING</h1><p>Breed two dinosaurs of the same diet at 25% growth or higher. Incubate eggs offline, discover inherited genetic traits and raise new dinosaurs that can join your battle party.</p></div>
   <div className="nursery-summary"><div><Dna size={22}/><b>{offspring.length}/{HATCHERY_OFFSPRING_CAP}</b><small>HATCHLINGS OWNED</small></div><div><Clock size={22}/><b>{hatchery.eggs.length}/{HATCHERY_EGG_CAP}</b><small>INCUBATING EGGS</small></div><div><CheckCircle2 size={22}/><b>{ready}</b><small>READY TO HATCH</small></div><div><Leaf size={22}/><b>{money(save.idle.herbs)}</b><small>HERBS AVAILABLE</small></div></div>
   <div className="nursery-columns"><section className="panel nursery-breed"><h2>BREEDING PAIR</h2><p>Select two dinosaurs. Each parent rests for six hours after breeding. The egg inherits one gene from each parent and has a chance to inherit one parental mutation.</p>
-    <div className="nursery-parents">{[{label:"PARENT A",value:first,set:setFirst,dino:a},{label:"PARENT B",value:second,set:setSecond,dino:b}].map(row=><div className="nursery-parent" key={row.label}><label>{row.label}</label><select value={row.dino?.id||""} onChange={e=>row.set(e.target.value)}>{available.map(d=><option key={d.id} value={d.id}>{d.name||speciesForDino(d)?.name} · {growthPercent(d)}%</option>)}</select>{row.dino&&<><DinoThumbnail dino={row.dino}/><strong>{row.dino.name||speciesForDino(row.dino)?.name}</strong><small>{speciesForDino(row.dino)?.species} · {speciesForDino(row.dino)?.diet}</small><span>{growthPercent(row.dino)}% GROWTH</span><div className="nursery-meter"><div style={{width:growthPercent(row.dino)+"%"}}/></div><small>{(hatchery.cooldowns[row.dino.id]||0)>now?"Resting: "+remaining(hatchery.cooldowns[row.dino.id],now):"Available for breeding"}</small></>}</div>)}</div>
+    <div className="nursery-parents">{[{label:"PARENT A",value:first,set:setFirst,dino:a},{label:"PARENT B",value:second,set:setSecond,dino:b}].map(row=><div className="nursery-parent" key={row.label}><label htmlFor={"breeding-"+row.label.replace(" ","-")}>{row.label}</label><select id={"breeding-"+row.label.replace(" ","-")} value={row.dino?.id||""} onChange={e=>{row.set(e.target.value);setReviewPair(null);}}>{available.map(d=><option key={d.id} value={d.id}>{d.name||speciesForDino(d)?.name} · {growthPercent(d)}%</option>)}</select>{row.dino&&<><DinoThumbnail dino={row.dino}/><strong>{row.dino.name||speciesForDino(row.dino)?.name}</strong><small>{speciesForDino(row.dino)?.species} · {speciesForDino(row.dino)?.diet}</small><span>{growthPercent(row.dino)}% GROWTH</span><div className="nursery-meter"><div style={{width:growthPercent(row.dino)+"%"}}/></div><small>{(hatchery.cooldowns[row.dino.id]||0)>now?"Resting: "+remaining(hatchery.cooldowns[row.dino.id],now):"Available for breeding"}</small></>}</div>)}</div>
     <div className="nursery-requirements"><span className={compatible?"ok":""}><Heart size={15}/> Same diet: {compatible?"✓":"Required"}</span><span className={a&&b&&Math.min(a.level,b.level)>=BREED_GROWTH?"ok":""}><Shield size={15}/> Both at 25%+</span><span className={save.bones>=BREED_COST_BONES?"ok":""}><Coins size={15}/> {money(BREED_COST_BONES)} Bones</span><span className={save.idle.herbs>=BREED_COST_HERBS?"ok":""}><Leaf size={15}/> {BREED_COST_HERBS} Herbs</span></div>
-    <button className="primary" disabled={!breedingReady} onClick={()=>onBreed(a.id,b.id)}><Dna size={18}/> CREATE INHERITED EGG <ChevronRight size={16}/></button><p className="nursery-note">Incubation lasts approximately 15–45 minutes depending on parental growth. Eggs progress while your browser is closed.</p>
+    <BreedingPreview plan={plan}/>
+    {reviewPair===pairKey?<div className="bp-confirm" aria-label="Confirm breeding pair"><p>Create an egg from <b>{a?.name||speciesForDino(a)?.name}</b> and <b>{b?.name||speciesForDino(b)?.name}</b>? Spend {money(BREED_COST_BONES)} Bones and {BREED_COST_HERBS} Herbs. Both parents will rest for six hours.</p><div><button className="fw-button" onClick={()=>setReviewPair(null)}>Cancel</button><button className="fw-button fw-primary" disabled={!breedingReady} onClick={()=>{onBreed(a.id,b.id);setReviewPair(null);}}>Confirm breeding</button></div></div>:
+    <button className="primary" disabled={!breedingReady} onClick={()=>setReviewPair(pairKey)}><Dna size={18}/> REVIEW BREEDING <ChevronRight size={16}/></button>}
+    <p className="nursery-note">The exact incubation time for this pair is shown above. Eggs continue incubating while the browser is closed. Reviewing or cancelling this confirmation spends nothing.</p>
   </section>
   <section className="panel nursery-incubation"><h2>INCUBATING EGGS</h2><p>Your incubator has two slots. Hatch completed eggs to create permanent, individually trainable offspring.</p>
    {hatchery.eggs.length===0&&<div className="nursery-empty"><span>🥚</span><b>Both incubators are empty</b><small>Breed two compatible dinosaurs to create your first egg.</small></div>}
@@ -45,6 +53,6 @@ export default function HatcheryPage({save,onBreed,onHatch,onActivate,onRename,n
  </div>
  <button disabled={save.active.includes(d.id)||save.active.length>=3} onClick={()=>onActivate(d.id)}>{save.active.includes(d.id)?"✓ IN BATTLE PARTY":save.active.length>=3?"PARTY FULL":"+ DEPLOY TO PARTY"}</button></div></article>
   })}</div>
-  <p className="muted-note">Hatchlings are separate dinosaurs with their own identity, growth, mutations, talents and equipment slots. Breeding and incubation currently use browser-local saves; multiplayer trading and real-money accelerators are not enabled.</p>
+  <p className="muted-note">Hatchlings are separate dinosaurs with their own identity, growth, mutations, talents and equipment slots. Breeding and incubation use your normal game save, including cloud sync when connected. Outcomes are calculated on this device; multiplayer trading and real-money accelerators are not enabled.</p>
  </div>;
 }

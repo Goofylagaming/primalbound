@@ -1,0 +1,31 @@
+name: Weekly contracts review
+on:
+  push:
+    branches: [feature/weekly-contracts-20261021]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install and test game
+        working-directory: web
+        run: npm install --no-audit --no-fund && npm run build
+      - name: Test server
+        working-directory: server
+        run: npm install --no-audit --no-fund && npm test
+      - name: Package review source
+        run: |
+          git archive --format=tar.gz -o /tmp/weekly-review.tgz HEAD web server docs tools .github/workflows/idle-rpg-validation.yml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: weekly-review
+          path: /tmp/weekly-review.tgz
+          retention-days: 1

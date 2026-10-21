@@ -1,3 +1,4 @@
+import {SET_EQUIPMENT,setsForBoss,setBonusesForItems,activeSetBonuses} from "./equipmentSets.js";
 import {salvageGearSelection} from "./gearSalvage.js";
 /**
  * Item and equipment progression for the browser prototype.
@@ -36,9 +37,10 @@ export const EQUIPMENT=[
  {id:"sunken-heart",name:"Sunken Heart",slot:"relic",rarity:"Epic",attack:38,hp:110,unlock:80,icon:"💠",description:"A pulsing jewel from flooded ruins."},
  {id:"winter-sigil",name:"Winter Sigil",slot:"relic",rarity:"Epic",attack:51,hp:155,unlock:155,icon:"❄",description:"A sigil that defies the cold."},
  {id:"prime-crown",name:"Prime Crown",slot:"relic",rarity:"Legendary",attack:90,hp:225,unlock:220,icon:"✦",description:"A symbol of absolute dominion."}
-].concat(TIER_LEGENDARIES);
+].concat(TIER_LEGENDARIES,SET_EQUIPMENT);
 export const RARITY_COLOUR={Common:"#b9cbb3",Rare:"#8fcae6",Epic:"#ca9cf6",Legendary:"#eac477"};
-export const gearDefinition=id=>EQUIPMENT.find(x=>x.id===id);
+const GEAR_BY_ID=new Map(EQUIPMENT.map(item=>[item.id,item]));
+export const gearDefinition=id=>GEAR_BY_ID.get(id);
 export const itemNumbers=item=>{
  const def=gearDefinition(item?.baseId);
  if(!def)return {attack:0,hp:0};
@@ -83,10 +85,23 @@ export function equippedItems(dinoId,inventory){
  const items=inventory?.items||[];
  return Object.entries(slots).map(([slot,uid])=>items.find(x=>x.uid===uid&&gearDefinition(x.baseId)?.slot===slot)).filter(Boolean);
 }
+export function equipmentSetBonuses(dinoId,inventory){
+ return setBonusesForItems(equippedItems(dinoId,inventory));
+}
 export function equipmentStats(dinoId,inventory){
- return equippedItems(dinoId,inventory).reduce((acc,item)=>{
-  const s=itemNumbers(item);return {attack:acc.attack+s.attack,hp:acc.hp+s.hp};
- },{attack:0,hp:0});
+ const items=equippedItems(dinoId,inventory),bonus=setBonusesForItems(items);
+ const raw=items.reduce((acc,item)=>{const s=itemNumbers(item);return {attack:acc.attack+s.attack,hp:acc.hp+s.hp};},{attack:0,hp:0});
+ return {attack:Math.round(raw.attack*(1+bonus.attack)),hp:Math.round(raw.hp*(1+bonus.hp))};
+}
+/** Compare total equipment contribution, including two-piece bonuses, not base creature stats. */
+export function compareGear(save,dinoId,uid){
+ const result=equipGear(save,dinoId,uid);
+ if(!result.ok)return result;
+ const before=equipmentStats(dinoId,save.inventory),after=equipmentStats(dinoId,result.save.inventory);
+ const old=activeSetBonuses(equipmentSetBonuses(dinoId,save.inventory).sets);
+ const next=activeSetBonuses(equipmentSetBonuses(dinoId,result.save.inventory).sets);
+ return {ok:true,before,after,delta:{attack:after.attack-before.attack,hp:after.hp-before.hp},
+  lost:old.filter(b=>!next.some(n=>n.key===b.key)),gained:next.filter(b=>!old.some(n=>n.key===b.key))};
 }
 export function equipGear(save,dinoId,uid){
  const inventory=save.inventory;
@@ -99,10 +114,9 @@ export function equipGear(save,dinoId,uid){
  }
  return {ok:true,save:{...save,inventory:{...inventory,equipped:{...inventory.equipped,[dinoId]:{...(inventory.equipped[dinoId]||{}),[def.slot]:uid}}}}};
 }
-/**
- * Equip the highest-scoring available gear in each slot for selected owned
- * dinosaurs. Already-equipped items on OTHER dinosaurs are never taken.
- * Existing better equipment on the target is never downgraded.
+/** Conservative auto-equip: improve equipment Attack + Health/5 without losing
+ * an active two/three-piece bonus. Other dinosaurs' items are never taken.
+ * This is not a simulation of every combat style; new sets may be fitted manually.
  */
 export function autoEquipBest(save,dinoIds){
  const ids=new Set(Array.isArray(dinoIds)?dinoIds:[dinoIds]);
@@ -110,29 +124,23 @@ export function autoEquipBest(save,dinoIds){
  if(!selected.length)return {ok:false,reason:"Select a recruited dinosaur."};
  const inv=save.inventory;
  if(!inv||!Array.isArray(inv.items))return {ok:false,reason:"No equipment inventory available."};
- const lookup=new Map(inv.items.map(item=>[item.uid,item]));
- const equipped=Object.fromEntries(Object.entries(inv.equipped||{}).map(([id,slots])=>[id,{...slots}]));
- // Preserve gear owned by ALL other dinosaurs; do not steal or duplicate.
- const assigned=new Set(Object.values(equipped).flatMap(slots=>Object.values(slots)));
- const score=item=>{const n=itemNumbers(item);return n.attack+n.hp/5;};
- let count=0;
+ let current={...save,inventory:{...inv,equipped:Object.fromEntries(Object.entries(inv.equipped||{}).map(([id,slots])=>[id,{...slots}]))}},count=0;
  for(const d of selected){
-  const loadout=equipped[d.id]||{};
   for(const {id:slot} of EQUIPMENT_SLOTS){
-   const current=lookup.get(loadout[slot]);
-   const currentScore=current?score(current):-1;
-   const best=inv.items.filter(item=>!assigned.has(item.uid)&&gearDefinition(item.baseId)?.slot===slot)
-    .sort((a,b)=>score(b)-score(a)||b.level-a.level||a.uid.localeCompare(b.uid))[0];
-   if(!best||score(best)<=currentScore)continue;
-   if(current)assigned.delete(current.uid);
-   loadout[slot]=best.uid;
-   assigned.add(best.uid);
-   count++;
+   const candidates=current.inventory.items.filter(item=>gearDefinition(item.baseId)?.slot===slot);
+   let best=null,bestGain=0;
+   for(const item of candidates){
+    if(current.inventory.equipped[d.id]?.[slot]===item.uid)continue;
+    const comparison=compareGear(current,d.id,item.uid);
+    if(!comparison.ok||comparison.lost.length)continue;
+    const gain=comparison.delta.attack+comparison.delta.hp/5;
+    if(gain>bestGain||(gain>0&&gain===bestGain&&best&&item.uid.localeCompare(best.uid)<0)){best=item;bestGain=gain;}
+   }
+   if(best){current=equipGear(current,d.id,best.uid).save;count++;}
   }
-  equipped[d.id]=loadout;
  }
- if(count===0)return {ok:false,reason:"No available equipment improves these loadouts.",equipped:0};
- return {ok:true,equipped:count,save:{...save,inventory:{...inv,equipped}}};
+ if(!count)return {ok:false,reason:"No available equipment improves this loadout without breaking an active set bonus.",equipped:0};
+ return {ok:true,equipped:count,save:current};
 }
 export function unequipGear(save,dinoId,slot){
  if(!EQUIPMENT_SLOTS.some(s=>s.id===slot))return {ok:false,reason:"Invalid equipment slot."};
@@ -168,9 +176,11 @@ export function makeGear(baseId,obtainedAt=Date.now()){
  return {uid,baseId,level:1,obtainedAt};
 }
 /** Reserve two inventory spaces for a guardian's normal and exclusive drops. */
-export function hasMutantLootCapacity(save,encounter){
- if(!encounter?.mutation||encounter.global<save.stage)return true;
- return (save.inventory?.items?.length||0)<=INVENTORY_CAP-2;
+export function hasMutantLootCapacity(save,encounter,runs=1){
+ if(!encounter?.mutation)return true;
+ if(!Number.isInteger(runs)||runs<1||runs>10)return false;
+ const needed=runs+(runs===1&&encounter.global>=save.stage?1:0);
+ return (save.inventory?.items?.length||0)<=INVENTORY_CAP-needed;
 }
 /** Guaranteed once-only tier artifact for the first clear of a mutant guardian. */
 export function firstClearGuardianGear(encounter,now=Date.now()){
@@ -182,7 +192,15 @@ export function firstClearGuardianGear(encounter,now=Date.now()){
 /** Bosses always drop gear. Regular encounters have a 24% roll per run. */
 export function rollEncounterLoot(encounter,runs=1,random=Math.random,now=Date.now()){
  if(!encounter||!Number.isInteger(runs)||runs<1||runs>10)return [];
- const eligible=EQUIPMENT.filter(x=>x.unlock<=encounter.global);
+ const target=encounter.boss&&Number.isInteger(encounter.tier)&&encounter.tier>=2&&encounter.tier<=10?setsForBoss(encounter.mutation?.id):[];
+ if(target.length){
+  const pool=SET_EQUIPMENT.filter(item=>item.expeditionTier===encounter.tier&&target.some(set=>set.id===item.setId));
+  return Array.from({length:runs},(_,i)=>{
+   const roll=Math.max(0,Math.min(.999999,Number(random())||0));
+   return makeGear(pool[Math.floor(roll*pool.length)].id,now+i);
+  });
+ }
+ const eligible=EQUIPMENT.filter(x=>!x.setId&&x.unlock<=encounter.global);
  const weighted=eligible.filter(x=>{
   if(x.rarity==="Legendary")return encounter.global>=x.unlock&&encounter.boss;
   return true;
@@ -205,7 +223,7 @@ export function rollDungeonLoot(dungeon,victory,random=Math.random,now=Date.now(
  if(!victory||!dungeon)return [];
  const min=dungeon.minStage||1;
  const rarity=min>=120?"Epic":min>=55?"Rare":"Common";
- const candidates=EQUIPMENT.filter(x=>x.rarity===rarity&&x.unlock<=min+30);
+ const candidates=EQUIPMENT.filter(x=>!x.setId&&x.rarity===rarity&&x.unlock<=min+30);
  if(!candidates.length)return [];
  return [makeGear(candidates[Math.min(candidates.length-1,Math.floor(random()*candidates.length))].id,now)];
 }

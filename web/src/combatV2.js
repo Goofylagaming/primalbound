@@ -8,7 +8,9 @@ import {growthBonuses,effectiveGrowthStats,isPrimeActive} from "./growth.js";
 import {mutationBonus} from "./endgame.js";
 import {geneBonuses} from "./breeding.js";
 import {talentBonuses,talentRegen,titanPowerBonus} from "./legacySystems.js";
-import {equipmentStats} from "./equipment.js";
+import {equipmentStats,equipmentSetBonuses} from "./equipment.js";
+
+import {setTurnEffect,setIncomingMultiplier} from "./equipmentSets.js";
 
 const integer=value=>Math.max(0,Math.round(value));
 const boundedChance=roll=>Math.min(0.999999,Math.max(0,Number(roll())||0));
@@ -29,14 +31,14 @@ export function createBattle(encounter,party,save){
   const max=Math.max(1,integer((base.hp*growth.hp*mutations.hp*genes.hp*talents.hp+equipment.hp)*.55*(1+(save.idle?.guard||0)*.12)*ascension));
   const attack=Math.max(1,integer((base.atk*growth.attack*mutations.attack*genes.attack*talents.attack*titanPowerBonus(save.titans)+equipment.attack)*(isPrimeActive(d)?1.35:1)*(1+(save.idle?.claws||0)*.1)*ascension));
   return {id:d.id,name:d.name||species?.name||d.id,speciesId:d.speciesId||d.id,role:species?.role||"Fighter",diet:species?.diet||"Unknown",
-   skill:species?.skill||"",ability:species?.ability||"Basic Attack",hp:max,max,attack,prime:isPrimeActive(d),talentRegen:talents.regen||0};
+   skill:species?.skill||"",ability:species?.ability||"Basic Attack",hp:max,max,attack,prime:isPrimeActive(d),talentRegen:talents.regen||0,setBonus:equipmentSetBonuses(d.id,save.inventory)};
  });
  if(!units.length)throw Error("Battle requires at least one recruited dinosaur.");
  const enemyMax=integer(140+encounter.power*3.2);
  const heroMax=units.reduce((n,u)=>n+u.max,0);
  const synergies=packSynergies(units);
  return {index:encounter.global,units,heroHP:heroMax,heroMax,enemyHP:enemyMax,enemyMax,turn:0,
-  synergies,feed:["Your pack enters "+encounter.name,"Enemy approaches: "+encounter.enemy,...synergies.map(x=>"TEAM SYNERGY: "+x.name)],
+  synergies,feed:["Your pack enters "+encounter.name,"Enemy approaches: "+encounter.enemy,...synergies.map(x=>"TEAM SYNERGY: "+x.name),...units.flatMap(u=>u.setBonus.sets.filter(s=>s.count>=2).map(s=>u.name+" · "+s.name+" "+s.count+"-piece set active"))],
   ended:false,victory:false,last:null,bossPhase:"NORMAL",mutationPhase:encounter.mutation?"GUARDING":null,telegraph:false,autoNext:null,lootDrops:[]};
 }
 export function advanceBattle(combat,encounter,random=Math.random){
@@ -55,19 +57,20 @@ export function advanceBattle(combat,encounter,random=Math.random){
  for(const u of units){
   if(u.hp<=0||enemyHP<=0)continue;
   const effect=abilityEffect(u.skill,turn,enemyHP/combat.enemyMax);
+  const setEffect=setTurnEffect(u.setBonus?.proc,turn,u.attack,u.max);
   const roll=.78+boundedChance(random)*.42;
-  const dealt=Math.max(1,integer((u.attack*(1+(effect.bonus||0)+attackBonus)*roll+(effect.dot||0))*(camouflage?.64:carapace?.8:1)));
+  const dealt=Math.max(1,integer((u.attack*(1+(effect.bonus||0)+attackBonus+setEffect.bonus)*roll+(effect.dot||0)+setEffect.venom)*(camouflage?.64:carapace?.8:1)));
   enemyHP=Math.max(0,enemyHP-dealt);
   damage+=dealt;
   const useAbility=Boolean(effect.stun||effect.heal||(effect.bonus||0)>.19||(effect.dot||0)>0||(turn%3===0&&["guard","rally","thorns","dodge","regen"].includes(u.skill)));
   attacks.push({id:u.id,name:u.name,damage:dealt,ability:useAbility?u.ability:null});
-  log.push(u.name+(useAbility?" used "+u.ability:" strikes")+" · "+dealt+" damage");
+  log.push(u.name+(useAbility?" used "+u.ability:" strikes")+" · "+dealt+" damage"+(setEffect.bonus?" · TWINFANG BARRAGE":setEffect.venom?" · VENOMHEART":""));
   if(effect.stun&&enemyHP>0)stunned=true;
-  const healing=(effect.heal||0)+(turn%4===3?(u.talentRegen||0):0);
+  const healing=setEffect.heal+(effect.heal||0)+(turn%4===3?(u.talentRegen||0):0);
   if(healing>0){
    const targets=units.filter(v=>v.hp>0&&v.hp<v.max).sort((a,b)=>a.hp/a.max-b.hp/b.max);
    const target=targets[0];
-   if(target){const actual=Math.min(healing,target.max-target.hp);target.hp+=actual;heal+=actual;if(actual>0)log.push(u.name+" healed "+target.name+" for "+integer(actual));}
+   if(target){const actual=Math.min(healing,target.max-target.hp);target.hp+=actual;heal+=actual;if(actual>0)log.push(u.name+" healed "+target.name+" for "+integer(actual)+(setEffect.heal?" · LIFEBLOOM":""));}
   }
  }
  const hpRatio=enemyHP/combat.enemyMax;
@@ -86,7 +89,7 @@ export function advanceBattle(combat,encounter,random=Math.random){
    const total=Math.max(1,integer(encounter.power*(.35+.12*boundedChance(random))*(phase==="ENRAGED"?1.35:1)*(1-defence)));
    for(const u of living){
     const mitigation=["Tank","Defender","Guardian"].includes(u.role)?.72:1;
-    const dealt=Math.max(1,integer(total*mitigation/Math.max(1,living.length)));
+    const dealt=Math.max(1,integer(total*mitigation*setIncomingMultiplier(u.setBonus?.proc)/Math.max(1,living.length)));
     const hit=Math.min(dealt,u.hp);u.hp-=hit;reply+=hit;
    }
    log.push(encounter.enemy+" unleashed "+(phase==="ENRAGED"?"ENRAGED ":"")+"GUARDIAN SWEEP · "+reply+" damage");
@@ -99,7 +102,7 @@ export function advanceBattle(combat,encounter,random=Math.random){
     targetId=target.id;
     const effect=abilityEffect(target.skill,turn,enemyHP/combat.enemyMax);
     const mitigation=["Tank","Defender","Guardian"].includes(target.role)?.84:1;
-    const requested=Math.max(1,integer(encounter.power*(.27+boundedChance(random)*.13)*(phase==="ENRAGED"?1.3:1)*(1-defence)*(1-Math.min(.45,effect.guard||0))*mitigation));
+    const requested=Math.max(1,integer(encounter.power*(.27+boundedChance(random)*.13)*(phase==="ENRAGED"?1.3:1)*(1-defence)*(1-Math.min(.45,effect.guard||0))*mitigation*setIncomingMultiplier(target.setBonus?.proc)));
     const hit=Math.min(target.hp,requested);target.hp-=hit;reply=hit;
     log.push(encounter.enemy+" attacked "+target.name+" for "+hit);
    }
@@ -107,7 +110,7 @@ export function advanceBattle(combat,encounter,random=Math.random){
   if(mutation&& !stunned){
    const targets=units.filter(u=>u.hp>0);
    const hurt=(u,requested)=>{
-    const applied=Math.min(u.hp,Math.max(1,integer(requested*(mutationPhase==="ENRAGED"?1.32:mutationPhase==="FRACTURED"?1.12:1))));
+    const applied=Math.min(u.hp,Math.max(1,integer(requested*setIncomingMultiplier(u.setBonus?.proc)*(mutationPhase==="ENRAGED"?1.32:mutationPhase==="FRACTURED"?1.12:1))));
     u.hp-=applied;reply+=applied;
     return applied;
    };

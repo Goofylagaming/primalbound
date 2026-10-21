@@ -1,3 +1,4 @@
+import {hasMutantLootCapacity} from "./equipment.js";
 /** Client-side progression for the browser prototype. The eventual multiplayer backend must revalidate rewards. */
 export const STAMINA_CAP=100;
 export const STAMINA_REGEN_MS=5*60*1000;
@@ -22,6 +23,7 @@ export function spendStamina(state,amount,now=Date.now()){
 export function repeatStage(save,encounter,runs,now=Date.now()){
  if(!SWEEP_COUNTS.includes(runs))return {ok:false,reason:"Choose a 5× or 10× sweep."};
  if(!encounter||!Number.isInteger(encounter.global)||encounter.global>=save.stage)return {ok:false,reason:"Clear this stage once to unlock stamina sweeps."};
+ if(!hasMutantLootCapacity(save,encounter,runs))return {ok:false,reason:"Free "+runs+" gear slots before sweeping this mutant guardian. No stamina was spent."};
  const stamina=spendStamina(save.stamina,runs,now);
  if(!stamina)return {ok:false,reason:"Not enough stamina. Regenerates 1 every 5 minutes."};
  return {ok:true,save:{...save,stamina,wins:save.wins+runs,bones:save.bones+encounter.reward*runs,essence:save.essence+encounter.essence*runs},reward:{runs,bones:encounter.reward*runs,essence:encounter.essence*runs,staminaUsed:runs}};

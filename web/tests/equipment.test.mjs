@@ -10,7 +10,7 @@ const now=1_000_000_000;
 const fresh=()=>newSave(now);
 test("gear catalogue has standard items plus tier-exclusive legendary artifacts",()=>{
  assert.deepEqual(EQUIPMENT_SLOTS.map(x=>x.id),["fang","hide","relic"]);
- assert.equal(EQUIPMENT.length,18+27);
+ assert.equal(EQUIPMENT.length,18+27+108);
  for(const item of EQUIPMENT){
   assert.ok(EQUIPMENT_SLOTS.some(x=>x.id===item.slot));
   assert.ok(item.unlock>=1);
@@ -196,7 +196,7 @@ test("mutant first-clear equipment is protected against a full inventory",()=>{
  const boss=encounters.find(x=>x.mutation);
  const s=fresh(),full={...s,inventory:{...s.inventory,items:Array.from({length:120},(_,i)=>({...makeGear("bone-claws",now),uid:"safe-"+i}))}};
  assert.equal(hasMutantLootCapacity({...full,stage:boss.global},boss),false);
- assert.equal(hasMutantLootCapacity({...full,stage:boss.global+1},boss),true);
+ assert.equal(hasMutantLootCapacity({...full,stage:boss.global+1},boss),false);
  assert.equal(hasMutantLootCapacity({...s,stage:boss.global},boss),true);
  assert.equal(hasMutantLootCapacity(full,encounters[0]),true);
 });

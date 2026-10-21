@@ -20,7 +20,7 @@ function DinoActor({id,name,prime=false,enemy=false,index=0,lead=false,hp,max,mu
       {mutation?.parts?.length&&enemy?<div className={"pb-mutant-portrait "+mutation.id} aria-label={mutation.kind}>
         {mutation.parts.map((part,i)=>art.creature[part]?<img key={part+"-"+i} src={art.creature[part]} alt="" draggable="false"/>:<span key={part+"-"+i} aria-hidden="true">🦖</span>)}
         <b className="pb-mutant-symbol" aria-hidden="true">☣</b>
-       </div>:image&&!failed?<img src={image} alt={name} onError={()=>setFailed(true)} draggable="false"/>:<span role="img" aria-label={name}>{fallback[id]||({"Oceans":"🐋","Fliers":"🦅","Mammals":"🐾","Aberration":"👾","Mythic and Genesis":"🐉"}[speciesForDino({id})?.group])||"🦖"}</span>}
+       </div>:image&&!failed?<img src={image} alt={name} onError={()=>setFailed(true)} draggable="false"/>:<span role="img" aria-label={name}>{fallback[id]||({"Oceans":"🐋","Fliers":"🦅","Mammals":"🐾","Deepwilds":"👾","Mythic Beasts":"🐉"}[speciesForDino({id})?.group])||"🦖"}</span>}
     </div>
     <div className="pb-actor-plinth" aria-hidden="true"/>
     {!enemy&&<><div className="pb-actor-name">{prime&&<span>✦ </span>}{name}</div><div className="pb-unit-health" title={name+" "+hp+" / "+max+" HP"}><div style={{width:healthPercent(hp,max)+"%"}}/></div></>}
@@ -119,6 +119,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
       <div className="pb-battle-bottom">
         <div className="pb-chronicle">
           {combat.synergies?.length>0&&<div className="pb-synergy-bar"><Shield size={12}/> {combat.synergies.map(x=>x.name).join(" · ")}</div>}
+          {units.some(u=>u.setBonus?.sets?.some(s=>s.count>=2))&&<div className="es-battle-sets">ACTIVE SETS · {units.flatMap(u=>(u.setBonus?.sets||[]).filter(s=>s.count>=2).map(s=>u.name+": "+s.name+" "+s.count+"/3")).join(" · ")}</div>}
           {event?.attacks?.length>0&&<div className="pb-attack-summary">{event.attacks.map(a=><span key={a.id}><b>{a.name}</b> +{money(a.damage)} DMG{a.ability&&<em> · {a.ability}</em>}</span>)}</div>}
           <div className="pb-chronicle-title"><Zap size={13}/> LIVE COMBAT LOG <span>ROUND {combat.turn+1}</span></div>
           <div className="pb-chronicle-messages" role="log" aria-live="off">{combat.feed.slice(-4).map((line,i)=><p key={i}>{line}</p>)}</div>

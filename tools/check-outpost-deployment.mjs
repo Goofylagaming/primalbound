@@ -1,4 +1,4 @@
-/** Read-only public HTTP smoke check. Never signs in or reads/writes player saves. */
+/** Public deployment smoke check. Never signs in or reads/writes player saves. */
 const addresses = [
  'https://primalbound-web-preview.onrender.com/',
  'https://primalbound-cloud-preview.onrender.com/',
@@ -16,9 +16,10 @@ async function check(address) {
  const css = html.match(/<link\b[^>]*href=["']([^"']+\.css)["']/i)?.[1];
  if (!script || !css) throw new Error('Build assets missing from HTML');
  const [js, styles] = await Promise.all([getText(new URL(script,address)),getText(new URL(css,address))]);
- const features=['The wilds are calling.','outpost-content','Build a stronger outpost.','Recipe book','PROTECT ITEM','Moonmoss Grove','Choose a set. Plan your hunt.','TARGETED SET LOOT','REPLACE · SET LOSS'];
- if (features.some(text=>!js.includes(text)) || !styles.includes('.op-sidebar') || !styles.includes('.cs-workspace') || !styles.includes('.es-guide')) throw new Error('Equipment Sets and targeted loot update is not deployed yet');
- return {address,script,css,skills:true,crafting:true,gearLocks:true,equipmentSets:true};
+ const features=['The wilds are calling.','outpost-content','Build a stronger outpost.','Recipe book','PROTECT ITEM','Moonmoss Grove','Choose a set. Plan your hunt.','TARGETED SET LOOT','REPLACE · SET LOSS','Make this week count.','Before you breed','Confirm breeding','Claim ready rewards'];
+ const classes=['.op-sidebar','.cs-workspace','.es-guide','.fieldwork-page','.breeding-plan'];
+ if (features.some(text=>!js.includes(text)) || classes.some(name=>!styles.includes(name))) throw new Error('Weekly Contracts and Breeding Planner update is not deployed yet');
+ return {address,script,css,skills:true,crafting:true,gearLocks:true,equipmentSets:true,weeklyContracts:true,breedingPlanner:true};
 }
 const remaining = new Set(addresses);
 const errors = new Map();
@@ -29,7 +30,7 @@ for (let attempt=1; attempt<=24 && remaining.size; attempt++) {
  }));
  if (remaining.size && attempt<24) await delay(15000);
 }
-if (remaining.size) throw new Error('Equipment Sets deployment not verified: '+JSON.stringify(Object.fromEntries(errors)));
+if (remaining.size) throw new Error('Weekly Fieldwork deployment not verified: '+JSON.stringify(Object.fromEntries(errors)));
 for (const address of [addresses[1],addresses[2]]) {
  const response = await fetch(new URL('api/capabilities',address),{signal:AbortSignal.timeout(15000)});
  if (!response.ok) throw new Error('Public account capability endpoint returned HTTP '+response.status);
@@ -37,4 +38,4 @@ for (const address of [addresses[1],addresses[2]]) {
  if (result.accounts!==true || result.cloudSaves!==true) throw new Error('Expected account/cloud-save capabilities are not enabled at '+address);
  console.log('ACCOUNT CAPABILITIES', JSON.stringify({address,accounts:true,cloudSaves:true}));
 }
-console.log('Equipment Sets, targeted loot and preserved Skills assets verified on all game addresses. Public cloud-account capabilities remain enabled.');
+console.log('Weekly Contracts, Breeding Planner and preserved Skills/Equipment assets verified on all game addresses. Public cloud-account capabilities remain enabled.');

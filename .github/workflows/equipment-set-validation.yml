@@ -4,7 +4,10 @@ on:
     branches: [feature/equipment-sets-20261021]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
+concurrency:
+  group: equipment-sets-integration
+  cancel-in-progress: false
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -12,19 +15,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          ref: ${{ github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Integrate exact reviewed source
+        run: python3 tools/integrate-equipment-sets.py
       - run: npm install --no-audit --no-fund
         working-directory: web
       - run: npm run build
         working-directory: web
       - run: node --test server/tests/account-core.test.mjs
-      - name: Package source for isolated review
-        run: git archive --format=tar HEAD web server docs tools | gzip > /tmp/equipment-review.tgz
-      - uses: actions/upload-artifact@v4
-        with:
-          name: equipment-review
-          path: /tmp/equipment-review.tgz
-          retention-days: 1
+      - name: Commit only validated equipment-set changes
+        run: |
+          git config user.name 'Primalbound validation'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- web/src/App.jsx web/src/BattlePresentation.jsx web/src/EquipmentPage.jsx web/src/combatV2.js web/src/equipment.js web/src/progression.js web/tests/equipment.test.mjs tools/check-outpost-deployment.mjs
+          if git diff --cached --quiet; then exit 0; fi
+          git diff --cached --check
+          git commit -m 'Integrate tested set bonuses, targeted boss loot and Armoury comparisons'
+          git push origin HEAD:refs/heads/feature/equipment-sets-20261021

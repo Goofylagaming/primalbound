@@ -24,7 +24,24 @@ export const SPECIES_PORTRAITS=Object.freeze({
  acro:CDN+"ab311c62-5fab-4dd8-88c3-02f8f1e23379.png",
  dryo:CDN+"2bf0cf44-64df-4883-9929-9b1638b41774.png",
  hypsi:CDN+"6cb44c34-ad0b-4256-9e0e-a1e328a99476.png",
- tenonto:CDN+"1dc18715-30ab-4c3a-b937-7b01129bccf4.png"
+ tenonto:CDN+"1dc18715-30ab-4c3a-b937-7b01129bccf4.png",
+ diablo:CDN+"5b35bcb9-7795-431a-80a3-c8d8c46a303d.png",
+ kentro:CDN+"4843e108-a53a-48f9-8246-e0034c0b35c8.png",
+ bei:CDN+"d612bfea-dd2a-4ef8-96cd-0a4dab716156.png",
+ oviraptor:CDN+"a89d8c92-ceac-476b-a8bf-a2bc2efc82a2.png",
+ ava:CDN+"cec2a4bd-93d7-4ed0-96c2-350df0dac850.png",
+ para:CDN+"5440a98b-5455-4f5d-8a20-2d7b9f72dfd6.png",
+ brachio:CDN+"b4544a12-faab-4a0a-9d4b-2225b1c7dcf0.png",
+ iguanodon:CDN+"628b69b6-f374-49c1-b03f-33af9195ede8.png",
+ shantu:CDN+"3947e683-1c4d-4c0c-a6eb-6e5f6d14d4ec.png",
+ quetr:CDN+"2131f30e-a909-44c0-9d51-b242b4282fd5.png"
+});
+/** Keep an explicit generation ledger so later batches do not duplicate art. */
+export const PORTRAIT_BATCHES=Object.freeze({
+ example:Object.freeze(["bary"]),
+ batch1:Object.freeze(["ark-amargasaurus","ark-brontosaurus","ark-carcharodontosaurus","ark-diplodocus","ark-megalosaurus","ark-microraptor","ark-yutyrannus","ark-titanosaur","ark-lystrosaurus","ark-dimetrodon"]),
+ batch2:Object.freeze(["cerato","herra","troodon","austro","utah","achillo","acro","dryo","hypsi","tenonto"]),
+ batch3:Object.freeze(["diablo","kentro","bei","oviraptor","ava","para","brachio","iguanodon","shantu","quetr"])
 });
 export function applySpeciesPortraits(art){
  if(!art?.creature||typeof art.creature!=="object")throw new TypeError("Creature art catalogue is required.");

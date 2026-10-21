@@ -1,7 +1,7 @@
 name: Primalbound idle RPG validation
 on:
   push:
-    branches: [ai/primalbound-idle-rpg-refresh, ai/primalbound-independent-web]
+    branches: [ai/primalbound-idle-rpg-refresh, ai/primalbound-independent-web, feature/equipment-sets-20261021]
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,8 +22,12 @@ jobs:
       - name: Build and test browser game
         working-directory: web
         run: npm run build
-      - name: Test account validation
-        run: node --test server/tests/account-core.test.mjs
+      - name: Install server test dependencies
+        working-directory: server
+        run: npm install --no-audit --no-fund
+      - name: Test account validation and protected server startup
+        working-directory: server
+        run: npm test
   verify-deployment:
     if: github.ref == 'refs/heads/ai/primalbound-independent-web'
     needs: verify
@@ -36,5 +40,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Check deployed UI and unchanged public account capabilities
+      - name: Check deployed game assets and account capabilities without accessing saves
         run: node tools/check-outpost-deployment.mjs

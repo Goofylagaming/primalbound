@@ -30,6 +30,11 @@ export function canAutoAdvance(wonGlobal,next,packPower,enabled){
  return !!enabled&&!!next&&Number.isFinite(packPower)&&Number.isFinite(wonGlobal)&&
  next.global===wonGlobal+1&&packPower>next.power;
 }
+/** Campaign autopilot only advances from a newly beaten frontier stage. */
+export function autoJourneyNext(wonGlobal,unlockedStage,next,packPower,enabled,mode="cautious"){
+ if(!enabled||wonGlobal!==unlockedStage||!next||next.global!==wonGlobal+1)return null;
+ return mode==="continuous"||canAutoAdvance(wonGlobal,next,packPower,true)?next.global:null;
+}
 export function todayKey(now=Date.now()){return new Date(now).toISOString().slice(0,10);}
 export function newDaily(now=Date.now()){return {date:todayKey(now),battleWins:0,sweepRuns:0,claimed:[]};}
 export function dailyForNow(daily,now=Date.now()){

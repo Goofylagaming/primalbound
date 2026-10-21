@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {staminaFresh,settleStamina,staminaNextIn,repeatStage,canAutoAdvance,creditDaily,claimDaily} from "../src/progression.js";
+import {staminaFresh,settleStamina,staminaNextIn,repeatStage,canAutoAdvance,autoJourneyNext,creditDaily,claimDaily} from "../src/progression.js";
 import {newSave,restore,encounters,species} from "../src/game.js";
 const minute=60*1000;
 
@@ -74,4 +74,17 @@ test("daily missions credit wins and sweeps, never double-pay",()=>{
  assert.equal(outcome.save.bones,save.bones+400);
  assert.equal(claimDaily(outcome.save,"sweep",now).ok,false);
  assert.equal(claimDaily(outcome.save,"apex",now).ok,false);
+});
+
+test("continuous auto journey moves through hard opponents but never skips stages, replays or terminal stage",()=>{
+ const frontier={global:1001,power:999999};
+ assert.equal(autoJourneyNext(1000,1000,frontier,1,true,"cautious"),null);
+ assert.equal(autoJourneyNext(1000,1000,frontier,1,true,"continuous"),1001);
+ assert.equal(autoJourneyNext(1000,1000,frontier,9999999,true,"cautious"),1001);
+ assert.equal(autoJourneyNext(1000,1000,frontier,9999999,false,"continuous"),null);
+ assert.equal(autoJourneyNext(1000,1001,frontier,9999999,true,"continuous"),null);
+ assert.equal(autoJourneyNext(1000,1000,{...frontier,global:1002},9999999,true,"continuous"),null);
+ assert.equal(autoJourneyNext(10000,10000,null,9999999,true,"continuous"),null);
+ const old=newSave(1000),restored=restore({...old,autoMode:"continuous",stage:2001});
+ assert.equal(restored.autoMode,"continuous");assert.equal(restore({...old,autoMode:"garbage"}).autoMode,"cautious");
 });

@@ -1,7 +1,7 @@
 import React,{useEffect,useMemo,useRef,useState} from "react";
 import {Swords,Map,Users,Pickaxe,Flame,Trophy,Menu,X,Shield,Zap,Heart,Coins,ChevronRight,ChevronLeft,Lock,CheckCircle2,Search,Download,Upload,Play,Pause,RotateCcw,Crown,Star,ArrowUpCircle,Leaf,Dna,Castle} from "lucide-react";
 import {species,art,biomes,encounters,EXPEDITION_TIERS,STAGES_PER_TIER,STAGES_PER_BIOME,campaignPosition,expeditionAscension,money,recruitCost,newSave,restore,idleYield,speciesForDino} from "./game.js";
-import {settleStamina,staminaNextIn,repeatStage,canAutoAdvance,DAILY_MISSIONS,dailyForNow,creditDaily,claimDaily} from "./progression.js";
+import {settleStamina,staminaNextIn,repeatStage,canAutoAdvance,autoJourneyNext,DAILY_MISSIONS,dailyForNow,creditDaily,claimDaily} from "./progression.js";
 import {expeditionCacheForTier,claimExpeditionCache} from "./expeditionRewards.js";
 import {takeCampRest,brewStamina,brewReadyIn,REST_AMOUNT,BREW_AMOUNT,BREW_HERBS,BREW_BONES} from "./staminaRecovery.js";
 import {forgeHybrid,recoverPastDNA,grantMutantDNA,dnaAmount} from "./genetics.js";
@@ -248,8 +248,7 @@ export default function App(){
    const won=progressed.ended&&progressed.victory,lost=progressed.ended&&!progressed.victory;
    if(won){
     const next=encounters[combat.index];
-    const nextAuto=combat.index===save.stage&&save.autoAdvance&&next&&(
-    save.autoMode==="continuous"||canAutoAdvance(combat.index,next,packPower,true))?combat.index+1:null;
+    const nextAuto=autoJourneyNext(combat.index,save.stage,next,packPower,save.autoAdvance,save.autoMode);
     const firstClear=e.global>=save.stage;
     const drops=[...rollEncounterLoot(e,1),...(firstClear?firstClearGuardianGear(e):[])];
     const reward=firstClear?e.firstClear:{bones:0,essence:0,shards:0};

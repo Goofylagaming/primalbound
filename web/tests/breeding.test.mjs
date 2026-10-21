@@ -53,7 +53,7 @@ test("hatch can only happen after incubation, then creates an individual hatchli
  assert.equal(outcome.child.owned,true);assert.equal(outcome.child.prime,false);
  assert.equal(outcome.save.hatchery.eggs.length,0);
  assert.equal(outcome.save.hatchery.totalHatched,1);
- assert.equal(outcome.save.dinos.length,50);
+ assert.equal(outcome.save.dinos.length,species.length+1);
  assert.equal(speciesForDino(outcome.child).id,outcome.child.speciesId);
  assert.equal(hatchEgg(outcome.save,first.egg.id,species,first.egg.readyAt).ok,false);
 });
@@ -115,7 +115,7 @@ test("nursery has a hard 20 child cap and filters unsafe or duplicate imported I
  const many=Array.from({length:25},(_,i)=>({...hatch.child,id:"bred-test-"+i}));
  const restored=restore({...hatch.save,dinos:[...hatch.save.dinos,...many]});
  assert.equal(restored.dinos.filter(d=>d.speciesId).length,20);
- assert.equal(restored.dinos.length,69);
+ assert.equal(restored.dinos.length,species.length+20);
  assert.equal(restored.hatchery.totalHatched,1);
 });
 test("breed gene normalization rejects unknown genes or invalid parents",()=>{

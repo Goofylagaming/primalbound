@@ -7,7 +7,7 @@ const minute=60*1000;
 test("all 10000 stages remain present and unique",()=>{
  assert.equal(encounters.length,10000);
  assert.equal(new Set(encounters.map(x=>x.id)).size,10000);
- assert.equal(species.length,49);
+ assert.ok(species.length>49); // Existing 49 plus ARK-era recruits
  for(let biome=0;biome<20;biome++){
   const levels=encounters.filter(x=>x.tier===1&&x.biome===biome);
   assert.equal(levels.length,50);

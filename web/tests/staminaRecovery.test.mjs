@@ -7,7 +7,7 @@ test("daily free rest persists and pays no duplicates",()=>{
  const save={...newSave(day),stamina:{value:10,updatedAt:day}};
  const rest=takeCampRest(save,day);assert.equal(rest.ok,true);assert.equal(rest.gained,REST_AMOUNT);
  assert.equal(rest.save.stamina.value,45);assert.equal(takeCampRest(rest.save,day).ok,false);
- assert.equal(takeCampRest(rest.save,day+86400000).ok,true);
+ assert.equal(takeCampRest({...rest.save,stamina:{value:15,updatedAt:day+86400000}},day+86400000).ok,true);
  assert.equal(restore(rest.save).recovery.day,"2026-10-21");
 });
 test("rest respects 100 energy cap and cannot consume while full",()=>{

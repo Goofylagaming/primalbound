@@ -44,3 +44,9 @@
 .pb-encounter-mutation strong{font-size:11px;letter-spacing:.4px}
 .pb-encounter-mutation span{font-size:11px;line-height:1.45;color:#e1c4c5}
 .pb-encounter-mutation small{font-size:10px;color:#f5b6b0;font-weight:750}
+
+.stamina-recovery{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:12px 0 18px;padding:13px 16px;border:1px solid #667d4d;background:linear-gradient(110deg,#1d3929,#1a2c24)}
+.stamina-recovery-copy{flex:1 1 210px;display:grid;gap:5px}.stamina-recovery-copy strong{display:flex;align-items:center;gap:7px;color:#e8c994;font-size:13px}
+.stamina-recovery-copy small{color:#c0d0ba;font-size:10px}.stamina-recovery button{min-height:42px;padding:9px 13px;border:1px solid #8da977;border-radius:8px;background:#2d5137;color:#f1e4b7;font-weight:800;cursor:pointer}
+.stamina-recovery button:disabled{opacity:.47;cursor:not-allowed}.stamina-recovery button small{display:block;font-size:9px;font-weight:500}
+@media(max-width:720px){.stamina-recovery button{flex:1 1 130px}}

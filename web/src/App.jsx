@@ -3,6 +3,7 @@ import {Swords,Map,Users,Pickaxe,Flame,Trophy,Menu,X,Shield,Zap,Heart,Coins,Chev
 import {species,art,biomes,encounters,EXPEDITION_TIERS,STAGES_PER_TIER,STAGES_PER_BIOME,campaignPosition,expeditionAscension,money,recruitCost,newSave,restore,idleYield,speciesForDino} from "./game.js";
 import {settleStamina,staminaNextIn,repeatStage,canAutoAdvance,DAILY_MISSIONS,dailyForNow,creditDaily,claimDaily} from "./progression.js";
 import {expeditionCacheForTier,claimExpeditionCache} from "./expeditionRewards.js";
+import {takeCampRest,brewStamina,brewReadyIn,REST_AMOUNT,BREW_AMOUNT,BREW_HERBS,BREW_BONES} from "./staminaRecovery.js";
 import {acquireMutation,enterDungeon,mutationBonus,combatPower} from "./endgame.js";
 import {MutationsPage,DungeonsPage} from "./EndgamePages.jsx";
 import EquipmentPage from "./EquipmentPage.jsx";
@@ -191,6 +192,13 @@ export default function App(){
   setSave(s=>{const latest=claimDaily(s,id,Date.now());return latest.ok?latest.save:s;});
   showMessage("Daily mission completed! +"+money(outcome.reward.bones)+" Bones");
  }
+ function recoverEnergy(kind){
+  const operation=kind==="rest"?takeCampRest:brewStamina;
+  const result=operation(save,Date.now());
+  if(!result.ok){showMessage(result.reason);return;}
+  setSave(prev=>{const next=operation(prev,Date.now());return next.ok?next.save:prev;});
+  showMessage("+"+result.gained+" stamina recovered!");
+ }
  function claimTierReward(tierId){
   const outcome=claimExpeditionCache(save,tierId);
   if(!outcome.ok){showMessage(outcome.reason);return;}
@@ -304,6 +312,10 @@ export default function App(){
    </div>}
    {tab==="world"&&<>
     <section className="hero" style={{backgroundImage:biome<art.biome.length?`linear-gradient(90deg,rgba(6,22,14,.97),rgba(9,26,16,.76) 48%,rgba(9,26,16,.07)),url("${art.biome[biome]}")`:`radial-gradient(circle at 80% 30%,hsl(${(biome*44)%360} 35% 30%),transparent 56%),linear-gradient(130deg,#101b17,hsl(${(biome*44)%360} 35% 14%),#08130d)`}}><div><span className="eyebrow">EXPEDITION TIER {expeditionTierIndex+1} · BIOME {biome+1}</span><h1>{biomes[biome].name.toUpperCase()}</h1><p>{biomes[biome].subtitle}. Lead a pack of ancient creatures through 50 encounters and mighty guardians. Each expedition tier contains 1,000 levels across all 20 biomes.</p><div className="hero-tags"><span>🌍 {biomes.length} BIOMES</span><span>⚔ {encounters.length} LEVELS</span><span>🦖 {species.length} SPECIES</span></div></div></section>
+    <section className="panel stamina-recovery" aria-label="Recover stamina"><div className="stamina-recovery-copy"><strong><Flame size={18}/> STAMINA RECOVERY · {stamina.value}/100</strong><small>1 free stamina every 5 minutes · {stamina.value===100?"Full":Math.ceil(staminaNext/60000)+" min to next point"}</small></div>
+      <button disabled={stamina.value>=100||save.recovery?.day===new Date(tick).toISOString().slice(0,10)} onClick={()=>recoverEnergy("rest")}>🌿 DAILY REST +{REST_AMOUNT}</button>
+      <button disabled={stamina.value>=100||brewReadyIn(save,tick)>0||save.idle.herbs<BREW_HERBS||save.bones<BREW_BONES} onClick={()=>recoverEnergy("brew")}>🧪 HERB TONIC +{BREW_AMOUNT}<small>{brewReadyIn(save,tick)>0?"Ready in "+Math.ceil(brewReadyIn(save,tick)/60000)+" min":BREW_HERBS+" Herbs + "+BREW_BONES+" Bones"}</small></button>
+     </section>
     <div className="world-settings"><div><Star size={17}/><span><b>AUTO-ADVANCE</b><small>Continue after a victory when your pack power exceeds the next stage's threat.</small></span></div><button type="button" role="switch" aria-checked={save.autoAdvance} className={save.autoAdvance?"enabled":""} onClick={()=>setSave(s=>({...s,autoAdvance:!s.autoAdvance}))}>{save.autoAdvance?"ON":"OFF"}</button></div>
     <div className="section-title"><div><span>THE GREAT EXPEDITIONS · {EXPEDITION_TIERS.length} × 1,000 LEVELS</span><h2>Choose your expedition tier</h2></div><small>{money(Math.min(encounters.length,save.stage-1))}/{money(encounters.length)} cleared</small></div>
     <div className="expedition-tiers">{EXPEDITION_TIERS.map((tier,i)=>{

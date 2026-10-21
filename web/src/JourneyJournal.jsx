@@ -10,10 +10,6 @@ function Progress({value,label}){
 export function JourneyReward({reward}){
  return <span className="jj-rewards">{reward.bones>0&&<span><Coins size={13}/>{money(reward.bones)} Bones</span>}{reward.essence>0&&<span><Zap size={13}/>{reward.essence} Prime</span>}{reward.shards>0&&<span><Dna size={13}/>{reward.shards} Shards</span>}</span>;
 }
-export function JourneySummary({save,onOpen}){
- const v=useMemo(()=>journeyView(save),[save]),focus=v.focus;
- return <section className="jj-summary" aria-label="Journey progress"><div className="jj-summary-title"><BookOpen size={22}/><div><small>YOUR PERMANENT JOURNEY</small><strong>{v.complete} / {v.total} milestones earned</strong></div></div><div className="jj-summary-goal">{focus?<><small>{focus.pinned?'PINNED GOAL':focus.ready?'REWARD READY':'NEXT MILESTONE'}</small><strong>{focus.name}<span>{focus.earned?'Complete':`${money(focus.value)} / ${money(focus.target)}`}</span></strong><Progress value={focus.percent} label={focus.name+' progress'}/></>:<strong>Every chapter written. All milestones earned.</strong>}</div><button type="button" className="jj-button" onClick={onOpen}>{v.ready.length?`${v.ready.length} reward${v.ready.length===1?'':'s'} ready`:'Open Journey Journal'}<ArrowUpRight size={15}/></button></section>;
-}
 export default function JourneyJournal({save,onClaim,onPin,onNavigate}){
  const [chapter,setChapter]=useState('all'),[status,setStatus]=useState('All'),[search,setSearch]=useState('');
  const v=useMemo(()=>journeyView(save),[save]);

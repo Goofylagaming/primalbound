@@ -1,28 +1,22 @@
-import JourneyJournal from "./JourneyJournal.jsx";
+import ActivityBoundary from "./ActivityBoundary.jsx";
+import Portrait from "./CreaturePortrait.jsx";
+import {storePackPreset,renamePackPreset,deletePackPreset,applyPackPreset,togglePackMember} from "./packPresets.js";
 import {observeJourney,claimJourney,pinJourney} from "./journey.js";
-import FieldContractsPage from "./FieldContractsPage.jsx";
 import {creditWeekly,creditGatheringContracts,claimWeekly,claimAllWeekly} from "./weeklyContracts.js";
-import CampPage from "./CampPage.jsx";
 import {collectGathering,selectGatheringActivity} from "./campSkills.js";
 import {startCrafting,collectCrafting,cancelCrafting,useCraftedTonic} from "./crafting.js";
-import React,{useCallback,useEffect,useMemo,useRef,useState} from "react";
+import React,{lazy,useCallback,useEffect,useRef,useState} from "react";
 import {Swords,Map,Users,Pickaxe,Flame,Trophy,Menu,X,Shield,Zap,Heart,Coins,ChevronRight,ChevronLeft,Lock,CheckCircle2,Search,Download,Upload,Play,Pause,RotateCcw,Crown,Star,ArrowUpCircle,Leaf,Dna,Castle} from "lucide-react";
 import {species,art,biomes,encounters,EXPEDITION_TIERS,STAGES_PER_TIER,STAGES_PER_BIOME,campaignPosition,expeditionAscension,money,recruitCost,newSave,restore,idleYield,speciesForDino} from "./game.js";
 import {settleStamina,staminaNextIn,repeatStage,canAutoAdvance,autoJourneyNext,DAILY_MISSIONS,dailyForNow,creditDaily,claimDaily} from "./progression.js";
 import {expeditionCacheForTier,claimExpeditionCache} from "./expeditionRewards.js";
 import {takeCampRest,brewStamina,brewReadyIn,REST_AMOUNT,BREW_AMOUNT,BREW_HERBS,BREW_BONES} from "./staminaRecovery.js";
 import {forgeHybrid,recoverPastDNA,grantMutantDNA,dnaAmount} from "./genetics.js";
-import GeneticLab from "./GeneticLab.jsx";
 import {acquireMutation,enterDungeon,mutationBonus,combatPower} from "./endgame.js";
-import {MutationsPage,DungeonsPage} from "./EndgamePages.jsx";
-import EquipmentPage from "./EquipmentPage.jsx";
-import {EncounterSetLoot} from "./EquipmentSetsUI.jsx";
+import {EncounterSetLoot} from "./EncounterSetLoot.jsx";
 import {equipGear,unequipGear,upgradeGear,salvageGear,awardGear,rollEncounterLoot,rollDungeonLoot,firstClearGuardianGear,hasMutantLootCapacity,equipmentStats,gearDefinition,autoEquipBest,setGearLocked} from "./equipment.js";
 import {growthBonuses,growthPercent,isPrimeActive,trainGrowth,trainGrowthBulk,awakenPrime,growthCost,MAX_GROWTH,PRIME_GROWTH,nextGrowthReward,effectiveGrowthStats} from "./growth.js";
-import GrowthPage from "./GrowthPage.jsx";
 import {assignTalent,talentBonuses,talentRegen,recordMastery,claimMastery,challengeTitan,titanPowerBonus} from "./legacySystems.js";
-import {TalentPage,HuntsPage} from "./LegacyPages.jsx";
-import HatcheryPage from "./HatcheryPage.jsx";
 import {breedEgg,hatchEgg,geneBonuses,speciesIdOf,renameOffspring} from "./breeding.js";
 import {useCloudAccount} from "./cloudAccounts.js";
 import AccountPanel from "./AccountPanel.jsx";
@@ -32,12 +26,21 @@ import {createBattle,advanceBattle} from "./combatV2.js";
 import "./expeditionTiers.css";
 import {inspectSaveImport,commitGuestImport} from "./saveTransfer.js";
 
+const JourneyJournal=lazy(()=>import("./JourneyJournal.jsx"));
+const FieldContractsPage=lazy(()=>import("./FieldContractsPage.jsx"));
+const CampPage=lazy(()=>import("./CampPage.jsx"));
+const GeneticLab=lazy(()=>import("./GeneticLab.jsx"));
+const EquipmentPage=lazy(()=>import("./EquipmentPage.jsx"));
+const GrowthPage=lazy(()=>import("./GrowthPage.jsx"));
+const HatcheryPage=lazy(()=>import("./HatcheryPage.jsx"));
+const MutationsPage=lazy(()=>import("./EndgamePages.jsx").then(module=>({default:module.MutationsPage})));
+const DungeonsPage=lazy(()=>import("./EndgamePages.jsx").then(module=>({default:module.DungeonsPage})));
+const TalentPage=lazy(()=>import("./LegacyPages.jsx").then(module=>({default:module.TalentPage})));
+const HuntsPage=lazy(()=>import("./LegacyPages.jsx").then(module=>({default:module.HuntsPage})));
+const SanctuaryPage=lazy(()=>import("./SanctuaryPage.jsx"));
+
 const SAVE_KEY="primalbound-independent-v2";
-const fallback={rex:"🦖",tri:"🦕",stego:"🦕",deino:"🐊",ptera:"🪽",anky:"🦕",giga:"🦖"};
-const groupFallback={"Oceans":"🐋","Fliers":"🦅","Mammals":"🐾","Ancient Wildlife":"🦂","Deepwilds":"👾","Mythic Beasts":"🐉","Dinosaurs":"🦖"};
-const portraitGlyph=id=>fallback[id]||groupFallback[species.find(x=>x.id===id)?.group]||"🦖";
 function loadSave(){try{return restore(JSON.parse(localStorage.getItem(SAVE_KEY)||"null"));}catch{return newSave();}}
-function Portrait({id,name,prime=false,className=""}){const [failed,setFailed]=useState(false);return <div className={"portrait "+className}>{art.creature[id]&&!failed?<img loading="lazy" src={art.creature[id]} alt={name} onError={()=>setFailed(true)}/>:<span className="silhouette">{portraitGlyph(id)}</span>}{prime&&<span className="prime-ribbon">✦ PRIME</span>}</div>}
 export default function App(){
  const [save,updateSave]=useState(()=>observeJourney(loadSave()));
  // Record earned milestones in the same state transition as the triggering action.
@@ -50,8 +53,6 @@ export default function App(){
  const [group,setGroup]=useState(campaignPosition(save.stage).group);
  const [stage,setStage]=useState(Math.max(1,Math.min(encounters.length,save.stage)));
  const [expeditionTierIndex,setExpeditionTierIndex]=useState(campaignPosition(save.stage).tierIndex);
- const [search,setSearch]=useState("");
- const [filter,setFilter]=useState("All");
  const [combat,setCombat]=useState(null);
  const [paused,setPaused]=useState(false);
  const [speed,setSpeed]=useState(1);
@@ -67,7 +68,7 @@ export default function App(){
  const packPower=combatPower(party,save.idle,save.inventory,save.titans)*expeditionAscension(save.stage);
  const owned=save.dinos.filter(d=>d.owned).length;
  const current=encounters[Math.max(0,Math.min(encounters.length-1,stage-1))];
- const visible=useMemo(()=>save.dinos.filter(d=>{const s=speciesForDino(d);return s&&(filter==="All"||filter==="Owned"&&d.owned||filter==="EXPANDED ROSTER"&&s.id.startsWith("ark-")||s.diet===filter||s.group===filter)&&(s.name.toLowerCase().includes(search.toLowerCase())||s.species.toLowerCase().includes(search.toLowerCase()));}),[save.dinos,filter,search]);
+
  const stamina=settleStamina(save.stamina,tick);
  const staminaNext=staminaNextIn(save.stamina,tick);
  const daily=dailyForNow(save.daily,tick);
@@ -132,7 +133,29 @@ export default function App(){
   if(!silent)showMessage("Growth upgraded: "+before.levels+" level"+(before.levels===1?"":"s")+" · "+money(before.cost)+" Bones.");
  }
  function recruit(id){const s=species.find(x=>x.id===id);if(!s)return;if(s.group==="Hybrids"){showMessage("Evolve this dinosaur in the DNA Laboratory.");changeTab("genetics");return;}const cost=recruitCost(s);if(save.stage<s.unlock){showMessage("Requires campaign level "+s.unlock);return;}if(save.bones<cost){showMessage("Need "+money(cost)+" Bones");return;}setSave(v=>({...v,bones:v.bones-cost,dinos:v.dinos.map(d=>d.id===id?{...d,owned:true}:d)}));showMessage(s.species+" recruited!");}
- function toggle(id){const on=save.active.includes(id);if(on&&save.active.length===1){showMessage("One dinosaur must remain active");return;}if(!on&&save.active.length===3){showMessage("Party is full (3 max)");return;}setSave(s=>({...s,active:on?s.active.filter(x=>x!==id):[...s.active,id]}));}
+ function toggle(id){
+  if(combat){showMessage("Close the battle before changing your pack.");return;}
+  const result=togglePackMember(save,id);
+  if(!result.ok){showMessage(result.reason);return;}
+  setSave(previous=>{const next=togglePackMember(previous,id);return next.ok?next.save:previous;});
+ }
+ function managePreset(action){
+  if(combat){showMessage("Close the battle before managing your packs.");return false;}
+  const perform=state=>{
+   if(action.type==="store")return storePackPreset(state,action.name,action.members);
+   if(action.type==="replace")return storePackPreset(state,action.name,action.members,action.id,action.expected);
+   if(action.type==="rename")return renamePackPreset(state,action.id,action.name,action.expected);
+   if(action.type==="delete")return deletePackPreset(state,action.id,action.expected);
+   if(action.type==="apply")return applyPackPreset(state,action.id,action.expected);
+   return {ok:false,reason:"Unknown pack action."};
+  };
+  const result=perform(save);
+  if(!result.ok){showMessage(result.reason);return false;}
+  setSave(previous=>{const next=perform(previous);return next.ok?next.save:previous;});
+  showMessage(action.type==="apply"?"Pack switched. Equipment and growth were kept.":action.type==="delete"?"Preset deleted. Your companions and active pack are unchanged.":"Pack preset saved.");
+  return true;
+ }
+
  function awaken(id){
   const outcome=awakenPrime(save,id);
   if(!outcome.ok){showMessage(outcome.reason);return;}
@@ -369,6 +392,7 @@ export default function App(){
   <OutpostSidebar tab={tab} save={save} now={tick} open={menuOpen} onClose={closeMenu} onNavigate={changeTab}/>
   <main className="main" id="outpost-content" tabIndex={-1}>
    <OutpostHeader tab={tab} save={save} now={tick} cloud={cloud} open={menuOpen} onMenu={()=>setMenuOpen(v=>!v)} onNavigate={changeTab}/>
+   <ActivityBoundary key={tab} label={tab==="roster"?"Sanctuary":tab==="equipment"?"Armoury":tab==="camp"?"Idle Camp":tab==="journal"?"Journey Journal":tab==="contracts"?"Field Contracts":tab} onHome={()=>changeTab("overview")} onExport={exportSave}>
    {tab==="overview"&&<OutpostOverview save={save} now={tick} cloud={cloud} party={party} packPower={packPower} onNavigate={changeTab} onContinue={()=>{chooseStage(Math.min(encounters.length,save.stage));changeTab("world");}} onCollect={claimIdle} onRecover={recoverEnergy} onClaimMission={claimMission}/>}
    {typeof window!=="undefined"&&window.location.pathname.startsWith("/primalbound")&&save.stage<=1&&!migrationHidden&&<div className="migration-banner">
     <div><strong>Played Primalbound on the old Render website?</strong><p>Progress is stored per website address. Export your save from the old site, then import it here under Legacy. Your progress has not automatically transferred.</p>
@@ -422,7 +446,7 @@ export default function App(){
    {tab==="hatchery"&&<HatcheryPage save={save} onBreed={breedParents} onHatch={hatchBaby} onActivate={deployHatchling} onRename={renameBaby} now={tick}/>}
    {tab==="talents"&&<TalentPage save={save} onTalent={investTalent}/>}
    {tab==="hunts"&&<HuntsPage save={save} stamina={stamina} packPower={packPower} onHunt={fightTitan} onClaim={claimBiomeMastery}/>}
-    {tab==="roster"&&<><div className="page-title"><span>THE SANCTUARY · BESTIARY</span><h1>DINOSAUR COLLECTION</h1><p>Recruit prehistoric creatures, master signature skills and select a battle party of up to three.</p></div><div className="stats"><div><b>{owned}</b><small>DINOSAURS OWNED · {species.length} SPECIES</small></div><div><b>{party.length}/3</b><small>ACTIVE PARTY</small></div><div><b>{money(packPower)}</b><small>PACK POWER</small></div></div><div className="filters"><div>{["All","Owned","EXPANDED ROSTER","Hybrids","Dinosaurs","Fliers","Oceans","Mammals","Deepwilds","Carnivore","Herbivore","Omnivore"].map(f=><button key={f} className={filter===f?"active":""} onClick={()=>setFilter(f)}>{f}</button>)}</div><label><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search dinosaurs"/></label></div><div className="roster">{visible.map(d=>{const s=speciesForDino(d),cost=recruitCost(s);return <article className="dino-card" key={d.id}><div className="dino-art"><Portrait id={speciesIdOf(d)} name={s.species} prime={isPrimeActive(d)}/>{!d.owned&&<div className="lock-overlay"><Lock size={19}/>{save.stage>=s.unlock?"RECRUITABLE":"UNLOCK AT LV "+s.unlock}</div>}</div><div className="dino-head"><small>{s.diet.toUpperCase()} · {s.role.toUpperCase()} <i>{s.rarity.toUpperCase()}</i></small>{s.id.startsWith("ark-")&&<small>PRIMALBOUND · {s.group.toUpperCase()}</small>}<h3>{d.name||s.name}</h3><p>{s.species}{d.generation?" · GEN "+d.generation:""}</p><small>{growthPercent(d)}% GROWTH {isPrimeActive(d)?" · PRIME":d.prime?" · PRIME DORMANT":""}{save.active.includes(d.id)?" · ACTIVE":""}</small></div><div className="growth-mini"><div className="growth-mini-bar"><div style={{width:growthPercent(d)+"%"}}/></div><span>{d.owned&&nextGrowthReward(d)?"NEXT: "+nextGrowthReward(d).at+"% "+nextGrowthReward(d).name:growthPercent(d)>=100?"FULLY GROWN":"GROW TO UNLOCK BOOSTS"}</span></div><div className="skill"><Zap size={14}/><span><b>{s.ability}</b><small>{s.skill.toUpperCase()} SPECIALITY</small></span></div><div className="stats-row"><span><Swords size={14}/> ATK {Math.round(effectiveGrowthStats(d).atk*growthBonuses(d).attack*geneBonuses(d).attack*mutationBonus(d).attack)+equipmentStats(d.id,save.inventory).attack}</span><span><Heart size={14}/> HP {Math.round(effectiveGrowthStats(d).hp*growthBonuses(d).hp*geneBonuses(d).hp*mutationBonus(d).hp)+equipmentStats(d.id,save.inventory).hp}</span></div>{d.owned?<><button disabled={growthPercent(d)>=MAX_GROWTH} onClick={()=>train(d.id)} className="small-action"><ArrowUpCircle size={15}/> {growthPercent(d)>=MAX_GROWTH?"100% · FULLY GROWN":"GROW +1% · "+money(growthCost(d))+" BONES"}</button><button onClick={()=>toggle(d.id)} className={"lineup "+(save.active.includes(d.id)?"in-party":"")}>{save.active.includes(d.id)?"✓ IN BATTLE PARTY":"+ ADD TO BATTLE PARTY"}</button></>:<button onClick={()=>recruit(d.id)} disabled={save.stage<s.unlock} className="small-action">{save.stage>=s.unlock?<>{s.group==="Hybrids"?"EVOLVE IN DNA LAB":"RECRUIT · "+money(cost)+" BONES"}</>:"REACH LEVEL "+s.unlock}</button>}</article>})}</div></>}
+   {tab==="roster"&&<SanctuaryPage save={save} packPower={packPower} onTrain={train} onToggle={toggle} onRecruit={recruit} onPresetAction={managePreset} battleActive={Boolean(combat)}/>}
    {tab==="journal"&&<JourneyJournal save={save} onClaim={claimJourneyRewards} onPin={trackJourney} onNavigate={changeTab}/>}
    {tab==="contracts"&&<FieldContractsPage save={save} now={tick} onClaim={claimContract} onClaimAll={claimContracts} onNavigate={changeTab} onSurvey={n=>{chooseStage(n);changeTab("world");}}/>}
    {tab==="camp"&&<CampPage save={save} now={tick} onSelect={chooseActivity} onCollect={claimIdle} onQueue={queueCraft} onClaim={claimCraft} onCancel={cancelCraft} onTonic={drinkStoredTonic}/>}
@@ -432,6 +456,7 @@ export default function App(){
     {tab==="dungeons"&&<DungeonsPage save={save} stamina={stamina} packPower={packPower} onEnter={enterChallenge}/>}
     {tab==="forge"&&<><div className="page-title"><span>ANCIENT ASCENSION</span><h1>PRIME FORGE</h1><p>Prime evolution requires at least 75% dinosaur growth and 10 Prime Essence. Permanent passives unlock automatically at 25%, 50% and 75%.</p></div><div className="forge-banner"><span>✦</span><div><h2>AWAKEN PRIME POWER</h2><p>Your mightiest creatures are waiting to ascend beyond the ancient world.</p></div><strong>{save.essence} ✦</strong></div><div className="roster">{save.dinos.filter(d=>d.owned).map(d=>{const s=speciesForDino(d);return <article className="dino-card" key={d.id}><div className="dino-art"><Portrait id={speciesIdOf(d)} name={s.species} prime={isPrimeActive(d)}/></div><div className="dino-head"><small>PRIME ASCENSION</small><h3>{d.name||s.name}</h3><p>{growthPercent(d)}% GROWTH · {s.species}{d.prime&&!isPrimeActive(d)?" · PRIME DORMANT":""}</p></div><button className="small-action" disabled={d.prime||growthPercent(d)<PRIME_GROWTH||save.essence<10} onClick={()=>awaken(d.id)}>{isPrimeActive(d)?"✦ AWAKENED":d.prime?"PRIME DORMANT UNTIL 75%":growthPercent(d)<PRIME_GROWTH?"LOCKED · "+(PRIME_GROWTH-growthPercent(d))+"% REMAINING":"ASCEND · 10 ESSENCE"}</button></article>})}</div></>}
    {tab==="legacy"&&<><div className="page-title"><span>JOURNAL OF THE ANCIENTS</span><h1>YOUR LEGACY</h1><p>Write your story across {encounters.length} encounters and the entire dinosaur collection.</p></div><div className="stats"><div><b>{money(save.wins)}</b><small>BATTLES WON</small></div><div><b>{Math.min(encounters.length,save.stage-1)}</b><small>STAGES CLEARED</small></div><div><b>{save.dinos.filter(isPrimeActive).length}</b><small>PRIME CREATURES</small></div></div><div className="milestones panel">{items.map(it=><div key={it.label}><Trophy size={22}/><b>{it.label}</b><span>{Math.min(it.target,it.value)} / {it.target} {it.value>=it.target?"✓":""}</span></div>)}</div><div className="daily-missions panel"><div className="daily-head"><h3>DAILY HUNTING CONTRACTS</h3><small>Resets at 00:00 UTC</small></div>{DAILY_MISSIONS.map(m=>{const value=Math.min(daily[m.key]||0,m.target),claimed=daily.claimed.includes(m.id);return <div className="daily-row" key={m.id}><Trophy size={22}/><div><strong>{m.name}</strong><small>{m.description}</small><div className="daily-meter"><div style={{width:(value/m.target*100)+"%"}}/></div></div><span>{value}/{m.target}</span><button disabled={claimed||value<m.target} onClick={()=>claimMission(m.id)}>{claimed?"✓ CLAIMED":"CLAIM"}</button></div>})}</div><div className="vip panel"><Crown size={28}/><div><h3>VIP AND SUPPORTER PACKAGES — PLANNED</h3><p>No purchases are enabled yet. We'll design fair cosmetics and supporter rewards later.</p></div></div><div className="save-tools panel"><h3>SAVE DATA TOOLS</h3><p>Download a backup or import an existing Primalbound JSON save. Keep a personal backup alongside your local or cloud save.</p><button onClick={exportSave}><Download size={16}/> EXPORT SAVE</button><button onClick={()=>fileRef.current?.click()}><Upload size={16}/> IMPORT SAVE</button><input ref={fileRef} hidden type="file" accept=".json,application/json" onChange={importSave}/><button className="restart" onClick={()=>{if(confirm("Permanently reset progress on this browser?")){setSave(newSave());chooseStage(1);setCombat(null);}}}><RotateCcw size={16}/> RESET CAMPAIGN</button></div></>}
+   </ActivityBoundary>
   </main>
    {combat&&<BattlePresentation combat={combat} encounter={encounters[combat.index-1]} party={party} paused={paused} speed={speed} onSpeed={()=>setSpeed(v=>v===1?2:v===2?4:1)} onPause={()=>setPaused(v=>!v)} onClose={()=>combat.ended?setCombat(null):showMessage("Finish the fight first")} onContinue={()=>{if(combat.victory)chooseStage(Math.min(encounters.length,combat.index+1));setCombat(null);}} onStopAuto={()=>setCombat(x=>({...x,autoNext:null}))}/>}
   <AccountPanel cloud={cloud} save={save}/>

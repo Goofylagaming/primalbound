@@ -7,10 +7,6 @@ const ICONS={wins:Swords,gather:Pickaxe,craft:Hammer,hatches:Egg,survey:Compass,
 const LABELS={bones:'Bones',essence:'Prime',shards:'Shards',herbs:'Herbs',stones:'Stone'};
 const remaining=ms=>{const h=Math.ceil(Math.max(0,ms)/3600000);return h>=24?`${Math.floor(h/24)}d ${h%24}h`:`${h}h`;};
 function Rewards({reward}){return <div className="fw-rewards">{Object.entries(reward).map(([key,n])=><span key={key}><b>{money(n)}</b> {LABELS[key]}</span>)}</div>;}
-export function WeeklySummary({save,now,onOpen}){
- const view=weeklyView(save,now);
- return <button className="fw-summary" onClick={onOpen}><span className="fw-summary-icon"><CalendarDays size={22}/></span><span><strong>Weekly field contracts</strong><small>{view.completed}/6 claimed · {view.ready?`${view.ready} reward${view.ready===1?'':'s'} ready`:`Resets in ${remaining(view.remainingMs)}`}</small></span><ArrowUpRight size={18}/></button>;
-}
 export default function FieldContractsPage({save,now,onClaim,onClaimAll,onNavigate,onSurvey}){
  const [filter,setFilter]=useState('All');
  const view=weeklyView(save,now),biome=biomes[view.state.biome];

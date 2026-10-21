@@ -65,7 +65,7 @@ modify('EquipmentPage.jsx',equipment_ui)
 def breakdown(s):
  s=s.replace('!equipped.has(item.uid)&&item.level===1','!equipped.has(item.uid)&&item.locked!==true&&item.level===1')
  s=rep(s,'protectedItem=equipped.has(item.uid);','protectedItem=equipped.has(item.uid)||item.locked===true;')
- s=rep(s,'(protectedItem?" · EQUIPPED — PROTECTED":"")','(item.locked?" · LOCKED — PROTECTED":protectedItem?" · EQUIPPED — PROTECTED":"")')
+ s=rep(s,'{protectedItem?" · EQUIPPED — PROTECTED":""}','{item.locked?" · LOCKED — PROTECTED":protectedItem?" · EQUIPPED — PROTECTED":""}')
  s=rep(s,'Equipped items are protected.','Equipped and locked items are protected.')
  return s
 modify('GearBreakdown.jsx',breakdown)

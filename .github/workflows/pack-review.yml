@@ -1,0 +1,38 @@
+name: Pack management review
+on:
+  push:
+    branches: [feature/pack-presets-performance-20261022]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Package tracked review source
+        run: git archive --format=tar.gz -o /tmp/pack-review-source.tgz HEAD web server docs tools .github
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pack-review-source
+          path: /tmp/pack-review-source.tgz
+          retention-days: 1
+          if-no-files-found: error
+      - name: Install browser dependencies
+        working-directory: web
+        run: npm install --no-audit --no-fund
+      - name: Build and test browser game
+        working-directory: web
+        run: npm run build
+      - name: Install server dependencies
+        working-directory: server
+        run: npm install --no-audit --no-fund
+      - name: Full server tests
+        working-directory: server
+        run: npm test

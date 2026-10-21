@@ -1,0 +1,12 @@
+.gene-lab{padding-bottom:30px}.gene-recovery{display:flex;gap:18px;justify-content:space-between;align-items:center;padding:17px;margin:12px 0 20px}
+.gene-recovery strong{display:flex;gap:8px;align-items:center;color:#dbe8bb;font-size:13px}.gene-recovery p{font-size:11px;margin:8px 0;color:#b6c9b5}
+.gene-recovery button,.gene-hybrid button{border:1px solid #a6cc88;background:#355839;border-radius:9px;padding:10px 14px;font-weight:900;color:#f7e9c7;cursor:pointer}
+.gene-recovery button:disabled,.gene-hybrid button:disabled{cursor:default;opacity:.54}
+.gene-hybrids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.gene-hybrid{padding:16px;display:flex;flex-direction:column;gap:10px;border:1px solid #5d8065;background:linear-gradient(150deg,#213e31,#101f1b)}
+.gene-hybrid-title{display:flex;align-items:center;gap:10px}.gene-hybrid-title>span{flex:1}.gene-hybrid-title small{font-size:9px;color:#a6cdab;letter-spacing:1px}
+.gene-hybrid-title h3{font-size:15px;margin:4px 0;color:#e6dabb}.gene-portrait{display:flex;align-items:center;justify-content:center;height:116px;gap:4px;border-radius:9px;background:radial-gradient(circle,#3b5b48,#172b23)}
+.gene-portrait img{height:100%;width:48%;object-fit:contain;filter:drop-shadow(0 0 9px #5fdf9980)}
+.gene-hybrid p{font-size:11px;color:#c4d5c4;line-height:1.5;margin:0;min-height:32px}.gene-ability{color:#dec590;font-size:11px;display:flex;align-items:center;gap:6px}
+.gene-costs{display:flex;flex-wrap:wrap;gap:6px}.gene-costs span{display:flex;gap:4px;align-items:center;padding:6px 8px;font-size:10px;border:1px solid #6a815d;border-radius:8px}
+.gene-hybrid button{margin-top:auto}@media(max-width:1020px){.gene-hybrids{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:680px){.gene-hybrids{grid-template-columns:1fr}.gene-recovery{flex-wrap:wrap}.gene-recovery button{width:100%}}

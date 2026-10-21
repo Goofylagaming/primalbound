@@ -1,5 +1,6 @@
 import {randomBytes,randomUUID,scrypt as cryptoScrypt,timingSafeEqual,createHash} from "node:crypto";
 import {EXPANDED_SPECIES} from "../web/src/prehistoricRoster.js";
+import {HYBRID_SPECIES} from "../web/src/genetics.js";
 import {promisify} from "node:util";
 const scrypt=promisify(cryptoScrypt);
 export const USERNAME_PATTERN=/^[A-Za-z][A-Za-z0-9_]{2,23}$/;
@@ -8,7 +9,7 @@ export const MAX_SAVE_BYTES=250_000;
 export const ACCOUNT_COOKIE="__Host-primalbound_session";
 export const ALLOWED_SAVE_VERSION=7;
 export const MAX_CAMPAIGN_STAGE=10001; // All 10,000 levels completed.
-export const BASE_DINOSAUR_COUNT=49+EXPANDED_SPECIES.length;
+export const BASE_DINOSAUR_COUNT=49+EXPANDED_SPECIES.length+HYBRID_SPECIES.length;
 export const MAX_DINOSAUR_COUNT=BASE_DINOSAUR_COUNT+20; // Hatchlings
 export function validUsername(value){return typeof value==="string"&&USERNAME_PATTERN.test(value);}
 export function validPassword(value){

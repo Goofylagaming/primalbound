@@ -6,7 +6,7 @@
 export const MUTANT_BOSSES=[
  {id:"twin-rex",name:"THE TWO-HEADED TYRANT",kind:"Twin-headed Tyrannosaurus",parts:["rex","rex"],portrait:"rex",
   special:"twin-jaws",attackName:"Twin Fang Barrage",description:"Two independent Rex jaws strike different targets.",threat:1.42,bonus:1.48},
- {id:"apex-chimera",name:"THE REX-RAPTOR CHIMERA",kind:"Indominus-inspired Rex + Raptor hybrid",parts:["rex","raptor"],portrait:"rex",
+ {id:"apex-chimera",name:"THE REX-RAPTOR CHIMERA",kind:"Rex + Raptor hybrid",parts:["rex","raptor"],portrait:"rex",
   special:"camouflage",attackName:"Predator Veil",description:"Raptor agility and Rex power combine with camouflage.",threat:1.49,bonus:1.55},
  {id:"abyss-splicer",name:"THE ABYSS SPLICER",kind:"Spinosaurus + Deinosuchus",parts:["spino","deino"],portrait:"spino",
   special:"venom-flood",attackName:"Venom Tide",description:"Caustic aquatic attacks damage the entire pack.",threat:1.46,bonus:1.5},

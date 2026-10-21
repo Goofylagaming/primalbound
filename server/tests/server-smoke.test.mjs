@@ -1,12 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {spawn} from "node:child_process";
+import {fileURLToPath} from "node:url";
 import {setTimeout as sleep} from "node:timers/promises";
 
 test("account server starts safely without database credentials and never creates ephemeral accounts",async(t)=>{
  const port=24000+Math.floor(Math.random()*20000);
  const child=spawn(process.execPath,["index.mjs"],{
-  cwd:new URL("../",import.meta.url).pathname,
+  cwd:fileURLToPath(new URL("../",import.meta.url)),
   env:{...process.env,PORT:String(port),DATABASE_URL:"",TEMP_DATABASE:"true"},
   stdio:["ignore","pipe","pipe"]
  });

@@ -2,13 +2,15 @@ import React,{useState} from "react";
 import {Cloud,CloudOff,UserRound,KeyRound,ShieldCheck,Download,Upload,RefreshCw,LogOut,X,AlertTriangle,CheckCircle2,ExternalLink} from "lucide-react";
 import {CLOUD_PREVIEW_URL} from "./cloudAccounts.js";
 import {money} from "./game.js";
+import {cloudStatus} from "./cloudStatus.js";
 
 export function AccountButton({cloud}){
+ const status=cloudStatus(cloud);
  if(cloud.availability==="checking")return <span className="account-status">CLOUD CHECK…</span>;
  if(cloud.availability==="setup")return <span className="account-status" title="Database connection is not configured yet.">CLOUD SETUP PENDING</span>;
  if(cloud.availability==="external")return <a className="account-launch" href={CLOUD_PREVIEW_URL} target="_blank" rel="noopener noreferrer" title="Open the separate Primalbound accounts preview"><Cloud size={15}/> CLOUD PREVIEW <ExternalLink size={13}/></a>;
- return <button className="account-launch" onClick={()=>cloud.setOpen(true)}>
-  {cloud.user?<><UserRound size={15}/> {cloud.user.username} <small>{cloud.connected?(cloud.sync==="saved"?"✓ CLOUD":cloud.sync==="saving"?"SAVING…":"OFFLINE BACKUP"):"SELECT SAVE"}</small></>:<><Cloud size={16}/> PLAYER ACCOUNT</>}
+ return <button className="account-launch" title={cloud.user?status.detail:undefined} onClick={()=>cloud.setOpen(true)}>
+  {cloud.user?<><UserRound size={15}/> {cloud.user.username} <small>{status.badge}</small></>:<><Cloud size={16}/> PLAYER ACCOUNT</>}
  </button>;
 }
 
@@ -22,6 +24,7 @@ export default function AccountPanel({cloud,save}){
  const hasCloud=Boolean(cloud.cloudRecord?.data);
  const cloudData=cloud.cloudRecord?.data;
  const signup=mode==="register";
+ const status=cloudStatus(cloud);
  async function submit(e){
   e.preventDefault();if(busy)return;
   setBusy(true);
@@ -58,8 +61,8 @@ export default function AccountPanel({cloud,save}){
     <p className="account-footnote"><AlertTriangle size={14}/> Previous progress on primalbound-web-preview.onrender.com cannot automatically transfer to a different address. Export your JSON from the old game's Legacy tab, then import it on the cloud preview before uploading.</p>
     <button className="account-link" disabled={busy} onClick={()=>action(cloud.logout)}><LogOut size={14}/> SIGN OUT</button>
    </div>:<div className="account-content">
-    <div className="account-identity"><UserRound size={20}/><span><b>{cloud.user.username}</b><small>Signed in · Cloud connection active</small></span></div>
-    <div className="account-connected"><CheckCircle2 size={25}/><div><h2>{cloud.sync==="saved"?"PROGRESS SYNCED":cloud.sync==="saving"?"SAVING PROGRESS":"CLOUD SAVE CONNECTED"}</h2><p>Cloud progress is saved under your username, with a separate local backup for this device.</p></div></div>
+    <div className="account-identity"><UserRound size={20}/><span><b>{cloud.user.username}</b><small>{status.detail}</small></span></div>
+    <div className="account-connected">{cloud.sync==="saved"?<CheckCircle2 size={25}/>:<CloudOff size={25}/>}<div><h2>{status.heading}</h2><p>{cloud.sync==="error"?"The latest save was not confirmed. Your device backup is retained; use Save to Cloud Now to retry, or export a backup from Legacy.":"Cloud progress is saved under your username, with a separate local backup for this device."}</p></div></div>
     <div className="account-details"><div><b>Campaign Stage</b><span>{Math.max(1,save.stage-1)}</span></div><div><b>Dinosaur Collection</b><span>{save.dinos.filter(d=>d.owned).length}</span></div><div><b>Sync Status</b><span>{cloud.sync.toUpperCase()}</span></div><div><b>Last Saved</b><span>{cloud.lastSynced?new Date(cloud.lastSynced).toLocaleString("en-AU"):"Initialising"}</span></div></div>
     <div className="account-actions"><button disabled={busy} onClick={()=>action(cloud.syncNow)}><RefreshCw size={16}/> SAVE TO CLOUD NOW</button><button disabled={busy} onClick={()=>action(cloud.logout)}><LogOut size={16}/> SIGN OUT</button></div>
     <section className="cloud-history">

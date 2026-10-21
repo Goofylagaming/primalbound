@@ -66,7 +66,8 @@ assert.equal(loaded.data.data.stage,10);
 assert.equal(loaded.data.data.bones,11572);
 assert.equal(loaded.data.revision,1);
 console.log("PASS: First cloud save persists full game state");
-const updated={...save,stage:12,bones:19881};
+// Regression: the former server rejected legitimate progress above stage 751.
+const updated={...save,stage:10001,bones:19881};
 const second=await api("/api/cloud-save","PUT",{revision:1,data:updated});
 assert.equal(second.response.status,200,second.data.error||"Save update rejected");
 assert.equal(second.data.revision,2);
@@ -74,6 +75,7 @@ const stale=await api("/api/cloud-save","PUT",{revision:1,data:save});
 assert.equal(stale.response.status,409);
 const current=await api("/api/cloud-save");
 assert.equal(current.data.data.bones,19881);
+assert.equal(current.data.data.stage,10001);
 console.log("PASS: Optimistic concurrency prevents overwritten progress");
 const history=await api("/api/cloud-save/history");
 assert.equal(history.response.status,200);

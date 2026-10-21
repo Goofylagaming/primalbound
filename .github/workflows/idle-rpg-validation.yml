@@ -1,7 +1,7 @@
 name: Primalbound idle RPG validation
 on:
   push:
-    branches: [ai/primalbound-idle-rpg-refresh, ai/primalbound-independent-web, feature/equipment-sets-20261021, feature/weekly-fieldwork-20261021]
+    branches: [ai/primalbound-idle-rpg-refresh, ai/primalbound-independent-web, feature/equipment-sets-20261021, feature/weekly-fieldwork-20261021, feature/journey-journal-20261021]
   workflow_dispatch:
 permissions:
   contents: read

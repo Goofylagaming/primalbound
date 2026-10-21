@@ -205,6 +205,13 @@ return {...fresh,stage:Math.max(1,Math.min(encounters.length+1,Number(raw.stage)
  best:Object.fromEntries(Object.entries(raw.dungeons?.best||{}).filter(([id])=>DUNGEONS.some(d=>d.id===id)).map(([id,n])=>[id,Math.min(5,Math.max(0,Math.floor(Number(n)||0)))]))},inventory:normalizeInventory(raw.inventory,[...owned]),mastery:normalizeMastery(raw.mastery,biomes.map(x=>x.id)),titans:normalizeTitans(raw.titans,biomes.map(x=>x.id)),hatchery:normalizeHatchery(raw.hatchery,owned),vip:null};}
 export function idleYield(idle,now=Date.now()){const elapsed=Math.min(8*3600000,Math.max(0,now-idle.last));const minutes=Math.floor(elapsed/60000);return {minutes,bones:idle.job==="fossils"?minutes*10:0,herbs:idle.job==="forage"?minutes:0,stones:idle.job==="stone"?Math.floor(minutes/2):0,capReached:now-idle.last>=8*3600000};}
 export function abilityEffect(skill,turn,enemyFraction){const round=turn+1;switch(skill){
+ case "twin-jaws":return {bonus:round%3===0?.52:.08,dot:round%3===0?14:0};
+ case "camouflage":return {bonus:round%4===1?.31:0,guard:round%4===1?.4:.06};
+ case "venom-flood":return {dot:round%3===0?42:18,guard:.08};
+ case "iron-carapace":return {dot:round%4===0?19:8,guard:round%3===0?.36:.19};
+ case "predator-frenzy":return {bonus:enemyFraction<.4?.72:enemyFraction<.7?.38:.12};
+ case "frost-howl":return {stun:round%4===2,bonus:round%4===2?.31:0};
+
  case "burst":return {bonus:round%5===1?.3:0};
  case "ambush":return {bonus:round%4===3?.55:0};
  case "crit":return {bonus:round%3===0?.4:0};

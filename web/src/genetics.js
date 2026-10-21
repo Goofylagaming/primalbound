@@ -1,11 +1,11 @@
 import {MUTANT_BOSSES} from "./mutantBosses.js";
 const profiles=[
- ["twin-rex","Two-Headed Tyrant","Bicephalon","Apex","burst",380,69,1001],
- ["apex-chimera","Rex–Raptor Chimera","Veilstalker","Ambusher","ambush",285,82,1001],
- ["abyss-splicer","Abyss Splicer","Tidefang","Tank","venom",510,78,2001],
- ["ironjaw","Ironjaw Abomination","Ironhide","Guardian","thorns",640,91,3001],
- ["void-stalker","Void Stalker","Nightfall","Apex","execute",530,115,4001],
- ["frosthowl","Frosthowl Leviathan","Frostbane","Support","stun",690,102,5001]
+ ["twin-rex","Two-Headed Tyrant","Bicephalon","Apex","twin-jaws",380,69,1001],
+ ["apex-chimera","Rex–Raptor Chimera","Veilstalker","Ambusher","camouflage",285,82,1001],
+ ["abyss-splicer","Abyss Splicer","Tidefang","Tank","venom-flood",510,78,2001],
+ ["ironjaw","Ironjaw Abomination","Ironhide","Guardian","iron-carapace",640,91,3001],
+ ["void-stalker","Void Stalker","Nightfall","Apex","predator-frenzy",530,115,4001],
+ ["frosthowl","Frosthowl Leviathan","Frostbane","Support","frost-howl",690,102,5001]
 ];
 export const HYBRID_SPECIES=profiles.map(([bossId,species,name,role,skill,hp,atk,unlock])=>({
  id:"hybrid-"+bossId,bossId,species,name,role,skill,hp,atk,unlock,diet:"Carnivore",

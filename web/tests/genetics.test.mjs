@@ -36,3 +36,8 @@ test("hybrids cost the correct DNA and resources, cannot purchase twice, stay ev
  assert.equal(forgeHybrid(result.save,h.id).ok,false);
  assert.equal(restore(result.save).dinos.find(x=>x.id===h.id).owned,true);
 });
+
+test("hybrids have six species-exclusive skills instead of reused vanilla abilities",()=>{
+ assert.equal(new Set(HYBRID_SPECIES.map(h=>h.skill)).size,6);
+ for(const h of HYBRID_SPECIES)assert.ok(["twin-jaws","camouflage","venom-flood","iron-carapace","predator-frenzy","frost-howl"].includes(h.skill));
+});

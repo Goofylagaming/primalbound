@@ -1,0 +1,99 @@
+import React, {useEffect, useRef, useState} from 'react';
+import {LayoutDashboard,Compass,Pickaxe,Castle,Swords,PawPrint,Sprout,Shield,Egg,Star,Dna,FlaskConical,Flame,BookOpen,Menu,X,ChevronRight,ArrowUpRight,ArrowRight,Coins,Zap,Leaf,Mountain,Clock3,Trophy,Check,Backpack,Cloud,CloudOff,MapPin} from 'lucide-react';
+import {art, biomes, encounters, money, species, speciesForDino} from './game.js';
+import {growthPercent, isPrimeActive} from './growth.js';
+import {REST_AMOUNT, BREW_AMOUNT} from './staminaRecovery.js';
+import {AccountButton} from './AccountPanel.jsx';
+import {cloudStatus} from './cloudStatus.js';
+import {OUTPOST_NAV, outpostView, formatWait} from './outpostView.js';
+const icons={LayoutDashboard,Compass,Pickaxe,Castle,Swords,PawPrint,Sprout,Shield,Egg,Star,Dna,FlaskConical,Flame,BookOpen};
+
+function Meter({value,label}) {
+ const safe=Math.max(0,Math.min(100,value||0));
+ return <div className="op-meter" role="progressbar" aria-label={label} aria-valuenow={Math.round(safe)} aria-valuemin={0} aria-valuemax={100}><span style={{width:safe+'%'}}/></div>;
+}
+function CreatureImage({dino}) {
+ const id=dino.speciesId||dino.id, s=speciesForDino(dino);
+ const [failed,setFailed]=useState(false);
+ return <div className="op-creature-image">{art.creature[id]&&!failed?<img src={art.creature[id]} alt={s?.species||'Dinosaur'} onError={()=>setFailed(true)}/>:<PawPrint size={38} aria-label={s?.species||'Dinosaur'}/>}</div>;
+}
+export function OutpostSidebar({tab,save,now,open,onClose,onNavigate}) {
+ const panel=useRef(null),view=outpostView(save,now);
+ useEffect(()=>{
+  if(!open)return;
+  const media=window.matchMedia('(max-width:760px)');
+  if(!media.matches){onClose();return;}
+  const onResize=()=>{if(!media.matches)onClose();};
+  media.addEventListener('change',onResize);
+  const previous=document.activeElement, overflow=document.body.style.overflow;
+  document.body.style.overflow='hidden';
+  const buttons=()=>Array.from(panel.current?.querySelectorAll('button:not(:disabled),a[href]')||[]);
+  buttons()[0]?.focus();
+  const handle=e=>{
+   if(e.key==='Escape'){e.preventDefault();onClose();}
+   if(e.key==='Tab'){
+    const items=buttons(),first=items[0],last=items.at(-1);
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}
+   }
+  };
+  document.addEventListener('keydown',handle);
+  return()=>{document.body.style.overflow=overflow;document.removeEventListener('keydown',handle);media.removeEventListener('change',onResize);previous?.focus?.();};
+ },[open,onClose]);
+ return <>
+  {open&&<button className="op-nav-scrim" aria-label="Close navigation backdrop" onClick={onClose} tabIndex={-1}/>}
+  <aside id="outpost-navigation" ref={panel} className={'op-sidebar'+(open?' is-open':'')} aria-label="Outpost navigation" role={open?'dialog':undefined} aria-modal={open?true:undefined}>
+   <div className="op-brand"><span className="op-brand-mark"><PawPrint size={24}/></span><div><strong>PRIMALBOUND</strong><small>THE WILDLANDS AWAIT</small></div><button className="op-close-nav" aria-label="Close navigation" onClick={onClose}><X size={20}/></button></div>
+   <nav className="op-nav" aria-label="Game activities">{OUTPOST_NAV.map(group=><section key={group.label}><h2>{group.label}</h2>{group.items.map(([id,label,icon])=>{
+    const Icon=icons[icon];
+    const badge=id==='hatchery'?view.readyEggs:id==='legacy'?view.readyContracts:null;
+    return <button type="button" key={id} aria-label={label} className={tab===id?'is-active':''} aria-current={tab===id?'page':undefined} onClick={()=>onNavigate(id)}><Icon size={17}/><span>{label}</span>{badge>0?<b className="op-nav-badge" title="Ready to claim">{badge}</b>:id==='camp'?<i className="op-live-dot" aria-label="Gathering active"/>:null}</button>;
+   })}</section>)}</nav>
+   <button className="op-side-activity" onClick={()=>onNavigate('camp')}><span className="op-kicker"><i className="op-live-dot"/> GATHERING ACTIVE</span><strong><Pickaxe size={16}/>{view.job.name}</strong><small>{view.supplies.capReached?'Storage full · collect supplies':view.job.rate+' · up to 8h offline'}</small><Meter value={view.cycle} label="Current gathering cycle"/></button>
+   <div className="op-sidebar-footer">EXPEDITION OUTPOST <span>UI 01</span></div>
+  </aside>
+ </>;
+}
+export function OutpostHeader({tab,save,now,cloud,open,onMenu,onNavigate}) {
+ const view=outpostView(save,now);
+ const title=OUTPOST_NAV.flatMap(g=>g.items).find(x=>x[0]===tab)?.[1]||'Outpost';
+ const resources=[
+  {label:'Bones',value:money(save.bones),Icon:Coins,to:'camp',tip:'Training, recruitment and crafting'},
+  {label:'Prime',value:money(save.essence),Icon:Zap,to:'forge',tip:'Prime Essence for ascension'},
+  {label:'Stamina',value:`${view.stamina.value}/100`,Icon:Flame,to:'overview',tip:view.full?'Stamina full':`Next point in ${formatWait(view.nextStamina)} · recovery at Outpost`},
+  {label:'Herbs',value:money(save.idle.herbs),Icon:Leaf,to:'camp',tip:'Gather herbs for tonics and breeding'},
+  {label:'Stone',value:money(save.idle.stones),Icon:Mountain,to:'camp',tip:'Gather stone for camp upgrades'},
+  {label:'Shards',value:money(save.shards||0),Icon:Dna,to:'mutations',tip:'Mutation Shards for gene traits'}
+ ];
+ return <header className="op-top">
+  <div className="op-top-line"><button className="op-menu-toggle" aria-label="Open navigation" aria-expanded={open} aria-controls="outpost-navigation" onClick={onMenu}><Menu size={22}/></button><div className="op-breadcrumb"><Compass size={17}/><span>Basecamp</span><ChevronRight size={13}/><strong>{title}</strong></div><div className="op-account"><AccountButton cloud={cloud}/></div></div>
+  <div className="op-resource-bar" aria-label="Player resources">{resources.map(({label,value,Icon,to,tip})=><button key={label} className={'op-resource resource-'+label.toLowerCase()} title={tip} aria-label={`${label}: ${value}. ${tip}`} onClick={()=>onNavigate(to)}><Icon size={19}/><span><small>{label}</small><strong>{value}</strong></span></button>)}</div>
+ </header>;
+}
+function PanelTitle({Icon,title,action,onAction}) {
+ return <div className="op-panel-title"><h2><Icon size={18}/>{title}</h2>{action&&<button className="op-text-button" onClick={onAction}>{action}<ArrowUpRight size={14}/></button>}</div>;
+}
+export function OutpostOverview({save,now,cloud,party,packPower,onNavigate,onContinue,onCollect,onRecover,onClaimMission}) {
+ const v=outpostView(save,now),sync=cloudStatus(cloud);
+ const biomeArt=art.biome[v.position.biome%art.biome.length];
+ const cloudLabel=cloud.connected?sync.badge:cloud.user?'Choose your save':cloud.availability==='checking'?'Checking account…':'Guest · this device';
+ return <div className="op-overview">
+  <div className="op-page-heading"><div><span className="op-kicker">YOUR EXPEDITION OUTPOST</span><h1>The wilds are calling.</h1><p>Gather supplies. Grow your pack. Venture further.</p></div><span className="op-day-tag"><MapPin size={15}/>{v.biome.name}</span></div>
+  <div className="op-dashboard-grid">
+   <div className="op-dashboard-main">
+    <section className="op-frontier" style={{backgroundImage:`linear-gradient(90deg,rgba(15,25,24,.96) 5%,rgba(15,25,24,.72) 58%,rgba(15,25,24,.18)),url("${biomeArt}")`}} aria-label="Current expedition">
+     <div className="op-frontier-copy"><span className="op-kicker">EXPEDITION {String(v.position.tierIndex+1).padStart(2,'0')} <span className="op-divider">/</span> {v.complete?'ALL STAGES CLEARED':'YOUR FRONTIER'}</span><h2>{v.biome.name}</h2><p>{v.biome.subtitle}. {v.complete?'All expedition stages cleared. Revisit an encounter or strengthen your pack.':'Your next encounter awaits.'}</p><div className="op-frontier-facts"><span><Swords size={15}/>Stage {money(v.frontier.global)}</span><span><PawPrint size={15}/>{v.frontier.enemy}</span></div><button className="op-button op-button-primary" onClick={onContinue}><Compass size={17}/>{v.complete?'Revisit expedition':'Continue expedition'}<ArrowRight size={17}/></button></div>
+     <div className="op-frontier-progress"><div><span>Tier {v.position.tierIndex+1} exploration</span><strong>{money(v.tierCleared)} / 1,000</strong></div><Meter value={v.tierPercent} label="Current expedition tier completion"/></div>
+    </section>
+    <section className="op-panel op-pack-panel"><PanelTitle Icon={PawPrint} title="Your active pack" action="Manage" onAction={()=>onNavigate('roster')}/><div className="op-pack-summary"><span>{party.length} of 3 companions deployed</span><strong><Swords size={14}/>{money(packPower)} <small>POWER</small></strong></div><div className="op-pack-grid">{party.map(d=>{const s=speciesForDino(d);return <button key={d.id} className="op-pack-card" onClick={()=>onNavigate('growth')} aria-label={`Train ${d.name||s?.name}, ${growthPercent(d)}% growth`}><div className="op-portrait-wrap"><CreatureImage dino={d}/><span className="op-role-tag">{s?.role||'Companion'}</span>{isPrimeActive(d)&&<span className="op-prime-badge">✦ PRIME</span>}</div><div className="op-pack-copy"><strong>{d.name||s?.name}</strong><small>{s?.species}</small><div className="op-growth-label"><span>Growth</span><b>{growthPercent(d)}%</b></div><Meter value={growthPercent(d)} label={`${d.name||s?.name} growth`}/></div></button>})}{Array.from({length:Math.max(0,3-party.length)},(_,i)=><button key={'empty-'+i} className="op-pack-empty" onClick={()=>onNavigate('roster')}><PawPrint size={28}/><span>Deploy a creature</span></button>)}</div><div className="op-pack-footer"><span>Passive boosts at 25%, 50% and 75% growth</span><button className="op-text-button" onClick={()=>onNavigate('equipment')}><Shield size={14}/>Check loadout<ArrowRight size={14}/></button></div></section>
+    <section className="op-panel"><PanelTitle Icon={Trophy} title="Daily field contracts" action="View legacy" onAction={()=>onNavigate('legacy')}/><div className="op-contracts">{v.contracts.map(m=><div className="op-contract" key={m.id}><span className={'op-contract-icon'+(m.claimed?' is-done':'')}>{m.claimed?<Check size={19}/>:<Swords size={19}/>}</span><div className="op-contract-copy"><strong>{m.name}</strong><small>{m.description} · {money(m.reward.bones)} Bones + {m.reward.essence} Prime</small><Meter value={m.value/m.target*100} label={`${m.name} completion`}/></div><span className="op-contract-count">{m.value}/{m.target}</span><button className="op-button op-button-small" disabled={!m.ready} onClick={()=>onClaimMission(m.id)} aria-label={`Claim ${m.name}`}>{m.claimed?'Claimed':m.ready?'Claim':'In progress'}</button></div>)}</div><p className="op-panel-footnote">Resets daily at 00:00 UTC. Claimed rewards go straight to your resources.</p></section>
+   </div>
+   <div className="op-dashboard-side">
+    <section className="op-panel op-gathering"><PanelTitle Icon={Pickaxe} title="Gathering" action="Change" onAction={()=>onNavigate('camp')}/><span className="op-status"><i className="op-live-dot"/>{v.supplies.capReached?'STORAGE AT CAP':'WORKING WHILE YOU’RE AWAY'}</span><h3>{v.job.name}</h3><div className="op-gathering-rate"><span>{v.job.rate}</span><small>{v.supplies.capReached?'Collect to resume':`Next yield ≈ ${formatWait(v.nextYield)}`}</small></div><Meter value={v.cycle} label="Gathering progress"/><div className="op-supplies"><span><Coins size={17}/><b>{money(v.supplies.bones)}</b><small>Bones</small></span><span><Leaf size={17}/><b>{money(v.supplies.herbs)}</b><small>Herbs</small></span><span><Mountain size={17}/><b>{money(v.supplies.stones)}</b><small>Stone</small></span></div><button className="op-button op-button-primary op-button-wide" disabled={!v.hasSupplies} onClick={onCollect}><Backpack size={16}/>Collect supplies</button><p className="op-panel-footnote"><Clock3 size={12}/>{v.supplies.minutes} min stored · 8 hour limit</p></section>
+    <section className="op-panel op-energy"><PanelTitle Icon={Flame} title="Rest & recover"/><div className="op-energy-total"><strong>{v.stamina.value}<small> / 100</small></strong><span>{v.full?'Fully rested':`+1 in ≈ ${formatWait(v.nextStamina)}`}</span></div><Meter value={v.stamina.value} label="Stamina"/><button className="op-recovery" disabled={v.restDisabled} onClick={()=>onRecover('rest')}><Leaf size={19}/><span><strong>Camp rest <b>+{REST_AMOUNT}</b></strong><small>{v.restReason}</small></span><ChevronRight size={16}/></button><button className="op-recovery" disabled={v.brewDisabled} onClick={()=>onRecover('brew')}><FlaskConical size={19}/><span><strong>Herb tonic <b>+{BREW_AMOUNT}</b></strong><small>{v.brewReason}</small></span><ChevronRight size={16}/></button></section>
+    <section className="op-panel op-outpost-status"><PanelTitle Icon={BookOpen} title="Around the outpost"/><button onClick={()=>onNavigate('hatchery')}><Egg size={19}/><span><strong>Hatchery</strong><small>{v.readyEggs?`${v.readyEggs} ready to hatch`:v.eggs?`Next hatch in ${formatWait(v.nextEgg)}`:'No eggs incubating'}</small></span><ChevronRight size={15}/></button><button onClick={()=>onNavigate('equipment')}><Shield size={19}/><span><strong>Armoury</strong><small>{v.gearCount} / {v.gearCap} gear slots · break down extras</small></span><ChevronRight size={15}/></button><button onClick={()=>onNavigate('legacy')}><BookOpen size={19}/><span><strong>Field journal</strong><small>{money(v.cleared)} stages cleared · {money(save.wins)} wins</small></span><ChevronRight size={15}/></button></section>
+   </div>
+  </div>
+  <footer className="op-overview-footer"><span>{biomes.length} biomes <i>·</i> {money(encounters.length)} encounters <i>·</i> {species.length} species</span><button className={'op-text-button'+(cloud.sync==='error'?' op-save-error':'')} onClick={()=>cloud.availability==='available'?cloud.setOpen(true):onNavigate('legacy')} title={cloud.connected?sync.detail:'Save tools and backups'}>{cloud.connected&&cloud.sync==='saved'?<Cloud size={14}/>:<CloudOff size={14}/>} {cloudLabel}</button></footer>
+ </div>;
+}

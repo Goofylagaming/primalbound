@@ -4,13 +4,13 @@ import {species,newSave,restore,encounters} from "../src/game.js";
 import {combatPower} from "../src/endgame.js";
 import {
  EQUIPMENT,EQUIPMENT_SLOTS,INVENTORY_CAP,gearDefinition,inventoryFresh,normalizeInventory,equipGear,unequipGear,
- equippedItems,equipmentStats,itemNumbers,upgradeGear,salvageGear,rollEncounterLoot,rollDungeonLoot,awardGear,makeGear,autoEquipBest
+ equippedItems,equipmentStats,itemNumbers,upgradeGear,salvageGear,rollEncounterLoot,rollDungeonLoot,awardGear,makeGear,autoEquipBest,firstClearGuardianGear,TIER_LEGENDARIES
 } from "../src/equipment.js";
 const now=1_000_000_000;
 const fresh=()=>newSave(now);
-test("gear catalogue provides 3 slots and 18 items",()=>{
+test("gear catalogue has standard items plus tier-exclusive legendary artifacts",()=>{
  assert.deepEqual(EQUIPMENT_SLOTS.map(x=>x.id),["fang","hide","relic"]);
- assert.equal(EQUIPMENT.length,18);
+ assert.equal(EQUIPMENT.length,18+27);
  for(const item of EQUIPMENT){
   assert.ok(EQUIPMENT_SLOTS.some(x=>x.id===item.slot));
   assert.ok(item.unlock>=1);
@@ -175,4 +175,19 @@ test("auto equip rejects unowned or missing targets with no save mutation",()=>{
  assert.equal(autoEquipBest(s,["carno"]).ok,false);
  assert.equal(autoEquipBest(s,[]).ok,false);
  assert.equal(autoEquipBest(s,["rex"]).ok,false);
+});
+
+test("legendary artifacts exist for every expedition tier from 2 to 10",()=>{
+ assert.equal(TIER_LEGENDARIES.length,27);
+ for(let tier=2;tier<=10;tier++){
+  const items=TIER_LEGENDARIES.filter(x=>x.expeditionTier===tier);
+  assert.equal(items.length,3);
+  assert.ok(items.every(x=>x.unlock===(tier-1)*1000+1&&x.rarity==="Legendary"));
+ }
+ const mutant=encounters.find(x=>x.mutation);
+ assert.ok(mutant);
+ const loot=firstClearGuardianGear(mutant,now);
+ assert.equal(loot.length,1);
+ assert.equal(gearDefinition(loot[0].baseId).expeditionTier,mutant.tier);
+ assert.equal(firstClearGuardianGear(encounters[0],now).length,0);
 });

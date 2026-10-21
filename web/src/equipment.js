@@ -8,6 +8,14 @@ export const EQUIPMENT_SLOTS=[
  {id:"relic",label:"Relic",icon:"✦"}
 ];
 export const INVENTORY_CAP=120;
+export const TIER_LEGENDARIES=Array.from({length:9},(_,index)=>{
+ const tier=index+2,unlock=(tier-1)*1000+1,scale=Math.round(220*Math.pow(1.75,index));
+ return [
+  {id:"tier-"+tier+"-fang",name:"Tier "+tier+" Sovereign Fang",slot:"fang",rarity:"Legendary",attack:scale,hp:Math.round(scale*.3),unlock,icon:"⚔",expeditionTier:tier,description:"An apex weapon earned from genetic guardians."},
+  {id:"tier-"+tier+"-hide",name:"Tier "+tier+" Ancient Carapace",slot:"hide",rarity:"Legendary",attack:Math.round(scale*.2),hp:scale*3,unlock,icon:"🛡",expeditionTier:tier,description:"Unbreakable expedition-forged scales."},
+  {id:"tier-"+tier+"-relic",name:"Tier "+tier+" Primal Relic",slot:"relic",rarity:"Legendary",attack:Math.round(scale*.55),hp:Math.round(scale*1.1),unlock,icon:"✦",expeditionTier:tier,description:"Rift power recovered from an ancient guardian."}
+ ];
+}).flat();
 export const EQUIPMENT=[
  {id:"flint-fangs",name:"Flint Fangs",slot:"fang",rarity:"Common",attack:8,hp:0,unlock:1,icon:"🦷",description:"Sharpened prehistoric fangs."},
  {id:"bone-claws",name:"Bone Claws",slot:"fang",rarity:"Common",attack:14,hp:0,unlock:1,icon:"⚔",description:"An old hunter's claws."},
@@ -27,7 +35,7 @@ export const EQUIPMENT=[
  {id:"sunken-heart",name:"Sunken Heart",slot:"relic",rarity:"Epic",attack:38,hp:110,unlock:80,icon:"💠",description:"A pulsing jewel from flooded ruins."},
  {id:"winter-sigil",name:"Winter Sigil",slot:"relic",rarity:"Epic",attack:51,hp:155,unlock:155,icon:"❄",description:"A sigil that defies the cold."},
  {id:"prime-crown",name:"Prime Crown",slot:"relic",rarity:"Legendary",attack:90,hp:225,unlock:220,icon:"✦",description:"A symbol of absolute dominion."}
-];
+].concat(TIER_LEGENDARIES);
 export const RARITY_COLOUR={Common:"#b9cbb3",Rare:"#8fcae6",Epic:"#ca9cf6",Legendary:"#eac477"};
 export const gearDefinition=id=>EQUIPMENT.find(x=>x.id===id);
 export const itemNumbers=item=>{
@@ -162,6 +170,13 @@ export function makeGear(baseId,obtainedAt=Date.now()){
  const uid=typeof globalThis.crypto?.randomUUID==="function"?globalThis.crypto.randomUUID():
    "item-"+obtainedAt.toString(36)+"-"+(++itemSerial).toString(36)+"-"+Math.random().toString(36).slice(2,11);
  return {uid,baseId,level:1,obtainedAt};
+}
+/** Guaranteed once-only tier artifact for the first clear of a mutant guardian. */
+export function firstClearGuardianGear(encounter,now=Date.now()){
+ if(!encounter?.mutation||!encounter.boss||!Number.isSafeInteger(encounter.tier)||encounter.tier<2)return [];
+ const slot=["fang","hide","relic"][(encounter.biome+Math.floor(encounter.level/10))%3];
+ const item=makeGear("tier-"+encounter.tier+"-"+slot,now);
+ return item?[item]:[];
 }
 /** Bosses always drop gear. Regular encounters have a 24% roll per run. */
 export function rollEncounterLoot(encounter,runs=1,random=Math.random,now=Date.now()){

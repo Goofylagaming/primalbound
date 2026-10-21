@@ -1,7 +1,7 @@
 name: Primalbound idle RPG validation
 on:
   push:
-    branches: [ai/primalbound-idle-rpg-refresh]
+    branches: [ai/primalbound-idle-rpg-refresh, ai/primalbound-independent-web]
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,14 +24,17 @@ jobs:
         run: npm run build
       - name: Test account validation
         run: node --test server/tests/account-core.test.mjs
-      - name: Package isolated review workspace
-        if: always()
-        run: |
-          tar --exclude='.env*' --exclude='*.sqlite*' --exclude='*.db' --exclude='*.pem' --exclude='*.key' -czf /tmp/primalbound-review.tgz web server docs
-      - uses: actions/upload-artifact@v4
-        if: always()
+  verify-deployment:
+    if: github.ref == 'refs/heads/ai/primalbound-independent-web'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
         with:
-          name: primalbound-review
-          path: /tmp/primalbound-review.tgz
-          retention-days: 1
-          if-no-files-found: error
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check deployed UI and unchanged public account capabilities
+        run: node tools/check-outpost-deployment.mjs

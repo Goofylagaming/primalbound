@@ -1,3 +1,6 @@
+import CampPage from "./CampPage.jsx";
+import {collectGathering,selectGatheringActivity} from "./campSkills.js";
+import {startCrafting,collectCrafting,cancelCrafting,useCraftedTonic} from "./crafting.js";
 import React,{useCallback,useEffect,useMemo,useRef,useState} from "react";
 import {Swords,Map,Users,Pickaxe,Flame,Trophy,Menu,X,Shield,Zap,Heart,Coins,ChevronRight,ChevronLeft,Lock,CheckCircle2,Search,Download,Upload,Play,Pause,RotateCcw,Crown,Star,ArrowUpCircle,Leaf,Dna,Castle} from "lucide-react";
 import {species,art,biomes,encounters,EXPEDITION_TIERS,STAGES_PER_TIER,STAGES_PER_BIOME,campaignPosition,expeditionAscension,money,recruitCost,newSave,restore,idleYield,speciesForDino} from "./game.js";
@@ -9,7 +12,7 @@ import GeneticLab from "./GeneticLab.jsx";
 import {acquireMutation,enterDungeon,mutationBonus,combatPower} from "./endgame.js";
 import {MutationsPage,DungeonsPage} from "./EndgamePages.jsx";
 import EquipmentPage from "./EquipmentPage.jsx";
-import {equipGear,unequipGear,upgradeGear,salvageGear,awardGear,rollEncounterLoot,rollDungeonLoot,firstClearGuardianGear,hasMutantLootCapacity,equipmentStats,gearDefinition,autoEquipBest} from "./equipment.js";
+import {equipGear,unequipGear,upgradeGear,salvageGear,awardGear,rollEncounterLoot,rollDungeonLoot,firstClearGuardianGear,hasMutantLootCapacity,equipmentStats,gearDefinition,autoEquipBest,setGearLocked} from "./equipment.js";
 import {growthBonuses,growthPercent,isPrimeActive,trainGrowth,trainGrowthBulk,awakenPrime,growthCost,MAX_GROWTH,PRIME_GROWTH,nextGrowthReward,effectiveGrowthStats} from "./growth.js";
 import GrowthPage from "./GrowthPage.jsx";
 import {assignTalent,talentBonuses,talentRegen,recordMastery,claimMastery,challengeTitan,titanPowerBonus} from "./legacySystems.js";
@@ -51,14 +54,13 @@ export default function App(){
  const [migrationHidden,setMigrationHidden]=useState(()=>{try{return localStorage.getItem("primalbound-migration-hint-dismissed")==="yes";}catch{return false;}});
  const fileRef=useRef(null);
  // Guest and signed-in account backups are managed separately by useCloudAccount.
- useEffect(()=>{const timer=setInterval(()=>setTick(Date.now()),5000);return()=>clearInterval(timer);},[]);
+ useEffect(()=>{const timer=setInterval(()=>setTick(Date.now()),tab==="camp"?1000:5000);return()=>clearInterval(timer);},[tab]);
  const showMessage=(s)=>{setMessage(s);window.setTimeout(()=>setMessage(""),3300)};
  const party=save.dinos.filter(d=>d.owned&&save.active.includes(d.id));
  const packPower=combatPower(party,save.idle,save.inventory,save.titans)*expeditionAscension(save.stage);
  const owned=save.dinos.filter(d=>d.owned).length;
  const current=encounters[Math.max(0,Math.min(encounters.length-1,stage-1))];
  const visible=useMemo(()=>save.dinos.filter(d=>{const s=speciesForDino(d);return s&&(filter==="All"||filter==="Owned"&&d.owned||filter==="EXPANDED ROSTER"&&s.id.startsWith("ark-")||s.diet===filter||s.group===filter)&&(s.name.toLowerCase().includes(search.toLowerCase())||s.species.toLowerCase().includes(search.toLowerCase()));}),[save.dinos,filter,search]);
- const yields=idleYield(save.idle,tick);
  const stamina=settleStamina(save.stamina,tick);
  const staminaNext=staminaNextIn(save.stamina,tick);
  const daily=dailyForNow(save.daily,tick);
@@ -164,6 +166,12 @@ export default function App(){
   setSave(previous=>{const latest=upgradeGear(previous,uid);return latest.ok?latest.save:previous;});
   showMessage("Item upgraded! +18% to base equipment stats per additional level.");
  }
+ function lockItem(uid,locked){
+  const outcome=setGearLocked(save,uid,locked);
+  if(!outcome.ok){showMessage(outcome.reason);return;}
+  setSave(previous=>{const next=setGearLocked(previous,uid,locked);return next.ok?next.save:previous;});
+  showMessage(locked?"Item locked — protected from breakdown.":"Item unlocked.");
+ }
  function salvageItem(uid){
   const outcome=salvageGear(save,uid);
   if(!outcome.ok){showMessage(outcome.reason);return;}
@@ -208,7 +216,7 @@ export default function App(){
   showMessage(outcome.hybrid.species+" evolved!");
  }
  function recoverEnergy(kind){
-  const operation=kind==="rest"?takeCampRest:brewStamina;
+  const operation=kind==="rest"?takeCampRest:save.workshop?.tonics>0?useCraftedTonic:brewStamina;
   const result=operation(save,Date.now());
   if(!result.ok){showMessage(result.reason);return;}
   setSave(prev=>{const next=operation(prev,Date.now());return next.ok?next.save:prev;});
@@ -280,11 +288,19 @@ export default function App(){
   },1750);
   return()=>clearTimeout(timer);
  },[combat]);
- function claimIdle(){if(!yields.minutes){showMessage("Your expedition hasn't finished a reward cycle yet");return;}setSave(s=>{const v=idleYield(s.idle);return {...s,bones:s.bones+v.bones,idle:{...s.idle,last:Date.now(),herbs:s.idle.herbs+v.herbs,stones:s.idle.stones+v.stones}};});showMessage("Collected offline supplies!");}
- function chooseJob(job){setSave(s=>{const v=idleYield(s.idle);return {...s,bones:s.bones+v.bones,idle:{...s.idle,last:Date.now(),herbs:s.idle.herbs+v.herbs,stones:s.idle.stones+v.stones,job}}});showMessage("Expedition changed! Accrued rewards collected.");}
- function craft(type){if(type==="claws"){if(save.bones<220||save.idle.stones<5){showMessage("Need 220 Bones and 5 Stone");return;}setSave(s=>({...s,bones:s.bones-220,idle:{...s.idle,stones:s.idle.stones-5,claws:s.idle.claws+1}}));}
- else {if(save.bones<180||save.idle.herbs<8){showMessage("Need 180 Bones and 8 Herbs");return;}setSave(s=>({...s,bones:s.bones-180,idle:{...s.idle,herbs:s.idle.herbs-8,guard:s.idle.guard+1}}));}
- showMessage("Equipment upgraded!");}
+ // Capture time once; functional updates revalidate the latest save without side effects.
+ function applyCampOperation(operation,message){
+  const outcome=operation(save);
+  if(!outcome.ok){showMessage(outcome.reason);return;}
+  setSave(previous=>{const next=operation(previous);return next.ok?next.save:previous;});
+  setTick(Date.now());showMessage(message(outcome));
+ }
+ function claimIdle(){const now=Date.now();applyCampOperation(s=>collectGathering(s,now),r=>"Collected "+r.preview.cycles+" cycles · +"+r.preview.xp+" skill XP.");}
+ function chooseActivity(id){const now=Date.now();applyCampOperation(s=>selectGatheringActivity(s,id,now),()=>"Gathering assigned. Earned supplies and partial progress kept.");}
+ function queueCraft(id,quantity){const now=Date.now(),serial=save.workshop?.serial??0;applyCampOperation(s=>startCrafting(s,id,quantity,now,serial),()=>"Order started. Materials reserved until collection or cancellation.");}
+ function claimCraft(id){const now=Date.now();applyCampOperation(s=>collectCrafting(s,id,now),r=>"Collected "+r.quantity+" × "+r.recipe.name+" · +"+r.xp+" Crafting XP.");}
+ function cancelCraft(id){applyCampOperation(s=>cancelCrafting(s,id),()=>"Order cancelled. All reserved materials returned; no XP granted.");}
+ function drinkStoredTonic(){const now=Date.now();applyCampOperation(s=>useCraftedTonic(s,now),r=>"Stored tonic used: +"+r.gained+" stamina.");}
  function exportSave(){const blob=new Blob([JSON.stringify({...save,exportedAt:new Date().toISOString()},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="primalbound-save.json";a.click();URL.revokeObjectURL(url);}
   async function importSave(event){
     const file=event.target.files?.[0];
@@ -331,7 +347,7 @@ export default function App(){
     <section className="hero" style={{backgroundImage:biome<art.biome.length?`linear-gradient(90deg,rgba(6,22,14,.97),rgba(9,26,16,.76) 48%,rgba(9,26,16,.07)),url("${art.biome[biome]}")`:`radial-gradient(circle at 80% 30%,hsl(${(biome*44)%360} 35% 30%),transparent 56%),linear-gradient(130deg,#101b17,hsl(${(biome*44)%360} 35% 14%),#08130d)`}}><div><span className="eyebrow">EXPEDITION TIER {expeditionTierIndex+1} · BIOME {biome+1}</span><h1>{biomes[biome].name.toUpperCase()}</h1><p>{biomes[biome].subtitle}. Lead a pack of ancient creatures through 50 encounters and mighty guardians. Each expedition tier contains 1,000 levels across all 20 biomes.</p><div className="hero-tags"><span>🌍 {biomes.length} BIOMES</span><span>⚔ {encounters.length} LEVELS</span><span>🦖 {species.length} SPECIES</span></div></div></section>
     <section className="panel stamina-recovery" aria-label="Recover stamina"><div className="stamina-recovery-copy"><strong><Flame size={18}/> STAMINA RECOVERY · {stamina.value}/100</strong><small>1 free stamina every 5 minutes · {stamina.value===100?"Full":Math.ceil(staminaNext/60000)+" min to next point"}</small></div>
       <button disabled={stamina.value>=100||save.recovery?.day===new Date(tick).toISOString().slice(0,10)} onClick={()=>recoverEnergy("rest")}>🌿 DAILY REST +{REST_AMOUNT}</button>
-      <button disabled={stamina.value>=100||brewReadyIn(save,tick)>0||save.idle.herbs<BREW_HERBS||save.bones<BREW_BONES} onClick={()=>recoverEnergy("brew")}>🧪 HERB TONIC +{BREW_AMOUNT}<small>{brewReadyIn(save,tick)>0?"Ready in "+Math.ceil(brewReadyIn(save,tick)/60000)+" min":BREW_HERBS+" Herbs + "+BREW_BONES+" Bones"}</small></button>
+      <button disabled={stamina.value>=100||brewReadyIn(save,tick)>0||(!(save.workshop?.tonics>0)&&(save.idle.herbs<BREW_HERBS||save.bones<BREW_BONES))} onClick={()=>recoverEnergy("brew")}>🧪 HERB TONIC +{BREW_AMOUNT}<small>{brewReadyIn(save,tick)>0?"Ready in "+Math.ceil(brewReadyIn(save,tick)/60000)+" min":save.workshop?.tonics>0?"Use stored tonic ("+save.workshop.tonics+")":BREW_HERBS+" Herbs + "+BREW_BONES+" Bones"}</small></button>
      </section>
     <div className="world-settings"><div><Star size={17}/><span><b>AUTO-ADVANCE</b><small>Continue after a victory when your pack power exceeds the next stage's threat.</small></span></div><button type="button" role="switch" aria-checked={save.autoAdvance} className={save.autoAdvance?"enabled":""} onClick={()=>setSave(s=>({...s,autoAdvance:!s.autoAdvance}))}>{save.autoAdvance?"ON":"OFF"}</button></div>
     <section className="panel auto-modes"><div><strong>AUTO JOURNEY</strong><small>Continuous mode keeps fighting until your pack is defeated, even if the next stage is stronger. Cautious mode advances only when pack power exceeds the next enemy. Both stop at stage 10,000.</small></div>
@@ -375,8 +391,8 @@ export default function App(){
    {tab==="talents"&&<TalentPage save={save} onTalent={investTalent}/>}
    {tab==="hunts"&&<HuntsPage save={save} stamina={stamina} packPower={packPower} onHunt={fightTitan} onClaim={claimBiomeMastery}/>}
     {tab==="roster"&&<><div className="page-title"><span>THE SANCTUARY · BESTIARY</span><h1>DINOSAUR COLLECTION</h1><p>Recruit prehistoric creatures, master signature skills and select a battle party of up to three.</p></div><div className="stats"><div><b>{owned}</b><small>DINOSAURS OWNED · {species.length} SPECIES</small></div><div><b>{party.length}/3</b><small>ACTIVE PARTY</small></div><div><b>{money(packPower)}</b><small>PACK POWER</small></div></div><div className="filters"><div>{["All","Owned","EXPANDED ROSTER","Hybrids","Dinosaurs","Fliers","Oceans","Mammals","Deepwilds","Carnivore","Herbivore","Omnivore"].map(f=><button key={f} className={filter===f?"active":""} onClick={()=>setFilter(f)}>{f}</button>)}</div><label><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search dinosaurs"/></label></div><div className="roster">{visible.map(d=>{const s=speciesForDino(d),cost=recruitCost(s);return <article className="dino-card" key={d.id}><div className="dino-art"><Portrait id={speciesIdOf(d)} name={s.species} prime={isPrimeActive(d)}/>{!d.owned&&<div className="lock-overlay"><Lock size={19}/>{save.stage>=s.unlock?"RECRUITABLE":"UNLOCK AT LV "+s.unlock}</div>}</div><div className="dino-head"><small>{s.diet.toUpperCase()} · {s.role.toUpperCase()} <i>{s.rarity.toUpperCase()}</i></small>{s.id.startsWith("ark-")&&<small>PRIMALBOUND · {s.group.toUpperCase()}</small>}<h3>{d.name||s.name}</h3><p>{s.species}{d.generation?" · GEN "+d.generation:""}</p><small>{growthPercent(d)}% GROWTH {isPrimeActive(d)?" · PRIME":d.prime?" · PRIME DORMANT":""}{save.active.includes(d.id)?" · ACTIVE":""}</small></div><div className="growth-mini"><div className="growth-mini-bar"><div style={{width:growthPercent(d)+"%"}}/></div><span>{d.owned&&nextGrowthReward(d)?"NEXT: "+nextGrowthReward(d).at+"% "+nextGrowthReward(d).name:growthPercent(d)>=100?"FULLY GROWN":"GROW TO UNLOCK BOOSTS"}</span></div><div className="skill"><Zap size={14}/><span><b>{s.ability}</b><small>{s.skill.toUpperCase()} SPECIALITY</small></span></div><div className="stats-row"><span><Swords size={14}/> ATK {Math.round(effectiveGrowthStats(d).atk*growthBonuses(d).attack*geneBonuses(d).attack*mutationBonus(d).attack)+equipmentStats(d.id,save.inventory).attack}</span><span><Heart size={14}/> HP {Math.round(effectiveGrowthStats(d).hp*growthBonuses(d).hp*geneBonuses(d).hp*mutationBonus(d).hp)+equipmentStats(d.id,save.inventory).hp}</span></div>{d.owned?<><button disabled={growthPercent(d)>=MAX_GROWTH} onClick={()=>train(d.id)} className="small-action"><ArrowUpCircle size={15}/> {growthPercent(d)>=MAX_GROWTH?"100% · FULLY GROWN":"GROW +1% · "+money(growthCost(d))+" BONES"}</button><button onClick={()=>toggle(d.id)} className={"lineup "+(save.active.includes(d.id)?"in-party":"")}>{save.active.includes(d.id)?"✓ IN BATTLE PARTY":"+ ADD TO BATTLE PARTY"}</button></>:<button onClick={()=>recruit(d.id)} disabled={save.stage<s.unlock} className="small-action">{save.stage>=s.unlock?<>{s.group==="Hybrids"?"EVOLVE IN DNA LAB":"RECRUIT · "+money(cost)+" BONES"}</>:"REACH LEVEL "+s.unlock}</button>}</article>})}</div></>}
-   {tab==="camp"&&<><div className="page-title"><span>YOUR RESOURCE OUTPOST</span><h1>IDLE EXPEDITIONS</h1><p>Assign your dinosaurs an activity. Rewards accrue while you're away, capped at eight hours.</p></div><section className="camp-summary panel"><div><strong>{yields.minutes} MIN</strong><small>UNCLAIMED IDLE TIME</small></div><div><strong>{money(yields.bones)}</strong><small>BONES READY</small></div><div><strong>{yields.herbs+yields.stones}</strong><small>MATERIALS READY</small></div><button className="primary" onClick={claimIdle}>CLAIM REWARDS <ChevronRight size={16}/></button></section><div className="section-title"><div><span>GATHERING</span><h2>Choose an expedition</h2></div><small>8h offline cap</small></div><div className="job-grid">{[{id:"fossils",icon:"🦴",title:"Fossil Quarry",desc:"10 Bones per minute"},{id:"forage",icon:"🌿",title:"Forager's Route",desc:"1 Herb per minute"},{id:"stone",icon:"⛏️",title:"Ancient Stone",desc:"1 Stone every 2 minutes"}].map(j=><button className={save.idle.job===j.id?"active":""} key={j.id} onClick={()=>chooseJob(j.id)}><span>{j.icon}</span><h3>{j.title}</h3><p>{j.desc}</p><b>{save.idle.job===j.id?"● ACTIVE":"ASSIGN TEAM →"}</b></button>)}</div><div className="section-title"><div><span>CRAFTING</span><h2>Equipment upgrades</h2></div></div><div className="craft-grid"><div className="panel"><h3>⚔ Razor Claws · +10% Damage / Tier</h3><p>Current level: {save.idle.claws} · Cost: 220 Bones + 5 Stone</p><button className="small-action" onClick={()=>craft("claws")}>CRAFT CLAWS</button></div><div className="panel"><h3>🛡 Scale Guard · +12% Health / Tier</h3><p>Current level: {save.idle.guard} · Cost: 180 Bones + 8 Herbs</p><button className="small-action" onClick={()=>craft("guard")}>CRAFT ARMOUR</button></div></div><p className="muted-note">Inventory: {save.idle.herbs} Herbs · {save.idle.stones} Stone. Idle rewards are calculated on this device. Cloud accounts sync saves; they do not verify reward calculations.</p></>}
-   {tab==="equipment"&&<EquipmentPage save={save} onEquip={equipToDino} onAutoEquip={autoEquip} onUnequip={removeFromDino} onUpgrade={upgradeItem} onSalvage={salvageItem}/>}
+   {tab==="camp"&&<CampPage save={save} now={tick} onSelect={chooseActivity} onCollect={claimIdle} onQueue={queueCraft} onClaim={claimCraft} onCancel={cancelCraft} onTonic={drinkStoredTonic}/>}
+   {tab==="equipment"&&<EquipmentPage save={save} onEquip={equipToDino} onAutoEquip={autoEquip} onUnequip={removeFromDino} onUpgrade={upgradeItem} onSalvage={salvageItem} onSetLock={lockItem}/>}
     {tab==="mutations"&&<MutationsPage save={save} onMutate={applyTrait}/>}
     {tab==="genetics"&&<GeneticLab save={save} onRecover={claimPastDNA} onForge={evolveHybrid}/>}
     {tab==="dungeons"&&<DungeonsPage save={save} stamina={stamina} packPower={packPower} onEnter={enterChallenge}/>}

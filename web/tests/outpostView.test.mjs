@@ -28,7 +28,7 @@ test('gathering displays actual yield and respects the eight-hour cap',()=>{
  const s=newSave(now);s.idle.job='stone';
  let v=outpostView(s,now+60000);assert.equal(v.hasSupplies,false);assert.equal(v.cycle,50);assert.equal(v.nextYield,60000);
  v=outpostView(s,now+120000);assert.equal(v.supplies.stones,1);assert.equal(v.hasSupplies,true);
- v=outpostView(s,now+10*3600000);assert.equal(v.supplies.stones,240);assert.equal(v.supplies.capReached,true);assert.equal(v.cycle,100);assert.equal(v.nextYield,0);
+ v=outpostView(s,now+10*3600000);assert.equal(v.supplies.stones,259); // 240 cycles plus 10% mastery after action 50assert.equal(v.supplies.capReached,true);assert.equal(v.cycle,100);assert.equal(v.nextYield,0);
 });
 test('rest and tonic display existing eligibility without spending anything',()=>{
  const s=newSave(now);assert.equal(outpostView(s,now).restDisabled,true);

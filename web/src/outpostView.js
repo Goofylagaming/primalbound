@@ -1,3 +1,4 @@
+import {gatheringPreview,skillProgress,masteryProgress} from './campSkills.js';
 /** Read-only dashboard selectors. No save migration, rewards or account writes. */
 import {biomes, campaignPosition, encounters, idleYield, STAGES_PER_TIER} from './game.js';
 import {DAILY_MISSIONS, dailyForNow, settleStamina, staminaNextIn, STAMINA_CAP} from './progression.js';
@@ -26,12 +27,11 @@ export function outpostView(save,now=Date.now()) {
  const frontier=encounters[position.global-1];
  const cleared=bounded(save.stage-1,encounters.length);
  const tierCleared=bounded(cleared-position.tierIndex*STAGES_PER_TIER,STAGES_PER_TIER);
- const job=CAMP_JOBS[save.idle?.job]||CAMP_JOBS.fossils;
- const supplies=idleYield(save.idle,now);
- const stamp=Number(save.idle.last);
- const elapsed=Math.max(0,now-(Number.isFinite(stamp)?stamp:now));
- const cycle=supplies.capReached?100:(elapsed%job.interval)/job.interval*100;
- const nextYield=supplies.capReached?0:job.interval-elapsed%job.interval;
+ const gathering=gatheringPreview(save,now),activity=gathering.activity;
+ const percent=masteryProgress(gathering.state.skills[activity.skill]).gatherPercent;
+ const job={name:activity.name,resource:activity.resource,rate:`${activity.amount} ${activity.resource==='bones'?'Bones':activity.resource==='herbs'?'Herbs':'Stone'} / ${activity.ms/60000} min${percent?' + '+percent+'% mastery':''}`,interval:activity.ms};
+ const supplies={...gathering.reward,minutes:gathering.minutes,capReached:gathering.capReached};
+ const cycle=gathering.cyclePercent,nextYield=gathering.nextMs;
  const stamina=settleStamina(save.stamina,now);
  const full=stamina.value>=STAMINA_CAP;
  const daily=dailyForNow(save.daily,now);
@@ -48,7 +48,7 @@ export function outpostView(save,now=Date.now()) {
   nextEgg:eggs.filter(e=>e.readyAt>now).reduce((min,e)=>Math.min(min,e.readyAt-now),Infinity),
   gearCount:save.inventory?.items?.length||0,gearCap:INVENTORY_CAP,
   restDisabled:full||restUsed,restReason:full?'Stamina full':restUsed?'Rest used today':'Free · once per UTC day',
-  brewDisabled:full||cooldown>0||(save.idle?.herbs||0)<BREW_HERBS||save.bones<BREW_BONES,
-  brewReason:full?'Stamina full':cooldown>0?`Ready in ${formatWait(cooldown)}`:`${BREW_HERBS} Herbs + ${BREW_BONES} Bones`
+  brewDisabled:full||cooldown>0||(!(save.workshop?.tonics>0)&&((save.idle?.herbs||0)<BREW_HERBS||save.bones<BREW_BONES)),
+  brewReason:full?'Stamina full':cooldown>0?`Ready in ${formatWait(cooldown)}`:save.workshop?.tonics>0?`Use stored tonic (${save.workshop.tonics} ready)`:`${BREW_HERBS} Herbs + ${BREW_BONES} Bones`
  };
 }

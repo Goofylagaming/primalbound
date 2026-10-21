@@ -29,6 +29,7 @@ export function quoteGearSalvage(save,selection,catalog){
   const matches=inventory.items.filter(item=>item?.uid===uid);
   if(matches.length!==1)return {ok:false,reason:"An item changed or is no longer in your inventory. Review your selection."};
   if(equipped.has(uid))return {ok:false,reason:"Unequip selected gear before breaking it down. Nothing was removed."};
+  if(matches[0].locked===true)return {ok:false,reason:"A selected item is locked. Unlock it in the Armoury first. Nothing was removed."};
   const item=matches[0],definition=definitions.get(item.baseId),reward=salvageValue(item,definition);
   if(!reward)return {ok:false,reason:"An item has invalid equipment data. Nothing was removed."};
   items.push({uid,name:definition.name,rarity:definition.rarity,level:item.level,reward});

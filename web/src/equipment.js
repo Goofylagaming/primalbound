@@ -1,3 +1,4 @@
+import {salvageGearSelection} from "./gearSalvage.js";
 /**
  * Item and equipment progression for the browser prototype.
  * Inventory and currency are browser-local until a verified save backend is deployed.
@@ -140,14 +141,9 @@ export function unequipGear(save,dinoId,slot){
  const {[slot]:unused,...rest}=current;
  return {ok:true,save:{...save,inventory:{...save.inventory,equipped:{...save.inventory.equipped,[dinoId]:rest}}}};
 }
-export function salvageGear(save,uid){
- const inv=save.inventory,item=inv?.items?.find(x=>x.uid===uid);
- if(!item)return {ok:false,reason:"Item not found."};
- if(Object.values(inv.equipped||{}).some(slots=>Object.values(slots).includes(uid)))return {ok:false,reason:"Unequip this item before salvaging."};
- const def=gearDefinition(item.baseId);
- const stones={Common:2,Rare:5,Epic:12,Legendary:25}[def.rarity]+(item.level-1)*2;
- const bones=({Common:45,Rare:150,Epic:450,Legendary:1300}[def.rarity])+(item.level-1)*50;
- return {ok:true,reward:{stones,bones},save:{...save,bones:save.bones+bones,idle:{...save.idle,stones:(save.idle.stones||0)+stones},inventory:{...inv,items:inv.items.filter(x=>x.uid!==uid)}}};
+/** Accepts one UID or an explicit list; always revalidates the current save. */
+export function salvageGear(save,selection){
+ return salvageGearSelection(save,selection,EQUIPMENT);
 }
 export function upgradeGear(save,uid){
  const inv=save.inventory,item=inv?.items?.find(x=>x.uid===uid);

@@ -37,7 +37,7 @@ export function createBattle(encounter,party,save){
  const synergies=packSynergies(units);
  return {index:encounter.global,units,heroHP:heroMax,heroMax,enemyHP:enemyMax,enemyMax,turn:0,
   synergies,feed:["Your pack enters "+encounter.name,"Enemy approaches: "+encounter.enemy,...synergies.map(x=>"TEAM SYNERGY: "+x.name)],
-  ended:false,victory:false,last:null,bossPhase:"NORMAL",telegraph:false,autoNext:null,lootDrops:[]};
+  ended:false,victory:false,last:null,bossPhase:"NORMAL",mutationPhase:encounter.mutation?"GUARDING":null,telegraph:false,autoNext:null,lootDrops:[]};
 }
 export function advanceBattle(combat,encounter,random=Math.random){
  if(!combat||combat.ended)return combat;
@@ -72,6 +72,8 @@ export function advanceBattle(combat,encounter,random=Math.random){
  }
  const hpRatio=enemyHP/combat.enemyMax;
  const phase=encounter.boss&&hpRatio<=.4?"ENRAGED":"NORMAL";
+ const mutationPhase=mutation?(hpRatio>.70?"GUARDING":hpRatio>.40?"FRACTURED":"ENRAGED"):null;
+ if(mutationPhase&&combat.mutationPhase!==mutationPhase)log.push(encounter.enemy+" mutation phase: "+mutationPhase+"!");
  let telegraph=false,reply=0,targetId=null,aoe=false,mutationAbility=null;
  if(enemyHP>0){
   const round=turn+1;
@@ -105,7 +107,7 @@ export function advanceBattle(combat,encounter,random=Math.random){
   if(mutation&& !stunned){
    const targets=units.filter(u=>u.hp>0);
    const hurt=(u,requested)=>{
-    const applied=Math.min(u.hp,Math.max(1,integer(requested)));
+    const applied=Math.min(u.hp,Math.max(1,integer(requested*(mutationPhase==="ENRAGED"?1.32:mutationPhase==="FRACTURED"?1.12:1))));
     u.hp-=applied;reply+=applied;
     return applied;
    };
@@ -136,7 +138,7 @@ export function advanceBattle(combat,encounter,random=Math.random){
  const heroHP=units.reduce((n,u)=>n+u.hp,0),won=enemyHP===0,lost=heroHP===0;
  if(won)log.push("VICTORY — rewards collected!");
  if(lost)log.push("DEFEAT — upgrade your party");
- return {...combat,turn:turn+1,units,heroHP,enemyHP,ended:won||lost,victory:won,bossPhase:phase,telegraph,
+ return {...combat,turn:turn+1,units,heroHP,enemyHP,ended:won||lost,victory:won,bossPhase:phase,mutationPhase,telegraph,
    feed:[...combat.feed,...log].slice(-8),
    last:{damage,reply,heal,stunned,lead:attacks.at(-1)?.id||null,targetId,aoe,attacks,telegraph,phase,mutationAbility}};
 }

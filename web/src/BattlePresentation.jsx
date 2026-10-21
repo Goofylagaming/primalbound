@@ -49,7 +49,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
   const fx=event&&!minimalFx&&!paused;
   return <div className="pb-battle-shade">
     <section className={"pb-battle-modal"+(encounter.boss?" boss-battle":"")+(minimalFx?" minimal-fx":"")+(paused?" is-paused":"")} role="dialog" aria-modal="true" aria-labelledby="pb-battle-heading"
-      style={{"--pb-glow":scene.glow,"--pb-sky":scene.sky,"--pb-mist":scene.mist,"--pb-beat":(speed===2?450:940)+"ms"}}>
+      style={{"--pb-glow":scene.glow,"--pb-sky":scene.sky,"--pb-mist":scene.mist,"--pb-beat":(speed===4?240:speed===2?450:940)+"ms"}}>
       <header className="pb-battle-header">
         <div className="pb-battle-identity">
           <div className="pb-battle-mark"><Swords size={23}/></div>
@@ -84,7 +84,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
         <div className="pb-enemy-hud">
           <div className="pb-hud-kicker">{encounter.boss?<Crown size={13}/>:<Skull size={13}/>} {encounter.boss?"BOSS":"ENEMY"} <strong>LV {encounter.level}</strong></div>
           <h3>{name}</h3>
-          {encounter.mutation&&<div className="pb-mutant-warning">☣ {encounter.mutation.kind} · {encounter.mutation.attackName}</div>}
+          {encounter.mutation&&<div className="pb-mutant-warning">☣ {encounter.mutation.kind} · {encounter.mutation.attackName} <strong>{combat.mutationPhase||"GUARDING"}</strong></div>}
           <HealthBar enemy value={combat.enemyHP} max={combat.enemyMax}/>
         </div>
 

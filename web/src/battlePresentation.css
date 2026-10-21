@@ -153,3 +153,10 @@
 .pb-mutant-hit{position:absolute;top:29%;right:17%;z-index:10;color:#ffd1d5;font-size:12px;font-weight:900;text-shadow:0 0 9px #ff396f,0 2px 5px #000;animation:pbMutantFlash 700ms ease-out both}
 @keyframes pbMutantFlash{0%{transform:scale(.7);opacity:0}30%{transform:scale(1.1);opacity:1}100%{transform:translateY(-17px);opacity:0}}
 @media(max-width:720px){.pb-mutant-warning{font-size:8px;max-width:190px}.pb-mutant-hit{font-size:9px;right:3%}}
+
+.pb-mutant-warning strong{display:inline-block;margin-left:5px;padding:3px 6px;border-radius:6px;border:1px solid #c9a2a0;color:#ffecad}
+.pb-mutant-portrait img:first-child{animation:pbMutantHeadA 3.4s ease-in-out infinite alternate}
+.pb-mutant-portrait img:nth-child(2){animation:pbMutantHeadB 2.8s ease-in-out infinite alternate}
+@keyframes pbMutantHeadA{from{transform:rotate(-12deg) translateY(0)}to{transform:rotate(-3deg) translateY(-8px)}}
+@keyframes pbMutantHeadB{from{transform:scaleX(-1) rotate(-9deg)}to{transform:scaleX(-1) rotate(3deg) translateY(-9px)}}
+@media(prefers-reduced-motion:reduce){.pb-mutant-portrait img{animation:none!important}}

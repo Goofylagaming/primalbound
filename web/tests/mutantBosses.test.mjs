@@ -65,3 +65,15 @@ test("additional variants trigger poison, heavy armour, howls, and rage",()=>{
   assert.equal(observed,true,"Special move activates: "+id);
  }
 });
+
+test("mutated bosses move through three combat phases as health drops",()=>{
+ const e={...findMutation("twin-rex"),power:10};
+ const save=newSave(1000),start=createBattle(e,party(save),save);
+ assert.equal(start.mutationPhase,"GUARDING");
+ const fractured=advanceBattle({...start,enemyHP:6000,enemyMax:10000},e,half);
+ assert.equal(fractured.mutationPhase,"FRACTURED");
+ assert.ok(fractured.feed.some(line=>line.includes("FRACTURED")));
+ const enrage=advanceBattle({...start,enemyHP:3300,enemyMax:10000},e,half);
+ assert.equal(enrage.mutationPhase,"ENRAGED");
+ assert.ok(enrage.feed.some(line=>line.includes("ENRAGED")));
+});

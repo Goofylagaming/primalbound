@@ -24,7 +24,7 @@ test("expanded Primalbound roster is broad, unique and browseable",()=>{
  assert.ok(species.some(s=>s.species==="Yutyrannus"));
  assert.ok(species.some(s=>s.species==="Nightshade Prowler"));
  assert.ok(species.some(s=>s.species==="Amargasaurus"));
- assert.ok(species.some(s=>s.species==="Rock Drake"));
+ assert.ok(species.some(s=>s.species==="Obsidian Glider"));
  assert.ok(species.some(s=>s.species==="Brontosaurus"));
  assert.ok(species.some(s=>s.species==="Wyvern"));
 });

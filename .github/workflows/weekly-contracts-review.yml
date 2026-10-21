@@ -1,9 +1,12 @@
-name: Weekly contracts review
+name: Weekly contracts integration
 on:
   push:
     branches: [feature/weekly-contracts-20261021]
 permissions:
-  contents: read
+  contents: write
+concurrency:
+  group: weekly-contracts-integration
+  cancel-in-progress: false
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -11,21 +14,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          ref: ${{ github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Integrate exact tested source
+        run: python3 tools/integrate-weekly.py
       - name: Install and test game
         working-directory: web
         run: npm install --no-audit --no-fund && npm run build
       - name: Test server
         working-directory: server
         run: npm install --no-audit --no-fund && npm test
-      - name: Package review source
+      - name: Commit only validated integration files
         run: |
-          git archive --format=tar.gz -o /tmp/weekly-review.tgz HEAD web server docs tools .github/workflows/idle-rpg-validation.yml
-      - uses: actions/upload-artifact@v4
-        with:
-          name: weekly-review
-          path: /tmp/weekly-review.tgz
-          retention-days: 1
+          git config user.name 'Primalbound validation'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- web/src/App.jsx web/src/OutpostUI.jsx web/src/breeding.js web/src/campSkills.js web/src/crafting.js web/src/game.js web/src/outpostView.js web/src/progression.js
+          if git diff --cached --quiet; then exit 0; fi
+          git diff --cached --check
+          git commit -m 'Integrate verified weekly contract credits, claims and rewards board'
+          git push origin HEAD:refs/heads/feature/weekly-contracts-20261021

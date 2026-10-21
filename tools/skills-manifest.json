@@ -1,0 +1,18 @@
+[
+ {"path":"docs/SKILLS_WORKSHOP_UPDATE.md","before":null,"after":"edf7905b30a1436c4457d3b903c1078aac1d18e5"},
+ {"path":"web/src/App.jsx","before":"4a5061ea933e17d815a41d7dd62a3422535313ae","after":"640cd3e4212faaff2ff398aa0a2122da4746ef25"},
+ {"path":"web/src/CampPage.jsx","before":null,"after":"960150e1ed946f1f07c8b346e10f8083f2a7e773"},
+ {"path":"web/src/EquipmentPage.jsx","before":"5cc69ec7e303203e29e84c7c11e4299b11940848","after":"3b47a7522377c7ffffaa07b66a45588ece537c0a"},
+ {"path":"web/src/GearBreakdown.jsx","before":"6bee90b9b4614aa0bdf33f94c1957416e5c54492","after":"c3ae96d240a315314de7da8730c9b9fb278f01c6"},
+ {"path":"web/src/campSkills.css","before":null,"after":"f1bf2532b3a42e969510ff7c60e70b13a1186b1c"},
+ {"path":"web/src/campSkills.js","before":null,"after":"d333407026141ca3acf17959bb3a139f183bdd61"},
+ {"path":"web/src/crafting.js","before":null,"after":"edc94f9cacc1544c86add8bd2ded41cda0f0f954"},
+ {"path":"web/src/equipment.js","before":"3a8971c17f565c35f6637e5c6a30acaa35d4ddb6","after":"72d898bbe546ea9123cc778cf2851f28a0c27459"},
+ {"path":"web/src/game.js","before":"1e2f0fa502060fdc8aa9c6efd79fed8d9d4c64b2","after":"ac7c36c77d5834de3af7c6caa2d8118bc5dfc33e"},
+ {"path":"web/src/gearSalvage.js","before":"484465c762c314b7a6b773dc0d547545e560917f","after":"75eeee1aaa403cb71396d22ce3c0854250cd555e"},
+ {"path":"web/src/outpostView.js","before":"afda16892c0ed56563abb1542e3cd8fcd98fc3eb","after":"98b8df9205cae3cb51cce90296024658ba67f241"},
+ {"path":"web/tests/campSkills.test.mjs","before":null,"after":"4508266ac3f323d2aa84ec12ac9aa765c3bbd794"},
+ {"path":"web/tests/crafting.test.mjs","before":null,"after":"0d64e3957208f87cb3078e6a2b9d073e65434ca8"},
+ {"path":"web/tests/gearLocks.test.mjs","before":null,"after":"79d96c7415d2e9051f2c64e96cc34b2adf82f5be"},
+ {"path":"web/tests/outpostView.test.mjs","before":"5dd43206a2e144367994ca428df6d81bb5bd2a72","after":"80452c1db6958d65114c447a1e7215d098db50f2"}
+]

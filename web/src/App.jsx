@@ -1,3 +1,5 @@
+import ContractsPage from "./ContractsPage.jsx";
+import {creditCampaignContracts,claimWeeklyContracts,claimWeeklyCache} from "./weeklyContracts.js";
 import CampPage from "./CampPage.jsx";
 import {collectGathering,selectGatheringActivity} from "./campSkills.js";
 import {startCrafting,collectCrafting,cancelCrafting,useCraftedTonic} from "./crafting.js";
@@ -198,6 +200,14 @@ export default function App(){
   showMessage(result.victory?"Titan conquered! A permanent trophy aura unlocked.":"Your pack survived "+result.cleared+" of 3 Titan phases.");
   return result;
  }
+ function claimWeekly(ids,expectedWeek){
+  const now=Date.now();
+  applyCampOperation(s=>claimWeeklyContracts(s,ids,expectedWeek,now),r=>"Weekly rewards: +"+money(r.reward.bones)+" Bones · +"+r.reward.essence+" Prime · +"+r.reward.shards+" Shards.");
+ }
+ function claimContractCache(expectedWeek){
+  const now=Date.now();
+  applyCampOperation(s=>claimWeeklyCache(s,expectedWeek,now),r=>"Weekly cache opened: +"+money(r.reward.bones)+" Bones · +"+r.reward.essence+" Prime · +"+r.reward.shards+" Shards.");
+ }
  function claimMission(id){
   const outcome=claimDaily(save,id,Date.now());
   if(!outcome.ok){showMessage(outcome.reason);return;}
@@ -258,6 +268,7 @@ export default function App(){
    const progressed=advanceBattle(combat,e);
    const won=progressed.ended&&progressed.victory,lost=progressed.ended&&!progressed.victory;
    if(won){
+    const wonAt=Date.now();
     const next=encounters[combat.index];
     const nextAuto=autoJourneyNext(combat.index,save.stage,next,packPower,save.autoAdvance,save.autoMode);
     const firstClear=e.global>=save.stage;
@@ -274,7 +285,7 @@ export default function App(){
       bones:prev.bones+e.reward+bonus.bones,essence:prev.essence+e.essence+bonus.essence,
       shards:(prev.shards||0)+e.shards+bonus.shards,daily:creditDaily(prev.daily,{wins:1})},drops);
      const dna=first?grantMutantDNA(rewardSave,e):{ok:false};
-     return recordMastery(dna.ok?dna.save:rewardSave,biomes[e.biome].id,1);
+     return creditCampaignContracts(recordMastery(dna.ok?dna.save:rewardSave,biomes[e.biome].id,1),e,1,wonAt);
     });
     setCombat({...progressed,feed:lines.slice(-8),autoNext:nextAuto,lootDrops:drops,firstClearReward:reward});
    }else{setCombat(progressed);}
@@ -393,6 +404,7 @@ export default function App(){
    {tab==="hunts"&&<HuntsPage save={save} stamina={stamina} packPower={packPower} onHunt={fightTitan} onClaim={claimBiomeMastery}/>}
     {tab==="roster"&&<><div className="page-title"><span>THE SANCTUARY · BESTIARY</span><h1>DINOSAUR COLLECTION</h1><p>Recruit prehistoric creatures, master signature skills and select a battle party of up to three.</p></div><div className="stats"><div><b>{owned}</b><small>DINOSAURS OWNED · {species.length} SPECIES</small></div><div><b>{party.length}/3</b><small>ACTIVE PARTY</small></div><div><b>{money(packPower)}</b><small>PACK POWER</small></div></div><div className="filters"><div>{["All","Owned","EXPANDED ROSTER","Hybrids","Dinosaurs","Fliers","Oceans","Mammals","Deepwilds","Carnivore","Herbivore","Omnivore"].map(f=><button key={f} className={filter===f?"active":""} onClick={()=>setFilter(f)}>{f}</button>)}</div><label><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search dinosaurs"/></label></div><div className="roster">{visible.map(d=>{const s=speciesForDino(d),cost=recruitCost(s);return <article className="dino-card" key={d.id}><div className="dino-art"><Portrait id={speciesIdOf(d)} name={s.species} prime={isPrimeActive(d)}/>{!d.owned&&<div className="lock-overlay"><Lock size={19}/>{save.stage>=s.unlock?"RECRUITABLE":"UNLOCK AT LV "+s.unlock}</div>}</div><div className="dino-head"><small>{s.diet.toUpperCase()} · {s.role.toUpperCase()} <i>{s.rarity.toUpperCase()}</i></small>{s.id.startsWith("ark-")&&<small>PRIMALBOUND · {s.group.toUpperCase()}</small>}<h3>{d.name||s.name}</h3><p>{s.species}{d.generation?" · GEN "+d.generation:""}</p><small>{growthPercent(d)}% GROWTH {isPrimeActive(d)?" · PRIME":d.prime?" · PRIME DORMANT":""}{save.active.includes(d.id)?" · ACTIVE":""}</small></div><div className="growth-mini"><div className="growth-mini-bar"><div style={{width:growthPercent(d)+"%"}}/></div><span>{d.owned&&nextGrowthReward(d)?"NEXT: "+nextGrowthReward(d).at+"% "+nextGrowthReward(d).name:growthPercent(d)>=100?"FULLY GROWN":"GROW TO UNLOCK BOOSTS"}</span></div><div className="skill"><Zap size={14}/><span><b>{s.ability}</b><small>{s.skill.toUpperCase()} SPECIALITY</small></span></div><div className="stats-row"><span><Swords size={14}/> ATK {Math.round(effectiveGrowthStats(d).atk*growthBonuses(d).attack*geneBonuses(d).attack*mutationBonus(d).attack)+equipmentStats(d.id,save.inventory).attack}</span><span><Heart size={14}/> HP {Math.round(effectiveGrowthStats(d).hp*growthBonuses(d).hp*geneBonuses(d).hp*mutationBonus(d).hp)+equipmentStats(d.id,save.inventory).hp}</span></div>{d.owned?<><button disabled={growthPercent(d)>=MAX_GROWTH} onClick={()=>train(d.id)} className="small-action"><ArrowUpCircle size={15}/> {growthPercent(d)>=MAX_GROWTH?"100% · FULLY GROWN":"GROW +1% · "+money(growthCost(d))+" BONES"}</button><button onClick={()=>toggle(d.id)} className={"lineup "+(save.active.includes(d.id)?"in-party":"")}>{save.active.includes(d.id)?"✓ IN BATTLE PARTY":"+ ADD TO BATTLE PARTY"}</button></>:<button onClick={()=>recruit(d.id)} disabled={save.stage<s.unlock} className="small-action">{save.stage>=s.unlock?<>{s.group==="Hybrids"?"EVOLVE IN DNA LAB":"RECRUIT · "+money(cost)+" BONES"}</>:"REACH LEVEL "+s.unlock}</button>}</article>})}</div></>}
    {tab==="camp"&&<CampPage save={save} now={tick} onSelect={chooseActivity} onCollect={claimIdle} onQueue={queueCraft} onClaim={claimCraft} onCancel={cancelCraft} onTonic={drinkStoredTonic}/>}
+   {tab==="contracts"&&<ContractsPage save={save} now={tick} onNavigate={changeTab} onClaimDaily={claimMission} onClaimWeekly={claimWeekly} onClaimCache={claimContractCache}/>}
    {tab==="equipment"&&<EquipmentPage save={save} onEquip={equipToDino} onAutoEquip={autoEquip} onUnequip={removeFromDino} onUpgrade={upgradeItem} onSalvage={salvageItem} onSetLock={lockItem} onFindBoss={n=>{chooseStage(n);changeTab("world");}}/>}
     {tab==="mutations"&&<MutationsPage save={save} onMutate={applyTrait}/>}
     {tab==="genetics"&&<GeneticLab save={save} onRecover={claimPastDNA} onForge={evolveHybrid}/>}

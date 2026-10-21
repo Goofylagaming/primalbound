@@ -1,3 +1,4 @@
+import {weeklyView} from "./weeklyContracts.js";
 import {gatheringPreview,skillProgress,masteryProgress} from './campSkills.js';
 /** Read-only dashboard selectors. No save migration, rewards or account writes. */
 import {biomes, campaignPosition, encounters, idleYield, STAGES_PER_TIER} from './game.js';
@@ -6,7 +7,7 @@ import {BREW_BONES, BREW_HERBS, brewReadyIn} from './staminaRecovery.js';
 import {INVENTORY_CAP} from './equipment.js';
 
 export const OUTPOST_NAV = [
- {label:'Fieldwork', items:[['overview','Outpost','LayoutDashboard'],['world','Expedition','Compass'],['camp','Idle Camp','Pickaxe'],['dungeons','Dungeons','Castle'],['hunts','Titan Hunts','Swords']]},
+ {label:'Fieldwork', items:[['overview','Outpost','LayoutDashboard'],['world','Expedition','Compass'],['camp','Idle Camp','Pickaxe'],['contracts','Field Contracts','ClipboardList'],['dungeons','Dungeons','Castle'],['hunts','Titan Hunts','Swords']]},
  {label:'Your creatures', items:[['roster','Sanctuary','PawPrint'],['growth','Growth','Sprout'],['equipment','Armoury','Shield'],['hatchery','Hatchery','Egg'],['talents','Talents','Star']]},
  {label:'Research & records', items:[['mutations','Gene Traits','Dna'],['genetics','DNA Lab','FlaskConical'],['forge','Prime Forge','Flame'],['legacy','Legacy & Saves','BookOpen']]}
 ];
@@ -39,7 +40,7 @@ export function outpostView(save,now=Date.now()) {
  const eggs=save.hatchery?.eggs||[];
  const restUsed=save.recovery?.day===new Date(now).toISOString().slice(0,10);
  const cooldown=brewReadyIn(save,now);
- return {position,frontier,biome:biomes[position.biome],cleared,tierCleared,tierPercent:tierCleared/STAGES_PER_TIER*100,
+ return {weekly:weeklyView(save,now),position,frontier,biome:biomes[position.biome],cleared,tierCleared,tierPercent:tierCleared/STAGES_PER_TIER*100,
   complete:cleared===encounters.length,job,supplies,cycle,nextYield,
   hasSupplies:supplies.bones+supplies.herbs+supplies.stones>0,
   stamina,nextStamina:staminaNextIn(save.stamina,now),full,contracts,

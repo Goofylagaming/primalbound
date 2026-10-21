@@ -1,3 +1,4 @@
+import {creditWeekly,eligibleWeeklyActions} from "./weeklyContracts.js";
 /** Deterministic, single-player camp progression. Preview never changes a save.
  * Only completed gathering cycles / claimed crafting orders grant experience.
  */
@@ -86,9 +87,13 @@ function settleGathering(save,now){
  const amounts=[preview.reward.bones,preview.reward.herbs,preview.reward.stones];
  if(balances.some((b,i)=>!Number.isFinite(b)||b<0||b+amounts[i]>Number.MAX_SAFE_INTEGER))return {ok:false,reason:'Invalid resource balances. Nothing was collected.'};
  const state=preview.state;
- return {ok:true,preview,save:{...save,bones:balances[0]+amounts[0],
+ const next={...save,bones:balances[0]+amounts[0],
   idle:{...save.idle,last:preview.last,herbs:balances[1]+amounts[1],stones:balances[2]+amounts[2]},
-  campSkills:{...state,skills:{...state.skills,[preview.activity.skill]:preview.nextSkill},partial:{...state.partial,[preview.activity.id]:preview.remainder}}}};
+  campSkills:{...state,skills:{...state.skills,[preview.activity.skill]:preview.nextSkill},partial:{...state.partial,[preview.activity.id]:preview.remainder}}};
+ const stamp=Number.isSafeInteger(save.idle?.last)&&save.idle.last>=0?save.idle.last:now;
+ const firstCompletion=stamp+preview.activity.ms-(state.partial[preview.activity.id]||0);
+ const eligible=eligibleWeeklyActions(save,firstCompletion,preview.activity.ms,preview.cycles,now);
+ return {ok:true,preview,save:creditWeekly(next,{gathering:eligible},now)};
 }
 export function collectGathering(save,now=Date.now()){
  const result=settleGathering(save,now);

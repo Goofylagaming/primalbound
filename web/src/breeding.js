@@ -1,3 +1,4 @@
+import {creditWeekly} from "./weeklyContracts.js";
 /**
  * Breeding & Hatchery: locally saved single-player system.
  * Baby creatures are independently growable, trainable, equipable and battle-ready.
@@ -108,7 +109,7 @@ export function hatchEgg(save,eggId,speciesCatalog,now=Date.now()){
   mutations:egg.inheritedMutation?[egg.inheritedMutation]:[],talents:{ferocity:0,fortitude:0,instinct:0}};
  const next={...save,dinos:[...save.dinos,child],hatchery:{...hatchery,
    eggs:hatchery.eggs.filter(e=>e.id!==eggId),totalHatched:hatchery.totalHatched+1}};
- return {ok:true,child,bonus,save:next};
+ return {ok:true,child,bonus,save:creditWeekly(next,{hatches:1},now)};
 }
 
 /** Hatchlings have persistent identities and may be renamed without affecting lineage or stats. */

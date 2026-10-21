@@ -1,3 +1,4 @@
+import {creditWeekly,eligibleWeeklyActions} from "./weeklyContracts.js";
 /** Timed, resource-reserved workshop orders. Results are granted on explicit
  * collection, never by rendering or by polling. One order at a time.
  */
@@ -75,8 +76,8 @@ export function collectCrafting(save,expectedId,now=Date.now()){
   idle[r.output]=current+quantity;
  }
  const before=normalizeCampSkills(save.campSkills),campSkills=addSkillActions(before,'crafting',r.xp*quantity,quantity);
- return {ok:true,recipe:r,quantity,xp:campSkills.skills.crafting.xp-before.skills.crafting.xp,save:{...save,idle,inventory,
-  campSkills,workshop:{...work,tonics,job:null}}};
+ return {ok:true,recipe:r,quantity,xp:campSkills.skills.crafting.xp-before.skills.crafting.xp,save:creditWeekly({...save,idle,inventory,
+  campSkills,workshop:{...work,tonics,job:null}},{crafting:eligibleWeeklyActions(save,j.startedAt+j.unitMs,j.unitMs,quantity,now)},now)};
 }
 export function cancelCrafting(save,expectedId){
  const work=normalizeWorkshop(save.workshop),j=work.job;

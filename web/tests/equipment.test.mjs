@@ -4,7 +4,7 @@ import {species,newSave,restore,encounters} from "../src/game.js";
 import {combatPower} from "../src/endgame.js";
 import {
  EQUIPMENT,EQUIPMENT_SLOTS,INVENTORY_CAP,gearDefinition,inventoryFresh,normalizeInventory,equipGear,unequipGear,
- equippedItems,equipmentStats,itemNumbers,upgradeGear,salvageGear,rollEncounterLoot,rollDungeonLoot,awardGear,makeGear,autoEquipBest,firstClearGuardianGear,TIER_LEGENDARIES
+ equippedItems,equipmentStats,itemNumbers,upgradeGear,salvageGear,rollEncounterLoot,rollDungeonLoot,awardGear,makeGear,autoEquipBest,firstClearGuardianGear,TIER_LEGENDARIES,hasMutantLootCapacity
 } from "../src/equipment.js";
 const now=1_000_000_000;
 const fresh=()=>newSave(now);
@@ -190,4 +190,13 @@ test("legendary artifacts exist for every expedition tier from 2 to 10",()=>{
  assert.equal(loot.length,1);
  assert.equal(gearDefinition(loot[0].baseId).expeditionTier,mutant.tier);
  assert.equal(firstClearGuardianGear(encounters[0],now).length,0);
+});
+
+test("mutant first-clear equipment is protected against a full inventory",()=>{
+ const boss=encounters.find(x=>x.mutation);
+ const s=fresh(),full={...s,inventory:{...s.inventory,items:Array.from({length:120},(_,i)=>({...makeGear("bone-claws",now),uid:"safe-"+i}))}};
+ assert.equal(hasMutantLootCapacity({...full,stage:boss.global},boss),false);
+ assert.equal(hasMutantLootCapacity({...full,stage:boss.global+1},boss),true);
+ assert.equal(hasMutantLootCapacity({...s,stage:boss.global},boss),true);
+ assert.equal(hasMutantLootCapacity(full,encounters[0]),true);
 });

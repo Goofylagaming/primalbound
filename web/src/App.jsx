@@ -9,7 +9,7 @@ import GeneticLab from "./GeneticLab.jsx";
 import {acquireMutation,enterDungeon,mutationBonus,combatPower} from "./endgame.js";
 import {MutationsPage,DungeonsPage} from "./EndgamePages.jsx";
 import EquipmentPage from "./EquipmentPage.jsx";
-import {equipGear,unequipGear,upgradeGear,salvageGear,awardGear,rollEncounterLoot,rollDungeonLoot,firstClearGuardianGear,equipmentStats,gearDefinition,autoEquipBest} from "./equipment.js";
+import {equipGear,unequipGear,upgradeGear,salvageGear,awardGear,rollEncounterLoot,rollDungeonLoot,firstClearGuardianGear,hasMutantLootCapacity,equipmentStats,gearDefinition,autoEquipBest} from "./equipment.js";
 import {growthBonuses,growthPercent,isPrimeActive,trainGrowth,trainGrowthBulk,awakenPrime,growthCost,MAX_GROWTH,PRIME_GROWTH,nextGrowthReward,effectiveGrowthStats} from "./growth.js";
 import GrowthPage from "./GrowthPage.jsx";
 import {assignTalent,talentBonuses,talentRegen,recordMastery,claimMastery,challengeTitan,titanPowerBonus} from "./legacySystems.js";
@@ -237,6 +237,7 @@ export default function App(){
  }
  function startBattle(index,autoFromVictory=false){
   if(!Number.isInteger(index)||index<1||index>encounters.length||(index>save.stage&&!autoFromVictory)){showMessage("Clear the previous stage first");return;}
+  if(!hasMutantLootCapacity(save,encounters[index-1])){showMessage("Keep two free gear slots before first-clearing a mutated guardian to receive its exclusive equipment.");return;}
   try{setCombat(createBattle(encounters[index-1],party,save));setPaused(false);}
   catch(error){showMessage(error.message||"Unable to start battle");}
  }

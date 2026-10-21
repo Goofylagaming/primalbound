@@ -171,6 +171,11 @@ export function makeGear(baseId,obtainedAt=Date.now()){
    "item-"+obtainedAt.toString(36)+"-"+(++itemSerial).toString(36)+"-"+Math.random().toString(36).slice(2,11);
  return {uid,baseId,level:1,obtainedAt};
 }
+/** Reserve two inventory spaces for a guardian's normal and exclusive drops. */
+export function hasMutantLootCapacity(save,encounter){
+ if(!encounter?.mutation||encounter.global<save.stage)return true;
+ return (save.inventory?.items?.length||0)<=INVENTORY_CAP-2;
+}
 /** Guaranteed once-only tier artifact for the first clear of a mutant guardian. */
 export function firstClearGuardianGear(encounter,now=Date.now()){
  if(!encounter?.mutation||!encounter.boss||!Number.isSafeInteger(encounter.tier)||encounter.tier<2)return [];

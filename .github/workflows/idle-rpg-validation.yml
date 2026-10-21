@@ -1,0 +1,35 @@
+name: Primalbound idle RPG validation
+on:
+  push:
+    branches: [ai/primalbound-idle-rpg-refresh]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install web dependencies
+        working-directory: web
+        run: npm ci --no-audit --no-fund
+      - name: Build and test browser game
+        working-directory: web
+        run: npm run build
+      - name: Test account validation
+        run: node --test server/tests/account-core.test.mjs
+      - name: Package isolated review workspace
+        run: |
+          tar --exclude='.env*' --exclude='*.sqlite*' --exclude='*.db' --exclude='*.pem' --exclude='*.key' -czf /tmp/primalbound-review.tgz web server docs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: primalbound-review
+          path: /tmp/primalbound-review.tgz
+          retention-days: 1
+          if-no-files-found: error

@@ -1,11 +1,6 @@
-/**
- * Extra ARK: Survival Evolved-era creature inspirations. These are original
- * Primalbound stat/ability profiles; no ARK art, models or game assets are used.
- *
- * Only distinct recruitable species/archetypes, not Alpha/Tek/Aberrant colour
- * variants. "Category" is a browsing aid, not a scientific taxonomy.
- *
- * Format: name | diet | role | skill | stageUnlock | rarity | baseHP | baseATK
+/** Expanded prehistoric roster and original Primalbound fantasy creatures.
+ * Legacy internal IDs are retained so existing accounts keep their investments.
+ * Creature names, abilities and stats are standalone Primalbound content.
  */
 const groups={
  "Dinosaurs":`
@@ -15,7 +10,7 @@ Carcharodontosaurus|Carnivore|Apex|execute|700|Legendary|395|72
 Diplodocus|Herbivore|Support|rally|65|Rare|410|17
 Megalosaurus|Carnivore|Ambusher|ambush|275|Epic|265|46
 Microraptor|Carnivore|Scout|dodge|55|Rare|105|21
-Morellatops|Herbivore|Tank|guard|130|Rare|260|18
+Duneback Ceratops|Herbivore|Tank|guard|130|Rare|260|18
 Pegomastax|Omnivore|Scout|crit|35|Common|93|17
 Yutyrannus|Carnivore|Support|rally|420|Legendary|320|49
 Titanosaur|Herbivore|Guardian|guard|1600|Legendary|1120|97
@@ -41,7 +36,7 @@ Tapejara|Carnivore|Scout|dodge|155|Epic|170|28
 Lymantria|Herbivore|Debuffer|venom|230|Rare|190|19
 Snow Owl|Carnivore|Support|heal|1350|Epic|260|39
 Desmodus|Carnivore|Ambusher|regen|2200|Legendary|315|59
-Fjordhawk|Carnivore|Scout|dodge|2500|Epic|160|39
+Frostwing Hunter|Carnivore|Scout|dodge|2500|Epic|160|39
 Sinomacrops|Carnivore|Support|rally|1400|Rare|120|25
 Phoenix|Carnivore|Striker|burst|3400|Legendary|420|102
 Griffin|Carnivore|Hunter|crit|2300|Legendary|390|81
@@ -66,8 +61,8 @@ Sabertooth Salmon|Carnivore|Scout|haste|41|Common|100|16
 Coelacanth|Carnivore|Support|regen|10|Common|104|11
 Piranha|Carnivore|Striker|bleed|24|Common|95|18
 Megachelon|Herbivore|Guardian|guard|2800|Legendary|870|40
-Astrodelphis|Carnivore|Scout|haste|6800|Legendary|315|112
-Astrocetus|Carnivore|Guardian|guard|7900|Legendary|1050|123
+Starwake Leviathan|Carnivore|Scout|haste|6800|Legendary|315|112
+Nebular Titan|Carnivore|Guardian|guard|7900|Legendary|1050|123
 `,
  "Mammals":`
 Andrewsarchus|Omnivore|Brawler|armorBreak|1150|Epic|345|48
@@ -94,7 +89,7 @@ Sabertooth|Carnivore|Striker|bleed|195|Rare|220|37
 Thylacoleo|Carnivore|Ambusher|ambush|390|Epic|294|49
 Woolly Rhino|Herbivore|Brawler|burst|390|Epic|475|48
 Dinopithecus|Omnivore|Striker|crit|3100|Epic|320|53
-Ferox|Omnivore|Striker|burst|4600|Legendary|275|76
+Feral Morph|Omnivore|Striker|burst|4600|Legendary|275|76
 `,
  "Ancient Wildlife":`
 Achatina|Herbivore|Tank|guard|17|Common|126|9
@@ -107,37 +102,37 @@ Pulmonoscorpius|Carnivore|Debuffer|venom|108|Rare|200|26
 Titanomyrma|Carnivore|Striker|ambush|22|Common|95|13
 Rhyniognatha|Carnivore|Hunter|splash|3950|Legendary|430|82
 `,
- "Aberration":`
+ "Deepwilds":`
 Basilisk|Carnivore|Debuffer|venom|2300|Legendary|575|67
-Rock Drake|Carnivore|Ambusher|ambush|3400|Legendary|390|82
-Ravager|Carnivore|Striker|bleed|1250|Epic|240|40
-Reaper King|Carnivore|Apex|execute|4500|Legendary|790|102
+Obsidian Glider|Carnivore|Ambusher|ambush|3400|Legendary|390|82
+Riftclaw Hunter|Carnivore|Striker|bleed|1250|Epic|240|40
+Abyssal Reaver|Carnivore|Apex|execute|4500|Legendary|790|102
 Karkinos|Carnivore|Tank|guard|3200|Epic|460|44
-Bulbdog|Omnivore|Support|rally|1100|Common|129|13
-Shinehorn|Herbivore|Support|heal|1300|Rare|140|15
-Featherlight|Herbivore|Scout|dodge|1450|Rare|130|20
-Glowtail|Carnivore|Scout|dodge|1250|Rare|128|21
-Nameless|Carnivore|Ambusher|ambush|2000|Rare|215|36
-Seeker|Carnivore|Striker|haste|2150|Epic|188|38
+Glowmuzzle|Omnivore|Support|rally|1100|Common|129|13
+Dawnspike|Herbivore|Support|heal|1300|Rare|140|15
+Lumenfeather|Herbivore|Scout|dodge|1450|Rare|130|20
+Cindertail|Carnivore|Scout|dodge|1250|Rare|128|21
+Hollow Wraith|Carnivore|Ambusher|ambush|2000|Rare|215|36
+Nightward Stalker|Carnivore|Striker|haste|2150|Epic|188|38
 `,
- "Mythic and Genesis":`
+ "Mythic Beasts":`
 Rock Elemental|Omnivore|Guardian|thorns|1900|Legendary|920|55
-Gacha|Omnivore|Support|regen|2100|Epic|275|28
-Gasbags|Herbivore|Tank|guard|2900|Rare|430|26
-Managarmr|Carnivore|Striker|burst|3900|Legendary|410|89
-Velonasaur|Carnivore|Striker|bleed|3500|Epic|260|57
-Magmasaur|Carnivore|Guardian|splash|4900|Legendary|780|105
-Bloodstalker|Carnivore|Ambusher|venom|5200|Legendary|330|80
-Maewing|Omnivore|Support|heal|5000|Epic|255|35
-Noglin|Carnivore|Debuffer|venom|5500|Epic|155|72
-Shadowmane|Carnivore|Ambusher|crit|6000|Legendary|485|98
-Voidwyrm|Carnivore|Apex|burst|8500|Legendary|590|154
+Amber Harvester|Omnivore|Support|regen|2100|Epic|275|28
+Skybellower|Herbivore|Tank|guard|2900|Rare|430|26
+Frostmaw Drifter|Carnivore|Striker|burst|3900|Legendary|410|89
+Spineshot Hunter|Carnivore|Striker|bleed|3500|Epic|260|57
+Magmajaw Colossus|Carnivore|Guardian|splash|4900|Legendary|780|105
+Sanguine Weaver|Carnivore|Ambusher|venom|5200|Legendary|330|80
+Windglide Beast|Omnivore|Support|heal|5000|Epic|255|35
+Brainleech|Carnivore|Debuffer|venom|5500|Epic|155|72
+Nightshade Prowler|Carnivore|Ambusher|crit|6000|Legendary|485|98
+Voidscale Drake|Carnivore|Apex|burst|8500|Legendary|590|154
 Fenrir|Carnivore|Apex|crit|7500|Legendary|530|120
-Enforcer|Omnivore|Striker|haste|4800|Epic|310|52
-Mek|Omnivore|Guardian|guard|6800|Legendary|1100|116
-Tek Stryder|Herbivore|Support|rally|7100|Legendary|650|86
+Sentinel Construct|Omnivore|Striker|haste|4800|Epic|310|52
+Ironwalker Titan|Omnivore|Guardian|guard|6800|Legendary|1100|116
+Runestrider|Herbivore|Support|rally|7100|Legendary|650|86
 Wyvern|Carnivore|Apex|burst|5500|Legendary|670|104
-Crystal Wyvern|Carnivore|Scout|crit|6100|Legendary|440|99
+Prism Wyvern|Carnivore|Scout|crit|6100|Legendary|440|99
 `
 };
 const signature={
@@ -148,11 +143,11 @@ const signature={
  rally:"Battle Cry",splash:"Sweeping Strike",haste:"Relentless Rush"
 };
 const slug=name=>name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-export const ARK_EXPANSION_SPECIES=Object.entries(groups).flatMap(([group,lines])=>
+export const EXPANDED_SPECIES=Object.entries(groups).flatMap(([group,lines])=>
  lines.trim().split("\n").map(line=>{
   const [species,diet,role,skill,unlock,rarity,hp,atk]=line.trim().split("|");
   return {id:"ark-"+slug(species),species,name:species,diet,role,skill,
    ability:signature[skill]||"Primal Strike",hp:Number(hp),atk:Number(atk),
-   unlock:Number(unlock),rarity,group,origin:"ARK-inspired"};
+   unlock:Number(unlock),rarity,group,origin:"Primalbound"};
  }));
-export const ARK_EXPANSION_GROUPS=Object.keys(groups);
+export const EXPANDED_GROUPS=Object.keys(groups);

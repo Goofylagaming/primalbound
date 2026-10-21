@@ -1,28 +1,28 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {ARK_EXPANSION_SPECIES,ARK_EXPANSION_GROUPS} from "../src/arkRoster.js";
+import {EXPANDED_SPECIES,EXPANDED_GROUPS} from "../src/prehistoricRoster.js";
 import {species,newSave,restore,encounters} from "../src/game.js";
 import {HATCHERY_OFFSPRING_CAP} from "../src/breeding.js";
 
-test("ARK-inspired roster is broad, unique and browseable",()=>{
- assert.ok(ARK_EXPANSION_SPECIES.length>=100,"At least 100 additional creature archetypes");
- assert.ok(ARK_EXPANSION_GROUPS.length>=6);
+test("expanded Primalbound roster is broad, unique and browseable",()=>{
+ assert.ok(EXPANDED_SPECIES.length>=100,"At least 100 additional creature archetypes");
+ assert.ok(EXPANDED_GROUPS.length>=6);
  assert.equal(new Set(species.map(s=>s.id)).size,species.length);
- assert.equal(new Set(ARK_EXPANSION_SPECIES.map(s=>s.species)).size,ARK_EXPANSION_SPECIES.length);
- for(const s of ARK_EXPANSION_SPECIES){
+ assert.equal(new Set(EXPANDED_SPECIES.map(s=>s.species)).size,EXPANDED_SPECIES.length);
+ for(const s of EXPANDED_SPECIES){
   assert.ok(s.id.startsWith("ark-"));
   assert.ok(s.species&&s.ability);
   assert.ok(["Carnivore","Herbivore","Omnivore"].includes(s.diet));
   assert.ok(["Common","Rare","Epic","Legendary"].includes(s.rarity));
-  assert.ok(ARK_EXPANSION_GROUPS.includes(s.group));
-  assert.equal(s.origin,"ARK-inspired");
+  assert.ok(EXPANDED_GROUPS.includes(s.group));
+  assert.equal(s.origin,"Primalbound");
   assert.ok(Number.isInteger(s.unlock)&&s.unlock>=1&&s.unlock<=10000);
   assert.ok(s.hp>0&&s.atk>0);
  }
  assert.ok(species.some(s=>s.species==="Carcharodontosaurus"));
  assert.ok(species.some(s=>s.species==="Mosasaurus"));
  assert.ok(species.some(s=>s.species==="Yutyrannus"));
- assert.ok(species.some(s=>s.species==="Shadowmane"));
+ assert.ok(species.some(s=>s.species==="Nightshade Prowler"));
  assert.ok(species.some(s=>s.species==="Amargasaurus"));
  assert.ok(species.some(s=>s.species==="Rock Drake"));
  assert.ok(species.some(s=>s.species==="Brontosaurus"));

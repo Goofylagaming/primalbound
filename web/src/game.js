@@ -3,7 +3,7 @@ import {MUTATIONS,MUTATION_LIMIT,DUNGEONS} from "./endgame.js";
 import {inventoryFresh,normalizeInventory} from "./equipment.js";
 import {normalizeTalents,normalizeMastery,normalizeTitans} from "./legacySystems.js";
 import {freshHatchery,normalizeHatchery,normalizeOffspring} from "./breeding.js";
-import {ARK_EXPANSION_SPECIES} from "./arkRoster.js";
+import {EXPANDED_SPECIES} from "./prehistoricRoster.js";
 import {mutantForStage} from "./mutantBosses.js";
 // Independent Primalbound campaign catalog. No Floot imports.
 export const species=[
@@ -56,7 +56,7 @@ export const species=[
 ["pachyrhino","Pachyrhinosaurus","Bulwark","Herbivore","Tank","guard","Stone Nose",245,19,58,"Rare"],
 ["protoceratops","Protoceratops","Tumble","Herbivore","Support","rally","Little Herd",144,16,33,"Common"],
 ["monolopho","Monolophosaurus","Crestfang","Carnivore","Debuffer","venom","Crest Venom",177,26,119,"Epic"]
-].map(([id,species,name,diet,role,skill,ability,hp,atk,unlock,rarity])=>({id,species,name,diet,role,skill,ability,hp,atk,unlock,rarity,group:"Dinosaurs",origin:"Primalbound"})).concat(ARK_EXPANSION_SPECIES);
+].map(([id,species,name,diet,role,skill,ability,hp,atk,unlock,rarity])=>({id,species,name,diet,role,skill,ability,hp,atk,unlock,rarity,group:"Dinosaurs",origin:"Primalbound"})).concat(EXPANDED_SPECIES);
 
 const assetBase="https://primalbound-game.floot.app/_cdn/static/";
 export const art={

@@ -1,5 +1,5 @@
 import {randomBytes,randomUUID,scrypt as cryptoScrypt,timingSafeEqual,createHash} from "node:crypto";
-import {ARK_EXPANSION_SPECIES} from "../web/src/arkRoster.js";
+import {EXPANDED_SPECIES} from "../web/src/prehistoricRoster.js";
 import {promisify} from "node:util";
 const scrypt=promisify(cryptoScrypt);
 export const USERNAME_PATTERN=/^[A-Za-z][A-Za-z0-9_]{2,23}$/;

@@ -20,6 +20,7 @@ func _ready() -> void:
 	collision_layer = 4
 	collision_mask = 1
 	floor_snap_length = 0.45
+	floor_max_angle = deg_to_rad(50.0)
 	_create_collision()
 	_create_visual()
 	_create_navigation_agent()
@@ -35,7 +36,6 @@ func _create_collision() -> void:
 	collision.name = "RaptorCollision"
 	collision.shape = shape
 	collision.position = Vector3(0, 0.72, 0)
-	collision.rotation_degrees = Vector3(90, 0, 0)
 	add_child(collision)
 
 func _create_visual() -> void:
@@ -71,8 +71,11 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var desired_position := player.global_position + player.global_transform.basis * Vector3(1.65, 0, 2.55)
-	var player_distance := global_position.distance_to(player.global_position)
-	if player_distance > teleport_distance:
+	var player_distance_2d := Vector2(
+		global_position.x - player.global_position.x,
+		global_position.z - player.global_position.z
+	).length()
+	if player_distance_2d > teleport_distance:
 		global_position = desired_position + Vector3(0, 0.15, 0)
 		velocity = Vector3.ZERO
 
@@ -81,23 +84,15 @@ func _physics_process(delta: float) -> void:
 		_agent.target_position = desired_position
 		_target_refresh = 0.16
 
+	var offset_to_slot := desired_position - global_position
+	offset_to_slot.y = 0.0
+	var distance_to_slot := offset_to_slot.length()
 	var desired_velocity := Vector3.ZERO
-	var distance_to_slot := global_position.distance_to(desired_position)
-	if distance_to_slot > follow_start_distance:
-		var next_position := desired_position
-		if _agent.is_target_reachable() and not _agent.is_navigation_finished():
-			var navigation_next := _agent.get_next_path_position()
-			var navigation_offset := navigation_next - global_position
-			navigation_offset.y = 0.0
-			if navigation_offset.length_squared() > 0.0004:
-				next_position = navigation_next
-		var direction := next_position - global_position
-		direction.y = 0.0
-		if direction.length_squared() > 0.001:
-			direction = direction.normalized()
-			desired_velocity = direction * move_speed
-			var target_yaw := atan2(-direction.x, -direction.z)
-			rotation.y = lerp_angle(rotation.y, target_yaw, minf(1.0, delta * 9.0))
+	if distance_to_slot > follow_start_distance and distance_to_slot > 0.001:
+		var direction := offset_to_slot / distance_to_slot
+		desired_velocity = direction * move_speed
+		var target_yaw := atan2(-direction.x, -direction.z)
+		rotation.y = lerp_angle(rotation.y, target_yaw, minf(1.0, delta * 9.0))
 	elif distance_to_slot <= follow_stop_distance:
 		desired_velocity = Vector3.ZERO
 

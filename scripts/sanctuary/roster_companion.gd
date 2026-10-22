@@ -24,14 +24,30 @@ func configure_profile(profile: Dictionary) -> void:
 	move_speed = maxf(4.0, float(profile.get("move_speed", 9.5)))
 	name = display_name.replace(" ", "") + "Companion"
 	pending_hit = null
+	hit_clock = 0.0
 	attack_cooldown = 0.0
+
+	var visual_role := str(profile.get("visual_role", "raptor"))
+	# Ember is already created by the inherited controller. Reuse an existing
+	# matching visual so startup never tears down an AnimationPlayer mid-frame.
+	if is_instance_valid(_visual_root) and _visual_root.kind == visual_role:
+		_visual_root.name = display_name + "Model"
+		return
+
+	# A queued-for-deletion ActorVisual can still receive one physics callback
+	# after it leaves the tree. Stop it and free it synchronously before the new
+	# companion visual is installed, otherwise its detached AnimationPlayer may
+	# attempt to play with a null animation tree.
 	if is_instance_valid(_visual_root):
-		remove_child(_visual_root)
-		_visual_root.queue_free()
+		_visual_root.set_physics_process(false)
+		if _visual_root.get_parent() == self:
+			remove_child(_visual_root)
+		_visual_root.free()
+
 	_visual_root = ActorVisual.new()
 	_visual_root.name = display_name + "Model"
 	add_child(_visual_root)
-	_visual_root.configure(str(profile.get("visual_role", "raptor")))
+	_visual_root.configure(visual_role)
 
 func _physics_process(delta: float) -> void:
 	_time += delta

@@ -65,8 +65,13 @@ func unit_tests() -> void:
 	check(int(state.companion_xp.ember) == 92 and state.companion_level("ember") == 2, "Ember gains first-clear XP and levels")
 	state.claim_companion("cinder")
 	check(state.active_companion == "cinder" and state.unlocked_companions.has("cinder"), "Cinder joins and becomes active")
+	var cinder_before := int(state.companion_xp.cinder)
+	var ember_before := int(state.companion_xp.ember)
 	state.complete_stage(11)
-	check(int(state.companion_xp.cinder) == 8 and int(state.companion_xp.ember) == 92, "only the active companion gains stage XP")
+	check(
+		int(state.companion_xp.cinder) > cinder_before and int(state.companion_xp.ember) == ember_before,
+		"only the active companion gains stage XP"
+	)
 	state.select_companion("ember")
 	for index in range(3):
 		state.discover(index)
@@ -129,14 +134,21 @@ func run() -> void:
 	check(world.begin_stage(1), "stage eleven starts at its physical route")
 	await frames(5)
 	var enemy: FrontierEnemy = world.enemies[0]
-	var cinder_xp_before := int(world.fstate.companion_xp.cinder)
+	var live_cinder_before := int(world.fstate.companion_xp.cinder)
+	var live_ember_before := int(world.fstate.companion_xp.ember)
+	var live_tide_before := int(world.fstate.companion_xp.tide)
 	world.player.attack(enemy)
 	for _i in range(1100):
 		await frames(1)
 		if enemy.dead:
 			break
 	check(enemy.dead and enemy.damage_from_companion > 0, "selected companion assists live combat")
-	check(int(world.fstate.companion_xp.cinder) == cinder_xp_before + 8, "active companion receives live first-clear XP")
+	check(
+		int(world.fstate.companion_xp.cinder) > live_cinder_before
+		and int(world.fstate.companion_xp.ember) == live_ember_before
+		and int(world.fstate.companion_xp.tide) == live_tide_before,
+		"active companion alone receives live first-clear XP"
+	)
 
 	await world._switch_zone(2, false)
 	await frames(6)

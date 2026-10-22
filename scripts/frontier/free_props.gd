@@ -2,8 +2,23 @@ class_name FreeProps
 extends RefCounted
 ## CC0 KayKit Dungeon Remastered 1.0. Licence and upstream hashes ship with assets.
 const FILES:={"chest":"chest.glb","reliquary":"chest_gold.glb","barrel":"barrel_large.gltf.glb","crates":"crates_stacked.gltf.glb","table":"table_long.gltf.glb","bottle":"bottle_A_green.gltf.glb","coins":"coin_stack_medium.gltf.glb","pillar":"pillar_decorated.gltf.glb","rubble":"rubble_large.gltf.glb","torch":"torch_mounted.gltf.glb","floor":"floor_tile_large.gltf.glb","wall":"wall.gltf.glb","banner":"banner_green.gltf.glb","shelf":"shelf_small.gltf.glb","trunk":"trunk_large_A.gltf.glb"}
-static var bounds: Dictionary={}
-static var scenes: Dictionary={}
+const CACHE_KEY := "primalbound_free_prop_cache"
+
+static func _cache() -> Dictionary:
+	# SceneTree-owned cache avoids static-script self-retention during shutdown.
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null: return {"bounds":{}, "scenes":{}}
+	if not tree.root.has_meta(CACHE_KEY): tree.root.set_meta(CACHE_KEY,{"bounds":{}, "scenes":{}})
+	return tree.root.get_meta(CACHE_KEY)
+
+static func mesh_bounds(id: String) -> AABB:
+	var cache := _cache()
+	return cache.bounds.get(id,AABB())
+
+static func release_cache() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree != null and tree.root.has_meta(CACHE_KEY): tree.root.remove_meta(CACHE_KEY)
+
 
 static func _aabb(node: Node,transform: Transform3D=Transform3D.IDENTITY) -> AABB:
 	if node is Node3D: transform=transform*node.transform
@@ -16,6 +31,9 @@ static func _aabb(node: Node,transform: Transform3D=Transform3D.IDENTITY) -> AAB
 
 static func add(parent: Node,id: String,pos: Vector3,height: float=1.0,yaw: float=0) -> Node3D:
 	if not FILES.has(id): return null
+	var cache := _cache()
+	var scenes: Dictionary = cache.scenes
+	var bounds: Dictionary = cache.bounds
 	if not scenes.has(id): scenes[id]=load("res://assets/kaykit_dungeon/"+FILES[id])
 	var instance: Node3D=scenes[id].instantiate()
 	if not bounds.has(id): bounds[id]=_aabb(instance)

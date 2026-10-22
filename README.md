@@ -1,54 +1,29 @@
-# Primalbound World — M5 / The Living Sanctuary
+# Primalbound World — M6 / The Ten Expeditions
 
-Standalone offline Godot 4.7.2 3D RPG prototype for Windows. A human explorer
-travels with one dinosaur companion while the wider recruited roster lives at
-the Mosswatch Sanctuary.
+Standalone offline Godot 4.7.2 3D dinosaur-companion RPG for Windows.
+Developed only on `ai/primalbound-world-m6`; no browser-game branch or backend is
+modified. Extract the Windows ZIP and run `PrimalboundWorld.exe`.
 
-M5 retains M4's three explorable regions, towns, merchants, shared storage,
-150-stage campaign and three dungeons, then adds persistent companion
-recruitment, swapping, personal XP, levels and three combat roles.
+**Tab > tier + biome > Explore this map** visits all 200 simple regional maps.
+Twenty biomes appear in every tier. Five route sites per map support a full
+10,000-encounter catalogue (1,000 per tier, 50 per biome). Exploration is open;
+campaign progression remains sequential. R opens clickable local walking routes.
 
-This is **not** the live browser game or its account/save backend. Development
-is isolated on `ai/primalbound-world-m5`. M5 writes only
-`user://m5_progress.json`; M4 and browser saves are not read or overwritten.
+Maps reuse four route-layout families with deterministic variation, terrain
+palettes and placeholder scenery. All dungeons share a starter layout. These are
+playable blockouts, not 200 handcrafted maps. Town services, shared bank, upgrades,
+Sanctuary roster, personal companion XP and saved progress are retained.
 
-## Play / controls
+M6 uses `user://m6_progress.json`; explicit M5 import is available in the pause
+menu with confirmation and backup. No automatic overwrite of older saves.
 
-Extract the Windows ZIP into a new folder and run `PrimalboundWorld.exe`.
+## Build and verify
 
-- Left click: move, interact or attack.
-- Right drag / wheel: rotate camera / zoom.
-- Tab: world atlas. R: local routes.
-- K: companion journal. Recruit and swap at the Mosswatch Sanctuary.
-- H: Field Dressing. I/J: pack/journal. M: sound.
-- F5/F9: local save/load. Esc: pause.
+Open project.godot in Godot 4.7.2. Install matching Windows export templates.
+`python scripts/verify_m6.py --godot <path-to-godot>` runs the complete source
+regression set, including original M3, M4, M5 and new M6 suites and reload tests.
+On Windows, `scripts/run_tests.ps1` and `scripts/build_windows.ps1` provide the
+same checks and packaging. See `docs/PLAYTEST_M6.md` and `docs/BUILD_STATUS.md`.
 
-See `docs/PLAYTEST_M5.md` for the recommended route and current limitations.
-
-## M5 companion roster
-
-- **Ember / Velociraptor / Vanguard** — balanced starter.
-- **Cinder / juvenile Tyrannosaurus / Breaker** — heavy, slower attacks;
-  recruit after clearing stage 10.
-- **Tide / Austroraptor / Skirmisher** — rapid attacks; recruit after surveying
-  all three landmarks and earning one dungeon seal.
-
-Each companion keeps personal XP. Only the active companion earns first-clear
-stage, landmark and dungeon XP. Cinder and Tide currently use the licensed
-rex/raptor placeholder archetypes already in the prototype.
-
-## Build and test
-
-Open `project.godot` with Godot 4.7.2. Install matching export templates, then
-run `scripts/build_windows.ps1` on Windows.
-
-```text
-godot --headless --path . --editor --quit
-godot --headless --path . --fixed-fps 60 -- --self-test
-godot --headless --path . --fixed-fps 60 -- --presentation-test
-godot --headless --path . --fixed-fps 60 -- --sanctuary-test
-godot --headless --path . -- --sanctuary-reload
-```
-
-CI repeats source checks, exports the Windows executable, and runs the Sanctuary
-suite again against the packaged executable. See `docs/BUILD_STATUS_M5.md`.
+New code lives in `scripts/expedition/`. The older scenes remain available for
+regression testing. No paid assets or hosted services are required.

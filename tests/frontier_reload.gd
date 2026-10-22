@@ -7,7 +7,7 @@ func run() -> void:
 	if data.is_empty():
 		push_error("FRONTIER PERSISTENCE FAIL: checkpoint missing")
 		get_tree().quit(1);return
-	var world: Node=load("res://scenes/frontier.tscn").instantiate();add_child(world)
+	var world: Node=load("res://scenes/frontier_m4.tscn").instantiate();add_child(world)
 	while not world.ready_for_play: await get_tree().physics_frame
 	var ok: bool=world.apply_snapshot(data)
 	while world.transitioning: await get_tree().physics_frame

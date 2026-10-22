@@ -1,6 +1,16 @@
 extends Node
 
 func _ready() -> void:
+	for mode in ["expedition-test", "expedition-reload", "expedition-capture", "expedition-travel-test"]:
+		if OS.get_cmdline_user_args().has("--"+mode):
+			var path: String = "res://tests/" + mode.replace("-", "_") + ".gd"
+			var runner := load(path) as Script
+			if runner == null or not runner.can_instantiate():
+				push_error("Cannot start test: " + path)
+				get_tree().quit(1)
+				return
+			add_child(runner.new())
+			return
 	if OS.get_cmdline_user_args().has("--sanctuary-test"):
 		add_child(load("res://tests/sanctuary_test.gd").new())
 		return
@@ -28,4 +38,4 @@ func _ready() -> void:
 	elif OS.get_cmdline_user_args().has("--capture"):
 		add_child(load("res://tests/capture.gd").new())
 	else:
-		add_child(load("res://scenes/frontier.tscn").instantiate())
+		add_child(load("res://scenes/expedition.tscn").instantiate())

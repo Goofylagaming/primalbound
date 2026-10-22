@@ -21,6 +21,11 @@ try {
     Invoke-GodotCheck -Arguments @("--headless", "--path", ".", "--fixed-fps", "60", "--", "--presentation-test") -RequiredText "[Primalbound World] PRESENTATION PASS:"
     Invoke-GodotCheck -Arguments @("--headless", "--path", ".", "--fixed-fps", "60", "--", "--sanctuary-test") -RequiredText "[Primalbound World] SANCTUARY PASS:"
     Invoke-GodotCheck -Arguments @("--headless", "--path", ".", "--", "--sanctuary-reload") -RequiredText "[Primalbound World] SANCTUARY PERSISTENCE PASS:"
+    Invoke-GodotCheck -Arguments @("--headless", "--path", ".", "--fixed-fps", "60", "--", "--frontier-test") -RequiredText "[Primalbound World] FRONTIER PASS:"
+    Invoke-GodotCheck -Arguments @("--headless", "--path", ".", "--fixed-fps", "60", "--", "--frontier-reload") -RequiredText "[Primalbound World] FRONTIER PERSISTENCE PASS:"
+    Invoke-GodotCheck -Arguments @("--headless", "--path", ".", "--fixed-fps", "60", "--", "--expedition-test") -RequiredText "[Primalbound World] EXPEDITION PASS:"
+    Invoke-GodotCheck -Arguments @("--headless", "--path", ".", "--fixed-fps", "60", "--", "--expedition-reload") -RequiredText "[Primalbound World] EXPEDITION PERSISTENCE PASS:"
+    Invoke-GodotCheck -Arguments @("--headless", "--path", ".", "--fixed-fps", "60", "--", "--expedition-travel-test") -RequiredText "[Primalbound World] EXPEDITION TRAVEL PASS:"
 } finally {
     Pop-Location
 }

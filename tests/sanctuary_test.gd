@@ -85,7 +85,7 @@ func unit_tests() -> void:
 	original = state.snapshot()
 	state.select_companion("unknown")
 	check(state.snapshot() == original, "unknown companion selection is atomic")
-	check(SanctuarySave.PATH != FrontierSave.PATH, "M5 save path is isolated from M4")
+	check(SanctuarySave.SAVE_PATH != FrontierSave.PATH, "M5 save path is isolated from M4")
 
 func run() -> void:
 	print("[Primalbound World] M5 Sanctuary regression")
@@ -100,7 +100,7 @@ func run() -> void:
 	check(world.companion.companion_id == "ember" and world.companion._visual_root.kind == "raptor", "Ember is rendered at expedition start")
 	var sanctuary := point("sanctuary")
 	check(sanctuary != null and sanctuary is SanctuaryPoint, "physical Mosswatch Sanctuary exists")
-	check(SanctuarySave.PATH == "user://m5_progress.json", "runtime writes the M5 checkpoint only")
+	check(SanctuarySave.SAVE_PATH == "user://m5_progress.json", "runtime writes the M5 checkpoint only")
 
 	var active_before: String = world.fstate.active_companion
 	world.select_companion("cinder")
@@ -154,7 +154,7 @@ func run() -> void:
 	await frames(6)
 	var data: Dictionary = world.snapshot()
 	check(SanctuarySave.valid(data), "live M5 state passes strict save validation")
-	check(data.version == 5 and data.state.active_companion == "cinder", "snapshot records M5 version and active companion")
+	check(data.version == SanctuarySave.SAVE_VERSION and data.state.active_companion == "cinder", "snapshot records M5 version and active companion")
 	check(data.state.unlocked_companions.size() == 3, "snapshot records complete Sanctuary roster")
 
 	var bad := data.duplicate(true)

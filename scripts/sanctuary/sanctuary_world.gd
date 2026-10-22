@@ -145,13 +145,13 @@ func respawn_player() -> void:
 	call_deferred("_switch_zone", region, false)
 
 func snapshot() -> Dictionary:
-	var p := player.global_position
+	var position := player.global_position
 	return {
-		"version": SanctuarySave.VERSION,
+		"version": SanctuarySave.SAVE_VERSION,
 		"state": fstate.snapshot(),
 		"region": region,
 		"dungeon": in_dungeon,
-		"position": [p.x, p.y, p.z],
+		"position": [position.x, position.y, position.z],
 		"health": maxf(1, player.health)
 	}
 
@@ -164,7 +164,7 @@ func save_progress(manual: bool = true) -> bool:
 		if manual:
 			player.emit_status("Unreadable M5 save protected. Confirm New expedition before overwriting it.")
 		return false
-	var ok := frontier_store.write_save(snapshot())
+	var ok: bool = frontier_store.write_save(snapshot())
 	if is_instance_valid(hud):
 		hud.save_status = (
 			"Saved locally / " + Time.get_time_string_from_system()
@@ -182,7 +182,10 @@ func load_progress(manual: bool = true) -> bool:
 		return false
 	var data := frontier_store.load_save()
 	if data.is_empty():
-		save_blocked = FileAccess.file_exists(SanctuarySave.PATH) or FileAccess.file_exists(SanctuarySave.PATH + ".bak")
+		save_blocked = (
+			FileAccess.file_exists(SanctuarySave.SAVE_PATH)
+			or FileAccess.file_exists(SanctuarySave.SAVE_PATH + ".bak")
+		)
 		if manual or save_blocked:
 			player.emit_status(frontier_store.last_error)
 		if save_blocked:
@@ -203,8 +206,8 @@ func _restore_progress(data: Dictionary) -> void:
 	fstate.restore(data.state)
 	await _switch_zone(int(data.region), false, false)
 	if not data.dungeon:
-		var p := Vector3(float(data.position[0]), float(data.position[1]), float(data.position[2]))
-		player.global_position = WorldNavigation.nearest(player, p) + Vector3(0, 0.1, 0)
+		var position := Vector3(float(data.position[0]), float(data.position[1]), float(data.position[2]))
+		player.global_position = WorldNavigation.nearest(player, position) + Vector3(0, 0.1, 0)
 		companion.global_position = WorldNavigation.nearest(
 			player,
 			player.global_position + Vector3(2, 0, 1)

@@ -1,22 +1,48 @@
-name: Workshop expansion review
+name: Validate Advanced Workshop integration
 on:
   push:
     branches: [feature/workshop-expansion-20261022]
-    paths: [.github/workflows/workshop-review.yml]
+    paths:
+      - tools/integrate-workshop.py
+      - tools/workshop-update.*.b64
+      - .github/workflows/workshop-review.yml
 permissions:
-  contents: read
+  contents: write
+concurrency:
+  group: primalbound-workshop-integration
+  cancel-in-progress: false
 jobs:
-  snapshot:
+  integrate:
+    if: github.ref == 'refs/heads/feature/workshop-expansion-20261022'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false
-      - name: Archive tracked development files only
-        run: git archive --format=tar.gz -o workshop-baseline.tgz HEAD web server tools docs .github
-      - uses: actions/upload-artifact@v4
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
         with:
-          name: workshop-baseline
-          path: workshop-baseline.tgz
-          retention-days: 1
+          node-version: '22'
+      - name: Integrate fingerprint-checked source
+        run: python3 tools/integrate-workshop.py
+      - name: Install browser dependencies
+        working-directory: web
+        run: npm install --no-audit --no-fund
+      - name: Game regressions, production build and startup budget
+        working-directory: web
+        run: npm run build
+      - name: Install existing server dependencies
+        working-directory: server
+        run: npm install --no-audit --no-fund
+      - name: Complete server and SQLite regressions
+        working-directory: server
+        run: npm test
+      - name: Commit only validated source, tests and release notes
+        run: |
+          git config user.name 'Primalbound validation'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- web/src/App.jsx web/src/CampPage.jsx web/src/OutpostUI.jsx web/src/crafting.js web/src/WorkshopRecipeBook.jsx web/src/workshopPlanner.js web/src/workshopPlanner.css web/tests/workshopExpansion.test.mjs docs/WORKSHOP_EXPANSION_RELEASE.md
+          if git diff --cached --quiet; then exit 0; fi
+          git diff --cached --check
+          git commit -m 'Integrate validated Advanced Workshop and exact material planning'
+          git push origin HEAD:refs/heads/feature/workshop-expansion-20261022

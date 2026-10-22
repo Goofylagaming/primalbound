@@ -12,7 +12,7 @@ permissions:
 jobs:
   test-and-export:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 15
     env:
       GODOT_VERSION: 4.7.2
       GODOT_STATUS: stable
@@ -40,8 +40,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          godot --headless --path . --editor --quit
-          godot --headless --path . --script res://tests/milestone_1_test.gd
+          mkdir -p reports
+          timeout 90s godot --headless --path . --editor --quit 2>&1 | tee reports/import.log
+          if grep -E 'SCRIPT ERROR:|ERROR:' reports/import.log; then exit 1; fi
+          timeout 90s godot --headless --path . --script res://tests/milestone_1_test.gd 2>&1 | tee reports/gameplay.log
+          if grep -E 'SCRIPT ERROR:|ERROR:|FAIL:' reports/gameplay.log; then exit 1; fi
+          grep -E '\[Primalbound World\] PASS: [0-9]+ checks completed' reports/gameplay.log
 
       - name: Install Windows export template
         shell: bash
@@ -66,24 +70,35 @@ jobs:
           godot --headless --path . --export-release "Windows Desktop" build/PrimalboundWorld.exe
           test -s build/PrimalboundWorld.exe
           printf '%s\n' \
-            'PRIMALBOUND WORLD - MILESTONE 1' \
+            'PRIMALBOUND WORLD - M1.1 MOVEMENT HOTFIX' \
             '' \
             'Double-click PrimalboundWorld.exe.' \
-            'Left click moves or interacts.' \
+            'Single left click moves continuously to the destination; release the button.' \
             'Right-drag rotates the camera.' \
             'Mouse wheel zooms.' \
             '' \
-            'This prototype uses local, isolated prototype state only.' \
+            'Offline prototype. No account connection; gathered resources are session-only.' \
             > build/README.txt
+          printf '%s\n' "${GITHUB_SHA}" > build/BUILD_COMMIT.txt
+          cp docs/MOVEMENT_FIX.md build/MOVEMENT_FIX.txt
           cd build
-          zip -9 PrimalboundWorld-Windows-M1.zip PrimalboundWorld.exe README.txt
+          sha256sum PrimalboundWorld.exe > SHA256SUMS.txt
+          zip -9 PrimalboundWorld-Windows-M1.1.zip PrimalboundWorld.exe README.txt BUILD_COMMIT.txt MOVEMENT_FIX.txt SHA256SUMS.txt
 
       - name: Upload Windows prototype
         uses: actions/upload-artifact@v4
         with:
-          name: PrimalboundWorld-Windows-M1
-          path: build/PrimalboundWorld-Windows-M1.zip
+          name: PrimalboundWorld-Windows-M1.1
+          path: build/PrimalboundWorld-Windows-M1.1.zip
           if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PrimalboundWorld-M1.1-Linux-Test-Logs
+          path: reports/
           retention-days: 30
 
   windows-launch-smoke:
@@ -94,14 +109,14 @@ jobs:
       - name: Download exported Windows prototype
         uses: actions/download-artifact@v4
         with:
-          name: PrimalboundWorld-Windows-M1
+          name: PrimalboundWorld-Windows-M1.1
           path: artifact
 
       - name: Launch exported executable headlessly
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          $package = Join-Path $PWD "artifact\PrimalboundWorld-Windows-M1.zip"
+          $package = Join-Path $PWD "artifact\PrimalboundWorld-Windows-M1.1.zip"
           $buildDirectory = Join-Path $PWD "windows-build"
           Expand-Archive -Path $package -DestinationPath $buildDirectory -Force
           $executable = Join-Path $buildDirectory "PrimalboundWorld.exe"
@@ -122,3 +137,32 @@ jobs:
               throw "Primalbound World exited with code $($process.ExitCode)"
           }
           Write-Host "PrimalboundWorld.exe launched and exited cleanly on Windows."
+
+      - name: Test single-click movement in the exported Windows game
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $buildDirectory = Join-Path $PWD "windows-build"
+          $executable = Join-Path $buildDirectory "PrimalboundWorld.exe"
+          $logPath = Join-Path $buildDirectory "windows-gameplay.log"
+          $process = Start-Process -FilePath $executable `
+            -ArgumentList @("--headless", "--script", "res://tests/milestone_1_test.gd", "--log-file", $logPath) `
+            -WorkingDirectory $buildDirectory -PassThru
+          if (-not $process.WaitForExit(90000)) {
+            Stop-Process -Id $process.Id -Force
+            throw "Exported game regression test timed out"
+          }
+          if (-not (Test-Path $logPath)) { throw "Game did not produce its regression log" }
+          $log = Get-Content -Raw $logPath
+          Write-Host $log
+          if ($process.ExitCode -ne 0) { throw "Exported game regression failed: $($process.ExitCode)" }
+          if ($log -match 'SCRIPT ERROR:|ERROR:|FAIL:') { throw "Game logged a runtime error or failed assertion" }
+          if ($log -notmatch '\[Primalbound World\] PASS: [0-9]+ checks completed') { throw "No completed gameplay test result" }
+
+      - name: Upload Windows gameplay log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PrimalboundWorld-M1.1-Windows-Test-Log
+          path: windows-build/windows-gameplay.log
+          retention-days: 30

@@ -56,7 +56,11 @@ func _create_visual() -> void:
 func _create_navigation_agent() -> void:
 	_agent = NavigationAgent3D.new()
 	_agent.name = "NavigationAgent"
-	_agent.path_desired_distance = 0.18
+	# The outpost floor is 0.245 m high, above the flat prototype navmesh
+	# at y=0.02. Waypoint acceptance is measured in 3D: the old 0.18 m
+	# tolerance could never accept the starting waypoint below our feet.
+	# Keep this separate from the tighter final-destination arrival distance.
+	_agent.path_desired_distance = 0.55
 	_agent.target_desired_distance = arrival_distance
 	_agent.radius = 0.42
 	_agent.height = 1.8
@@ -96,12 +100,16 @@ func _physics_process(delta: float) -> void:
 	var desired_velocity := Vector3.ZERO
 	if _has_destination:
 		var next_position := _destination
-		if is_instance_valid(_agent) and _agent.is_target_reachable() and not _agent.is_navigation_finished():
-			var navigation_next := _agent.get_next_path_position()
-			var navigation_offset := navigation_next - global_position
-			navigation_offset.y = 0.0
-			if navigation_offset.length_squared() > 0.0004:
-				next_position = navigation_next
+		if is_instance_valid(_agent):
+			var navigation_map: RID = _agent.get_navigation_map()
+			if navigation_map.is_valid() and NavigationServer3D.map_get_iteration_id(navigation_map) > 0:
+				# Advance the path before reading reachability; those flags describe
+				# the previous query until get_next_path_position() updates it.
+				var navigation_next := _agent.get_next_path_position()
+				var navigation_offset := navigation_next - global_position
+				navigation_offset.y = 0.0
+				if _agent.is_target_reachable() and not _agent.is_navigation_finished() and navigation_offset.length_squared() > 0.0004:
+					next_position = navigation_next
 		var direction := next_position - global_position
 		direction.y = 0.0
 		var remaining := Vector2(_destination.x - global_position.x, _destination.z - global_position.z).length()

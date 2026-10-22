@@ -53,7 +53,7 @@ func _create_interface() -> void:
 	stack.add_child(title)
 
 	var location := Label.new()
-	location.text = "Mosswatch Outpost · Prototype Milestone 1"
+	location.text = "Mosswatch Outpost · M1.1 movement hotfix"
 	location.add_theme_color_override("font_color", PrimalPalette.MOSS)
 	location.add_theme_font_size_override("font_size", 14)
 	stack.add_child(location)

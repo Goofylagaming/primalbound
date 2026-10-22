@@ -37,12 +37,12 @@ jobs:
       - name: Complete server and SQLite regressions
         working-directory: server
         run: npm test
-      - name: Commit verified release and remove one-time tooling
+      - name: Commit only validated game source, leaving workflow changes for release review
         run: |
           git config user.name 'Primalbound validation'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- .github/workflows/idle-rpg-validation.yml tools/check-outpost-deployment.mjs web/src/App.jsx web/src/OutpostUI.jsx web/src/PackPresetsPanel.jsx web/src/SanctuaryPage.jsx web/src/breeding.js web/src/combatV2.js web/src/endgame.js web/src/game.js web/src/legacySystems.js web/src/packPresets.js web/src/progression.js web/src/sanctuaryView.js
-          git rm -- .github/workflows/missions-review.yml tools/missions-integration.json tools/integrate-missions.py
+          git add -- tools/check-outpost-deployment.mjs web/src/App.jsx web/src/OutpostUI.jsx web/src/PackPresetsPanel.jsx web/src/SanctuaryPage.jsx web/src/breeding.js web/src/combatV2.js web/src/endgame.js web/src/game.js web/src/legacySystems.js web/src/packPresets.js web/src/progression.js web/src/sanctuaryView.js
+          if git diff --cached --quiet; then exit 0; fi
           git diff --cached --check
-          git commit -m 'Release Sanctuary Missions with reserve teams and safe reward collection'
+          git commit -m 'Integrate validated Sanctuary Missions with reserve teams and safe collection'
           git push origin HEAD:refs/heads/feature/sanctuary-missions-20261022

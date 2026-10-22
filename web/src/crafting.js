@@ -14,12 +14,28 @@ export const RECIPES=[
  {id:'bone-kit',name:'Bone Claws',level:5,stage:1,seconds:60,xp:30,cost:{bones:140,herbs:0,stones:5},gear:'bone-claws',description:'A stronger weapon shaped from ancient remains.'},
  {id:'stone-kit',name:'Stone Shell',level:5,stage:1,seconds:60,xp:30,cost:{bones:140,herbs:0,stones:6},gear:'stone-shell',description:'Basic armour for your frontline.'},
  {id:'iron-kit',name:'Iron Scales',level:10,stage:10,seconds:90,xp:50,cost:{bones:650,herbs:0,stones:20},gear:'iron-scales',description:'Rare armour reinforced at the workshop.'},
- {id:'emblem-kit',name:'Guardian Emblem',level:20,stage:10,seconds:120,xp:70,cost:{bones:800,herbs:12,stones:10},gear:'guardian-emblem',description:'A rare relic to round out a companion’s loadout.'}
+ {id:'emblem-kit',name:'Guardian Emblem',level:20,stage:10,seconds:120,xp:70,cost:{bones:800,herbs:12,stones:10},gear:'guardian-emblem',description:'A rare relic to round out a companion’s loadout.'},
+ // Standard equipment only: mutant sets and expedition artifacts remain hunt rewards.
+ {id:'bark-kit',name:'Bark Plating',level:1,stage:1,seconds:40,xp:20,cost:{bones:90,herbs:6,stones:3},gear:'bark-plating',description:'Weave a light protective shell for a reserve companion.'},
+ {id:'amber-kit',name:'Ancient Amber',level:1,stage:1,seconds:45,xp:20,cost:{bones:110,herbs:6,stones:4},gear:'old-amber',description:'Polish a simple relic for a new companion.'},
+ {id:'fern-kit',name:'Fern Talisman',level:5,stage:1,seconds:60,xp:30,cost:{bones:125,herbs:8,stones:3},gear:'fern-talisman',description:'Bind herbs and fossil fragments into a woodland relic.'},
+ {id:'talons-kit',name:'Serrated Talons',level:10,stage:10,seconds:90,xp:50,cost:{bones:650,herbs:4,stones:18},gear:'serrated-blade',description:'A rare weapon with a small Health contribution.'},
+ {id:'ember-kit',name:'Emberjaw',level:25,stage:55,seconds:180,xp:120,cost:{bones:2200,herbs:20,stones:45},gear:'ember-jaw',description:'Shape an epic weapon for your growing hunting pack.'},
+ {id:'lava-kit',name:'Lava Harness',level:25,stage:55,seconds:180,xp:120,cost:{bones:2200,herbs:20,stones:55},gear:'lava-harness',description:'Forge epic armour with both Attack and Health.'},
+ {id:'heart-kit',name:'Sunken Heart',level:30,stage:80,seconds:240,xp:170,cost:{bones:2800,herbs:45,stones:45},gear:'sunken-heart',description:'Recover a balanced epic relic through patient workshop effort.'},
+ {id:'tidal-kit',name:'Tidal Ripper',level:35,stage:100,seconds:300,xp:230,cost:{bones:3600,herbs:30,stones:80},gear:'tidal-ripper',description:'An advanced epic weapon for more demanding encounters.'},
+ {id:'glacier-kit',name:'Glacier Mail',level:35,stage:125,seconds:300,xp:230,cost:{bones:3600,herbs:35,stones:100},gear:'glacier-mail',description:'Reinforce your frontline with advanced epic armour.'},
+ {id:'winter-kit',name:'Winter Sigil',level:40,stage:155,seconds:420,xp:320,cost:{bones:4200,herbs:70,stones:80},gear:'winter-sigil',description:'Craft an advanced epic relic with a strong Attack contribution.'},
+ {id:'sovereign-kit',name:'Prime Sovereign Fang',level:45,stage:190,seconds:540,xp:450,cost:{bones:8000,herbs:60,stones:160},gear:'prime-fang',description:'A standard legendary weapon. Does not replace tier-exclusive artifacts.'},
+ {id:'carapace-kit',name:'Primordial Carapace',level:45,stage:190,seconds:540,xp:450,cost:{bones:8000,herbs:70,stones:200},gear:'primordial-carapace',description:'A standard legendary armour piece for a durable companion.'},
+ {id:'crown-kit',name:'Prime Crown',level:50,stage:220,seconds:600,xp:500,cost:{bones:10000,herbs:120,stones:180},gear:'prime-crown',description:'The master workshop’s standard legendary relic. Crafting at level 50 still earns mastery actions.'}
 ];
 const int=(value,max)=>Number.isSafeInteger(value)&&value>=0?Math.min(max,value):0;
-export const freshWorkshop=()=>({serial:0,tonics:0,job:null});
+export const freshWorkshop=()=>({serial:0,tonics:0,job:null,goal:null});
 export function normalizeWorkshop(raw){
- const result={serial:int(raw?.serial,1000000000),tonics:int(raw?.tonics,1000000),job:null};
+ const result={serial:int(raw?.serial,1000000000),tonics:int(raw?.tonics,1000000),job:null,goal:null};
+ const goal=raw?.goal;
+ if(RECIPES.some(r=>r.id===goal?.recipeId)&&CRAFT_QUANTITIES.includes(goal.quantity))result.goal={recipeId:goal.recipeId,quantity:goal.quantity};
  const j=raw?.job,r=RECIPES.find(x=>x.id===j?.recipeId);
  if(!r||!CRAFT_QUANTITIES.includes(j.quantity)||!Number.isSafeInteger(j.startedAt)||j.startedAt<0||!Number.isSafeInteger(j.serial)||j.serial<1||j.serial>result.serial)return result;
  const allowed=[0,5,10,15].map(percent=>r.seconds*1000*(100-percent)/100);
@@ -39,19 +55,21 @@ export function craftingQuote(save,recipeId,quantity,now=Date.now()){
  const missing=[];
  if(work.job)missing.push('Collect or cancel your current order first.');
  if(level<r.level)missing.push(`Requires Crafting level ${r.level}.`);
+ if(!Number.isSafeInteger(save.stage)||save.stage<1||save.stage>10001)missing.push('Invalid campaign progress.');
  if(save.stage<r.stage)missing.push(`Requires campaign stage ${r.stage}.`);
  if(!finiteBalances(save))missing.push('Invalid resource balances.');
  else if(save.bones<cost.bones||(save.idle.herbs||0)<cost.herbs||(save.idle.stones||0)<cost.stones)missing.push('Not enough Bones, Herbs or Stone.');
  if(r.gear&&(save.inventory?.items?.length||0)+quantity>INVENTORY_CAP)missing.push(`Free ${quantity} gear slot${quantity===1?'':'s'} before starting.`);
  if(r.output==='tonic'&&work.tonics+quantity>1000000)missing.push('Tonic storage is full.');
- if(!Number.isSafeInteger(now)||now<0||work.serial>=1000000000)missing.push('Invalid crafting state.');
+ if(!Number.isSafeInteger(now)||now<0||!Number.isSafeInteger(now+unitMs*quantity)||work.serial>=1000000000)missing.push('Invalid crafting state.');
  return {ok:missing.length===0,reason:missing.join(' '),recipe:r,cost,quantity,unitMs,durationMs:unitMs*quantity,xp:Math.min(r.xp*quantity,xpForLevel(SKILL_CAP)-state.skills.crafting.xp)};
 }
-export function startCrafting(save,recipeId,quantity,now=Date.now(),expectedSerial=save.workshop?.serial??0){
+export function startCrafting(save,recipeId,quantity,now=Date.now(),expectedSerial=save.workshop?.serial??0,expectedReview=null){
  const work=normalizeWorkshop(save.workshop);
  if(expectedSerial!==work.serial)return {ok:false,reason:'The workshop changed. Review the order again.'};
  const quote=craftingQuote(save,recipeId,quantity,now);
  if(!quote.ok)return quote;
+ if(expectedReview!==null&&expectedReview!==craftingReviewKey(quote,work.serial))return {ok:false,reason:'Crafting terms changed. Review the order again.'};
  const serial=work.serial+1,job={id:`order-${serial}-${now.toString(36)}`,serial,recipeId,quantity,startedAt:now,unitMs:quote.unitMs,readyAt:now+quote.durationMs};
  return {ok:true,quote,job,save:{...save,bones:save.bones-quote.cost.bones,idle:{...save.idle,herbs:save.idle.herbs-quote.cost.herbs,stones:save.idle.stones-quote.cost.stones},workshop:{...work,serial,job}}};
 }
@@ -92,4 +110,17 @@ export function useCraftedTonic(save,now=Date.now()){
  const gained=Math.min(BREW_AMOUNT,STAMINA_CAP-stamina.value);
  if(!gained)return {ok:false,reason:'Stamina already full. Tonic was not used.'};
  return {ok:true,gained,save:{...save,workshop:{...work,tonics:work.tonics-1},recovery:{...recovery,lastBrew:now},stamina:{value:stamina.value+gained,updatedAt:stamina.value+gained===STAMINA_CAP?now:stamina.updatedAt}}};
+}
+
+/** Compare reviewed costs, output and time; changing a balance still rechecks affordability. */
+export function craftingReviewKey(quote,serial){
+ if(!quote?.recipe)return null;
+ return JSON.stringify([serial,quote.recipe.id,quote.quantity,quote.cost,quote.unitMs,quote.durationMs,quote.xp]);
+}
+/** A planning bookmark only. It never reserves materials or automatically starts an order. */
+export function setCraftingGoal(save,recipeId,quantity=1){
+ const work=normalizeWorkshop(save.workshop);
+ if(recipeId===null)return {ok:true,save:{...save,workshop:{...work,goal:null}}};
+ if(!RECIPES.some(r=>r.id===recipeId)||!CRAFT_QUANTITIES.includes(quantity))return {ok:false,reason:'Choose a supported crafting goal.'};
+ return {ok:true,save:{...save,workshop:{...work,goal:{recipeId,quantity}}}};
 }

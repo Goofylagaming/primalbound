@@ -1,0 +1,102 @@
+name: Integrate verified M7 equipment source
+on:
+  push:
+    branches: [ai/primalbound-world-m7]
+    paths: [.github/workflows/m7-integrate.yml]
+permissions:
+  contents: write
+concurrency:
+  group: world-m7-integration
+  cancel-in-progress: false
+jobs:
+  integrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Verify and apply exact tested source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/ai/primalbound-world-m7
+          test "$(git rev-parse HEAD^)" = 8ca8d7758c97623f690b7f3f075e5d19c878d4a6
+          python3 - <<'PY'
+          import base64, hashlib, json, lzma
+          from pathlib import Path, PurePosixPath
+          root = Path.cwd()
+          packed = ''.join((root / f'.github/m7-source.part{i}').read_text() for i in range(3))
+          raw = base64.b64decode(packed, validate=True)
+          assert hashlib.sha256(raw).hexdigest() == '37363d5cd38c61f9eee41f9123089bda507feda0abf04b1cfc7a694fd41d225f', 'Transfer checksum mismatch'
+          files = json.loads(lzma.decompress(raw))
+          assert len(files) == 24
+          outputs = {}
+          sha = lambda data: hashlib.sha256(data).hexdigest()
+          for name, info in files.items():
+              path = PurePosixPath(name)
+              assert not path.is_absolute() and '..' not in path.parts and '.git' not in path.parts
+              target = root / name
+              assert (sha(target.read_bytes()) if target.is_file() else None) == info['before'], 'Base changed: ' + name
+              if 'text' in info:
+                  text = info['text']
+              else:
+                  base = PurePosixPath(info['base'])
+                  assert not base.is_absolute() and '..' not in base.parts and '.git' not in base.parts
+                  original = (root / str(base)).read_bytes()
+                  assert sha(original) == info['base_sha256'], 'Copy base changed: ' + str(base)
+                  lines = original.decode('utf-8').splitlines(keepends=True)
+                  pieces = []
+                  for op in info['ops']:
+                      if isinstance(op, list):
+                          assert len(op) == 2 and all(type(x) is int for x in op) and 0 <= op[0] <= op[1] <= len(lines)
+                          pieces.append(''.join(lines[op[0]:op[1]]))
+                      else:
+                          assert isinstance(op, str)
+                          pieces.append(op)
+                  text = ''.join(pieces)
+              content = text.encode('utf-8')
+              assert sha(content) == info['sha256'], 'Output checksum mismatch: ' + name
+              outputs[name] = content
+          for name, content in outputs.items():
+              target = root / name
+              target.parent.mkdir(parents=True, exist_ok=True)
+              target.write_bytes(content)
+          Path('/tmp/m7-files.json').write_text(json.dumps(files))
+          print('Verified and applied 24 locally tested equipment files.')
+          PY
+      - name: Install verified pinned Godot
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -Lf --retry 3 -o /tmp/godot.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          echo 'cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  /tmp/godot.zip' | sha256sum -c -
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          sudo install /tmp/godot/Godot*linux.x86_64 /usr/local/bin/godot
+      - name: Repeat all source and persistence checks before commit
+        run: python3 scripts/verify_m7.py
+      - name: Commit verified source on isolated prototype branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, subprocess
+          from pathlib import Path
+          files = json.loads(Path('/tmp/m7-files.json').read_text())
+          for name, info in files.items():
+              assert hashlib.sha256(Path(name).read_bytes()).hexdigest() == info['sha256'], name
+          paths = [name for name in files if not name.startswith('.github/workflows/')]
+          subprocess.run(['git', 'add', '--', *paths], check=True)
+          PY
+          git rm .github/m7-source.part0 .github/m7-source.part1 .github/m7-source.part2
+          git config user.name 'Primalbound Build'
+          git config user.email 'primalbound-build@users.noreply.github.com'
+          git commit -m 'feat(world): M7 visible equipment, shield guard, crafting and safe M6 import'
+          test "$(git ls-remote origin refs/heads/ai/primalbound-world-m7 | cut -f1)" = "$GITHUB_SHA"
+          git push origin HEAD:refs/heads/ai/primalbound-world-m7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: PrimalboundWorld-M7-Integration-Test-Logs
+          path: reports/*.log
+          retention-days: 7

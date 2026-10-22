@@ -1,0 +1,100 @@
+name: Primalbound World M8
+on:
+  push:
+    branches: [ai/primalbound-world-m8]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: world-m8-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test-and-export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GODOT_SILENCE_ROOT_WARNING: 1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Godot
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -Lf --retry 3 -o /tmp/godot.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          echo 'cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  /tmp/godot.zip' | sha256sum -c -
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          sudo install /tmp/godot/Godot*linux.x86_64 /usr/local/bin/godot
+      - name: Run all 1595 source assertions and six reload suites
+        run: python3 scripts/verify_m8.py
+      - name: Install verified Windows templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -Lf --retry 3 -o /tmp/templates.tpz https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz
+          echo 'f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011  /tmp/templates.tpz' | sha256sum -c -
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.7.2.stable"
+          unzip -q -j /tmp/templates.tpz 'templates/windows*' 'templates/version.txt' -d "$HOME/.local/share/godot/export_templates/4.7.2.stable"
+      - name: Package verified Windows and exact source
+        run: python3 scripts/package_m8.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PrimalboundWorld-Windows-M8
+          path: build/PrimalboundWorld-Windows-M8.zip
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PrimalboundWorld-M8-Source
+          path: build/PrimalboundWorld-M8-Source.zip
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: PrimalboundWorld-M8-Linux-Test-Logs
+          path: reports/*.log
+          retention-days: 30
+  windows-gameplay:
+    needs: test-and-export
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: PrimalboundWorld-Windows-M8
+          path: artifact
+      - name: Verify every suite in packaged Windows executable
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = Join-Path $PWD 'windows-build'
+          Expand-Archive artifact/PrimalboundWorld-Windows-M8.zip $dir -Force
+          $exe = Join-Path $dir 'PrimalboundWorld.exe'
+          $expected = ((Get-Content (Join-Path $dir 'SHA256SUMS.txt')) -split '\s+')[0]
+          if ((Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected) { throw 'Executable checksum mismatch' }
+          $checks = @{
+            'squad-test'='SQUAD PASS:'; 'squad-reload'='SQUAD PERSISTENCE PASS:';
+            'gear-test'='GEAR PASS:'; 'gear-reload'='GEAR PERSISTENCE PASS:';
+            'self-test'='PASS:'; 'verify-persistence'='PERSISTENCE PASS:';
+            'presentation-test'='PRESENTATION PASS:'; 'frontier-test'='FRONTIER PASS:';
+            'frontier-reload'='FRONTIER PERSISTENCE PASS:'; 'sanctuary-test'='SANCTUARY PASS:';
+            'sanctuary-reload'='SANCTUARY PERSISTENCE PASS:'; 'expedition-test'='EXPEDITION PASS:';
+            'expedition-reload'='EXPEDITION PERSISTENCE PASS:'; 'expedition-travel-test'='EXPEDITION TRAVEL PASS:'
+          }
+          foreach ($mode in @('squad-test','squad-reload','gear-test','gear-reload','self-test','verify-persistence','presentation-test','frontier-test','frontier-reload','sanctuary-test','sanctuary-reload','expedition-test','expedition-reload','expedition-travel-test')) {
+            $logPath = Join-Path $dir ($mode + '.log')
+            $p = Start-Process $exe -ArgumentList @('--headless','--fixed-fps','60','--log-file',$logPath,'--',('--'+$mode)) -WorkingDirectory $dir -PassThru
+            if (-not $p.WaitForExit(360000)) { Stop-Process -Id $p.Id -Force; throw "Timed out: $mode" }
+            if (-not (Test-Path $logPath)) { throw "Missing log: $mode" }
+            $log = Get-Content -Raw $logPath
+            Write-Host $log
+            if ($p.ExitCode -ne 0 -or $log -match 'SCRIPT ERROR:|ERROR:|FAIL:') { throw "Failed: $mode" }
+            $required = '[Primalbound World] ' + $checks[$mode]
+            if ($log -notmatch [regex]::Escape($required)) { throw "No completion marker: $mode" }
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: PrimalboundWorld-M8-Windows-Test-Logs
+          path: windows-build/*.log
+          retention-days: 30

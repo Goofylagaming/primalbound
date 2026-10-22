@@ -1,36 +1,22 @@
-# Primalbound World — M9.1 / Saddled Trails
+# Primalbound World — M10 / Hearth & Harvest
 
-Standalone offline Godot 4.7.2 3D dinosaur-companion RPG for Windows x86-64.
-Developed on `ai/primalbound-world-m9-1`, isolated from the live browser game.
-Extract the Windows ZIP into a new folder and run `PrimalboundWorld.exe`.
+Standalone offline Godot 4.7.2 3D dinosaur-companion RPG for Windows.
+Built on isolated `ai/primalbound-world-m10`; the live browser game is untouched.
 
-Approach your companion and press **F > Attach Trail Saddle > Ride**. One starter
-saddle is included. WASD or click to ride; **F** safely dismounts. **V** is the new
-Assist/Passive shortcut. All three recruited companions support visible saddles.
-Mounts are outdoor travel-only and do not make the rider immune to damage.
+WASD or click to move. F companion/mount, V stance, Q skill, E gear.
+B opens your village; L shows random enemy loot and waiting rewards.
+Build a Hearth House at the Village Board south of Tier 1 Mosswatch, create
+gathering sites, then recruit and assign villagers. Production uses active play
+time across maps, not offline time. Ten fixed plots and six residents form the
+first settlement slice, not a modular wall/floor building editor.
 
-M9 retains all 200 outdoor maps, 10,000 sequential encounters, visible equipment,
-crafting/loot, companion abilities and local saves. These maps reuse deterministic
-blockout layouts rather than being 200 handcrafted worlds.
+M10 adds weighted enemy drops, retained overflow, saved loot randomness, an
+enterable personal home, cottages, logging/foraging/quarry sites and storehouses.
+All 200 maps and earlier campaign/companion/gear/mount systems remain available.
 
-M9.1 loads existing M9 progress automatically and saves to `user://m9_progress.json`. Esc > Import M8 progress asks for
-confirmation before copying M8 into M9 with a backup. Original M8 remains intact.
-Riding is transient; loading or changing maps returns the explorer safely on foot.
+Read `docs/PLAYTEST_M10.md` for costs, drop odds, controls, limitations and safe
+explicit M9/M9.1 import. Saves use `m10_progress.json`; M9 is never overwritten.
 
-## Keyboard travel
-
-W moves forward relative to the camera, S backward, A left and D right. Works
-on foot and with every saddle mount. Release to stop; diagonals are not faster.
-WASD cancels old click paths, gathering, attacks and companion casts. A fresh
-world-click takes over again. Menus, pause, text focus and focus loss suppress
-keyboard travel; release and press again afterwards. F still interacts/dismounts.
-M9.1 is save-compatible with M9; no M9 import or new expedition is necessary.
-
-## Build and verify
-
-Open `project.godot` in Godot 4.7.2, with matching Windows export templates.
-`python scripts/verify_m9.py --godot <path>` runs the source and reload suites.
-`scripts/run_tests.ps1` and `scripts/build_windows.ps1` run verification/packaging.
-See `docs/PLAYTEST_M9.md` for controls, save/import behaviour and limitations.
-New code is in `scripts/riding/`; older scenes/saves are retained for regression.
-No paid models, account system or hosted service is required.
+Run `python scripts/verify_m10.py --godot <godot>` before exporting. Then run
+`python scripts/package_m10.py --godot <godot>` with matching Windows templates.
+The M10 CI also tests the packaged Windows executable in a separate job.

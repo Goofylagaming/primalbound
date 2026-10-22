@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package the verified M9 Windows export and an exact Git source snapshot."""
+"""Package the verified M9.1 Windows export and an exact Git source snapshot."""
 from __future__ import annotations
 import argparse
 import hashlib
@@ -46,17 +46,18 @@ def main() -> None:
     (BUILD / 'SHA256SUMS.txt').write_text(hashlib.sha256(exe.read_bytes()).hexdigest() +
                                       '  PrimalboundWorld.exe\n', encoding='utf-8')
     (BUILD / 'README.txt').write_text(
-        'PRIMALBOUND WORLD - M9 / SADDLED TRAILS\n\n'
+        'PRIMALBOUND WORLD - M9.1 / SADDLED TRAILS\n\n'
         'Extract this entire ZIP into a new folder, then run PrimalboundWorld.exe.\n'
         'TAB > Tier + biome > Explore this map: all 200 maps are open for exploration.\n'
+        'W/A/S/D: camera-relative movement on foot and mounted. Release to stop.\n'
         'F: companion menu / dismount. V: Assist/Passive. Q: skill. X: recall. E: gear.\n'
-        'Approach companion: F > Attach Trail Saddle > Ride. Click to move. Outdoors only.\n'
+        'Approach companion: F > Attach Trail Saddle > Ride. WASD or click to move. Outdoors only.\n'
         'Campaign fights unlock in order. Touring never skips stages.\n'
-        'M9 saves separately. Esc > Import M8 progress copies M8 only after confirmation.\n'
+        'M9.1 uses the existing M9 save automatically. Esc > Import M8 progress copies M8 only after confirmation.\n'
         'Offline, unsigned prototype. No accounts, online economy or browser-game changes.\n'
         'See PLAYTEST.txt for controls, limitations and verification scope.\n', encoding='utf-8')
     summaries: list[str] = []
-    for name in ('riding-test', 'riding-reload', 'squad-test', 'squad-reload', 'gear-test', 'gear-reload', 'self-test', 'verify-persistence', 'presentation-test', 'frontier-test',
+    for name in ('wasd-test', 'riding-test', 'riding-reload', 'squad-test', 'squad-reload', 'gear-test', 'gear-reload', 'self-test', 'verify-persistence', 'presentation-test', 'frontier-test',
                  'frontier-reload', 'sanctuary-test', 'sanctuary-reload', 'expedition-test',
                  'expedition-reload', 'expedition-travel-test'):
         path = REPORTS / (name + '.log')
@@ -72,11 +73,11 @@ def main() -> None:
         'Headless checks do not establish Windows graphical performance.\n', encoding='utf-8')
     files = ['PrimalboundWorld.exe', 'README.txt', 'PLAYTEST.txt', 'BUILD_COMMIT.txt',
              'SHA256SUMS.txt', 'TEST_RESULTS.txt', 'THIRD_PARTY_NOTICES.txt', *copies.values()]
-    with zipfile.ZipFile(BUILD / 'PrimalboundWorld-Windows-M9.zip', 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+    with zipfile.ZipFile(BUILD / 'PrimalboundWorld-Windows-M9.1.zip', 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for name in dict.fromkeys(files):
             archive.write(BUILD / name, name)
-    subprocess.run(['git', 'archive', '--format=zip', '--prefix=PrimalboundWorld-M9/',
-                    '-o', str(BUILD / 'PrimalboundWorld-M9-Source.zip'), 'HEAD'], cwd=ROOT, check=True)
+    subprocess.run(['git', 'archive', '--format=zip', '--prefix=PrimalboundWorld-M9.1/',
+                    '-o', str(BUILD / 'PrimalboundWorld-M9.1-Source.zip'), 'HEAD'], cwd=ROOT, check=True)
     print('Packaged exact commit ' + commit, flush=True)
 
 if __name__ == '__main__':

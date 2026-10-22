@@ -141,7 +141,11 @@ func _physics_process(delta: float) -> void:
 			_arrive_and_interact()
 
 	var desired_velocity := Vector3.ZERO
-	if _has_destination:
+	var manual_direction := manual_movement_direction()
+	if not manual_direction.is_zero_approx():
+		desired_velocity = manual_direction * move_speed
+		rotation.y = lerp_angle(rotation.y, atan2(-manual_direction.x, -manual_direction.z), minf(1.0, delta * 10.0))
+	elif _has_destination:
 		var next_position := global_position
 		if is_instance_valid(_agent):
 			var navigation_map: RID = _agent.get_navigation_map()
@@ -168,8 +172,13 @@ func _physics_process(delta: float) -> void:
 			var target_yaw := atan2(-direction.x, -direction.z)
 			rotation.y = lerp_angle(rotation.y, target_yaw, minf(1.0, delta * 10.0))
 
-	velocity.x = move_toward(velocity.x, desired_velocity.x, acceleration * delta)
-	velocity.z = move_toward(velocity.z, desired_velocity.z, acceleration * delta)
+	if not manual_direction.is_zero_approx():
+		var horizontal := Vector2(velocity.x, velocity.z).move_toward(Vector2(desired_velocity.x, desired_velocity.z), acceleration * delta)
+		velocity.x = horizontal.x
+		velocity.z = horizontal.y
+	else:
+		velocity.x = move_toward(velocity.x, desired_velocity.x, acceleration * delta)
+		velocity.z = move_toward(velocity.z, desired_velocity.z, acceleration * delta)
 	if is_on_floor():
 		velocity.y = -0.1
 	else:
@@ -243,7 +252,7 @@ func take_damage(amount: float, attacker: Node3D = null) -> void:
 		if is_instance_valid(adventure.audio): adventure.audio.play("hit",-18)
 	if health <= 0.0 and is_instance_valid(adventure):
 		adventure.respawn_player()
-	elif not is_instance_valid(combat_target) and is_instance_valid(attacker) and not _has_destination:
+	elif not is_instance_valid(combat_target) and is_instance_valid(attacker) and not is_moving():
 		attack(attacker)
 
 func heal(amount: float) -> void:
@@ -263,3 +272,7 @@ func combat_hit_delay() -> float: return 0.32
 func combat_animation() -> String: return "attack" if state != null and state.spear else "unarmed"
 func take_area_damage(amount: float, attacker: Node3D = null) -> void:
 	take_damage(amount,attacker)
+
+# Legacy scenes return zero; M9.1 adds keyboard travel without replacing mouse navigation.
+func manual_movement_direction() -> Vector3:
+	return Vector3.ZERO

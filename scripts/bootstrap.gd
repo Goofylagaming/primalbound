@@ -1,7 +1,7 @@
 extends Node
 
 func _ready() -> void:
-	for mode in ["riding-test", "riding-reload", "riding-capture", "squad-test", "squad-reload", "squad-capture", "gear-test", "gear-reload", "gear-capture", "expedition-test", "expedition-reload", "expedition-capture", "expedition-travel-test"]:
+	for mode in ["wasd-test", "riding-test", "riding-reload", "riding-capture", "squad-test", "squad-reload", "squad-capture", "gear-test", "gear-reload", "gear-capture", "expedition-test", "expedition-reload", "expedition-capture", "expedition-travel-test"]:
 		if OS.get_cmdline_user_args().has("--"+mode):
 			var path: String = "res://tests/" + mode.replace("-", "_") + ".gd"
 			var runner := load(path) as Script

@@ -8,6 +8,7 @@ import subprocess
 import sys
 
 CHECKS = [
+    ('wasd-test', '[Primalbound World] WASD PASS:', 90),
     ('riding-test', '[Primalbound World] RIDING PASS:', 180),
     ('riding-reload', '[Primalbound World] RIDING PERSISTENCE PASS:', 90),
     ('squad-test', '[Primalbound World] SQUAD PASS:', 100),

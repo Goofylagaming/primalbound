@@ -1,8 +1,30 @@
-# Primalbound World M9 — Saddled Trails
+# Primalbound World M9.1 — Saddled Trails
 
 Extract the Windows ZIP into a NEW folder and run PrimalboundWorld.exe.
-The title panel must say M9 / SADDLED TRAILS. Offline Windows x86-64 prototype.
+The title panel must say M9.1 / SADDLED TRAILS. Offline Windows x86-64 prototype.
 The Godot editor, an account and paid services are not required to play.
+
+## Keyboard movement (M9.1)
+
+W: forward, A: left, S: backward, D: right, relative to the camera's facing.
+Works both on foot and mounted. Right-drag still rotates the camera. Holding
+multiple directions allows diagonal movement without a speed or acceleration bonus.
+Release the keys to stop. The explorer/mount turns to face the movement direction;
+this is directional travel, not a separate backwards-walking animation set.
+
+Click-to-move remains available. Starting WASD cancels the previous mouse path,
+gathering, attack wind-up and any companion cast; the old action never resumes
+on key release. A new world-click takes over from held keyboard movement.
+WASD cancels shield guard; pressing Space again stops movement and raises the shield.
+Enemies can still hurt you while moving, without forcing you to stop and auto-attack.
+
+Menus (including equipment, atlas and companion), pause, text-field focus and
+window focus loss suppress movement. After closing a menu or switching back to
+the game, release and press the movement key again. Travel/load/respawn clears
+held keys too. World walls and mounted overhead collisions still apply.
+
+M9.1 automatically uses your current m9_progress.json. No new expedition or import
+is required for an M9 save. The older Import M8 button is only for M8 checkpoints.
 
 ## Saddle and ride your companion
 
@@ -22,7 +44,7 @@ not unlock companions or skip their Sanctuary requirements. Prototype raptor
 models have a consistent 1.45x visual scale to accommodate the rider in M9.
 Travel speeds: Ember 11 m/s, Cinder 10.5 m/s, Tide 12 m/s; on-foot speed is 8 m/s.
 
-Click the ground to ride using the existing navigation and collision system.
+Use WASD for direct riding or click the ground for existing navigated travel.
 Camera orbit and zoom still work. Press F again to dismount. Dismounting looks
 for a nearby clear, reachable floor position; it refuses if all candidates are
 blocked. Move to open ground and try again. Mounting also checks head clearance.
@@ -41,7 +63,7 @@ F now interacts with the nearby companion, or dismounts when riding.
 V replaces the old F shortcut for Assist/Passive. The menu and stance button also
 change that preference. Q still activates the companion skill; X still recalls.
 E: gear, Space: shield guard, Tab: atlas, R: routes, H: dressing, Esc: pause/menu.
-Left click: move/attack/interact; right drag: orbit; wheel: zoom; F5/F9: save/load.
+WASD: direct movement on foot/mounted. Left click: move/attack/interact; right drag: orbit; wheel: zoom; F5/F9: save/load.
 
 Mounts are OUTDOOR TRAVEL ONLY. Dismount before attacking, using skills, blocking,
 gathering, swapping gear/companions or using town services. Mounting and saddle
@@ -74,6 +96,13 @@ not on an airborne saddle or a stale companion node. The mount's location is
 represented by the explorer's grounded position while riding.
 
 ## Verification and limitations
+
+M9.1 adds 80 keyboard checks, for 1,805 total assertions plus seven separate-process
+reload suites. Tests dispatch physical key press/release events, rotate the camera,
+compare straight/diagonal speed, exercise menus/focus, cancel attacks/gathering,
+ride and dismount, collide with walls, travel to Tier 10 and enter a dungeon.
+Both source and packaged Windows runners require the WASD completion marker.
+
 
 130 new M9 assertions exercise physical F/V keys and mouse clicks, saddle fitting,
 visible tack and seated pose, stowed equipment, real mounted movement, obstacle

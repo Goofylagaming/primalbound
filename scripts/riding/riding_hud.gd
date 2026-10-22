@@ -8,7 +8,7 @@ var detach_button: Button
 func setup(world: Node) -> void:
 	super.setup(world)
 	for label in root_control.find_children("*","Label",true,false):
-		if label.text=="M8 / THE BONDED HUNT": label.text="M9 / SADDLED TRAILS"
+		if label.text=="M8 / THE BONDED HUNT": label.text="M9.1 / SADDLED TRAILS"
 	reset_confirm.title="Start a new M9 expedition?"
 	reset_confirm.dialog_text="Reset M9 only? The previous valid M9 save is backed up. Older milestones remain unchanged."
 	import_confirm.title="Import your M8 expedition?"
@@ -19,7 +19,7 @@ func setup(world: Node) -> void:
 	)
 	for button in pause_panel.find_children("*","Button",true,false):
 		if button.text=="Import M7 progress...": button.text="Import M8 progress..."
-	target_text.text="F companion / V stance / Q skill / X recall"
+	target_text.text="WASD move / F companion / Q skill"
 	mount_prompt=_button(root_control,"",_interact_companion)
 	mount_prompt.anchor_left=0.5;mount_prompt.anchor_right=0.5
 	mount_prompt.anchor_top=1;mount_prompt.anchor_bottom=1
@@ -27,7 +27,7 @@ func setup(world: Node) -> void:
 	mount_prompt.offset_top=-270;mount_prompt.offset_bottom=-231
 	mount_prompt.focus_mode=Control.FOCUS_NONE
 	for panel in [modal,atlas_panel,gear_panel,pause_panel]: root_control.move_child(panel,root_control.get_child_count()-1)
-	set_status("M9: approach your companion and press F. Attach the free Trail Saddle, then Ride. V now changes Assist/Passive.")
+	set_status("M9.1: WASD or click to move. Approach your companion and press F. Attach the free Trail Saddle, then Ride. V now changes Assist/Passive.")
 	refresh()
 
 func _interact_companion() -> void:
@@ -49,7 +49,7 @@ func open_companion_menu() -> void:
 	detach_button=_button(body,"Remove saddle / return to tack bag",func(): adventure.request_mount_action("detach"))
 	detach_button.disabled=not has_saddle
 	_button(body,"Switch to %s" % ("Passive" if s.companion_mode=="assist" else "Assist"),func(): adventure.request_mount_action("stance"))
-	var note:=_label(body,"One starter saddle is included. Spare saddles cost 60 coins at town outfitters (three total maximum).\n\nMounts are for outdoor travel. Click to ride; press F to dismount onto clear ground. Dismount before fighting, gathering or using services. You still take damage while riding.\n\nTravelling between maps or reloading returns you safely on foot, with your saddle still attached.",14,PrimalPalette.AMBER_PALE)
+	var note:=_label(body,"One starter saddle is included. Spare saddles cost 60 coins at town outfitters (three total maximum).\n\nMounts are for outdoor travel. WASD or click to ride; press F to dismount onto clear ground. Dismount before fighting, gathering or using services. You still take damage while riding.\n\nTravelling between maps or reloading returns you safely on foot, with your saddle still attached.",14,PrimalPalette.AMBER_PALE)
 	note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size.x=570
 
@@ -81,7 +81,7 @@ func refresh() -> void:
 	mount_prompt.offset_top=-174 if mounted else -270
 	mount_prompt.offset_bottom=-135 if mounted else -231
 	if mounted:
-		command_hint.text="RIDING %s / Click to move / F: dismount / Dismount before combat and services" % companion.display_name
+		command_hint.text="RIDING %s / WASD or click / F: dismount / Dismount before combat and services" % companion.display_name
 		skill_button.text="DISMOUNT TO USE SKILL [Q]"
 	elif s.companion_mode=="passive": command_hint.text="PASSIVE: companion follows without attacking. Press V to restore Assist."
 	if is_instance_valid(companion_roster_text):

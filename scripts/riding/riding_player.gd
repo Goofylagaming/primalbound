@@ -1,6 +1,44 @@
 class_name RidingPlayer
 extends SquadPlayer
 var mounted := false
+var travel_input: TravelInput
+var keyboard_direction := Vector3.ZERO
+var keyboard_active := false
+
+func _ready() -> void:
+	super._ready()
+	travel_input = TravelInput.new()
+	travel_input.name = "KeyboardTravel"
+	travel_input.actor = self
+	add_child(travel_input)
+
+func stop_keyboard_motion() -> void:
+	keyboard_direction = Vector3.ZERO
+	if not keyboard_active:
+		return
+	keyboard_active = false
+	_stop_moving()
+	if mounted and is_instance_valid(adventure) and is_instance_valid(adventure.companion):
+		(adventure.companion as RidingCompanion).stop_ride()
+
+func manual_movement_direction() -> Vector3:
+	return keyboard_direction
+
+func _prepare_keyboard_motion() -> void:
+	var direction := travel_input.direction() if is_instance_valid(travel_input) else Vector3.ZERO
+	if direction.is_zero_approx():
+		stop_keyboard_motion()
+		return
+	if not keyboard_active:
+		# Cancel gathering, queued damage, guard and companion casts once, not every frame.
+		super.cancel_action()
+		keyboard_active = true
+	keyboard_direction = direction
+	if is_instance_valid(adventure.marker):
+		adventure.marker.hide()
+	if mounted:
+		(adventure.companion as RidingCompanion).ride_manual(direction)
+
 
 func _create_visual() -> void:
 	_visual_root=RidingVisual.new()
@@ -10,6 +48,7 @@ func _create_visual() -> void:
 	sync_equipment()
 
 func _physics_process(delta: float) -> void:
+	_prepare_keyboard_motion()
 	if mounted:
 		attack_cooldown=maxf(0,attack_cooldown-delta)
 		guard=minf(100,guard+delta*24)
@@ -27,12 +66,13 @@ func set_destination(point: Vector3) -> void:
 	emit_status("Riding / F to dismount")
 
 func cancel_action() -> void:
+	if is_instance_valid(travel_input): travel_input.clear()
 	super.cancel_action()
 	if mounted and is_instance_valid(adventure) and is_instance_valid(adventure.companion):
 		(adventure.companion as RidingCompanion).stop_ride()
 
 func is_moving() -> bool:
-	return (adventure.companion as RidingCompanion).ride_moving if mounted else super.is_moving()
+	return keyboard_active or ((adventure.companion as RidingCompanion).ride_moving if mounted else super.is_moving())
 
 func get_destination() -> Vector3:
 	return (adventure.companion as RidingCompanion).ride_destination if mounted else super.get_destination()
@@ -47,7 +87,10 @@ func attack(enemy: Node3D) -> void:
 
 func set_guard(held: bool) -> bool:
 	if mounted and held: return false
-	return super.set_guard(held)
+	var accepted := super.set_guard(held)
+	if held and accepted and is_instance_valid(travel_input):
+		travel_input.clear()
+	return accepted
 
 func take_damage(amount: float, attacker: Node3D=null) -> void:
 	# The rider keeps normal health/armour rules, never mounted invulnerability.

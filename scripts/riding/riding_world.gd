@@ -12,7 +12,7 @@ func _ready() -> void:
 	state = fstate
 	var args := OS.get_cmdline_user_args()
 	testing = (
-		args.has("--riding-test") or args.has("--riding-reload") or args.has("--riding-capture") or args.has("--squad-test") or args.has("--squad-reload") or args.has("--squad-capture") or args.has("--gear-test") or args.has("--gear-reload") or args.has("--gear-capture") or
+		args.has("--wasd-test") or args.has("--riding-test") or args.has("--riding-reload") or args.has("--riding-capture") or args.has("--squad-test") or args.has("--squad-reload") or args.has("--squad-capture") or args.has("--gear-test") or args.has("--gear-reload") or args.has("--gear-capture") or
 		args.has("--expedition-test") or args.has("--expedition-reload") or args.has("--expedition-capture") or args.has("--expedition-travel-test")
 		or args.has("--frontier-reload")
 		or args.has("--frontier-capture")
@@ -260,7 +260,7 @@ func _start_ride() -> void:
 	(rider._visual_root as RidingVisual).set_riding(true)
 	mount.sync_rider()
 	camera_controller.target=mount.camera_focus
-	record_event("Riding %s! Click to move; F dismounts. Combat, gathering and town services require dismounting." % mount.display_name)
+	record_event("Riding %s! WASD or click to move; F dismounts. Combat, gathering and town services require dismounting." % mount.display_name)
 	hud.refresh()
 
 func _end_ride(spot: Vector3) -> void:

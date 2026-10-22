@@ -3,6 +3,7 @@ extends SquadCompanion
 var ridden := false
 var ride_moving := false
 var ride_destination := Vector3.ZERO
+var manual_ride_direction := Vector3.ZERO
 var ride_speed := 11.0
 var saddle_root: Node3D
 var camera_focus: Node3D
@@ -65,30 +66,45 @@ func sync_rider() -> void:
 
 func ride_to(point: Vector3) -> void:
 	if not ridden or not point.is_finite(): return
+	manual_ride_direction=Vector3.ZERO
 	ride_destination=WorldNavigation.nearest(self,point)
 	_agent.target_position=ride_destination
 	ride_moving=true;stalled_time=0
 
+func ride_manual(direction: Vector3) -> void:
+	if not ridden: return
+	manual_ride_direction=direction.limit_length(1.0)
+	ride_moving=not manual_ride_direction.is_zero_approx()
+	stalled_time=0
+
 func stop_ride() -> void:
+	manual_ride_direction=Vector3.ZERO
 	ride_moving=false;velocity.x=0;velocity.z=0
 
 func _physics_process(delta: float) -> void:
 	if ridden:
 		pending_hit=null
 		var desired:=Vector3.ZERO
-		if ride_moving:
+		if not manual_ride_direction.is_zero_approx():
+			desired=manual_ride_direction*ride_speed
+			rotation.y=lerp_angle(rotation.y,atan2(-desired.x,-desired.z),minf(1,delta*10))
+		elif ride_moving:
 			var direction:=WorldNavigation.direction(self,_agent)
 			var distance:=Vector2(ride_destination.x-global_position.x,ride_destination.z-global_position.z).length()
 			if distance<0.55 or _agent.is_navigation_finished(): stop_ride()
 			else:
 				desired=direction*minf(ride_speed,distance/maxf(delta,0.001))
 				if desired.length_squared()>0.001: rotation.y=lerp_angle(rotation.y,atan2(-desired.x,-desired.z),minf(1,delta*10))
-		velocity.x=move_toward(velocity.x,desired.x,32*delta)
-		velocity.z=move_toward(velocity.z,desired.z,32*delta)
+		if not manual_ride_direction.is_zero_approx():
+			var horizontal := Vector2(velocity.x,velocity.z).move_toward(Vector2(desired.x,desired.z),32*delta)
+			velocity.x=horizontal.x;velocity.z=horizontal.y
+		else:
+			velocity.x=move_toward(velocity.x,desired.x,32*delta)
+			velocity.z=move_toward(velocity.z,desired.z,32*delta)
 		velocity.y=-0.1 if is_on_floor() else velocity.y-_gravity*delta
 		var old_position:=global_position
 		move_and_slide()
-		if ride_moving and global_position.distance_to(old_position)<0.003: stalled_time+=delta
+		if ride_moving and manual_ride_direction.is_zero_approx() and global_position.distance_to(old_position)<0.003: stalled_time+=delta
 		else: stalled_time=0
 		if stalled_time>1.5:
 			stop_ride();player.emit_status("Mount cannot reach that spot. Choose another point on the path.")

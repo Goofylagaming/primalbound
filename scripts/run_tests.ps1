@@ -1,17 +1,23 @@
-param(
-    [string]$Godot = "godot"
-)
-
+param([string]$Godot = "godot")
 $ErrorActionPreference = "Stop"
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
-
+function Invoke-GodotCheck([string[]]$Arguments, [string]$RequiredText = "") {
+    $output = & $Godot @Arguments 2>&1
+    $code = $LASTEXITCODE
+    $text = $output -join "`n"
+    Write-Host $text
+    if ($code -ne 0 -or $text -match 'SCRIPT ERROR:|ERROR:|FAIL:') {
+        throw "Godot verification failed (exit $code)."
+    }
+    if ($RequiredText -and $text -notmatch [regex]::Escape($RequiredText)) {
+        throw "Godot did not report completion: $RequiredText"
+    }
+}
 Push-Location $ProjectRoot
 try {
-    & $Godot --headless --path . --editor --quit
-    if ($LASTEXITCODE -ne 0) { throw "Godot import check failed with exit code $LASTEXITCODE" }
-
-    & $Godot --headless --path . --script res://tests/milestone_1_test.gd
-    if ($LASTEXITCODE -ne 0) { throw "Milestone 1 test failed with exit code $LASTEXITCODE" }
+    Invoke-GodotCheck -Arguments @("--headless", "--path", ".", "--editor", "--quit")
+    Invoke-GodotCheck -Arguments @("--headless", "--path", ".", "--fixed-fps", "60", "--", "--self-test") -RequiredText "[Primalbound World] PASS:"
+    Invoke-GodotCheck -Arguments @("--headless", "--path", ".", "--", "--verify-persistence") -RequiredText "[Primalbound World] PERSISTENCE PASS:"
 } finally {
     Pop-Location
 }

@@ -5,9 +5,20 @@ const INTERACTABLE_LAYER := 2
 
 var player: PlayerController
 var companion: CompanionController
-var gathering_node: GatheringNode
+var gathering_node: ResourceNode
 var camera_controller: CameraController
-var hud: WorldHUD
+var hud: AdventureHUD
+var state := AdventureState.new()
+var store := SaveStore.new()
+var resources: Array[ResourceNode] = []
+var enemies: Array[WildEnemy] = []
+var keeper: OutpostInteractable
+var bench: OutpostInteractable
+var marker: MeshInstance3D
+var autosave_clock := 15.0
+var testing := false
+var dirty := false
+var save_blocked := false
 
 func _ready() -> void:
 	name = "PrimalboundWorld"
@@ -16,9 +27,16 @@ func _ready() -> void:
 	_create_ground()
 	_create_outpost()
 	_create_wilderness()
+	_terrain_details()
 	_create_actors()
 	_create_camera()
+	_create_adventure()
 	_create_hud()
+	state.changed.connect(func(): dirty = true)
+	testing = OS.get_cmdline_user_args().has("--self-test") or OS.get_cmdline_user_args().has("--capture") or OS.get_cmdline_user_args().has("--verify-persistence")
+	get_tree().auto_accept_quit = false
+	if not testing:
+		load_progress(false)
 
 func _create_environment() -> void:
 	var world_environment := WorldEnvironment.new()
@@ -28,15 +46,15 @@ func _create_environment() -> void:
 	environment.background_color = PrimalPalette.SKY
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color("#c1d0c4")
-	environment.ambient_light_energy = 0.72
+	environment.ambient_light_energy = 0.6
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	world_environment.environment = environment
 	add_child(world_environment)
 
 	var sunlight := DirectionalLight3D.new()
 	sunlight.name = "Sunlight"
-	sunlight.light_color = Color("#ffe2a8")
-	sunlight.light_energy = 1.35
+	sunlight.light_color = Color("#fff0d8")
+	sunlight.light_energy = 0.85
 	sunlight.rotation_degrees = Vector3(-56, -34, 0)
 	sunlight.shadow_enabled = true
 	add_child(sunlight)
@@ -67,8 +85,8 @@ func _create_outpost() -> void:
 	var outpost := Node3D.new()
 	outpost.name = "MosswatchOutpost"
 	add_child(outpost)
-	VisualFactory.add_static_box(outpost, "Platform", Vector3(11, 0.45, 9), Vector3(-13, 0.02, 9), PrimalPalette.BARK, WORLD_LAYER)
-	VisualFactory.add_box(outpost, "Canopy", Vector3(6.5, 0.25, 4.5), Vector3(-14, 3.7, 9.5), PrimalPalette.FOREST_GREEN, Vector3(0, 0, -4))
+	VisualFactory.add_static_box(outpost, "Platform", Vector3(11, 0.45, 9), Vector3(-13, -0.225, 9), PrimalPalette.BARK, WORLD_LAYER)
+	VisualFactory.add_box(outpost, "Canopy", Vector3(4.0, 0.25, 3.0), Vector3(-15, 3.7, 10), PrimalPalette.FOREST_GREEN, Vector3(0, 0, -4))
 	for pole_position in [Vector3(-16.8, 1.8, 7.4), Vector3(-11.2, 1.8, 7.4), Vector3(-16.8, 1.8, 11.4), Vector3(-11.2, 1.8, 11.4)]:
 		VisualFactory.add_cylinder(outpost, "CanopyPole", 0.12, 3.6, pole_position, PrimalPalette.BARK)
 	VisualFactory.add_box(outpost, "SupplyCrateA", Vector3(1.4, 1.1, 1.2), Vector3(-16.2, 0.78, 10.7), PrimalPalette.CHARCOAL_LIGHT)
@@ -104,9 +122,12 @@ func _create_wilderness() -> void:
 		var position := Vector3(cos(angle) * radius, 0, sin(angle) * radius)
 		_create_fern_cluster(wilderness, position, index)
 
-	gathering_node = GatheringNode.new()
-	gathering_node.position = Vector3(7.5, 0.02, -1.0)
-	wilderness.add_child(gathering_node)
+	gathering_node = _resource("fern_a", "Mosswood Fibre", "Foraging", "Mosswood Fern", Vector3(-4,0,4))
+	_resource("fern_b", "Mosswood Fibre", "Foraging", "Mosswood Fern", Vector3(7.5,0,-1))
+	_resource("log_a", "Mosswood", "Woodcraft", "Fallen Mosswood", Vector3(-2,0,-3))
+	_resource("log_b", "Mosswood", "Woodcraft", "Fallen Mosswood", Vector3(4,0,8))
+	_resource("flint_a", "Flint", "Quarrying", "Flint Deposit", Vector3(5,0,3))
+	_resource("flint_b", "Flint", "Quarrying", "Flint Deposit", Vector3(11,0,-5))
 
 func _create_tree(parent: Node3D, position: Vector3, index: int) -> void:
 	var tree := Node3D.new()
@@ -132,6 +153,8 @@ func _create_fern_cluster(parent: Node3D, position: Vector3, index: int) -> void
 
 func _create_actors() -> void:
 	player = PlayerController.new()
+	player.state = state
+	player.adventure = self
 	player.position = Vector3(-12.0, 0.40, 7.6)
 	add_child(player)
 	companion = CompanionController.new()
@@ -145,9 +168,9 @@ func _create_camera() -> void:
 	camera_controller.setup(player)
 
 func _create_hud() -> void:
-	hud = WorldHUD.new()
+	hud = AdventureHUD.new()
 	add_child(hud)
-	hud.setup(player, companion, gathering_node)
+	hud.setup(self)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not event is InputEventMouseButton:
@@ -169,9 +192,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	var collider := hit.get("collider") as Node
 	var interactable := _find_interactable(collider)
 	if is_instance_valid(interactable):
-		player.request_interaction(interactable)
+		if interactable is WildEnemy:
+			player.attack(interactable)
+		else:
+			player.request_interaction(interactable)
 	else:
-		player.set_destination(hit.get("position", player.global_position))
+		var point: Vector3 = hit.get("position", player.global_position)
+		point.x = clampf(point.x, -27, 27)
+		point.z = clampf(point.z, -27, 27)
+		player.set_destination(point)
+		marker.position = Vector3(point.x,0.04,point.z)
+		marker.visible = true
 	get_viewport().set_input_as_handled()
 
 func _find_interactable(start: Node) -> Node:
@@ -181,3 +212,220 @@ func _find_interactable(start: Node) -> Node:
 			return current
 		current = current.get_parent()
 	return null
+
+func _resource(id: String, item: String, skill: String, title: String, pos: Vector3) -> ResourceNode:
+	var node := ResourceNode.new()
+	node.node_id = id
+	node.resource_name = item
+	node.skill = skill
+	node.display_name = title
+	node.position = pos
+	add_child(node)
+	resources.append(node)
+	return node
+
+func _station(kind: String, title: String, pos: Vector3) -> OutpostInteractable:
+	var node := OutpostInteractable.new()
+	node.kind = kind
+	node.display_name = title
+	node.adventure = self
+	node.position = pos
+	add_child(node)
+	return node
+
+func _create_adventure() -> void:
+	keeper = _station("keeper","Keeper Mara / Quest",Vector3(-10,0,4))
+	bench = _station("bench","Workbench / Craft",Vector3(-16,0,4.5))
+	_station("camp","Campfire / Rest",Vector3(-10.4,0,8.6))
+	_station("sanctuary","Sanctuary / Ember",Vector3(-20,0,12))
+	for i in range(3):
+		var enemy := WildEnemy.new()
+		enemy.adventure = self
+		enemy.enemy_id = ["stalker_a","stalker_b","alpha"][i]
+		enemy.display_name = "Ridgeback Alpha" if i == 2 else "Scrub Stalker"
+		enemy.boss = i == 2
+		enemy.position = [Vector3(14,0,-11),Vector3(21,0,-9),Vector3(20,0,-22)][i]
+		add_child(enemy)
+		enemies.append(enemy)
+	for i in range(15):
+		var t := float(i)/14
+		VisualFactory.add_cylinder(self,"Trail",0.4,0.035,Vector3(lerpf(0,20,t),0.025,lerpf(2,-22,t)),PrimalPalette.AMBER)
+	for z in [-29.5,29.5]:
+		VisualFactory.add_static_box(self,"Boundary",Vector3(60,1.2,0.8),Vector3(0,0.4,z),PrimalPalette.MOSS_DARK)
+	for x in [-29.5,29.5]:
+		VisualFactory.add_static_box(self,"Boundary",Vector3(0.8,1.2,60),Vector3(x,0.4,0),PrimalPalette.MOSS_DARK)
+	for i in range(8):
+		var angle := TAU*float(i)/8
+		VisualFactory.add_sphere(self,"AlphaStandingStone",0.55,Vector3(20+cos(angle)*4.5,0.75,-22+sin(angle)*4.5),PrimalPalette.STONE,Vector3(0.7,2,0.7))
+	marker = MeshInstance3D.new()
+	var ring := TorusMesh.new()
+	ring.inner_radius = 0.35
+	ring.outer_radius = 0.48
+	marker.mesh = ring
+	marker.material_override = PrimalPalette.material(PrimalPalette.AMBER)
+	marker.scale.y = 0.18
+	marker.visible = false
+	add_child(marker)
+
+func _process(delta: float) -> void:
+	if is_instance_valid(marker) and not player.is_moving():
+		marker.visible = false
+	if testing:
+		return
+	autosave_clock -= delta
+	if autosave_clock <= 0:
+		autosave_clock = 15.0
+		save_progress(false)
+
+func direction_hint() -> String:
+	var target := keeper.global_position
+	var title := "Keeper Mara"
+	if state.quest == 1:
+		if state.count("Mosswood Fibre") < 3:
+			target = resources[0].global_position
+			title = "Mosswood Fern"
+		elif state.count("Mosswood") < 2:
+			target = resources[2].global_position
+			title = "Fallen Mosswood"
+		elif state.count("Flint") < 2:
+			target = resources[4].global_position
+			title = "Flint Deposit"
+		else:
+			target = bench.global_position
+			title = "Workbench"
+	elif state.quest == 2 and state.stalkers_defeated() < 2:
+		var enemy: WildEnemy = enemies[1] if enemies[0].dead else enemies[0]
+		target = enemy.global_position
+		title = "Scrub Stalker"
+	elif state.quest == 3:
+		target = enemies[2].global_position
+		title = "Ridgeback Alpha"
+	return "NEXT: %s / %dm\nFollow the amber trail into the wilds." % [title,roundi(player.global_position.distance_to(target))]
+
+func craft_at_bench(recipe: String) -> void:
+	if player.global_position.distance_to(bench.global_position) > 2.6:
+		player.emit_status("Return to the workbench to craft.")
+		return
+	player.emit_status(state.craft(recipe))
+	save_progress(false)
+
+func use_dressing() -> void:
+	if player.health >= 100:
+		player.emit_status("Already at full health; no dressing used.")
+		return
+	if state.consume("Field Dressing",1):
+		player.heal(40)
+		player.emit_status("Field Dressing used. +40 HP.")
+		save_progress(false)
+	else:
+		player.emit_status("No dressings. Craft one at the workbench, or rest at the campfire.")
+
+func respawn_player() -> void:
+	player.cancel_action()
+	player.health = 100.0
+	player.global_position = Vector3(-12,0.35,7.6)
+	player.velocity = Vector3.ZERO
+	companion.global_position = Vector3(-9,0.35,10.2)
+	companion.velocity = Vector3.ZERO
+	for enemy in enemies:
+		if not enemy.dead:
+			enemy.engaged = false
+			enemy.health = enemy.max_health
+			enemy.windup = 0
+			enemy.warning_ring.visible = false
+	player.emit_status("Rescued by Ember. Back at Mosswatch; inventory retained.")
+
+func snapshot() -> Dictionary:
+	var cooldowns := {}
+	for node in resources:
+		cooldowns[node.node_id] = node.cooldown
+	var pos := player.global_position
+	return {"version":SaveStore.VERSION,"state":state.snapshot(),"position":[pos.x,pos.y,pos.z],"health":player.health,"cooldowns":cooldowns}
+
+func save_progress(manual: bool = true) -> bool:
+	if testing:
+		return true
+	if save_blocked:
+		if manual:
+			player.emit_status("Existing save could not be read. New expedition must be confirmed before overwriting.")
+		return false
+	var ok := store.write_save(snapshot())
+	if ok:
+		dirty = false
+		hud.save_status = "Saved locally / " + Time.get_time_string_from_system()
+		if manual:
+			player.emit_status("Progress saved locally. No online account connected.")
+	else:
+		hud.save_status = "SAVE FAILED / Previous save retained"
+		player.emit_status(store.last_error)
+	return ok
+
+func load_progress(manual: bool = true) -> bool:
+	var data := store.load_save()
+	if data.is_empty():
+		if FileAccess.file_exists(SaveStore.DEFAULT_PATH) or FileAccess.file_exists(SaveStore.DEFAULT_PATH+".bak"):
+			save_blocked = true
+			hud.save_status = "Save unreadable / autosave blocked"
+		if manual:
+			player.emit_status(store.last_error)
+		return false
+	apply_snapshot(data)
+	save_blocked = false
+	hud.save_status = "Recovered local backup" if store.recovered_backup else "Local save loaded"
+	if manual or store.recovered_backup:
+		player.emit_status(hud.save_status)
+	return true
+
+func apply_snapshot(data: Dictionary) -> bool:
+	if not SaveStore.valid(data):
+		return false
+	player.cancel_action()
+	state.restore(data["state"])
+	var pos: Array = data["position"]
+	player.global_position = Vector3(float(pos[0]),maxf(0.05,float(pos[1])),float(pos[2]))
+	player.velocity = Vector3.ZERO
+	player.health = float(data["health"])
+	companion.global_position = player.global_position + Vector3(1.5,0.3,1.5)
+	companion.velocity = Vector3.ZERO
+	for node in resources:
+		node.actor = null
+		node.remaining = 0
+		node.cooldown = float(data["cooldowns"].get(node.node_id,0))
+	for enemy in enemies:
+		enemy.apply_saved_defeat()
+	if is_instance_valid(hud):
+		hud.modal.hide()
+		hud.refresh()
+	camera_controller.setup(player)
+	return true
+
+func new_expedition() -> void:
+	save_blocked = false
+	var fresh := AdventureState.new()
+	apply_snapshot({"version":2,"state":fresh.snapshot(),"position":[-12,0.35,7.6],"health":100,"cooldowns":{}})
+	hud.pause_panel.hide()
+	save_progress(true)
+	player.emit_status("New expedition. Speak to Keeper Mara to begin.")
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		if save_progress(true) or testing:
+			get_tree().quit()
+		else:
+			hud.show_dialogue("Save failed. Close was cancelled to protect your progress. " + store.last_error)
+
+func _terrain_details() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 42017
+	for i in range(90):
+		var patch := MeshInstance3D.new()
+		var disc := CylinderMesh.new()
+		disc.top_radius = rng.randf_range(0.5,2.2)
+		disc.bottom_radius = disc.top_radius
+		disc.height = 0.004
+		disc.radial_segments = 7
+		patch.mesh = disc
+		patch.material_override = PrimalPalette.material([Color("1b3d2a"),Color("20442e"),Color("314a2c")][i%3])
+		patch.position = Vector3(rng.randf_range(-27,27),0.01+float(i)*0.0006,rng.randf_range(-27,27))
+		patch.scale = Vector3(1,1,rng.randf_range(0.4,1.2))
+		add_child(patch)

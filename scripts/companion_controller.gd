@@ -10,6 +10,8 @@ var player: Node3D
 var _agent: NavigationAgent3D
 var _visual_root: Node3D
 var _tail: MeshInstance3D
+var attack_cooldown := 0.0
+var following := false
 var _gravity := 24.0
 var _target_refresh := 0.0
 var _time := 0.0
@@ -70,36 +72,33 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
 
-	var desired_position := player.global_position + player.global_transform.basis * Vector3(1.65, 0, 2.55)
-	var player_distance_2d := Vector2(
-		global_position.x - player.global_position.x,
-		global_position.z - player.global_position.z
-	).length()
-	if player_distance_2d > teleport_distance:
-		global_position = desired_position + Vector3(0, 0.15, 0)
+	attack_cooldown = maxf(0.0, attack_cooldown - delta)
+	var desired_position := player.global_position + player.global_transform.basis * Vector3(1.4, 0, 2.0)
+	var enemy: Node3D = player.combat_target
+	var fighting: bool = is_instance_valid(enemy) and not enemy.dead and global_position.distance_to(player.global_position) < 16.0
+	if fighting:
+		desired_position = enemy.global_position
+		if global_position.distance_to(desired_position) <= 2.5 and attack_cooldown <= 0:
+			attack_cooldown = 1.0
+			var damage: int = 5 + player.state.bond_level()
+			enemy.take_damage(damage, true)
+	var distance_to_player := global_position.distance_to(player.global_position)
+	if distance_to_player > teleport_distance:
+		global_position = player.global_position + Vector3(1.5,0.2,1.5)
 		velocity = Vector3.ZERO
-
-	_target_refresh -= delta
-	if _target_refresh <= 0.0:
-		_agent.target_position = desired_position
-		_target_refresh = 0.16
-
-	var offset_to_slot := desired_position - global_position
-	offset_to_slot.y = 0.0
-	var distance_to_slot := offset_to_slot.length()
-	var desired_velocity := Vector3.ZERO
-	if distance_to_slot > follow_start_distance and distance_to_slot > 0.001:
-		var direction := offset_to_slot / distance_to_slot
-		desired_velocity = direction * move_speed
-		var target_yaw := atan2(-direction.x, -direction.z)
-		rotation.y = lerp_angle(rotation.y, target_yaw, minf(1.0, delta * 9.0))
-	elif distance_to_slot <= follow_stop_distance:
-		desired_velocity = Vector3.ZERO
-
-	velocity.x = move_toward(velocity.x, desired_velocity.x, 20.0 * delta)
-	velocity.z = move_toward(velocity.z, desired_velocity.z, 20.0 * delta)
-	if is_on_floor():
-		velocity.y = -0.1
-	else:
-		velocity.y -= _gravity * delta
+	var offset := desired_position - global_position
+	offset.y = 0.0
+	var distance := offset.length()
+	var stopping := 2.15 if fighting else 1.4
+	if distance > (2.5 if fighting else 2.6):
+		following = true
+	if distance <= stopping:
+		following = false
+	var desired := Vector3.ZERO
+	if following and distance > 0.001:
+		desired = offset.normalized() * move_speed
+		rotation.y = lerp_angle(rotation.y, atan2(-desired.x,-desired.z),minf(1.0,delta*9))
+	velocity.x = move_toward(velocity.x,desired.x,20.0*delta)
+	velocity.z = move_toward(velocity.z,desired.z,20.0*delta)
+	velocity.y = -0.1 if is_on_floor() else velocity.y - _gravity*delta
 	move_and_slide()

@@ -16,7 +16,7 @@ const SKY := Color("#91a89a")
 
 static func material(color: Color, roughness: float = 0.88, emission: Color = Color(0, 0, 0, 0)) -> StandardMaterial3D:
 	var result := StandardMaterial3D.new()
-	result.albedo_color = color
+	result.albedo_color = color.srgb_to_linear().lerp(color, 0.45)
 	result.roughness = roughness
 	if emission.a > 0.0:
 		result.emission_enabled = true

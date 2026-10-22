@@ -16,6 +16,14 @@ var _destination := Vector3.ZERO
 var _has_destination := false
 var _pending_interactable: Node = null
 var _inventory: Dictionary = {}
+var adventure: Node
+var state: AdventureState
+var combat_target: Node3D
+var action_token := 0
+var health := 100.0
+var attack_cooldown := 0.0
+var _walk_time := 0.0
+var _spear_visual: Node3D
 var _gravity := 24.0
 
 func _ready() -> void:
@@ -28,6 +36,11 @@ func _ready() -> void:
 	_create_collision()
 	_create_visual()
 	_create_navigation_agent()
+	_spear_visual = Node3D.new()
+	_spear_visual.position = Vector3(0.5, 1.0, -0.2)
+	_visual_root.add_child(_spear_visual)
+	VisualFactory.add_cylinder(_spear_visual, "SpearShaft", 0.045, 2.2, Vector3(0, 0.1, 0), PrimalPalette.BARK)
+	VisualFactory.add_sphere(_spear_visual, "FlintTip", 0.13, Vector3(0, 1.3, 0), PrimalPalette.STONE, Vector3(0.65, 2.3, 0.6))
 
 func _create_collision() -> void:
 	var shape := CapsuleShape3D.new()
@@ -67,14 +80,21 @@ func _create_navigation_agent() -> void:
 	_agent.avoidance_enabled = false
 	add_child(_agent)
 
-func set_destination(world_position: Vector3) -> void:
+func cancel_action() -> void:
+	action_token += 1
+	combat_target = null
 	_pending_interactable = null
+	_stop_moving()
+
+func set_destination(world_position: Vector3) -> void:
+	cancel_action()
 	_set_destination_internal(world_position)
 	status_changed.emit("Travelling")
 
 func request_interaction(interactable: Node) -> void:
 	if not is_instance_valid(interactable):
 		return
+	cancel_action()
 	_pending_interactable = interactable
 	var target_position: Vector3 = global_position
 	if interactable is Node3D:
@@ -93,6 +113,30 @@ func _set_destination_internal(world_position: Vector3) -> void:
 	destination_changed.emit(_destination)
 
 func _physics_process(delta: float) -> void:
+	attack_cooldown = maxf(0.0, attack_cooldown - delta)
+	_walk_time += delta
+	if is_instance_valid(combat_target):
+		if combat_target.dead or global_position.distance_to(combat_target.global_position) > 18.0:
+			cancel_action()
+		elif global_position.distance_to(combat_target.global_position) <= 2.3:
+			_stop_moving()
+			if attack_cooldown <= 0.0:
+				attack_cooldown = 0.85
+				var damage := 13 if state != null and state.spear else 4
+				combat_target.take_damage(damage, false)
+				if is_instance_valid(_spear_visual):
+					_spear_visual.rotation.x = -0.65
+		else:
+			_destination = combat_target.global_position
+			_has_destination = true
+			_agent.target_position = _destination
+	if is_instance_valid(_spear_visual):
+		_spear_visual.visible = state != null and state.spear
+		_spear_visual.rotation.x = move_toward(_spear_visual.rotation.x, 0.0, delta * 3.0)
+	var walking := Vector2(velocity.x, velocity.z).length() > 0.2
+	if is_instance_valid(_visual_root):
+		_visual_root.get_node("LeftLeg").rotation.x = sin(_walk_time * 9.0) * 0.3 if walking else 0.0
+		_visual_root.get_node("RightLeg").rotation.x = -sin(_walk_time * 9.0) * 0.3 if walking else 0.0
 	if _pending_interactable != null and is_instance_valid(_pending_interactable):
 		if global_position.distance_to(_pending_interactable.global_position) <= interaction_range:
 			_arrive_and_interact()
@@ -144,14 +188,22 @@ func _arrive_and_interact() -> void:
 		target.interact(self)
 
 func add_resource(resource_name: String, amount: int) -> void:
+	if state != null:
+		state.add(resource_name, amount)
+		resource_changed.emit(resource_name, state.count(resource_name))
+		return
 	var current := int(_inventory.get(resource_name, 0))
 	_inventory[resource_name] = current + amount
 	resource_changed.emit(resource_name, current + amount)
 
 func get_resource_count(resource_name: String) -> int:
+	if state != null:
+		return state.count(resource_name)
 	return int(_inventory.get(resource_name, 0))
 
 func get_inventory_snapshot() -> Dictionary:
+	if state != null:
+		return state.inventory.duplicate(true)
 	return _inventory.duplicate(true)
 
 func emit_status(message: String) -> void:
@@ -167,3 +219,26 @@ func _display_name(target: Node) -> String:
 	if target.has_method("get_display_name"):
 		return str(target.get_display_name())
 	return target.name
+
+func attack(enemy: Node3D) -> void:
+	if not is_instance_valid(enemy) or enemy.dead:
+		return
+	if enemy.boss and state != null and state.quest < 3:
+		emit_status("Speak to Mara after clearing both Stalkers first.")
+		return
+	cancel_action()
+	combat_target = enemy
+	emit_status("Attacking " + enemy.display_name + " with Ember")
+
+func take_damage(amount: float, attacker: Node3D = null) -> void:
+	if amount <= 0.0:
+		return
+	action_token += 1
+	health = maxf(0.0, health - amount)
+	if health <= 0.0 and is_instance_valid(adventure):
+		adventure.respawn_player()
+	elif not is_instance_valid(combat_target) and is_instance_valid(attacker) and not _has_destination:
+		attack(attacker)
+
+func heal(amount: float) -> void:
+	health = clampf(health + amount, 0.0, 100.0)

@@ -1,11 +1,13 @@
 ; Engine configuration file.
-; Primalbound World - Milestone 1
+; Primalbound World - Milestone 2
 config_version=5
 
 [application]
 
 config/name="Primalbound World"
-config/version="0.1.1"
+config/version="0.2.0"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="PrimalboundWorldPrototype"
 run/main_scene="res://scenes/bootstrap.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"

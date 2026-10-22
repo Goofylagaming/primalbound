@@ -10,7 +10,7 @@ extends Node3D
 var target: Node3D
 var _pitch_pivot: Node3D
 var _camera: Camera3D
-var _zoom := 12.5
+var _zoom := 16.0
 var _yaw := deg_to_rad(-38.0)
 var _pitch := deg_to_rad(-52.0)
 var _rotating := false
@@ -42,6 +42,11 @@ func _process(delta: float) -> void:
 		global_position = global_position.lerp(desired, blend)
 	rotation.y = _yaw
 	_pitch_pivot.rotation.x = _pitch
+
+func _input(event: InputEvent) -> void:
+	# A release over UI must not leave camera rotation latched.
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and not event.pressed:
+		_rotating = false
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:

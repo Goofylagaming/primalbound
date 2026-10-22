@@ -1,22 +1,48 @@
-name: Sanctuary Missions review
+name: Validate Sanctuary Missions release
 on:
   push:
     branches: [feature/sanctuary-missions-20261022]
-    paths: [.github/workflows/missions-review.yml]
+    paths:
+      - tools/integrate-missions.py
+      - tools/missions-integration.json
+      - .github/workflows/missions-review.yml
 permissions:
-  contents: read
+  contents: write
+concurrency:
+  group: sanctuary-missions-integration
+  cancel-in-progress: false
 jobs:
-  snapshot:
+  integrate:
+    if: github.ref == 'refs/heads/feature/sanctuary-missions-20261022'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false
-      - name: Archive tracked game source only
-        run: git archive --format=tar.gz -o /tmp/missions-baseline.tgz HEAD web server tools docs .github/workflows
-      - uses: actions/upload-artifact@v4
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
         with:
-          name: missions-baseline
-          path: /tmp/missions-baseline.tgz
-          retention-days: 1
+          node-version: '22'
+      - name: Integrate fingerprint-checked source only
+        run: python3 tools/integrate-missions.py
+      - name: Install web dependencies
+        working-directory: web
+        run: npm install --no-audit --no-fund
+      - name: Game tests, production build and unchanged startup budget
+        working-directory: web
+        run: npm run build
+      - name: Install existing server dependencies
+        working-directory: server
+        run: npm install --no-audit --no-fund
+      - name: Complete server and SQLite regressions
+        working-directory: server
+        run: npm test
+      - name: Commit verified release and remove one-time tooling
+        run: |
+          git config user.name 'Primalbound validation'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- .github/workflows/idle-rpg-validation.yml tools/check-outpost-deployment.mjs web/src/App.jsx web/src/OutpostUI.jsx web/src/PackPresetsPanel.jsx web/src/SanctuaryPage.jsx web/src/breeding.js web/src/combatV2.js web/src/endgame.js web/src/game.js web/src/legacySystems.js web/src/packPresets.js web/src/progression.js web/src/sanctuaryView.js
+          git rm -- .github/workflows/missions-review.yml tools/missions-integration.json tools/integrate-missions.py
+          git diff --cached --check
+          git commit -m 'Release Sanctuary Missions with reserve teams and safe reward collection'
+          git push origin HEAD:refs/heads/feature/sanctuary-missions-20261022

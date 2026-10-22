@@ -1,0 +1,179 @@
+name: Primalbound World M5
+
+on:
+  push:
+    branches: [ai/primalbound-world-m5]
+  pull_request:
+    branches: [ai/primalbound-world-m4]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: world-m5-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GODOT_VERSION: 4.7.2
+      GODOT_STATUS: stable
+      GODOT_BIN_SHA256: cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4
+      GODOT_TEMPLATES_SHA256: f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install verified Godot
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -Lf --retry 3 -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-${GODOT_STATUS}/Godot_v${GODOT_VERSION}-${GODOT_STATUS}_linux.x86_64.zip"
+          echo "${GODOT_BIN_SHA256}  /tmp/godot.zip" | sha256sum -c -
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot*linux.x86_64
+          sudo mv /tmp/godot/Godot*linux.x86_64 /usr/local/bin/godot
+          godot --version
+
+      - name: Import project
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p reports build
+          timeout 150s godot --headless --path . --editor --quit 2>&1 | tee reports/import.log
+          ! grep -E 'SCRIPT ERROR:|ERROR:' reports/import.log
+
+      - name: Run retained adventure suites
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 180s godot --headless --path . --fixed-fps 60 -- --self-test 2>&1 | tee reports/gameplay.log
+          ! grep -E 'SCRIPT ERROR:|ERROR:|FAIL:' reports/gameplay.log
+          grep -F '[Primalbound World] PASS:' reports/gameplay.log
+          timeout 90s godot --headless --path . -- --verify-persistence 2>&1 | tee reports/persistence.log
+          ! grep -E 'SCRIPT ERROR:|ERROR:|FAIL:' reports/persistence.log
+          grep -F '[Primalbound World] PERSISTENCE PASS:' reports/persistence.log
+          timeout 180s godot --headless --path . --fixed-fps 60 -- --presentation-test 2>&1 | tee reports/presentation.log
+          ! grep -E 'SCRIPT ERROR:|ERROR:|FAIL:' reports/presentation.log
+          grep -F '[Primalbound World] PRESENTATION PASS:' reports/presentation.log
+
+      - name: Test M5 Sanctuary and separate-process persistence
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 240s godot --headless --path . --fixed-fps 60 -- --sanctuary-test 2>&1 | tee reports/sanctuary.log
+          ! grep -E 'SCRIPT ERROR:|ERROR:|FAIL:' reports/sanctuary.log
+          grep -F '[Primalbound World] SANCTUARY PASS:' reports/sanctuary.log
+          timeout 120s godot --headless --path . --fixed-fps 60 -- --sanctuary-reload 2>&1 | tee reports/sanctuary-reload.log
+          ! grep -E 'SCRIPT ERROR:|ERROR:|FAIL:' reports/sanctuary-reload.log
+          grep -F '[Primalbound World] SANCTUARY PERSISTENCE PASS:' reports/sanctuary-reload.log
+
+      - name: Install verified Windows export templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -Lf --retry 3 -o /tmp/templates.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-${GODOT_STATUS}/Godot_v${GODOT_VERSION}-${GODOT_STATUS}_export_templates.tpz"
+          echo "${GODOT_TEMPLATES_SHA256}  /tmp/templates.tpz" | sha256sum -c -
+          TEMPLATE_HOME="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_STATUS}"
+          mkdir -p "${TEMPLATE_HOME}"
+          unzip -q -j /tmp/templates.tpz 'templates/windows*' 'templates/version.txt' -d "${TEMPLATE_HOME}"
+          test -s "${TEMPLATE_HOME}/windows_release_x86_64.exe"
+
+      - name: Export and package Windows build
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path . --script res://tests/write_notices.gd
+          godot --headless --path . --export-release "Windows Desktop" build/PrimalboundWorld.exe 2>&1 | tee reports/export.log
+          ! grep -E 'SCRIPT ERROR:|ERROR:' reports/export.log
+          test -s build/PrimalboundWorld.exe
+          cp docs/PLAYTEST_M5.md build/PLAYTEST.txt
+          cp docs/ASSET_CREDITS.md build/ASSET_CREDITS.txt
+          cp assets/models/KAYKIT_LICENSE.txt build/KAYKIT_LICENSE.txt
+          cp assets/models/License.txt build/QUATERNIUS_LICENSE.txt
+          cp assets/kaykit_dungeon/LICENSE.txt build/KAYKIT_DUNGEON_LICENSE.txt
+          printf '%s\n' \
+            'PRIMALBOUND WORLD — M5 / THE LIVING SANCTUARY' \
+            '' \
+            'Extract the whole ZIP, then run PrimalboundWorld.exe.' \
+            'K opens the companion journal. Recruit and swap at Mosswatch Sanctuary.' \
+            'M5 is offline and uses a new save; M4 and browser saves are untouched.' \
+            'See PLAYTEST.txt for controls, route and limitations.' > build/README.txt
+          printf '%s\n' "${GITHUB_SHA}" > build/BUILD_COMMIT.txt
+          (cd build && sha256sum PrimalboundWorld.exe > SHA256SUMS.txt)
+          (cd build && zip -9 PrimalboundWorld-Windows-M5.zip \
+            PrimalboundWorld.exe README.txt PLAYTEST.txt BUILD_COMMIT.txt SHA256SUMS.txt \
+            THIRD_PARTY_NOTICES.txt ASSET_CREDITS.txt KAYKIT_LICENSE.txt \
+            QUATERNIUS_LICENSE.txt KAYKIT_DUNGEON_LICENSE.txt)
+          git archive --format=zip --prefix=PrimalboundWorld-M5/ -o build/PrimalboundWorld-M5-Source.zip HEAD
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PrimalboundWorld-Windows-M5
+          path: build/PrimalboundWorld-Windows-M5.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PrimalboundWorld-M5-Source
+          path: build/PrimalboundWorld-M5-Source.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload Linux verification logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PrimalboundWorld-M5-Linux-Test-Logs
+          path: reports/
+          retention-days: 30
+
+  windows-gameplay:
+    needs: test-and-export
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: PrimalboundWorld-Windows-M5
+          path: artifact
+
+      - name: Test packaged Windows executable
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = Join-Path $PWD 'windows-build'
+          Expand-Archive artifact/PrimalboundWorld-Windows-M5.zip $dir -Force
+          $exe = Join-Path $dir 'PrimalboundWorld.exe'
+          $expected = ((Get-Content (Join-Path $dir 'SHA256SUMS.txt')) -split '\s+')[0]
+          $actual = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw 'Packaged executable checksum mismatch' }
+
+          function Invoke-GameCheck([string]$Mode, [string]$Required, [string]$LogName, [int]$TimeoutMs = 240000) {
+            $logPath = Join-Path $dir $LogName
+            $process = Start-Process -FilePath $exe -ArgumentList @('--headless','--fixed-fps','60','--log-file',$logPath,'--',$Mode) -WorkingDirectory $dir -PassThru
+            if (-not $process.WaitForExit($TimeoutMs)) {
+              Stop-Process -Id $process.Id -Force
+              if (Test-Path $logPath) { Write-Host (Get-Content -Raw $logPath) }
+              throw "Game check timed out: $Mode"
+            }
+            if (-not (Test-Path $logPath)) { throw "Missing game log: $Mode" }
+            $log = Get-Content -Raw $logPath
+            Write-Host $log
+            if ($process.ExitCode -ne 0 -or $log -match 'SCRIPT ERROR:|ERROR:|FAIL:') { throw "Game check failed: $Mode" }
+            if ($log -notmatch [regex]::Escape($Required)) { throw "No completion result: $Mode" }
+          }
+
+          Invoke-GameCheck '--sanctuary-test' '[Primalbound World] SANCTUARY PASS:' 'windows-sanctuary.log'
+          Invoke-GameCheck '--sanctuary-reload' '[Primalbound World] SANCTUARY PERSISTENCE PASS:' 'windows-sanctuary-reload.log' 120000
+
+      - name: Upload Windows verification logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PrimalboundWorld-M5-Windows-Test-Logs
+          path: windows-build/*.log
+          retention-days: 30

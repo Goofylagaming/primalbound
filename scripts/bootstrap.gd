@@ -1,6 +1,15 @@
 extends Node
 
 func _ready() -> void:
+	if OS.get_cmdline_user_args().has("--sanctuary-test"):
+		add_child(load("res://tests/sanctuary_test.gd").new())
+		return
+	if OS.get_cmdline_user_args().has("--sanctuary-reload"):
+		add_child(load("res://tests/sanctuary_reload.gd").new())
+		return
+	if OS.get_cmdline_user_args().has("--sanctuary-capture"):
+		add_child(load("res://tests/frontier_capture.gd").new())
+		return
 	if OS.get_cmdline_user_args().has("--frontier-test"):
 		add_child(load("res://tests/frontier_test.gd").new())
 		return

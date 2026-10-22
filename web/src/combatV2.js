@@ -1,3 +1,4 @@
+import {missionAwayIds,missionPartyConflict} from "./sanctuaryMissions.js";
 /**
  * Primalbound Combat V2: individual dinosaur health, ability turns, team synergy,
  * targeted retaliation, guardian telegraphs and enrage. Combat state is ephemeral:
@@ -24,6 +25,7 @@ export function packSynergies(units){
  ];
 }
 export function createBattle(encounter,party,save){
+ if(party?.some(d=>missionAwayIds(save).has(d.id)))throw Error("An assigned companion must return from its Sanctuary Mission first.");
  if(!encounter||!party?.length)throw Error("Select an eligible dinosaur pack to enter battle.");
  const ascension=expeditionAscension(save.stage);
  const units=party.filter(d=>d.owned).slice(0,3).map(d=>{

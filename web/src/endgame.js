@@ -1,3 +1,4 @@
+import {missionAwayIds,missionPartyConflict} from "./sanctuaryMissions.js";
 /**
  * Primalbound endgame systems.
  * All calculations are deterministic/pure to allow future server-side enforcement.
@@ -72,6 +73,7 @@ export function dungeonFloors(dungeon){
  * by stamina. Floor checkpoints provide consolation Bones only, no shards on defeat.
  */
 export function enterDungeon(save,id,packPower,now=Date.now()){
+ if(missionPartyConflict(save))return {ok:false,reason:"A companion is away on a Sanctuary Mission. Collect or recall its team first."};
  const dungeon=dungeonOf(id);
  if(!dungeon)return {ok:false,reason:"Unknown dungeon."};
  if(save.stage<dungeon.minStage)return {ok:false,reason:"Reach campaign stage "+dungeon.minStage+" to unlock."};

@@ -1,3 +1,4 @@
+import {dispatchMission,collectMissions,recallMission} from "./sanctuaryMissions.js";
 import ActivityBoundary from "./ActivityBoundary.jsx";
 import Portrait from "./CreaturePortrait.jsx";
 import {storePackPreset,renamePackPreset,deletePackPreset,applyPackPreset,togglePackMember} from "./packPresets.js";
@@ -115,11 +116,18 @@ export default function App(){
   return true;
  }
  function deployHatchling(id){
-  if(!save.dinos.some(d=>d.id===id&&d.owned)){showMessage("Hatchling not found.");return;}
-  if(save.active.length>=3){showMessage("Remove a party member first.");return;}
   if(save.active.includes(id))return;
-  setSave(prev=>({...prev,active:[...prev.active,id]}));
-  showMessage("Hatchling deployed to battle party!");
+  toggle(id);
+ }
+ function manageMission(action){
+  if(combat){showMessage("Close the battle before managing Sanctuary Missions.");return false;}
+  const now=Date.now();
+  const perform=state=>action.type==="dispatch"?dispatchMission(state,action.missionId,action.members,action.expected,species,now):action.type==="collect"?collectMissions(state,action.ids,now):action.type==="recall"?recallMission(state,action.id,action.expected,now):{ok:false,reason:"Unknown mission action."};
+  const result=perform(save);
+  if(!result.ok){showMessage(result.reason);return false;}
+  setSave(previous=>{const next=perform(previous);return next.ok?next.save:previous;});
+  showMessage(action.type==="dispatch"?"Team dispatched. Your active battle party is unchanged.":action.type==="recall"?"Companions recalled safely. No mission rewards were collected.":"Mission supplies collected. Companions are available again.");
+  return true;
  }
  function train(id){
   const outcome=trainGrowth(save,id);
@@ -449,7 +457,7 @@ export default function App(){
    {tab==="hatchery"&&<HatcheryPage save={save} onBreed={breedParents} onHatch={hatchBaby} onActivate={deployHatchling} onRename={renameBaby} now={tick}/>}
    {tab==="talents"&&<TalentPage save={save} onTalent={investTalent}/>}
    {tab==="hunts"&&<HuntsPage save={save} stamina={stamina} packPower={packPower} onHunt={fightTitan} onClaim={claimBiomeMastery}/>}
-   {tab==="roster"&&<SanctuaryPage save={save} packPower={packPower} onTrain={train} onToggle={toggle} onRecruit={recruit} onPresetAction={managePreset} battleActive={Boolean(combat)}/>}
+   {tab==="roster"&&<SanctuaryPage save={save} packPower={packPower} onTrain={train} onToggle={toggle} onRecruit={recruit} onPresetAction={managePreset} battleActive={Boolean(combat)} now={tick} onMissionAction={manageMission}/>}
    {tab==="training"&&<TrainingGroundsPage save={save} initialStage={trainingStage} onInspect={n=>{chooseStage(n);changeTab("world");}} onNavigate={changeTab}/>}
    {tab==="journal"&&<JourneyJournal save={save} onClaim={claimJourneyRewards} onPin={trackJourney} onNavigate={changeTab}/>}
    {tab==="contracts"&&<FieldContractsPage save={save} now={tick} onClaim={claimContract} onClaimAll={claimContracts} onNavigate={changeTab} onSurvey={n=>{chooseStage(n);changeTab("world");}}/>}

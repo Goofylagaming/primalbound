@@ -1,10 +1,11 @@
+import {missionAwayIds} from "./sanctuaryMissions.js";
 import {speciesForDino,recruitCost} from './game.js';
 import {growthPercent,growthBonuses,effectiveGrowthStats} from './growth.js';
 import {geneBonuses} from './breeding.js';
 import {mutationBonus} from './endgame.js';
 import {equipmentStats} from './equipment.js';
 export const SANCTUARY_PAGE_SIZE=24;
-export const SANCTUARY_FILTERS=['All','Owned','Active pack','Recruitable','Expanded roster','Hybrids','Dinosaurs','Fliers','Oceans','Mammals','Deepwilds','Carnivore','Herbivore','Omnivore'];
+export const SANCTUARY_FILTERS=['All','Owned','On mission','Reserve','Active pack','Recruitable','Expanded roster','Hybrids','Dinosaurs','Fliers','Oceans','Mammals','Deepwilds','Carnivore','Herbivore','Omnivore'];
 export const SANCTUARY_SORTS=['Unlock order','Name','Growth','Rarity'];
 const ranks={Common:0,Rare:1,Epic:2,Legendary:3};
 export function companionCardStats(dino,inventory){
@@ -14,10 +15,11 @@ export function companionCardStats(dino,inventory){
 }
 /** Bound rendering to 24 cards. Search includes player-named hatchlings. */
 export function sanctuaryView(save,{filter='All',query='',sort='Unlock order',page=1}={}){
+ const away=missionAwayIds(save);
  const term=String(query).trim().toLocaleLowerCase('en-AU');
  const roster=(Array.isArray(save?.dinos)?save.dinos:[]).map(d=>({d,s:speciesForDino(d)})).filter(x=>x.s);
  const filtered=roster.filter(({d,s})=>{
-  const matches=filter==='All'||filter==='Owned'&&d.owned||filter==='Active pack'&&save.active.includes(d.id)||
+  const matches=filter==='On mission'&&away.has(d.id)||filter==='Reserve'&&d.owned&&!away.has(d.id)&&!save.active.includes(d.id)||filter==='All'||filter==='Owned'&&d.owned||filter==='Active pack'&&save.active.includes(d.id)||
    filter==='Recruitable'&&!d.owned&&s.group!=='Hybrids'&&save.stage>=s.unlock||
    filter==='Expanded roster'&&s.id.startsWith('ark-')||s.group===filter||s.diet===filter;
   return matches&&[d.name,s.name,s.species].some(name=>String(name||'').toLocaleLowerCase('en-AU').includes(term));

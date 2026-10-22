@@ -1,3 +1,4 @@
+import {missionAwayIds,missionPartyConflict} from "./sanctuaryMissions.js";
 /**
  * Single-player endgame progression. No network, Floot or paid-currency dependency.
  * Saved achievements are browser-local, not authoritative for multiplayer.
@@ -85,6 +86,7 @@ export function titanThreat(biomeIndex,encounters){
 const utcDay=now=>new Date(now).toISOString().slice(0,10);
 /** One personal titan victory per biome per UTC day, not a multiplayer raid. */
 export function challengeTitan(save,biomeIndex,packPower,biomes,encounters,now=Date.now()){
+ if(missionPartyConflict(save))return {ok:false,reason:"A companion is away on a Sanctuary Mission. Collect or recall its team first."};
  if(!Number.isInteger(biomeIndex)||biomeIndex<0||biomeIndex>=biomes.length)return {ok:false,reason:"Unknown biome."};
  const biome=biomes[biomeIndex],endLevel=(biomeIndex+1)*50;
  if(save.stage<=endLevel)return {ok:false,reason:"Clear stage "+endLevel+" first."};

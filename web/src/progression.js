@@ -1,3 +1,4 @@
+import {missionAwayIds,missionPartyConflict} from "./sanctuaryMissions.js";
 import {hasMutantLootCapacity} from "./equipment.js";
 /** Client-side progression for the browser prototype. The eventual multiplayer backend must revalidate rewards. */
 export const STAMINA_CAP=100;
@@ -21,6 +22,7 @@ export function spendStamina(state,amount,now=Date.now()){
  return {value:resolved.value-amount,updatedAt:resolved.value===STAMINA_CAP?now:resolved.updatedAt};
 }
 export function repeatStage(save,encounter,runs,now=Date.now()){
+ if(missionPartyConflict(save))return {ok:false,reason:"A companion is away on a Sanctuary Mission. Collect or recall its team first."};
  if(!SWEEP_COUNTS.includes(runs))return {ok:false,reason:"Choose a 5× or 10× sweep."};
  if(!encounter||!Number.isInteger(encounter.global)||encounter.global>=save.stage)return {ok:false,reason:"Clear this stage once to unlock stamina sweeps."};
  if(!hasMutantLootCapacity(save,encounter,runs))return {ok:false,reason:"Free "+runs+" gear slots before sweeping this mutant guardian. No stamina was spent."};

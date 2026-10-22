@@ -1,3 +1,4 @@
+import {missionAwayIds} from "./sanctuaryMissions.js";
 /** Party membership only. No gear moves, rewards, currency changes or combat order promises. */
 export const PACK_PRESET_LIMIT=5;
 export const PACK_SIZE=3;
@@ -33,6 +34,7 @@ function checkName(name,slots,id=null){
 export function packPresetsView(save){
  const state=normalizePackPresets(save?.packPresets),owned=ownedMap(save),active=new Set(save?.active||[]);
  return {...state,slots:state.slots.map(p=>({...p,token:presetToken(p),missing:p.members.filter(id=>!owned.has(id)),
+  away:p.members.filter(id=>missionAwayIds(save).has(id)),
   membersData:p.members.map(id=>owned.get(id)||{id,unavailable:true}),
   current:p.members.length===active.size&&p.members.every(id=>active.has(id))}))};
 }
@@ -68,9 +70,11 @@ export function deletePackPreset(save,id,expected){
 export function applyPackPreset(save,id,expected){
  const found=findExpected(save,id,expected);if(!found.ok)return found;
  const reason=checkMembers(save,found.preset.members);if(reason)return {ok:false,reason};
+ if(found.preset.members.some(id=>missionAwayIds(save).has(id)))return {ok:false,reason:"A companion is away on a Sanctuary Mission. Collect or recall its team before switching."};
  return {ok:true,name:found.preset.name,save:{...save,active:[...found.preset.members]}};
 }
 export function togglePackMember(save,id){
+ if(missionAwayIds(save).has(id))return {ok:false,reason:"This companion is away on a Sanctuary Mission. Collect or recall its team first."};
  if(!ownedMap(save).has(id))return {ok:false,reason:'Recruit this companion before adding it to your pack.'};
  const active=Array.isArray(save.active)?save.active:[];
  const members=active.includes(id)?active.filter(x=>x!==id):[...active,id];

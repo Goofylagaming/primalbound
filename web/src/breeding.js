@@ -1,3 +1,4 @@
+import {missionAwayIds} from "./sanctuaryMissions.js";
 /**
  * Breeding & Hatchery: locally saved single-player system.
  * Baby creatures are independently growable, trainable, equipable and battle-ready.
@@ -68,6 +69,7 @@ export function normalizeOffspring(rawDinos,speciesCatalog,allowedMutationIds=[]
 /** An exact, non-random preview of the existing breeding rules. */
 export function breedingPlan(save,parentAId,parentBId,speciesCatalog,now=Date.now()){
  const issues=[];
+ if([parentAId,parentBId].some(id=>missionAwayIds(save).has(id)))issues.push("A parent is away on a Sanctuary Mission. Collect or recall the team first.");
  const base={cost:{bones:BREED_COST_BONES,herbs:BREED_COST_HERBS},restMs:BREED_COOLDOWN_MS};
  const a=save.dinos?.find(d=>d.id===parentAId),b=save.dinos?.find(d=>d.id===parentBId);
  if(!a?.owned||!b?.owned||a.id===b.id)return {...base,ok:false,reason:"Choose two different owned dinosaurs."};

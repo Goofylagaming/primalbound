@@ -1,0 +1,23 @@
+name: Training Grounds review
+on:
+  push:
+    branches: [feature/training-grounds-20261022]
+    paths: [.github/workflows/training-review.yml]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Package tracked game source only
+        run: git archive --format=tar.gz --output=/tmp/training-baseline.tgz HEAD web server tools docs .github
+      - uses: actions/upload-artifact@v4
+        with:
+          name: training-baseline
+          path: /tmp/training-baseline.tgz
+          retention-days: 1
+          if-no-files-found: error

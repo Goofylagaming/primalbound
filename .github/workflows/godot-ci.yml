@@ -43,7 +43,7 @@ jobs:
           mkdir -p reports
           timeout 90s godot --headless --path . --editor --quit 2>&1 | tee reports/import.log
           if grep -E 'SCRIPT ERROR:|ERROR:' reports/import.log; then exit 1; fi
-          timeout 90s godot --headless --path . --script res://tests/milestone_1_test.gd 2>&1 | tee reports/gameplay.log
+          timeout 90s godot --headless --path . -- --self-test 2>&1 | tee reports/gameplay.log
           if grep -E 'SCRIPT ERROR:|ERROR:|FAIL:' reports/gameplay.log; then exit 1; fi
           grep -E '\[Primalbound World\] PASS: [0-9]+ checks completed' reports/gameplay.log
 
@@ -146,10 +146,11 @@ jobs:
           $executable = Join-Path $buildDirectory "PrimalboundWorld.exe"
           $logPath = Join-Path $buildDirectory "windows-gameplay.log"
           $process = Start-Process -FilePath $executable `
-            -ArgumentList @("--headless", "--script", "res://tests/milestone_1_test.gd", "--log-file", $logPath) `
+            -ArgumentList @("--headless", "--log-file", $logPath, "--", "--self-test") `
             -WorkingDirectory $buildDirectory -PassThru
           if (-not $process.WaitForExit(90000)) {
             Stop-Process -Id $process.Id -Force
+            if (Test-Path $logPath) { Write-Host (Get-Content -Raw $logPath) }
             throw "Exported game regression test timed out"
           }
           if (-not (Test-Path $logPath)) { throw "Game did not produce its regression log" }

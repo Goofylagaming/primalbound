@@ -1,0 +1,22 @@
+name: Workshop expansion review
+on:
+  push:
+    branches: [feature/workshop-expansion-20261022]
+    paths: [.github/workflows/workshop-review.yml]
+permissions:
+  contents: read
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Archive tracked development files only
+        run: git archive --format=tar.gz -o workshop-baseline.tgz HEAD web server tools docs .github
+      - uses: actions/upload-artifact@v4
+        with:
+          name: workshop-baseline
+          path: workshop-baseline.tgz
+          retention-days: 1

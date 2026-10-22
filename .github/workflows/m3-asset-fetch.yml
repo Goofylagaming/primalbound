@@ -1,0 +1,28 @@
+name: M3 creator asset import
+on:
+  push:
+    branches: [ai/primalbound-world-m3]
+    paths: [.github/workflows/m3-asset-fetch.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fetch-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Fetch free packs linked from Quaternius creator pages
+        shell: bash
+        run: |
+          python -m pip install gdown==5.2.0
+          mkdir -p source-assets
+          gdown --folder 'https://drive.google.com/drive/folders/1u5Fhu3ziuRlGonW6bUI7uClqBGoSNeF6' -O source-assets/dinosaurs --remaining-ok
+          gdown --folder 'https://drive.google.com/drive/folders/1MIRQXLfTd21HMI5rwOb6Xy0rv0xv1m8b' -O source-assets/characters --remaining-ok
+          find source-assets -type f -printf '%p %s bytes\n'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: M3-creator-source-assets
+          path: source-assets/
+          retention-days: 2
+          if-no-files-found: error

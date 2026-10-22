@@ -15,22 +15,25 @@ jobs:
         shell: bash
         run: |
           python - <<'PY'
-          import urllib.request, zipfile, io, pathlib, hashlib, json
+          import urllib.request, pathlib, hashlib, json, concurrent.futures
           ref='b0ca9bd96a8072ab36a3a5464f00ed1e06a16d07'
-          url=f'https://codeload.github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0/zip/{ref}'
-          content=urllib.request.urlopen(url,timeout=90).read()
-          z=zipfile.ZipFile(io.BytesIO(content))
+          repo='KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0'
+          def get(url):
+              return urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'Primalbound-Asset-Review'}),timeout=60).read()
+          tree=json.loads(get(f'https://api.github.com/repos/{repo}/git/trees/{ref}?recursive=1'))['tree']
           out=pathlib.Path('assets/kaykit_dungeon');out.mkdir(parents=True,exist_ok=True)
-          manifest=[]
-          for name in z.namelist():
-              p=pathlib.PurePosixPath(name)
-              if ('/Assets/gltf/' in name and p.suffix in ('.glb','.gltf','.bin','.png')) or (len(p.parts)==2 and p.name=='LICENSE.txt'):
-                  b=z.read(name)
-                  (out/p.name).write_bytes(b)
-                  manifest.append({'name':p.name,'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest()})
+          chosen=[x for x in tree if x['type']=='blob' and (('gltf' in x['path'].lower() and pathlib.PurePosixPath(x['path']).suffix in ('.glb','.gltf','.bin','.png')) or x['path']=='LICENSE.txt')]
+          print('Selected',len(chosen),'files')
+          def copy(x):
+              p=x['path'];b=get(f'https://raw.githubusercontent.com/{repo}/{ref}/'+p)
+              expected=x['sha'];actual=hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
+              assert actual==expected, p+' hash mismatch'
+              name=pathlib.PurePosixPath(p).name;(out/name).write_bytes(b)
+              return {'name':name,'path':p,'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest()}
+          with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool: manifest=list(pool.map(copy,chosen))
           assert 'CC0' in (out/'LICENSE.txt').read_text()
           assert len(manifest)>10
-          (out/'SOURCE.json').write_text(json.dumps({'creator':'Kay Lousberg','repo':'KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0','commit':ref,'itch':'https://kaylousberg.itch.io/kaykit-dungeon-pack','files':manifest},indent=2))
+          (out/'SOURCE.json').write_text(json.dumps({'creator':'Kay Lousberg','repo':repo,'commit':ref,'itch':'https://kaylousberg.itch.io/kaykit-dungeon-pack','files':manifest},indent=2))
           print('\n'.join(f['name'] for f in manifest))
           PY
       - uses: actions/upload-artifact@v4

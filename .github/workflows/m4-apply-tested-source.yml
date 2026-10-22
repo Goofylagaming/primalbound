@@ -1,0 +1,107 @@
+name: Apply verified M4 expansion
+on:
+  push:
+    branches: [ai/primalbound-world-m4]
+    paths: [.github/workflows/m4-apply-tested-source.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: github.ref == 'refs/heads/ai/primalbound-world-m4'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ai/primalbound-world-m4
+      - name: Verify and apply exact local-tested text package
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import base64, hashlib, io, pathlib, tarfile
+          expected='2648cc89778d5f4c4725b6d04b8b1b60a095f3d356dd2503a535d4999e8a36a6'
+          folder=pathlib.Path('tools/m4_transfer')
+          text=''.join((folder/f'part{i:02d}.b64').read_text().strip() for i in range(4))
+          data=base64.b64decode(text,validate=True)
+          assert len(data)==43212, len(data)
+          assert hashlib.sha256(data).hexdigest()==expected, 'Tested source checksum mismatch'
+          allowed_roots={'scripts','scenes','tests','docs','assets'}
+          allowed_special={'.gitignore','README.md','project.godot','.github/workflows/godot-ci.yml'}
+          with tarfile.open(fileobj=io.BytesIO(data),mode='r:xz') as archive:
+              members=archive.getmembers()
+              assert len(members)==30, len(members)
+              for member in members:
+                  p=pathlib.PurePosixPath(member.name)
+                  assert member.isfile() and not p.is_absolute() and '..' not in p.parts, member.name
+                  assert member.name in allowed_special or p.parts[0] in allowed_roots, member.name
+                  # The final workflow is installed separately through the connector.
+                  if p.parts[0]=='.github': continue
+                  target=pathlib.Path(member.name);target.parent.mkdir(parents=True,exist_ok=True)
+                  target.write_bytes(archive.extractfile(member).read())
+                  print('Applied',member.name)
+          PY
+      - name: Import only selected pinned CC0 props with exact hashes
+        shell: bash
+        run: |
+          python - <<'PY'
+          import concurrent.futures, hashlib, json, pathlib, urllib.request
+          folder=pathlib.Path('assets/kaykit_dungeon')
+          manifest=json.loads((folder/'SOURCE.json').read_text())
+          repo='KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0'
+          ref='b0ca9bd96a8072ab36a3a5464f00ed1e06a16d07'
+          assert manifest['repo']==repo and manifest['commit']==ref
+          assert len(manifest['files'])==16
+          def retrieve(item):
+              name=item['name'];path=item['path']
+              assert pathlib.PurePosixPath(name).name==name and '..' not in pathlib.PurePosixPath(path).parts
+              url=f'https://raw.githubusercontent.com/{repo}/{ref}/{path}'
+              req=urllib.request.Request(url,headers={'User-Agent':'Primalbound-Asset-Import'})
+              data=urllib.request.urlopen(req,timeout=90).read()
+              assert len(data)==item['bytes'] and hashlib.sha256(data).hexdigest()==item['sha256'], name
+              (folder/name).write_bytes(data)
+              print('Verified',name)
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+              list(pool.map(retrieve,manifest['files']))
+          assert 'CC0' in (folder/'LICENSE.txt').read_text()
+          PY
+      - name: Import and run gameplay, presentation and expansion tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          curl -Lf --retry 3 -o /tmp/godot.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          echo 'cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  /tmp/godot.zip' | sha256sum -c -
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot_v4.7.2-stable_linux.x86_64
+          GODOT=/tmp/godot/Godot_v4.7.2-stable_linux.x86_64
+          timeout 120s "$GODOT" --headless --path . --editor --quit 2>&1 | tee reports/import.log
+          ! grep -E 'SCRIPT ERROR:|ERROR:' reports/import.log
+          for mode in self-test verify-persistence presentation-test frontier-test frontier-reload; do
+            timeout 180s "$GODOT" --headless --path . --fixed-fps 60 -- --"$mode" 2>&1 | tee "reports/$mode.log"
+            ! grep -E 'SCRIPT ERROR:|ERROR:|FAIL:' "reports/$mode.log"
+          done
+          grep -F '[Primalbound World] PASS: 81 checks completed' reports/self-test.log
+          grep -F '[Primalbound World] PRESENTATION PASS: 42 checks completed' reports/presentation-test.log
+          grep -F '[Primalbound World] FRONTIER PASS: 141 checks completed' reports/frontier-test.log
+          grep -F '[Primalbound World] PERSISTENCE PASS:' reports/verify-persistence.log
+          grep -F '[Primalbound World] FRONTIER PERSISTENCE PASS:' reports/frontier-reload.log
+      - name: Commit verified expansion only to the isolated M4 branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = 'ai/primalbound-world-m4'
+          git config user.name 'Primalbound Build'
+          git config user.email 'primalbound-build@users.noreply.github.com'
+          rm -rf tools/m4_transfer
+          git add .gitignore README.md project.godot scripts/ scenes/ tests/ docs/ assets/ tools/m4_transfer
+          git diff --cached --stat
+          git commit -m 'feat(world): M4 frontier towns, branching atlas, merchants, banks, 150-stage campaign and three dungeons; 264 checks passing'
+          git push origin HEAD:refs/heads/ai/primalbound-world-m4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: M4-Apply-Verification
+          path: reports/
+          retention-days: 7

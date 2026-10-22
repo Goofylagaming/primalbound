@@ -1,22 +1,22 @@
-# Primalbound World — M10 / Hearth & Harvest
+# Primalbound World — M11 / Room to Grow
 
-Standalone offline Godot 4.7.2 3D dinosaur-companion RPG for Windows.
-Built on isolated `ai/primalbound-world-m10`; the live browser game is untouched.
+Offline Godot 4.7.2 desktop prototype for Windows x86-64. Extract the Windows ZIP
+into a new folder and run PrimalboundWorld.exe. No account or Godot installation needed.
 
-WASD or click to move. F companion/mount, V stance, Q skill, E gear.
-B opens your village; L shows random enemy loot and waiting rewards.
-Build a Hearth House at the Village Board south of Tier 1 Mosswatch, create
-gathering sites, then recruit and assign villagers. Production uses active play
-time across maps, not offline time. Ten fixed plots and six residents form the
-first settlement slice, not a modular wall/floor building editor.
+M11 adds upgradeable village buildings (levels 1–3), up to 18 residents, clearable
+and restorable plots, exact/custom and capacity-safe bulk material transfers,
+a collapsed-by-default journal and companion controls shown only on selection.
+All earlier maps, loot, mounts, WASD, gear and companion skills are retained.
 
-M10 adds weighted enemy drops, retained overflow, saved loot randomness, an
-enterable personal home, cottages, logging/foraging/quarry sites and storehouses.
-All 200 maps and earlier campaign/companion/gear/mount systems remain available.
+B opens village management; J toggles the journal; click the companion for its
+compact controls. F still opens the nearby companion interaction menu. Town bank
+and village stock now provide Store All / Withdraw All / Store X / Withdraw X.
 
-Read `docs/PLAYTEST_M10.md` for costs, drop odds, controls, limitations and safe
-explicit M9/M9.1 import. Saves use `m10_progress.json`; M9 is never overwritten.
+M11 uses a separate m11_progress.json. Esc > Import M10 progress... explicitly
+copies a valid M10 checkpoint and preserves the original. Read docs/PLAYTEST_M11.md
+for progression, controls, limitations and import warnings.
 
-Run `python scripts/verify_m10.py --godot <godot>` before exporting. Then run
-`python scripts/package_m10.py --godot <godot>` with matching Windows templates.
-The M10 CI also tests the packaged Windows executable in a separate job.
+Build only on ai/primalbound-world-m11. No main/browser-game branch or database changes.
+python scripts/verify_m11.py --godot <path> runs the complete regression suite.
+python scripts/package_m11.py --godot <path> exports with matching Windows templates.
+The release pipeline also tests the packaged Windows executable headlessly.

@@ -1,24 +1,67 @@
-# Primalbound
+# Primalbound World
 
-Unreal Engine 5 dinosaur RPG and five-vs-five auto-battler. This is the **native Unreal project**; the previous browser demo is separate.
+A separate Godot-based 3D RPG prototype for **Primalbound World**. This branch is intentionally isolated from the live browser game and its account, economy, database, saves, and Render services.
 
-## Getting started (Windows)
-1. Install Unreal Engine 5 and Visual Studio 2022 with **Game development with C++**.
-2. Clone this repository using GitHub Desktop.
-3. Right-click `Primalbound.uproject` and choose **Generate Visual Studio project files** (or open it directly with Unreal Editor).
-4. Open `Primalbound.uproject` and allow the editor to compile the source modules.
-5. Make a new Empty Level and place an actor of class `PrimalboundBattleArena` in the level.
-6. In Details, expand **Primalbound | Arena** and click **Start Sample Battle** (Call In Editor). Use the Output Log to see the turn events. You can also call `StartSampleBattle` from a Level Blueprint on BeginPlay.
-7. Call `AdvanceBattleRound` for a single combat round, or set **Auto Advance** to true to run rounds automatically.
+## Milestone 1: playable movement slice
 
-The core is intentionally asset-independent: dinosaur meshes, attack montages, audio, UI, and biome environments can be added later using Blueprints.
+This build contains:
 
-## First milestone
-- 5 allies vs. 5 enemies
-- stats, basic attacks, target selection, rounds, victory and defeat
-- Ironhorn Prime upgrade example
-- Blueprint-accessible combat events for UMG and animations
+- A controllable placeholder human explorer.
+- Left-click movement over a navigation region.
+- A raised camera with right-drag rotation and mouse-wheel zoom.
+- A placeholder raptor companion that follows the explorer.
+- One clickable **Mosswood Fern** gathering node.
+- A small placeholder outpost and wilderness clearing using the forest-green, charcoal, moss, and amber palette.
+- A headless smoke test covering scene creation, movement, camera limits, companion following, gathering, cooldown, and respawn.
 
-## Contributing
-Do not commit `Binaries/`, `Intermediate/`, `Saved/`, or `DerivedDataCache/`. For large model assets use Git LFS.
-The initial code is a foundation and has **not been compiled in an Unreal Editor environment yet**.
+This milestone deliberately does **not** include decorative account screens, live authentication, multiplayer, shared rewards, or browser-game save transfer.
+
+## Play the Windows build
+
+1. Download the `PrimalboundWorld-Windows-M1` artifact from the latest successful **Godot Milestone 1** GitHub Actions run.
+2. Extract `PrimalboundWorld-Windows-M1.zip`.
+3. Double-click `PrimalboundWorld.exe`.
+
+Controls:
+
+- **Left click** on the ground to move.
+- **Left click** the glowing Mosswood Fern to approach and gather it.
+- **Right mouse drag** to rotate the camera.
+- **Mouse wheel** to zoom.
+
+## Open in Godot
+
+Use Godot **4.7.2 stable**, standard GDScript build.
+
+1. Open Godot Project Manager.
+2. Import this folder's `project.godot`.
+3. Run the main scene.
+
+## Test locally
+
+PowerShell:
+
+```powershell
+./scripts/run_tests.ps1 -Godot "C:\Path\To\Godot_v4.7.2-stable_win64.exe"
+```
+
+Equivalent commands:
+
+```text
+godot --headless --path . --editor --quit
+godot --headless --path . --script res://tests/milestone_1_test.gd
+```
+
+## Export Windows locally
+
+Install the matching Godot 4.7.2 export templates, then run:
+
+```powershell
+./scripts/build_windows.ps1 -Godot "C:\Path\To\Godot_v4.7.2-stable_win64.exe"
+```
+
+The executable is written to `build/PrimalboundWorld.exe`.
+
+## Next implementation milestone
+
+After this slice is validated by a player test, the next build adds the wider first-prototype loop: more gathering nodes, a crafting station, enemies, companion combat assistance, a short quest chain, a boss, and local save/load. Authentication and multiplayer remain separate later milestones and will require server-authoritative validation before any shared trading or rewards.

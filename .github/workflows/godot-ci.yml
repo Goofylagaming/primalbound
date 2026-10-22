@@ -1,0 +1,87 @@
+name: Godot Milestone 1
+
+on:
+  push:
+    branches:
+      - ai/primalbound-world-m1
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GODOT_VERSION: 4.7.2
+      GODOT_STATUS: stable
+      GODOT_BIN_SHA256: cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4
+      GODOT_TEMPLATES_SHA256: f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011
+    steps:
+      - name: Check out prototype branch
+        uses: actions/checkout@v4
+
+      - name: Install Godot editor
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -L --fail --retry 5 \
+            -o /tmp/godot.zip \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-${GODOT_STATUS}/Godot_v${GODOT_VERSION}-${GODOT_STATUS}_linux.x86_64.zip"
+          echo "${GODOT_BIN_SHA256}  /tmp/godot.zip" | sha256sum --check -
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          GODOT_PATH="$(find /tmp/godot -maxdepth 1 -type f -name 'Godot*linux*x86_64*' | head -n 1)"
+          chmod +x "${GODOT_PATH}"
+          sudo mv "${GODOT_PATH}" /usr/local/bin/godot
+          godot --version
+
+      - name: Import and run gameplay smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path . --editor --quit
+          godot --headless --path . --script res://tests/milestone_1_test.gd
+
+      - name: Install Windows export template
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -L --fail --retry 5 \
+            -o /tmp/templates.tpz \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-${GODOT_STATUS}/Godot_v${GODOT_VERSION}-${GODOT_STATUS}_export_templates.tpz"
+          echo "${GODOT_TEMPLATES_SHA256}  /tmp/templates.tpz" | sha256sum --check -
+          mkdir -p /tmp/templates_unpack
+          unzip -q /tmp/templates.tpz -d /tmp/templates_unpack
+          TEMPLATE_HOME="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_STATUS}"
+          mkdir -p "${TEMPLATE_HOME}"
+          cp -a /tmp/templates_unpack/templates/. "${TEMPLATE_HOME}/"
+          test -f "${TEMPLATE_HOME}/windows_release_x86_64.exe"
+
+      - name: Export Windows build
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          godot --headless --path . --export-release "Windows Desktop" build/PrimalboundWorld.exe
+          test -s build/PrimalboundWorld.exe
+          printf '%s\n' \
+            'PRIMALBOUND WORLD - MILESTONE 1' \
+            '' \
+            'Double-click PrimalboundWorld.exe.' \
+            'Left click moves or interacts.' \
+            'Right-drag rotates the camera.' \
+            'Mouse wheel zooms.' \
+            '' \
+            'This prototype uses local, isolated prototype state only.' \
+            > build/README.txt
+          cd build
+          zip -9 PrimalboundWorld-Windows-M1.zip PrimalboundWorld.exe README.txt
+
+      - name: Upload Windows prototype
+        uses: actions/upload-artifact@v4
+        with:
+          name: PrimalboundWorld-Windows-M1
+          path: build/PrimalboundWorld-Windows-M1.zip
+          if-no-files-found: error
+          retention-days: 30

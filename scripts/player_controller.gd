@@ -116,20 +116,20 @@ func _physics_process(delta: float) -> void:
 		if hit_clock <= 0:
 			var hit_target := pending_hit
 			pending_hit = null
-			if not hit_target.dead and hit_target == combat_target and global_position.distance_to(hit_target.global_position) <= 2.6:
+			if not hit_target.dead and hit_target == combat_target and global_position.distance_to(hit_target.global_position) <= combat_hit_reach():
 				hit_target.take_damage(state.attack_damage() if state != null else 4.0,false)
 				if is_instance_valid(adventure.audio): adventure.audio.play("hit",-12)
 	if is_instance_valid(combat_target):
 		if combat_target.dead or global_position.distance_to(combat_target.global_position) > chase_distance:
 			cancel_action()
-		elif global_position.distance_to(combat_target.global_position) <= 2.3:
+		elif global_position.distance_to(combat_target.global_position) <= combat_reach():
 			_stop_moving()
 			face_point(combat_target.global_position)
 			if attack_cooldown <= 0.0:
-				attack_cooldown = 0.85
+				attack_cooldown = combat_interval()
 				pending_hit = combat_target
-				hit_clock = 0.32
-				_visual_root.action("attack" if state != null and state.spear else "unarmed",0.8)
+				hit_clock = combat_hit_delay()
+				_visual_root.action(combat_animation(),combat_interval()*0.94)
 		else:
 			_destination = combat_target.global_position
 			_has_destination = true
@@ -254,3 +254,12 @@ func face_point(point: Vector3) -> void:
 	direction.y = 0
 	if direction.length_squared() > 0.001:
 		rotation.y = atan2(-direction.x,-direction.z)
+
+# Overridable equipment hooks; retained prototype scenes keep their original values.
+func combat_reach() -> float: return 2.3
+func combat_hit_reach() -> float: return 2.6
+func combat_interval() -> float: return 0.85
+func combat_hit_delay() -> float: return 0.32
+func combat_animation() -> String: return "attack" if state != null and state.spear else "unarmed"
+func take_area_damage(amount: float, attacker: Node3D = null) -> void:
+	take_damage(amount,attacker)

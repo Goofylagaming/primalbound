@@ -1,0 +1,142 @@
+class_name GearVisual
+extends ActorVisual
+## Lightweight original segmented armour, attached to the existing licensed rig.
+var shown_loadout: Dictionary = {}
+var mounts: Array[BoneAttachment3D] = []
+var rendered_slots: Dictionary = {}
+var guarding := false
+
+func configure(role: String) -> void:
+	if role!="human":
+		super.configure(role)
+		return
+	# The unhooded scout leaves the face clear for the authored helmets.
+	super.configure("keeper")
+	kind="human"
+	clips["guard"]="Blocking"
+	clips["sword"]="1H_Melee_Attack_Slice_Horizontal"
+	clips["spear"]="2H_Melee_Attack_Stab"
+
+func set_equipped(_value: bool) -> void:
+	# Legacy spear visibility is not the M7 equipment source of truth.
+	pass
+
+func _material(color: Color, metal: bool=false) -> StandardMaterial3D:
+	var mat:=StandardMaterial3D.new()
+	mat.albedo_color=color
+	mat.roughness=0.42 if metal else 0.85
+	mat.metallic=0.65 if metal else 0.0
+	return mat
+
+func _box(parent: Node3D, position: Vector3, size: Vector3, color: Color, metal: bool=false) -> MeshInstance3D:
+	var mesh:=MeshInstance3D.new()
+	var shape:=BoxMesh.new();shape.size=size
+	mesh.mesh=shape;mesh.position=position;mesh.material_override=_material(color,metal)
+	parent.add_child(mesh)
+	return mesh
+
+func _cylinder(parent: Node3D, p: Vector3, radius: float, height: float, color: Color) -> MeshInstance3D:
+	var mesh:=MeshInstance3D.new()
+	var shape:=CylinderMesh.new();shape.top_radius=radius;shape.bottom_radius=radius;shape.height=height;shape.radial_segments=12
+	mesh.mesh=shape;mesh.position=p;mesh.material_override=_material(color)
+	parent.add_child(mesh)
+	return mesh
+
+func _mount(slot: String, bone: String, rest_axes: bool=true) -> Node3D:
+	var attachment:=BoneAttachment3D.new()
+	attachment.name="Equipment_"+slot+"_"+bone.replace(".","_")
+	attachment.bone_name=bone
+	skeleton.add_child(attachment)
+	mounts.append(attachment)
+	var root:=Node3D.new()
+	attachment.add_child(root)
+	if rest_axes: root.basis=skeleton.get_bone_global_rest(skeleton.find_bone(bone)).basis.inverse()
+	if not rendered_slots.has(slot): rendered_slots[slot]=[]
+	rendered_slots[slot].append(attachment)
+	return root
+
+func apply_loadout(value: Dictionary) -> void:
+	if shown_loadout==value: return
+	shown_loadout=value.duplicate(true)
+	for attachment in mounts:
+		if is_instance_valid(attachment): attachment.free()
+	mounts.clear();rendered_slots.clear()
+	weapon=null
+	for slot in GearCatalog.SLOTS:
+		var data:=GearCatalog.item(str(value.get(slot,"")))
+		if data.is_empty(): continue
+		var rank:=int(data.rank)
+		var color: Color=[Color("76583c"),Color("d4c393"),Color("819aa1")][rank]
+		var trim: Color=[Color("b5965e"),Color("8a6546"),Color("d9ab56")][rank]
+		var metal:=rank==2
+		var root: Node3D
+		match slot:
+			"main":
+				root=_mount(slot,"handslot.r",false)
+				weapon=root
+				if data.kind=="sword":
+					_cylinder(root,Vector3(0,-0.06,0),0.045,0.30,Color("493c2e"))
+					_box(root,Vector3(0,0.13,0),Vector3(0.38,0.06,0.10),trim,metal)
+					_box(root,Vector3(0,0.61,0),Vector3(0.12+rank*0.025,0.92,0.045),color,metal)
+					var tip:=MeshInstance3D.new();var prism:=PrismMesh.new();prism.size=Vector3(0.12+rank*0.025,0.22,0.045)
+					tip.mesh=prism;tip.position.y=1.18;tip.material_override=_material(color,metal);root.add_child(tip)
+					_box(root,Vector3(0,-0.23,0),Vector3(0.09,0.08,0.09),trim,metal)
+				else:
+					_cylinder(root,Vector3(0,0.32,0),0.038,2.0,Color("60452f"))
+					for y in [0.0,0.07,0.14]: _cylinder(root,Vector3(0,y,0),0.047,0.04,trim)
+					var tip:=MeshInstance3D.new();var prism:=PrismMesh.new();prism.size=Vector3(0.22,0.42,0.10)
+					tip.mesh=prism;tip.position.y=1.53;tip.material_override=_material(color,metal);root.add_child(tip)
+			"off":
+				root=_mount(slot,"handslot.l",false)
+				# Shield normal points out of the grip. Round silhouette stays readable in combat.
+				var disk:=_cylinder(root,Vector3(0,0.20,-0.05),0.34+rank*0.025,0.075,color)
+				disk.rotation.x=PI/2
+				var rim:=MeshInstance3D.new();var torus:=TorusMesh.new()
+				torus.inner_radius=0.315+rank*0.025;torus.outer_radius=0.36+rank*0.025;torus.rings=24;torus.ring_segments=6
+				rim.mesh=torus;rim.rotation.x=PI/2;rim.position=Vector3(0,0.20,-0.05);rim.material_override=_material(trim,metal);root.add_child(rim)
+				_box(root,Vector3(0,0.20,-0.10),Vector3(0.09,0.49,0.045),trim,metal)
+				_box(root,Vector3(0,0.20,-0.10),Vector3(0.49,0.09,0.045),trim,metal)
+			"head":
+				root=_mount(slot,"head")
+				_box(root,Vector3(0,0.88,0),Vector3(1.10,0.17,1.02),color,metal)
+				for x in [-0.54,0.54]: _box(root,Vector3(x,0.54,-0.08),Vector3(0.11,0.60,0.86),color,metal)
+				_box(root,Vector3(0,0.52,-0.49),Vector3(1.00,0.64,0.09),color,metal)
+				_box(root,Vector3(0,0.76,0.51),Vector3(1.14,0.09,0.08),trim,metal)
+				if rank>0: _box(root,Vector3(0,1.00,-0.02),Vector3(0.13,0.12,0.87),trim,metal)
+			"chest":
+				root=_mount(slot,"chest")
+				_box(root,Vector3(0,-0.12,0.33),Vector3(0.72,0.61,0.13),color,metal)
+				_box(root,Vector3(0,-0.12,-0.31),Vector3(0.72,0.61,0.11),color,metal)
+				_box(root,Vector3(0,-0.35,0.405),Vector3(0.74,0.065,0.04),trim,metal)
+				_box(root,Vector3(0,-0.07,0.405),Vector3(0.08,0.42,0.04),trim,metal)
+				for side in ["l","r"]:
+					root=_mount(slot,"upperarm."+side)
+					_box(root,Vector3(0.08 if side=="l" else -0.08,0.02,0),Vector3(0.38+rank*0.035,0.18,0.40),color,metal)
+			"hands":
+				for side in ["l","r"]:
+					root=_mount(slot,"lowerarm."+side,false)
+					_box(root,Vector3(0,0.18,0),Vector3(0.24,0.29,0.28),color,metal)
+					_box(root,Vector3(0,0.27,0),Vector3(0.26,0.04,0.30),trim,metal)
+			"legs":
+				for side in ["l","r"]:
+					root=_mount(slot,"lowerleg."+side,false)
+					_box(root,Vector3(0,0.07,-0.035),Vector3(0.28,0.22,0.28),color,metal)
+			"boots":
+				for side in ["l","r"]:
+					root=_mount(slot,"foot."+side)
+					_box(root,Vector3(0,-0.045,0.07),Vector3(0.34,0.18,0.44),color,metal)
+					_box(root,Vector3(0,-0.09,0.07),Vector3(0.35,0.04,0.45),trim,metal)
+
+func set_guard(value: bool) -> void:
+	if guarding==value: return
+	guarding=value
+	if guarding:
+		action_clock=0
+		_play("guard",1.0)
+	else: cancel_action()
+
+func _physics_process(delta: float) -> void:
+	if guarding:
+		if not animator.is_playing() or current_state!="guard": _play("guard",1.0)
+		return
+	super._physics_process(delta)

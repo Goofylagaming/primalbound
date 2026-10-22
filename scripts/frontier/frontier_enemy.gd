@@ -43,7 +43,7 @@ func _physics_process(delta: float) -> void:
 				if windup<=0:
 					warning_ring.hide()
 					if explorer.global_position.distance_to(stomp_position)<3.3:
-						explorer.take_damage(hit_damage*2,self)
+						explorer.take_area_damage(hit_damage*2,self)
 					stomp_cooldown = 6.0
 			elif stomp_cooldown<=0:
 				windup = 1.8

@@ -58,3 +58,7 @@ Both offer CC0 free models, but paid extras/source tiers are separate. The
 preconfigured Godot project for the village is part of its paid Source tier;
 free glTF models can instead be integrated manually. M4's town buildings are
 still the project's generated timber structures, not this village pack.
+
+## M7 equipment
+
+Swords, spears, shields and segmented armour geometry in scripts/equipment/gear_visual.gd are original procedural prototype assets. They attach to the existing licensed KayKit character rig. No additional external models or textures were added.

@@ -1,0 +1,23 @@
+name: World offline test toolchain
+on:
+  push:
+    branches: [ai/primalbound-world-m2]
+    paths: [.github/workflows/world-toolchain.yml]
+permissions:
+  contents: read
+jobs:
+  toolchain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Fetch and verify pinned Godot editor
+        run: |
+          mkdir -p toolchain
+          curl -Lf --retry 3 https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip -o toolchain/godot.zip
+          echo 'cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  toolchain/godot.zip' | sha256sum -c -
+      - uses: actions/upload-artifact@v4
+        with:
+          name: World-Godot-4.7.2-Linux-Toolchain
+          path: toolchain/godot.zip
+          retention-days: 1
+          if-no-files-found: error

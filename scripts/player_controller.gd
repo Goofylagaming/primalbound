@@ -72,7 +72,9 @@ func request_interaction(interactable: Node) -> void:
 	if not is_instance_valid(interactable):
 		return
 	_pending_interactable = interactable
-	var target_position := interactable.global_position
+	var target_position: Vector3 = global_position
+	if interactable is Node3D:
+		target_position = (interactable as Node3D).global_position
 	if interactable.has_method("get_interaction_position"):
 		target_position = interactable.get_interaction_position()
 	_set_destination_internal(target_position)

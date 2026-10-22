@@ -1,0 +1,41 @@
+name: M4 free asset evaluation
+on:
+  push:
+    branches: [ai/primalbound-world-m4]
+    paths: [.github/workflows/m4-free-assets.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  retrieve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Retrieve creator's CC0 glTF assets from pinned public source
+        shell: bash
+        run: |
+          python - <<'PY'
+          import urllib.request, zipfile, io, pathlib, hashlib, json
+          ref='b0ca9bd96a8072ab36a3a5464f00ed1e06a16d07'
+          url=f'https://codeload.github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0/zip/{ref}'
+          content=urllib.request.urlopen(url,timeout=90).read()
+          z=zipfile.ZipFile(io.BytesIO(content))
+          out=pathlib.Path('assets/kaykit_dungeon');out.mkdir(parents=True,exist_ok=True)
+          manifest=[]
+          for name in z.namelist():
+              p=pathlib.PurePosixPath(name)
+              if ('/Assets/gltf/' in name and p.suffix in ('.glb','.gltf','.bin','.png')) or (len(p.parts)==2 and p.name=='LICENSE.txt'):
+                  b=z.read(name)
+                  (out/p.name).write_bytes(b)
+                  manifest.append({'name':p.name,'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest()})
+          assert 'CC0' in (out/'LICENSE.txt').read_text()
+          assert len(manifest)>10
+          (out/'SOURCE.json').write_text(json.dumps({'creator':'Kay Lousberg','repo':'KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0','commit':ref,'itch':'https://kaylousberg.itch.io/kaykit-dungeon-pack','files':manifest},indent=2))
+          print('\n'.join(f['name'] for f in manifest))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: M4-CC0-Dungeon-Assets
+          path: assets/kaykit_dungeon/
+          if-no-files-found: error
+          retention-days: 2

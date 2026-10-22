@@ -1,26 +1,27 @@
-# Primalbound World — M8 / The Bonded Hunt
+# Primalbound World — M9 / Saddled Trails
 
-Standalone, offline Godot 4.7.2 Windows prototype. Built only on
-`ai/primalbound-world-m8`; the browser-game branches and backend are not changed.
+Standalone offline Godot 4.7.2 3D dinosaur-companion RPG for Windows x86-64.
+Developed on `ai/primalbound-world-m9`, isolated from the live browser game.
+Extract the Windows ZIP into a new folder and run `PrimalboundWorld.exe`.
 
-Select an enemy, then **Q** for your active companion skill: Ember rallies the pack,
-Cinder interrupts with Breaker Bite, and Tide slows with Hamstring. **F** switches
-Assist/Passive; **X** recalls. A combat action bar and target stomp countdown expose
-readiness and danger. Skill cooldowns survive map changes and saved checkpoints.
+Approach your companion and press **F > Attach Trail Saddle > Ride**. One starter
+saddle is included. Click to ride; **F** safely dismounts. **V** is the new
+Assist/Passive shortcut. All three recruited companions support visible saddles.
+Mounts are outdoor travel-only and do not make the rider immune to damage.
 
-**E**: visible gear, automatic best-owned sword/shield or spear setups, favourite
-item protection, and a rotatable preview. **K**: the Bond journal and recent events.
-All 200 map variants, ten expedition tiers, existing gear/crafting/loot and the
-three-companion Sanctuary remain. Maps and models are still simple placeholders.
+M9 retains all 200 outdoor maps, 10,000 sequential encounters, visible equipment,
+crafting/loot, companion abilities and local saves. These maps reuse deterministic
+blockout layouts rather than being 200 handcrafted worlds.
 
-M8 saves independently as `user://m8_progress.json`. The pause menu provides an
-explicit, confirmed M7 import with backup; it never overwrites the M7 source.
+M9 saves separately to `user://m9_progress.json`. Esc > Import M8 progress asks for
+confirmation before copying M8 into M9 with a backup. Original M8 remains intact.
+Riding is transient; loading or changing maps returns the explorer safely on foot.
 
-## Verification and build
+## Build and verify
 
-`python scripts/verify_m8.py --godot <path-to-godot>` runs 1,595 assertions plus six
-separate-process reload suites. Install matching export templates and use
-`python scripts/package_m8.py` after verification, or the PowerShell wrappers.
-GitHub Actions runs the same suites on the packaged Windows executable.
-
-See `docs/PLAYTEST_M8.md` for exact controls, import behaviour, tests and limitations.
+Open `project.godot` in Godot 4.7.2, with matching Windows export templates.
+`python scripts/verify_m9.py --godot <path>` runs the source and reload suites.
+`scripts/run_tests.ps1` and `scripts/build_windows.ps1` run verification/packaging.
+See `docs/PLAYTEST_M9.md` for controls, save/import behaviour and limitations.
+New code is in `scripts/riding/`; older scenes/saves are retained for regression.
+No paid models, account system or hosted service is required.

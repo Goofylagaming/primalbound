@@ -1,12 +1,19 @@
-# M8 build status
+# M9 / Saddled Trails verification scope
 
-The required checks are 1,595 assertions plus six independent persistence suites.
-The source build and the packaged Windows build are tested separately. A workflow
-result and its exact BUILD_COMMIT.txt identify the verified release; this document
-is a specification, not proof of a future workflow's success.
+The verification scripts require 130 mount checks plus 1,595 retained assertions,
+and seven separate-process persistence suites. Current totals: 1,725 assertions.
+The Windows release workflow runs every suite again from the exported EXE and
+checks its SHA-256 fingerprint. Check the accompanying CI logs for the final result.
 
-New behaviour lives in scripts/squad/. Older milestone scenes remain intact.
-Shared additions are an enemy factory, a movement-status hook, and explicit audio
-teardown. Tests retain all prior scenes and all 200-map navigation checks.
+M9 checks actual F/V key input, menu button clicks, one-click mount travel, visible
+saddles and seated rider positioning, collision-safe dismount, overhead clearance,
+obstacle navigation, pause, mounted damage/death, all three companion archetypes,
+Tier 10 travel, dungeon restrictions, safe import and checkpoint backup/reload.
+The retained M6 map suite generates/navigation-checks all 200 map variants; mounted
+M9 travel exercises representative locations, not every route in all 200 maps.
 
-No main/browser-game merge or hosted deployment is part of this prototype release.
+Linux graphics captures use the actual engine with staged recruitment fixtures.
+Windows verification is headless; subjective art, pacing and hardware performance
+still need hands-on playtesting. Retained accelerated Linux audio cleanup warnings
+are recorded rather than removed from the logs. The previous browser game and
+M8 branch/checkpoints are not modified.

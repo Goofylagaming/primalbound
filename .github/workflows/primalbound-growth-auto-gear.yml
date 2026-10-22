@@ -1,0 +1,30 @@
+name: Primalbound Growth and Auto Gear
+on:
+  push:
+    branches:
+      - feature/growth-bulk-hold-autogear-20261020
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  game-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install browser game dependencies
+        working-directory: web
+        run: npm install --no-audit --no-fund
+      - name: Run gameplay tests
+        working-directory: web
+        run: npm test
+      - name: Build static Primalbound web game
+        working-directory: web
+        run: npm run build
+      - name: Check dist output
+        run: |
+          test -f web/dist/index.html
+          test -d web/dist/assets

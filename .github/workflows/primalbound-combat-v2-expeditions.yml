@@ -1,0 +1,28 @@
+name: Primalbound Combat V2 and 1000 Stage Expeditions
+on:
+  push:
+    branches:
+      - feature/expedition-tiers-combat-v2-20261021
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gameplay-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install web game dependencies
+        working-directory: web
+        run: npm install --no-audit --no-fund
+      - name: Run gameplay and save-regression tests
+        working-directory: web
+        run: npm test
+      - name: Build browser production assets
+        working-directory: web
+        run: npm run build
+      - name: Verify built static entrypoint
+        run: test -f web/dist/index.html

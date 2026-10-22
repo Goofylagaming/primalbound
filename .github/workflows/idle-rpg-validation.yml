@@ -1,0 +1,44 @@
+name: Primalbound idle RPG validation
+on:
+  push:
+    branches: [ai/primalbound-idle-rpg-refresh, ai/primalbound-independent-web, feature/equipment-sets-20261021, feature/weekly-fieldwork-20261021, feature/journey-journal-20261021, feature/pack-presets-performance-20261022, feature/training-grounds-20261022]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install web dependencies
+        working-directory: web
+        run: npm install --no-audit --no-fund
+      - name: Build and test browser game with startup-size budget
+        working-directory: web
+        run: npm run build
+      - name: Install server test dependencies
+        working-directory: server
+        run: npm install --no-audit --no-fund
+      - name: Test account validation and protected server startup
+        working-directory: server
+        run: npm test
+  verify-deployment:
+    if: github.ref == 'refs/heads/ai/primalbound-independent-web'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check every deployed activity asset and unchanged account capabilities
+        run: node tools/check-outpost-deployment.mjs

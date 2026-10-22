@@ -1,0 +1,150 @@
+/**
+ * Breeding & Hatchery: locally saved single-player system.
+ * Baby creatures are independently growable, trainable, equipable and battle-ready.
+ * Parent eligibility uses growth milestones; breeding itself never sells in-game currency.
+ */
+export const HATCHERY_EGG_CAP=2;
+export const HATCHERY_OFFSPRING_CAP=20;
+export const BREED_GROWTH=25;
+export const BREED_COST_BONES=1400;
+export const BREED_COST_HERBS=3;
+export const BREED_COOLDOWN_MS=6*60*60*1000;
+export const INCUBATION_MS=45*60*1000;
+export const GENES=[
+ {id:"apex",name:"Apex Instinct",description:"+8% attack",attack:.08,hp:0},
+ {id:"shell",name:"Ancient Hide",description:"+10% health",attack:0,hp:.10},
+ {id:"adapt",name:"Adaptive Nature",description:"+4% attack and health",attack:.04,hp:.04}
+];
+const isUid=id=>typeof id==="string"&&id.startsWith("bred-")&&id.length<=100;
+const validEggId=id=>typeof id==="string"&&id.startsWith("egg-")&&id.length<=100;
+const clamp=(value,limit)=>Math.min(limit,Math.max(0,Number.isFinite(Number(value))?Math.floor(Number(value)):0));
+const ids=new Set(GENES.map(x=>x.id));
+const newId=prefix=>prefix+(typeof globalThis.crypto?.randomUUID==="function"?globalThis.crypto.randomUUID():Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,14));
+export function speciesIdOf(dino){return dino?.speciesId||dino?.id;}
+export function geneBonuses(dino){
+ const genes=Array.isArray(dino?.genes)?dino.genes:[];
+ return genes.reduce((acc,geneId)=>{
+  const g=GENES.find(x=>x.id===geneId);
+  if(g){acc.attack+=g.attack;acc.hp+=g.hp;}
+  return acc;
+ },{attack:1,hp:1});
+}
+export const freshHatchery=()=>({eggs:[],cooldowns:{},totalHatched:0});
+export function normalizeHatchery(raw,validDinoIds){
+ const base=freshHatchery();
+ if(!raw||typeof raw!=="object")return base;
+ const seen=new Set();
+ const eggs=(Array.isArray(raw.eggs)?raw.eggs:[]).filter(egg=>{
+  if(!egg||!validEggId(egg.id)||seen.has(egg.id)||!validDinoIds.has(egg.parentA)||!validDinoIds.has(egg.parentB)||egg.parentA===egg.parentB)return false;
+  seen.add(egg.id);return true;
+ }).slice(0,HATCHERY_EGG_CAP).map(egg=>({
+   id:egg.id,parentA:egg.parentA,parentB:egg.parentB,
+   speciesId:typeof egg.speciesId==="string"?egg.speciesId:"",
+   startedAt:clamp(egg.startedAt,1e15),readyAt:clamp(egg.readyAt,1e15),
+   genes:Array.isArray(egg.genes)?egg.genes.filter(x=>ids.has(x)).slice(0,2):[],
+   inheritedMutation:typeof egg.inheritedMutation==="string"?egg.inheritedMutation:null,
+   generation:Math.min(20,Math.max(1,clamp(egg.generation,20)))
+ }));
+ const cooldowns=Object.fromEntries(Object.entries(raw.cooldowns&&typeof raw.cooldowns==="object"?raw.cooldowns:{}).filter(([id])=>validDinoIds.has(id)).map(([id,end])=>[id,clamp(end,1e15)]));
+ return {eggs,cooldowns,totalHatched:clamp(raw.totalHatched,100000)};
+}
+export function normalizeOffspring(rawDinos,speciesCatalog,allowedMutationIds=[]){
+ const catalog=new Map(speciesCatalog.map(s=>[s.id,s])),seen=new Set();
+ return (Array.isArray(rawDinos)?rawDinos:[]).filter(d=>d&&isUid(d.id)&&!seen.has(d.id)&&catalog.has(d.speciesId)&&(seen.add(d.id),true))
+  .slice(0,HATCHERY_OFFSPRING_CAP).map(d=>{
+   const s=catalog.get(d.speciesId);
+   const rawLevel=Math.min(100,Math.max(1,clamp(d.level,100)));
+   const genes=Array.isArray(d.genes)?d.genes.filter(g=>ids.has(g)).slice(0,2):[];
+   const inheritedMutation=Array.isArray(d.mutations)?[...new Set(d.mutations.filter(id=>allowedMutationIds.includes(id)))].slice(0,3):[];
+   return {id:d.id,speciesId:s.id,name:typeof d.name==="string"&&d.name.trim()?d.name.slice(0,40):s.name+" Hatchling",level:rawLevel,
+    atk:Math.max(s.atk,Math.min(50000,clamp(d.atk,50000))),hp:Math.max(s.hp,Math.min(500000,clamp(d.hp,500000))),
+    owned:true,prime:!!d.prime,mutations:inheritedMutation,
+    talents:typeof d.talents==="object"&&d.talents?d.talents:{},genes,
+    generation:Math.max(1,Math.min(20,clamp(d.generation,20))),
+    parents:Array.isArray(d.parents)?d.parents.filter(x=>typeof x==="string").slice(0,2):[],
+    hatchedAt:clamp(d.hatchedAt,1e15)};
+  });
+}
+/** An exact, non-random preview of the existing breeding rules. */
+export function breedingPlan(save,parentAId,parentBId,speciesCatalog,now=Date.now()){
+ const issues=[];
+ const base={cost:{bones:BREED_COST_BONES,herbs:BREED_COST_HERBS},restMs:BREED_COOLDOWN_MS};
+ const a=save.dinos?.find(d=>d.id===parentAId),b=save.dinos?.find(d=>d.id===parentBId);
+ if(!a?.owned||!b?.owned||a.id===b.id)return {...base,ok:false,reason:"Choose two different owned dinosaurs."};
+ const archetypeA=speciesCatalog.find(s=>s.id===speciesIdOf(a)),archetypeB=speciesCatalog.find(s=>s.id===speciesIdOf(b));
+ if(!archetypeA||!archetypeB||archetypeA.diet!==archetypeB.diet)return {...base,ok:false,reason:"Parents must share the same diet."};
+ if(Math.min(a.level,b.level)<BREED_GROWTH)issues.push("Both parents need at least 25% growth.");
+ const hatchery=save.hatchery||freshHatchery();
+ if(hatchery.eggs.length>=HATCHERY_EGG_CAP)issues.push("Hatchery is full (2 eggs maximum).");
+ const babies=(save.dinos||[]).filter(d=>isUid(d.id));
+ if(babies.length+hatchery.eggs.length>=HATCHERY_OFFSPRING_CAP)issues.push("Nursery is full (20 offspring maximum).");
+ if((hatchery.cooldowns[a.id]||0)>now||(hatchery.cooldowns[b.id]||0)>now)issues.push("A parent is still resting after breeding.");
+ if(save.bones<BREED_COST_BONES)issues.push("Need "+BREED_COST_BONES+" Bones.");
+ if((save.idle?.herbs||0)<BREED_COST_HERBS)issues.push("Need "+BREED_COST_HERBS+" Herbs from Idle Camp.");
+ const parentGrowth=Math.floor((a.level+b.level)/2);
+ const duration=Math.max(15*60*1000,INCUBATION_MS-Math.floor(parentGrowth/25)*5*60*1000);
+ const natural=d=>d.genes?.length?d.genes:[speciesCatalog.find(s=>s.id===speciesIdOf(d))?.diet==="Herbivore"?"shell":speciesCatalog.find(s=>s.id===speciesIdOf(d))?.diet==="Carnivore"?"apex":"adapt"];
+ const poolA=natural(a),poolB=natural(b),pairs=new Map(),outcomes=new Map();
+ for(const ga of poolA)for(const gb of poolB){
+  const genes=[ga,gb].sort(),key=genes.join('|');
+  const old=pairs.get(key),chance=1/(poolA.length*poolB.length);
+  pairs.set(key,{genes,chance:(old?.chance||0)+chance,bonus:geneBonuses({genes})});
+ }
+ for(const archetype of [archetypeA,archetypeB]){
+  const old=outcomes.get(archetype.id);
+  outcomes.set(archetype.id,{id:archetype.id,name:archetype.species,chance:(old?.chance||0)+.5});
+ }
+ const pool=[...(a.mutations||[]),...(b.mutations||[])].filter(id=>typeof id==='string');
+ const mutations=[...new Set(pool)].map(id=>({id,chance:.28*pool.filter(x=>x===id).length/pool.length}));
+ return {...base,ok:issues.length===0,hasForecast:true,reason:issues[0]||"",issues,parents:[a,b],speciesOutcomes:[...outcomes.values()],geneOutcomes:[...pairs.values()],
+  mutations,noMutationChance:pool.length?.72:1,duration,readyAt:now+duration,
+  generation:Math.min(20,Math.max(a.generation||0,b.generation||0)+1),
+  eggSlots:HATCHERY_EGG_CAP-hatchery.eggs.length,offspringSlots:HATCHERY_OFFSPRING_CAP-babies.length-hatchery.eggs.length};
+}
+export function breedEgg(save,parentAId,parentBId,speciesCatalog,now=Date.now(),random=Math.random){
+ const plan=breedingPlan(save,parentAId,parentBId,speciesCatalog,now);
+ if(!plan.ok)return {ok:false,reason:plan.reason};
+ const [a,b]=plan.parents;
+ const archetypeA=speciesCatalog.find(s=>s.id===speciesIdOf(a)),archetypeB=speciesCatalog.find(s=>s.id===speciesIdOf(b));
+ const hatchery=save.hatchery||freshHatchery();
+ const pick=arr=>arr[Math.min(arr.length-1,Math.floor(Math.max(0,Math.min(.999999,Number(random()))) * arr.length))];
+ const naturalGene=d=>d.genes?.length?pick(d.genes):speciesCatalog.find(x=>x.id===speciesIdOf(d))?.diet==="Herbivore"?"shell":speciesCatalog.find(x=>x.id===speciesIdOf(d))?.diet==="Carnivore"?"apex":"adapt";
+ const genes=[naturalGene(a),naturalGene(b)];
+ const offspringSpecies=pick([archetypeA,archetypeB]);
+ const compatibleMutations=[...(a.mutations||[]),...(b.mutations||[])].filter((id)=>typeof id==="string");
+ const inheritedMutation=compatibleMutations.length&&random()<.28?pick(compatibleMutations):null;
+ const duration=plan.duration;
+ const egg={id:newId("egg-"),parentA:a.id,parentB:b.id,speciesId:offspringSpecies.id,
+  startedAt:now,readyAt:now+duration,genes,inheritedMutation,
+  generation:Math.min(20,Math.max(a.generation||0,b.generation||0)+1)};
+ const next={...save,bones:save.bones-BREED_COST_BONES,idle:{...save.idle,herbs:save.idle.herbs-BREED_COST_HERBS},
+  hatchery:{...hatchery,eggs:[...hatchery.eggs,egg],cooldowns:{...hatchery.cooldowns,[a.id]:now+BREED_COOLDOWN_MS,[b.id]:now+BREED_COOLDOWN_MS}}};
+ return {ok:true,egg,save:next};
+}
+export function hatchEgg(save,eggId,speciesCatalog,now=Date.now()){
+ const hatchery=save.hatchery||freshHatchery();
+ const egg=hatchery.eggs.find(e=>e.id===eggId);
+ if(!egg)return {ok:false,reason:"Egg not found."};
+ if(egg.readyAt>now)return {ok:false,reason:"This egg is still incubating."};
+ const s=speciesCatalog.find(x=>x.id===egg.speciesId);
+ if(!s)return {ok:false,reason:"This egg has an invalid species."};
+ if(save.dinos.filter(d=>isUid(d.id)).length>=HATCHERY_OFFSPRING_CAP)return {ok:false,reason:"Nursery is full."};
+ const bonus=geneBonuses(egg);
+ const child={id:newId("bred-"),speciesId:s.id,name:s.name+" Gen "+egg.generation,
+  level:1,atk:s.atk,hp:s.hp,owned:true,prime:false,
+  genes:egg.genes,generation:egg.generation,parents:[egg.parentA,egg.parentB],hatchedAt:now,
+  mutations:egg.inheritedMutation?[egg.inheritedMutation]:[],talents:{ferocity:0,fortitude:0,instinct:0}};
+ const next={...save,dinos:[...save.dinos,child],hatchery:{...hatchery,
+   eggs:hatchery.eggs.filter(e=>e.id!==eggId),totalHatched:hatchery.totalHatched+1}};
+ return {ok:true,child,bonus,save:next};
+}
+
+/** Hatchlings have persistent identities and may be renamed without affecting lineage or stats. */
+export function renameOffspring(save,offspringId,rawName){
+ const d=save.dinos?.find(x=>x.id===offspringId&&x.owned&&isUid(x.id));
+ if(!d)return {ok:false,reason:"Only your own hatched dinosaurs can be renamed."};
+ const name=typeof rawName==="string"?rawName.trim().replace(/\s+/g," "):"";
+ if(name.length<2||name.length>24)return {ok:false,reason:"Choose a name between 2 and 24 characters."};
+ if(/[<>\u0000-\u001f\u007f]/.test(name))return {ok:false,reason:"This name contains unsupported characters."};
+ return {ok:true,save:{...save,dinos:save.dinos.map(x=>x.id===offspringId?{...x,name}:x)}};
+}

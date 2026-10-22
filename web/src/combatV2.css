@@ -1,0 +1,14 @@
+/* Combat V2 individual dinosaur bars, signature turns and guardian warning */
+.pb-unit-health{position:absolute;bottom:-35px;left:0;right:0;height:6px;border:1px solid #adce9a99;border-radius:7px;background:#0d1a16ea;overflow:hidden;z-index:6}
+.pb-unit-health>div{height:100%;background:linear-gradient(90deg,#539f72,#b9e88f);border-radius:6px;transition:width .4s}
+.pb-actor.is-fallen .pb-actor-model{opacity:.25;filter:grayscale(1)}.pb-actor.is-fallen .pb-actor-name{opacity:.5}.pb-actor.is-fallen .pb-unit-health>div{width:0!important}
+.pb-actor.is-fallen .pb-actor-glow,.pb-actor.is-fallen .pb-actor-plinth{opacity:.1}
+.pb-synergy-bar{display:flex;align-items:center;gap:7px;margin-bottom:10px;background:#32533855;border:1px solid #7bab6a70;border-radius:6px;padding:7px 9px;font-size:10px;color:#d8edb8;font-weight:800}
+.pb-attack-summary{display:flex;flex-wrap:wrap;gap:5px 8px;margin:7px 0 9px}
+.pb-attack-summary>span{font-size:9px;color:#d7e5c8;background:#2c3e30;padding:6px;border:1px solid #526b55;border-radius:5px}
+.pb-attack-summary em{font-style:normal;color:#f2d49c}
+.pb-guardian-warning{position:absolute;z-index:12;bottom:49px;left:50%;transform:translateX(-50%);border:1px solid #e5af74;background:#643821e8;color:#fff0c7;padding:10px 13px;border-radius:8px;white-space:nowrap;font-weight:900;font-size:11px;display:flex;align-items:center;gap:7px;letter-spacing:.7px;animation:pbWarningPulse 1.4s infinite alternate}
+.pb-guardian-enraged{position:absolute;top:108px;right:18px;z-index:12;border:1px solid #e68a7a;background:#5a2326c9;color:#ffcbc1;font-size:9px;font-weight:900;letter-spacing:1px;border-radius:6px;padding:7px 10px}
+@keyframes pbWarningPulse{from{box-shadow:0 0 8px #c5574677}to{box-shadow:0 0 25px #e5a15dbb}}
+@media(max-width:600px){.pb-unit-health{bottom:-31px;height:5px}.pb-synergy-bar{font-size:8px}.pb-attack-summary>span{font-size:8px}.pb-guardian-warning{white-space:normal;width:max-content;max-width:95%;font-size:8px;text-align:center;bottom:38px}.pb-guardian-enraged{top:97px;right:8px;font-size:8px}}
+@media(prefers-reduced-motion:reduce){.pb-guardian-warning{animation:none}}

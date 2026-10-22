@@ -1,0 +1,104 @@
+import assert from "node:assert/strict";
+import {randomBytes} from "node:crypto";
+import {newSave} from "../../web/src/game.js";
+
+let base=new URL(process.env.CLOUD_SMOKE_BASE_URL||"https://primalbound-cloud-preview.onrender.com").href;
+if(base.endsWith("/"))base=base.slice(0,-1);
+const origin=new URL(base).origin;
+const username="Smoke"+randomBytes(6).toString("hex");
+const password="PB-Test-"+randomBytes(24).toString("base64url");
+let cookie="";
+async function api(path,method="GET",body=undefined){
+ const response=await fetch(base+path,{
+  method,redirect:"error",signal:AbortSignal.timeout(20000),
+  headers:{
+   Accept:"application/json",
+   ...(body===undefined?{}:{"Content-Type":"application/json","Origin":origin}),
+   ...(cookie?{Cookie:cookie}:{})
+  },
+  body:body===undefined?undefined:JSON.stringify(body)
+ });
+ const text=await response.text();
+ let data;try{data=JSON.parse(text)}catch{throw new Error(path+" expected JSON, got HTTP "+response.status);}
+ return {response,data};
+}
+async function retry(fn,attempts=12){
+ let last;
+ for(let i=0;i<attempts;i++){
+  try{return await fn()}catch(err){
+   last=err;
+   if(i<attempts-1)await new Promise(resolve=>setTimeout(resolve,5000));
+  }
+ }
+ throw last;
+}
+const health=await retry(async()=>{
+ const {response,data}=await api("/api/health");
+ assert.equal(response.status,200);
+ assert.equal(data.accountsConfigured,true);
+ return data;
+});
+console.log("PASS: Database-connected API health");
+const capabilities=await api("/api/capabilities");
+assert.equal(capabilities.response.status,200);
+assert.equal(capabilities.data.accounts,true);
+assert.equal(capabilities.data.cloudSaves,true);
+console.log("PASS: Account and cloud save capabilities");
+const register=await api("/api/auth/register","POST",{username,password});
+assert.equal(register.response.status,201,register.data.error||"Registration rejected");
+const token=register.response.headers.get("set-cookie");
+assert.ok(token&&token.startsWith("__Host-primalbound_session="),"Missing secure session cookie");
+assert.match(token,/Secure/);assert.match(token,/HttpOnly/);assert.match(token,/SameSite=Lax/);
+cookie=token.split(";")[0];
+assert.equal(register.data.user.username,username);
+console.log("PASS: Registration, salted credentials and session cookie");
+const me=await api("/api/auth/me");
+assert.equal(me.data.user.username,username);
+const empty=await api("/api/cloud-save");
+assert.equal(empty.data.revision,0);
+assert.equal(empty.data.data,null);
+const save=newSave(Date.now());
+save.stage=10;save.bones=11572;
+const first=await api("/api/cloud-save","PUT",{revision:0,data:save});
+assert.equal(first.response.status,200,first.data.error||"Initial save rejected");
+assert.equal(first.data.revision,1);
+const loaded=await api("/api/cloud-save");
+assert.equal(loaded.data.data.stage,10);
+assert.equal(loaded.data.data.bones,11572);
+assert.equal(loaded.data.revision,1);
+console.log("PASS: First cloud save persists full game state");
+// Regression: the former server rejected legitimate progress above stage 751.
+const updated={...save,stage:10001,bones:19881};
+const second=await api("/api/cloud-save","PUT",{revision:1,data:updated});
+assert.equal(second.response.status,200,second.data.error||"Save update rejected");
+assert.equal(second.data.revision,2);
+const stale=await api("/api/cloud-save","PUT",{revision:1,data:save});
+assert.equal(stale.response.status,409);
+const current=await api("/api/cloud-save");
+assert.equal(current.data.data.bones,19881);
+assert.equal(current.data.data.stage,10001);
+console.log("PASS: Optimistic concurrency prevents overwritten progress");
+const history=await api("/api/cloud-save/history");
+assert.equal(history.response.status,200);
+assert.ok(history.data.history.some(row=>row.revision===1&&row.stage===10),"Missing revision 1 history");
+const restore=await api("/api/cloud-save/restore","POST",{revision:2,restoreRevision:1});
+assert.equal(restore.response.status,200,restore.data.error||"Recovery rejected");
+assert.equal(restore.data.revision,3);
+assert.equal(restore.data.data.stage,10);
+const restored=await api("/api/cloud-save");
+assert.equal(restored.data.data.bones,11572);
+console.log("PASS: Cloud revision history and atomic recovery");
+const logout=await api("/api/auth/logout","POST",{});
+assert.equal(logout.response.status,200);
+const anonymous=await api("/api/auth/me");
+assert.equal(anonymous.data.user,null);
+cookie="";
+const login=await api("/api/auth/login","POST",{username,password});
+assert.equal(login.response.status,200,login.data.error||"Login failed");
+cookie=login.response.headers.get("set-cookie")?.split(";")[0]||"";
+assert.ok(cookie);
+const afterLogin=await api("/api/cloud-save");
+assert.equal(afterLogin.data.data.stage,10);
+assert.equal(afterLogin.data.data.bones,11572);
+console.log("PASS: Logout, new login session and cross-session progress");
+console.log("SUCCESS: Account API end-to-end smoke test passed; a disposable test account was created.");

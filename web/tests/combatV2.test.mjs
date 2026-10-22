@@ -1,0 +1,68 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {encounters,newSave} from "../src/game.js";
+import {createBattle,advanceBattle,packSynergies} from "../src/combatV2.js";
+const half=()=>0.5;
+const prep=()=>{const save=newSave(1000);return {save,party:save.dinos.filter(d=>save.active.includes(d.id))};};
+test("combat initializes distinct health pools, frozen attack, team synergies without modifying save",()=>{
+ const {save,party}=prep(),before=JSON.stringify(save);
+ const battle=createBattle(encounters[0],party,save);
+ assert.equal(battle.units.length,3);
+ assert.equal(battle.units.reduce((n,u)=>n+u.hp,0),battle.heroHP);
+ assert.ok(battle.units.every(u=>u.attack>0&&u.max===u.hp));
+ assert.ok(battle.synergies.some(s=>s.id==="frontline"));
+ assert.ok(battle.synergies.some(s=>s.id==="pack"));
+ assert.equal(JSON.stringify(save),before);
+});
+test("every living dinosaur attacks individually; enemy targets one dinosaur",()=>{
+ const {save,party}=prep();
+ const battle=createBattle(encounters[0],party,save);
+ const after=advanceBattle(battle,encounters[0],half);
+ assert.equal(after.turn,1);
+ assert.equal(after.last.attacks.length,3);
+ assert.equal(after.last.damage,after.last.attacks.reduce((n,a)=>n+a.damage,0));
+ assert.ok(after.last.targetId);
+ assert.equal(after.units.filter(u=>u.hp< u.max).length,1);
+ assert.ok(after.feed.some(x=>x.includes("strikes")||x.includes("used")));
+ assert.equal(battle.turn,0);
+});
+test("guardians warn before sweep, strike all living units and enrage below 40 percent",()=>{
+ const {save,party}=prep(),encounter={...encounters[9],power:70};
+ let battle=createBattle(encounter,party,save);
+ battle={...battle,enemyHP:9000,enemyMax:9000};
+ for(let i=0;i<3;i++)battle=advanceBattle(battle,encounter,half);
+ assert.equal(battle.telegraph,true);
+ assert.ok(battle.feed.some(x=>x.includes("SWEEP INCOMING")||x.includes("sweep incoming")));
+ const before=battle.units.filter(u=>u.hp>0).length;
+ battle=advanceBattle(battle,encounter,half);
+ assert.equal(battle.last.aoe,true);
+ assert.ok(battle.units.filter(u=>u.hp<u.max).length>1);
+ assert.ok(battle.heroHP>0);
+ const enraged=advanceBattle({...battle,enemyHP:3600,enemyMax:10000},encounter,half);
+ assert.equal(enraged.bossPhase,"ENRAGED");
+ assert.ok(enraged.last.phase==="ENRAGED");
+});
+test("team formation permits stun ability, individual heals, and defeat without rewards",()=>{
+ const {save}=prep();
+ const stego={...save.dinos.find(d=>d.id==="stego"),owned:true};
+ let combat=createBattle({...encounters[0],power:1},[stego],save);
+ combat={...combat,enemyHP:10000,enemyMax:10000};
+ for(let i=0;i<4;i++)combat=advanceBattle(combat,{...encounters[0],power:1},half);
+ assert.ok(combat.feed.some(x=>x.includes("stunned")));
+ const weak=prep();
+ let boss=createBattle(encounters[999],weak.party,weak.save);
+ let count=0;
+ while(!boss.ended&&count++<90)boss=advanceBattle(boss,encounters[999],half);
+ assert.ok(boss.ended);
+ assert.equal(boss.victory,false);
+ assert.equal(boss.heroHP,0);
+});
+test("combat finalizes victory once and cannot resolve again after conclusion",()=>{
+ const {save,party}=prep(),e={...encounters[0],power:0.1};
+ let combat=createBattle(e,party,save);
+ combat={...combat,enemyHP:1,enemyMax:10};
+ const last=advanceBattle(combat,e,half);
+ assert.equal(last.ended,true);
+ assert.equal(last.victory,true);
+ assert.equal(advanceBattle(last,e,half),last);
+});

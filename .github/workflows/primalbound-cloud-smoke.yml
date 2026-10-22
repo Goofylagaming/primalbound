@@ -1,0 +1,27 @@
+name: Primalbound Cloud API Integration Smoke Test
+
+on:
+  push:
+    branches:
+      - ai/primalbound-independent-web
+    paths:
+      - ".github/workflows/primalbound-cloud-smoke.yml"
+      - "server/tests/live-cloud-smoke.mjs"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: End-to-end test Primalbound cloud accounts
+        env:
+          CLOUD_SMOKE_BASE_URL: https://primalbound-cloud-preview.onrender.com
+        run: node server/tests/live-cloud-smoke.mjs

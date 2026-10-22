@@ -1,0 +1,87 @@
+import React,{useState} from "react";
+import {Cloud,CloudOff,UserRound,KeyRound,ShieldCheck,Download,Upload,RefreshCw,LogOut,X,AlertTriangle,CheckCircle2,ExternalLink} from "lucide-react";
+import {CLOUD_PREVIEW_URL} from "./cloudAccounts.js";
+import {money} from "./game.js";
+import {cloudStatus} from "./cloudStatus.js";
+
+export function AccountButton({cloud}){
+ const status=cloudStatus(cloud);
+ if(cloud.availability==="checking")return <span className="account-status">CLOUD CHECK…</span>;
+ if(cloud.availability==="setup")return <span className="account-status" title="Database connection is not configured yet.">CLOUD SETUP PENDING</span>;
+ if(cloud.availability==="external")return <details className="account-fallback">
+  <summary className="account-launch" title="Cloud saving is not connected here. Open save options."><CloudOff size={15}/> DEVICE SAVE</summary>
+  <div className="account-fallback-note" role="region" aria-label="Cloud save options"><strong>Cloud save not connected here</strong>
+   <p>Cloud saving is unavailable on this page or could not be reached. This label does not confirm a cloud backup.</p>
+   <p>Export a backup under <b>Legacy &amp; Saves</b> before moving to another game address. Browser saves do not transfer between websites automatically.</p>
+   <a href={CLOUD_PREVIEW_URL} target="_blank" rel="noopener noreferrer">Open cloud game <ExternalLink size={13}/></a>
+  </div>
+ </details>;
+ return <button className="account-launch" title={cloud.user?status.detail:undefined} onClick={()=>cloud.setOpen(true)}>
+  {cloud.user?<><UserRound size={15}/> {cloud.user.username} <small>{status.badge}</small></>:<><Cloud size={16}/> PLAYER ACCOUNT</>}
+ </button>;
+}
+
+export default function AccountPanel({cloud,save}){
+ const [mode,setMode]=useState("login");
+ const [username,setUsername]=useState("");
+ const [password,setPassword]=useState("");
+ const [busy,setBusy]=useState(false);
+ const [reveal,setReveal]=useState(false);
+ if(cloud.availability!=="available"||!cloud.open)return null;
+ const hasCloud=Boolean(cloud.cloudRecord?.data);
+ const cloudData=cloud.cloudRecord?.data;
+ const signup=mode==="register";
+ const status=cloudStatus(cloud);
+ async function submit(e){
+  e.preventDefault();if(busy)return;
+  setBusy(true);
+  const success=await cloud.submit(mode,username,password);
+  if(success){setPassword("");setUsername("");}
+  setBusy(false);
+ }
+ async function action(fn){setBusy(true);await fn();setBusy(false);}
+ return <div className="account-overlay" role="presentation" onClick={()=>cloud.setOpen(false)}>
+  <section className="account-modal" role="dialog" aria-modal="true" aria-label="Primalbound player account" onClick={e=>e.stopPropagation()}>
+   <header><div><Cloud size={21}/><strong>PRIMALBOUND PLAYER ACCOUNTS</strong></div><button aria-label="Close account panel" onClick={()=>cloud.setOpen(false)}><X size={21}/></button></header>
+   {cloud.temporary&&<div className="account-warning"><AlertTriangle size={20}/><p><b>Temporary cloud preview.</b> This test database expires after 30 days and has no automated backups. Do not treat it as permanent storage. Export your save from Legacy regularly. We'll need a durable database before moving everyone here.</p></div>}
+   {cloud.error&&<div role="alert" className="account-error"><AlertTriangle size={18}/>{cloud.error}</div>}
+   {!cloud.user?<div className="account-content">
+    <div className="account-tabs"><button className={!signup?"active":""} onClick={()=>{setMode("login");cloud.setError("");}}>SIGN IN</button><button className={signup?"active":""} onClick={()=>{setMode("register");cloud.setError("");}}>CREATE ACCOUNT</button></div>
+    <h2>{signup?"Create your explorer identity":"Welcome back, explorer"}</h2>
+    <p>{signup?"Register a Primalbound-only username and password. This is not your Hollow Valley Steam account.":"Sign in to access your individual Primalbound cloud save."}</p>
+    <form onSubmit={submit} className="account-form">
+     <label>USERNAME<input required autoComplete="username" minLength={3} maxLength={24} pattern="[A-Za-z][A-Za-z0-9_]{2,23}" value={username} onChange={e=>setUsername(e.target.value)} placeholder="ExplorerName"/></label>
+     <label>PASSWORD<div><input required autoComplete={signup?"new-password":"current-password"} type={reveal?"text":"password"} minLength={signup?12:1} maxLength={128} value={password} onChange={e=>setPassword(e.target.value)} placeholder={signup?"12+ characters":"Your password"}/><button type="button" onClick={()=>setReveal(x=>!x)}>{reveal?"HIDE":"SHOW"}</button></div></label>
+     <button type="submit" className="primary" disabled={busy}><ShieldCheck size={17}/>{busy?"CHECKING…":signup?"CREATE SECURE ACCOUNT":"SIGN IN"} </button>
+    </form>
+    <p className="account-footnote"><KeyRound size={14}/> Use a unique password of at least 12 characters. Email recovery isn't enabled in this preview, so keep your credentials safe. Passwords are never saved in the browser.</p>
+   </div>:!cloud.connected?<div className="account-content">
+    <div className="account-identity"><UserRound size={20}/><span><b>{cloud.user.username}</b><small>Signed in · Choose your progress</small></span></div>
+    <h2>Connect your game progress</h2>
+    <p>To prevent accidental overwrites, choose which progress you want for this account. The two saves will <b>not</b> be merged.</p>
+    <div className="account-compare">
+     <div><span><Cloud size={19}/> CLOUD SAVE</span>{hasCloud?<><strong>Stage {Math.max(1,(cloudData?.stage||1)-1)}</strong><small>{money(cloudData?.bones||0)} Bones · {money(cloudData?.wins||0)} victories</small><small>Revision {cloud.cloudRecord.revision}</small></>:<><strong>EMPTY</strong><small>No existing cloud progress.</small></>}</div>
+     <div><span><Upload size={19}/> CURRENT DEVICE</span><strong>Stage {Math.max(1,(save.stage||1)-1)}</strong><small>{money(save.bones||0)} Bones · {money(save.wins||0)} victories</small><small>Import a JSON backup in the Legacy tab first if moving from the old website.</small></div>
+    </div>
+    <div className="account-actions"><button disabled={!hasCloud||busy} onClick={()=>action(cloud.loadRemote)}><Download size={18}/> LOAD CLOUD PROGRESS</button><button disabled={busy} onClick={()=>action(cloud.uploadDevice)}><Upload size={18}/> {hasCloud?"REPLACE CLOUD WITH DEVICE":"UPLOAD THIS DEVICE TO CLOUD"}</button></div>
+    {cloud.hasLocalAccountBackup()&&<button className="account-local-recovery" disabled={busy} onClick={()=>action(async()=>{cloud.loadDeviceBackup();})}><RefreshCw size={15}/> RESTORE AN UNSYNCED LOCAL BACKUP FROM THIS DEVICE</button>}
+    <p className="account-footnote"><AlertTriangle size={14}/> Previous progress on primalbound-web-preview.onrender.com cannot automatically transfer to a different address. Export your JSON from the old game's Legacy tab, then import it on the cloud preview before uploading.</p>
+    <button className="account-link" disabled={busy} onClick={()=>action(cloud.logout)}><LogOut size={14}/> SIGN OUT</button>
+   </div>:<div className="account-content">
+    <div className="account-identity"><UserRound size={20}/><span><b>{cloud.user.username}</b><small>{status.detail}</small></span></div>
+    <div className="account-connected">{cloud.sync==="saved"?<CheckCircle2 size={25}/>:<CloudOff size={25}/>}<div><h2>{status.heading}</h2><p>{cloud.sync==="error"?"The latest save was not confirmed. Your device backup is retained; use Save to Cloud Now to retry, or export a backup from Legacy.":"Cloud progress is saved under your username, with a separate local backup for this device."}</p></div></div>
+    <div className="account-details"><div><b>Campaign Stage</b><span>{Math.max(1,save.stage-1)}</span></div><div><b>Dinosaur Collection</b><span>{save.dinos.filter(d=>d.owned).length}</span></div><div><b>Sync Status</b><span>{cloud.sync.toUpperCase()}</span></div><div><b>Last Saved</b><span>{cloud.lastSynced?new Date(cloud.lastSynced).toLocaleString("en-AU"):"Initialising"}</span></div></div>
+    <div className="account-actions"><button disabled={busy} onClick={()=>action(cloud.syncNow)}><RefreshCw size={16}/> SAVE TO CLOUD NOW</button><button disabled={busy} onClick={()=>action(cloud.logout)}><LogOut size={16}/> SIGN OUT</button></div>
+    <section className="cloud-history">
+      <div><h3>RECOVER AN EARLIER SAVE</h3><button disabled={busy} onClick={()=>action(cloud.refreshHistory)}><RefreshCw size={14}/> REFRESH</button></div>
+      <p>Up to ten previous cloud revisions are kept in this account's database. This is not a replacement for an exported JSON backup.</p>
+      {cloud.history.length===0?<small>No earlier cloud revisions have been recorded.</small>:cloud.history.map(h=><div className="cloud-history-row" key={h.revision}>
+        <span><b>Revision {h.revision} · Stage {h.stage}</b><small>{money(h.bones)} Bones · {new Date(h.savedAt).toLocaleString("en-AU")}</small></span>
+        <button disabled={busy} onClick={()=>action(()=>cloud.recoverRevision(h.revision))}>RESTORE</button>
+      </div>)}
+    </section>
+    {cloud.sync==="error"&&<p className="account-footnote"><AlertTriangle size={15}/> Cloud saving was interrupted. Your browser copy is retained; export a JSON backup before closing this page.</p>}
+   </div>}
+  </section>
+ </div>;
+}

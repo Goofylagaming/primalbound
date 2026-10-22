@@ -1,0 +1,37 @@
+import {speciesForDino,recruitCost} from './game.js';
+import {growthPercent,growthBonuses,effectiveGrowthStats} from './growth.js';
+import {geneBonuses} from './breeding.js';
+import {mutationBonus} from './endgame.js';
+import {equipmentStats} from './equipment.js';
+export const SANCTUARY_PAGE_SIZE=24;
+export const SANCTUARY_FILTERS=['All','Owned','Active pack','Recruitable','Expanded roster','Hybrids','Dinosaurs','Fliers','Oceans','Mammals','Deepwilds','Carnivore','Herbivore','Omnivore'];
+export const SANCTUARY_SORTS=['Unlock order','Name','Growth','Rarity'];
+const ranks={Common:0,Rare:1,Epic:2,Legendary:3};
+export function companionCardStats(dino,inventory){
+ const base=effectiveGrowthStats(dino),growth=growthBonuses(dino),genes=geneBonuses(dino),mutations=mutationBonus(dino),gear=equipmentStats(dino.id,inventory);
+ return {attack:Math.round(base.atk*growth.attack*genes.attack*mutations.attack)+gear.attack,
+  hp:Math.round(base.hp*growth.hp*genes.hp*mutations.hp)+gear.hp};
+}
+/** Bound rendering to 24 cards. Search includes player-named hatchlings. */
+export function sanctuaryView(save,{filter='All',query='',sort='Unlock order',page=1}={}){
+ const term=String(query).trim().toLocaleLowerCase('en-AU');
+ const roster=(Array.isArray(save?.dinos)?save.dinos:[]).map(d=>({d,s:speciesForDino(d)})).filter(x=>x.s);
+ const filtered=roster.filter(({d,s})=>{
+  const matches=filter==='All'||filter==='Owned'&&d.owned||filter==='Active pack'&&save.active.includes(d.id)||
+   filter==='Recruitable'&&!d.owned&&s.group!=='Hybrids'&&save.stage>=s.unlock||
+   filter==='Expanded roster'&&s.id.startsWith('ark-')||s.group===filter||s.diet===filter;
+  return matches&&[d.name,s.name,s.species].some(name=>String(name||'').toLocaleLowerCase('en-AU').includes(term));
+ });
+ filtered.sort((a,b)=>{
+  const tie=()=>a.s.unlock-b.s.unlock||a.s.species.localeCompare(b.s.species)||a.d.id.localeCompare(b.d.id);
+  if(sort==='Name')return (a.d.name||a.s.name).localeCompare(b.d.name||b.s.name)||tie();
+  if(sort==='Growth')return growthPercent(b.d)-growthPercent(a.d)||tie();
+  if(sort==='Rarity')return (ranks[b.s.rarity]||0)-(ranks[a.s.rarity]||0)||tie();
+  return tie();
+ });
+ const pages=Math.max(1,Math.ceil(filtered.length/SANCTUARY_PAGE_SIZE));
+ const selected=Number.isFinite(page)?Math.max(1,Math.min(pages,Math.floor(page))):1,start=(selected-1)*SANCTUARY_PAGE_SIZE;
+ return {items:filtered.slice(start,start+SANCTUARY_PAGE_SIZE).map(({d,s})=>({dino:d,species:s,cost:recruitCost(s)})),
+  total:filtered.length,page:selected,pages,from:filtered.length?start+1:0,to:Math.min(filtered.length,start+SANCTUARY_PAGE_SIZE),
+  owned:roster.filter(({d})=>d.owned).length};
+}

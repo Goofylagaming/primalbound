@@ -1,0 +1,36 @@
+name: Live Primalbound Combat V2 Browser Smoke
+on:
+  push:
+    branches:
+      - ai/primalbound-independent-web
+    paths:
+      - web/tests/liveCombatV2Browser.mjs
+      - .github/workflows/primalbound-live-combat-v2.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live-verification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright browser tools
+        working-directory: web
+        run: npm install --no-save --no-audit --no-fund playwright@1.56.1
+      - name: Install Chromium
+        working-directory: web
+        run: npx playwright install --with-deps chromium
+      - name: Verify production tier navigation and Combat V2 on desktop and phone
+        working-directory: web
+        run: node tests/liveCombatV2Browser.mjs
+      - name: Archive UI screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: primalbound-combat-v2-live
+          path: web/combat-v2-smoke-shots/
+          retention-days: 7

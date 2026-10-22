@@ -38,28 +38,33 @@ func _run() -> void:
 	camera_controller.set_zoom(-999.0)
 	_check(is_equal_approx(camera_controller.get_zoom(), camera_controller.min_zoom), "camera zoom clamps to minimum")
 
+	player.global_position = Vector3(0, 0.40, 0)
+	player.velocity = Vector3.ZERO
+	await _wait_physics_frames(8)
 	var player_start := player.global_position
 	player.set_destination(player_start + Vector3(6.0, 0, -1.0))
 	await _wait_physics_frames(150)
 	var player_distance := Vector2(player.global_position.x - player_start.x, player.global_position.z - player_start.z).length()
+	print("  INFO: explorer moved %.3f m from %s to %s" % [player_distance, player_start, player.global_position])
 	_check(player_distance > 3.0, "click-to-move controller advances the explorer")
 
-	companion.global_position = player.global_position + Vector3(-10.0, 0.3, 0)
+	companion.global_position = player.global_position + Vector3(-10.0, 0.40, 0)
 	var companion_before := companion.global_position.distance_to(player.global_position)
 	await _wait_physics_frames(150)
 	var companion_after := companion.global_position.distance_to(player.global_position)
+	print("  INFO: companion distance %.3f -> %.3f" % [companion_before, companion_after])
 	_check(companion_after < companion_before - 2.0, "raptor companion closes distance to the explorer")
 
-	gather_node.respawn_seconds = 0.15
+	gather_node.respawn_seconds = 1.0
 	player.global_position = gather_node.get_interaction_position()
 	player.velocity = Vector3.ZERO
 	var count_before := player.get_resource_count("Mosswood Fibre")
 	gather_node.interact(player)
-	await create_timer(gather_node.gather_duration + 0.25).timeout
+	await create_timer(gather_node.gather_duration + 0.12).timeout
 	var count_after := player.get_resource_count("Mosswood Fibre")
 	_check(count_after == count_before + gather_node.yield_amount, "gathering adds Mosswood Fibre to local prototype inventory")
 	_check(not gather_node.is_available(), "gathering node enters cooldown")
-	await create_timer(gather_node.respawn_seconds + 0.2).timeout
+	await create_timer(gather_node.respawn_seconds + 0.15).timeout
 	_check(gather_node.is_available(), "gathering node respawns")
 
 	_finish()

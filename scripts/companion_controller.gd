@@ -85,9 +85,12 @@ func _physics_process(delta: float) -> void:
 	var distance_to_slot := global_position.distance_to(desired_position)
 	if distance_to_slot > follow_start_distance:
 		var next_position := desired_position
-		var navigation_next := _agent.get_next_path_position()
-		if navigation_next.distance_squared_to(global_position) > 0.0004:
-			next_position = navigation_next
+		if _agent.is_target_reachable() and not _agent.is_navigation_finished():
+			var navigation_next := _agent.get_next_path_position()
+			var navigation_offset := navigation_next - global_position
+			navigation_offset.y = 0.0
+			if navigation_offset.length_squared() > 0.0004:
+				next_position = navigation_next
 		var direction := next_position - global_position
 		direction.y = 0.0
 		if direction.length_squared() > 0.001:

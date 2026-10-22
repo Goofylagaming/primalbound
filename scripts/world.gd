@@ -132,10 +132,10 @@ func _create_fern_cluster(parent: Node3D, position: Vector3, index: int) -> void
 
 func _create_actors() -> void:
 	player = PlayerController.new()
-	player.position = Vector3(-12.0, 0.15, 7.6)
+	player.position = Vector3(-12.0, 0.40, 7.6)
 	add_child(player)
 	companion = CompanionController.new()
-	companion.position = Vector3(-9.0, 0.15, 10.2)
+	companion.position = Vector3(-9.0, 0.40, 10.2)
 	add_child(companion)
 	companion.setup(player)
 

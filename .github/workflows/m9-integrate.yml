@@ -1,0 +1,86 @@
+name: Integrate verified M9 mounts
+on:
+  push:
+    branches: [ai/primalbound-world-m9]
+    paths: [.github/workflows/m9-integrate.yml]
+permissions:
+  contents: write
+concurrency:
+  group: world-m9-integration
+  cancel-in-progress: false
+jobs:
+  integrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GODOT_SILENCE_ROOT_WARNING: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Verify and apply tested source fingerprints
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/ai/primalbound-world-m9
+          test "$(git rev-parse HEAD^)" = 63acb41d596a7d44723a8c0c75302886e0c29ab7
+          python3 - <<'PY'
+          import base64, hashlib, json, lzma
+          from pathlib import Path, PurePosixPath
+          sha = lambda data: hashlib.sha256(data).hexdigest()
+          packed = ''.join(Path(f'.github/m9-source.part{i}').read_text() for i in range(2))
+          raw = base64.b64decode(packed, validate=True)
+          assert sha(raw) == 'e19ce82b9fc6af262da485bcc1be3e51e59414803d28eeaf39c3529cf00571cd', 'Transfer checksum mismatch'
+          files = json.loads(lzma.decompress(raw))
+          assert len(files) == 20
+          outputs = {}
+          for name, info in files.items():
+              path = PurePosixPath(name)
+              assert not path.is_absolute() and '..' not in path.parts and '.git' not in path.parts
+              assert not name.startswith('.github/workflows/')
+              target = Path(name)
+              assert (sha(target.read_bytes()) if target.is_file() else None) == info['before'], 'Base changed: ' + name
+              content = info['text'].encode('utf-8')
+              assert sha(content) == info['sha256'], 'Output checksum mismatch: ' + name
+              outputs[name] = content
+          for name, content in outputs.items():
+              target = Path(name)
+              target.parent.mkdir(parents=True, exist_ok=True)
+              target.write_bytes(content)
+          Path('/tmp/m9-files.json').write_text(json.dumps(files))
+          print('Verified and applied 20 tested source files.')
+          PY
+      - name: Install verified pinned Godot
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -Lf --retry 3 -o /tmp/godot.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          echo 'cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  /tmp/godot.zip' | sha256sum -c -
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          sudo install /tmp/godot/Godot*linux.x86_64 /usr/local/bin/godot
+      - name: Repeat all source and persistence checks before commit
+        run: python3 scripts/verify_m9.py
+      - name: Commit only verified source on isolated prototype branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, subprocess
+          from pathlib import Path
+          files = json.loads(Path('/tmp/m9-files.json').read_text())
+          for name, info in files.items():
+              assert hashlib.sha256(Path(name).read_bytes()).hexdigest() == info['sha256'], name
+          subprocess.run(['git', 'add', '--', *files], check=True)
+          PY
+          git rm .github/m9-source.part0 .github/m9-source.part1
+          git config user.name 'Primalbound Build'
+          git config user.email 'primalbound-build@users.noreply.github.com'
+          git commit -m 'feat(world): M9 companion saddles and safe mounted travel'
+          test "$(git ls-remote origin refs/heads/ai/primalbound-world-m9 | cut -f1)" = "$GITHUB_SHA"
+          git push origin HEAD:refs/heads/ai/primalbound-world-m9
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: PrimalboundWorld-M9-Integration-Test-Logs
+          path: reports/*.log
+          retention-days: 7

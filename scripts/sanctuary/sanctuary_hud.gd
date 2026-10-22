@@ -123,7 +123,7 @@ func open_route(group: int) -> void:
 		_label(body, "This route is locked. Clear earlier campaign stages first.", 16)
 		return
 	var info := CampaignCatalog.encounter(stage)
-	var companion_name := (adventure.fstate as SanctuaryState).active_profile().name
+	var companion_name: String = str((adventure.fstate as SanctuaryState).active_profile().get("name", "Ember"))
 	_label(body, "Stage %d / %s" % [stage, info.name], 18)
 	_label(body, "%d HP / %d coins on first clear" % [int(info.hp), int(info.coins)], 16)
 	_label(
@@ -139,7 +139,7 @@ func open_route(group: int) -> void:
 
 func open_dungeon_gate() -> void:
 	var body := _service_title(CampaignCatalog.DUNGEONS[adventure.region])
-	var companion_name := (adventure.fstate as SanctuaryState).active_profile().name
+	var companion_name: String = str((adventure.fstate as SanctuaryState).active_profile().get("name", "Ember"))
 	var text := _label(
 		body,
 		"A separate underground route with two sentries and a guardian.\n\nExplore the side rooms and defeat all three before opening the reliquary.\n\nFirst clear: 150 coins, a permanent journal seal, and 50 %s XP. Later clears: 20 coins.\n\nEnemy health and unfinished dungeon fights reset on exit or reload. Your first-clear seal is permanent.\n\nBring dressings. You can retreat through the entrance outside combat." % companion_name,

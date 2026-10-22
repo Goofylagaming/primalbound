@@ -123,7 +123,7 @@ func claim_dungeon_cache() -> bool:
 		return false
 	cache_claimed = true
 	var first := fstate.clear_dungeon(region)
-	var companion_name := (fstate as SanctuaryState).active_profile().name
+	var companion_name: String = str((fstate as SanctuaryState).active_profile().get("name", "Ember"))
 	hud.show_dialogue(
 		"Dungeon complete! "
 		+ (
@@ -139,7 +139,7 @@ func claim_dungeon_cache() -> bool:
 func respawn_player() -> void:
 	player.cancel_action()
 	player.health = 100
-	var companion_name := (fstate as SanctuaryState).active_profile().name
+	var companion_name: String = str((fstate as SanctuaryState).active_profile().get("name", "Ember"))
 	player.emit_status("%s rescued you. Returning to town; inventory retained." % companion_name)
 	transitioning = true
 	call_deferred("_switch_zone", region, false)

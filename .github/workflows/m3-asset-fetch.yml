@@ -11,34 +11,44 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - name: Retrieve selected free creator assets
+      - name: Retrieve free licensed models
         shell: bash
         run: |
-          python -m pip install gdown==5.2.0
           mkdir -p source-assets
           python - <<'PY'
-          import gdown,pathlib,json,requests,re
-          for file_id,name in [('1MeDC06WnI8scA1KZqmthmaFIDb8j1XtE','Velociraptor.fbx'),('1XSnL5PPEEVuZFZbW9m6fKbU4AUVAfyfY','License.txt')]:
-            try: gdown.download(id=file_id,output='source-assets/'+name,quiet=False)
-            except Exception as e: print(name,repr(e))
-          try:
-            items=gdown.download_folder(url='https://drive.google.com/drive/folders/1MIRQXLfTd21HMI5rwOb6Xy0rv0xv1m8b',skip_download=True,remaining_ok=True)
-            pathlib.Path('source-assets/character-file-list.json').write_text(json.dumps([x._asdict() for x in items],indent=2))
-            print(items)
-          except Exception as e: print(repr(e))
+          import requests,re,pathlib,json,hashlib
+          base=pathlib.Path('source-assets')
           s=requests.Session()
           url='https://quaternius.itch.io/animated-lowpoly-dinosaurs'
-          r=s.get(url);pathlib.Path('source-assets/itch-page.html').write_text(r.text)
-          try:
-            csrf=re.search(r'name="csrf_token"[^>]*value="([^"]+)"',r.text)
-            data={'csrf_token':csrf.group(1)} if csrf else {}
-            r=s.post(url+'/download_url',data=data)
-            print('ITCH DOWNLOAD RESPONSE',r.status_code,r.text[:2000])
-            if r.ok and r.headers.get('Content-Type','').startswith('application/json'):
-              link=r.json().get('url')
-              if link:
-                r=s.get(link);pathlib.Path('source-assets/itch-download.html').write_text(r.text)
-          except Exception as e: print(repr(e))
+          page=s.get(url,timeout=30);page.raise_for_status()
+          def csrf(text):
+            for pattern in [r'name="csrf_token"[^>]*value="([^"]+)"',r'name="csrf_token"[^>]*content="([^"]+)"',r'"csrf_token":"([^"]+)"']:
+              match=re.search(pattern,text)
+              if match:return match.group(1)
+            return ''
+          token=csrf(page.text)
+          r=s.post(url+'/download_url',data={'csrf_token':token},timeout=30);r.raise_for_status()
+          download=s.get(r.json()['url'],timeout=30);download.raise_for_status()
+          token=csrf(download.text) or token
+          r=s.post(url+'/file/1203735',data={'csrf_token':token},headers={'Referer':download.url},timeout=30)
+          print('Creator free download status:',r.status_code,r.text[:200])
+          if r.ok and r.json().get('url'):
+            asset=s.get(r.json()['url'],timeout=90);asset.raise_for_status()
+            (base/'dinosaurs.zip').write_bytes(asset.content)
+          else:
+            (base/'itch-diagnostic.txt').write_text(r.text)
+          prefix='https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/main/'
+          paths={
+            'Rogue_Hooded.glb':('addons/kaykit_character_pack_adventures/Characters/gltf/Rogue_Hooded.glb','5d2b1403240d5f9ffff12e02c007572038eca2a8'),
+            'Rogue.glb':('addons/kaykit_character_pack_adventures/Characters/gltf/Rogue.glb','c8827661105eef7b2bfbef3bc676d41a47625733'),
+            'rogue_texture.png':('addons/kaykit_character_pack_adventures/Characters/gltf/rogue_texture.png','542954baba7281f028f93306943fc780b1ebcf55'),
+            'KAYKIT_LICENSE.txt':('LICENSE.txt','877e44735b5869c10e17a59e3b757905aa390626')}
+          for name,(path,expected) in paths.items():
+            r=s.get(prefix+path,timeout=90);r.raise_for_status();data=r.content
+            actual=hashlib.sha1(('blob '+str(len(data))+'\0').encode()+data).hexdigest()
+            assert actual==expected,(name,actual)
+            (base/name).write_bytes(data)
+            print(name,len(data),hashlib.sha256(data).hexdigest())
           PY
           find source-assets -type f -printf '%p %s bytes\n'
       - uses: actions/upload-artifact@v4

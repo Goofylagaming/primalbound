@@ -85,3 +85,40 @@ jobs:
           path: build/PrimalboundWorld-Windows-M1.zip
           if-no-files-found: error
           retention-days: 30
+
+  windows-launch-smoke:
+    needs: test-and-export
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download exported Windows prototype
+        uses: actions/download-artifact@v4
+        with:
+          name: PrimalboundWorld-Windows-M1
+          path: artifact
+
+      - name: Launch exported executable headlessly
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $package = Join-Path $PWD "artifact\PrimalboundWorld-Windows-M1.zip"
+          $buildDirectory = Join-Path $PWD "windows-build"
+          Expand-Archive -Path $package -DestinationPath $buildDirectory -Force
+          $executable = Join-Path $buildDirectory "PrimalboundWorld.exe"
+          if (-not (Test-Path $executable)) {
+              throw "Exported executable was not found at $executable"
+          }
+
+          $process = Start-Process `
+              -FilePath $executable `
+              -ArgumentList @("--headless", "--quit-after", "120") `
+              -WorkingDirectory $buildDirectory `
+              -PassThru
+          if (-not $process.WaitForExit(30000)) {
+              Stop-Process -Id $process.Id -Force
+              throw "Primalbound World did not exit within the Windows smoke-test timeout"
+          }
+          if ($process.ExitCode -ne 0) {
+              throw "Primalbound World exited with code $($process.ExitCode)"
+          }
+          Write-Host "PrimalboundWorld.exe launched and exited cleanly on Windows."

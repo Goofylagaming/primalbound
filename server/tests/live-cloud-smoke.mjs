@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import {randomBytes} from "node:crypto";
 import {newSave} from "../../web/src/game.js";
 
-const base=new URL(process.env.CLOUD_SMOKE_BASE_URL||"https://primalbound-cloud-preview.onrender.com").origin;
+let base=new URL(process.env.CLOUD_SMOKE_BASE_URL||"https://primalbound-cloud-preview.onrender.com").href;
+if(base.endsWith("/"))base=base.slice(0,-1);
 const origin=new URL(base).origin;
 const username="Smoke"+randomBytes(6).toString("hex");
 const password="PB-Test-"+randomBytes(24).toString("base64url");

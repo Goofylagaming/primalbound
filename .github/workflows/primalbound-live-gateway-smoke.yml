@@ -1,0 +1,26 @@
+name: Live Hollow Valley Primalbound Cloud Gateway Smoke
+
+on:
+  push:
+    branches:
+      - feature/primalbound-paid-sqlite-cloud-20261020
+    paths:
+      - .github/workflows/primalbound-live-gateway-smoke.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-domain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test Primalbound same-origin account and cloud saves through Hollow Valley
+        env:
+          CLOUD_SMOKE_BASE_URL: https://hollowvalleyisle.com/primalbound
+        run: node server/tests/live-cloud-smoke.mjs

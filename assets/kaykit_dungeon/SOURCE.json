@@ -1,0 +1,105 @@
+{
+  "creator": "Kay Lousberg",
+  "repo": "KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0",
+  "commit": "b0ca9bd96a8072ab36a3a5464f00ed1e06a16d07",
+  "itch": "https://kaylousberg.itch.io/kaykit-dungeon-pack",
+  "files": [
+    {
+      "name": "LICENSE.txt",
+      "path": "LICENSE.txt",
+      "bytes": 829,
+      "sha256": "c5f17abf619731f57f6bbff450f6484214605c13aa96bb75bbcfc70930941ff7"
+    },
+    {
+      "name": "banner_green.gltf.glb",
+      "path": "addons/kaykit_dungeon_remastered/Assets/gltf/banner_green.gltf.glb",
+      "bytes": 24216,
+      "sha256": "afe5f8742a7877c233d63573a18186ebda191e74c56fe856bc7699454a655c01"
+    },
+    {
+      "name": "barrel_large.gltf.glb",
+      "path": "addons/kaykit_dungeon_remastered/Assets/gltf/barrel_large.gltf.glb",
+      "bytes": 44292,
+      "sha256": "9fae6a79056241baf253fe9272dc7a7ddb174e1caf153eb5013c58a596722148"
+    },
+    {
+      "name": "bottle_A_green.gltf.glb",
+      "path": "addons/kaykit_dungeon_remastered/Assets/gltf/bottle_A_green.gltf.glb",
+      "bytes": 26460,
+      "sha256": "32759c64c6e8fe5634753134748f4b759b698aafb1245b8ed9fe62afe390faa5"
+    },
+    {
+      "name": "chest.glb",
+      "path": "addons/kaykit_dungeon_remastered/Assets/gltf/chest.glb",
+      "bytes": 81412,
+      "sha256": "f72fd2201cd42ad399928a0b7bcc34d5b0e6d0624aeaf824fef81852109955f8"
+    },
+    {
+      "name": "chest_gold.glb",
+      "path": "addons/kaykit_dungeon_remastered/Assets/gltf/chest_gold.glb",
+      "bytes": 140140,
+      "sha256": "04708d5f88ed59d361c8a6cec1efe8b7028dbc641dfae0a1467f272e14a94b6e"
+    },
+    {
+      "name": "coin_stack_medium.gltf.glb",
+      "path": "addons/kaykit_dungeon_remastered/Assets/gltf/coin_stack_medium.gltf.glb",
+      "bytes": 63996,
+      "sha256": "a6b3f67cf395820c75fafb09337009be7faf1d6a9de93a3f77cfc04c565374b2"
+    },
+    {
+      "name": "crates_stacked.gltf.glb",
+      "path": "addons/kaykit_dungeon_remastered/Assets/gltf/crates_stacked.gltf.glb",
+      "bytes": 103704,
+      "sha256": "43182b077ead9b033804300ef453b7402bdc979f00cfce2d7f0c91dcf6bb5d3c"
+    },
+    {
+      "name": "floor_tile_large.gltf.glb",
+      "path": "addons/kaykit_dungeon_remastered/Assets/gltf/floor_tile_large.gltf.glb",
+      "bytes": 28100,
+      "sha256": "5b6bbbc683f6729d094732056f157a928435de97ec3cf94c341c7465907fe17b"
+    },
+    {
+      "name": "pillar_decorated.gltf.glb",
+      "path": "addons/kaykit_dungeon_remastered/Assets/gltf/pillar_decorated.gltf.glb",
+      "bytes": 62460,
+      "sha256": "eecf7d454a1b6767a113e2490cb1536134abea0b57329a50cf2250d3ed8e2f65"
+    },
+    {
+      "name": "rubble_large.gltf.glb",
+      "path": "addons/kaykit_dungeon_remastered/Assets/gltf/rubble_large.gltf.glb",
+      "bytes": 60196,
+      "sha256": "0292da1b5788a5a52b616d5d27d3270c676a5fbf9e921b6dd3dc30364d355b54"
+    },
+    {
+      "name": "shelf_small.gltf.glb",
+      "path": "addons/kaykit_dungeon_remastered/Assets/gltf/shelf_small.gltf.glb",
+      "bytes": 20932,
+      "sha256": "270615f38648d2ab9d5d67e390a97929a07d6df81b7a7e131c8d73a6d2767078"
+    },
+    {
+      "name": "table_long.gltf.glb",
+      "path": "addons/kaykit_dungeon_remastered/Assets/gltf/table_long.gltf.glb",
+      "bytes": 35128,
+      "sha256": "83996a7a544a257630510b61eadebb8842e4313ca3c774b35774cad9b6f949c8"
+    },
+    {
+      "name": "torch_mounted.gltf.glb",
+      "path": "addons/kaykit_dungeon_remastered/Assets/gltf/torch_mounted.gltf.glb",
+      "bytes": 33220,
+      "sha256": "a617c159e02932db48ca81ec46f1f100acc8904fb6ece43e919d2f93c13950e9"
+    },
+    {
+      "name": "trunk_large_A.gltf.glb",
+      "path": "addons/kaykit_dungeon_remastered/Assets/gltf/trunk_large_A.gltf.glb",
+      "bytes": 30180,
+      "sha256": "fb915dc521a92708dfe548922cfb09af23392a83a356e65c837cfbc406f237a9"
+    },
+    {
+      "name": "wall.gltf.glb",
+      "path": "addons/kaykit_dungeon_remastered/Assets/gltf/wall.gltf.glb",
+      "bytes": 53132,
+      "sha256": "f2f343a7bdf2d45947e3f354494e16095a923485e05637e3804e3b81ce11d921"
+    }
+  ],
+  "modifications": "Selected subset; runtime transforms only."
+}

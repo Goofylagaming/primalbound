@@ -28,6 +28,7 @@ var gathering := false
 var pending_hit: Node3D
 var hit_clock := 0.0
 var _gravity := 24.0
+var chase_distance := 18.0
 
 func _ready() -> void:
 	name = "Explorer"
@@ -116,10 +117,10 @@ func _physics_process(delta: float) -> void:
 			var hit_target := pending_hit
 			pending_hit = null
 			if not hit_target.dead and hit_target == combat_target and global_position.distance_to(hit_target.global_position) <= 2.6:
-				hit_target.take_damage(13 if state != null and state.spear else 4,false)
+				hit_target.take_damage(state.attack_damage() if state != null else 4.0,false)
 				if is_instance_valid(adventure.audio): adventure.audio.play("hit",-12)
 	if is_instance_valid(combat_target):
-		if combat_target.dead or global_position.distance_to(combat_target.global_position) > 18.0:
+		if combat_target.dead or global_position.distance_to(combat_target.global_position) > chase_distance:
 			cancel_action()
 		elif global_position.distance_to(combat_target.global_position) <= 2.3:
 			_stop_moving()
@@ -235,6 +236,7 @@ func take_damage(amount: float, attacker: Node3D = null) -> void:
 	if amount <= 0.0:
 		return
 	action_token += 1
+	if state != null: amount = state.incoming_damage(amount)
 	health = maxf(0.0, health - amount)
 	if is_instance_valid(adventure):
 		adventure.show_damage(global_position+Vector3(0,2.5,0),amount,false,true)

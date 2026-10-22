@@ -93,7 +93,7 @@ func interact(player: Node) -> void:
 		return
 	if cooldown > 0 or actor != null or player.global_position.distance_to(global_position) > 2.4:
 		return
-	if player.state.used() >= AdventureState.CAPACITY:
+	if player.state.used() >= player.state.capacity():
 		player.emit_status("Satchel full. Craft supplies or use a dressing.")
 		return
 	actor = player

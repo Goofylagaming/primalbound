@@ -1,16 +1,21 @@
-# M2 build and verification
+# M4 verification scope
 
-The M2 pipeline on ai/primalbound-world-m2 imports the project with pinned
-Godot 4.7.2, runs the full adventure regression, runs a separate-process save
-reload test, exports Windows x86-64, and runs both tests in that exported EXE
-on a native Windows runner. It also publishes a source archive and test logs.
-A passing workflow, not this document alone, establishes a verified build.
+Local Godot 4.7.2 source checks: 81 existing gameplay, 42 presentation and
+141 frontier assertions passed. Separate-process save reload passed for both
+M3 and M4 formats. CI repeats the same suites in source and Windows exports.
+The CI run status/log artifacts, not this note, establish a particular export's
+result. Build commit is included in every downloadable Windows package.
 
-The pre-commit Linux source test completed 81 assertions. Graphical startup and
-two representative views were rendered and inspected using the OpenGL
-compatibility renderer with software graphics. Those checks do not certify
-all Windows graphics drivers, resolutions or interactive play experiences.
+Graphical source rendering was inspected on Linux using software OpenGL at
+1280 x 720. Captures stage actors/camera and do not constitute a human playthrough.
+Audio integration/data is asserted, not a claim of subjective listening tests.
+Windows automated tests are headless; Windows graphics/performance remain a
+hands-on playtest item. No claim of exhaustive 150-stage player-style testing.
 
-The browser game, Render services, account database, live economy and player
-saves are outside the prototype's scope. Local saves are intentionally editable
-and cannot be trusted as multiplayer progress.
+Tests include actual mouse travel, physical merchant/bank/outfitter interactions,
+live stage-one combat with companion assistance, navigation across bridges and
+all dungeon branches, transaction atomicity, first-clear/replay rewards, save
+validation/backup recovery, and the navigation-region synchronization regression.
+Some test scenarios reposition actors or directly damage enemies to isolate rules.
+
+M4's progression and save schema are independent of the live browser game.

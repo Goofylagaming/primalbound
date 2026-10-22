@@ -31,3 +31,30 @@ branding or dialogue was imported. No purchased asset was used.
 Godot engine and third-party engine notices are included separately in each
 Windows distribution. Screenshots are real engine captures with staged positions
 for inspection, not concept art or a claim of production-quality final models.
+
+
+## M4: KayKit Dungeon Remastered 1.0 (free, CC0)
+Creator: Kay Lousberg. Creator's itch page:
+https://kaylousberg.itch.io/kaykit-dungeon-pack
+Official source: https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0
+Pinned commit: b0ca9bd96a8072ab36a3a5464f00ed1e06a16d07
+
+Fifteen selected models are included: chest, gold chest, barrel, crates, table,
+bottle, coins, pillar, rubble, torch, floor tile, wall, banner, shelf and trunk.
+Original CC0 licence is retained at assets/kaykit_dungeon/LICENSE.txt. SOURCE.json
+records upstream paths and SHA-256 hashes of every included file. These are
+creator-made assets, not original Primalbound meshes. Only the free source
+contents were used; no paid extras or source packages were purchased.
+
+The pack was obtained from the creator's public GitHub mirror, with Git blob
+hash checks against a pinned tree before import, then subsetted. Models are
+scaled/placed in code; embedded textures are retained. No external fonts ship.
+
+Reviewed for later use, NOT imported into M4:
+- KayKit Resource Bits free edition: https://kaylousberg.itch.io/resource-bits
+- Quaternius Medieval Village MegaKit Standard:
+  https://quaternius.itch.io/medieval-village-megakit
+Both offer CC0 free models, but paid extras/source tiers are separate. The
+preconfigured Godot project for the village is part of its paid Source tier;
+free glTF models can instead be integrated manually. M4's town buildings are
+still the project's generated timber structures, not this village pack.

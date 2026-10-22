@@ -1,6 +1,15 @@
 extends Node
 
 func _ready() -> void:
+	if OS.get_cmdline_user_args().has("--frontier-test"):
+		add_child(load("res://tests/frontier_test.gd").new())
+		return
+	if OS.get_cmdline_user_args().has("--frontier-reload"):
+		add_child(load("res://tests/frontier_reload.gd").new())
+		return
+	if OS.get_cmdline_user_args().has("--frontier-capture"):
+		add_child(load("res://tests/frontier_capture.gd").new())
+		return
 	if OS.get_cmdline_user_args().has("--self-test"):
 		add_child(load("res://tests/adventure_test.gd").new())
 	elif OS.get_cmdline_user_args().has("--verify-persistence"):
@@ -10,4 +19,4 @@ func _ready() -> void:
 	elif OS.get_cmdline_user_args().has("--capture"):
 		add_child(load("res://tests/capture.gd").new())
 	else:
-		add_child(load("res://scenes/main.tscn").instantiate())
+		add_child(load("res://scenes/frontier.tscn").instantiate())

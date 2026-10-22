@@ -19,6 +19,8 @@ try {
     Invoke-GodotCheck -Arguments @("--headless", "--path", ".", "--fixed-fps", "60", "--", "--self-test") -RequiredText "[Primalbound World] PASS:"
     Invoke-GodotCheck -Arguments @("--headless", "--path", ".", "--", "--verify-persistence") -RequiredText "[Primalbound World] PERSISTENCE PASS:"
     Invoke-GodotCheck -Arguments @("--headless", "--path", ".", "--fixed-fps", "60", "--", "--presentation-test") -RequiredText "[Primalbound World] PRESENTATION PASS:"
+    Invoke-GodotCheck -Arguments @("--headless", "--path", ".", "--fixed-fps", "60", "--", "--frontier-test") -RequiredText "[Primalbound World] FRONTIER PASS:"
+    Invoke-GodotCheck -Arguments @("--headless", "--path", ".", "--", "--frontier-reload") -RequiredText "[Primalbound World] FRONTIER PERSISTENCE PASS:"
 } finally {
     Pop-Location
 }

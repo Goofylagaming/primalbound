@@ -132,3 +132,12 @@ func restore(data: Dictionary) -> void:
 	defeated.assign(data["defeated"])
 	bond_xp = int(data["bond_xp"])
 	changed.emit()
+
+func capacity() -> int:
+	return CAPACITY
+
+func attack_damage() -> float:
+	return 13.0 if spear else 4.0
+
+func incoming_damage(amount: float) -> float:
+	return amount

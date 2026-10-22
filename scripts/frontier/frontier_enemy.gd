@@ -54,7 +54,7 @@ func _physics_process(delta: float) -> void:
 				explorer.emit_status("GUARDIAN STOMP! Move outside the orange circle.")
 		if windup <= 0:
 			if distance>2:
-				desired = WorldNavigation.direction(self,agent)*(2.7 if boss else 3.2)
+				desired = WorldNavigation.direction(self,agent)*(2.7 if boss else 3.2)*movement_multiplier()
 			elif cooldown<=0:
 				cooldown = 1.3
 				var facing := explorer.global_position-global_position
@@ -63,7 +63,7 @@ func _physics_process(delta: float) -> void:
 				melee_pending = true
 				melee_clock = 0.3
 	elif global_position.distance_to(home)>0.3:
-		desired = WorldNavigation.direction(self,agent)*3
+		desired = WorldNavigation.direction(self,agent)*3*movement_multiplier()
 	velocity.x = desired.x
 	velocity.z = desired.z
 	velocity.y = -0.1 if is_on_floor() else velocity.y-24*delta
@@ -89,3 +89,7 @@ func defeat() -> void:
 	visual.set_dead(true)
 	label.text = display_name+"\nDefeated"
 	adventure.encounter_defeated(self)
+
+# Later milestones can add status effects without replacing retained enemy rules.
+func movement_multiplier() -> float:
+	return 1.0

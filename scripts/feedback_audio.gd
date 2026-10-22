@@ -67,3 +67,11 @@ func _physics_process(delta: float) -> void:
 		if Vector2(world.player.velocity.x,world.player.velocity.z).length() > 0.6 and world.player.is_on_floor() and step_clock <= 0:
 			play("step",-18)
 			step_clock = 0.31
+
+func _exit_tree() -> void:
+	# Stop queued playback before releasing the scene and its synthesized streams.
+	for child in get_children():
+		if child is AudioStreamPlayer:
+			child.stop()
+			child.stream = null
+	sounds.clear()

@@ -1,27 +1,26 @@
-# Primalbound World — M7 / The Field Armoury
+# Primalbound World — M8 / The Bonded Hunt
 
-Standalone offline Godot 4.7.2 3D RPG for Windows. Work is isolated to
-`ai/primalbound-world-m7`; the live browser branch and backend are untouched.
+Standalone, offline Godot 4.7.2 Windows prototype. Built only on
+`ai/primalbound-world-m8`; the browser-game branches and backend are not changed.
 
-**E opens visible equipment. Hold Space to guard with sword + shield.**
-24 original equipment items across Trail Scout, Boneguard and Iron Warden sets:
-swords, two-handed spears, shields, helmets, chest armour, bracers, greaves and boots.
-The character and rotatable preview show what is actually worn. Different weapon
-range/timing, directional guard with a resource meter, crafting, first-clear loot,
-merchant sales, confirmed salvage and protected overflow rewards are implemented.
+Select an enemy, then **Q** for your active companion skill: Ember rallies the pack,
+Cinder interrupts with Breaker Bite, and Tide slows with Hamstring. **F** switches
+Assist/Passive; **X** recalls. A combat action bar and target stomp countdown expose
+readiness and danger. Skill cooldowns survive map changes and saved checkpoints.
 
-All 200 maps and 10,000 campaign encounter definitions from M6 remain available.
-Tab selects tier/biome; R opens walking routes. Campaign combat unlocks sequentially.
-M7 saves separately. Esc > Import M6 progress copies old progress with confirmation
-and backup; paid M6 ranks become matching visible equipment. Nothing writes to M6.
+**E**: visible gear, automatic best-owned sword/shield or spear setups, favourite
+item protection, and a rotatable preview. **K**: the Bond journal and recent events.
+All 200 map variants, ten expedition tiers, existing gear/crafting/loot and the
+three-companion Sanctuary remain. Maps and models are still simple placeholders.
 
-Extract the Windows ZIP into a new folder; run PrimalboundWorld.exe.
-No Godot installation is required for the packaged game. Source developers use
-Godot 4.7.2 and matching export templates. Run `python scripts/verify_m7.py --godot
-<godot-path>` then `python scripts/package_m7.py --godot <godot-path>` from a Git
-checkout. Windows wrappers are scripts/run_tests.ps1 and scripts/build_windows.ps1.
+M8 saves independently as `user://m8_progress.json`. The pause menu provides an
+explicit, confirmed M7 import with backup; it never overwrites the M7 source.
 
-Source regression coverage: 1,457 assertions and five separate-process persistence
-suites. The CI pipeline also runs the full set from the packaged EXE on Windows.
-Art remains simple segmented placeholders; headless checks do not establish visual
-quality, audio hardware output or full-campaign balance. See docs/PLAYTEST_M7.md.
+## Verification and build
+
+`python scripts/verify_m8.py --godot <path-to-godot>` runs 1,595 assertions plus six
+separate-process reload suites. Install matching export templates and use
+`python scripts/package_m8.py` after verification, or the PowerShell wrappers.
+GitHub Actions runs the same suites on the packaged Windows executable.
+
+See `docs/PLAYTEST_M8.md` for exact controls, import behaviour, tests and limitations.

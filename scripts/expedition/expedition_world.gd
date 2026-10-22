@@ -287,7 +287,7 @@ func _build_dungeon() -> void:
 		_label3("SURVEY ONLY / Complete earlier tiers to unlock combat", Vector3(0,3,40), Color("e4c575"), 26)
 		return
 	for i in range(3):
-		var enemy:=FrontierEnemy.new()
+		var enemy:=_make_enemy()
 		enemy.adventure=self;enemy.dungeon_room=i;enemy.stage=0;enemy.boss=i==2
 		enemy.enemy_id="dungeon_%d_%d_%d" % [tier,region,i]
 		enemy.display_name=("Archive Guardian" if region==2 else ("Embervault Warden" if region==1 else "Rootbound Guardian")) if i==2 else "Chamber Sentry"
@@ -367,7 +367,7 @@ func _spawn_stage(stage: int, serial: int) -> void:
 	enemies.clear()
 	var info := ExpeditionCatalog.encounter(stage)
 	if info.is_empty(): return
-	var enemy := FrontierEnemy.new()
+	var enemy := _make_enemy()
 	enemy.adventure=self; enemy.stage=stage; enemy.boss=info.boss
 	enemy.enemy_id="stage_%d" % stage; enemy.display_name="%d / %s" % [stage,info.name]
 	enemy.configured_hp=info.hp; enemy.hit_damage=info.damage
@@ -501,3 +501,7 @@ func _notification(what: int) -> void:
 func _exit_tree() -> void:
 	# Release the bounded shared PackedScene cache before the rendering server exits.
 	FreeProps.release_cache()
+
+# Factory hook: original expedition scenes still use the original enemy.
+func _make_enemy() -> FrontierEnemy:
+	return FrontierEnemy.new()

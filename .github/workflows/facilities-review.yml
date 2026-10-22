@@ -1,0 +1,29 @@
+name: Outpost facilities review
+on:
+  push:
+    branches: [feature/outpost-facilities-20261022]
+    paths: [.github/workflows/facilities-review.yml]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install declared browser and server dependencies for isolated review
+        run: |
+          npm --prefix web install --no-audit --no-fund
+          npm --prefix server install --no-audit --no-fund
+      - name: Archive source and installed dependencies, excluding secrets and Git metadata
+        run: tar -czf facilities-baseline.tar.gz web server tools docs .github/workflows
+      - uses: actions/upload-artifact@v4
+        with:
+          name: facilities-baseline
+          path: facilities-baseline.tar.gz
+          retention-days: 1

@@ -3,7 +3,7 @@ import {gatheringPreview,skillProgress,masteryProgress} from './campSkills.js';
 import {biomes, campaignPosition, encounters, idleYield, STAGES_PER_TIER} from './game.js';
 import {DAILY_MISSIONS, dailyForNow, settleStamina, staminaNextIn, STAMINA_CAP} from './progression.js';
 import {BREW_BONES, BREW_HERBS, brewReadyIn} from './staminaRecovery.js';
-import {INVENTORY_CAP} from './equipment.js';
+import {inventoryCapacity} from './equipment.js';
 
 export const OUTPOST_NAV = [
  {label:'Fieldwork', items:[['overview','Outpost','LayoutDashboard'],['world','Expedition','Compass'],['training','Training Grounds','Target'],['camp','Idle Camp','Pickaxe'],['contracts','Field Contracts','CalendarDays'],['dungeons','Dungeons','Castle'],['hunts','Titan Hunts','Swords']]},
@@ -46,7 +46,7 @@ export function outpostView(save,now=Date.now()) {
   readyContracts:contracts.filter(m=>m.ready).length,
   eggs:eggs.length,readyEggs:eggs.filter(e=>e.readyAt<=now).length,
   nextEgg:eggs.filter(e=>e.readyAt>now).reduce((min,e)=>Math.min(min,e.readyAt-now),Infinity),
-  gearCount:save.inventory?.items?.length||0,gearCap:INVENTORY_CAP,
+  gearCount:save.inventory?.items?.length||0,gearCap:inventoryCapacity(save),
   restDisabled:full||restUsed,restReason:full?'Stamina full':restUsed?'Rest used today':'Free · once per UTC day',
   brewDisabled:full||cooldown>0||(!(save.workshop?.tonics>0)&&((save.idle?.herbs||0)<BREW_HERBS||save.bones<BREW_BONES)),
   brewReason:full?'Stamina full':cooldown>0?`Ready in ${formatWait(cooldown)}`:save.workshop?.tonics>0?`Use stored tonic (${save.workshop.tonics} ready)`:`${BREW_HERBS} Herbs + ${BREW_BONES} Bones`

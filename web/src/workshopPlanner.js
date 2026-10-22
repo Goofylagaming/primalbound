@@ -2,7 +2,7 @@
 import {RECIPES,CRAFT_QUANTITIES,craftingQuote,normalizeWorkshop} from './crafting.js';
 import {ACTIVITIES,OFFLINE_CAP_MS,normalizeCampSkills,skillProgress,masteryProgress} from './campSkills.js';
 import {gatheringPreview} from './campSkills.js';
-import {gearDefinition,INVENTORY_CAP,itemNumbers} from './equipment.js';
+import {gearDefinition,inventoryCapacity,itemNumbers} from './equipment.js';
 
 export const RECIPE_CATEGORIES=[
  {id:'all',label:'All recipes'}, {id:'tonic',label:'Consumables'},
@@ -68,7 +68,7 @@ export function craftingPlan(save,recipeId,quantity,now=Date.now()){
  return {valid:true,quote,recipe:quote.recipe,quantity,materials,gear,
   stats:gear?itemNumbers({baseId:gear.id,level:1}):null,
   materialReady:materials.every(m=>m.validBalance&&m.missing===0),largest,
-  freeSlots:Math.max(0,INVENTORY_CAP-(save.inventory?.items?.length||0)),
+  freeSlots:Math.max(0,inventoryCapacity(save)-(save.inventory?.items?.length||0)),
   tracked:work.goal?.recipeId===recipeId&&work.goal?.quantity===quantity,
   totalGatheringMs:materials.reduce((sum,m)=>sum+(m.source?.durationMs||0),0)};
 }

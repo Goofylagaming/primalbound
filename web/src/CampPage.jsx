@@ -1,3 +1,4 @@
+import OutpostFacilitiesPanel from "./OutpostFacilitiesPanel.jsx";
 import WorkshopRecipeBook from "./WorkshopRecipeBook.jsx";
 import React,{useState} from 'react';
 import {Bone,Leaf,Pickaxe,Hammer,ArrowRight,Lock,Clock3,Check,FlaskConical,Backpack,Mountain,Coins,ChevronRight,Shield,Star,Info,X} from 'lucide-react';
@@ -14,7 +15,7 @@ function SkillDetails({skill,state}){
  const progress=skillProgress(state.skills[skill]),mastery=masteryProgress(state.skills[skill]);
  return <aside className="cs-details"><section className="cs-panel"><div className="cs-panel-heading"><Star size={17}/><h3>Skill progression</h3></div><div className="cs-level-number">{progress.level}<span>/ {SKILL_CAP}</span></div><Bar value={progress.percent} label="Skill level progress"/><p>{progress.level===SKILL_CAP?'Maximum skill level':`${number(progress.remaining)} XP to level ${progress.level+1}`}</p><dl><div><dt>Experience</dt><dd>{number(progress.xp)}</dd></div><div><dt>Completed actions</dt><dd>{number(progress.actions)}</dd></div></dl></section><section className="cs-panel cs-mastery"><div className="cs-panel-heading"><Shield size={17}/><h3>Action mastery</h3></div><strong className="cs-mastery-name">{mastery.name}</strong><p>{skill==='crafting'?`${mastery.craftPercent}% shorter crafting time`:`${mastery.gatherPercent}% extra gathering yield`}</p><div className="cs-milestones">{MASTERY.map((m,i)=><div key={m.actions} className={mastery.rank>i?'is-complete':''}>{mastery.rank>i?<Check size={15}/>:<Lock size={14}/>}<span><b>{m.name}</b><small>{number(m.actions)} actions</small></span><em>{skill==='crafting'?'-'+m.craftPercent+'% time':'+'+m.gatherPercent+'% yield'}</em></div>)}</div><small>Mastery comes from completed actions, not button clicks. {skill==='crafting'?'Order duration is fixed when you start.':'Fractional bonuses carry into later cycles.'}</small></section></aside>;
 }
-export default function CampPage({save,now,onSelect,onCollect,onQueue,onGoal,onClaim,onCancel,onTonic}){
+export default function CampPage({save,now,view="skills",onView,onBuild,onSelect,onCollect,onQueue,onGoal,onClaim,onCancel,onTonic}){
  const state=normalizeCampSkills(save.campSkills),gather=gatheringPreview(save,now),work=normalizeWorkshop(save.workshop);
  const [skill,setSkill]=useState(work.goal||work.job?"crafting":save.idle.job),[nodeId,setNodeId]=useState(null),[recipeId,setRecipeId]=useState(work.goal?.recipeId||'field-tonic'),[quantity,setQuantity]=useState(work.goal?.quantity||1),[cancelId,setCancelId]=useState(null);
  const selectedSkill=SKILLS.find(s=>s.id===skill)||SKILLS[0],Icon=icons[selectedSkill.id];
@@ -29,6 +30,8 @@ export default function CampPage({save,now,onSelect,onCollect,onQueue,onGoal,onC
  return <div className="cs-page">
   <div className="cs-heading"><div><span className="op-kicker">FIELDWORK & THE WORKSHOP</span><h1>Build a stronger outpost.</h1><p>Every completed action teaches you something. Gather, master, craft.</p></div><div className="cs-total"><Star size={18}/><strong>{levels}<small> / {SKILLS.length*SKILL_CAP}</small></strong><span>TOTAL SKILL LEVEL</span></div></div>
   <div className="cs-active-strip"><span className="cs-live-dot"/><div><strong>{gather.activity.name}</strong><small>Gathering continues while crafting · up to 8 hours offline</small></div><span className="cs-pending">{gather.cycles?`${number(gather.cycles)} cycles · +${number(gather.xp)} XP ready`:'Next cycle in '+formatWait(gather.nextMs)}</span><button className="op-button op-button-primary" disabled={!gather.cycles} onClick={onCollect}><Backpack size={15}/>Collect</button></div>
+  <nav className="of-camp-tabs" aria-label="Camp workspace"><button type="button" aria-pressed={view!=="facilities"} onClick={()=>onView("skills")}>Skills &amp; Workshop</button><button type="button" aria-pressed={view==="facilities"} onClick={()=>onView("facilities")}>Outpost facilities</button></nav>
+  {view==="facilities"?<OutpostFacilitiesPanel save={save} onBuild={onBuild} onSkill={id=>{setSkill(id);setNodeId(null);onView("skills");}}/>:<>
   {work.goal&&<section className="wp-goal" aria-label="Tracked crafting goal"><Hammer size={22}/><div><small>TRACKED CRAFTING GOAL</small><strong>{work.goal.quantity} × {RECIPES.find(r=>r.id===work.goal.recipeId).name}</strong><p>A saved plan, not an order. No materials reserved or spent automatically.</p></div><button type="button" className="op-button" onClick={()=>{setSkill('crafting');setRecipeId(work.goal.recipeId);setQuantity(work.goal.quantity);}}>Show tracked recipe</button><button type="button" className="wp-clear" onClick={()=>onGoal(null,1)}>Clear goal</button></section>}
   <div className="cs-workspace">
    <nav className="cs-skill-nav" aria-label="Camp skills">{SKILLS.map(s=>{const I=icons[s.id],p=skillProgress(state.skills[s.id]),active=s.id===save.idle.job;return <button key={s.id} className={selectedSkill.id===s.id?'is-selected':''} aria-pressed={selectedSkill.id===s.id} onClick={()=>chooseSkill(s.id)} aria-label={s.name}><span className="cs-skill-icon"><I size={21}/></span><span className="cs-skill-label"><strong>{s.name}</strong><small>LEVEL {p.level}{active&&<b>GATHERING</b>}</small><Bar value={p.percent} label={`${s.name} level progress`}/></span><ChevronRight size={14}/></button>})}<p><Info size={14}/>Viewing a skill does not switch your active gathering location.</p></nav>
@@ -46,6 +49,7 @@ export default function CampPage({save,now,onSelect,onCollect,onQueue,onGoal,onC
    </div>
    <SkillDetails skill={selectedSkill.id} state={state}/>
   </div>
+  </>}
   <p className="cs-trust-note"><Info size={13}/>Progress is calculated on this device and synced by cloud accounts. This update does not introduce server-verified multiplayer rewards.</p>
  </div>;
 }

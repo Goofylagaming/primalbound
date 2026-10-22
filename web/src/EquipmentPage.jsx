@@ -2,7 +2,7 @@ import "./bulkControls.css";
 import React,{useMemo,useState} from "react";
 import {Backpack,Shield,Swords,Coins,Pickaxe,Star,ArrowUpCircle,Trash2,ChevronRight,CheckCircle2,Lock,Unlock,Layers,BookOpen} from "lucide-react";
 import {species,art,money,speciesForDino} from "./game.js";
-import {EQUIPMENT_SLOTS,INVENTORY_CAP,gearDefinition,itemNumbers,RARITY_COLOUR,equippedItems,equipmentStats,compareGear} from "./equipment.js";
+import {EQUIPMENT_SLOTS,inventoryCapacity,gearDefinition,itemNumbers,RARITY_COLOUR,equippedItems,equipmentStats,compareGear} from "./equipment.js";
 import {salvageValue} from "./gearSalvage.js";
 import GearBreakdown from "./GearBreakdown.jsx";
 import {EQUIPMENT_SETS,setDefinition} from "./equipmentSets.js";
@@ -37,7 +37,7 @@ export default function EquipmentPage({save,onEquip,onAutoEquip,onUnequip,onUpgr
  return <div className="equipment-page">
   <div className="page-title"><span>YOUR ARMOURY · COLLECTION</span><h1>EQUIPMENT & INVENTORY</h1><p>Find gear in the wild, repeat cleared stages for loot, upgrade equipment and customise your dinosaurs. Break down unwanted gear to free space and recover Bones and Stone.</p></div>
   <section className="gear-dashboard">
-   <div><Backpack size={22}/><strong>{save.inventory?.items.length||0}/{INVENTORY_CAP}</strong><small>ITEM SLOTS</small></div>
+   <div><Backpack size={22}/><strong>{save.inventory?.items.length||0}/{inventoryCapacity(save)}</strong><small>ITEM SLOTS</small></div>
    <div><Star size={22}/><strong>{save.inventory?.items.filter(x=>gearDefinition(x.baseId)?.rarity==="Epic"||gearDefinition(x.baseId)?.rarity==="Legendary").length||0}</strong><small>RARE FINDS</small></div>
    <div><Swords size={22}/><strong>+{money(bonuses.attack)}</strong><small>SELECTED DINO ATK</small></div>
    <div><Shield size={22}/><strong>+{money(bonuses.hp)}</strong><small>SELECTED DINO HP</small></div>

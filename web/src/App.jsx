@@ -75,7 +75,8 @@ export default function App(){
  const stamina=settleStamina(save.stamina,tick);
  const staminaNext=staminaNextIn(save.stamina,tick);
  const daily=dailyForNow(save.daily,tick);
- function changeTab(key){setTab(key);setMenuOpen(false);window.scrollTo({top:0,behavior:"instant"});}
+ const [campView,setCampView]=useState("skills");
+ function changeTab(key){setCampView(key==="facilities"?"facilities":"skills");setTab(key==="facilities"?"camp":key);setMenuOpen(false);window.scrollTo({top:0,behavior:"instant"});}
  function openTraining(n){setTrainingStage(n);changeTab("training");}
  function changeBiome(i){
   if(!Number.isInteger(i)||i<0||i>=biomes.length)return;
@@ -361,6 +362,7 @@ export default function App(){
   setSave(previous=>{const next=operation(previous);return next.ok?next.save:previous;});
   setTick(Date.now());showMessage(message(outcome));
  }
+ function buildFacility(operation){if(combat){showMessage("Close the battle before building.");return;}applyCampOperation(operation,r=>r.facility.name+" upgraded to tier "+r.level+".");}
  function claimIdle(){const now=Date.now();applyCampOperation(s=>creditGatheringContracts(s,collectGathering(s,now),now),r=>"Collected "+r.preview.cycles+" cycles · +"+r.preview.xp+" skill XP.");}
  function chooseActivity(id){const now=Date.now();applyCampOperation(s=>creditGatheringContracts(s,selectGatheringActivity(s,id,now),now),()=>"Gathering assigned. Earned supplies and partial progress kept.");}
  function queueCraft(id,quantity,review=null){const now=Date.now(),serial=save.workshop?.serial??0;applyCampOperation(s=>startCrafting(s,id,quantity,now,serial,review),()=>"Order started. Materials reserved until collection or cancellation.");}
@@ -462,7 +464,7 @@ export default function App(){
    {tab==="training"&&<TrainingGroundsPage save={save} initialStage={trainingStage} onInspect={n=>{chooseStage(n);changeTab("world");}} onNavigate={changeTab}/>}
    {tab==="journal"&&<JourneyJournal save={save} onClaim={claimJourneyRewards} onPin={trackJourney} onNavigate={changeTab}/>}
    {tab==="contracts"&&<FieldContractsPage save={save} now={tick} onClaim={claimContract} onClaimAll={claimContracts} onNavigate={changeTab} onSurvey={n=>{chooseStage(n);changeTab("world");}}/>}
-   {tab==="camp"&&<CampPage save={save} now={tick} onSelect={chooseActivity} onCollect={claimIdle} onQueue={queueCraft} onGoal={trackCraft} onClaim={claimCraft} onCancel={cancelCraft} onTonic={drinkStoredTonic}/>}
+   {tab==="camp"&&<CampPage save={save} now={tick} view={campView} onView={setCampView} onBuild={buildFacility} onSelect={chooseActivity} onCollect={claimIdle} onQueue={queueCraft} onGoal={trackCraft} onClaim={claimCraft} onCancel={cancelCraft} onTonic={drinkStoredTonic}/>}
    {tab==="equipment"&&<EquipmentPage save={save} onEquip={equipToDino} onAutoEquip={autoEquip} onUnequip={removeFromDino} onUpgrade={upgradeItem} onSalvage={salvageItem} onSetLock={lockItem} onFindBoss={n=>{chooseStage(n);changeTab("world");}}/>}
     {tab==="mutations"&&<MutationsPage save={save} onMutate={applyTrait}/>}
     {tab==="genetics"&&<GeneticLab save={save} onRecover={claimPastDNA} onForge={evolveHybrid}/>}

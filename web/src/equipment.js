@@ -1,3 +1,5 @@
+import {BASE_GEAR_CAPACITY,MAX_GEAR_CAPACITY,inventoryCapacity} from "./facilityState.js";
+export {inventoryCapacity} from "./facilityState.js";
 import {SET_EQUIPMENT,setsForBoss,setBonusesForItems,activeSetBonuses} from "./equipmentSets.js";
 import {salvageGearSelection} from "./gearSalvage.js";
 /**
@@ -9,7 +11,7 @@ export const EQUIPMENT_SLOTS=[
  {id:"hide",label:"Armour",icon:"🛡"},
  {id:"relic",label:"Relic",icon:"✦"}
 ];
-export const INVENTORY_CAP=120;
+export const INVENTORY_CAP=BASE_GEAR_CAPACITY;
 export const TIER_LEGENDARIES=Array.from({length:9},(_,index)=>{
  const tier=index+2,unlock=(tier-1)*1000+1,scale=Math.round(220*Math.pow(1.75,index));
  return [
@@ -54,14 +56,15 @@ export function inventoryFresh(){
   {uid:"starter-relic",baseId:"old-amber",level:1,obtainedAt:0}
  ],equipped:{rex:{fang:"starter-weapon"},tri:{hide:"starter-armor"},raptor:{relic:"starter-relic"}}};
 }
-export function normalizeInventory(raw,ownedIds=[]){
+export function normalizeInventory(raw,ownedIds=[],capacity=INVENTORY_CAP){
+ const cap=Number.isSafeInteger(capacity)&&capacity>=INVENTORY_CAP&&capacity<=MAX_GEAR_CAPACITY?capacity:INVENTORY_CAP;
  const fallback=inventoryFresh();
  if(!raw||typeof raw!=="object"||!Array.isArray(raw.items))return fallback;
  const seen=new Set();
  const items=raw.items.filter(x=>{
   if(!x||typeof x.uid!=="string"||x.uid.length>100||seen.has(x.uid)||!gearDefinition(x.baseId))return false;
   seen.add(x.uid);return true;
- }).slice(0,INVENTORY_CAP).map(x=>({
+ }).slice(0,cap).map(x=>({
   uid:x.uid,baseId:x.baseId,level:Math.max(1,Math.min(10,Math.floor(Number(x.level)||1))),
   obtainedAt:Math.max(0,Number(x.obtainedAt)||0),...(x.locked===true?{locked:true}:{})
  }));
@@ -164,7 +167,7 @@ export function upgradeGear(save,uid){
 }
 export function awardGear(save,items){
  const inv=save.inventory||inventoryFresh();
- const remaining=Math.max(0,INVENTORY_CAP-inv.items.length);
+ const remaining=Math.max(0,inventoryCapacity(save)-inv.items.length);
  const added=items.slice(0,remaining).filter(x=>x&&gearDefinition(x.baseId));
  return {...save,inventory:{...inv,items:[...inv.items,...added]}};
 }
@@ -180,7 +183,7 @@ export function hasMutantLootCapacity(save,encounter,runs=1){
  if(!encounter?.mutation)return true;
  if(!Number.isInteger(runs)||runs<1||runs>10)return false;
  const needed=runs+(runs===1&&encounter.global>=save.stage?1:0);
- return (save.inventory?.items?.length||0)<=INVENTORY_CAP-needed;
+ return (save.inventory?.items?.length||0)<=inventoryCapacity(save)-needed;
 }
 /** Guaranteed once-only tier artifact for the first clear of a mutant guardian. */
 export function firstClearGuardianGear(encounter,now=Date.now()){

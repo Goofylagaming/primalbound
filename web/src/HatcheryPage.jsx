@@ -1,3 +1,4 @@
+import {nurseryReduction} from "./facilityState.js";
 import React,{useState} from "react";
 import {Dna,Clock,Heart,Zap,Coins,ChevronRight,CheckCircle2,Shield,Users,Lock,ArrowUpCircle,Leaf} from "lucide-react";
 import {species,art,money,speciesForDino} from "./game.js";
@@ -18,7 +19,7 @@ export default function HatcheryPage({save,onBreed,onHatch,onActivate,onRename,n
  const [renaming,setRenaming]=useState(null),[newName,setNewName]=useState("");
  const a=available.find(d=>d.id===first)||available[0],b=available.find(d=>d.id===second)||available.find(x=>x.id!==a?.id);
  const [reviewPair,setReviewPair]=useState(null);
- const pairKey=[a?.id,b?.id,a?.level,b?.level,JSON.stringify(a?.genes),JSON.stringify(b?.genes),JSON.stringify(a?.mutations),JSON.stringify(b?.mutations)].join("|");
+ const pairKey=[a?.id,b?.id,a?.level,b?.level,JSON.stringify(a?.genes),JSON.stringify(b?.genes),JSON.stringify(a?.mutations),JSON.stringify(b?.mutations),nurseryReduction(save)].join("|");
  const plan=breedingPlan(save,a?.id,b?.id,species,now);
  const offspring=available.filter(d=>d.speciesId);
  const ready=hatchery.eggs.filter(x=>x.readyAt<=now).length;
@@ -31,6 +32,7 @@ export default function HatcheryPage({save,onBreed,onHatch,onActivate,onRename,n
     <div className="nursery-parents">{[{label:"PARENT A",value:first,set:setFirst,dino:a},{label:"PARENT B",value:second,set:setSecond,dino:b}].map(row=><div className="nursery-parent" key={row.label}><label htmlFor={"breeding-"+row.label.replace(" ","-")}>{row.label}</label><select id={"breeding-"+row.label.replace(" ","-")} value={row.dino?.id||""} onChange={e=>{row.set(e.target.value);setReviewPair(null);}}>{available.map(d=><option key={d.id} value={d.id}>{d.name||speciesForDino(d)?.name} · {growthPercent(d)}%</option>)}</select>{row.dino&&<><DinoThumbnail dino={row.dino}/><strong>{row.dino.name||speciesForDino(row.dino)?.name}</strong><small>{speciesForDino(row.dino)?.species} · {speciesForDino(row.dino)?.diet}</small><span>{growthPercent(row.dino)}% GROWTH</span><div className="nursery-meter"><div style={{width:growthPercent(row.dino)+"%"}}/></div><small>{(hatchery.cooldowns[row.dino.id]||0)>now?"Resting: "+remaining(hatchery.cooldowns[row.dino.id],now):"Available for breeding"}</small></>}</div>)}</div>
     <div className="nursery-requirements"><span className={compatible?"ok":""}><Heart size={15}/> Same diet: {compatible?"✓":"Required"}</span><span className={a&&b&&Math.min(a.level,b.level)>=BREED_GROWTH?"ok":""}><Shield size={15}/> Both at 25%+</span><span className={save.bones>=BREED_COST_BONES?"ok":""}><Coins size={15}/> {money(BREED_COST_BONES)} Bones</span><span className={save.idle.herbs>=BREED_COST_HERBS?"ok":""}><Leaf size={15}/> {BREED_COST_HERBS} Herbs</span></div>
     <BreedingPreview plan={plan}/>
+    <p className="nursery-note">Nursery Shelter: {nurseryReduction(save)}% shorter incubation for new eggs, after parent growth. Existing eggs keep their finish times; parent recovery is still six hours.</p>
     {reviewPair===pairKey?<div className="bp-confirm" aria-label="Confirm breeding pair"><p>Create an egg from <b>{a?.name||speciesForDino(a)?.name}</b> and <b>{b?.name||speciesForDino(b)?.name}</b>? Spend {money(BREED_COST_BONES)} Bones and {BREED_COST_HERBS} Herbs. Both parents will rest for six hours.</p><div><button className="fw-button" onClick={()=>setReviewPair(null)}>Cancel</button><button className="fw-button fw-primary" disabled={!breedingReady} onClick={()=>{onBreed(a.id,b.id);setReviewPair(null);}}>Confirm breeding</button></div></div>:
     <button className="primary" disabled={!breedingReady} onClick={()=>setReviewPair(pairKey)}><Dna size={18}/> REVIEW BREEDING <ChevronRight size={16}/></button>}
     <p className="nursery-note">The exact incubation time for this pair is shown above. Eggs continue incubating while the browser is closed. Reviewing or cancelling this confirmation spends nothing.</p>

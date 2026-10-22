@@ -1,3 +1,4 @@
+import {nurseryReduction} from "./facilityState.js";
 import {missionAwayIds} from "./sanctuaryMissions.js";
 /**
  * Breeding & Hatchery: locally saved single-player system.
@@ -84,7 +85,8 @@ export function breedingPlan(save,parentAId,parentBId,speciesCatalog,now=Date.no
  if(save.bones<BREED_COST_BONES)issues.push("Need "+BREED_COST_BONES+" Bones.");
  if((save.idle?.herbs||0)<BREED_COST_HERBS)issues.push("Need "+BREED_COST_HERBS+" Herbs from Idle Camp.");
  const parentGrowth=Math.floor((a.level+b.level)/2);
- const duration=Math.max(15*60*1000,INCUBATION_MS-Math.floor(parentGrowth/25)*5*60*1000);
+ const baseDuration=Math.max(15*60*1000,INCUBATION_MS-Math.floor(parentGrowth/25)*5*60*1000);
+ const facilityPercent=nurseryReduction(save),duration=Math.max(15*60*1000,Math.ceil(baseDuration*(100-facilityPercent)/100));
  const natural=d=>d.genes?.length?d.genes:[speciesCatalog.find(s=>s.id===speciesIdOf(d))?.diet==="Herbivore"?"shell":speciesCatalog.find(s=>s.id===speciesIdOf(d))?.diet==="Carnivore"?"apex":"adapt"];
  const poolA=natural(a),poolB=natural(b),pairs=new Map(),outcomes=new Map();
  for(const ga of poolA)for(const gb of poolB){
@@ -99,7 +101,7 @@ export function breedingPlan(save,parentAId,parentBId,speciesCatalog,now=Date.no
  const pool=[...(a.mutations||[]),...(b.mutations||[])].filter(id=>typeof id==='string');
  const mutations=[...new Set(pool)].map(id=>({id,chance:.28*pool.filter(x=>x===id).length/pool.length}));
  return {...base,ok:issues.length===0,hasForecast:true,reason:issues[0]||"",issues,parents:[a,b],speciesOutcomes:[...outcomes.values()],geneOutcomes:[...pairs.values()],
-  mutations,noMutationChance:pool.length?.72:1,duration,readyAt:now+duration,
+  mutations,noMutationChance:pool.length?.72:1,duration,baseDuration,facilityPercent,readyAt:now+duration,
   generation:Math.min(20,Math.max(a.generation||0,b.generation||0)+1),
   eggSlots:HATCHERY_EGG_CAP-hatchery.eggs.length,offspringSlots:HATCHERY_OFFSPRING_CAP-babies.length-hatchery.eggs.length};
 }

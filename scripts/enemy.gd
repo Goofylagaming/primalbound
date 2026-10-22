@@ -15,10 +15,14 @@ var windup := 0.0
 var stomp_position := Vector3.ZERO
 var engaged := false
 var label: Label3D
-var visual: Node3D
+var visual: ActorVisual
 var warning_ring: MeshInstance3D
 var flash := 0.0
 var damage_from_companion := 0.0
+var agent: NavigationAgent3D
+var path_refresh := 0.0
+var melee_pending := false
+var melee_clock := 0.0
 
 func _ready() -> void:
 	add_to_group("enemy")
@@ -27,6 +31,7 @@ func _ready() -> void:
 	collision_mask = 1
 	floor_snap_length = 0.5
 	home = position
+	agent = WorldNavigation.make_agent(self)
 	max_health = 145.0 if boss else 38.0
 	health = max_health
 	var hit := CollisionShape3D.new()
@@ -36,23 +41,13 @@ func _ready() -> void:
 	hit.position.y = shape.height / 2.0
 	hit.shape = shape
 	add_child(hit)
-	visual = Node3D.new()
+	visual = ActorVisual.new()
 	add_child(visual)
-	var tint := Color("855537") if boss else Color("686d43")
-	VisualFactory.add_capsule(visual,"Body",0.45,1.5,Vector3(0,0.8,0),tint,Vector3(90,0,0))
-	VisualFactory.add_sphere(visual,"Head",0.35,Vector3(0,1.15,-0.85),tint,Vector3(1,0.9,1.3))
-	VisualFactory.add_capsule(visual,"Tail",0.15,1.7,Vector3(0,0.85,1.15),tint,Vector3(90,0,0))
-	for x in [-0.3,0.3]:
-		VisualFactory.add_cylinder(visual,"Leg",0.13,0.8,Vector3(x,0.4,0.1),tint)
-		VisualFactory.add_sphere(visual,"Eye",0.06,Vector3(x*0.85,1.24,-1),PrimalPalette.AMBER)
-	if boss:
-		visual.scale = Vector3.ONE * 1.65
-		for i in range(4):
-			VisualFactory.add_sphere(visual,"Ridge",0.16,Vector3(0,1.35,-0.2+i*0.28),PrimalPalette.AMBER,Vector3(0.6,2,0.8))
+	visual.configure("alpha" if boss else "stalker")
 	label = Label3D.new()
 	label.position.y = 3.3 if boss else 2.25
-	label.font_size = 32
-	label.pixel_size = 0.014
+	label.font_size = 28
+	label.pixel_size = 0.010
 	label.outline_size = 4
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.modulate = Color("e9bb8b")
@@ -80,8 +75,14 @@ func _physics_process(delta: float) -> void:
 	label.text = display_name + ("\nSpeak to Mara first" if not unlocked else "\n%d / %d HP" % [ceili(health),ceili(max_health)])
 	cooldown = maxf(0,cooldown-delta)
 	flash = maxf(0,flash-delta)
-	visual.position.y = sin(flash*30)*0.12 if flash > 0 else 0.0
+	visual.locomotion(Vector2(velocity.x,velocity.z).length())
 	var dist := global_position.distance_to(player.global_position)
+	if melee_pending:
+		melee_clock -= delta
+		if melee_clock <= 0:
+			melee_pending = false
+			if engaged and unlocked and dist < 2.5:
+				player.take_damage(9.0 if boss else 5.0,self)
 	if unlocked and dist < 4.5 and player.global_position.x > 8.0:
 		engaged = true
 	if engaged and (global_position.distance_to(home) > 9.0 or player.global_position.distance_to(home) > 12.0):
@@ -92,6 +93,10 @@ func _physics_process(delta: float) -> void:
 		if player.combat_target == self:
 			player.cancel_action()
 	var desired := Vector3.ZERO
+	path_refresh -= delta
+	if path_refresh <= 0:
+		agent.target_position = WorldNavigation.nearest(self,player.global_position if engaged else home)
+		path_refresh = 0.25
 	if engaged and unlocked:
 		if boss:
 			stomp_cooldown -= delta
@@ -105,18 +110,23 @@ func _physics_process(delta: float) -> void:
 					stomp_cooldown = 6.0
 			elif stomp_cooldown <= 0:
 				windup = 1.8
+				visual.action("stomp",1.8)
 				stomp_position = global_position
 				warning_ring.global_position = Vector3(global_position.x,0.05,global_position.z)
 				warning_ring.visible = true
 				player.emit_status("ALPHA STOMP incoming! Click outside the orange circle.")
 		if windup <= 0:
 			if dist > 2.0:
-				desired = (player.global_position-global_position).normalized() * (2.7 if boss else 3.1)
+				desired = WorldNavigation.direction(self,agent) * (2.7 if boss else 3.1)
 			elif cooldown <= 0:
 				cooldown = 1.3
-				player.take_damage(9.0 if boss else 5.0,self)
+				var facing := player.global_position-global_position
+				rotation.y = atan2(-facing.x,-facing.z)
+				visual.action("attack",0.9)
+				melee_pending = true
+				melee_clock = 0.3
 	elif global_position.distance_to(home) > 0.25:
-		desired = (home-global_position).normalized() * 3.0
+		desired = WorldNavigation.direction(self,agent) * 3.0
 	desired.y = 0
 	velocity.x = desired.x
 	velocity.z = desired.z
@@ -132,6 +142,7 @@ func take_damage(amount: float, from_companion: bool) -> void:
 	if from_companion:
 		damage_from_companion += amount
 	health = maxf(0,health-amount)
+	adventure.show_damage(global_position+Vector3(0,2.6 if boss else 1.8,0),amount,from_companion)
 	flash = 0.2
 	if health <= 0:
 		defeat()
@@ -142,8 +153,7 @@ func defeat() -> void:
 	dead = true
 	warning_ring.visible = false
 	collision_layer = 0
-	visual.rotation.z = PI/2
-	visual.position.y = 0.1
+	visual.set_dead(true)
 	label.text = display_name + "\nDefeated"
 	adventure.state.record_defeat(enemy_id,boss)
 	adventure.player.emit_status(display_name + " defeated. Ember gained bond XP.")
@@ -152,12 +162,12 @@ func defeat() -> void:
 func apply_saved_defeat() -> void:
 	dead = adventure.state.defeated.has(enemy_id)
 	engaged = false
+	melee_pending = false
 	windup = 0
 	warning_ring.visible = false
 	health = 0.0 if dead else max_health
 	collision_layer = 0 if dead else 2
-	visual.rotation.z = PI/2 if dead else 0
-	visual.position.y = 0.1 if dead else 0
+	visual.set_dead(dead,true)
 	global_position = home
 	velocity = Vector3.ZERO
 	if dead:

@@ -8,9 +8,11 @@ extends CharacterBody3D
 
 var player: Node3D
 var _agent: NavigationAgent3D
-var _visual_root: Node3D
+var _visual_root: ActorVisual
 var _tail: MeshInstance3D
 var attack_cooldown := 0.0
+var pending_hit: Node3D
+var hit_clock := 0.0
 var following := false
 var _gravity := 24.0
 var _target_refresh := 0.0
@@ -41,25 +43,16 @@ func _create_collision() -> void:
 	add_child(collision)
 
 func _create_visual() -> void:
-	_visual_root = Node3D.new()
-	_visual_root.name = "RaptorVisual"
+	_visual_root = ActorVisual.new()
+	_visual_root.name = "EmberModel"
 	add_child(_visual_root)
-	VisualFactory.add_capsule(_visual_root, "Body", 0.42, 1.45, Vector3(0, 0.88, 0.05), PrimalPalette.MOSS_DARK, Vector3(90, 0, 0))
-	VisualFactory.add_capsule(_visual_root, "Neck", 0.24, 0.78, Vector3(0, 1.20, -0.58), PrimalPalette.MOSS, Vector3(-34, 0, 0))
-	VisualFactory.add_sphere(_visual_root, "Head", 0.30, Vector3(0, 1.47, -0.94), PrimalPalette.MOSS, Vector3(1.20, 0.72, 1.0))
-	VisualFactory.add_box(_visual_root, "Snout", Vector3(0.42, 0.26, 0.52), Vector3(0, 1.43, -1.24), PrimalPalette.MOSS_DARK)
-	VisualFactory.add_sphere(_visual_root, "LeftEye", 0.045, Vector3(-0.22, 1.56, -1.17), PrimalPalette.AMBER_PALE, Vector3.ONE, true)
-	VisualFactory.add_sphere(_visual_root, "RightEye", 0.045, Vector3(0.22, 1.56, -1.17), PrimalPalette.AMBER_PALE, Vector3.ONE, true)
-	_tail = VisualFactory.add_capsule(_visual_root, "Tail", 0.19, 2.05, Vector3(0, 0.93, 1.15), PrimalPalette.MOSS_DARK, Vector3(90, 0, 0))
-	VisualFactory.add_cylinder(_visual_root, "LeftLeg", 0.12, 0.92, Vector3(-0.30, 0.42, 0.12), PrimalPalette.DEEP_GREEN, Vector3(0, 0, -8))
-	VisualFactory.add_cylinder(_visual_root, "RightLeg", 0.12, 0.92, Vector3(0.30, 0.42, 0.12), PrimalPalette.DEEP_GREEN, Vector3(0, 0, 8))
-	VisualFactory.add_box(_visual_root, "AmberBand", Vector3(0.52, 0.12, 0.20), Vector3(0, 1.13, -0.38), PrimalPalette.AMBER)
+	_visual_root.configure("raptor")
 
 func _create_navigation_agent() -> void:
 	_agent = NavigationAgent3D.new()
 	_agent.name = "NavigationAgent"
-	_agent.path_desired_distance = 0.25
-	_agent.target_desired_distance = follow_stop_distance
+	_agent.path_desired_distance = 0.55
+	_agent.target_desired_distance = 0.5
 	_agent.radius = 0.48
 	_agent.height = 1.5
 	_agent.avoidance_enabled = false
@@ -67,11 +60,17 @@ func _create_navigation_agent() -> void:
 
 func _physics_process(delta: float) -> void:
 	_time += delta
-	if is_instance_valid(_tail):
-		_tail.rotation.y = sin(_time * 3.5) * 0.16
+	_visual_root.locomotion(Vector2(velocity.x,velocity.z).length())
 	if not is_instance_valid(player):
 		return
 
+	if is_instance_valid(pending_hit):
+		hit_clock -= delta
+		if hit_clock <= 0:
+			var target := pending_hit
+			pending_hit = null
+			if not target.dead and player.combat_target == target and global_position.distance_to(target.global_position) <= 2.7:
+				target.take_damage(5+player.state.bond_level(),true)
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
 	var desired_position := player.global_position + player.global_transform.basis * Vector3(1.4, 0, 2.0)
 	var enemy: Node3D = player.combat_target
@@ -80,12 +79,19 @@ func _physics_process(delta: float) -> void:
 		desired_position = enemy.global_position
 		if global_position.distance_to(desired_position) <= 2.5 and attack_cooldown <= 0:
 			attack_cooldown = 1.0
-			var damage: int = 5 + player.state.bond_level()
-			enemy.take_damage(damage, true)
+			var direction := desired_position-global_position
+			rotation.y = atan2(-direction.x,-direction.z)
+			_visual_root.action("attack",0.7)
+			pending_hit = enemy
+			hit_clock = 0.28
 	var distance_to_player := global_position.distance_to(player.global_position)
 	if distance_to_player > teleport_distance:
-		global_position = player.global_position + Vector3(1.5,0.2,1.5)
+		global_position = WorldNavigation.nearest(self,player.global_position + Vector3(1.5,0.2,1.5)) + Vector3(0,0.1,0)
 		velocity = Vector3.ZERO
+	_target_refresh -= delta
+	if _target_refresh <= 0:
+		_agent.target_position = WorldNavigation.nearest(self,desired_position)
+		_target_refresh = 0.25
 	var offset := desired_position - global_position
 	offset.y = 0.0
 	var distance := offset.length()
@@ -96,7 +102,7 @@ func _physics_process(delta: float) -> void:
 		following = false
 	var desired := Vector3.ZERO
 	if following and distance > 0.001:
-		desired = offset.normalized() * move_speed
+		desired = WorldNavigation.direction(self,_agent) * move_speed
 		rotation.y = lerp_angle(rotation.y, atan2(-desired.x,-desired.z),minf(1.0,delta*9))
 	velocity.x = move_toward(velocity.x,desired.x,20.0*delta)
 	velocity.z = move_toward(velocity.z,desired.z,20.0*delta)

@@ -13,11 +13,14 @@ try {
     $text = $output -join "`n"
     Write-Host $text
     if ($code -ne 0 -or $text -match 'SCRIPT ERROR:|ERROR:') { throw "Windows export failed." }
-    Copy-Item docs/PLAYTEST_M2.md build/PLAYTEST.txt -Force
+    Copy-Item docs/PLAYTEST_M3.md build/PLAYTEST.txt -Force
+    Copy-Item docs/ASSET_CREDITS.md build/ASSET_CREDITS.txt -Force
+    Copy-Item assets/models/KAYKIT_LICENSE.txt build/KAYKIT_LICENSE.txt -Force
+    Copy-Item assets/models/License.txt build/QUATERNIUS_LICENSE.txt -Force
     $hash = (Get-FileHash build/PrimalboundWorld.exe -Algorithm SHA256).Hash.ToLowerInvariant()
     "$hash  PrimalboundWorld.exe" | Set-Content build/SHA256SUMS.txt
-    Compress-Archive -Path build/PrimalboundWorld.exe,build/PLAYTEST.txt,build/THIRD_PARTY_NOTICES.txt,build/SHA256SUMS.txt -DestinationPath build/PrimalboundWorld-Windows-M2.zip -Force
-    Write-Host "Created build/PrimalboundWorld-Windows-M2.zip"
+    Compress-Archive -Path build/PrimalboundWorld.exe,build/PLAYTEST.txt,build/THIRD_PARTY_NOTICES.txt,build/SHA256SUMS.txt,build/ASSET_CREDITS.txt,build/KAYKIT_LICENSE.txt,build/QUATERNIUS_LICENSE.txt -DestinationPath build/PrimalboundWorld-Windows-M3.zip -Force
+    Write-Host "Created build/PrimalboundWorld-Windows-M3.zip"
 } finally {
     Pop-Location
 }

@@ -5,6 +5,8 @@ func _ready() -> void:
 		add_child(load("res://tests/adventure_test.gd").new())
 	elif OS.get_cmdline_user_args().has("--verify-persistence"):
 		add_child(load("res://tests/reload_test.gd").new())
+	elif OS.get_cmdline_user_args().has("--presentation-test"):
+		add_child(load("res://tests/presentation_test.gd").new())
 	elif OS.get_cmdline_user_args().has("--capture"):
 		add_child(load("res://tests/capture.gd").new())
 	else:

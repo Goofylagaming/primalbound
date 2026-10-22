@@ -27,22 +27,36 @@ func _ready() -> void:
 	add_child(hit)
 	visual = Node3D.new()
 	add_child(visual)
+	var art := WorldArt.new()
+	visual.add_child(art)
 	if skill == "Quarrying":
-		VisualFactory.add_sphere(visual, "Rock", 0.9, Vector3(0,0.45,0), Color("66766b"), Vector3(1,0.7,1))
-		for i in range(3):
-			VisualFactory.add_box(visual, "Flint", Vector3(0.18,0.45,0.22), Vector3(-0.4+i*0.4,0.9,0), Color("b9c6b3"), Vector3(0,20*i,20))
+		art.rock(visual,Vector3(0,0,0),Vector3(0.75,0.65,0.65),Color("66766b"),52)
+		for i in range(4):
+			var flint := PrismMesh.new()
+			flint.size = Vector3(0.18,0.65,0.19)
+			var crystal := art.mesh_at(visual,flint,Vector3(-0.4+i*0.23,0.75,0),Color("a0b5b2"))
+			crystal.rotation.z = (-0.3+i*0.17)
 	elif skill == "Woodcraft":
-		VisualFactory.add_cylinder(visual, "Log", 0.42, 1.85, Vector3(0,0.45,0), PrimalPalette.BARK, Vector3(0,0,90))
-		VisualFactory.add_cylinder(visual, "CutEnd", 0.34, 0.03, Vector3(0.94,0.45,0), Color("bc9663"), Vector3(0,0,90))
+		VisualFactory.add_cylinder(visual,"Log",0.42,1.85,Vector3(0,0.45,0),PrimalPalette.BARK,Vector3(0,0,90))
+		for side in [-1,1]:
+			for radius in [0.35,0.22,0.12]:
+				VisualFactory.add_cylinder(visual,"GrowthRing",radius,0.015,Vector3(side*(0.93+(0.35-radius)*0.08),0.45,0),Color("b58c52") if radius != 0.22 else Color("6f5031"),Vector3(0,0,90))
 	else:
-		for i in range(6):
-			var angle := float(i)*TAU/6
-			VisualFactory.add_capsule(visual, "Leaf", 0.17, 1.4, Vector3(cos(angle)*0.35,0.7,sin(angle)*0.35), PrimalPalette.MOSS, Vector3(48,rad_to_deg(angle),0))
-		VisualFactory.add_sphere(visual, "Bud", 0.17, Vector3(0,1.4,0), PrimalPalette.AMBER)
+		for i in range(8):
+			var angle := i*TAU/8
+			var stem := Node3D.new()
+			stem.rotation.y = angle
+			visual.add_child(stem)
+			for j in range(5):
+				var leaf := PrismMesh.new()
+				leaf.size = Vector3(0.28-j*0.025,0.05,0.38)
+				var frond := art.mesh_at(stem,leaf,Vector3(0,0.32+sin(j/5.0*PI)*0.38,0.15+j*0.15),Color("64814b") if i%2 else Color("426d43"))
+				frond.rotation.z = 0.25 if j%2 else -0.25
+		VisualFactory.add_sphere(visual,"AmberBud",0.1,Vector3(0,0.75,0),PrimalPalette.AMBER)
 	label = Label3D.new()
 	label.position.y = 2.3
-	label.font_size = 32
-	label.pixel_size = 0.014
+	label.font_size = 28
+	label.pixel_size = 0.010
 	label.outline_size = 4
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.modulate = PrimalPalette.AMBER_PALE
@@ -55,6 +69,9 @@ func _physics_process(delta: float) -> void:
 	if actor == null:
 		return
 	if not is_instance_valid(actor) or actor.action_token != token or actor.global_position.distance_to(global_position) > 2.4 or actor.is_moving():
+		if is_instance_valid(actor):
+			actor.gathering = false
+			actor._visual_root.cancel_action()
 		actor = null
 		remaining = 0.0
 		return
@@ -62,6 +79,7 @@ func _physics_process(delta: float) -> void:
 	label.text = display_name + "\nGathering %.1fs" % maxf(remaining,0)
 	if remaining <= 0:
 		var player := actor
+		player.gathering = false
 		actor = null
 		if player.state.add(resource_name, 1):
 			player.state.award_xp(skill, 10)
@@ -79,6 +97,9 @@ func interact(player: Node) -> void:
 		player.emit_status("Satchel full. Craft supplies or use a dressing.")
 		return
 	actor = player
+	actor.gathering = true
+	actor.face_point(global_position)
+	actor._visual_root.action("gather",gather_duration)
 	token = actor.action_token
 	remaining = gather_duration
 	actor.emit_status("Gathering " + resource_name + "... Click elsewhere to cancel.")

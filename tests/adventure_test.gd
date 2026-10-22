@@ -59,10 +59,10 @@ func fight(enemy: WildEnemy) -> void:
 	check(enemy.dead,"combat defeats " + enemy.enemy_id)
 	check(enemy.damage_from_companion > 0,"Ember damages " + enemy.enemy_id)
 func run() -> void:
-	print("[Primalbound World] M2 full adventure regression")
+	print("[Primalbound World] M3 full adventure regression")
 	root.size = Vector2i(1280,720)
 	for suffix in ["",".bak",".tmp"]:
-		var old_path: String = "user://m2_roundtrip_test.json"+suffix
+		var old_path: String = "user://m3_roundtrip_test.json"+suffix
 		if FileAccess.file_exists(old_path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(old_path))
 	var unit := AdventureState.new()
@@ -207,7 +207,7 @@ func run() -> void:
 	check(world.state.count("Mosswood Fibre") == click_before+1,"one world click approaches and gathers through input picking")
 	check(int(world.state.xp.get("Foraging",0)) == 40,"mouse-driven harvest grants exactly one XP award")
 	var store := SaveStore.new()
-	var test_path := "user://m2_selftest_%d.json" % Time.get_ticks_usec()
+	var test_path := "user://m3_selftest_%d.json" % Time.get_ticks_usec()
 	var saved: Dictionary = world.snapshot()
 	check(SaveStore.valid(saved),"world snapshot passes strict validation")
 	check(store.write_save(saved,test_path),"local save writes to isolated test file")
@@ -241,7 +241,7 @@ func run() -> void:
 	for suffix in ["",".bak",".tmp"]:
 		if FileAccess.file_exists(test_path+suffix):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(test_path+suffix))
-	check(store.write_save(world.snapshot(),"user://m2_roundtrip_test.json"),"write checkpoint for separate-process persistence test")
+	check(store.write_save(world.snapshot(),"user://m3_roundtrip_test.json"),"write checkpoint for separate-process persistence test")
 	world.queue_free()
 	await frames(2)
 	if failures.is_empty():

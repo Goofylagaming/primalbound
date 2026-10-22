@@ -3,7 +3,7 @@ func _ready() -> void:
 	call_deferred("run")
 func run() -> void:
 	var store := SaveStore.new()
-	var path := "user://m2_roundtrip_test.json"
+	var path := "user://m3_roundtrip_test.json"
 	var data := store.load_save(path)
 	if data.is_empty():
 		push_error("PERSISTENCE FAIL: first process checkpoint missing")

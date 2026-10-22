@@ -1,42 +1,32 @@
-# Primalbound World — M2 / The Amber Trail
+# Primalbound World — M3 / Mosswatch Reborn
 
-A standalone Godot 4.7.2 offline 3D RPG prototype: human explorer, raptor companion,
-click-to-move, gathering, crafting, a short original quest and a boss encounter.
-This is NOT the Primalbound browser game or its save/account backend.
+Standalone Godot 4.7.2 offline 3D RPG prototype. A human explorer, raptor companion,
+click-to-move gathering, crafting, combat, one quest chain and one boss.
+M3 adds licensed skinned models and animations, a bone-attached spear, improved
+outpost scenery, obstacle-aware navigation, cutaway foliage and feedback sounds.
 
-Open project.godot in the pinned Godot editor and press F5, or use the Windows
-ZIP produced by CI. See docs/PLAYTEST_M2.md for controls, the adventure route,
-save paths, scope and known limitations.
+This is NOT the live Primalbound browser game or its save/account backend.
+Prototype branch: ai/primalbound-world-m3. Do not merge into the browser branch.
 
-## Automated checks
+## Play / test / build
+See docs/PLAYTEST_M3.md for controls, the full route, isolated M3 save location,
+known limitations and reproducible commands. Windows builds need no engine install.
+The source project needs Godot 4.7.2 Standard; no Blender or Java is required.
+The models use native glTF and FBX import. Licences: docs/ASSET_CREDITS.md.
+
 ```
 godot --headless --path . --editor --quit
 godot --headless --path . --fixed-fps 60 -- --self-test
-godot --headless --path . -- --verify-persistence
-```
-The second command tests gameplay and writes an isolated test checkpoint. The
-third loads it in a separate process and removes it. Neither touches the normal
-local save. Source and exported Windows builds run the same entry points.
-On Windows, scripts/run_tests.ps1 wraps these commands and validates the logs.
-
-## Build Windows
-Install Godot 4.7.2 export templates, then run scripts/build_windows.ps1 or:
-```
+godot --headless --path . --fixed-fps 60 -- --verify-persistence
+godot --headless --path . --fixed-fps 60 -- --presentation-test
 godot --headless --path . --export-release "Windows Desktop" build/PrimalboundWorld.exe
 ```
-CI imports and tests source, exports a Windows executable with embedded project,
-then runs the gameplay and separate-process persistence checks on Windows.
-The source archive includes the build workflow and all scripts; no asset
-purchases, paid servers or external runtime dependencies are needed to play.
 
-## Architecture
-- AdventureState: inventory, recipes, XP, bond and quest transitions.
-- SaveStore: schema validation, numeric normalization, verified temporary writes
-  and previous-valid-save recovery.
-- PlayerController / CompanionController / WildEnemy: movement and combat.
-- ResourceNode / OutpostInteractable: timed gathering and physical stations.
-- AdventureHUD: journal, satchel, skills, crafting, dialogue and pause menu.
-- world.gd: original outpost/wilderness assembly and system integration.
+CI tests source, exports an embedded-package Windows executable, and tests that
+same executable on Windows. Source and Windows test entry points are identical.
+Tests do not touch the normal player save. The architecture separates gameplay
+state, persistence, movement/combat, animation presentation, environment/navigation,
+audio and HUD. Headless checks are not a substitute for graphical playtesting.
 
-Primalbound code/assets remain the owner's project. Godot and its dependencies
-retain their respective licences; the distribution includes engine notices.
+No online authentication, multiplayer, trading, paid service or runtime network
+connection is present. M3 saves remain separate from M2 and the web economy.

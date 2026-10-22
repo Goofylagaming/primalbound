@@ -19,21 +19,34 @@ var autosave_clock := 15.0
 var testing := false
 var dirty := false
 var save_blocked := false
+var scenery: WorldArt
+var audio: FeedbackAudio
+var feedback: InteractionFeedback
 
 func _ready() -> void:
 	name = "PrimalboundWorld"
 	_create_environment()
-	_create_navigation_region()
 	_create_ground()
+	scenery = WorldArt.new()
+	add_child(scenery)
+	scenery.build()
 	_create_outpost()
 	_create_wilderness()
 	_terrain_details()
+	_create_navigation_region()
 	_create_actors()
 	_create_camera()
 	_create_adventure()
 	_create_hud()
+	audio = FeedbackAudio.new()
+	audio.world = self
+	add_child(audio)
+	feedback = InteractionFeedback.new()
+	feedback.world = self
+	add_child(feedback)
+	player.status_changed.connect(_on_status_audio)
 	state.changed.connect(func(): dirty = true)
-	testing = OS.get_cmdline_user_args().has("--self-test") or OS.get_cmdline_user_args().has("--capture") or OS.get_cmdline_user_args().has("--verify-persistence")
+	testing = OS.get_cmdline_user_args().has("--self-test") or OS.get_cmdline_user_args().has("--capture") or OS.get_cmdline_user_args().has("--verify-persistence") or OS.get_cmdline_user_args().has("--presentation-test")
 	get_tree().auto_accept_quit = false
 	if not testing:
 		load_progress(false)
@@ -46,14 +59,17 @@ func _create_environment() -> void:
 	environment.background_color = PrimalPalette.SKY
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color("#c1d0c4")
-	environment.ambient_light_energy = 0.6
+	environment.ambient_light_energy = 0.8
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.fog_enabled = true
+	environment.fog_light_color = Color("90a99a")
+	environment.fog_density = 0.003
 	world_environment.environment = environment
 	add_child(world_environment)
 
 	var sunlight := DirectionalLight3D.new()
 	sunlight.name = "Sunlight"
-	sunlight.light_color = Color("#fff0d8")
+	sunlight.light_color = Color("#fff3e0")
 	sunlight.light_energy = 0.85
 	sunlight.rotation_degrees = Vector3(-56, -34, 0)
 	sunlight.shadow_enabled = true
@@ -62,46 +78,44 @@ func _create_environment() -> void:
 func _create_navigation_region() -> void:
 	var region := NavigationRegion3D.new()
 	region.name = "NavigationRegion"
-	var navigation_mesh := NavigationMesh.new()
-	navigation_mesh.vertices = PackedVector3Array([
-		Vector3(-29, 0.02, -29),
-		Vector3(-29, 0.02, 29),
-		Vector3(29, 0.02, 29),
-		Vector3(29, 0.02, -29)
-	])
-	navigation_mesh.add_polygon(PackedInt32Array([0, 1, 2, 3]))
-	region.navigation_mesh = navigation_mesh
 	add_child(region)
+	WorldNavigation.bake(region,scenery.obstacles)
 
 func _create_ground() -> void:
-	VisualFactory.add_static_box(self, "Ground", Vector3(60, 0.4, 60), Vector3(0, -0.2, 0), PrimalPalette.DEEP_GREEN, WORLD_LAYER)
-	for index in range(12):
-		var t := float(index) / 11.0
-		var x := lerpf(-12.0, 8.0, t)
-		var z := lerpf(8.0, -1.0, t) + sin(t * PI * 2.0) * 0.6
-		VisualFactory.add_box(self, "PathStone%d" % index, Vector3(1.55, 0.08, 1.15), Vector3(x, 0.04, z), PrimalPalette.STONE, Vector3(0, index * 13.0, 0))
+	VisualFactory.add_static_box(self, "Ground", Vector3(60, 0.4, 60), Vector3(0, -0.2, 0), Color("445b37"), WORLD_LAYER)
+	var ground_material := ShaderMaterial.new()
+	ground_material.shader = load("res://assets/terrain.gdshader")
+	for child in get_node("Ground").get_children():
+		if child is MeshInstance3D: child.material_override = ground_material
 
 func _create_outpost() -> void:
 	var outpost := Node3D.new()
 	outpost.name = "MosswatchOutpost"
 	add_child(outpost)
-	VisualFactory.add_static_box(outpost, "Platform", Vector3(11, 0.45, 9), Vector3(-13, -0.225, 9), PrimalPalette.BARK, WORLD_LAYER)
-	VisualFactory.add_box(outpost, "Canopy", Vector3(4.0, 0.25, 3.0), Vector3(-15, 3.7, 10), PrimalPalette.FOREST_GREEN, Vector3(0, 0, -4))
+	var platform := VisualFactory.add_static_box(outpost, "Platform", Vector3(11, 0.45, 9), Vector3(-13, -0.225, 9), PrimalPalette.BARK, WORLD_LAYER)
+	# Keep the flat collision floor and raised-floor regression fixture without
+	# drawing a second coplanar ground surface.
+	for child in platform.get_children():
+		if child is MeshInstance3D: child.hide()
+	for i in range(11):
+		VisualFactory.add_box(outpost,"Decking",Vector3(0.91,0.008,8.8),Vector3(-18+i,0.005,9),Color("6a573c"))
+	scenery.awning(Vector3(-15,0,10))
 	for pole_position in [Vector3(-16.8, 1.8, 7.4), Vector3(-11.2, 1.8, 7.4), Vector3(-16.8, 1.8, 11.4), Vector3(-11.2, 1.8, 11.4)]:
 		VisualFactory.add_cylinder(outpost, "CanopyPole", 0.12, 3.6, pole_position, PrimalPalette.BARK)
 	VisualFactory.add_box(outpost, "SupplyCrateA", Vector3(1.4, 1.1, 1.2), Vector3(-16.2, 0.78, 10.7), PrimalPalette.CHARCOAL_LIGHT)
 	VisualFactory.add_box(outpost, "SupplyCrateB", Vector3(1.1, 0.8, 1.0), Vector3(-14.8, 0.63, 11.2), PrimalPalette.MOSS_DARK)
 	VisualFactory.add_cylinder(outpost, "CampfireRing", 0.75, 0.14, Vector3(-10.4, 0.18, 8.6), PrimalPalette.STONE)
-	VisualFactory.add_sphere(outpost, "CampfireGlow", 0.38, Vector3(-10.4, 0.58, 8.6), PrimalPalette.AMBER, Vector3(0.75, 1.3, 0.75), true)
+	scenery.fire(Vector3(-10.4,0,8.6))
 	var sign := Label3D.new()
 	sign.name = "OutpostSign"
 	sign.text = "MOSSWATCH OUTPOST"
-	sign.position = Vector3(-13.6, 3.05, 5.9)
+	sign.position = Vector3(-14.5,3.2,-4.5)
+	sign.pixel_size = 0.012
 	sign.rotation_degrees = Vector3(0, 0, 0)
 	sign.modulate = PrimalPalette.AMBER_PALE
 	sign.outline_modulate = PrimalPalette.CHARCOAL
 	sign.outline_size = 10
-	sign.font_size = 34
+	sign.font_size = 32
 	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	outpost.add_child(sign)
 
@@ -129,16 +143,8 @@ func _create_wilderness() -> void:
 	_resource("flint_a", "Flint", "Quarrying", "Flint Deposit", Vector3(5,0,3))
 	_resource("flint_b", "Flint", "Quarrying", "Flint Deposit", Vector3(11,0,-5))
 
-func _create_tree(parent: Node3D, position: Vector3, index: int) -> void:
-	var tree := Node3D.new()
-	tree.name = "Tree%d" % index
-	tree.position = position
-	parent.add_child(tree)
-	var height := 4.5 + float(index % 4) * 0.55
-	VisualFactory.add_cylinder(tree, "Trunk", 0.38, height, Vector3(0, height * 0.5, 0), PrimalPalette.BARK)
-	VisualFactory.add_sphere(tree, "CanopyA", 1.65, Vector3(0, height, 0), PrimalPalette.FOREST_GREEN, Vector3(1.1, 0.85, 1.1))
-	VisualFactory.add_sphere(tree, "CanopyB", 1.25, Vector3(0.9, height - 0.25, 0.2), PrimalPalette.MOSS_DARK, Vector3(1.0, 0.8, 1.0))
-	VisualFactory.add_sphere(tree, "CanopyC", 1.15, Vector3(-0.8, height - 0.15, -0.35), PrimalPalette.MOSS, Vector3(1.0, 0.8, 1.0))
+func _create_tree(_parent: Node3D, position: Vector3, index: int) -> void:
+	scenery.tree(position,index,1.0 + float(index % 3)*0.12)
 
 func _create_fern_cluster(parent: Node3D, position: Vector3, index: int) -> void:
 	var cluster := Node3D.new()
@@ -249,7 +255,7 @@ func _create_adventure() -> void:
 		enemies.append(enemy)
 	for i in range(15):
 		var t := float(i)/14
-		VisualFactory.add_cylinder(self,"Trail",0.4,0.035,Vector3(lerpf(0,20,t),0.025,lerpf(2,-22,t)),PrimalPalette.AMBER)
+		VisualFactory.add_cylinder(self,"Trail",0.12,0.035,Vector3(lerpf(0,20,t),0.035,lerpf(2,-22,t)),PrimalPalette.AMBER)
 	for z in [-29.5,29.5]:
 		VisualFactory.add_static_box(self,"Boundary",Vector3(60,1.2,0.8),Vector3(0,0.4,z),PrimalPalette.MOSS_DARK)
 	for x in [-29.5,29.5]:
@@ -415,17 +421,27 @@ func _notification(what: int) -> void:
 			hud.show_dialogue("Save failed. Close was cancelled to protect your progress. " + store.last_error)
 
 func _terrain_details() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 42017
-	for i in range(90):
-		var patch := MeshInstance3D.new()
-		var disc := CylinderMesh.new()
-		disc.top_radius = rng.randf_range(0.5,2.2)
-		disc.bottom_radius = disc.top_radius
-		disc.height = 0.004
-		disc.radial_segments = 7
-		patch.mesh = disc
-		patch.material_override = PrimalPalette.material([Color("1b3d2a"),Color("20442e"),Color("314a2c")][i%3])
-		patch.position = Vector3(rng.randf_range(-27,27),0.01+float(i)*0.0006,rng.randf_range(-27,27))
-		patch.scale = Vector3(1,1,rng.randf_range(0.4,1.2))
-		add_child(patch)
+	# The M3 ground shader replaces the old flat polygon patches.
+	pass
+
+func _on_status_audio(message: String) -> void:
+	if not is_instance_valid(audio): return
+	if message.begins_with("+1 "): audio.play("gather")
+	elif "Crafted" in message or "crafted" in message: audio.play("craft")
+	elif "restored" in message or "Rested" in message: audio.play("heal")
+	elif "defeated" in message: audio.play("victory")
+
+func show_damage(pos: Vector3, amount: float, ember: bool = false, hurt: bool = false) -> void:
+	var text := Label3D.new()
+	text.text = "%d" % ceili(amount)
+	text.font_size = 42
+	text.pixel_size = 0.012
+	text.outline_size = 7
+	text.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	text.modulate = Color("f59a7c") if hurt else (Color("a9ddb0") if ember else Color("ffdda1"))
+	add_child(text)
+	text.global_position = pos
+	var tween := create_tween().set_parallel()
+	tween.tween_property(text,"position:y",pos.y+0.9,0.8)
+	tween.tween_property(text,"modulate:a",0.0,0.8)
+	tween.chain().tween_callback(text.queue_free)

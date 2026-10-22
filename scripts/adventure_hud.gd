@@ -10,6 +10,8 @@ var inventory_text: Label
 var skills_text: Label
 var status_text: Label
 var target_text: Label
+var hover_text: Label
+var sound_button: Button
 var tabs: TabContainer
 var modal: PanelContainer
 var modal_content: VBoxContainer
@@ -36,7 +38,7 @@ func setup(world: Node) -> void:
 	var left := _panel(root,Vector2(18,18),Vector2(306,178))
 	var info := _column(left)
 	_label(info,"PRIMALBOUND WORLD",22,PrimalPalette.AMBER)
-	_label(info,"M2 / THE AMBER TRAIL",12,Color("abc6b1"))
+	_label(info,"M3 / MOSSWATCH REBORN",12,Color("abc6b1"))
 	health_text = _label(info,"EXPLORER",15)
 	health_bar = ProgressBar.new()
 	health_bar.custom_minimum_size = Vector2(270,12)
@@ -79,9 +81,18 @@ func setup(world: Node) -> void:
 	_button(row,"SAVE  [F5]",func(): adventure.save_progress(true))
 	_button(row,"LOAD  [F9]",func(): adventure.load_progress(true))
 	_button(row,"MENU  [Esc]",toggle_pause)
-	target_text = _label(row,"Click to move / Right-drag rotate / Wheel zoom",13,Color("a0b7a7"))
+	target_text = _label(row,"Click move / Right-drag rotate / Wheel zoom / M sound",13,Color("a0b7a7"))
 	target_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	target_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hover_text = _label(root,"",18,PrimalPalette.AMBER_PALE)
+	hover_text.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	hover_text.offset_top = -157
+	hover_text.offset_bottom = -127
+	hover_text.offset_left = -330
+	hover_text.offset_right = 330
+	hover_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hover_text.add_theme_constant_override("outline_size",6)
+	hover_text.add_theme_color_override("font_outline_color",Color("17251d"))
 	modal = _panel(root,Vector2(-260,-175),Vector2(520,350))
 	modal.anchor_left = 0.5
 	modal.anchor_right = 0.5
@@ -89,7 +100,7 @@ func setup(world: Node) -> void:
 	modal.anchor_bottom = 0.5
 	modal.visible = false
 	modal_content = _column(modal)
-	pause_panel = _panel(root,Vector2(-190,-150),Vector2(380,300))
+	pause_panel = _panel(root,Vector2(-190,-180),Vector2(380,360))
 	pause_panel.anchor_left = 0.5
 	pause_panel.anchor_right = 0.5
 	pause_panel.anchor_top = 0.5
@@ -98,6 +109,7 @@ func setup(world: Node) -> void:
 	var menu := _column(pause_panel)
 	_label(menu,"EXPEDITION PAUSED",22,PrimalPalette.AMBER)
 	_button(menu,"Resume",toggle_pause)
+	sound_button = _button(menu,"Sound: ON  [M]",toggle_audio)
 	_button(menu,"Save progress",func(): adventure.save_progress(true))
 	_button(menu,"New expedition...",func(): reset_confirm.popup_centered())
 	_button(menu,"Save and quit",func():
@@ -233,5 +245,14 @@ func _unhandled_input(event: InputEvent) -> void:
 				adventure.use_dressing()
 		KEY_I: tabs.current_tab = 1
 		KEY_J: tabs.current_tab = 0
+		KEY_M: toggle_audio()
 		_: return
 	get_viewport().set_input_as_handled()
+
+func set_hover(text: String) -> void:
+	if is_instance_valid(hover_text): hover_text.text = text
+
+func toggle_audio() -> void:
+	if is_instance_valid(adventure.audio):
+		adventure.audio.set_muted(not adventure.audio.muted)
+		sound_button.text = "Sound: %s  [M]" % ("OFF" if adventure.audio.muted else "ON")

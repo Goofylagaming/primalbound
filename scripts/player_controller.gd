@@ -11,7 +11,7 @@ signal destination_changed(destination: Vector3)
 @export var interaction_range := 2.15
 
 var _agent: NavigationAgent3D
-var _visual_root: Node3D
+var _visual_root: ActorVisual
 var _destination := Vector3.ZERO
 var _has_destination := false
 var _pending_interactable: Node = null
@@ -24,6 +24,9 @@ var health := 100.0
 var attack_cooldown := 0.0
 var _walk_time := 0.0
 var _spear_visual: Node3D
+var gathering := false
+var pending_hit: Node3D
+var hit_clock := 0.0
 var _gravity := 24.0
 
 func _ready() -> void:
@@ -36,11 +39,7 @@ func _ready() -> void:
 	_create_collision()
 	_create_visual()
 	_create_navigation_agent()
-	_spear_visual = Node3D.new()
-	_spear_visual.position = Vector3(0.5, 1.0, -0.2)
-	_visual_root.add_child(_spear_visual)
-	VisualFactory.add_cylinder(_spear_visual, "SpearShaft", 0.045, 2.2, Vector3(0, 0.1, 0), PrimalPalette.BARK)
-	VisualFactory.add_sphere(_spear_visual, "FlintTip", 0.13, Vector3(0, 1.3, 0), PrimalPalette.STONE, Vector3(0.65, 2.3, 0.6))
+	_spear_visual = _visual_root.weapon
 
 func _create_collision() -> void:
 	var shape := CapsuleShape3D.new()
@@ -53,18 +52,10 @@ func _create_collision() -> void:
 	add_child(collision)
 
 func _create_visual() -> void:
-	_visual_root = Node3D.new()
+	_visual_root = ActorVisual.new()
 	_visual_root.name = "ExplorerVisual"
 	add_child(_visual_root)
-	VisualFactory.add_capsule(_visual_root, "Torso", 0.34, 1.18, Vector3(0, 1.20, 0), PrimalPalette.CLOTH)
-	VisualFactory.add_sphere(_visual_root, "Head", 0.27, Vector3(0, 2.03, 0), Color("#b98762"))
-	VisualFactory.add_cylinder(_visual_root, "LeftArm", 0.10, 0.83, Vector3(-0.43, 1.28, 0), PrimalPalette.CLOTH, Vector3(0, 0, -8))
-	VisualFactory.add_cylinder(_visual_root, "RightArm", 0.10, 0.83, Vector3(0.43, 1.28, 0), PrimalPalette.CLOTH, Vector3(0, 0, 8))
-	VisualFactory.add_cylinder(_visual_root, "LeftLeg", 0.12, 0.78, Vector3(-0.17, 0.43, 0), PrimalPalette.CHARCOAL_LIGHT)
-	VisualFactory.add_cylinder(_visual_root, "RightLeg", 0.12, 0.78, Vector3(0.17, 0.43, 0), PrimalPalette.CHARCOAL_LIGHT)
-	VisualFactory.add_box(_visual_root, "Backpack", Vector3(0.58, 0.72, 0.28), Vector3(0, 1.28, 0.32), PrimalPalette.FOREST_GREEN)
-	VisualFactory.add_box(_visual_root, "AmberScarf", Vector3(0.50, 0.12, 0.42), Vector3(0, 1.73, -0.02), PrimalPalette.AMBER)
-	VisualFactory.add_box(_visual_root, "FacingMarker", Vector3(0.12, 0.12, 0.26), Vector3(0, 1.52, -0.38), PrimalPalette.AMBER_PALE)
+	_visual_root.configure("human")
 
 func _create_navigation_agent() -> void:
 	_agent = NavigationAgent3D.new()
@@ -81,6 +72,10 @@ func _create_navigation_agent() -> void:
 	add_child(_agent)
 
 func cancel_action() -> void:
+	gathering = false
+	pending_hit = null
+	hit_clock = 0
+	if is_instance_valid(_visual_root): _visual_root.cancel_action()
 	action_token += 1
 	combat_target = null
 	_pending_interactable = null
@@ -105,6 +100,7 @@ func request_interaction(interactable: Node) -> void:
 	status_changed.emit("Approaching %s" % _display_name(interactable))
 
 func _set_destination_internal(world_position: Vector3) -> void:
+	world_position = WorldNavigation.nearest(self,world_position)
 	_destination = world_position
 	_destination.y = global_position.y
 	_has_destination = true
@@ -114,36 +110,38 @@ func _set_destination_internal(world_position: Vector3) -> void:
 
 func _physics_process(delta: float) -> void:
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
-	_walk_time += delta
+	if is_instance_valid(pending_hit):
+		hit_clock -= delta
+		if hit_clock <= 0:
+			var hit_target := pending_hit
+			pending_hit = null
+			if not hit_target.dead and hit_target == combat_target and global_position.distance_to(hit_target.global_position) <= 2.6:
+				hit_target.take_damage(13 if state != null and state.spear else 4,false)
+				if is_instance_valid(adventure.audio): adventure.audio.play("hit",-12)
 	if is_instance_valid(combat_target):
 		if combat_target.dead or global_position.distance_to(combat_target.global_position) > 18.0:
 			cancel_action()
 		elif global_position.distance_to(combat_target.global_position) <= 2.3:
 			_stop_moving()
+			face_point(combat_target.global_position)
 			if attack_cooldown <= 0.0:
 				attack_cooldown = 0.85
-				var damage := 13 if state != null and state.spear else 4
-				combat_target.take_damage(damage, false)
-				if is_instance_valid(_spear_visual):
-					_spear_visual.rotation.x = -0.65
+				pending_hit = combat_target
+				hit_clock = 0.32
+				_visual_root.action("attack" if state != null and state.spear else "unarmed",0.8)
 		else:
 			_destination = combat_target.global_position
 			_has_destination = true
-			_agent.target_position = _destination
-	if is_instance_valid(_spear_visual):
-		_spear_visual.visible = state != null and state.spear
-		_spear_visual.rotation.x = move_toward(_spear_visual.rotation.x, 0.0, delta * 3.0)
-	var walking := Vector2(velocity.x, velocity.z).length() > 0.2
-	if is_instance_valid(_visual_root):
-		_visual_root.get_node("LeftLeg").rotation.x = sin(_walk_time * 9.0) * 0.3 if walking else 0.0
-		_visual_root.get_node("RightLeg").rotation.x = -sin(_walk_time * 9.0) * 0.3 if walking else 0.0
+			_agent.target_position = WorldNavigation.nearest(self,_destination)
+	_visual_root.set_equipped(state != null and state.spear)
+	_visual_root.locomotion(Vector2(velocity.x,velocity.z).length())
 	if _pending_interactable != null and is_instance_valid(_pending_interactable):
 		if global_position.distance_to(_pending_interactable.global_position) <= interaction_range:
 			_arrive_and_interact()
 
 	var desired_velocity := Vector3.ZERO
 	if _has_destination:
-		var next_position := _destination
+		var next_position := global_position
 		if is_instance_valid(_agent):
 			var navigation_map: RID = _agent.get_navigation_map()
 			if navigation_map.is_valid() and NavigationServer3D.map_get_iteration_id(navigation_map) > 0:
@@ -152,8 +150,10 @@ func _physics_process(delta: float) -> void:
 				var navigation_next := _agent.get_next_path_position()
 				var navigation_offset := navigation_next - global_position
 				navigation_offset.y = 0.0
-				if _agent.is_target_reachable() and not _agent.is_navigation_finished() and navigation_offset.length_squared() > 0.0004:
+				if navigation_offset.length_squared() > 0.0004:
 					next_position = navigation_next
+				elif _agent.is_navigation_finished():
+					next_position = _agent.get_final_position()
 		var direction := next_position - global_position
 		direction.y = 0.0
 		var remaining := Vector2(_destination.x - global_position.x, _destination.z - global_position.z).length()
@@ -185,6 +185,7 @@ func _arrive_and_interact() -> void:
 	var target := _pending_interactable
 	_pending_interactable = null
 	if is_instance_valid(target) and target.has_method("interact"):
+		face_point(target.global_position)
 		target.interact(self)
 
 func add_resource(resource_name: String, amount: int) -> void:
@@ -235,6 +236,9 @@ func take_damage(amount: float, attacker: Node3D = null) -> void:
 		return
 	action_token += 1
 	health = maxf(0.0, health - amount)
+	if is_instance_valid(adventure):
+		adventure.show_damage(global_position+Vector3(0,2.5,0),amount,false,true)
+		if is_instance_valid(adventure.audio): adventure.audio.play("hit",-18)
 	if health <= 0.0 and is_instance_valid(adventure):
 		adventure.respawn_player()
 	elif not is_instance_valid(combat_target) and is_instance_valid(attacker) and not _has_destination:
@@ -242,3 +246,9 @@ func take_damage(amount: float, attacker: Node3D = null) -> void:
 
 func heal(amount: float) -> void:
 	health = clampf(health + amount, 0.0, 100.0)
+
+func face_point(point: Vector3) -> void:
+	var direction := point-global_position
+	direction.y = 0
+	if direction.length_squared() > 0.001:
+		rotation.y = atan2(-direction.x,-direction.z)

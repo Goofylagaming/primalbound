@@ -1,0 +1,69 @@
+class_name FeedbackAudio
+extends Node
+## Original synthesized feedback: no downloaded recordings or runtime network calls.
+var muted := false
+var sounds: Dictionary = {}
+var played_count := 0
+var step_clock := 0.0
+var world: Node
+
+func _ready() -> void:
+	for kind in ["step","gather","craft","hit","heal","victory","click"]:
+		sounds[kind] = synthesize(kind)
+
+func synthesize(kind: String) -> AudioStreamWAV:
+	var duration: float = {"step":0.10,"gather":0.22,"craft":0.5,"hit":0.16,"heal":0.55,"victory":0.9,"click":0.07}.get(kind,0.15)
+	var rate := 22050
+	var samples := int(duration*rate)
+	var bytes := PackedByteArray()
+	bytes.resize(samples*2)
+	var random := RandomNumberGenerator.new()
+	random.seed = kind.hash()
+	var filtered := 0.0
+	for i in range(samples):
+		var t := float(i)/rate
+		var fraction := t/duration
+		var envelope := sin(minf(1.0,fraction*18.0)*PI/2)*exp(-fraction*5.0)
+		filtered = lerpf(filtered,random.randf_range(-1,1),0.3)
+		var value := filtered
+		match kind:
+			"step": value = filtered*0.8 + sin(t*TAU*110)*0.12
+			"gather": value = filtered*(0.5 + 0.5*sin(t*TAU*24))
+			"hit": value = filtered*0.65 + sin(t*TAU*(160-100*fraction))*0.3
+			"craft": value = (sin(t*TAU*660)+sin(t*TAU*990)*0.45)*0.3
+			"heal": value = sin(t*TAU*(450+fraction*180))*0.25
+			"victory":
+				var pitch: float = [440,550,660][mini(2,int(fraction*3))]
+				value = sin(t*TAU*pitch)*0.28
+			"click": value = sin(t*TAU*500)*0.18
+		bytes.encode_s16(i*2,int(clampf(value*envelope,-1,1)*20000))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = rate
+	stream.data = bytes
+	return stream
+
+func play(kind: String, volume := -14.0) -> void:
+	if muted or not sounds.has(kind) or get_child_count() >= 8:
+		return
+	var sound := AudioStreamPlayer.new()
+	sound.stream = sounds[kind]
+	sound.volume_db = volume
+	add_child(sound)
+	sound.finished.connect(sound.queue_free)
+	sound.play()
+	played_count += 1
+
+func set_muted(value: bool) -> void:
+	muted = value
+	if muted:
+		for sound in get_children():
+			sound.stop()
+			sound.queue_free()
+
+func _physics_process(delta: float) -> void:
+	step_clock -= delta
+	if is_instance_valid(world) and is_instance_valid(world.player):
+		if Vector2(world.player.velocity.x,world.player.velocity.z).length() > 0.6 and world.player.is_on_floor() and step_clock <= 0:
+			play("step",-18)
+			step_clock = 0.31

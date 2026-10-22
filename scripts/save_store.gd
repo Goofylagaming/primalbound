@@ -1,7 +1,7 @@
 class_name SaveStore
 extends RefCounted
 
-const DEFAULT_PATH := "user://m2_progress.json"
+const DEFAULT_PATH := "user://m3_progress.json"
 const VERSION := 2
 var last_error := ""
 var recovered_backup := false

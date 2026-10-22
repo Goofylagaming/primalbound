@@ -4,6 +4,8 @@
 #include "GameFramework/Actor.h"
 #include "PrimalboundBattleArena.generated.h"
 
+class UPrimalboundCampaignCatalog;
+
 USTRUCT(BlueprintType)
 struct FPrimalboundDinosaur
 {
@@ -47,6 +49,12 @@ class PRIMALBOUND_API APrimalboundBattleArena : public AActor
 public:
     APrimalboundBattleArena();
 
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Primalbound|Campaign")
+    TObjectPtr<UPrimalboundCampaignCatalog> CampaignCatalog;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Primalbound|Campaign")
+    bool bAutoStartFirstCampaignStage = true;
+
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Primalbound|Arena")
     TArray<FPrimalboundDinosaur> PlayerTeam;
 
@@ -74,6 +82,10 @@ public:
     UFUNCTION(BlueprintCallable, CallInEditor, Category="Primalbound|Arena")
     void StartSampleBattle();
 
+    /** Run a stage from the live browser campaign catalog. */
+    UFUNCTION(BlueprintCallable, Category="Primalbound|Campaign")
+    bool StartCampaignStage(int32 StageIndex);
+
     UFUNCTION(BlueprintCallable, Category="Primalbound|Arena")
     void AdvanceBattleRound();
 
@@ -84,9 +96,13 @@ public:
     bool UpgradeIronhornToPrime();
 
 protected:
+    virtual void BeginPlay() override;
     virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
+    UFUNCTION()
+    void HandleCampaignCatalogLoaded(bool bSuccess);
+
     FTimerHandle RoundTimer;
     void CheckForBattleEnd();
 };

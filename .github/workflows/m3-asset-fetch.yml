@@ -11,13 +11,35 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - name: Fetch free packs linked from Quaternius creator pages
+      - name: Retrieve selected free creator assets
         shell: bash
         run: |
           python -m pip install gdown==5.2.0
           mkdir -p source-assets
-          gdown --folder 'https://drive.google.com/drive/folders/1u5Fhu3ziuRlGonW6bUI7uClqBGoSNeF6' -O source-assets/dinosaurs --remaining-ok
-          gdown --folder 'https://drive.google.com/drive/folders/1MIRQXLfTd21HMI5rwOb6Xy0rv0xv1m8b' -O source-assets/characters --remaining-ok
+          python - <<'PY'
+          import gdown,pathlib,json,requests,re
+          for file_id,name in [('1MeDC06WnI8scA1KZqmthmaFIDb8j1XtE','Velociraptor.fbx'),('1XSnL5PPEEVuZFZbW9m6fKbU4AUVAfyfY','License.txt')]:
+            try: gdown.download(id=file_id,output='source-assets/'+name,quiet=False)
+            except Exception as e: print(name,repr(e))
+          try:
+            items=gdown.download_folder(url='https://drive.google.com/drive/folders/1MIRQXLfTd21HMI5rwOb6Xy0rv0xv1m8b',skip_download=True,remaining_ok=True)
+            pathlib.Path('source-assets/character-file-list.json').write_text(json.dumps([x._asdict() for x in items],indent=2))
+            print(items)
+          except Exception as e: print(repr(e))
+          s=requests.Session()
+          url='https://quaternius.itch.io/animated-lowpoly-dinosaurs'
+          r=s.get(url);pathlib.Path('source-assets/itch-page.html').write_text(r.text)
+          try:
+            csrf=re.search(r'name="csrf_token"[^>]*value="([^"]+)"',r.text)
+            data={'csrf_token':csrf.group(1)} if csrf else {}
+            r=s.post(url+'/download_url',data=data)
+            print('ITCH DOWNLOAD RESPONSE',r.status_code,r.text[:2000])
+            if r.ok and r.headers.get('Content-Type','').startswith('application/json'):
+              link=r.json().get('url')
+              if link:
+                r=s.get(link);pathlib.Path('source-assets/itch-download.html').write_text(r.text)
+          except Exception as e: print(repr(e))
+          PY
           find source-assets -type f -printf '%p %s bytes\n'
       - uses: actions/upload-artifact@v4
         if: always()

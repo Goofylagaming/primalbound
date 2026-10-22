@@ -1,0 +1,52 @@
+name: Vendor M3 verified models
+on:
+  push:
+    branches: [ai/primalbound-world-m3]
+    paths: [.github/workflows/m3-vendor-assets.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  vendor:
+    if: github.ref == 'refs/heads/ai/primalbound-world-m3'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ai/primalbound-world-m3
+      - uses: actions/download-artifact@v4
+        with:
+          name: M3-creator-source-assets
+          run-id: 39712822479
+          github-token: ${{ github.token }}
+          path: asset-source
+      - name: Extract only verified model and licence files
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import hashlib,json
+          source=Path('asset-source');out=Path('assets/models');out.mkdir(parents=True,exist_ok=True)
+          expected={'Rogue_Hooded.glb':'93e6e25213009952276d9cf34f5d96a243767334c66f280db0433ddfabb91545','Rogue.glb':'e825437cd4d2ee9c1960b517a74a69101e33eb409ae7fa8cedc7134a998fbb7d','rogue_texture.png':'a4032e877c3b91939f5cdbb630349c1998fdbc3211bbd587c111125500fe4cc5','KAYKIT_LICENSE.txt':'ae322141814056dda0deea7540d74c41d87aee1da319977cd1bd84ee5a923629','Velociraptor.fbx':'d66ef78fd0d9cb32ff5a1d15f0c06e837a4681be110988f280b69f50e175f11a','Trex.fbx':'db4ae6f657f32ce2253851c3eeca70602be2572b7f5e7fdda3c4c6e7132dea8c','License.txt':'83d8959f9fc56353ed571fbe2dc52e4bcd64508e2399501cd45ac2ce3df0bf8c'}
+          with ZipFile(source/'dinosaurs.zip') as pack:
+            for name,sha in expected.items():
+              if name in ['Velociraptor.fbx','Trex.fbx','License.txt']:
+                prefix='Dinosaur Animated Pack - Dec 2018/'+('FBX/' if name.endswith('.fbx') else '')
+                data=pack.read(prefix+name)
+              else:data=(source/name).read_bytes()
+              assert hashlib.sha256(data).hexdigest()==sha,name
+              (out/name).write_bytes(data)
+          (out/'SOURCE_HASHES.json').write_text(json.dumps(expected,indent=2)+'\n')
+          PY
+          git config user.name 'Primalbound Build'
+          git config user.email 'primalbound-build@users.noreply.github.com'
+          git add -- assets/models/
+          if ! git diff --cached --quiet; then
+            git commit -m 'assets(world): add CC0 KayKit adventurers and Quaternius dinosaurs with licences'
+            git push origin HEAD:refs/heads/ai/primalbound-world-m3
+          fi

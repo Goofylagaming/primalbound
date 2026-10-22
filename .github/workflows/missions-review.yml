@@ -1,0 +1,22 @@
+name: Sanctuary Missions review
+on:
+  push:
+    branches: [feature/sanctuary-missions-20261022]
+    paths: [.github/workflows/missions-review.yml]
+permissions:
+  contents: read
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Archive tracked game source only
+        run: git archive --format=tar.gz -o /tmp/missions-baseline.tgz HEAD web server tools docs .github/workflows
+      - uses: actions/upload-artifact@v4
+        with:
+          name: missions-baseline
+          path: /tmp/missions-baseline.tgz
+          retention-days: 1

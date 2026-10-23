@@ -9,7 +9,9 @@ const POLISH_MAX_SAVE_BYTES:=13107200
 static func valid(data:Variant)->bool:
 	if not data is Dictionary or data.get("version")!=POLISH_VERSION or not data.get("state") is Dictionary:return false
 	var runtime:Variant=data.state.get("companion_runtime")
-	if not runtime is Dictionary or (runtime as Dictionary).size()!=1 or not (runtime as Dictionary).get("summoned") is bool:return false
+	if not runtime is Dictionary:return false
+	var runtime_dict:=runtime as Dictionary
+	if runtime_dict.size()!=1 or not runtime_dict.get("summoned") is bool:return false
 	var base:Dictionary=data.duplicate(true)
 	base.version=LivingBestiarySave.LIVING_VERSION
 	base.state.erase("companion_runtime")

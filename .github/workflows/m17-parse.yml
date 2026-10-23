@@ -1,0 +1,20 @@
+name: M17 Magic Parser Diagnostic
+on:
+  push:
+    branches: [ai/primalbound-world-m17]
+permissions:
+  contents: read
+jobs:
+  parse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot
+        shell: bash
+        run: |
+          curl -Lf -o /tmp/g.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          unzip -q /tmp/g.zip -d /tmp/g
+          sudo install /tmp/g/Godot*linux.x86_64 /usr/local/bin/godot
+      - name: Parse MagicCatalog directly
+        run: godot --headless --path . --script res://tests/magic_parse.gd

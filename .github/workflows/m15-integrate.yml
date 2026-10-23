@@ -1,0 +1,100 @@
+name: Integrate verified M15 source
+on:
+  push:
+    branches: [ai/primalbound-world-m15]
+    paths:
+      - .github/m15-source.part0
+      - .github/m15-source.part1
+      - .github/m15-source.part2
+      - .github/m15-source.part3
+      - .github/m15-source.part4
+      - .github/m15-source.part5
+      - .github/m15-source.part6
+      - .github/workflows/m15-integrate.yml
+permissions:
+  contents: write
+concurrency:
+  group: world-m15-integration
+  cancel-in-progress: false
+jobs:
+  integrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Verify and apply exact M15 source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 0dd9658c326e5dc62a61c578cd516fffd2d9e03e
+          cat .github/m15-source.part0 .github/m15-source.part1 .github/m15-source.part2 .github/m15-source.part3 .github/m15-source.part4 .github/m15-source.part5 .github/m15-source.part6 | base64 -d > /tmp/m15payload.tar.xz
+          echo '5256d98db122db162f27abdc1f701a1dedc23014e0f3ae976f954354ebc7ef4a  /tmp/m15payload.tar.xz' | sha256sum -c -
+          rm -rf /tmp/m15src
+          mkdir -p /tmp/m15src
+          tar -xJf /tmp/m15payload.tar.xz -C /tmp/m15src
+          python3 - <<'PY'
+          from pathlib import Path
+          expected = {
+            'README.md',
+            'docs/BUILD_STATUS.md',
+            'docs/PLAYTEST_M15.md',
+            'project.godot',
+            'scenes/frontier_stronghold.tscn',
+            'scripts/bootstrap.gd',
+            'scripts/equipment/gear_catalog.gd',
+            'scripts/equipment/gear_hud.gd',
+            'scripts/equipment/gear_player.gd',
+            'scripts/equipment/gear_save.gd',
+            'scripts/equipment/gear_state.gd',
+            'scripts/equipment/gear_visual.gd',
+            'scripts/frontier_stronghold/frontier_stronghold_art.gd',
+            'scripts/frontier_stronghold/frontier_stronghold_catalog.gd',
+            'scripts/frontier_stronghold/frontier_stronghold_hud.gd',
+            'scripts/frontier_stronghold/frontier_stronghold_save.gd',
+            'scripts/frontier_stronghold/frontier_stronghold_state.gd',
+            'scripts/frontier_stronghold/frontier_stronghold_world.gd',
+            'scripts/package_m15.py',
+            'scripts/verify_m15.py',
+            'tests/frontier_stronghold_capture.gd',
+            'tests/frontier_stronghold_reload.gd',
+            'tests/frontier_stronghold_test.gd',
+            'tests/wasd_test.gd'
+          }
+          root = Path('/tmp/m15src')
+          found = {str(p.relative_to(root)) for p in root.rglob('*') if p.is_file()}
+          assert found == expected, (sorted(found-expected), sorted(expected-found))
+          for rel in sorted(expected):
+              target = Path(rel)
+              target.parent.mkdir(parents=True, exist_ok=True)
+              target.write_bytes((root/rel).read_bytes())
+          print('Applied', len(expected), 'verified M15 source files.')
+          PY
+      - name: Install pinned Godot
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -Lf --retry 3 -o /tmp/godot.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          echo 'cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  /tmp/godot.zip' | sha256sum -c -
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          sudo install /tmp/godot/Godot*linux.x86_64 /usr/local/bin/godot
+      - name: Repeat all source and persistence checks before commit
+        run: python3 scripts/verify_m15.py
+      - name: Commit verified source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add README.md docs/BUILD_STATUS.md docs/PLAYTEST_M15.md project.godot scenes/frontier_stronghold.tscn scripts/bootstrap.gd scripts/equipment scripts/frontier_stronghold scripts/package_m15.py scripts/verify_m15.py tests/frontier_stronghold_capture.gd tests/frontier_stronghold_reload.gd tests/frontier_stronghold_test.gd tests/wasd_test.gd
+          git rm .github/m15-source.part0 .github/m15-source.part1 .github/m15-source.part2 .github/m15-source.part3 .github/m15-source.part4 .github/m15-source.part5 .github/m15-source.part6
+          git config user.name 'Primalbound Build'
+          git config user.email 'primalbound-build@users.noreply.github.com'
+          git commit -m 'feat(world): M15 Strongholds & Style tiered melee arsenal and fortifications'
+          test "$(git ls-remote origin refs/heads/ai/primalbound-world-m15 | cut -f1)" = "$GITHUB_SHA"
+          git push origin HEAD:refs/heads/ai/primalbound-world-m15
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: PrimalboundWorld-M15-Integration-Test-Logs
+          path: reports/*.log
+          retention-days: 7

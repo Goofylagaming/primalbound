@@ -20,8 +20,8 @@ function send(s=fresh(),route='fernwood-foraging',crew=['raptor'],time=now){
 }
 function freeze(o){if(o&&typeof o==='object'){Object.freeze(o);for(const v of Object.values(o))freeze(v);}return o;}
 test('four bounded routes retain original edition-one supply definitions',()=>{
- assert.equal(SANCTUARY_MISSIONS.length,4);assert.deepEqual(SANCTUARY_MISSIONS.map(m=>m.minutes),[15,30,60,120]);
- assert.deepEqual(SANCTUARY_MISSIONS.map(m=>m.stage),[1,51,251,1001]);
+ assert.equal(SANCTUARY_MISSIONS.length,8);assert.deepEqual(SANCTUARY_MISSIONS.map(m=>m.minutes),[15,30,60,120,240,480,240,480]);
+ assert.deepEqual(SANCTUARY_MISSIONS.map(m=>m.stage),[1,51,251,1001,2001,4001,6001,8001]);
  for(const m of SANCTUARY_MISSIONS)assert.deepEqual(Object.keys(m.reward),['bones','herbs','stones']);
 });
 test('old saves receive no retroactive supplies, assignments or completion credit',()=>{
@@ -172,5 +172,21 @@ test('Sanctuary filters separate active, reserved and available companions',()=>
  assert.equal(sanctuaryView(r.save,{filter:'Active pack'}).total,1);
 });
 test('new campaigns never inherit missions or completed slot unlocks',()=>{
- const s=newSave(now);assert.deepEqual(s.missions,{version:1,completed:0,next:1,active:[]});assert.equal(missionView(s,now).slots,1);
+ const s=newSave(now);assert.equal(s.missions.version,1);assert.equal(s.missions.completed,0);assert.equal(s.missions.next,1);assert.deepEqual(s.missions.active,[]);assert.ok(Object.values(s.missions.routes).every(n=>n===0));assert.equal(missionView(s,now).slots,1);
+});
+
+test('long expedition routes require both campaign progress and mission experience',()=>{
+ const s=fresh();s.stage=9001;s.missions.completed=9;assert.equal(quoteMission(s,'amber-survey',['raptor'],species,now).ok,false);
+ s.missions.completed=10;assert.equal(quoteMission(s,'amber-survey',['raptor'],species,now).ok,true);
+ s.missions.completed=49;assert.equal(quoteMission(s,'prime-frontier',['raptor'],species,now).ok,false);
+ s.missions.completed=50;assert.equal(quoteMission(s,'prime-frontier',['raptor'],species,now).ok,true);
+});
+
+test('route mastery improves only future dispatch returns at five fifteen and thirty collections',()=>{
+ const s=fresh();s.stage=9001;s.missions.completed=50;for(const runs of [0,4,5,14,15,29,30,100]){s.missions.routes['fernwood-foraging']=runs;const q=quoteMission(s,'fernwood-foraging',['raptor'],species,now),m=missionMastery(s,'fernwood-foraging');assert.equal(q.breakdown.mastery,m.bonus);assert.equal(m.bonus,[0,0,5,5,10,10,15,15][[0,4,5,14,15,29,30,100].indexOf(runs)]);}
+});
+
+test('collecting a route increments its mastery once and dispatched rewards remain fixed',()=>{
+ const s=fresh(),first=send(s),before=first.reward;first.save.missions.routes['fernwood-foraging']=30;
+ const collected=collectMissions(first.save,first.job.id,now+15*minute);assert.equal(collected.ok,true);assert.deepEqual(collected.reward,before);assert.equal(collected.save.missions.routes['fernwood-foraging'],31);
 });

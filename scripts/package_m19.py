@@ -46,7 +46,7 @@ def main():
  with zipfile.ZipFile(BUILD/'PrimalboundWorld-Windows-M19.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
   for name in dict.fromkeys(names):z.write(BUILD/name,name)
  subprocess.run(['git','archive','--format=zip','--prefix=PrimalboundWorld-M19/','-o',str(BUILD/'PrimalboundWorld-M19-Source.zip'),'HEAD'],cwd=ROOT,check=True)
- manifest={'commit':commit,'baseline':'M18_VERIFIED_HEAD','exe_sha256':digest,'source_suites':len(CHECKS),'windows_suites':len(CHECKS) if a.finalize else 0,'godot':'4.7.2.stable','artifacts':{}}
+ manifest={'commit':commit,'baseline':'768f6d2b24d2747d6053cfd24f0c6d50ffc32124','exe_sha256':digest,'source_suites':len(CHECKS),'windows_suites':len(CHECKS) if a.finalize else 0,'godot':'4.7.2.stable','artifacts':{}}
  for name in ['PrimalboundWorld-Windows-M19.zip','PrimalboundWorld-M19-Source.zip']:manifest['artifacts'][name]=hashlib.sha256((BUILD/name).read_bytes()).hexdigest()
  (REPORTS/'M19-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
  with zipfile.ZipFile(BUILD/'PrimalboundWorld-M19-Verification.zip','w',zipfile.ZIP_DEFLATED) as z:

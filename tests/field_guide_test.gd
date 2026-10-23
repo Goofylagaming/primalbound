@@ -62,7 +62,10 @@ func unit_tests()->void:
  s.companion_xp["cinder"]=800
  s.sync_companion_codex(false)
  check(int(s.codex_entry("tyrannosaurus").best_level)>1 and int(s.codex_entry("tyrannosaurus").best_growth)>5,"best companion level/growth update from XP")
- s.landmarks.assign([0,1,2]);s.dungeon_claims.assign([0])
+ for region in range(3):
+  s.visit_map(1,region)
+  check(s.discover_map(1,region),"Tier 1 landmark research recorded through real map API: "+str(region))
+ check(s.clear_map_dungeon(1,0),"Tier 1 dungeon clear recorded through real map API")
  check(s.claim_companion("tide").contains("joined"),"Tide can still join the World roster")
  var unmapped:=s.unmapped_companions()
  check(unmapped.size()==1 and unmapped[0].id=="tide","unmapped World companion is listed separately from stable Web species")

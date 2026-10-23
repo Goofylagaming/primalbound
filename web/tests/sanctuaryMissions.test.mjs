@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newSave,restore,species,encounters,biomes} from '../src/game.js';
-import {SANCTUARY_MISSIONS,freshMissions,normalizeMissions,restoreMissions,missionSlots,missionAwayIds,missionCrewReason,missionView,quoteMission,dispatchMission,recallMission,missionJobToken,collectMissions,missionPartyConflict} from '../src/sanctuaryMissions.js';
+import {SANCTUARY_MISSIONS,freshMissions,normalizeMissions,restoreMissions,missionSlots,missionAwayIds,missionCrewReason,missionView,quoteMission,dispatchMission,recallMission,missionJobToken,collectMissions,missionPartyConflict,missionMastery} from '../src/sanctuaryMissions.js';
 import {togglePackMember,storePackPreset,applyPackPreset,packPresetsView} from '../src/packPresets.js';
 import {breedingPlan,breedEgg} from '../src/breeding.js';
 import {createBattle} from '../src/combatV2.js';
@@ -51,7 +51,7 @@ test('growth, preferred role and pair bonuses are exact, capped and rounded down
  const s=fresh();for(const d of s.dinos)d.level=100;
  const defs=species.map(d=>({...d,role:'Support'}));
  const q=quoteMission(s,'fernwood-foraging',['rex','raptor'],defs,now);
- assert.equal(q.bonus,40);assert.deepEqual(q.breakdown,{growth:20,role:10,team:10});assert.deepEqual(q.reward,{bones:56,herbs:8,stones:0});
+ assert.equal(q.bonus,40);assert.deepEqual(q.breakdown,{growth:20,role:10,team:10,mastery:0});assert.deepEqual(q.reward,{bones:56,herbs:8,stones:0});
  const one=quoteMission(s,'fernwood-foraging',['rex'],defs,now);assert.equal(one.bonus,25);
 });
 test('dispatch confirmation rejects stale crew stats, terms and tokens',()=>{

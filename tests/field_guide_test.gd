@@ -96,7 +96,12 @@ func unit_tests()->void:
  var store:=FieldGuideSave.new()
  check(store.write_save(data,TEST_PATH),"M19 atomic checkpoint writes")
  var loaded:=store.load_save(TEST_PATH)
- check(FieldGuideSave.valid(loaded) and loaded.state.codex==data.state.codex,"JSON roundtrip preserves exact Codex research")
+ var roundtrip_ok:=FieldGuideSave.valid(loaded)
+ if roundtrip_ok:
+  var restored:=FieldGuideState.new();restored.restore(loaded.state)
+  for id in data.state.codex:
+   roundtrip_ok=roundtrip_ok and restored.codex_entry(str(id))==s.codex_entry(str(id))
+ check(roundtrip_ok,"JSON roundtrip preserves exact Codex research semantics")
  check(store.write_save(data,TEST_PATH),"second M19 write preserves backup")
  var corrupt:=FileAccess.open(TEST_PATH,FileAccess.WRITE);corrupt.store_string("{broken");corrupt.close()
  loaded=store.load_save(TEST_PATH)

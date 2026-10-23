@@ -1,7 +1,7 @@
 extends Node
 
 func _ready() -> void:
-	for mode in ["workshop-test", "workshop-reload", "workshop-capture", "magic-test", "magic-reload", "magic-capture", "ranged-test", "ranged-reload", "ranged-capture", "frontier-stronghold-test", "frontier-stronghold-reload", "frontier-stronghold-capture", "frontier-siege-test", "frontier-siege-reload", "frontier-siege-capture", "frontier-trade-test", "frontier-trade-reload", "frontier-trade-capture", "frontier-home-test", "frontier-home-reload", "frontier-home-capture", "settlement-test", "settlement-reload", "settlement-capture", "homestead-test", "homestead-reload", "homestead-capture", "wasd-test", "riding-test", "riding-reload", "riding-capture", "squad-test", "squad-reload", "squad-capture", "gear-test", "gear-reload", "gear-capture", "expedition-test", "expedition-reload", "expedition-capture", "expedition-travel-test"]:
+	for mode in ["field-guide-test", "field-guide-reload", "field-guide-capture", "workshop-test", "workshop-reload", "workshop-capture", "magic-test", "magic-reload", "magic-capture", "ranged-test", "ranged-reload", "ranged-capture", "frontier-stronghold-test", "frontier-stronghold-reload", "frontier-stronghold-capture", "frontier-siege-test", "frontier-siege-reload", "frontier-siege-capture", "frontier-trade-test", "frontier-trade-reload", "frontier-trade-capture", "frontier-home-test", "frontier-home-reload", "frontier-home-capture", "settlement-test", "settlement-reload", "settlement-capture", "homestead-test", "homestead-reload", "homestead-capture", "wasd-test", "riding-test", "riding-reload", "riding-capture", "squad-test", "squad-reload", "squad-capture", "gear-test", "gear-reload", "gear-capture", "expedition-test", "expedition-reload", "expedition-capture", "expedition-travel-test"]:
 		if OS.get_cmdline_user_args().has("--"+mode):
 			var path: String = "res://tests/" + mode.replace("-", "_") + ".gd"
 			var runner := load(path) as Script
@@ -38,4 +38,4 @@ func _ready() -> void:
 	elif OS.get_cmdline_user_args().has("--capture"):
 		add_child(load("res://tests/capture.gd").new())
 	else:
-		add_child(load("res://scenes/workshop.tscn").instantiate())
+		add_child(load("res://scenes/field_guide.tscn").instantiate())

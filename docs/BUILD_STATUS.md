@@ -1,3 +1,24 @@
+# Primalbound World M19 build status
+
+Milestone: M19 / Explorer Field Guide
+
+M19 retains the complete M18 Workshop, M17 Magic, M16 Ranged, Melee, 200-map settlement network, strongholds, raids, caravans, mounts, companion summon/dismiss and progression stack.
+
+New systems:
+- 21 shared stable species IDs;
+- sparse per-species research records;
+- discovered / owned / missing / mastered tracking;
+- companion best level and growth records;
+- explicit normal/hybrid metadata;
+- physical tracks and nests on outdoor expedition maps;
+- Field Guide Journal tab and full species-detail modal;
+- future-ready seen/fought/defeated/recruited/hatched/mutant event hooks;
+- separate user://m19_progress.json with explicit M18 import.
+
+M19 deliberately leaves World companions without a legitimate shared Web ID unmapped rather than inventing a conflicting ID.
+
+---
+
 # Primalbound World M18 build status
 
 Milestone: M18 / Workshop Orders

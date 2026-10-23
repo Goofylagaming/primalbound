@@ -1,3 +1,21 @@
+# Primalbound World M19 — Explorer Field Guide
+
+M19 builds on M18 Workshop Orders and turns the existing Expedition Journal into a persistent creature-research system.
+
+- 21 stable species IDs mirrored from the existing Web registry.
+- MISSING / SIGHTED / STUDIED / FOUGHT / DEFEATED / RECRUITED / HATCHED / MASTERED research progression.
+- Physical tracks and nests on every outdoor expedition map.
+- J opens the travel-accessible Field Guide tab; full species entries open from the Journal.
+- Diet, role, social style, original World ability reference, normal/hybrid flag and research evidence.
+- Owned/discovered/missing state plus best companion level and growth.
+- Honest World-only/unmapped companion section instead of inventing conflicting Web IDs.
+- Separate M19 saves with safe M18 import.
+- M18 G summon/dismiss companion QoL remains intact.
+
+Read docs/PLAYTEST_M19.md for Field Guide rules, shared-ID behavior and migration details.
+
+---
+
 # Primalbound World M18 — Workshop Orders
 
 M18 builds on verified M17 Aetherbound and turns player crafting into physical, timed settlement production.

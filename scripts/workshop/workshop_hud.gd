@@ -100,7 +100,7 @@ func _collect_workshop(index:int)->void:
 func refresh()->void:
  super.refresh()
  if not is_instance_valid(adventure) or not is_instance_valid(summon_button):return
- var summoned:=adventure.companion_is_summoned()
+ var summoned:bool=bool(adventure.companion_is_summoned())
  summon_button.text="DISMISS [G]" if summoned else "SUMMON [G]"
  summon_button.disabled=adventure.is_riding() or adventure.transitioning or adventure.pending_spawn or get_tree().paused
  if not summoned and not adventure.is_riding():

@@ -1,5 +1,6 @@
 """Publish verified binary artifacts only; never check out a milestone branch."""
 import hashlib
+import base64
 import io
 import json
 import os
@@ -107,13 +108,18 @@ def main():
     windows = download(available[win_name], win_name + '.zip')
     verification = download(available[proof_name], proof_name + '.zip')
     validate(windows, verification, number, run['head_sha'])
+    readme = api(f'repos/{SOURCE}/contents/README.md?ref={run["head_sha"]}')
+    readme_text = base64.b64decode(readme['content']).decode('utf-8')
+    first_section = re.split(r'\n(?:---|##? )', readme_text, maxsplit=1)[0]
+    bullets = [line.strip() for line in first_section.splitlines() if line.startswith('- ')][:3]
+    patch_notes = '\n'.join(bullets) + '\n\n' if bullets else ''
     tag = f'm{number}-build-{run_id}'
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
         (root / ASSET).write_bytes(windows)
         (root / 'SHA256SUMS.txt').write_text(hashlib.sha256(windows).hexdigest() + '  ' + ASSET + '\n')
         notes = root / 'notes.md'
-        notes.write_text(f'## Primalbound World M{number} — Windows playtest\n\nDownload **{ASSET}**, extract the whole ZIP, and run **PrimalboundWorld.exe**. No Godot installation is needed.\n\nRead PLAYTEST.txt for controls, save migration and known limits. This is a development playtest.\n\nSource and packaged Windows verification passed for build `{run["head_sha"]}`. A SHA-256 checksum is attached.\n\nUpdates replace the latest download link; existing installations do not update themselves.\n', encoding='utf-8')
+        notes.write_text(f'## Primalbound World M{number} — Windows playtest\n\n{patch_notes}Download **{ASSET}**, extract the whole ZIP, and run **PrimalboundWorld.exe**. No Godot installation is needed.\n\nRead PLAYTEST.txt for controls, save migration and known limits. This is a development playtest.\n\nSource and packaged Windows verification passed for build `{run["head_sha"]}`. A SHA-256 checksum is attached.\n\nUpdates replace the latest download link; existing installations do not update themselves.\n', encoding='utf-8')
         existing = next((r for r in releases if r['tag_name'] == tag), None)
         if existing is None:
             gh('release', 'create', tag, '--repo', DEST, '--draft', '--title', f'Primalbound World M{number} — Windows playtest', '--notes-file', str(notes), public=True)

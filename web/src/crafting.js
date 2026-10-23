@@ -50,7 +50,15 @@ export function normalizeWorkshop(raw){
  const result={serial:int(raw?.serial,1000000000),tonics:int(raw?.tonics,1000000),job:null,queue:[],goal:null};
  const goal=raw?.goal;
  if(RECIPES.some(r=>r.id===goal?.recipeId)&&CRAFT_QUANTITIES.includes(goal.quantity))result.goal={recipeId:goal.recipeId,quantity:goal.quantity};
- const source=Array.isArray(raw?.queue)?raw.queue:(raw?.job?[raw.job]:[]);
+ const hasQueue=Array.isArray(raw?.queue);
+ const source=hasQueue?raw.queue:(raw?.job?[raw.job]:[]);
+ // The legacy job field remains a tamper-protected alias for queue slot one.
+ // If an imported save supplies both and they disagree, discard reward-bearing work.
+ if(hasQueue&&raw?.job!==undefined){
+  const alias=raw.job===null?null:validJob(raw.job,result.serial);
+  const first=source[0]?validJob(source[0],result.serial):null;
+  if((raw.job!==null&&!alias)||Boolean(alias)!==Boolean(first)||(alias&&first&&alias.id!==first.id))return result;
+ }
  const seen=new Set();
  for(const candidate of source.slice(0,CRAFTING_QUEUE_MAX)){
   const job=validJob(candidate,result.serial);
@@ -140,7 +148,6 @@ export function collectCrafting(save,expectedId,now=Date.now()){
 export function cancelCrafting(save,expectedId,now=Date.now()){
  const work=normalizeWorkshop(save.workshop),index=work.queue.findIndex(j=>j.id===expectedId),j=work.queue[index];
  if(!j)return {ok:false,reason:'This order no longer exists.'};
- if(j.readyAt<=now)return {ok:false,reason:'This order is complete. Collect it instead of cancelling it.'};
  const recipe=RECIPES.find(x=>x.id===j.recipeId),refund=Object.fromEntries(Object.entries(recipe.cost).map(([k,v])=>[k,v*j.quantity]));
  if(!finiteBalances(save)||save.bones+refund.bones>Number.MAX_SAFE_INTEGER||save.idle.herbs+refund.herbs>Number.MAX_SAFE_INTEGER||save.idle.stones+refund.stones>Number.MAX_SAFE_INTEGER)return {ok:false,reason:'Invalid resource balances. Order preserved.'};
  const queue=work.queue.filter((_,i)=>i!==index);

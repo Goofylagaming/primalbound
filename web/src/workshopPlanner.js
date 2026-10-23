@@ -18,12 +18,12 @@ export function recipeCategory(recipe){
  return recipe?.gear?gearDefinition(recipe.gear)?.slot:recipe?.output==='tonic'?'tonic':'upgrade';
 }
 export function recipeBook(save,{search='',category='all',status='all'}={},now=Date.now()){
- const level=skillProgress(save.campSkills?.skills?.crafting).level;
+ const level=skillProgress(save.campSkills?.skills?.crafting).level,work=normalizeWorkshop(save.workshop);
  const query=String(search).trim().toLowerCase().slice(0,160);
  return RECIPES.map((recipe,index)=>{
   const gear=recipe.gear?gearDefinition(recipe.gear):null,kind=recipeCategory(recipe);
   const unlocked=Number.isSafeInteger(save.stage)&&save.stage>=recipe.stage&&level>=recipe.level;
-  return {recipe,gear,kind,unlocked,craftable:craftingQuote(save,recipe.id,1,now).ok,index};
+  return {recipe,gear,kind,unlocked,craftable:work.queue.length===0&&craftingQuote(save,recipe.id,1,now).ok,index};
  }).filter(row=>(category==='all'||row.kind===category)&&
   (status==='all'||status==='unlocked'&&row.unlocked||status==='ready'&&row.craftable)&&
   `${row.recipe.name} ${row.recipe.description} ${row.gear?.rarity||''}`.toLowerCase().includes(query))
@@ -64,7 +64,7 @@ export function craftingPlan(save,recipeId,quantity,now=Date.now()){
    afterCollection:validBalance?Math.max(0,Math.ceil(needed-held-(pending[m.id]||0))):needed,source:sources[0]||null};
  });
  const gear=quote.recipe.gear?gearDefinition(quote.recipe.gear):null;
- const largest=[...CRAFT_QUANTITIES].reverse().find(n=>craftingQuote(save,recipeId,n,now).ok)||0;
+ const largest=work.queue.length?0:([...CRAFT_QUANTITIES].reverse().find(n=>craftingQuote(save,recipeId,n,now).ok)||0);
  return {valid:true,quote,recipe:quote.recipe,quantity,materials,gear,
   stats:gear?itemNumbers({baseId:gear.id,level:1}):null,
   materialReady:materials.every(m=>m.validBalance&&m.missing===0),largest,

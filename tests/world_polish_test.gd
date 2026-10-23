@@ -61,6 +61,7 @@ func catalog_tests()->void:
 		ammo_names.append(str(data.name))
 	for expected in ["Flight Shafts","Latch Darts","Whisper Charges","Talon Charges","Skyspine Charges"]:
 		check(ammo_names.any(func(name:String):return name.contains(expected)),"HUD source includes "+expected)
+	hud.free()
 
 func run()->void:
 	print("[Primalbound World] M20.1 Field Clarity regression")

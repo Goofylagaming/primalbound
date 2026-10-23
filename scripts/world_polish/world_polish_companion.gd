@@ -35,15 +35,15 @@ func follow_destination(fighting:bool,enemy:Node3D)->Vector3:
 	return player.global_position+player.global_transform.basis*anchor
 
 func recovery_destination()->Vector3:
-	var safe:=safe_summon_position()
+	var safe:Vector3=safe_summon_position()
 	if safe.is_finite():return safe
 	return player.global_position+player.global_transform.basis*Vector3(0,0,6.0)
 
 func safe_summon_position()->Vector3:
 	if not is_instance_valid(player):return Vector3(INF,INF,INF)
 	for local in SUMMON_CANDIDATES:
-		var desired:=player.global_position+player.global_transform.basis*local
-		var candidate:=WorldNavigation.nearest(self,desired)
+		var desired:Vector3=player.global_position+player.global_transform.basis*(local as Vector3)
+		var candidate:Vector3=WorldNavigation.nearest(self,desired)
 		if not candidate.is_finite() or candidate.distance_to(desired)>3.0:continue
 		candidate+=Vector3(0,0.1,0)
 		if candidate.distance_to(player.global_position)<2.4:continue

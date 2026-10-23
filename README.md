@@ -1,3 +1,18 @@
+# Primalbound World M20 — Living Bestiary
+
+M20 turns M19's Field Guide into live field research.
+
+- Two roaming stable-ID research creatures on every outdoor expedition map.
+- Automatic Sighted research at roughly 16 metres.
+- Attacking records Fought; defeating records Defeated.
+- Field specimen defeats never advance campaign stages or duplicate campaign rewards.
+- M19 tracks/nests, stable Web IDs, Field Guide Journal, Workshops, Magic, Ranged, Melee and companion summon/dismiss are retained.
+- Separate M20 checkpoint with explicit safe M19 import.
+
+Read docs/PLAYTEST_M20.md for encounter and migration rules.
+
+---
+
 # Primalbound World M19 — Explorer Field Guide
 
 M19 builds on M18 Workshop Orders and turns the existing Expedition Journal into a persistent creature-research system.

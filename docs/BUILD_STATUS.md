@@ -1,3 +1,18 @@
+# Primalbound World M20 build status
+
+Milestone: M20 / Living Bestiary
+
+New layer over M19:
+- two roaming research creatures per outdoor map;
+- automatic stable-ID sightings;
+- fought/defeated Codex hooks from real combat;
+- dedicated research defeat path that never changes campaign stages;
+- separate user://m20_progress.json with explicit M19 import.
+
+All M19-and-older systems remain in the regression stack.
+
+---
+
 # Primalbound World M19 build status
 
 Milestone: M19 / Explorer Field Guide

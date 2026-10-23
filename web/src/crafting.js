@@ -32,41 +32,78 @@ export const RECIPES=[
  {id:'crown-kit',name:'Prime Crown',level:50,stage:220,seconds:600,xp:500,cost:{bones:10000,herbs:120,stones:180},gear:'prime-crown',description:'The master workshop’s standard legendary relic. Crafting at level 50 still earns mastery actions.'}
 ];
 const int=(value,max)=>Number.isSafeInteger(value)&&value>=0?Math.min(max,value):0;
-export const freshWorkshop=()=>({serial:0,tonics:0,job:null,goal:null});
+export const CRAFTING_QUEUE_MAX=3;
+export const freshWorkshop=()=>({serial:0,tonics:0,job:null,queue:[],goal:null});
+function validJob(raw,serialLimit){
+ const r=RECIPES.find(x=>x.id===raw?.recipeId);
+ if(!r||!CRAFT_QUANTITIES.includes(raw.quantity)||!Number.isSafeInteger(raw.startedAt)||raw.startedAt<0||
+  !Number.isSafeInteger(raw.serial)||raw.serial<1||raw.serial>serialLimit)return null;
+ const benchLevel=raw.benchLevel===undefined?0:raw.benchLevel;
+ if(!Number.isSafeInteger(benchLevel)||benchLevel<0||benchLevel>3)return null;
+ const allowed=[0,5,10,15].map(percent=>craftingDuration(r.seconds*1000,percent,benchLevel));
+ if(!allowed.includes(raw.unitMs))return null;
+ const id='order-'+raw.serial+'-'+raw.startedAt.toString(36);
+ if(raw.id!==id||!Number.isSafeInteger(raw.readyAt)||raw.readyAt!==raw.startedAt+raw.unitMs*raw.quantity)return null;
+ return {id,serial:raw.serial,recipeId:r.id,quantity:raw.quantity,startedAt:raw.startedAt,unitMs:raw.unitMs,readyAt:raw.readyAt,...(benchLevel?{benchLevel}:{})};
+}
 export function normalizeWorkshop(raw){
- const result={serial:int(raw?.serial,1000000000),tonics:int(raw?.tonics,1000000),job:null,goal:null};
+ const result={serial:int(raw?.serial,1000000000),tonics:int(raw?.tonics,1000000),job:null,queue:[],goal:null};
  const goal=raw?.goal;
  if(RECIPES.some(r=>r.id===goal?.recipeId)&&CRAFT_QUANTITIES.includes(goal.quantity))result.goal={recipeId:goal.recipeId,quantity:goal.quantity};
- const j=raw?.job,r=RECIPES.find(x=>x.id===j?.recipeId);
- if(!r||!CRAFT_QUANTITIES.includes(j.quantity)||!Number.isSafeInteger(j.startedAt)||j.startedAt<0||!Number.isSafeInteger(j.serial)||j.serial<1||j.serial>result.serial)return result;
- const benchLevel=j.benchLevel===undefined?0:j.benchLevel;
- if(!Number.isSafeInteger(benchLevel)||benchLevel<0||benchLevel>3)return result;
- const allowed=[0,5,10,15].map(percent=>craftingDuration(r.seconds*1000,percent,benchLevel));
- if(!allowed.includes(j.unitMs))return result;
- const id=`order-${j.serial}-${j.startedAt.toString(36)}`;
- if(j.id!==id||!Number.isSafeInteger(j.readyAt)||j.readyAt!==j.startedAt+j.unitMs*j.quantity)return result;
- result.job={id,serial:j.serial,recipeId:r.id,quantity:j.quantity,startedAt:j.startedAt,unitMs:j.unitMs,readyAt:j.readyAt,...(benchLevel?{benchLevel}:{})};
+ const source=Array.isArray(raw?.queue)?raw.queue:(raw?.job?[raw.job]:[]);
+ const seen=new Set();
+ for(const candidate of source.slice(0,CRAFTING_QUEUE_MAX)){
+  const job=validJob(candidate,result.serial);
+  if(!job||seen.has(job.serial))continue;
+  seen.add(job.serial);result.queue.push(job);
+ }
+ result.queue.sort((a,b)=>a.serial-b.serial);
+ result.job=result.queue[0]||null;
  return result;
 }
+export function workshopQueueSlots(save){
+ const level=skillProgress(normalizeCampSkills(save.campSkills).skills.crafting).level,bench=facilityLevel(save,'workbench');
+ if(level>=30&&bench>=2)return 3;
+ if(level>=15||bench>=1)return 2;
+ return 1;
+}
+export function workshopQueueView(save,now=Date.now()){
+ const work=normalizeWorkshop(save.workshop),slots=workshopQueueSlots(save);
+ const queue=work.queue.map((job,index)=>{
+  const recipe=RECIPES.find(r=>r.id===job.recipeId),ready=job.readyAt<=now,started=job.startedAt<=now;
+  const progress=ready?100:started?Math.max(0,Math.min(100,(now-job.startedAt)/(job.readyAt-job.startedAt)*100)):0;
+  return {...job,recipe,index,ready,started,status:ready?'ready':started?'crafting':'queued',progress,nextMs:ready?0:started?job.readyAt-now:job.startedAt-now};
+ });
+ return {work,slots,queue,used:queue.length,free:Math.max(0,slots-queue.length),ready:queue.filter(j=>j.ready)};
+}
 const finiteBalances=save=>[save?.bones,save?.idle?.herbs??0,save?.idle?.stones??0].every(x=>Number.isFinite(x)&&x>=0&&x<=Number.MAX_SAFE_INTEGER);
+function reservedOutputs(work){
+ return work.queue.reduce((totals,job)=>{
+  const r=RECIPES.find(x=>x.id===job.recipeId);
+  if(r?.gear)totals.gear+=job.quantity;
+  if(r?.output==='tonic')totals.tonics+=job.quantity;
+  return totals;
+ },{gear:0,tonics:0});
+}
 export function craftingQuote(save,recipeId,quantity,now=Date.now()){
  const r=RECIPES.find(x=>x.id===recipeId);
  if(!r||!CRAFT_QUANTITIES.includes(quantity))return {ok:false,reason:'Choose a recipe and a quantity of 1, 5 or 10.'};
  const state=normalizeCampSkills(save.campSkills),work=normalizeWorkshop(save.workshop),level=skillProgress(state.skills.crafting).level;
  const mastery=masteryProgress(state.skills.crafting),cost=Object.fromEntries(Object.entries(r.cost).map(([k,v])=>[k,v*quantity]));
- const benchLevel=facilityLevel(save,'workbench');
- const unitMs=craftingDuration(r.seconds*1000,mastery.craftPercent,benchLevel);
- const missing=[];
- if(work.job)missing.push('Collect or cancel your current order first.');
- if(level<r.level)missing.push(`Requires Crafting level ${r.level}.`);
+ const benchLevel=facilityLevel(save,'workbench'),slots=workshopQueueSlots(save),reserved=reservedOutputs(work);
+ const unitMs=craftingDuration(r.seconds*1000,mastery.craftPercent,benchLevel),missing=[];
+ if(work.queue.length>=slots)missing.push('Crafting queue full ('+slots+'/'+slots+'). Collect or cancel an order first.');
+ if(level<r.level)missing.push('Requires Crafting level '+r.level+'.');
  if(!Number.isSafeInteger(save.stage)||save.stage<1||save.stage>10001)missing.push('Invalid campaign progress.');
- if(save.stage<r.stage)missing.push(`Requires campaign stage ${r.stage}.`);
+ if(save.stage<r.stage)missing.push('Requires campaign stage '+r.stage+'.');
  if(!finiteBalances(save))missing.push('Invalid resource balances.');
  else if(save.bones<cost.bones||(save.idle.herbs||0)<cost.herbs||(save.idle.stones||0)<cost.stones)missing.push('Not enough Bones, Herbs or Stone.');
- if(r.gear&&(save.inventory?.items?.length||0)+quantity>inventoryCapacity(save))missing.push(`Free ${quantity} gear slot${quantity===1?'':'s'} before starting.`);
- if(r.output==='tonic'&&work.tonics+quantity>1000000)missing.push('Tonic storage is full.');
- if(!Number.isSafeInteger(now)||now<0||!Number.isSafeInteger(now+unitMs*quantity)||work.serial>=1000000000)missing.push('Invalid crafting state.');
- return {ok:missing.length===0,reason:missing.join(' '),recipe:r,cost,quantity,unitMs,benchLevel,masteryPercent:mastery.craftPercent,facilityPercent:5*benchLevel,durationMs:unitMs*quantity,xp:Math.min(r.xp*quantity,xpForLevel(SKILL_CAP)-state.skills.crafting.xp)};
+ if(r.gear&&(save.inventory?.items?.length||0)+reserved.gear+quantity>inventoryCapacity(save))missing.push('Free '+quantity+' gear slot'+(quantity===1?'':'s')+' before adding this queued batch.');
+ if(r.output==='tonic'&&work.tonics+reserved.tonics+quantity>1000000)missing.push('Tonic storage is full.');
+ if(!Number.isSafeInteger(now)||now<0||work.serial>=1000000000)missing.push('Invalid crafting state.');
+ const last=work.queue.at(-1),startedAt=last?Math.max(now,last.readyAt):now,durationMs=unitMs*quantity,readyAt=startedAt+durationMs;
+ if(!Number.isSafeInteger(startedAt)||!Number.isSafeInteger(readyAt))missing.push('Invalid crafting schedule.');
+ return {ok:missing.length===0,reason:missing.join(' '),recipe:r,cost,quantity,unitMs,benchLevel,masteryPercent:mastery.craftPercent,facilityPercent:5*benchLevel,durationMs,startedAt,readyAt,queueLength:work.queue.length,queueSlots:slots,xp:Math.min(r.xp*quantity,xpForLevel(SKILL_CAP)-state.skills.crafting.xp)};
 }
 export function startCrafting(save,recipeId,quantity,now=Date.now(),expectedSerial=save.workshop?.serial??0,expectedReview=null){
  const work=normalizeWorkshop(save.workshop);
@@ -74,38 +111,40 @@ export function startCrafting(save,recipeId,quantity,now=Date.now(),expectedSeri
  const quote=craftingQuote(save,recipeId,quantity,now);
  if(!quote.ok)return quote;
  if(expectedReview!==null&&expectedReview!==craftingReviewKey(quote,work.serial))return {ok:false,reason:'Crafting terms changed. Review the order again.'};
- const serial=work.serial+1,job={id:`order-${serial}-${now.toString(36)}`,serial,recipeId,quantity,startedAt:now,unitMs:quote.unitMs,readyAt:now+quote.durationMs,...(quote.benchLevel?{benchLevel:quote.benchLevel}:{})};
- return {ok:true,quote,job,save:{...save,bones:save.bones-quote.cost.bones,idle:{...save.idle,herbs:save.idle.herbs-quote.cost.herbs,stones:save.idle.stones-quote.cost.stones},workshop:{...work,serial,job}}};
+ const serial=work.serial+1,job={id:'order-'+serial+'-'+quote.startedAt.toString(36),serial,recipeId,quantity,startedAt:quote.startedAt,unitMs:quote.unitMs,readyAt:quote.readyAt,...(quote.benchLevel?{benchLevel:quote.benchLevel}:{})};
+ const queue=[...work.queue,job];
+ return {ok:true,quote,job,save:{...save,bones:save.bones-quote.cost.bones,idle:{...save.idle,herbs:save.idle.herbs-quote.cost.herbs,stones:save.idle.stones-quote.cost.stones},workshop:{...work,serial,queue,job:queue[0]||null}}};
 }
 export function collectCrafting(save,expectedId,now=Date.now()){
- const work=normalizeWorkshop(save.workshop),j=work.job;
- if(!j||j.id!==expectedId)return {ok:false,reason:'This order was already collected or changed.'};
- if(!Number.isSafeInteger(now)||j.readyAt>now)return {ok:false,reason:'Your order is still being crafted.'};
+ const work=normalizeWorkshop(save.workshop),index=work.queue.findIndex(j=>j.id===expectedId),j=work.queue[index];
+ if(!j)return {ok:false,reason:'This order was already collected or changed.'};
+ if(!Number.isSafeInteger(now)||j.readyAt>now)return {ok:false,reason:j.startedAt>now?'This queued order has not started yet.':'Your order is still being crafted.'};
  const r=RECIPES.find(x=>x.id===j.recipeId),quantity=j.quantity;
  let inventory=save.inventory,idle={...save.idle},tonics=work.tonics;
  if(r.gear){
-  if(!Array.isArray(inventory?.items)||inventory.items.length+quantity>inventoryCapacity(save))return {ok:false,reason:`Your order is safe. Free ${quantity} gear slots before collecting.`};
-  const items=Array.from({length:quantity},(_,i)=>({uid:`crafted-${j.id}-${i}`,baseId:r.gear,level:1,obtainedAt:j.readyAt}));
+  if(!Array.isArray(inventory?.items)||inventory.items.length+quantity>inventoryCapacity(save))return {ok:false,reason:'Your completed order is safe. Free '+quantity+' gear slots before collecting.'};
+  const items=Array.from({length:quantity},(_,i)=>({uid:'crafted-'+j.id+'-'+i,baseId:r.gear,level:1,obtainedAt:j.readyAt}));
   if(!gearDefinition(r.gear)||items.some(item=>inventory.items.some(old=>old.uid===item.uid)))return {ok:false,reason:'Crafted gear already exists. Nothing was granted.'};
   inventory={...inventory,items:[...inventory.items,...items]};
  }else if(r.output==='tonic'){
-  if(tonics+quantity>1000000)return {ok:false,reason:'Tonic storage is full. Your order is safe.'};
+  if(tonics+quantity>1000000)return {ok:false,reason:'Tonic storage is full. Your completed order is safe.'};
   tonics+=quantity;
  }else{
   const current=idle[r.output]??0;
   if(!Number.isFinite(current)||current<0||current+quantity>Number.MAX_SAFE_INTEGER)return {ok:false,reason:'Invalid camp upgrade balance.'};
   idle[r.output]=current+quantity;
  }
- const before=normalizeCampSkills(save.campSkills),campSkills=addSkillActions(before,'crafting',r.xp*quantity,quantity);
- return {ok:true,recipe:r,quantity,xp:campSkills.skills.crafting.xp-before.skills.crafting.xp,save:{...save,idle,inventory,
-  campSkills,workshop:{...work,tonics,job:null}}};
+ const before=normalizeCampSkills(save.campSkills),campSkills=addSkillActions(before,'crafting',r.xp*quantity,quantity),queue=work.queue.filter((_,i)=>i!==index);
+ return {ok:true,recipe:r,quantity,xp:campSkills.skills.crafting.xp-before.skills.crafting.xp,completedAt:j.readyAt,save:{...save,idle,inventory,campSkills,workshop:{...work,tonics,queue,job:queue[0]||null}}};
 }
-export function cancelCrafting(save,expectedId){
- const work=normalizeWorkshop(save.workshop),j=work.job;
- if(!j||j.id!==expectedId)return {ok:false,reason:'This order no longer exists.'};
+export function cancelCrafting(save,expectedId,now=Date.now()){
+ const work=normalizeWorkshop(save.workshop),index=work.queue.findIndex(j=>j.id===expectedId),j=work.queue[index];
+ if(!j)return {ok:false,reason:'This order no longer exists.'};
+ if(j.readyAt<=now)return {ok:false,reason:'This order is complete. Collect it instead of cancelling it.'};
  const recipe=RECIPES.find(x=>x.id===j.recipeId),refund=Object.fromEntries(Object.entries(recipe.cost).map(([k,v])=>[k,v*j.quantity]));
  if(!finiteBalances(save)||save.bones+refund.bones>Number.MAX_SAFE_INTEGER||save.idle.herbs+refund.herbs>Number.MAX_SAFE_INTEGER||save.idle.stones+refund.stones>Number.MAX_SAFE_INTEGER)return {ok:false,reason:'Invalid resource balances. Order preserved.'};
- return {ok:true,refund,save:{...save,bones:save.bones+refund.bones,idle:{...save.idle,herbs:save.idle.herbs+refund.herbs,stones:save.idle.stones+refund.stones},workshop:{...work,job:null}}};
+ const queue=work.queue.filter((_,i)=>i!==index);
+ return {ok:true,refund,save:{...save,bones:save.bones+refund.bones,idle:{...save.idle,herbs:save.idle.herbs+refund.herbs,stones:save.idle.stones+refund.stones},workshop:{...work,queue,job:queue[0]||null}}};
 }
 export function useCraftedTonic(save,now=Date.now()){
  const work=normalizeWorkshop(save.workshop),recovery=normalizeRecovery(save.recovery),stamina=settleStamina(save.stamina,now);
@@ -115,11 +154,9 @@ export function useCraftedTonic(save,now=Date.now()){
  if(!gained)return {ok:false,reason:'Stamina already full. Tonic was not used.'};
  return {ok:true,gained,save:{...save,workshop:{...work,tonics:work.tonics-1},recovery:{...recovery,lastBrew:now},stamina:{value:stamina.value+gained,updatedAt:stamina.value+gained===STAMINA_CAP?now:stamina.updatedAt}}};
 }
-
-/** Compare reviewed costs, output and time; changing a balance still rechecks affordability. */
 export function craftingReviewKey(quote,serial){
  if(!quote?.recipe)return null;
- return JSON.stringify([serial,quote.recipe.id,quote.quantity,quote.cost,quote.unitMs,quote.durationMs,quote.xp]);
+ return JSON.stringify([serial,quote.queueLength,quote.queueSlots,quote.recipe.id,quote.quantity,quote.cost,quote.unitMs,quote.durationMs,quote.startedAt,quote.readyAt,quote.xp]);
 }
 /** A planning bookmark only. It never reserves materials or automatically starts an order. */
 export function setCraftingGoal(save,recipeId,quantity=1){

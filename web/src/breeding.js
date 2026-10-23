@@ -31,7 +31,7 @@ export function geneBonuses(dino){
   return acc;
  },{attack:1,hp:1});
 }
-export const freshHatchery=()=>({eggs:[],cooldowns:{},totalHatched:0});
+export const freshHatchery=()=>({eggs:[],cooldowns:{},totalHatched:0,favorites:[]});
 export function normalizeHatchery(raw,validDinoIds){
  const base=freshHatchery();
  if(!raw||typeof raw!=="object")return base;
@@ -48,7 +48,8 @@ export function normalizeHatchery(raw,validDinoIds){
    generation:Math.min(20,Math.max(1,clamp(egg.generation,20)))
  }));
  const cooldowns=Object.fromEntries(Object.entries(raw.cooldowns&&typeof raw.cooldowns==="object"?raw.cooldowns:{}).filter(([id])=>validDinoIds.has(id)).map(([id,end])=>[id,clamp(end,1e15)]));
- return {eggs,cooldowns,totalHatched:clamp(raw.totalHatched,100000)};
+ const favorites=[...new Set((Array.isArray(raw.favorites)?raw.favorites:[]).filter(id=>validDinoIds.has(id)))].slice(0,12);
+ return {eggs,cooldowns,totalHatched:clamp(raw.totalHatched,100000),favorites};
 }
 export function normalizeOffspring(rawDinos,speciesCatalog,allowedMutationIds=[]){
  const catalog=new Map(speciesCatalog.map(s=>[s.id,s])),seen=new Set();
@@ -151,4 +152,29 @@ export function renameOffspring(save,offspringId,rawName){
  if(name.length<2||name.length>24)return {ok:false,reason:"Choose a name between 2 and 24 characters."};
  if(/[<>\u0000-\u001f\u007f]/.test(name))return {ok:false,reason:"This name contains unsupported characters."};
  return {ok:true,save:{...save,dinos:save.dinos.map(x=>x.id===offspringId?{...x,name}:x)}};
+}
+
+
+/** Favorite breeding stock is a local convenience flag; it changes no stats or odds. */
+export function toggleBreedingFavorite(save,dinoId){
+ const dino=save.dinos?.find(d=>d?.owned&&d.id===dinoId);
+ if(!dino)return {ok:false,reason:"Choose an owned dinosaur."};
+ const hatchery=save.hatchery||freshHatchery(),favorites=[...(hatchery.favorites||[])],index=favorites.indexOf(dinoId);
+ if(index>=0)favorites.splice(index,1);
+ else{
+  if(favorites.length>=12)return {ok:false,reason:"Favorite breeding stock is limited to 12 dinosaurs."};
+  favorites.push(dinoId);
+ }
+ return {ok:true,favorite:index<0,save:{...save,hatchery:{...hatchery,favorites}}};
+}
+
+/** Read-only family record derived from the parent IDs already stored on hatchlings. */
+export function lineageRecord(save,dinoId){
+ const roster=(Array.isArray(save?.dinos)?save.dinos:[]).filter(d=>d?.owned&&typeof d.id==="string"),byId=new Map(roster.map(d=>[d.id,d]));
+ const dino=byId.get(dinoId);if(!dino)return null;
+ const parentIds=Array.isArray(dino.parents)?dino.parents.filter(id=>byId.has(id)).slice(0,2):[],parents=parentIds.map(id=>byId.get(id));
+ const children=roster.filter(d=>Array.isArray(d.parents)&&d.parents.includes(dinoId));
+ const parentSet=new Set(parentIds),siblings=parentIds.length?roster.filter(d=>d.id!==dinoId&&Array.isArray(d.parents)&&d.parents.some(id=>parentSet.has(id))):[];
+ const grandparents=[...new Set(parents.flatMap(p=>Array.isArray(p.parents)?p.parents:[]).filter(id=>byId.has(id)))].map(id=>byId.get(id));
+ return {dino,generation:Math.max(0,Math.min(20,Number(dino.generation)||0)),parents,children,siblings,grandparents};
 }

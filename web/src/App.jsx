@@ -18,7 +18,7 @@ import {EncounterSetLoot} from "./EncounterSetLoot.jsx";
 import {equipGear,unequipGear,upgradeGear,salvageGear,awardGear,rollEncounterLoot,rollDungeonLoot,firstClearGuardianGear,hasMutantLootCapacity,equipmentStats,gearDefinition,autoEquipBest,setGearLocked} from "./equipment.js";
 import {growthBonuses,growthPercent,isPrimeActive,trainGrowth,trainGrowthBulk,awakenPrime,growthCost,MAX_GROWTH,PRIME_GROWTH,nextGrowthReward,effectiveGrowthStats} from "./growth.js";
 import {assignTalent,talentBonuses,talentRegen,recordMastery,claimMastery,challengeTitan,titanPowerBonus} from "./legacySystems.js";
-import {breedEgg,hatchEgg,geneBonuses,speciesIdOf,renameOffspring} from "./breeding.js";
+import {breedEgg,hatchEgg,geneBonuses,speciesIdOf,renameOffspring,toggleBreedingFavorite} from "./breeding.js";
 import {useCloudAccount} from "./cloudAccounts.js";
 import AccountPanel from "./AccountPanel.jsx";
 import {OutpostSidebar,OutpostHeader,OutpostOverview} from "./OutpostUI.jsx";
@@ -117,6 +117,7 @@ export default function App(){
   showMessage("Hatchling renamed successfully.");
   return true;
  }
+ function favoriteBreeder(id){const result=toggleBreedingFavorite(save,id);if(!result.ok){showMessage(result.reason);return false;}setSave(prev=>{const next=toggleBreedingFavorite(prev,id);return next.ok?next.save:prev;});showMessage(result.favorite?"Added to favorite breeding stock.":"Removed from favorite breeding stock.");return true;}
  function deployHatchling(id){
   if(save.active.includes(id))return;
   toggle(id);
@@ -458,7 +459,7 @@ export default function App(){
     <div className="pack-power"><Shield size={16}/> PACK POWER <b>{money(packPower)}</b>{expeditionAscension(save.stage)>1&&<small> · TIER ASCENSION ×{expeditionAscension(save.stage).toFixed(2)}</small>}</div></section></div>
    </>}
    {tab==="growth"&&<GrowthPage save={save} onTrain={train} onGrow={grow} onPrime={awaken}/>}
-   {tab==="hatchery"&&<HatcheryPage save={save} onBreed={breedParents} onHatch={hatchBaby} onActivate={deployHatchling} onRename={renameBaby} now={tick}/>}
+   {tab==="hatchery"&&<HatcheryPage save={save} onBreed={breedParents} onHatch={hatchBaby} onActivate={deployHatchling} onRename={renameBaby} onFavorite={favoriteBreeder} now={tick}/>}
    {tab==="talents"&&<TalentPage save={save} onTalent={investTalent}/>}
    {tab==="hunts"&&<HuntsPage save={save} stamina={stamina} packPower={packPower} onHunt={fightTitan} onClaim={claimBiomeMastery}/>}
    {tab==="codex"&&<CreatureCodex save={save} onNavigate={changeTab}/>}

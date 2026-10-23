@@ -154,6 +154,7 @@ export function expeditionAscension(stage){
  return EXPEDITION_TIERS[Math.min(EXPEDITION_TIERS.length-1,Math.max(0,Math.floor((Math.max(1,Number(stage)||1)-1)/STAGES_PER_TIER)))].ascensionMultiplier;
 }
 const places=["Trail","Crossing","Hollow","Ridge","Glen","Outpost","Approach","Basin","Passage","Sanctum"];
+export const HIGH_TIER_GUARDIAN_TUNING=Object.freeze({guardianPower:1.18,finalPower:1.28,guardianReward:1.12,finalReward:1.22,guardianEssence:1.10,finalEssence:1.15});
 export const encounters=EXPEDITION_TIERS.flatMap((tier,tierIndex)=>biomes.flatMap((b,biome)=>
  Array.from({length:STAGES_PER_BIOME},(_,i)=>{
   const level=i+1,tierLevel=biome*STAGES_PER_BIOME+level,global=tierIndex*STAGES_PER_TIER+tierLevel;
@@ -170,15 +171,18 @@ export const encounters=EXPEDITION_TIERS.flatMap((tier,tierIndex)=>biomes.flatMa
   const localThreat=Math.round(36+tierLevel*4.9+Math.pow(tierLevel,1.17)*.6+(boss?tierLevel*1.9:0));
   const basePower=tierIndex===0?Math.round(originalPower*(1+(Math.min(4,Math.floor((global-1)/200)))*.08)):
    Math.round((10100+localThreat*1.23)*Math.pow(1.85,tierIndex-1));
-  const power=mutation?Math.round(basePower*mutation.threat):basePower;
+  const guardianPower=tierIndex>0&&boss&&!mutation?(finalGuardian?HIGH_TIER_GUARDIAN_TUNING.finalPower:HIGH_TIER_GUARDIAN_TUNING.guardianPower):1;
+  const power=mutation?Math.round(basePower*mutation.threat):Math.round(basePower*guardianPower);
   const originalBones=Math.round(85+global*22+(boss?global*19:0));
   const baseReward=tierIndex===0?Math.round(originalBones*oldMultiplier):
    Math.round((91000+tierLevel*100+(boss?tierLevel*47:0))*Math.pow(2.15,tierIndex-1));
-  const reward=mutation?Math.round(baseReward*mutation.bonus):baseReward;
+  const guardianReward=tierIndex>0&&boss&&!mutation?(finalGuardian?HIGH_TIER_GUARDIAN_TUNING.finalReward:HIGH_TIER_GUARDIAN_TUNING.guardianReward):1;
+  const reward=mutation?Math.round(baseReward*mutation.bonus):Math.round(baseReward*guardianReward);
   const baseEssence=tierIndex===0?
    Math.round((boss?2+biome*3+Math.floor(level/10):Math.floor(level/9))*Math.sqrt(oldMultiplier)):
    Math.round((65+tierLevel*.04+(boss?20+tierLevel*.05:0))*Math.pow(1.8,tierIndex-1));
-  const essence=mutation?Math.round(baseEssence*mutation.bonus):baseEssence;
+  const guardianEssence=tierIndex>0&&boss&&!mutation?(finalGuardian?HIGH_TIER_GUARDIAN_TUNING.finalEssence:HIGH_TIER_GUARDIAN_TUNING.guardianEssence):1;
+  const essence=mutation?Math.round(baseEssence*mutation.bonus):Math.round(baseEssence*guardianEssence);
   const baseShards=boss?(tierIndex===0?Math.floor((global-1)/200)+1:Math.round(4*Math.pow(1.55,tierIndex-1))):0;
   const shards=mutation?Math.max(baseShards+1,Math.round(baseShards*mutation.bonus)):baseShards;
   const firstClear={bones:boss?Math.round(reward*(finalGuardian?.9:.35)):0,

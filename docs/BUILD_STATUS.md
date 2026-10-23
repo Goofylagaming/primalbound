@@ -1,3 +1,23 @@
+# Primalbound World M18 build status
+
+Milestone: M18 / Workshop Orders
+
+M18 retains the full M17 Magic, M16 Ranged, Melee, 200-map expedition, settlement, stronghold, raid, caravan, mount and companion stack.
+
+New systems:
+- local Level 1–3 Workbench state per homestead;
+- reserved-material sequential work orders;
+- up to 10 queued orders and two simultaneous Level 3 active jobs;
+- speed scaling x1.00 / x1.35 / x1.75;
+- safe completed-result tray for gear, ammunition and consumables;
+- physical order board beside the Outfitter;
+- player-facing craft actions routed through timed Workshop jobs while coin purchases stay immediate;
+- separate user://m18_progress.json with explicit M17 import.
+
+Next milestone: M19 Explorer Field Guide / Creature Codex using stable Web species IDs and field-research progression.
+
+---
+
 # Primalbound World M17 build status
 
 Milestone: **M17 / Aetherbound**

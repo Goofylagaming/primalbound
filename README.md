@@ -1,3 +1,21 @@
+# Primalbound World M18 — Workshop Orders
+
+M18 builds on verified M17 Aetherbound and turns player crafting into physical, timed settlement production.
+
+- Physical Workbench/work-order board at every town Outfitter.
+- Immediate material reservation when a job is accepted.
+- Active and waiting jobs with visible progress.
+- Safe completed-item collection tray.
+- Three Workbench levels increasing queue capacity, speed and concurrent jobs.
+- Melee, Ranged, ammunition, Magic and Field Dressing recipes share one queue.
+- Map-local Workshop progression across all 200 homesteads; active-play only, no offline crafting.
+- Separate M18 saves with safe M17 import.
+- M19 Explorer Field Guide / Creature Codex is queued next.
+
+Read docs/PLAYTEST_M18.md for exact Workshop rules and migration details.
+
+---
+
 # Primalbound World M17 — Aetherbound
 
 M17 continues verified M16 commit `336687832bb20533169d52aa534f2d6ea30b04a6` on `ai/primalbound-world-m17`.

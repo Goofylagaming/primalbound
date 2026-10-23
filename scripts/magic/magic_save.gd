@@ -9,6 +9,17 @@ static func valid(data:Variant)->bool:
  if not data is Dictionary or data.get("version")!=MAGIC_VERSION or not data.get("state") is Dictionary:return false
  var s:Dictionary=data.state
  if not FrontierSave.integer(s.get("magic_xp"),0,100000000):return false
+ if not s.get("arcane_meta") is Dictionary or s.arcane_meta.size()!=s.homesteads.size():return false
+ for key in s.homesteads:
+  if not s.arcane_meta.has(key):return false
+  var a:=s.arcane_meta[key]
+  if not a is Dictionary or a.size()!=3 or not a.get("workers") is Array or not a.get("components") is Dictionary:return false
+  if a.workers.size()>2 or not SquadSave.finite_range(a.get("progress"),0,MagicCatalog.ARCANIST_SECONDS):return false
+  if float(a.progress)>=MagicCatalog.ARCANIST_SECONDS:return false
+  for id in a.workers:
+   if not id is String or not s.homesteads[key].villagers.has(id):return false
+  for item in a.components:
+   if not item is String or item not in MagicCatalog.ARCANE_COMPONENTS or not FrontierSave.integer(a.components[item],1,MagicCatalog.ARCANE_CAPACITY):return false
  if not SquadSave.finite_range(s.get("aether"),0,1000):return false
  if not SquadSave.finite_range(s.get("ward_points"),0,200):return false
  if not s.get("spell_slots") is Array or s.spell_slots.size()!=4:return false
@@ -22,7 +33,7 @@ static func valid(data:Variant)->bool:
   if not id is String or MagicCatalog.spell(id).is_empty() or not SquadSave.finite_range(s.spell_cooldowns[id],0,60):return false
  var base:Dictionary=data.duplicate(true)
  base.version=RangedSave.RANGED_VERSION
- for key in ["magic_xp","aether","spell_slots","spell_mastery","spell_cooldowns","ward_points"]:base.state.erase(key)
+ for key in ["magic_xp","aether","spell_slots","spell_mastery","spell_cooldowns","ward_points","arcane_meta"]:base.state.erase(key)
  return RangedSave.valid(base)
 
 static func migrate_m16(data:Dictionary)->Dictionary:
@@ -30,6 +41,8 @@ static func migrate_m16(data:Dictionary)->Dictionary:
  var r:=data.duplicate(true)
  r.version=MAGIC_VERSION
  r.state.magic_xp=0
+ r.state.arcane_meta={}
+ for key in r.state.homesteads:r.state.arcane_meta[key]={"workers":[],"progress":0.0,"components":{}}
  r.state.aether=100.0
  r.state.spell_slots=["s01_0","s01_1","s01_2","s01_3"]
  r.state.spell_mastery={}

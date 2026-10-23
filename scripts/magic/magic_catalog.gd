@@ -16,6 +16,9 @@ const OFF_FAMILIES := {
  "orb":{"name":"Aether Orb","power":0.16,"aether":18,"regen":0.7,"visual":"orb"}
 }
 const ARMOUR_SLOTS := ["head","chest","hands","legs","boots"]
+const ARCANE_COMPONENTS := ["Aetherglass","Ember Resin","Storm Core","Rift Dust"]
+const ARCANIST_SECONDS := 60.0
+const ARCANE_CAPACITY := 200
 
 const SPELL_NAMES := [
  ["Cinder Dart","Root Snare","Hearth Ward","Flow Mend","Mossstep"],
@@ -61,6 +64,10 @@ static func item(id:String)->Dictionary:
  if tier>=2:cost["River Reed"]=tier
  if tier>=3:cost["Ash Ore"]=tier
  if tier>=5:cost["Ancient Fragment"]=1+int((tier-4)/2)
+ if tier>=3:cost["Aetherglass"]=1+int(tier/3)
+ if tier>=5:cost["Ember Resin"]=1+int((tier-4)/2)
+ if tier>=7:cost["Storm Core"]=1+int((tier-6)/2)
+ if tier>=9:cost["Rift Dust"]=1
  var required:=(tier-1)*1000
  var rank:=clampi(int((tier-1)/3),0,2)
  var price:=80*tier*tier
@@ -119,3 +126,15 @@ static func spell(id:String)->Dictionary:
 static func school_color(school:String)->Color:
  return {"Cinderweave":Color("ef7b55"),"Glassfrost":Color("8bd5ea"),"Stormsong":Color("b7a5ff"),
   "Rootcraft":Color("8bcf78"),"Riftshade":Color("a879d6"),"Dawnward":Color("f2d889")}.get(school,Color.WHITE)
+
+
+static func arcanist_recipe(map_id:int)->Dictionary:
+	var region:=FrontierHomesteadCatalog.region_for_id(map_id)
+	var kind:=str(ExpeditionCatalog.palette(region).kind)
+	if kind=="rift":
+		return {"output":"Rift Dust","inputs":{"Ancient Fragment":1,"Ash Ore":3}}
+	if kind in ["ice","crystal"]:
+		return {"output":"Storm Core","inputs":{"Ash Ore":3,"Flint":3}}
+	if kind in ["lava","stone","savanna"]:
+		return {"output":"Ember Resin","inputs":{"Ash Ore":2,"Mosswood Fibre":3}}
+	return {"output":"Aetherglass","inputs":{"River Reed":2,"Flint":3}}

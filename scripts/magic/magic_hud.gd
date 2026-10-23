@@ -36,7 +36,18 @@ func open_upgrades()->void:
 func open_magic_supply()->void:
  var body:=_service_title("AETHER OUTFITTER / TEN-TIER CASTER GEAR")
  var s:=adventure.fstate as MagicState
- _label(body,"Crafting uses local village stock first, then your pack. Wands/sceptres/rods can use a focus; staves and warstaves are two-handed.",12).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+ _label(body,"Crafting uses local village stock first, then your pack. High tiers also use local Arcanist components. Wands/sceptres/rods can use a focus; staves and warstaves are two-handed.",12).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+ var recipe:=MagicCatalog.arcanist_recipe(s.active_map_id())
+ var components:=s.arcane_components()
+ _label(body,"ARCANIST WORKSHOP / %d/%d workers / produces %s every 60 active seconds\nStored: Aetherglass %d / Ember Resin %d / Storm Core %d / Rift Dust %d"%[s.arcanists().size(),s.arcanist_slots(),recipe.output,int(components.get("Aetherglass",0)),int(components.get("Ember Resin",0)),int(components.get("Storm Core",0)),int(components.get("Rift Dust",0))],13,PrimalPalette.AMBER_PALE).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+ if adventure.village_near():
+  for id in SettlementCatalog.PEOPLE:
+   if not s.villagers.has(id):continue
+   var row_worker:=HBoxContainer.new();body.add_child(row_worker);_label(row_worker,id,13).custom_minimum_size.x=110
+   if s.arcanists().has(id):_button(row_worker,"Release Arcanist",_arcane_toggle.bind(id,false))
+   else:
+    var assign:=_button(row_worker,"Assign Arcanist",_arcane_toggle.bind(id,true));assign.disabled=s.arcanists().size()>=s.arcanist_slots()
+ else:_label(body,"Approach the local Homestead Board to change Arcanist assignments.",12)
  for t in range(1,11):
   if s.frontier<=(t-1)*1000:continue
   _label(body,"TIER %d / %s"%[t,MagicCatalog.TIER_NAMES[t-1]],18,PrimalPalette.AMBER)
@@ -85,3 +96,10 @@ func _unhandled_input(event:InputEvent)->void:
   if code==KEY_M and not get_tree().paused:
    open_spellbook();get_viewport().set_input_as_handled();return
  super._unhandled_input(event)
+
+
+func _arcane_toggle(id:String,enabled:bool)->void:
+ var s:=adventure.fstate as MagicState
+ s.assign_arcanist(id,enabled)
+ set_status(s.last_result)
+ open_magic_supply()

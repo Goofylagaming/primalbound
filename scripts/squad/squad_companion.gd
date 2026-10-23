@@ -90,6 +90,14 @@ func _tick_skill(delta: float) -> bool:
 	if is_instance_valid(world.audio): world.audio.play("hit",-10)
 	return true
 
+func follow_destination(fighting: bool, enemy: Node3D) -> Vector3:
+	if fighting and is_instance_valid(enemy):
+		return enemy.global_position
+	return player.global_position + player.global_transform.basis * Vector3(1.4,0,2.0)
+
+func recovery_destination() -> Vector3:
+	return player.global_position + Vector3(1.5,0.2,1.5)
+
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(player) or squad()==null or not is_instance_valid(_visual_root): return
 	var world: Node=player.adventure
@@ -109,9 +117,8 @@ func _physics_process(delta: float) -> void:
 			pending_hit=null
 			if not target.dead and player.combat_target==target and global_position.distance_to(target.global_position)<=2.9 and SquadCatalog.clear_sight(self,target):
 				target.take_damage(attack_power*squad().rally_multiplier(),true)
-	var destination: Vector3=player.global_position+player.global_transform.basis*Vector3(1.4,0,2.0)
+	var destination: Vector3=follow_destination(fighting,enemy)
 	if fighting and is_instance_valid(enemy) and not enemy.dead:
-		destination=enemy.global_position
 		if global_position.distance_to(destination)<=2.7 and attack_cooldown<=0 and SquadCatalog.clear_sight(self,enemy):
 			attack_cooldown=attack_interval
 			var direction:=destination-global_position
@@ -123,7 +130,7 @@ func _physics_process(delta: float) -> void:
 func _move_to(destination: Vector3,delta: float,stop_distance: float,force_follow: bool) -> void:
 	if global_position.distance_to(player.global_position)>teleport_distance:
 		cancel_skill(false)
-		global_position=WorldNavigation.nearest(self,player.global_position+Vector3(1.5,0.2,1.5))+Vector3(0,0.1,0)
+		global_position=WorldNavigation.nearest(self,recovery_destination())+Vector3(0,0.1,0)
 		velocity=Vector3.ZERO
 	_target_refresh-=delta
 	if _target_refresh<=0:

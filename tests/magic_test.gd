@@ -1,0 +1,62 @@
+extends Node
+var checks:=0
+var failures:Array[String]=[]
+var world:Node
+
+func check(ok:bool,message:String)->void:
+ checks+=1
+ if ok:print("  PASS: "+message)
+ else:failures.append(message);push_error("FAIL: "+message)
+
+func frames(n:int)->void:
+ for _i in range(n):await get_tree().physics_frame
+
+func _ready()->void:call_deferred("run")
+
+func run()->void:
+ print("[Primalbound World] M17 Aetherbound regression")
+ check(MagicCatalog.ids().size()==120,"120 original ten-tier magic equipment definitions")
+ check(MagicCatalog.spell_ids().size()==50,"50 original spells across ten tiers")
+ for id in MagicCatalog.ids():
+  var d:=MagicCatalog.item(id)
+  check(not d.is_empty() and d.get("class","")=="magic","legal magic gear: "+id)
+ for id in MagicCatalog.spell_ids():
+  var d:=MagicCatalog.spell(id)
+  check(not d.is_empty() and MagicCatalog.SCHOOLS.has(str(d.school)),"legal original spell: "+id)
+ var s:=MagicState.new()
+ check(s.owned("m01_wand")==1 and s.owned("m01_grimoire")==1,"new M17 state owns starter caster kit")
+ check(s.spell_slots.size()==4 and s.active_spell(0)=="s01_0","four-slot spellbook starts with Tier 1 spells")
+ check(s.max_aether()>=100 and s.magic_level()==1,"Aether and Magic level initialise")
+ s.loadout.main="m01_wand";s.loadout.off="m01_grimoire"
+ var before:=s.aether
+ check(s.spend_cast("s01_0") and s.aether<before and s.mastery_rank("s01_0")>=1,"casting spends Aether and advances mastery")
+ s.tick_magic(1.0);check(s.aether>0,"Aether regenerates during active play")
+ s.frontier=1001
+ check(s.equip_spell(1,"s02_0"),"Tier 2 spell unlock follows campaign gate")
+ var base:Dictionary={"version":16,"tier":1,"region":0,"dungeon":false,"health":100.0,"position":[0,0,0],"state":RangedState.new().snapshot()}
+ check(RangedSave.valid(base),"fixture M16 save validates")
+ var migrated:=MagicSave.migrate_m16(base)
+ check(MagicSave.valid(migrated) and migrated.version==17,"M16 migrates safely to M17")
+ get_tree().root.size=Vector2i(1280,720)
+ world=load("res://scenes/magic.tscn").instantiate();add_child(world)
+ for _i in range(600):
+  await frames(1)
+  if world.ready_for_play:break
+ check(world.ready_for_play and world.testing,"M17 world boots in isolated test mode")
+ if world.ready_for_play:
+  var ms:=world.fstate as MagicState
+  ms.loadout.main="m01_wand";ms.loadout.off="m01_grimoire";world.player.sync_equipment()
+  check(world.player is MagicPlayer and world.hud is MagicHUD,"M17 uses Magic player and Spellbook HUD")
+  check((world.player._visual_root as GearVisual).rendered_slots.has("main"),"magic weapon has visible attached model")
+  var enemy:=FrontierEnemy.new();enemy.adventure=world;enemy.configured_hp=250;enemy.position=world.player.global_position+Vector3(0,0,-5)
+  world.zone_root.add_child(enemy);enemy.set_physics_process(false);world.enemies.append(enemy)
+  var hp:=enemy.health;check(world.cast_spell("s01_0",enemy),"direct spell casts at a target")
+  for _i in range(120):
+   await frames(1)
+   if enemy.health<hp:break
+  check(enemy.health<hp,"magic projectile applies damage")
+  var health:=world.player.health;world.player.health=50;check(world.cast_spell("s01_3",null) and world.player.health>50,"healing spell restores explorer health")
+  check(world.cast_spell("s01_2",null) and ms.ward_points>0,"ward spell creates absorb shield")
+  world.enemies.erase(enemy);enemy.free()
+ print("[Primalbound World] MAGIC %s: %d checks completed"%["PASS" if failures.is_empty() else "FAIL",checks])
+ get_tree().quit(0 if failures.is_empty() else 1)

@@ -18,9 +18,12 @@ func configure(role: String) -> void:
 	clips["spear"]="2H_Melee_Attack_Stab"
 	# Choose a real imported ranged clip if available, with a valid throw fallback.
 	clips["ranged"]="1H_Melee_Attack_Stab"
+	clips["magic"]="1H_Melee_Attack_Stab"
 	for clip in animator.get_animation_list():
 		if "Ranged" in clip and "Shoot" in clip:
-			clips["ranged"]=clip;break
+			clips["ranged"]=clip
+		if ("Cast" in clip or "Magic" in clip) and not ("Walk" in clip or "Run" in clip):
+			clips["magic"]=clip
 
 func set_equipped(_value: bool) -> void:
 	# Legacy spear visibility is not the M7 equipment source of truth.
@@ -83,6 +86,8 @@ func apply_loadout(value: Dictionary) -> void:
 				var family:=str(data.get("visual_family",data.kind))
 				if data.get("class","")=="ranged":
 					_build_ranged(root,family,color,trim)
+				elif data.get("class","")=="magic":
+					_build_magic(root,family,color,trim)
 				elif family in ["blade","dagger","curved","greatsword"]:
 					var blade_len:=0.62 if family=="dagger" else (1.22 if family=="greatsword" else 0.92)
 					_cylinder(root,Vector3(0,-0.06,0),0.045,0.30,Color("493c2e"))
@@ -110,14 +115,17 @@ func apply_loadout(value: Dictionary) -> void:
 					_cylinder(root,Vector3(0,0.32,0),0.038,1.9,Color("60452f"))
 			"off":
 				root=_mount(slot,"handslot.l",false)
-				# Shield normal points out of the grip. Round silhouette stays readable in combat.
-				var disk:=_cylinder(root,Vector3(0,0.20,-0.05),0.34+rank*0.025,0.075,color)
-				disk.rotation.x=PI/2
-				var rim:=MeshInstance3D.new();var torus:=TorusMesh.new()
-				torus.inner_radius=0.315+rank*0.025;torus.outer_radius=0.36+rank*0.025;torus.rings=24;torus.ring_segments=6
-				rim.mesh=torus;rim.rotation.x=PI/2;rim.position=Vector3(0,0.20,-0.05);rim.material_override=_material(trim,metal);root.add_child(rim)
-				_box(root,Vector3(0,0.20,-0.10),Vector3(0.09,0.49,0.045),trim,metal)
-				_box(root,Vector3(0,0.20,-0.10),Vector3(0.49,0.09,0.045),trim,metal)
+				if data.get("class","")=="magic":
+					_build_magic_focus(root,str(data.get("visual_family",data.kind)),color,trim)
+				else:
+					# Shield normal points out of the grip. Round silhouette stays readable in combat.
+					var disk:=_cylinder(root,Vector3(0,0.20,-0.05),0.34+rank*0.025,0.075,color)
+					disk.rotation.x=PI/2
+					var rim:=MeshInstance3D.new();var torus:=TorusMesh.new()
+					torus.inner_radius=0.315+rank*0.025;torus.outer_radius=0.36+rank*0.025;torus.rings=24;torus.ring_segments=6
+					rim.mesh=torus;rim.rotation.x=PI/2;rim.position=Vector3(0,0.20,-0.05);rim.material_override=_material(trim,metal);root.add_child(rim)
+					_box(root,Vector3(0,0.20,-0.10),Vector3(0.09,0.49,0.045),trim,metal)
+					_box(root,Vector3(0,0.20,-0.10),Vector3(0.49,0.09,0.045),trim,metal)
 			"head":
 				root=_mount(slot,"head")
 				_box(root,Vector3(0,0.88,0),Vector3(1.10,0.17,1.02),color,metal)
@@ -195,3 +203,25 @@ func _build_ranged(root:Node3D,family:String,color:Color,trim:Color)->void:
 	var quiver:=_mount("ammunition","chest")
 	_box(quiver,Vector3(0.35,-0.1,-0.44),Vector3(0.24,0.65,0.22),Color("594c36"))
 	for x in [0.28,0.35,0.42]:_cylinder(quiver,Vector3(x,0.27,-0.44),0.018,0.42,trim)
+
+
+func _build_magic(root:Node3D,family:String,color:Color,trim:Color)->void:
+ root.name="Magic_"+family
+ var length:=0.72 if family=="wand" else (0.95 if family in ["sceptre","rod"] else (1.75 if family=="staff" else 2.0))
+ _cylinder(root,Vector3(0,length*0.35,0),0.038 if family=="wand" else 0.05,length,Color("55406f"))
+ if family in ["sceptre","rod","staff","warstaff"]:
+  for y in [0.15,length*0.45]:_cylinder(root,Vector3(0,y,0),0.07,0.06,trim)
+ var orb:=MeshInstance3D.new();var sphere:=SphereMesh.new();sphere.radius=0.13 if family!="warstaff" else 0.19;sphere.height=sphere.radius*2.0
+ orb.mesh=sphere;orb.position=Vector3(0,length*0.88,0)
+ var mat:=_material(color,true);mat.emission_enabled=true;mat.emission=color*0.9;orb.material_override=mat;root.add_child(orb)
+ if family=="warstaff":
+  for x in [-0.18,0.18]:_box(root,Vector3(x,length*0.78,0),Vector3(0.06,0.44,0.06),trim,true)
+
+func _build_magic_focus(root:Node3D,family:String,color:Color,trim:Color)->void:
+ root.name="MagicFocus_"+family
+ if family=="grimoire":
+  _box(root,Vector3(0,0.16,0),Vector3(0.42,0.52,0.11),Color("433451"))
+  _box(root,Vector3(0,0.16,-0.065),Vector3(0.34,0.44,0.025),trim,true)
+ else:
+  var orb:=MeshInstance3D.new();var sphere:=SphereMesh.new();sphere.radius=0.23;sphere.height=0.46;orb.mesh=sphere;orb.position=Vector3(0,0.22,0)
+  var mat:=_material(color,true);mat.emission_enabled=true;mat.emission=color*1.2;orb.material_override=mat;root.add_child(orb)

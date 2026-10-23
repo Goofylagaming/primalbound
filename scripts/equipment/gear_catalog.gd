@@ -65,9 +65,11 @@ static func _tier_item(id:String)->Dictionary:
  return {}
 
 static func arsenal_ids()->Array[String]:
- var result:=all_ids();result.append_array(RangedCatalog.ids());return result
+ var result:=all_ids();result.append_array(RangedCatalog.ids());result.append_array(MagicCatalog.ids());return result
 
 static func item(id:String)->Dictionary:
+ var magic:=MagicCatalog.item(id)
+ if not magic.is_empty():return magic
  var ranged:=RangedCatalog.item(id)
  if not ranged.is_empty():return ranged
  var tiered:=_tier_item(id)

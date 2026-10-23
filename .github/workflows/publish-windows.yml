@@ -1,7 +1,8 @@
 name: Publish verified Windows download
 on:
   workflow_run:
-    workflows: ['Primalbound World M18']
+    workflows: ['Primalbound World M*']
+    branches: ['ai/primalbound-world-m*']
     types: [completed]
   schedule:
     - cron: '17,47 * * * *'

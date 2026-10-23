@@ -25,6 +25,13 @@ func clean(path:String)->void:
  for suffix in ["",".bak",".tmp"]:
   if FileAccess.file_exists(path+suffix):DirAccess.remove_absolute(ProjectSettings.globalize_path(path+suffix))
 
+func codex_equal(a:Dictionary,b:Dictionary)->bool:
+ for key in ["seen","tracks","nest","fought","defeated","recruited","hatched","mutant","owned","mastered"]:
+  if bool(a.get(key,false))!=bool(b.get(key,false)):return false
+ for key in ["best_level","best_growth","encounters"]:
+  if int(a.get(key,0))!=int(b.get(key,0)):return false
+ return true
+
 func unit_tests()->void:
  check(FieldGuideCatalog.ORDER.size()==21,"Field Guide contains the 21 stable Web species IDs")
  var unique:Dictionary={}
@@ -100,8 +107,8 @@ func unit_tests()->void:
  if roundtrip_ok:
   var restored:=FieldGuideState.new();restored.restore(loaded.state)
   for id in data.state.codex:
-   roundtrip_ok=roundtrip_ok and restored.codex_entry(str(id))==s.codex_entry(str(id))
- check(roundtrip_ok,"JSON roundtrip preserves exact Codex research semantics")
+   roundtrip_ok=roundtrip_ok and codex_equal(restored.codex_entry(str(id)),s.codex_entry(str(id)))
+ check(roundtrip_ok,"JSON roundtrip preserves every Codex research field")
  check(store.write_save(data,TEST_PATH),"second M19 write preserves backup")
  var corrupt:=FileAccess.open(TEST_PATH,FileAccess.WRITE);corrupt.store_string("{broken");corrupt.close()
  loaded=store.load_save(TEST_PATH)

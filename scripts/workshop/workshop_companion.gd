@@ -7,7 +7,7 @@ var summoned:=false
 func _ready()->void:
  super._ready()
  follow_offset=Vector3(3.2,0,4.6)
- teleport_offset=Vector3(3.0,0.2,4.0)
+ teleport_offset=Vector3(2.0,0.2,2.2)
  set_summoned(false,false)
 
 func configure_profile(profile:Dictionary)->void:

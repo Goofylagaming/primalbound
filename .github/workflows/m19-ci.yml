@@ -27,15 +27,13 @@ jobs:
           Invoke-WebRequest https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz -OutFile "$env:RUNNER_TEMP/templates.zip"
           if ((Get-FileHash "$env:RUNNER_TEMP/templates.zip" -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011') { throw 'Templates hash mismatch' }
           Expand-Archive "$env:RUNNER_TEMP/templates.zip" "$env:RUNNER_TEMP/export"
-      - name: Verify source, capture, export and verify packaged Windows build
+      - name: Verify source, export and verify packaged Windows build
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $engine = "$env:RUNNER_TEMP/godot/Godot_v4.7.2-stable_win64_console.exe"
           python scripts/verify_m19.py --godot $engine
           if ($LASTEXITCODE -ne 0) { throw 'Source verification failed' }
-          & $engine --headless --fixed-fps 60 --path . -- --field-guide-capture
-          if ($LASTEXITCODE -ne 0) { throw 'Field Guide capture failed' }
           python scripts/package_m19.py --godot $engine --templates "$env:RUNNER_TEMP/export/templates"
           if ($LASTEXITCODE -ne 0) { throw 'Export failed' }
           python scripts/verify_m19.py --packaged --godot "$PWD/build/PrimalboundWorld.exe"

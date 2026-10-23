@@ -1,14 +1,17 @@
-# Primalbound World M13 build status
+# Primalbound World M14 build status
 
-Milestone: M13 / Frontier Exchange
-Branch: ai/primalbound-world-m13
-Godot: 4.7.2 stable
-Target: Windows x86-64, offline
+Milestone: M14 / Siege & Supply
 
-Scope: recurring caravans between independent homesteads, local reputation, specialist Trade
-Crate production, regional settlement identity and defence groundwork. All M12 per-map state
-is retained and M12 progress imports explicitly into M13.
+M14 builds on the verified M13 Frontier Exchange. Every outdoor map still owns an independent
+homestead, stockpile, residents, reputation, specialists, defence and caravan relationships.
 
-Verification target: 2,321 assertions plus eleven separate-process persistence suites.
-The retained Expedition suite generates and navigation-checks all 200 map variants.
-Windows CI repeats all suites from the packaged executable after export.
+New release systems:
+- five paid +500 local stockpile expansions per homestead;
+- outfitter crafting/forging spends local village stock before the carried pack;
+- real in-world settlement raids with physical regional attackers;
+- assignable local Guards and automated fortification volleys;
+- bounded raid losses that never delete buildings/residents/gear;
+- separate `user://m14_progress.json` with explicit M13 import.
+
+Verification target: 2,385 source assertions plus 12 fresh-process persistence suites, followed by
+the same gameplay modes from the packaged Windows executable.

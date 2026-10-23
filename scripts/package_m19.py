@@ -7,7 +7,14 @@ ROOT=Path(__file__).resolve().parents[1];BUILD=ROOT/'build';REPORTS=ROOT/'report
 def run(command,name,env):
  r=subprocess.run(command,cwd=ROOT,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding='utf-8',errors='replace',timeout=600)
  (REPORTS/(name+'.log')).write_text(r.stdout,encoding='utf-8')
- if r.returncode or 'ERROR:' in r.stdout:raise RuntimeError(name+' failed: '+r.stdout)
+ fatal='ERROR:' in r.stdout
+ if name=='export':
+  savepack_done='savepack' in r.stdout and '[ DONE ]' in r.stdout
+  exe=BUILD/'PrimalboundWorld.exe'
+  if fatal or not savepack_done or not exe.exists() or exe.stat().st_size<1000000:
+   raise RuntimeError(name+' failed: '+r.stdout)
+ elif r.returncode or fatal:
+  raise RuntimeError(name+' failed: '+r.stdout)
 def verify_reports(kind):
  summaries=[]
  for name,marker,_ in CHECKS:
@@ -46,7 +53,7 @@ def main():
  with zipfile.ZipFile(BUILD/'PrimalboundWorld-Windows-M19.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
   for name in dict.fromkeys(names):z.write(BUILD/name,name)
  subprocess.run(['git','archive','--format=zip','--prefix=PrimalboundWorld-M19/','-o',str(BUILD/'PrimalboundWorld-M19-Source.zip'),'HEAD'],cwd=ROOT,check=True)
- manifest={'commit':commit,'baseline':'768f6d2b24d2747d6053cfd24f0c6d50ffc32124','exe_sha256':digest,'source_suites':len(CHECKS),'windows_suites':len(CHECKS) if a.finalize else 0,'godot':'4.7.2.stable','artifacts':{}}
+ manifest={'commit':commit,'baseline':'e179d8efb9b03ef09e185d8a5363f51913652f9a','exe_sha256':digest,'source_suites':len(CHECKS),'windows_suites':len(CHECKS) if a.finalize else 0,'godot':'4.7.2.stable','artifacts':{}}
  for name in ['PrimalboundWorld-Windows-M19.zip','PrimalboundWorld-M19-Source.zip']:manifest['artifacts'][name]=hashlib.sha256((BUILD/name).read_bytes()).hexdigest()
  (REPORTS/'M19-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
  with zipfile.ZipFile(BUILD/'PrimalboundWorld-M19-Verification.zip','w',zipfile.ZIP_DEFLATED) as z:

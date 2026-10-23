@@ -33,8 +33,8 @@ const DATA:Dictionary={
 }
 
 # World companion IDs only map when a real shared Web species ID exists.
-const COMPANION_SPECIES:Dictionary={"ember":"omniraptor","cinder":"tyrannosaurus"}
-const UNMAPPED_COMPANIONS:Array[String]=["tide"]
+const COMPANION_SPECIES:Dictionary={"cinder":"tyrannosaurus"}
+const UNMAPPED_COMPANIONS:Array[String]=["ember","tide"]
 const RESEARCH_EVENTS:Array[String]=["seen","tracks","nest","fought","defeated","recruited","hatched","mutant"]
 
 static func valid_id(id:String)->bool:return DATA.has(id)

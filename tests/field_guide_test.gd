@@ -43,14 +43,14 @@ func unit_tests()->void:
   check(profile.hybrid is bool,"species explicitly distinguishes normal/hybrid: "+id)
  check(unique.size()==FieldGuideCatalog.ORDER.size(),"stable species IDs are unique")
  check(FieldGuideCatalog.valid_id("tyrannosaurus") and FieldGuideCatalog.valid_id("omniraptor") and FieldGuideCatalog.valid_id("triceratops"),"key shared Web IDs remain exact")
- check(FieldGuideCatalog.companion_species("ember")=="omniraptor" and FieldGuideCatalog.companion_species("cinder")=="tyrannosaurus","legitimate World companions map to shared Web IDs")
- check(FieldGuideCatalog.companion_species("tide").is_empty(),"prototype Tide remains honestly unmapped instead of inventing a Web ID")
+ check(FieldGuideCatalog.companion_species("cinder")=="tyrannosaurus","Cinder maps only to the exact shared Tyrannosaurus Web ID")
+ check(FieldGuideCatalog.companion_species("ember").is_empty() and FieldGuideCatalog.companion_species("tide").is_empty(),"Velociraptor Ember and Austroraptor Tide remain honestly unmapped")
 
  var s:=FieldGuideState.new()
  var summary:=s.codex_summary()
- check(int(summary.total)==21 and int(summary.discovered)==1 and int(summary.owned)==1,"starter companion seeds one owned/discovered species")
- var ember:=s.codex_entry("omniraptor")
- check(bool(ember.recruited) and int(ember.best_level)==1 and int(ember.best_growth)==5,"starter companion records best level and growth")
+ check(int(summary.total)==21 and int(summary.discovered)==0 and int(summary.owned)==0,"starter prototype companion does not invent shared Web ownership")
+ var starter_unmapped:=s.unmapped_companions()
+ check(starter_unmapped.size()==1 and starter_unmapped[0].id=="ember","starter Ember appears in World-only unmapped companion reference")
  check(FieldGuideCatalog.status_label(s.codex_entry("allosaurus"))=="MISSING","unresearched species begins missing")
  check(s.record_codex_event("allosaurus","tracks"),"tracks create fresh species research")
  check(FieldGuideCatalog.status_label(s.codex_entry("allosaurus"))=="STUDIED" and bool(s.codex_entry("allosaurus").seen),"tracks imply a studied/sighted entry")
@@ -75,7 +75,9 @@ func unit_tests()->void:
  check(s.clear_map_dungeon(1,0),"Tier 1 dungeon clear recorded through real map API")
  check(s.claim_companion("tide").contains("joined"),"Tide can still join the World roster")
  var unmapped:=s.unmapped_companions()
- check(unmapped.size()==1 and unmapped[0].id=="tide","unmapped World companion is listed separately from stable Web species")
+ var unmapped_ids:Array[String]=[]
+ for companion in unmapped:unmapped_ids.append(str(companion.id))
+ check(unmapped_ids==["ember","tide"],"unmapped World companions are listed separately from stable Web species")
 
  for map_id in [0,1,19,199]:
   var a:=FieldGuideCatalog.species_for_map(map_id,0);var b:=FieldGuideCatalog.species_for_map(map_id,1)

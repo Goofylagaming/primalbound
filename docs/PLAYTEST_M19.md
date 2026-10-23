@@ -6,10 +6,12 @@ M19 adds a travel-accessible Creature Codex to the existing Expedition Journal w
 
 The Field Guide uses the existing Web species identifiers rather than a new desktop-only taxonomy. The initial shared registry contains 21 stable IDs including tyrannosaurus, deinosuchus, omniraptor, triceratops and stegosaurus.
 
-World companions are mapped only where a legitimate shared ID exists:
-- Ember → omniraptor
-- Cinder → tyrannosaurus
-- Tide / Austroraptor remains explicitly unmapped until a real shared Web ID exists.
+World companions are mapped only where an exact legitimate shared ID exists:
+- Cinder / Juvenile Tyrannosaurus → tyrannosaurus
+- Ember / Velociraptor remains explicitly unmapped.
+- Tide / Austroraptor remains explicitly unmapped.
+
+M19 does not treat Velociraptor as Omniraptor merely because both are raptor-like prototype companions.
 
 M19 never invents a fake shared ID just to hide that gap.
 

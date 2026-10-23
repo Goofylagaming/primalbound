@@ -1,0 +1,85 @@
+name: Integrate verified M14 source
+on:
+  push:
+    branches: [ai/primalbound-world-m14]
+    paths:
+      - .github/m14-source.part0
+      - .github/m14-source.part1a
+      - .github/m14-source.part1b
+      - .github/m14-source.part2
+      - .github/workflows/m14-integrate.yml
+permissions:
+  contents: write
+concurrency:
+  group: world-m14-integration
+  cancel-in-progress: false
+jobs:
+  integrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Verify and apply exact M14 source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = e7e76eacd51e514c5e466c6d091dcb754a147729
+          cat .github/m14-source.part0 .github/m14-source.part1a .github/m14-source.part1b .github/m14-source.part2 | base64 -d > /tmp/m14payload.tar.xz
+          echo 'b2d39a8c07beac5c85f58279aeead287ae5e505d81bf2a3d915845191b203fb5  /tmp/m14payload.tar.xz' | sha256sum -c -
+          rm -rf /tmp/m14src
+          mkdir -p /tmp/m14src
+          tar -xJf /tmp/m14payload.tar.xz -C /tmp/m14src
+          python3 - <<'PY'
+          from pathlib import Path
+          expected = {
+            'README.md','docs/BUILD_STATUS.md','docs/PLAYTEST_M14.md','project.godot',
+            'scenes/frontier_siege.tscn','scripts/bootstrap.gd',
+            'scripts/frontier_siege/frontier_siege_art.gd',
+            'scripts/frontier_siege/frontier_siege_catalog.gd',
+            'scripts/frontier_siege/frontier_siege_hud.gd',
+            'scripts/frontier_siege/frontier_raid_enemy.gd',
+            'scripts/frontier_siege/frontier_siege_save.gd',
+            'scripts/frontier_siege/frontier_siege_state.gd',
+            'scripts/frontier_siege/frontier_siege_world.gd',
+            'scripts/package_m14.py','scripts/verify_m14.py',
+            'tests/frontier_siege_capture.gd','tests/frontier_siege_reload.gd',
+            'tests/frontier_siege_test.gd','tests/wasd_test.gd'
+          }
+          root = Path('/tmp/m14src')
+          found = {str(p.relative_to(root)) for p in root.rglob('*') if p.is_file()}
+          assert found == expected, (sorted(found-expected), sorted(expected-found))
+          for rel in sorted(expected):
+              target = Path(rel)
+              target.parent.mkdir(parents=True, exist_ok=True)
+              target.write_bytes((root/rel).read_bytes())
+          print('Applied', len(expected), 'verified M14 source files.')
+          PY
+      - name: Install pinned Godot
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -Lf --retry 3 -o /tmp/godot.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          echo 'cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  /tmp/godot.zip' | sha256sum -c -
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          sudo install /tmp/godot/Godot*linux.x86_64 /usr/local/bin/godot
+      - name: Repeat all source and persistence checks before commit
+        run: python3 scripts/verify_m14.py
+      - name: Commit verified source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add README.md docs/BUILD_STATUS.md docs/PLAYTEST_M14.md project.godot scenes/frontier_siege.tscn scripts/bootstrap.gd scripts/frontier_siege scripts/package_m14.py scripts/verify_m14.py tests/frontier_siege_capture.gd tests/frontier_siege_reload.gd tests/frontier_siege_test.gd tests/wasd_test.gd
+          git rm .github/m14-source.part0 .github/m14-source.part1a .github/m14-source.part1b .github/m14-source.part2
+          git config user.name 'Primalbound Build'
+          git config user.email 'primalbound-build@users.noreply.github.com'
+          git commit -m 'feat(world): M14 Siege & Supply raids, storage and stockpile crafting'
+          test "$(git ls-remote origin refs/heads/ai/primalbound-world-m14 | cut -f1)" = "$GITHUB_SHA"
+          git push origin HEAD:refs/heads/ai/primalbound-world-m14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: PrimalboundWorld-M14-Integration-Test-Logs
+          path: reports/*.log
+          retention-days: 7

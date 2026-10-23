@@ -1,0 +1,33 @@
+name: Primalbound World M19 Windows Capture Check
+on:
+  push:
+    branches: [ai/primalbound-world-m19-wincheck]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Godot
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          Invoke-WebRequest https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_win64.exe.zip -OutFile "$env:RUNNER_TEMP/godot.zip"
+          if ((Get-FileHash "$env:RUNNER_TEMP/godot.zip" -Algorithm SHA256).Hash.ToLowerInvariant() -ne '731980f9608d61333e5baf54a2ef17210acc7a538446c0cb9969f002aca1e953') { throw 'Engine hash mismatch' }
+          Expand-Archive "$env:RUNNER_TEMP/godot.zip" "$env:RUNNER_TEMP/godot"
+      - name: Import and capture M19
+        shell: pwsh
+        run: |
+          $engine="$env:RUNNER_TEMP/godot/Godot_v4.7.2-stable_win64_console.exe"
+          & $engine --headless --path . --editor --quit
+          if ($LASTEXITCODE -ne 0) { throw 'Import failed' }
+          & $engine --headless --fixed-fps 60 --path . -- --field-guide-capture
+          if ($LASTEXITCODE -ne 0) { throw 'Capture failed' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: PrimalboundWorld-M19-CaptureCheck
+          path: reports/M19-*.png
+          retention-days: 7

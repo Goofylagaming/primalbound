@@ -3,6 +3,7 @@
  * separate Floot app. Existing portraits and stable species/save IDs stay intact.
  */
 const CDN="https://primalbound-game.floot.app/_cdn/static/";
+const LOCAL="./portraits/batch4/";
 export const SPECIES_PORTRAITS=Object.freeze({
  bary:CDN+"2b10b56b-bfbf-43b2-a9fc-d492daa03b41-portrait-baryonyx.png",
  "ark-amargasaurus":CDN+"2d1a5c08-49e6-4f3e-8112-a78a1c350550-portrait-amargasaurus.png",
@@ -34,14 +35,16 @@ export const SPECIES_PORTRAITS=Object.freeze({
  brachio:CDN+"b4544a12-faab-4a0a-9d4b-2225b1c7dcf0.png",
  iguanodon:CDN+"628b69b6-f374-49c1-b03f-33af9195ede8.png",
  shantu:CDN+"3947e683-1c4d-4c0c-a6eb-6e5f6d14d4ec.png",
- quetr:CDN+"2131f30e-a909-44c0-9d51-b242b4282fd5.png"
+ quetr:CDN+"2131f30e-a909-44c0-9d51-b242b4282fd5.png",
+ comps:LOCAL+"comps.svg",minmi:LOCAL+"minmi.svg",deinonychus:LOCAL+"deinonychus.svg",sucho:LOCAL+"sucho.svg",argent:LOCAL+"argent.svg",styraco:LOCAL+"styraco.svg",alberto:LOCAL+"alberto.svg",deinocheirus:LOCAL+"deinocheirus.svg",pachyrhino:LOCAL+"pachyrhino.svg",protoceratops:LOCAL+"protoceratops.svg"
 });
 /** Keep an explicit generation ledger so later batches do not duplicate art. */
 export const PORTRAIT_BATCHES=Object.freeze({
  example:Object.freeze(["bary"]),
  batch1:Object.freeze(["ark-amargasaurus","ark-brontosaurus","ark-carcharodontosaurus","ark-diplodocus","ark-megalosaurus","ark-microraptor","ark-yutyrannus","ark-titanosaur","ark-lystrosaurus","ark-dimetrodon"]),
  batch2:Object.freeze(["cerato","herra","troodon","austro","utah","achillo","acro","dryo","hypsi","tenonto"]),
- batch3:Object.freeze(["diablo","kentro","bei","oviraptor","ava","para","brachio","iguanodon","shantu","quetr"])
+ batch3:Object.freeze(["diablo","kentro","bei","oviraptor","ava","para","brachio","iguanodon","shantu","quetr"]),
+ batch4:Object.freeze(["comps","minmi","deinonychus","sucho","argent","styraco","alberto","deinocheirus","pachyrhino","protoceratops"])
 });
 export function applySpeciesPortraits(art){
  if(!art?.creature||typeof art.creature!=="object")throw new TypeError("Creature art catalogue is required.");

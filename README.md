@@ -1,4 +1,22 @@
-# Primalbound World M16 � Farshot Frontier
+# Primalbound World M17 — Aetherbound
+
+M17 continues verified M16 commit `336687832bb20533169d52aa534f2d6ea30b04a6` on `ai/primalbound-world-m17`.
+
+- Full Magic combat class with Aether, Magic XP, four-slot Spellbook and spell mastery.
+- 120 original ten-tier caster items and 50 original spells across six schools.
+- Projectile, AoE/control, ward, healing and movement spell paths.
+- Regional school resistances/weaknesses and telegraphing Aether Raiders.
+- Per-homestead Arcanist workshops producing Aetherglass, Ember Resin, Storm Core and Rift Dust.
+- Separate M17 saves with explicit safe M16 import; Melee, Ranged and every older system are retained.
+- M18 Workshop/Crafting Queue and M19 Explorer Field Guide/Creature Codex are the next queued milestones.
+
+Read [the M17 playtest guide](docs/PLAYTEST_M17.md) for controls, migration and system details.
+
+Use Godot 4.7.2 stable. Run `python scripts/verify_m17.py --godot <Godot console executable>` for source verification. After source verification, `python scripts/package_m17.py --godot <Godot console executable> --templates <templates directory>` exports Windows. Run `python scripts/verify_m17.py --packaged --godot <build/PrimalboundWorld.exe>` and then `python scripts/package_m17.py --finalize` for final release archives.
+
+---
+
+# Primalbound World M16 — Farshot Frontier
 
 M16 continues verified M15 commit `8362c60d1b3bb22742a0d9155a9fef53cf9ab692` on `ai/primalbound-world-m16`.
 
@@ -17,7 +35,7 @@ Use Godot 4.7.2 stable. Run `python scripts/verify_m16.py --godot <Godot console
 
 Current desktop milestone adds map-local walls/watchtowers/repair crews plus ten-tier melee weapons and armour. See docs/PLAYTEST_M15.md.
 
-# Primalbound World — M14 / Siege & Supply
+# Primalbound World â€” M14 / Siege & Supply
 
 Standalone Godot 4.7.2 desktop RPG prototype. The browser Primalbound game is separate and unchanged.
 

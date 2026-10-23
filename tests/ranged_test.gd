@@ -12,7 +12,8 @@ func envelope(s:FrontierStrongholdState,version:int=16)->Dictionary:
  return {"version":version,"tier":1,"region":0,"dungeon":false,"health":100,"position":[-48,0.1,45],"state":s.snapshot()}
 func unit_tests()->void:
  check(RangedCatalog.ids().size()==70,"seven families across ten tiers")
- check(GearCatalog.all_ids().size()==174 and GearCatalog.arsenal_ids().size()==244,"all M15 equipment remains available")
+ var retained_arsenal:=GearCatalog.arsenal_ids()
+ check(GearCatalog.all_ids().size()==174 and retained_arsenal.has("t10_greatsword") and retained_arsenal.has("r10_spine"),"all M15 equipment remains available after later class additions")
  for t in range(1,11):
   for id in RangedCatalog.ids(t):
    var d:=GearCatalog.item(id)

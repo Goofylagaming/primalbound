@@ -1,3 +1,28 @@
+# Primalbound World M17 build status
+
+Milestone: **M17 / Aetherbound**
+
+M17 builds on verified M16 Farshot Frontier and retains all Melee/Ranged combat, 200 expedition maps, local homesteads, strongholds, raids, caravans, mounts, companions and progression.
+
+New release systems:
+- 120 original ten-tier Magic equipment definitions;
+- 50 original spells across Cinderweave, Glassfrost, Stormsong, Rootcraft, Riftshade and Dawnward;
+- Aether resource/regeneration, Magic level and spell mastery;
+- four active spell slots with projectile, AoE, ward, heal and movement casting;
+- regional Magic strengths/resistances;
+- visible caster weapons/focuses;
+- Aether Raider settlement enemies;
+- map-local Arcanist workshops and four local arcane crafting components;
+- separate `user://m17_progress.json` with safe explicit M16 migration.
+
+Queued next:
+- **M18 Workshop & Crafting Queue** — physical workshop board, reserved materials, active/waiting work orders, collection and Workbench upgrades.
+- **M19 Explorer Field Guide / Creature Codex** — shared stable species IDs, discovery/ownership state and richer field-research progression.
+
+Release target: M17 Magic + separate-process persistence followed by every retained M16-and-older source suite and the same suite from the packaged Windows executable, including all-200-map generation/navigation.
+
+---
+
 ## M15 Strongholds & Style
 
 Current desktop milestone adds map-local walls/watchtowers/repair crews plus ten-tier melee weapons and armour. See docs/PLAYTEST_M15.md.

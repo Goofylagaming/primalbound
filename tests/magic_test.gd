@@ -33,6 +33,15 @@ func run()->void:
  s.tick_magic(1.0);check(s.aether>0,"Aether regenerates during active play")
  s.frontier=1001
  check(s.equip_spell(1,"s02_0"),"Tier 2 spell unlock follows campaign gate")
+ var tier3:Dictionary=MagicCatalog.item("m03_wand")
+ check((tier3.cost as Dictionary).has("Aetherglass"),"higher-tier Magic crafting requires local Arcanist components")
+ s=(MagicState.new() as MagicState)
+ s.meta().reputation=25
+ s.villagers["Rowan"]={"job":"idle","progress":0.0}
+ check(s.assign_arcanist("Rowan",true) and s.arcanists().has("Rowan"),"reputation unlocks a local Arcanist assignment")
+ var recipe:Dictionary=MagicCatalog.arcanist_recipe(s.active_map_id())
+ for item in recipe.inputs:s.village_stock[item]=int(recipe.inputs[item])
+ check(s._tick_arcanists(60.0) and int(s.arcane_components().get(str(recipe.output),0))>=1,"Arcanist converts local stock into the map's arcane component")
  var base:Dictionary={"version":16,"tier":1,"region":0,"dungeon":false,"health":100.0,"position":[0,0,0],"state":RangedState.new().snapshot()}
  check(RangedSave.valid(base),"fixture M16 save validates")
  var migrated:Dictionary=MagicSave.migrate_m16(base)
@@ -57,6 +66,13 @@ func run()->void:
   check(enemy.health<hp,"magic projectile applies damage")
   world.player.health=50;check(world.cast_spell("s01_3",null) and world.player.health>50,"healing spell restores explorer health")
   check(world.cast_spell("s01_2",null) and ms.ward_points>0,"ward spell creates absorb shield")
+  ms.magic_xp=maxi(ms.magic_xp,144);ms.spell_mastery["s01_0"]=maxi(64,int(ms.spell_mastery.get("s01_0",0)));ms.arcane_components()["Aetherglass"]=maxi(2,int(ms.arcane_components().get("Aetherglass",0)))
+  var snapshot:Dictionary=world.snapshot()
+  check(MagicSave.valid(snapshot),"live M17 world snapshot validates")
+  var store:=MagicSave.new()
+  check(store.write_save(snapshot,"user://m17_separate_process.json"),"M17 checkpoint retained for separate-process reload")
+  var roundtrip:=store.load_save("user://m17_separate_process.json")
+  check(MagicSave.valid(roundtrip) and int(roundtrip.state.magic_xp)>=144,"M17 JSON roundtrip preserves Magic progression")
   world.enemies.erase(enemy);enemy.free()
  print("[Primalbound World] MAGIC %s: %d checks completed"%["PASS" if failures.is_empty() else "FAIL",checks])
  get_tree().quit(0 if failures.is_empty() else 1)

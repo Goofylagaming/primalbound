@@ -25,7 +25,7 @@ func apply_snapshot(data:Dictionary)->bool:
  transitioning=true;call_deferred("_restore_progress",data.duplicate(true));return true
 func import_m15()->bool:
  if testing or not can_change_gear():return false
- var old:=FrontierStrongholdSave.new().load_save();var data:=RangedSave.migrate_m15(old)
+ var old:=RangedSave.read_m15();var data:=RangedSave.migrate_m15(old)
  if data.is_empty():player.emit_status("No valid M15 checkpoint found. Nothing changed.");return false
  if not frontier_store.write_save(data,RangedSave.RANGED_PATH):player.emit_status(frontier_store.last_error);return false
  save_blocked=false;return apply_snapshot(data)

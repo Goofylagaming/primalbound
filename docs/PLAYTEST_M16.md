@@ -24,7 +24,7 @@ Every third raid attacker is a Cragspanner Raider. It displays an aiming warning
 
 ## M15 import and saves
 
-Esc → **Import M15 progress...** asks before replacing M16 progress. It validates M15, copies it into M16, preserves existing equipment and all village, stronghold, caravan, mount and campaign fields, and adds a Reedrunner plus 90 shafts. If the gear bag is full the starter weapon waits in reward mail. The original M15 file is never written. Import is explicit and can be repeated to restart from M15; it replaces M16 rather than merging it.
+Esc → **Import M15 progress...** asks before replacing M16 progress. It validates M15, copies it into M16, preserves existing equipment and all village, stronghold, caravan, mount and campaign fields, and adds a Reedrunner plus 90 shafts. If the gear bag is full the starter weapon waits in reward mail. If both bag and reward mail are completely full, import preserves every existing item and omits the bonus weapon; craft or buy it after making room. The original M15 file is never written. Import is explicit and can be repeated to restart from M15; it replaces M16 rather than merging it.
 
 M16 saves to `%APPDATA%/PrimalboundWorldPrototype/m16_progress.json`. M15 remains at `m15_progress.json` in the same folder. Saves are validated, written to a temporary file, read back, and backed up before replacement. Corrupt primary saves recover from a valid `.bak`. If both are invalid, automatic saving is blocked until an explicit reset/import; keep the files for recovery. Saving and equipment changes are blocked during combat, raids, transitions and projectile flight.
 

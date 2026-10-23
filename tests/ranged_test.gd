@@ -44,6 +44,17 @@ func unit_tests()->void:
   if key not in ["gear","gear_mail"]:check(migrated.state[key]==legacy.state[key],"M15 field preserved: "+key)
  check(migrated.state.loadout==legacy.state.loadout,"import never switches equipped melee")
  old.gear={"scout_sword":60};old.loadout={"main":"scout_sword","off":"","head":"","chest":"","hands":"","legs":"","boots":""};var full:=RangedSave.migrate_m15(envelope(old,15));check(not full.is_empty() and full.state.gear_mail.get("r01_reed",0)==1,"starter overflow uses reward mail")
+ old.gear_mail={"scout_sword":10000};var packed:=RangedSave.migrate_m15(envelope(old,15))
+ check(not packed.is_empty() and packed.state.gear==old.gear and packed.state.gear_mail==old.gear_mail,"completely full gear/mail still imports losslessly")
+ for malformed in [null,[],{},"bad"]:
+  var invalid:=legacy.duplicate(true);invalid.state.homesteads["0"]=malformed
+  check(RangedSave.migrate_m15(invalid).is_empty(),"malformed legacy homestead rejected without throwing")
+  invalid=migrated.duplicate(true);invalid.state.homesteads["0"]=malformed
+  check(not RangedSave.valid(invalid),"malformed M16 homestead rejected without throwing")
+ var legacy_path:="user://m16_import_fixture.json";var legacy_store:=FrontierStrongholdSave.new()
+ check(legacy_store.write_save(legacy,legacy_path),"M15 import fixture writes")
+ var legacy_bytes:=FileAccess.get_file_as_bytes(legacy_path)
+ check(not RangedSave.migrate_m15(RangedSave.read_m15(legacy_path)).is_empty() and FileAccess.get_file_as_bytes(legacy_path)==legacy_bytes,"import reads legacy file without changing bytes")
  for value in [-1,0,1000,1.5,"9"]:
   var bad:=migrated.duplicate(true);bad.state.ammunition["01_arrow"]=value;check(not RangedSave.valid(bad),"invalid ammo count rejected")
  var bad:=migrated.duplicate(true);bad.state.ammunition["01_fake"]=1;check(not RangedSave.valid(bad),"unknown ammo rejected")

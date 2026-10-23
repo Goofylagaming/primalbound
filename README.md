@@ -1,3 +1,11 @@
+# Desktop tester downloads
+
+[Primalbound World Windows downloads](https://github.com/Goofylagaming/primalbound-downloads) are distributed separately from this private source repository. The first public release is being prepared. See [publishing setup](docs/PUBLIC_DOWNLOADS.md) for the one-time credential setup and automatic verified-build publishing.
+
+The current Godot desktop game lives on the `ai/primalbound-world-m18` milestone branch. The older Unreal README below describes the historical main-branch project.
+
+---
+
 # Primalbound
 
 Unreal Engine 5 dinosaur RPG and five-vs-five auto-battler. This is the **native Unreal project**; the previous browser demo is separate.

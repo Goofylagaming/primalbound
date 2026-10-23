@@ -108,8 +108,9 @@ func run()->void:
   check(is_instance_valid(smith),"physical town Outfitter remains Workshop interaction point")
   if is_instance_valid(smith):
    world.player.global_position=smith.global_position+Vector3(0,0.1,1.5);await frames(3)
+   smith.interact(world.player);await frames(2)
    var s:=world.fstate as WorkshopState;s.frontier=1;stock(s)
-   check(world.workshop_queue("gear","t01_dagger"),"physical Workbench accepts a work order")
+   check(world.service_near("smith") and world.workshop_queue("gear","t01_dagger"),"physical Workbench accepts a work order")
    WorkshopArt.refresh(world.workshop_board,s)
    check("ACTIVE 1" in world.workshop_board.text,"in-world board immediately reflects active order")
    world.hud.open_workshop();await frames(2)

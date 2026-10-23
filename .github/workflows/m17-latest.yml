@@ -33,13 +33,13 @@ jobs:
       - name: Magic regression
         shell: bash
         run: |
-          godot --headless --fixed-fps 60 --path . --log-file reports/magic.log -- --magic-test
+          timeout 120s godot --headless --fixed-fps 60 --path . --log-file reports/magic.log -- --magic-test
           grep -F '[Primalbound World] MAGIC PASS:' reports/magic.log
           ! grep -E 'SCRIPT ERROR:|ERROR:|FAIL:' reports/magic.log
       - name: Ranged regression
         shell: bash
         run: |
-          godot --headless --fixed-fps 60 --path . --log-file reports/ranged.log -- --ranged-test
+          timeout 180s godot --headless --fixed-fps 60 --path . --log-file reports/ranged.log -- --ranged-test
           grep -F '[Primalbound World] RANGED PASS:' reports/ranged.log
           ! grep -E 'SCRIPT ERROR:|ERROR:|FAIL:' reports/ranged.log
       - uses: actions/upload-artifact@v4

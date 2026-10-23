@@ -8,7 +8,7 @@ import {settleStamina,spendStamina} from "./progression.js";
 import {equipmentStats} from "./equipment.js";
 import {growthBonuses,isPrimeActive,effectiveGrowthStats} from "./growth.js";
 import {talentBonuses,titanPowerBonus} from "./legacySystems.js";
-import {geneBonuses,speciesIdOf} from "./breeding.js";
+import {geneBonuses,speciesIdOf} from "./geneBonuses.js";
 
 export const MUTATION_LIMIT=3;
 export const MUTATIONS=[

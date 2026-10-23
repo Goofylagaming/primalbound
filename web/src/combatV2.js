@@ -7,7 +7,7 @@ import {missionAwayIds,missionPartyConflict} from "./sanctuaryMissions.js";
 import {speciesForDino,abilityEffect,expeditionAscension} from "./game.js";
 import {growthBonuses,effectiveGrowthStats,isPrimeActive} from "./growth.js";
 import {mutationBonus} from "./endgame.js";
-import {geneBonuses} from "./breeding.js";
+import {geneBonuses} from "./geneBonuses.js";
 import {talentBonuses,talentRegen,titanPowerBonus} from "./legacySystems.js";
 import {equipmentStats,equipmentSetBonuses} from "./equipment.js";
 

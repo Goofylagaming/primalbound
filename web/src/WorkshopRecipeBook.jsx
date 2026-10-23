@@ -1,6 +1,6 @@
 import React,{useEffect,useMemo,useState} from 'react';
 import {Hammer,Lock,FlaskConical,Shield,Swords,Star,Search,Pin,Leaf,Coins,Mountain,Clock3,Check,ArrowRight,ArrowUpRight,Info} from 'lucide-react';
-import {RECIPES,CRAFT_QUANTITIES,craftingReviewKey,normalizeWorkshop} from './crafting.js';
+import {RECIPES,CRAFT_QUANTITIES,craftingReviewKey,normalizeWorkshop,workshopQueueSlots} from './crafting.js';
 import {RECIPE_CATEGORIES,recipeBook,craftingPlan} from './workshopPlanner.js';
 import {formatWait} from './outpostView.js';
 import './workshopPlanner.css';
@@ -13,7 +13,7 @@ export default function WorkshopRecipeBook({save,now,recipeId,quantity,onRecipe,
  const plan=useMemo(()=>craftingPlan(save,recipeId,quantity,now),[save,recipeId,quantity,now]);
  const rows=useMemo(()=>recipeBook(save,{search,category,status},now),[save,search,category,status,now]);
  const all=useMemo(()=>recipeBook(save,{},now),[save,now]);
- const {quote,recipe,gear,stats,materials}=plan,work=normalizeWorkshop(save.workshop);
+ const {quote,recipe,gear,stats,materials}=plan,work=normalizeWorkshop(save.workshop),queueSlots=workshopQueueSlots(save);
  const key=craftingReviewKey(quote,work.serial);
  useEffect(()=>setReview(null),[key]);
  // Do not close merely because a balance increased. Confirmation still checks the latest balance.
@@ -43,11 +43,11 @@ export default function WorkshopRecipeBook({save,now,recipeId,quantity,onRecipe,
     <p className="wp-note"><Info size={13}/>Estimates start from fresh cycles at your best currently unlocked location, including mastery. Uncollected supplies and paused time are excluded. Only one gathering skill runs at once; collect at least every eight hours to avoid its cap. Viewing a source does not switch your gathering team.</p>
    </section>
    <div className="cs-order-preview"><span><Clock3 size={14}/>{formatWait(quote.durationMs)} crafting</span><span><Star size={14}/>{number(quote.xp)} XP on collection</span>{gear&&<span>{plan.freeSlots} gear slots free · {quantity} needed</span>}</div>
-   <div className="wp-main-actions"><button type="button" className="op-button" aria-pressed={plan.tracked} onClick={()=>onGoal(plan.tracked?null:recipe.id,quantity)}><Pin size={15}/>{plan.tracked?'Untrack recipe':'Track crafting goal'}</button><button type="button" className="op-button op-button-primary" disabled={!quote.ok} onClick={()=>setReview(key)}><Hammer size={16}/>Review crafting order</button></div>
+   <div className="wp-queue-capacity"><strong>Crafting queue</strong><span>{work.queue.length} / {queueSlots} slots reserved</span><small>{queueSlots<3?"More slots unlock through Crafting progression and the Artisan Workbench.":"Maximum queue capacity unlocked."}</small></div><div className="wp-main-actions"><button type="button" className="op-button" aria-pressed={plan.tracked} onClick={()=>onGoal(plan.tracked?null:recipe.id,quantity)}><Pin size={15}/>{plan.tracked?'Untrack recipe':'Track crafting goal'}</button><button type="button" className="op-button op-button-primary" disabled={!quote.ok} onClick={()=>setReview(key)}><Hammer size={16}/>Review crafting order</button></div>
    {!quote.ok&&<p className="cs-requirement" role="status">{quote.reason}</p>}
-   {review===key&&<section className="wp-review" role="group" aria-label="Confirm crafting order"><h4>Ready to craft {quantity} × {recipe.name}?</h4><p>{materials.map(m=>number(m.needed)+' '+m.name).join(' + ')} will be reserved. The complete batch takes {formatWait(quote.durationMs)}. Nothing is spent until you confirm.</p><div><button type="button" className="op-button" onClick={()=>setReview(null)}>Keep planning</button><button type="button" className="op-button op-button-primary" disabled={!quote.ok} onClick={()=>{onQueue(recipe.id,quantity,key);setReview(null);}}>Confirm crafting order<ArrowRight size={15}/></button></div></section>}
+   {review===key&&<section className="wp-review" role="group" aria-label="Confirm crafting order"><h4>Ready to craft {quantity} × {recipe.name}?</h4><p>{materials.map(m=>number(m.needed)+' '+m.name).join(' + ')} will be reserved. The complete batch takes {formatWait(quote.durationMs)}. Nothing is spent until you confirm.</p><div><button type="button" className="op-button" onClick={()=>setReview(null)}>Keep planning</button><button type="button" className="op-button op-button-primary" disabled={!quote.ok} onClick={()=>{onQueue(recipe.id,quantity,key);setReview(null);}}>Add to crafting queue<ArrowRight size={15}/></button></div></section>}
    <p className="cs-footnote">Time reductions: {quote.masteryPercent}% mastery, then {quote.facilityPercent}% Artisan Workbench. The reviewed time already includes both. Existing orders keep their original finish time.</p>
-   <p className="cs-footnote">One order at a time. Materials are reserved at confirmation and fully refundable on cancellation. Equipment remains in the order when inventory fills. Tracking a goal is not a queue or an automatic purchase. Mutant sets and expedition artifacts remain hunt rewards.</p>
+   <p className="cs-footnote">Queued batches reserve materials immediately and run sequentially, including while you are offline. Unfinished orders can be cancelled for a full material refund; completed gear remains safely queued if your Armoury fills. Tracking a goal is only a bookmark. Mutant sets and expedition artifacts remain hunt rewards.</p>
   </section>
  </>;
 }

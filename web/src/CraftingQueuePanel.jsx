@@ -1,0 +1,10 @@
+import React,{useState} from "react";
+import {Clock3,Check,X} from "lucide-react";
+import {workshopQueueView} from "./crafting.js";
+import {formatWait} from "./outpostView.js";
+import "./craftingQueue.css";
+export default function CraftingQueuePanel({save,now,onClaim,onCancel}){
+ const view=workshopQueueView(save,now),[confirm,setConfirm]=useState(null);
+ return <section className="cs-panel cq-panel" aria-label="Crafting queue"><div className="cq-head"><div><span className="op-kicker">SAVED WORK ORDERS</span><h3>Crafting queue</h3></div><span>{view.used} / {view.slots} slots used</span></div>
+ <div className="cq-slots">{Array.from({length:view.slots},(_,index)=>{const job=view.queue[index];if(!job)return <div className="cq-slot empty" key={"empty-"+index}><small>QUEUE SLOT {index+1} · EMPTY</small></div>;return <article className={"cq-slot "+job.status} key={job.id}><div className="cq-slot-top"><small>SLOT {index+1} · {job.status.toUpperCase()}</small><b>{job.ready?"READY":job.started?formatWait(job.readyAt-now):"Starts in "+formatWait(job.startedAt-now)}</b></div><h4>{job.quantity} × {job.recipe.name}</h4><p>{job.started?"Workshop time is running.":"Starts automatically after the earlier batch."} Materials are already reserved.</p><div className="cq-progress"><span style={{width:job.progress+"%"}}/></div><div className="cq-actions"><button className="primary" disabled={!job.ready} onClick={()=>onClaim(job.id)}><Check size={12}/>Collect</button><button disabled={job.ready} onClick={()=>setConfirm(job.id)}><X size={12}/>Cancel</button></div>{confirm===job.id&&!job.ready&&<div className="cs-cancel-confirm"><p>Cancel this queued batch and refund all reserved materials? Later batches keep their existing schedule.</p><button onClick={()=>setConfirm(null)}>Keep order</button><button onClick={()=>{onCancel(job.id);setConfirm(null);}}>Confirm refund</button></div>}</article>})}</div><p className="cq-note"><Clock3 size={11}/> Queue slots: 1 by default, 2 at Crafting 15 or Workbench I, and 3 at Crafting 30 with Workbench II. Completed orders wait safely for manual collection.</p></section>;
+}

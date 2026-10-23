@@ -12,7 +12,7 @@ static func valid(data:Variant)->bool:
  if not s.get("arcane_meta") is Dictionary or s.arcane_meta.size()!=s.homesteads.size():return false
  for key in s.homesteads:
   if not s.arcane_meta.has(key):return false
-  var a:=s.arcane_meta[key]
+  var a:Dictionary=s.arcane_meta[key] as Dictionary
   if not a is Dictionary or a.size()!=3 or not a.get("workers") is Array or not a.get("components") is Dictionary:return false
   if a.workers.size()>2 or not SquadSave.finite_range(a.get("progress"),0,MagicCatalog.ARCANIST_SECONDS):return false
   if float(a.progress)>=MagicCatalog.ARCANIST_SECONDS:return false

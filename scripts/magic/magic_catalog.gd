@@ -109,17 +109,17 @@ static func spell(id:String)->Dictionary:
  if parts.size()!=2 or not parts[0].begins_with("s") or not parts[0].substr(1).is_valid_int() or not parts[1].is_valid_int():return {}
  var tier:=int(parts[0].substr(1));var index:=int(parts[1])
  if tier<1 or tier>10 or index<0 or index>=5 or id!=spell_id(tier,index):return {}
- var type:=SPELL_TYPES[index]
- var school:=SPELL_SCHOOLS[tier-1][index]
+ var spell_type:String=str(SPELL_TYPES[index])
+ var school:String=str(SPELL_SCHOOLS[tier-1][index])
  var power:=0.78+tier*0.24
  var cost:=8+tier*2+index*2
  var cooldown:=0.8+index*0.45
  var range:=10.0+tier*0.45
- if type=="aoe":power*=0.74;range-=1.0
- if type=="ward":power=0.0;cost+=3
- if type=="heal":power=0.0;cost+=4
- if type=="movement":power=0.0;cost+=2;range=5.0+tier*0.35
- return {"id":id,"tier":tier,"index":index,"name":SPELL_NAMES[tier-1][index],"school":school,"type":type,
+ if spell_type=="aoe":power*=0.74;range-=1.0
+ if spell_type=="ward":power=0.0;cost+=3
+ if spell_type=="heal":power=0.0;cost+=4
+ if spell_type=="movement":power=0.0;cost+=2;range=5.0+tier*0.35
+ return {"id":id,"tier":tier,"index":index,"name":SPELL_NAMES[tier-1][index],"school":school,"type":spell_type,
   "power":power,"cost":cost,"cooldown":cooldown,"range":range,"required":(tier-1)*1000,
   "duration":3.0+tier*0.4,"radius":2.6+tier*0.12}
 

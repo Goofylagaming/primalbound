@@ -55,7 +55,7 @@ func run()->void:
    await frames(1)
    if enemy.health<hp:break
   check(enemy.health<hp,"magic projectile applies damage")
-  var health:=world.player.health;world.player.health=50;check(world.cast_spell("s01_3",null) and world.player.health>50,"healing spell restores explorer health")
+  world.player.health=50;check(world.cast_spell("s01_3",null) and world.player.health>50,"healing spell restores explorer health")
   check(world.cast_spell("s01_2",null) and ms.ward_points>0,"ward spell creates absorb shield")
   world.enemies.erase(enemy);enemy.free()
  print("[Primalbound World] MAGIC %s: %d checks completed"%["PASS" if failures.is_empty() else "FAIL",checks])

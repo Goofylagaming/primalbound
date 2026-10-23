@@ -18,7 +18,6 @@ import {EncounterSetLoot} from "./EncounterSetLoot.jsx";
 import {equipGear,unequipGear,upgradeGear,salvageGear,awardGear,rollEncounterLoot,rollDungeonLoot,firstClearGuardianGear,hasMutantLootCapacity,equipmentStats,gearDefinition,autoEquipBest,setGearLocked} from "./equipment.js";
 import {growthBonuses,growthPercent,isPrimeActive,trainGrowth,trainGrowthBulk,awakenPrime,growthCost,MAX_GROWTH,PRIME_GROWTH,nextGrowthReward,effectiveGrowthStats} from "./growth.js";
 import {assignTalent,talentBonuses,talentRegen,recordMastery,claimMastery,challengeTitan,titanPowerBonus} from "./legacySystems.js";
-import {breedEgg,hatchEgg,geneBonuses,speciesIdOf,renameOffspring,toggleBreedingFavorite} from "./breeding.js";
 import {useCloudAccount} from "./cloudAccounts.js";
 import AccountPanel from "./AccountPanel.jsx";
 import {OutpostSidebar,OutpostHeader,OutpostOverview} from "./OutpostUI.jsx";
@@ -95,7 +94,8 @@ export default function App(){
   const position=campaignPosition(n);
   setStage(position.global);setGroup(position.group);setBiome(position.biome);setExpeditionTierIndex(position.tierIndex);
  }
- function breedParents(first,second){
+ async function breedParents(first,second){
+  const {breedEgg}=await import("./breeding.js");
   const result=breedEgg(save,first,second,species,Date.now());
   if(!result.ok){showMessage(result.reason);return;}
   setSave(prev=>{const latest=breedEgg(prev,first,second,species,Date.now(),()=>0.25);if(!latest.ok)return prev;
@@ -104,20 +104,22 @@ export default function App(){
   });
   showMessage("Egg created! Visit the Hatchery when incubation finishes.");
  }
- function hatchBaby(eggId){
+ async function hatchBaby(eggId){
+  const {hatchEgg}=await import("./breeding.js");
   const now=Date.now(),result=hatchEgg(save,eggId,species,now);
   if(!result.ok){showMessage(result.reason);return;}
   setSave(prev=>{const latest=hatchEgg(prev,eggId,species,now);return latest.ok?creditWeekly(latest.save,{type:"hatch",count:1},now):prev;});
   showMessage(result.child.name+" hatched! New dinosaur added to Sanctuary.");
  }
- function renameBaby(id,name){
+ async function renameBaby(id,name){
+  const {renameOffspring}=await import("./breeding.js");
   const result=renameOffspring(save,id,name);
   if(!result.ok){showMessage(result.reason);return false;}
   setSave(prev=>{const changed=renameOffspring(prev,id,name);return changed.ok?changed.save:prev;});
   showMessage("Hatchling renamed successfully.");
   return true;
  }
- function favoriteBreeder(id){const result=toggleBreedingFavorite(save,id);if(!result.ok){showMessage(result.reason);return false;}setSave(prev=>{const next=toggleBreedingFavorite(prev,id);return next.ok?next.save:prev;});showMessage(result.favorite?"Added to favorite breeding stock.":"Removed from favorite breeding stock.");return true;}
+ async function favoriteBreeder(id){const {toggleBreedingFavorite}=await import("./breeding.js");const result=toggleBreedingFavorite(save,id);if(!result.ok){showMessage(result.reason);return false;}setSave(prev=>{const next=toggleBreedingFavorite(prev,id);return next.ok?next.save:prev;});showMessage(result.favorite?"Added to favorite breeding stock.":"Removed from favorite breeding stock.");return true;}
  function deployHatchling(id){
   if(save.active.includes(id))return;
   toggle(id);
@@ -472,7 +474,7 @@ export default function App(){
     {tab==="mutations"&&<MutationsPage save={save} onMutate={applyTrait}/>}
     {tab==="genetics"&&<GeneticLab save={save} onRecover={claimPastDNA} onForge={evolveHybrid}/>}
     {tab==="dungeons"&&<DungeonsPage save={save} stamina={stamina} packPower={packPower} onEnter={enterChallenge}/>}
-    {tab==="forge"&&<><div className="page-title"><span>ANCIENT ASCENSION</span><h1>PRIME FORGE</h1><p>Prime evolution requires at least 75% dinosaur growth and 10 Prime Essence. Permanent passives unlock automatically at 25%, 50% and 75%.</p></div><div className="forge-banner"><span>✦</span><div><h2>AWAKEN PRIME POWER</h2><p>Your mightiest creatures are waiting to ascend beyond the ancient world.</p></div><strong>{save.essence} ✦</strong></div><div className="roster">{save.dinos.filter(d=>d.owned).map(d=>{const s=speciesForDino(d);return <article className="dino-card" key={d.id}><div className="dino-art"><Portrait id={speciesIdOf(d)} name={s.species} prime={isPrimeActive(d)}/></div><div className="dino-head"><small>PRIME ASCENSION</small><h3>{d.name||s.name}</h3><p>{growthPercent(d)}% GROWTH · {s.species}{d.prime&&!isPrimeActive(d)?" · PRIME DORMANT":""}</p></div><button className="small-action" disabled={d.prime||growthPercent(d)<PRIME_GROWTH||save.essence<10} onClick={()=>awaken(d.id)}>{isPrimeActive(d)?"✦ AWAKENED":d.prime?"PRIME DORMANT UNTIL 75%":growthPercent(d)<PRIME_GROWTH?"LOCKED · "+(PRIME_GROWTH-growthPercent(d))+"% REMAINING":"ASCEND · 10 ESSENCE"}</button></article>})}</div></>}
+    {tab==="forge"&&<><div className="page-title"><span>ANCIENT ASCENSION</span><h1>PRIME FORGE</h1><p>Prime evolution requires at least 75% dinosaur growth and 10 Prime Essence. Permanent passives unlock automatically at 25%, 50% and 75%.</p></div><div className="forge-banner"><span>✦</span><div><h2>AWAKEN PRIME POWER</h2><p>Your mightiest creatures are waiting to ascend beyond the ancient world.</p></div><strong>{save.essence} ✦</strong></div><div className="roster">{save.dinos.filter(d=>d.owned).map(d=>{const s=speciesForDino(d);return <article className="dino-card" key={d.id}><div className="dino-art"><Portrait id={d.speciesId||d.id} name={s.species} prime={isPrimeActive(d)}/></div><div className="dino-head"><small>PRIME ASCENSION</small><h3>{d.name||s.name}</h3><p>{growthPercent(d)}% GROWTH · {s.species}{d.prime&&!isPrimeActive(d)?" · PRIME DORMANT":""}</p></div><button className="small-action" disabled={d.prime||growthPercent(d)<PRIME_GROWTH||save.essence<10} onClick={()=>awaken(d.id)}>{isPrimeActive(d)?"✦ AWAKENED":d.prime?"PRIME DORMANT UNTIL 75%":growthPercent(d)<PRIME_GROWTH?"LOCKED · "+(PRIME_GROWTH-growthPercent(d))+"% REMAINING":"ASCEND · 10 ESSENCE"}</button></article>})}</div></>}
    {tab==="legacy"&&<><div className="page-title"><span>JOURNAL OF THE ANCIENTS</span><h1>YOUR LEGACY</h1><p>Write your story across {encounters.length} encounters and the entire dinosaur collection.</p></div><div className="stats"><div><b>{money(save.wins)}</b><small>BATTLES WON</small></div><div><b>{Math.min(encounters.length,save.stage-1)}</b><small>STAGES CLEARED</small></div><div><b>{save.dinos.filter(isPrimeActive).length}</b><small>PRIME CREATURES</small></div></div><div className="milestones panel">{items.map(it=><div key={it.label}><Trophy size={22}/><b>{it.label}</b><span>{Math.min(it.target,it.value)} / {it.target} {it.value>=it.target?"✓":""}</span></div>)}</div><div className="daily-missions panel"><div className="daily-head"><h3>DAILY HUNTING CONTRACTS</h3><small>Resets at 00:00 UTC</small></div>{DAILY_MISSIONS.map(m=>{const value=Math.min(daily[m.key]||0,m.target),claimed=daily.claimed.includes(m.id);return <div className="daily-row" key={m.id}><Trophy size={22}/><div><strong>{m.name}</strong><small>{m.description}</small><div className="daily-meter"><div style={{width:(value/m.target*100)+"%"}}/></div></div><span>{value}/{m.target}</span><button disabled={claimed||value<m.target} onClick={()=>claimMission(m.id)}>{claimed?"✓ CLAIMED":"CLAIM"}</button></div>})}</div><div className="vip panel"><Crown size={28}/><div><h3>VIP AND SUPPORTER PACKAGES — PLANNED</h3><p>No purchases are enabled yet. We'll design fair cosmetics and supporter rewards later.</p></div></div><div className="save-tools panel"><h3>SAVE DATA TOOLS</h3><p>Download a backup or import an existing Primalbound JSON save. Keep a personal backup alongside your local or cloud save.</p><button onClick={exportSave}><Download size={16}/> EXPORT SAVE</button><button onClick={()=>fileRef.current?.click()}><Upload size={16}/> IMPORT SAVE</button><input ref={fileRef} hidden type="file" accept=".json,application/json" onChange={importSave}/><button className="restart" onClick={()=>{if(confirm("Permanently reset progress on this browser?")){setSave(newSave());chooseStage(1);setCombat(null);}}}><RotateCcw size={16}/> RESET CAMPAIGN</button></div></>}
    </ActivityBoundary>
   </main>

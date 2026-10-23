@@ -1,7 +1,6 @@
 import React,{useState} from "react";
 import {Swords,Pause,Play,Lock,X,Zap,Shield,Heart,FastForward,VolumeX,ChevronRight,Skull,Crown,Leaf} from "lucide-react";
 import {art,biomes,encounters,money,speciesForDino} from "./game.js";
-import {speciesIdOf} from "./breeding.js";
 import {isPrimeActive} from "./growth.js";
 import {gearDefinition} from "./equipment.js";
 import {battleAppearance,battleHeadline,healthPercent} from "./battleView.js";

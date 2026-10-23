@@ -22,12 +22,12 @@ async function check(address){
  const loaded=await Promise.all(paths.map(async p=>({path:p,text:await getText(new URL(p,address))})));
  const js=loaded.filter(x=>x.path.endsWith('.js')).map(x=>x.text).join('\n');
  const css=loaded.filter(x=>x.path.endsWith('.css')).map(x=>x.text).join('\n');
- const features=['The wilds are calling.','outpost-content','Build a stronger outpost.','Recipe book','PROTECT ITEM','Moonmoss Grove','Choose a set. Plan your hunt.','TARGETED SET LOOT','REPLACE · SET LOSS','Make this week count.','Before you breed','Confirm breeding','Claim ready rewards','Every journey leaves a mark.','YOUR PERMANENT JOURNEY','Claim ready journey rewards','DEVICE SAVE','Build the pack you need.','Save current pack','Confirm switch','This screen could not be opened.','Scout the fight. Shape your pack.','Run 20 practice fights','Compare current + saved packs','PRACTISE THIS ENCOUNTER · NO COST','Let your Sanctuary explore.','Review assignment','Confirm dispatch','Confirm recall','Collect supplies','Materials planner','TRACKED CRAFTING GOAL','Confirm crafting order','Largest ready batch','Prime Crown','Track crafting goal','A camp worth coming back to.','Armoury Storehouse','Artisan Workbench','Nursery Shelter','Confirm facility upgrade','Grand Repository'];
- const classes=['.op-sidebar','.cs-workspace','.es-guide','.fieldwork-page','.breeding-plan','.jj-goals','.pp-panel','.sc-pagination','.activity-error','.training-page','.tg-replay','.sm-planning','.sm-crew-row','.wp-materials','.wp-recipes','.wp-review','.of-blueprint','.of-materials','.of-roadmap'];
+ const features=['The wilds are calling.','outpost-content','Build a stronger outpost.','Recipe book','PROTECT ITEM','Moonmoss Grove','Choose a set. Plan your hunt.','TARGETED SET LOOT','REPLACE · SET LOSS','Make this week count.','Before you breed','Confirm breeding','Claim ready rewards','Every journey leaves a mark.','YOUR PERMANENT JOURNEY','Claim ready journey rewards','DEVICE SAVE','Build the pack you need.','Save current pack','Confirm switch','This screen could not be opened.','Scout the fight. Shape your pack.','Run 20 practice fights','Compare current + saved packs','PRACTISE THIS ENCOUNTER · NO COST','Let your Sanctuary explore.','Review assignment','Confirm dispatch','Confirm recall','Collect supplies','Materials planner','TRACKED CRAFTING GOAL','Confirm crafting order','Largest ready batch','Prime Crown','Track crafting goal','A camp worth coming back to.','Armoury Storehouse','Artisan Workbench','Nursery Shelter','Confirm facility upgrade','Grand Repository','ARMOURY LOADOUT VIEW','AUTO EQUIP DISPLAYED PACK','OTHER DINOSAURS'];
+ const classes=['.op-sidebar','.cs-workspace','.es-guide','.fieldwork-page','.breeding-plan','.jj-goals','.pp-panel','.sc-pagination','.activity-error','.training-page','.tg-replay','.sm-planning','.sm-crew-row','.wp-materials','.wp-recipes','.wp-review','.of-blueprint','.of-materials','.of-roadmap','.gear-pack-cards','.gear-reserve-list'];
  if(features.some(text=>!js.includes(text))||classes.some(name=>!css.includes(name)))throw new Error('Expected feature assets are not deployed yet.');
  const lazy=entries.filter(x=>x.isDynamicEntry);
  if(lazy.length<11)throw new Error('Activity code splitting is missing.');
- return {address,script,assets:paths.length,lazyActivities:lazy.length,packPresets:true,sanctuaryPagination:true,trainingGrounds:true,sanctuaryMissions:true,workshopExpansion:true,materialPlanner:true,outpostFacilities:true,priorFeatures:true};
+ return {address,script,assets:paths.length,lazyActivities:lazy.length,packPresets:true,sanctuaryPagination:true,trainingGrounds:true,sanctuaryMissions:true,workshopExpansion:true,materialPlanner:true,outpostFacilities:true,armouryLoadoutView:true,priorFeatures:true};
 }
 const remaining=new Set(addresses),errors=new Map();
 for(let attempt=1;attempt<=24&&remaining.size;attempt++){
@@ -37,10 +37,10 @@ for(let attempt=1;attempt<=24&&remaining.size;attempt++){
  }));
  if(remaining.size&&attempt<24)await delay(15000);
 }
-if(remaining.size)throw new Error('Outpost Facilities update not verified: '+JSON.stringify(Object.fromEntries(errors)));
+if(remaining.size)throw new Error('Armoury loadout update not verified: '+JSON.stringify(Object.fromEntries(errors)));
 for(const address of addresses.slice(1)){
  const result=JSON.parse(await getText(new URL('api/capabilities',address)));
  if(result.accounts!==true||result.cloudSaves!==true)throw new Error('Account/cloud-save capabilities unavailable at '+address);
  console.log('ACCOUNT CAPABILITIES',JSON.stringify({address,accounts:true,cloudSaves:true}));
 }
-console.log('Outpost Facilities, all on-demand assets and unchanged account capabilities verified on all game addresses.');
+console.log('Armoury loadout view, all prior assets and unchanged account capabilities verified on all game addresses.');

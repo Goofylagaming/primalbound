@@ -7,10 +7,14 @@ import {salvageValue} from "./gearSalvage.js";
 import GearBreakdown from "./GearBreakdown.jsx";
 import {EQUIPMENT_SETS,setDefinition} from "./equipmentSets.js";
 import {SetLoadout,GearComparison,SetFieldGuide} from "./EquipmentSetsUI.jsx";
+import {growthPercent} from "./growth.js";
+import {armouryLoadoutView} from "./armouryLoadout.js";
 
 function DinoArt({id,name}){const [broken,setBroken]=useState(false);const img=art.creature[id];return <div className="gear-dino-portrait">{img&&!broken?<img loading="lazy" src={img} alt={name} onError={()=>setBroken(true)}/>:<span>🦖</span>}</div>}
 export default function EquipmentPage({save,onEquip,onAutoEquip,onUnequip,onUpgrade,onSalvage,onSetLock,onFindBoss}){
  const [dinoId,setDinoId]=useState(save.active?.[0]||"rex");
+ const [loadoutId,setLoadoutId]=useState("active");
+ const [reserveQuery,setReserveQuery]=useState("");
  const [slot,setSlot]=useState("All");
  const [sort,setSort]=useState("Rarity");
  const [confirmId,setConfirmId]=useState(null);
@@ -19,8 +23,20 @@ export default function EquipmentPage({save,onEquip,onAutoEquip,onUnequip,onUpgr
  const [query,setQuery]=useState("");
  const [replaceId,setReplaceId]=useState(null);
  const owned=save.dinos.filter(x=>x.owned);
- const dino=owned.find(x=>x.id===dinoId)||owned[0];
+ const loadout=useMemo(()=>armouryLoadoutView(save,loadoutId),[save,loadoutId]);
+ const dino=owned.find(x=>x.id===dinoId)||loadout.members[0]||owned[0];
  const def=dino&&speciesForDino(dino);
+ const selectedInLoadout=!!dino&&loadout.members.some(member=>member.id===dino.id);
+ const reserveRows=loadout.reserves.filter(({dino:reserve})=>{
+  const entry=speciesForDino(reserve),needle=reserveQuery.trim().toLowerCase();
+  return !needle||(reserve.name||entry?.name||"").toLowerCase().includes(needle)||(entry?.species||"").toLowerCase().includes(needle);
+ });
+ function chooseLoadout(nextId){
+  const next=armouryLoadoutView(save,nextId);
+  setLoadoutId(next.selected.id);
+  if(next.members[0])setDinoId(next.members[0].id);
+  setConfirmId(null);setReplaceId(null);
+ }
  const worn=dino?equippedItems(dino.id,save.inventory):[];
  const bonuses=dino?equipmentStats(dino.id,save.inventory):{attack:0,hp:0};
  const equippedBy=Object.fromEntries(Object.entries(save.inventory?.equipped||{}).flatMap(([owner,slots])=>Object.values(slots).map(uid=>[uid,owner])));
@@ -48,8 +64,20 @@ export default function EquipmentPage({save,onEquip,onAutoEquip,onUnequip,onUpgr
   <div className="gear-layout">
    <section className="panel gear-loadout">
     <div className="gear-auto-head"><h2>DINOSAUR LOADOUT</h2><span><Swords size={12}/> BEST AVAILABLE GEAR</span></div>
-    <div className="gear-dino-selector">{owned.map(d=>{const e=speciesForDino(d);return <button key={d.id} className={dino?.id===d.id?"selected":""} onClick={()=>{setDinoId(d.id);setConfirmId(null);setReplaceId(null)}}><DinoArt id={d.speciesId||d.id} name={e.species}/><span>{d.name||e.name}</span></button>})}</div>
-    {dino&&<><div className="gear-auto-actions"><button onClick={()=>onAutoEquip([dino.id])}><ArrowUpCircle size={16}/> AUTO EQUIP SELECTED</button><button onClick={()=>onAutoEquip(save.active)}><Swords size={16}/> AUTO EQUIP PARTY</button></div><p className="gear-auto-note">Improves equipment Attack + Health/5 without breaking active set bonuses or taking another dinosaur’s gear. New sets can be assembled manually; special effects are not scored as raw stats.</p><div className="gear-hero"><DinoArt id={dino.speciesId||dino.id} name={def.species}/><div><h3>{dino.name||def.name}</h3><span>{def.species}</span><small>LV {dino.level} · {dino.prime?"PRIME":"STANDARD"}</small></div></div>
+    <div className="gear-pack-toolbar">
+      <div><small>ARMOURY LOADOUT VIEW</small><strong>{loadout.selected.name}</strong><p>Show the three companions you are working on, then keep the rest of your Sanctuary compact below.</p></div>
+      <label>Loadout group<select aria-label="Choose Armoury loadout group" value={loadout.selected.id} onChange={e=>chooseLoadout(e.target.value)}>{loadout.options.map(option=><option key={option.id} value={option.id} disabled={!option.members.length}>{option.name}{option.current&&option.id!=="active"?" · active":""}{option.missing.length?" · missing companion":""}</option>)}</select></label>
+    </div>
+    <div className="gear-pack-cards" aria-label="Displayed Armoury loadout">{loadout.members.map(member=>{const e=speciesForDino(member),memberGrowth=growthPercent(member);return <button type="button" key={member.id} className={"gear-pack-card"+(dino?.id===member.id?" selected":"")} onClick={()=>{setDinoId(member.id);setConfirmId(null);setReplaceId(null);}}>
+      <div className="gear-pack-photo"><DinoArt id={member.speciesId||member.id} name={e.species}/><span>{memberGrowth}% GROWTH</span></div>
+      <div className="gear-pack-card-name"><strong>{member.name||e.name}</strong><small>{e.species} · LV {member.level}</small></div>
+      <div className="gear-pack-slots">{EQUIPMENT_SLOTS.map(sl=>{const uid=save.inventory?.equipped?.[member.id]?.[sl.id],item=save.inventory?.items?.find(x=>x.uid===uid),entry=item&&gearDefinition(item.baseId);return <span key={sl.id} className={entry?"filled":""} title={entry?entry.name:sl.label+" empty"}>{entry?.icon||sl.icon}</span>})}</div>
+     </button>})}{Array.from({length:Math.max(0,3-loadout.members.length)},(_,i)=><div className="gear-pack-empty" key={"empty-"+i}><span>＋</span><small>EMPTY LOADOUT SLOT</small></div>)}</div>
+    <div className="gear-reserve-picker">
+      <div className="gear-reserve-head"><div><small>OTHER DINOSAURS</small><strong>{loadout.reserves.length} outside this loadout</strong></div><input aria-label="Search other dinosaurs" value={reserveQuery} onChange={e=>setReserveQuery(e.target.value)} placeholder="Find a dinosaur…"/></div>
+      <div className="gear-reserve-list">{reserveRows.map(({dino:reserve,away,equipped})=>{const e=speciesForDino(reserve);return <button type="button" key={reserve.id} className={dino?.id===reserve.id?"selected":""} onClick={()=>{setDinoId(reserve.id);setConfirmId(null);setReplaceId(null);}}><span><strong>{reserve.name||e.name}</strong><small>{e.species}</small></span><b>{growthPercent(reserve)}%</b><em>LV {reserve.level}</em><i>{equipped}/3 gear{away?" · ON MISSION":""}</i></button>})}{!reserveRows.length&&<p>No other dinosaurs match this search.</p>}</div>
+    </div>
+    {dino&&<><div className="gear-auto-actions"><button onClick={()=>onAutoEquip([dino.id])}><ArrowUpCircle size={16}/> AUTO EQUIP SELECTED</button><button onClick={()=>onAutoEquip(loadout.members.map(member=>member.id))} disabled={!loadout.members.length}><Swords size={16}/> AUTO EQUIP DISPLAYED PACK</button></div><p className="gear-auto-note">The displayed pack is only an Armoury view. Choosing a saved pack here does not switch your battle party. Auto-equip can improve the displayed companions without taking another dinosaur’s gear or breaking active set bonuses.</p><div className="gear-selected-strip"><span>{selectedInLoadout?"MANAGING LOADOUT COMPANION":"INSPECTING RESERVE"}</span><strong>{dino.name||def.name}</strong><small>{def.species} · LV {dino.level} · {growthPercent(dino)}% growth · {dino.prime?"PRIME":"STANDARD"}</small></div>
       <div className="gear-equipped">{EQUIPMENT_SLOTS.map(sl=>{
         const uid=save.inventory?.equipped?.[dino.id]?.[sl.id];
         const item=save.inventory?.items?.find(x=>x.uid===uid);

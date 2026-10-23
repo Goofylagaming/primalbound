@@ -6,6 +6,8 @@ const notes=JSON.parse(fs.readFileSync('update-notes.json','utf8'));
 if(typeof notes.title!=='string'||!notes.title.trim()||notes.title.length>120||!Array.isArray(notes.notes)||notes.notes.length<1||notes.notes.some(n=>typeof n!=='string'||!n.trim()||n.length>160))throw new Error('Update notes need a title and one or more concise bullets.');
 const version=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 if(!/^[a-f0-9]{40}$/.test(version))throw new Error('Missing build commit.');
+// Render starts with shallow history; restore it before dating the notes or checking freshness.
+if(execFileSync('git',['rev-parse','--is-shallow-repository'],{encoding:'utf8'}).trim()==='true')execFileSync('git',['fetch','--unshallow','--quiet','origin','ai/primalbound-independent-web'],{stdio:'pipe'});
 const notes_commit=execFileSync('git',['log','-1','--format=%H','--','update-notes.json'],{encoding:'utf8'}).trim();
 if(!/^[a-f0-9]{40}$/.test(notes_commit))throw new Error('Commit the update notes before building.');
 const gameplayChanges=execFileSync('git',['diff','--name-only',notes_commit,version,'--','src','public','index.html'],{encoding:'utf8'}).trim();

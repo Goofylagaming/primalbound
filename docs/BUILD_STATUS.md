@@ -1,10 +1,14 @@
-# M11 build verification
+# Primalbound World M12 build status
 
-Release source is on ai/primalbound-world-m11, isolated from all live web branches.
-Run scripts/verify_m11.py before packaging. scripts/package_m11.py creates the
-Windows ZIP, licence notices, executable checksum and exact git source archive.
-The m11-ci.yml workflow repeats the full suite in the exported Windows executable.
+Milestone: M12 / Frontier Homesteads
+Branch: ai/primalbound-world-m12
+Godot: 4.7.2 stable
+Target: Windows x86-64, offline
 
-The current new-feature suite has 199 assertions. Retained suites have 1,971;
-nine separate-process reload suites cover M3–M11. A green workflow is required
-before distributing a build as verified. Individual logs retain warnings.
+Scope: independent homestead state on all 200 outdoor maps, local houses/plots/workers/stock,
+homestead network travel, extra local gathering nodes and tier-scaled active-play production.
+M11 gameplay is retained and M11 progress imports explicitly into M12.
+
+Verification target: 2,263 assertions plus ten separate-process persistence suites.
+The retained Expedition suite generates and navigation-checks all 200 map variants.
+Windows CI repeats all suites from the packaged executable after export.

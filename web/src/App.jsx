@@ -40,6 +40,7 @@ const DungeonsPage=lazy(()=>import("./EndgamePages.jsx").then(module=>({default:
 const TalentPage=lazy(()=>import("./LegacyPages.jsx").then(module=>({default:module.TalentPage})));
 const HuntsPage=lazy(()=>import("./LegacyPages.jsx").then(module=>({default:module.HuntsPage})));
 const SanctuaryPage=lazy(()=>import("./SanctuaryPage.jsx"));
+const CreatureCodex=lazy(()=>import("./CreatureCodex.jsx"));
 
 const SAVE_KEY="primalbound-independent-v2";
 function loadSave(){try{return restore(JSON.parse(localStorage.getItem(SAVE_KEY)||"null"));}catch{return newSave();}}
@@ -460,6 +461,7 @@ export default function App(){
    {tab==="hatchery"&&<HatcheryPage save={save} onBreed={breedParents} onHatch={hatchBaby} onActivate={deployHatchling} onRename={renameBaby} now={tick}/>}
    {tab==="talents"&&<TalentPage save={save} onTalent={investTalent}/>}
    {tab==="hunts"&&<HuntsPage save={save} stamina={stamina} packPower={packPower} onHunt={fightTitan} onClaim={claimBiomeMastery}/>}
+   {tab==="codex"&&<CreatureCodex save={save} onNavigate={changeTab}/>}
    {tab==="roster"&&<SanctuaryPage save={save} packPower={packPower} onTrain={train} onToggle={toggle} onRecruit={recruit} onPresetAction={managePreset} battleActive={Boolean(combat)} now={tick} onMissionAction={manageMission}/>}
    {tab==="training"&&<TrainingGroundsPage save={save} initialStage={trainingStage} onInspect={n=>{chooseStage(n);changeTab("world");}} onNavigate={changeTab}/>}
    {tab==="journal"&&<JourneyJournal save={save} onClaim={claimJourneyRewards} onPin={trackJourney} onNavigate={changeTab}/>}

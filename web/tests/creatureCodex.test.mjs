@@ -1,0 +1,7 @@
+import test from "node:test";import assert from "node:assert/strict";
+import {newSave,species} from "../src/game.js";import {codexView} from "../src/creatureCodex.js";
+const now=Date.UTC(2026,9,23,8);
+test("Codex counts distinct owned species and leaves save untouched",()=>{const s=newSave(now),before=JSON.stringify(s),v=codexView(s);assert.equal(v.ownedSpecies,3);assert.equal(v.total,species.length);assert.equal(JSON.stringify(s),before);});
+test("same-species hatchlings increase owned count but not species completion",()=>{const s=newSave(now);s.dinos.push({...s.dinos[0],id:"bred-codex",speciesId:"rex",owned:true,generation:2});const v=codexView(s),rex=v.rows.find(r=>r.species.id==="rex");assert.equal(v.ownedSpecies,3);assert.equal(rex.ownedCount,2);assert.equal(rex.generations,2);});
+test("filters cover owned, missing, recruitable and portrait gaps",()=>{const s=newSave(now);s.stage=1000;assert.ok(codexView(s,{filter:"Owned"}).rows.every(r=>r.ownedCount>0));assert.ok(codexView(s,{filter:"Missing"}).rows.every(r=>r.ownedCount===0));assert.ok(codexView(s,{filter:"Recruitable"}).rows.every(r=>r.recruitable&&r.ownedCount===0));assert.ok(codexView(s,{filter:"Needs portrait"}).rows.every(r=>!r.hasPortrait));});
+test("search and diet filters are case insensitive",()=>{const s=newSave(now),v=codexView(s,{search:"tyranno",diet:"Carnivore"});assert.ok(v.rows.some(r=>r.species.id==="rex"));assert.ok(v.rows.every(r=>r.species.diet==="Carnivore"));});

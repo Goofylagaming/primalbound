@@ -1,0 +1,22 @@
+import {species,art,recruitCost} from "./game.js";
+import {growthPercent,isPrimeActive} from "./growth.js";
+const sid=d=>d?.speciesId||d?.id;
+export const CODEX_FILTERS=["All","Owned","Missing","Recruitable","Prime","Needs portrait"];
+export function codexView(save,{search="",filter="All",diet="All",group="All"}={}){
+ const instances=Array.isArray(save?.dinos)?save.dinos.filter(d=>d?.owned===true):[];
+ const bySpecies=new Map();
+ for(const d of instances){const id=sid(d);if(!bySpecies.has(id))bySpecies.set(id,[]);bySpecies.get(id).push(d);}
+ const needle=search.trim().toLowerCase();
+ const rows=species.map(s=>{const owned=bySpecies.get(s.id)||[],best=owned.slice().sort((a,b)=>growthPercent(b)-growthPercent(a)||b.level-a.level)[0]||null;
+  return {species:s,ownedCount:owned.length,best,maxGrowth:best?growthPercent(best):0,maxLevel:owned.reduce((m,d)=>Math.max(m,d.level||1),0),
+   primeCount:owned.filter(isPrimeActive).length,generations:owned.reduce((m,d)=>Math.max(m,d.generation||0),0),hasPortrait:!!art.creature[s.id],recruitCost:recruitCost(s),
+   recruitable:save.stage>=s.unlock&&s.group!=="Hybrids"};});
+ const filtered=rows.filter(r=>(!needle||(r.species.species+" "+r.species.name+" "+r.species.role).toLowerCase().includes(needle))&&
+  (diet==="All"||r.species.diet===diet)&&(group==="All"||r.species.group===group)&&
+  (filter==="All"||filter==="Owned"&&r.ownedCount>0||filter==="Missing"&&r.ownedCount===0||filter==="Recruitable"&&r.ownedCount===0&&r.recruitable||
+   filter==="Prime"&&r.primeCount>0||filter==="Needs portrait"&&!r.hasPortrait));
+ const ownedSpecies=rows.filter(r=>r.ownedCount>0).length;
+ return {rows:filtered,total:rows.length,ownedSpecies,missing:rows.length-ownedSpecies,primeSpecies:rows.filter(r=>r.primeCount>0).length,
+  grownSpecies:rows.filter(r=>r.maxGrowth>=100).length,portraitCoverage:rows.filter(r=>r.hasPortrait).length,
+  diets:[...new Set(species.map(s=>s.diet))].sort(),groups:[...new Set(species.map(s=>s.group))].sort()};
+}

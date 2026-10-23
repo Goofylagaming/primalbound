@@ -48,14 +48,14 @@ def main():
  (BUILD/'SHA256SUMS.txt').write_text(digest+'  PrimalboundWorld.exe\n',encoding='utf-8')
  (BUILD/'TEST_RESULTS.txt').write_text('Commit '+commit+'\n'+('Source and packaged Windows verification passed.\n' if a.finalize else 'Source verification passed; Windows verification pending.\n')+'\n'.join(summaries)+'\n',encoding='utf-8')
  names=['PrimalboundWorld.exe','README.txt','PLAYTEST.txt','BUILD_COMMIT.txt','SHA256SUMS.txt','TEST_RESULTS.txt','THIRD_PARTY_NOTICES.txt',*copies.values()]
- with zipfile.ZipFile(BUILD/'PrimalboundWorld-Windows-M20-1-1.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+ with zipfile.ZipFile(BUILD/'PrimalboundWorld-Windows-M20-1.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
   for name in dict.fromkeys(names):z.write(BUILD/name,name)
- subprocess.run(['git','archive','--format=zip','--prefix=PrimalboundWorld-M20-1-1/','-o',str(BUILD/'PrimalboundWorld-M20-1-1-Source.zip'),'HEAD'],cwd=ROOT,check=True)
+ subprocess.run(['git','archive','--format=zip','--prefix=PrimalboundWorld-M20-1/','-o',str(BUILD/'PrimalboundWorld-M20-1-Source.zip'),'HEAD'],cwd=ROOT,check=True)
  manifest={'commit':commit,'baseline':'3958f2f5','exe_sha256':digest,'source_suites':len(CHECKS),'windows_suites':len(CHECKS) if a.finalize else 0,'godot':'4.7.2.stable','artifacts':{}}
- for name in ['PrimalboundWorld-Windows-M20-1-1.zip','PrimalboundWorld-M20-1-1-Source.zip']:manifest['artifacts'][name]=hashlib.sha256((BUILD/name).read_bytes()).hexdigest()
- (REPORTS/'M20-1-1-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
- with zipfile.ZipFile(BUILD/'PrimalboundWorld-M20-1-1-Verification.zip','w',zipfile.ZIP_DEFLATED) as z:
+ for name in ['PrimalboundWorld-Windows-M20-1.zip','PrimalboundWorld-M20-1-Source.zip']:manifest['artifacts'][name]=hashlib.sha256((BUILD/name).read_bytes()).hexdigest()
+ (REPORTS/'M20-1-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+ with zipfile.ZipFile(BUILD/'PrimalboundWorld-M20-1-Verification.zip','w',zipfile.ZIP_DEFLATED) as z:
   for file in REPORTS.rglob('*'):
-   if file.is_file() and (file.suffix in ['.log','.png','.json'] or file.name=='M20-1-1-manifest.json') and (file.parent.name in ['source','windows'] or file.name.startswith('M20-1-') or file.name in ['export.log','notices.log']):z.write(file,str(file.relative_to(REPORTS)))
+   if file.is_file() and (file.suffix in ['.log','.png','.json'] or file.name=='M20-1-manifest.json') and (file.parent.name in ['source','windows'] or file.name.startswith('M20-1-') or file.name in ['export.log','notices.log']):z.write(file,str(file.relative_to(REPORTS)))
  print('Packaged '+commit+(' with Windows verification' if a.finalize else ' for Windows verification'))
 if __name__=='__main__':main()

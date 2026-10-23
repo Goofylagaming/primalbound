@@ -72,6 +72,15 @@ def download(artifact, inner_name):
         return z.read(inner_name)
 
 
+def release_notes(readme_text, number):
+    first_section = re.split(r'\n(?:---|##? )', readme_text, maxsplit=1)[0]
+    assert re.match(rf'# Primalbound World M{number}\b', first_section), 'Milestone release notes do not match the verified build'
+    bullets = [line.strip() for line in first_section.splitlines()
+               if line.startswith('- ') and not re.search(r'\bM\d+\b.*\b(queued|planned|next|coming soon)\b|\b(queued|planned|coming soon)\b.*\bM\d+\b', line, re.I)]
+    assert bullets, 'Add player-facing changes to the verified milestone README before publication'
+    return '\n'.join(bullets) + '\n\n'
+
+
 def main():
     assert os.environ.get('DOWNLOADS_TOKEN'), 'Set DOWNLOADS_TOKEN to a token with Contents write access ONLY to primalbound-downloads'
     source = api(f'repos/{SOURCE}')
@@ -110,9 +119,7 @@ def main():
     validate(windows, verification, number, run['head_sha'])
     readme = api(f'repos/{SOURCE}/contents/README.md?ref={run["head_sha"]}')
     readme_text = base64.b64decode(readme['content']).decode('utf-8')
-    first_section = re.split(r'\n(?:---|##? )', readme_text, maxsplit=1)[0]
-    bullets = [line.strip() for line in first_section.splitlines() if line.startswith('- ')][:3]
-    patch_notes = '\n'.join(bullets) + '\n\n' if bullets else ''
+    patch_notes = release_notes(readme_text, number)
     tag = f'm{number}-build-{run_id}'
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
@@ -133,3 +140,5 @@ def main():
 
 if __name__ == '__main__':
     main()
+
+

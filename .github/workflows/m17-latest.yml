@@ -28,7 +28,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p reports
-          godot --headless --path . --editor --quit-after 4 --log-file reports/import.log
+          godot --headless --path . --editor --quit --log-file reports/import.log
           ! grep -E 'SCRIPT ERROR:|Parse Error|ERROR:' reports/import.log
       - name: Magic regression
         shell: bash

@@ -17,7 +17,7 @@ func setup(world:Node)->void:
 
 func _refresh_gear()->void:
  super._refresh_gear()
- if not is_instance_valid(adventure) or not adventure.fstate is MagicState or not gear_panel.visible:return
+ if not is_instance_valid(adventure) or not adventure.fstate is MagicState or not is_instance_valid(gear_panel) or not is_instance_valid(preview_stats) or not gear_panel.visible:return
  var s:=adventure.fstate as MagicState
  preview_stats.text+="\nMagic Lv.%d / Aether %d/%d / Ward %d\nSpell power x%.2f / Regen %.1f/s"%[s.magic_level(),int(s.aether),int(s.max_aether()),int(s.ward_points),s.magic_power(),s.aether_regen()]
 

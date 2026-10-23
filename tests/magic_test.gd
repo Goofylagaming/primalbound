@@ -18,10 +18,10 @@ func run()->void:
  check(MagicCatalog.ids().size()==120,"120 original ten-tier magic equipment definitions")
  check(MagicCatalog.spell_ids().size()==50,"50 original spells across ten tiers")
  for id in MagicCatalog.ids():
-  var d:=MagicCatalog.item(id)
+  var d:Dictionary=MagicCatalog.item(id)
   check(not d.is_empty() and d.get("class","")=="magic","legal magic gear: "+id)
  for id in MagicCatalog.spell_ids():
-  var d:=MagicCatalog.spell(id)
+  var d:Dictionary=MagicCatalog.spell(id)
   check(not d.is_empty() and MagicCatalog.SCHOOLS.has(str(d.school)),"legal original spell: "+id)
  var s:=MagicState.new()
  check(s.owned("m01_wand")==1 and s.owned("m01_grimoire")==1,"new M17 state owns starter caster kit")
@@ -35,7 +35,7 @@ func run()->void:
  check(s.equip_spell(1,"s02_0"),"Tier 2 spell unlock follows campaign gate")
  var base:Dictionary={"version":16,"tier":1,"region":0,"dungeon":false,"health":100.0,"position":[0,0,0],"state":RangedState.new().snapshot()}
  check(RangedSave.valid(base),"fixture M16 save validates")
- var migrated:=MagicSave.migrate_m16(base)
+ var migrated:Dictionary=MagicSave.migrate_m16(base)
  check(MagicSave.valid(migrated) and migrated.version==17,"M16 migrates safely to M17")
  get_tree().root.size=Vector2i(1280,720)
  world=load("res://scenes/magic.tscn").instantiate();add_child(world)

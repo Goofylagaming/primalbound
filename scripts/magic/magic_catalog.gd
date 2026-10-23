@@ -129,12 +129,12 @@ static func school_color(school:String)->Color:
 
 
 static func arcanist_recipe(map_id:int)->Dictionary:
-	var region:=FrontierHomesteadCatalog.region_for_id(map_id)
-	var kind:=str(ExpeditionCatalog.palette(region).kind)
-	if kind=="rift":
-		return {"output":"Rift Dust","inputs":{"Ancient Fragment":1,"Ash Ore":3}}
-	if kind in ["ice","crystal"]:
-		return {"output":"Storm Core","inputs":{"Ash Ore":3,"Flint":3}}
-	if kind in ["lava","stone","savanna"]:
-		return {"output":"Ember Resin","inputs":{"Ash Ore":2,"Mosswood Fibre":3}}
-	return {"output":"Aetherglass","inputs":{"River Reed":2,"Flint":3}}
+ var region:int=FrontierHomesteadCatalog.region_for_id(map_id)
+ var kind:String=str(ExpeditionCatalog.palette(region).kind)
+ if kind=="rift":
+  return {"output":"Rift Dust","inputs":{"Ancient Fragment":1,"Ash Ore":3}}
+ if kind in ["ice","crystal"]:
+  return {"output":"Storm Core","inputs":{"Ash Ore":3,"Flint":3}}
+ if kind in ["lava","stone","savanna"]:
+  return {"output":"Ember Resin","inputs":{"Ash Ore":2,"Mosswood Fibre":3}}
+ return {"output":"Aetherglass","inputs":{"River Reed":2,"Flint":3}}

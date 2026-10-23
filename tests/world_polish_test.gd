@@ -87,7 +87,7 @@ func run()->void:
 		var magic:=world.fstate as MagicState
 		var first:=magic.active_spell(0)
 		check(world.hud.spell_effect_text(magic,first).contains(str(MagicCatalog.spell(first).name))==false or not world.hud.spell_effect_text(magic,first).is_empty(),"active spell detail is available at runtime")
-		(world.fstate as WorldPolishState).record_codex_event("allosaurus","sighted")
+		(world.fstate as WorldPolishState).record_codex_event("allosaurus","seen")
 		check(bool((world.fstate as WorldPolishState).codex_entry("allosaurus").seen),"live checkpoint includes inherited Field Guide research")
 		check(WorldPolishSave.valid(world.snapshot()),"live M20.1 world snapshot validates")
 		clean(TEST_PATH)

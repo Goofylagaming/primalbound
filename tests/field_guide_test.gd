@@ -125,7 +125,7 @@ func run()->void:
   tap(KEY_J);await frames(2)
   check(world.hud.tabs.current_tab==world.hud.guide_tab_index,"physical J key opens the Field Guide journal tab")
   world.hud.open_field_guide();await frames(2)
-  var guide_buttons:=world.hud.modal.find_children("*","Button",true,false)
+  var guide_buttons:Array[Node]=world.hud.modal.find_children("*","Button",true,false)
   check(world.hud.modal.visible and guide_buttons.size()>=FieldGuideCatalog.ORDER.size(),"full species Codex opens from travel journal")
   world.hud.modal.hide()
   check(not world.companion_is_summoned(),"M19 inherits dismissed-by-default companion QoL")

@@ -24,6 +24,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          git fetch --no-tags --depth=1 origin refs/heads/ai/primalbound-world-m12:refs/remotes/origin/m12base
+          test "$(git rev-parse refs/remotes/origin/m12base)" = 249d44ac81a6aa83c7549146ead14d70d93dc033
           git merge-base --is-ancestor 249d44ac81a6aa83c7549146ead14d70d93dc033 HEAD
           (head -c 17000 .github/m13-source.part0; cat .github/m13-source.part1 .github/m13-source.part2) | base64 -d > /tmp/m13payload.tar.xz
           echo '18eeec7a693ad7a921a13741289934c297c75da18c6607039f64e25a38323c82  /tmp/m13payload.tar.xz' | sha256sum -c -

@@ -29,7 +29,7 @@ func spell_effect_text(s:MagicState,id:String)->String:
 		"movement":effect="Shift %.1fm forward"%float(d.range)
 		_:effect=str(d.type).capitalize()
 	var multiplier:=1.0
-	if is_instance_valid(adventure) and adventure.has_method("_spell_multiplier"):multiplier=float(adventure._spell_multiplier(d))
+	if is_instance_valid(adventure) and adventure.has_method("_spell_multiplier"):multiplier=float(adventure.call("_spell_multiplier",d))
 	var region_note:=""
 	if multiplier>1.001:region_note=" / REGION +%d%%"%roundi((multiplier-1.0)*100.0)
 	elif multiplier<0.999:region_note=" / REGION -%d%%"%roundi((1.0-multiplier)*100.0)

@@ -1,3 +1,20 @@
+# Primalbound World M20.1 — Field Clarity
+
+M20.1 is a focused quality-of-life pass on verified M20 Living Bestiary.
+
+- Companion summon placement now samples safer positions behind/alongside the explorer instead of using one fixed offset.
+- Exploration following is wider and interaction-aware so the active dinosaur is less likely to crowd Workbenches, resources and other interactables; combat still tightens the follow behaviour.
+- Summoned/dismissed preference now persists in a separate schema-201 M20.1 checkpoint; M20 saves remain untouched and can be imported explicitly.
+- Magic combat HUD now identifies Aether, Ward and all four equipped spells with live ready/cooldown/low-Aether state.
+- Spellbook entries now explain the actual runtime effect, Aether cost, cooldown, school and range/radius/ward/heal/movement values for all 50 spells, including current regional modifiers.
+- Ranged combat HUD now identifies the equipped weapon and its exact matching ammunition family/count, with Low and No Ammo states.
+- Companion skill feedback now exposes the actual ability description and readiness reason while preserving Pack Rally, Breaker Bite and Hamstring behaviour.
+- M20 Living Bestiary, M19 Field Guide, M18 Workshop and the complete earlier World stack remain inherited and regression-tested.
+
+Read docs/PLAYTEST_M20_1.md for save migration, companion, Magic and Ranged verification rules.
+
+---
+
 # Primalbound World M20 — Living Bestiary
 
 M20 turns M19's Field Guide into live field research.

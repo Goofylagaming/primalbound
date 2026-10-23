@@ -48,6 +48,8 @@ func open_spellbook()->void:
 	var body:=_service_title("SPELLBOOK / FOUR ACTIVE SLOTS")
 	var s:=adventure.fstate as MagicState
 	_label(body,"Aether %d/%d / Ward %d / Magic Lv.%d. Press 1-4 to cast equipped slots; slot 1 is also click-to-attack."%[int(s.aether),int(s.max_aether()),int(s.ward_points),s.magic_level()],13,PrimalPalette.AMBER_PALE)
+	var components:=s.arcane_components()
+	_label(body,"Local Arcane components — Aetherglass %d / Ember Resin %d / Storm Core %d / Rift Dust %d. These are crafting materials, not spell charges."%[int(components.get("Aetherglass",0)),int(components.get("Ember Resin",0)),int(components.get("Storm Core",0)),int(components.get("Rift Dust",0))],12,PrimalPalette.AMBER_PALE).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	for slot in range(4):
 		var id:=s.active_spell(slot);var d:=MagicCatalog.spell(id)
 		_label(body,"SLOT %d / %s / Mastery %d / %s"%[slot+1,d.name,s.mastery_rank(id),spell_ready_text(s,id)],15,MagicCatalog.school_color(d.school))
@@ -87,6 +89,10 @@ func refresh()->void:
 			slots.append("%d %s %s"%[slot+1,str(d.name),spell_ready_text(magic,id)])
 		guard_text.visible=not adventure.is_riding()
 		guard_text.text="MAGIC / AETHER %d/%d / WARD %d / LV.%d\n%s"%[int(magic.aether),int(magic.max_aether()),int(magic.ward_points),magic.magic_level(),"  |  ".join(PackedStringArray(slots))]
+		var spell_help:Array[String]=[]
+		for slot in range(4):
+			var id:=magic.active_spell(slot);spell_help.append("%d. %s — %s"%[slot+1,str(MagicCatalog.spell(id).name),spell_effect_text(magic,id)])
+		guard_text.tooltip_text="\n".join(PackedStringArray(spell_help))
 		health_text.get_parent().get_parent().offset_bottom=182
 	elif s is RangedState and (s as RangedState).combat_class()=="ranged":
 		var ranged:=s as RangedState
@@ -96,6 +102,7 @@ func refresh()->void:
 		var state_text:="NO AMMO" if count<=0 else ("LOW" if count<=10 else "READY")
 		guard_text.visible=not adventure.is_riding()
 		guard_text.text="RANGED / %s / %s x%d / %s / LV.%d"%[str(weapon.get("name","Ranged weapon")),str(ammo.get("name","Ammunition")),count,state_text,ranged.ranged_level()]
+		guard_text.tooltip_text="%s / %s / %.1f damage / %.0fm reach\n%s: %d held; one charge consumed per released shot."%[str(weapon.get("name","Ranged weapon")),str(weapon.get("category","Ranged")),float(weapon.get("damage",0.0)),float(weapon.get("reach",0.0)),str(ammo.get("name","Ammunition")),count]
 	if s is SquadState and is_instance_valid(skill_button):
 		var squad:=s as SquadState
 		var info:=SquadCatalog.skill(squad.active_companion)

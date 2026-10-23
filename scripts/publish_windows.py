@@ -124,7 +124,8 @@ def main():
         if existing is None:
             gh('release', 'create', tag, '--repo', DEST, '--draft', '--title', f'Primalbound World M{number} — Windows playtest', '--notes-file', str(notes), public=True)
         gh('release', 'upload', tag, str(root / ASSET), str(root / 'SHA256SUMS.txt'), '--repo', DEST, '--clobber', public=True)
-        release = api(f'repos/{DEST}/releases/tags/{tag}', public=True)
+        release = next((item for item in api(f'repos/{DEST}/releases?per_page=100', public=True) if item['tag_name'] == tag), None)
+        assert release is not None, 'Release draft was not found'
         assert {ASSET, 'SHA256SUMS.txt'} <= {a['name'] for a in release['assets']}, 'Missing release assets'
         gh('release', 'edit', tag, '--repo', DEST, '--draft=false', '--latest', public=True)
     print(f'Published https://github.com/{DEST}/releases/latest')

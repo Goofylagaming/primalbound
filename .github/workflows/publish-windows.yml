@@ -17,6 +17,8 @@ jobs:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      DOWNLOADS_TOKEN: ${{ secrets.DOWNLOADS_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,7 +27,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Explain pending setup
+        if: env.DOWNLOADS_TOKEN == ''
+        run: echo 'Automatic publishing is waiting for the DOWNLOADS_TOKEN repository secret.' >> "$GITHUB_STEP_SUMMARY"
       - name: Publish only a verified Windows package
+        if: env.DOWNLOADS_TOKEN != ''
         env:
           SOURCE_TOKEN: ${{ github.token }}
           DOWNLOADS_TOKEN: ${{ secrets.DOWNLOADS_TOKEN }}

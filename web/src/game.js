@@ -9,7 +9,7 @@ import {staminaFresh,settleStamina,newDaily,dailyForNow} from "./progression.js"
 import {MUTATIONS,MUTATION_LIMIT,DUNGEONS} from "./endgame.js";
 import {inventoryFresh,normalizeInventory} from "./equipment.js";
 import {normalizeTalents,normalizeMastery,normalizeTitans} from "./legacySystems.js";
-import {freshHatchery,normalizeHatchery,normalizeOffspring} from "./breeding.js";
+import {freshHatchery,normalizeHatchery,normalizeOffspring} from "./breedingState.js";
 import {EXPANDED_SPECIES} from "./prehistoricRoster.js";
 import {mutantForStage} from "./mutantBosses.js";
 import {normalizeRecovery} from "./staminaRecovery.js";

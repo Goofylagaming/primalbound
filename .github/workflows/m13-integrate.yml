@@ -19,13 +19,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 3
       - name: Verify and apply exact M13 source
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = 249d44ac81a6aa83c7549146ead14d70d93dc033
-          cat .github/m13-source.part0 .github/m13-source.part1 .github/m13-source.part2 | base64 -d > /tmp/m13payload.tar.xz
+          test "$(git rev-parse HEAD^^)" = 249d44ac81a6aa83c7549146ead14d70d93dc033
+          (head -c 17000 .github/m13-source.part0; cat .github/m13-source.part1 .github/m13-source.part2) | base64 -d > /tmp/m13payload.tar.xz
           echo '18eeec7a693ad7a921a13741289934c297c75da18c6607039f64e25a38323c82  /tmp/m13payload.tar.xz' | sha256sum -c -
           rm -rf /tmp/m13src
           mkdir -p /tmp/m13src

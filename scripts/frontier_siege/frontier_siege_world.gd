@@ -135,7 +135,7 @@ func raid_start(manual:bool=false)->bool:
 	var center:=HomesteadCatalog.BOARD
 	for i in range(raid_total):
 		var angle:=TAU*float(i)/float(raid_total)+0.35;var spawn:=center+Vector3(cos(angle)*24,0,sin(angle)*24)
-		var enemy:=FrontierRaidEnemy.new();enemy.adventure=self;enemy.raid_target=center;enemy.raid_index=i;enemy.enemy_id="raid_%d_%d"%[raid_map,i];enemy.boss=i==raid_total-1 and tier>=4
+		var enemy:=_make_raid_enemy(i);enemy.adventure=self;enemy.raid_target=center;enemy.raid_index=i;enemy.enemy_id="raid_%d_%d"%[raid_map,i];enemy.boss=i==raid_total-1 and tier>=4
 		enemy.display_name=FrontierSiegeCatalog.raid_enemy_name(region,enemy.boss);enemy.configured_hp=(42.0+tier*12.0)*(1.6 if enemy.boss else 1.0);enemy.hit_damage=4.0+tier*0.7;enemy.position=spawn
 		enemy.set_meta("raid_enemy",true);zone_root.add_child(enemy);enemies.append(enemy);raid_enemies.append(enemy)
 	player.emit_status("RAID! %d attackers are advancing on %s. Defend the Homestead Board." % [raid_total,ExpeditionCatalog.TOWNS[region]])
@@ -189,3 +189,5 @@ func _physics_process(delta:float)->void:
 	if testing or is_riding() or in_combat() or player.global_position.distance_to(HomesteadCatalog.BOARD)>35:return
 	if not s._has_home_and_store(s.active_map_id()):return
 	if s.advance_raid_clock(delta) and not raid_active:raid_start(false)
+
+func _make_raid_enemy(_index:int)->FrontierRaidEnemy:return FrontierRaidEnemy.new()

@@ -54,7 +54,7 @@ func equip(id: String) -> String:
 	var data:=GearCatalog.item(id)
 	if data.is_empty() or owned(id)<1: return "You do not own that equipment."
 	if data.slot=="off" and bool(main_item().get("two_handed",false)):
-		return "Unequip the two-handed spear or equip a sword first."
+		return "Unequip the two-handed weapon or equip a one-handed weapon first."
 	loadout[data.slot]=id
 	if bool(data.two_handed): loadout.off=""
 	equipment_changed.emit();changed.emit()

@@ -64,7 +64,12 @@ static func _tier_item(id:String)->Dictionary:
   return {"id":id,"rank":mini(2,int((tier-1)/3)),"tier":tier,"kind":kind,"slot":kind,"name":set_name+" "+LABELS[kind],"damage":0.0,"interval":0.8,"reach":1.9,"armour":armour,"block":0.0,"two_handed":false,"required":required,"price":int(price*0.58),"sell":maxi(1,int(price*0.145)),"cost":cost,"salvage_item":"Ash Ore" if tier>=2 else "Flint","salvage_count":maxi(1,int(tier/2)),"damage_style":"armour","animation":"","visual_family":"armour","class":"melee"}
  return {}
 
+static func arsenal_ids()->Array[String]:
+ var result:=all_ids();result.append_array(RangedCatalog.ids());return result
+
 static func item(id:String)->Dictionary:
+ var ranged:=RangedCatalog.item(id)
+ if not ranged.is_empty():return ranged
  var tiered:=_tier_item(id)
  if not tiered.is_empty():return tiered
  var parts:=id.split("_")

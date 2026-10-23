@@ -117,7 +117,7 @@ func _physics_process(delta: float) -> void:
 			var hit_target := pending_hit
 			pending_hit = null
 			if not hit_target.dead and hit_target == combat_target and global_position.distance_to(hit_target.global_position) <= combat_hit_reach():
-				hit_target.take_damage(state.attack_damage() if state != null else 4.0,false)
+				resolve_combat_hit(hit_target)
 				if is_instance_valid(adventure.audio): adventure.audio.play("hit",-12)
 	if is_instance_valid(combat_target):
 		if combat_target.dead or global_position.distance_to(combat_target.global_position) > chase_distance:
@@ -125,7 +125,7 @@ func _physics_process(delta: float) -> void:
 		elif global_position.distance_to(combat_target.global_position) <= combat_reach():
 			_stop_moving()
 			face_point(combat_target.global_position)
-			if attack_cooldown <= 0.0:
+			if attack_cooldown <= 0.0 and can_start_attack(combat_target):
 				attack_cooldown = combat_interval()
 				pending_hit = combat_target
 				hit_clock = combat_hit_delay()
@@ -276,3 +276,7 @@ func take_area_damage(amount: float, attacker: Node3D = null) -> void:
 # Legacy scenes return zero; M9.1 adds keyboard travel without replacing mouse navigation.
 func manual_movement_direction() -> Vector3:
 	return Vector3.ZERO
+
+func can_start_attack(_target:Node3D)->bool:return true
+func resolve_combat_hit(target:Node3D)->void:
+	target.take_damage(state.attack_damage() if state != null else 4.0,false)

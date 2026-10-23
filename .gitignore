@@ -13,3 +13,7 @@ assets/models/Rogue_rogue_texture.png
 assets/models/Rogue_Hooded_rogue_texture.png
 # Embedded textures extracted from CC0 dungeon GLBs by the importer
 assets/kaykit_dungeon/*_dungeon_texture.png
+
+# Generated verification evidence is distributed as its own release artifact.
+reports/
+__pycache__/

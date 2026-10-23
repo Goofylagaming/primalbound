@@ -16,6 +16,11 @@ func configure(role: String) -> void:
 	clips["guard"]="Blocking"
 	clips["sword"]="1H_Melee_Attack_Slice_Horizontal"
 	clips["spear"]="2H_Melee_Attack_Stab"
+	# Choose a real imported ranged clip if available, with a valid throw fallback.
+	clips["ranged"]="1H_Melee_Attack_Stab"
+	for clip in animator.get_animation_list():
+		if "Ranged" in clip and "Shoot" in clip:
+			clips["ranged"]=clip;break
 
 func set_equipped(_value: bool) -> void:
 	# Legacy spear visibility is not the M7 equipment source of truth.
@@ -76,7 +81,9 @@ func apply_loadout(value: Dictionary) -> void:
 				root=_mount(slot,"handslot.r",false)
 				weapon=root
 				var family:=str(data.get("visual_family",data.kind))
-				if family in ["blade","dagger","curved","greatsword"]:
+				if data.get("class","")=="ranged":
+					_build_ranged(root,family,color,trim)
+				elif family in ["blade","dagger","curved","greatsword"]:
 					var blade_len:=0.62 if family=="dagger" else (1.22 if family=="greatsword" else 0.92)
 					_cylinder(root,Vector3(0,-0.06,0),0.045,0.30,Color("493c2e"))
 					_box(root,Vector3(0,0.13,0),Vector3(0.38,0.06,0.10),trim,metal)
@@ -155,3 +162,36 @@ func _physics_process(delta: float) -> void:
 		if not animator.is_playing() or current_state!="guard": _play("guard",1.0)
 		return
 	super._physics_process(delta)
+
+func _build_ranged(root:Node3D,family:String,color:Color,trim:Color)->void:
+	root.name="Ranged_"+family
+	root.basis=skeleton.get_bone_global_rest(skeleton.find_bone("handslot.r")).basis.inverse()
+	if family in ["latch","siege"]:root.rotate_x(PI/2)
+	if family in ["reed","horizon"]:root.rotate_x(PI/2)
+	if family in ["reed","horizon"]:
+		var length:=1.25 if family=="reed" else 1.9
+		for sign_y in [-1,1]:
+			var limb:=_box(root,Vector3(0.12,sign_y*length*0.25,0),Vector3(0.065,length*0.55,0.075),color)
+			limb.rotation.z=-sign_y*0.36
+		_box(root,Vector3(-0.12,0,0),Vector3(0.018,length,0.018),Color("ebdfbf"))
+		_box(root,Vector3.ZERO,Vector3(0.11,0.23,0.12),trim)
+	elif family in ["latch","siege"]:
+		var scale_factor:=1.3 if family=="siege" else 1.0
+		_box(root,Vector3(0,0.28,0),Vector3(0.15,0.85,0.16)*scale_factor,color)
+		_box(root,Vector3(0,0.58,0),Vector3(0.85,0.08,0.10)*scale_factor,trim)
+		_box(root,Vector3(0,0.42,-0.09),Vector3(0.82,0.018,0.018)*scale_factor,Color("ebdfbf"))
+		if family=="siege":
+			for x in [-0.45,0.45]:_cylinder(root,Vector3(x,0.58,0),0.10,0.10,trim)
+	elif family=="shard":
+		_box(root,Vector3(0,0.18,0),Vector3(0.07,0.50,0.04),color,true)
+		_box(root,Vector3(0,-0.12,0),Vector3(0.10,0.18,0.08),trim)
+	elif family=="talon":
+		_cylinder(root,Vector3(0,0.15,0),0.035,0.65,trim)
+		var head:=_box(root,Vector3(0.13,0.42,0),Vector3(0.32,0.22,0.065),color,true);head.rotation.z=-0.3
+	else:
+		_cylinder(root,Vector3(0,0.4,0),0.025,1.6,trim)
+		var tip:=MeshInstance3D.new();var shape:=PrismMesh.new();shape.size=Vector3(0.16,0.34,0.07);tip.mesh=shape;tip.position.y=1.3;tip.material_override=_material(color,true);root.add_child(tip)
+	# A visible ammunition case follows the chest for every ranged loadout.
+	var quiver:=_mount("ammunition","chest")
+	_box(quiver,Vector3(0.35,-0.1,-0.44),Vector3(0.24,0.65,0.22),Color("594c36"))
+	for x in [0.28,0.35,0.42]:_cylinder(quiver,Vector3(x,0.27,-0.44),0.018,0.42,trim)

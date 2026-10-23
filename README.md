@@ -1,3 +1,18 @@
+# Primalbound World M16 — Farshot Frontier
+
+M16 continues verified M15 commit `8362c60d1b3bb22742a0d9155a9fef53cf9ab692` on `ai/primalbound-world-m16`.
+
+- Seven original ranged families, 70 weapons, matching ammunition, projectile collision and targeting.
+- Ranged XP, class-aware equipment UI, visible ranged gear and quivers.
+- Telegraphing ranged raiders alongside the retained settlement defence system.
+- Separate M16 saves, strict M15 import, backup recovery, and retained 200-map progression.
+
+Read [the M16 playtest guide](docs/PLAYTEST_M16.md) for controls, migration and limits.
+
+Use Godot 4.7.2 stable. Run `python scripts/verify_m16.py --godot <Godot console executable>` for all source suites. After committing, run `python scripts/package_m16.py --godot <Godot console executable>` (Windows may use `--templates <extracted templates directory>`). Run the same verifier with `--packaged --godot <build/PrimalboundWorld.exe>`, then `python scripts/package_m16.py --finalize` to package source, Windows and verification archives. Test profiles live under ignored `build/` directories. Build artifacts live in `build/`.
+
+---
+
 ## M15 Strongholds & Style
 
 Current desktop milestone adds map-local walls/watchtowers/repair crews plus ten-tier melee weapons and armour. See docs/PLAYTEST_M15.md.

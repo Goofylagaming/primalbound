@@ -10,6 +10,7 @@ M18 builds on verified M17 Aetherbound and turns player crafting into physical, 
 - Melee, Ranged, ammunition, Magic and Field Dressing recipes share one queue.
 - Map-local Workshop progression across all 200 homesteads; active-play only, no offline crafting.
 - Separate M18 saves with safe M17 import.
+- G summons/dismisses the active companion; dismissed companions are non-colliding and summoned companions trail farther behind/right.
 - M19 Explorer Field Guide / Creature Codex is queued next.
 
 Read docs/PLAYTEST_M18.md for exact Workshop rules and migration details.

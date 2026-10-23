@@ -13,6 +13,11 @@ func check(ok:bool,message:String)->void:
 func frames(n:int)->void:
  for _i in range(n):await get_tree().physics_frame
 
+func tap(code:int)->void:
+ for pressed in [true,false]:
+  var event:=InputEventKey.new();event.keycode=code;event.physical_keycode=code;event.pressed=pressed
+  get_tree().root.push_input(event,true)
+
 func envelope(s:WorkshopState)->Dictionary:
  return {"version":18,"tier":1,"region":0,"dungeon":false,"health":100.0,"position":[-61,0.3,36],"state":s.snapshot()}
 
@@ -101,6 +106,19 @@ func run()->void:
  check(world.ready_for_play and world.testing,"M18 production scene boots with saves isolated")
  if world.ready_for_play:
   check(world.fstate is WorkshopState and world.hud is WorkshopHUD,"M18 uses Workshop state and physical-board HUD")
+  check(world.companion is WorkshopCompanion and not world.companion_is_summoned(),"M18 companion starts dismissed instead of standing on the explorer")
+  check(not world.companion.visible and world.companion.collision_layer==0 and world.companion.collision_mask==0,"dismissed companion is invisible and cannot block clicks or movement")
+  tap(KEY_G);await frames(3)
+  check(world.companion_is_summoned() and world.companion.visible and world.companion.collision_layer==4,"physical G summons the active companion and restores collision")
+  var summon_distance:float=world.player.global_position.distance_to(world.companion.global_position)
+  check(summon_distance>2.2 and summon_distance<3.5,"summoned companion appears off the explorer instead of on top of them")
+  check((world.companion as WorkshopCompanion).follow_offset.z>=4.0 and (world.companion as WorkshopCompanion).follow_offset.x>=2.5,"summoned companion uses a wider trailing formation")
+  tap(KEY_G);await frames(3)
+  check(not world.companion_is_summoned() and not world._near_companion(),"second G dismisses companion and removes nearby interaction target")
+  check(world.recall_companion() and world.companion_is_summoned() and world.fstate.companion_mode=="passive","X-style Recall also summons a dismissed companion in Passive mode")
+  tap(KEY_G);await frames(3)
+  check(not world.companion_is_summoned(),"companion can be dismissed again after Recall")
+  check(is_instance_valid(world.hud.summon_button) and world.hud.summon_button.text=="SUMMON [G]","HUD exposes summon/dismiss control")
   check(is_instance_valid(world.workshop_board) and "WORKSHOP LV.1" in world.workshop_board.text,"physical Workbench job board displays Workshop state")
   var smith:FrontierPoint=null
   for point in world.points:

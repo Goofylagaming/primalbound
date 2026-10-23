@@ -21,6 +21,67 @@ func _ready()->void:
  ready_for_play=true
  if not testing:load_progress(false)
 
+func _create_actors()->void:
+ player=MagicPlayer.new();player.state=state;player.adventure=self;player.position=CampaignCatalog.TOWN_SPAWN;add_child(player)
+ companion=WorkshopCompanion.new();companion.position=CampaignCatalog.TOWN_SPAWN+Vector3(2,0.1,1);add_child(companion);companion.setup(player)
+
+func companion_is_summoned()->bool:
+ return is_instance_valid(companion) and companion is WorkshopCompanion and (companion as WorkshopCompanion).summoned
+
+func toggle_companion_summon()->bool:
+ if not ready_for_play or transitioning or pending_spawn or get_tree().paused:return false
+ if is_riding():
+  player.emit_status("Dismount before dismissing your companion.")
+  return false
+ var pet:=companion as WorkshopCompanion
+ if pet.summoned:
+  if in_combat():
+   player.emit_status("Finish combat before dismissing your companion.")
+   return false
+  close_companion_menu()
+  pet.set_summoned(false)
+  player.cancel_action()
+  record_event("COMPANION DISMISSED / Press G whenever you want them back.")
+ else:
+  pet.set_summoned(true,true)
+  record_event("COMPANION SUMMONED / travelling behind your right side. G dismisses.")
+ hud.refresh()
+ return true
+
+func command_available()->bool:
+ return companion_is_summoned() and super.command_available()
+
+func _near_companion()->bool:
+ return companion_is_summoned() and super._near_companion()
+
+func recall_companion()->bool:
+ if not companion_is_summoned():
+  var pet:=companion as WorkshopCompanion
+  if not pet.set_summoned(true,true):return false
+  if fstate is SquadState:(fstate as SquadState).set_companion_mode("passive")
+  player.cancel_action()
+  record_event("RECALL / companion summoned behind you in Passive mode.")
+  hud.refresh()
+  return true
+ return super.recall_companion()
+
+func request_mount_action(action:String)->bool:
+ if action not in ["buy","dismount"] and not companion_is_summoned():
+  player.emit_status("Press G to summon your companion first.")
+  return false
+ return super.request_mount_action(action)
+
+func apply_active_companion()->void:
+ var keep_summoned:=companion_is_summoned()
+ super.apply_active_companion()
+ if companion is WorkshopCompanion:(companion as WorkshopCompanion).set_summoned(keep_summoned,false)
+
+func _switch_zone(index:int,dungeon:bool,persist:bool=true)->void:
+ var keep_summoned:=companion_is_summoned()
+ await super._switch_zone(index,dungeon,persist)
+ if is_instance_valid(companion) and companion is WorkshopCompanion:
+  (companion as WorkshopCompanion).set_summoned(keep_summoned,keep_summoned)
+
 func snapshot()->Dictionary:
  var p:=player.global_position
  return {"version":WorkshopSave.WORKSHOP_VERSION,"tier":tier,"region":region,"dungeon":in_dungeon,"state":fstate.snapshot(),"position":[p.x,p.y,p.z],"health":maxf(1,player.health)}
@@ -59,12 +120,16 @@ func _restore_progress(data:Dictionary)->void:
  await super._restore_progress(data)
  hud.save_status="M18 backup recovered" if frontier_store.recovered_backup else "M18 checkpoint loaded"
  player.emit_status(hud.save_status+" / Workshop queues and reserved materials restored.")
+ if companion is WorkshopCompanion:(companion as WorkshopCompanion).set_summoned(false,false)
  _refresh_workshop_board()
+ hud.refresh()
 
 func new_expedition()->void:
  if not can_change_gear():return
  save_blocked=false;_clear_raid_runtime();fstate.restore(WorkshopState.new().snapshot());tier=1;hud.pause_panel.hide();hud.gear_panel.hide();player.health=100
- await _switch_zone(0,false);apply_active_companion();player.sync_equipment();save_progress(true)
+ await _switch_zone(0,false);apply_active_companion();player.sync_equipment()
+ if companion is WorkshopCompanion:(companion as WorkshopCompanion).set_summoned(false,false)
+ hud.refresh();save_progress(true)
 
 func _build_town()->void:
  super._build_town()

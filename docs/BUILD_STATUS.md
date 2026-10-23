@@ -12,7 +12,8 @@ New systems:
 - safe completed-result tray for gear, ammunition and consumables;
 - physical order board beside the Outfitter;
 - player-facing craft actions routed through timed Workshop jobs while coin purchases stay immediate;
-- separate user://m18_progress.json with explicit M17 import.
+- separate user://m18_progress.json with explicit M17 import;
+- runtime G summon/dismiss companion control with wider follow spacing and no collision/click blocking while dismissed.
 
 Next milestone: M19 Explorer Field Guide / Creature Codex using stable Web species IDs and field-research progression.
 

@@ -5,6 +5,8 @@ extends CharacterBody3D
 @export var follow_start_distance := 3.1
 @export var follow_stop_distance := 2.1
 @export var teleport_distance := 20.0
+@export var follow_offset := Vector3(1.4, 0, 2.0)
+@export var teleport_offset := Vector3(1.5, 0.2, 1.5)
 
 var player: Node3D
 var _agent: NavigationAgent3D
@@ -72,7 +74,7 @@ func _physics_process(delta: float) -> void:
 			if not target.dead and player.combat_target == target and global_position.distance_to(target.global_position) <= 2.7:
 				target.take_damage(5+player.state.bond_level(),true)
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
-	var desired_position := player.global_position + player.global_transform.basis * Vector3(1.4, 0, 2.0)
+	var desired_position := player.global_position + player.global_transform.basis * follow_offset
 	var enemy: Node3D = player.combat_target
 	var fighting: bool = is_instance_valid(enemy) and not enemy.dead and global_position.distance_to(player.global_position) < 16.0
 	if fighting:
@@ -86,7 +88,7 @@ func _physics_process(delta: float) -> void:
 			hit_clock = 0.28
 	var distance_to_player := global_position.distance_to(player.global_position)
 	if distance_to_player > teleport_distance:
-		global_position = WorldNavigation.nearest(self,player.global_position + Vector3(1.5,0.2,1.5)) + Vector3(0,0.1,0)
+		global_position = WorldNavigation.nearest(self,player.global_position + player.global_transform.basis * teleport_offset) + Vector3(0,0.1,0)
 		velocity = Vector3.ZERO
 	_target_refresh -= delta
 	if _target_refresh <= 0:

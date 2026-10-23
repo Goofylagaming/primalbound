@@ -5,6 +5,7 @@ var workshop_view:=false
 var workshop_job_rows:Array[Label]=[]
 var workshop_header:Label
 var workshop_refresh_clock:=0.0
+var summon_button:Button
 
 func setup(world:Node)->void:
  super.setup(world)
@@ -18,7 +19,15 @@ func setup(world:Node)->void:
   if b.text=="Import M16 progress...":b.text="Import M17 progress..."
  for l in root_control.find_children("*","Label",true,false):
   if l.text=="PRIMALBOUND / M17":l.text="PRIMALBOUND / M18"
- set_status("M18 / Workshop Orders. Crafting now reserves materials into physical Workbench jobs.")
+ target_text.text="G summon / X recall / Q skill / V stance"
+ var rows:=command_panel.find_children("*","HBoxContainer",true,false)
+ if not rows.is_empty():
+  var command_row:=rows[0] as HBoxContainer
+  summon_button=_button(command_row,"SUMMON [G]",func():adventure.toggle_companion_summon())
+  summon_button.custom_minimum_size.x=145
+  summon_button.focus_mode=Control.FOCUS_NONE
+  command_panel.offset_left=-535;command_panel.offset_right=535
+ set_status("M18 / Workshop Orders. G summons or dismisses your companion; summoned companions trail behind instead of standing on your clicks.")
 
 func _workshop_note()->String:
  var s:=adventure.fstate as WorkshopState;var info:=s.workshop_summary()
@@ -87,6 +96,29 @@ func _upgrade_workshop()->void:
 
 func _collect_workshop(index:int)->void:
  adventure.workshop_collect(index);open_workshop()
+
+func refresh()->void:
+ super.refresh()
+ if not is_instance_valid(adventure) or not is_instance_valid(summon_button):return
+ var summoned:=adventure.companion_is_summoned()
+ summon_button.text="DISMISS [G]" if summoned else "SUMMON [G]"
+ summon_button.disabled=adventure.is_riding() or adventure.transitioning or adventure.pending_spawn or get_tree().paused
+ if not summoned and not adventure.is_riding():
+  skill_button.disabled=true
+  stance_button.disabled=true
+  recall_button.disabled=false
+  command_hint.text="COMPANION DISMISSED / G: summon / X: recall + summon in Passive mode"
+ if is_instance_valid(companion_roster_text):
+  companion_roster_text.text+="\nSUMMONING\nG: Summon / Dismiss active companion.\nX: Recall (also summons if dismissed).\n"
+
+func _unhandled_input(event:InputEvent)->void:
+ if event is InputEventKey and event.pressed and not event.echo:
+  var code:int=event.physical_keycode if event.physical_keycode!=0 else event.keycode
+  if code==KEY_G:
+   adventure.toggle_companion_summon()
+   get_viewport().set_input_as_handled()
+   return
+ super._unhandled_input(event)
 
 func _process(delta:float)->void:
  super._process(delta)

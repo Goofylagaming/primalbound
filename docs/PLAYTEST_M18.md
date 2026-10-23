@@ -28,6 +28,18 @@ Finished jobs move into the local Workbench collection tray. Crafted gear waits 
 
 The queue supports Melee weapons and armour, Ranged weapons, Ranged ammunition, Magic weapons/focuses/caster armour, and Field Dressings. Existing internal instant-craft primitives remain for migration and regression compatibility, but player-facing Craft buttons use Work Orders.
 
+## Companion summon / dismiss
+
+M18 also changes live companion presence so the dinosaur no longer has to sit on top of the explorer while you are trying to click the world.
+
+- **G** summons or dismisses the active companion.
+- **X Recall** still works and will also summon a dismissed companion in Passive mode.
+- A dismissed companion is invisible, non-colliding and cannot block clicks or movement.
+- When summoned, the companion appears roughly three metres off the explorer rather than directly on top of them.
+- Normal following uses a wider behind/right formation.
+- Reloading M18 starts with the companion dismissed. Summon it when you actually want it travelling with you.
+- Mount interaction remains available after summoning; use **F** beside the companion as before.
+
 ## Save migration
 
 M18 saves to %APPDATA%/PrimalboundWorldPrototype/m18_progress.json plus .bak. Esc → Import M17 progress validates and copies the complete M17 checkpoint and gives every homestead an independent Level 1 empty Workshop. M17 remains untouched.

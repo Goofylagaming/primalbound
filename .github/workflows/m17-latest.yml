@@ -1,0 +1,50 @@
+name: Primalbound World M17 Latest
+on:
+  push:
+    branches: [ai/primalbound-world-m17]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: world-m17-latest-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  latest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      GODOT_SILENCE_ROOT_WARNING: 1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Godot
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -Lf --retry 3 -o /tmp/godot.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          echo 'cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  /tmp/godot.zip' | sha256sum -c -
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          sudo install /tmp/godot/Godot*linux.x86_64 /usr/local/bin/godot
+      - name: Compile M17
+        shell: bash
+        run: |
+          mkdir -p reports
+          godot --headless --path . --editor --quit-after 4 --log-file reports/import.log
+          ! grep -E 'SCRIPT ERROR:|Parse Error|ERROR:' reports/import.log
+      - name: Magic regression
+        shell: bash
+        run: |
+          godot --headless --fixed-fps 60 --path . --log-file reports/magic.log -- --magic-test
+          grep -F '[Primalbound World] MAGIC PASS:' reports/magic.log
+          ! grep -E 'SCRIPT ERROR:|ERROR:|FAIL:' reports/magic.log
+      - name: Ranged regression
+        shell: bash
+        run: |
+          godot --headless --fixed-fps 60 --path . --log-file reports/ranged.log -- --ranged-test
+          grep -F '[Primalbound World] RANGED PASS:' reports/ranged.log
+          ! grep -E 'SCRIPT ERROR:|ERROR:|FAIL:' reports/ranged.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: PrimalboundWorld-M17-Latest-Logs
+          path: reports/*.log
+          retention-days: 7

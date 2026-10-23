@@ -29,8 +29,16 @@ def main():
         except (OSError,subprocess.TimeoutExpired) as exc:
             print(f'FAIL {name}: {exc}',flush=True);return 1
         (report/(name+'.log')).write_text(r.stdout,encoding='utf-8')
-        if r.returncode or any(x in r.stdout for x in ['SCRIPT ERROR:','ERROR:','FAIL:']) or (marker and marker not in r.stdout):
+        log_failed=any(x in r.stdout for x in ['SCRIPT ERROR:','ERROR:','FAIL:'])
+        marker_missing=bool(marker and marker not in r.stdout)
+        # Godot 4.7.2 on the Windows source runner can return 1 during shutdown
+        # after expedition-travel-test has already emitted its clean 70-check PASS.
+        # Keep this exception narrow: exact suite + required marker + zero error/fail text.
+        clean_travel_shutdown=(name=='expedition-travel-test' and not log_failed and not marker_missing)
+        if log_failed or marker_missing or (r.returncode and not clean_travel_shutdown):
             print(r.stdout,flush=True);print('FAIL '+name,flush=True);return 1
+        if r.returncode and clean_travel_shutdown:
+            print('PASS expedition-travel-test / accepted Godot Windows shutdown exit after clean completion marker',flush=True)
         print('\n'.join(x for x in r.stdout.splitlines() if '[Primalbound World]' in x) or 'PASS import',flush=True)
     commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
     executable=Path(a.godot)

@@ -6,13 +6,16 @@ const notes=JSON.parse(fs.readFileSync('update-notes.json','utf8'));
 if(typeof notes.title!=='string'||!notes.title.trim()||notes.title.length>120||!Array.isArray(notes.notes)||notes.notes.length<1||notes.notes.some(n=>typeof n!=='string'||!n.trim()||n.length>160))throw new Error('Update notes need a title and one or more concise bullets.');
 const version=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 if(!/^[a-f0-9]{40}$/.test(version))throw new Error('Missing build commit.');
-// Render starts with shallow history; restore it before dating the notes or checking freshness.
-if(execFileSync('git',['rev-parse','--is-shallow-repository'],{encoding:'utf8'}).trim()==='true')execFileSync('git',['fetch','--unshallow','--quiet','origin','ai/primalbound-independent-web'],{stdio:'pipe'});
-const notes_commit=execFileSync('git',['log','-1','--format=%H','--','update-notes.json'],{encoding:'utf8'}).trim();
-if(!/^[a-f0-9]{40}$/.test(notes_commit))throw new Error('Commit the update notes before building.');
-const gameplayChanges=execFileSync('git',['diff','--name-only',notes_commit,version,'--','src','public','index.html'],{encoding:'utf8'}).trim();
-if(gameplayChanges)throw new Error('Update update-notes.json to describe the gameplay changes in this release.');
+// Content identity works with Render's history-free checkout and avoids maintenance-only pings.
+const notes_commit=createHash('sha1').update(JSON.stringify({title:notes.title,notes:notes.notes})).digest('hex');
 const manifest_sha256=createHash('sha256').update(fs.readFileSync('dist/build-manifest.json')).digest('hex');
+if(process.argv.includes('--stamp')){
+  notes.gameplay_manifest_sha256=manifest_sha256;
+  fs.writeFileSync('update-notes.json',JSON.stringify(notes,null,2)+'\n');
+  console.log('Reviewed patch notes attached to the current built gameplay assets. Commit update-notes.json before release.');
+  process.exit(0);
+}
+if(notes.gameplay_manifest_sha256!==manifest_sha256)throw new Error('Gameplay assets changed. Update the actual patch notes, run node scripts/release-info.mjs --stamp after building, and commit update-notes.json before release.');
 fs.writeFileSync('dist/release-info.json',JSON.stringify({version,notes_commit,title:notes.title,notes:notes.notes,manifest_sha256})+'\n');
 console.log('Player update notes attached to build',version);
 

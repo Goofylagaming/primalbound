@@ -21,8 +21,8 @@ static func upgrade_coins(level:int)->int:return UPGRADE_COINS[clampi(level,1,MA
 
 static func gear_seconds(data:Dictionary)->float:
  var tier:=int(data.get("tier",1))
- var class_name:=str(data.get("class","melee"))
- return 28.0+tier*4.0+(8.0 if class_name=="magic" else (4.0 if class_name=="ranged" else 0.0))
+ var combat_class:String=str(data.get("class","melee"))
+ return 28.0+tier*4.0+(8.0 if combat_class=="magic" else (4.0 if combat_class=="ranged" else 0.0))
 
 static func job_seconds(kind:String,data:Dictionary={}) -> float:
  if kind=="gear":return gear_seconds(data)

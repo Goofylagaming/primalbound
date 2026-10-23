@@ -1,0 +1,128 @@
+"""Publish verified binary artifacts only; never check out a milestone branch."""
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import zipfile
+
+SOURCE = 'Goofylagaming/primalbound'
+DEST = 'Goofylagaming/primalbound-downloads'
+ASSET = 'PrimalboundWorld-Windows.zip'
+
+
+def gh(*args, public=False, binary=False):
+    env = dict(os.environ, GH_TOKEN=os.environ['DOWNLOADS_TOKEN' if public else 'SOURCE_TOKEN'])
+    result = subprocess.run(['gh', *args], env=env, check=True, stdout=subprocess.PIPE)
+    return result.stdout if binary else result.stdout.decode()
+
+
+def api(path, public=False):
+    return json.loads(gh('api', path, public=public))
+
+
+def milestone(run):
+    match = re.fullmatch(r'ai/primalbound-world-m(\d+)', run['head_branch'] or '')
+    if not match:
+        return None
+    number = int(match[1])
+    if (number < 16 or run['path'] != f'.github/workflows/m{number}-ci.yml'
+            or run['name'] != f'Primalbound World M{number}'
+            or run['event'] not in ('push', 'workflow_dispatch')
+            or run['conclusion'] != 'success' or run['status'] != 'completed'
+            or run['head_repository']['full_name'] != SOURCE):
+        return None
+    return number
+
+
+def validate(windows, verification, number, commit):
+    with zipfile.ZipFile(io.BytesIO(verification)) as z:
+        manifest = json.loads(z.read(f'M{number}-manifest.json'))
+    assert manifest['commit'] == commit, 'Manifest commit mismatch'
+    assert manifest['source_suites'] > 0, 'No source verification'
+    assert manifest['windows_suites'] == manifest['source_suites'], 'Incomplete Windows verification'
+    assert manifest['artifacts'][f'PrimalboundWorld-Windows-M{number}.zip'] == hashlib.sha256(windows).hexdigest(), 'ZIP checksum mismatch'
+    allowed = {'PrimalboundWorld.exe', 'README.txt', 'PLAYTEST.txt', 'BUILD_COMMIT.txt',
+               'SHA256SUMS.txt', 'TEST_RESULTS.txt', 'THIRD_PARTY_NOTICES.txt',
+               'ASSET_CREDITS.txt', 'KAYKIT_LICENSE.txt', 'QUATERNIUS_LICENSE.txt', 'KAYKIT_DUNGEON_LICENSE.txt'}
+    with zipfile.ZipFile(io.BytesIO(windows)) as z:
+        assert len(z.namelist()) == len(set(z.namelist())), 'Duplicate ZIP entries'
+        assert set(z.namelist()) == allowed, 'Unexpected files in public ZIP'
+        assert z.read('BUILD_COMMIT.txt').decode().strip() == commit, 'Build commit mismatch'
+        results = z.read('TEST_RESULTS.txt').decode()
+        assert 'Source and packaged Windows verification passed.' in results, 'Build not finalized'
+        assert 'Commit ' + commit in results, 'Test commit mismatch'
+        exe = z.read('PrimalboundWorld.exe')
+        assert exe[:2] == b'MZ' and len(exe) > 1000000, 'Invalid Windows executable'
+        digest = hashlib.sha256(exe).hexdigest()
+        assert digest == manifest['exe_sha256'], 'Executable checksum mismatch'
+        assert z.read('SHA256SUMS.txt').decode().split()[0] == digest, 'Embedded checksum mismatch'
+
+
+def download(artifact, inner_name):
+    data = gh('api', f'repos/{SOURCE}/actions/artifacts/{artifact["id"]}/zip', binary=True)
+    if artifact.get('digest'):
+        assert artifact['digest'] == 'sha256:' + hashlib.sha256(data).hexdigest(), 'Artifact checksum mismatch'
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        assert z.namelist() == [inner_name], 'Unexpected artifact contents'
+        return z.read(inner_name)
+
+
+def main():
+    assert os.environ.get('DOWNLOADS_TOKEN'), 'Set DOWNLOADS_TOKEN to a token with Contents write access ONLY to primalbound-downloads'
+    source = api(f'repos/{SOURCE}')
+    target = api(f'repos/{DEST}', public=True)
+    assert source['private'] and not target['private'], 'Unexpected repository visibility'
+    candidates = []
+    for page in range(1, 11):
+        runs = api(f'repos/{SOURCE}/actions/runs?status=success&per_page=100&page={page}')['workflow_runs']
+        for run in runs:
+            number = milestone(run)
+            if number is not None:
+                candidates.append((number, run['id'], run))
+        if len(runs) < 100:
+            break
+    selected = None
+    for number, run_id, run in sorted(candidates, key=lambda item: item[:2], reverse=True):
+        artifacts = api(f'repos/{SOURCE}/actions/runs/{run_id}/artifacts?per_page=100')['artifacts']
+        available = {a['name']: a for a in artifacts if not a['expired']}
+        win_name = f'PrimalboundWorld-Windows-M{number}'
+        proof_name = f'PrimalboundWorld-M{number}-Verification'
+        if win_name in available and proof_name in available:
+            selected = (number, run_id, run, available, win_name, proof_name)
+            break
+    if not selected:
+        print('No successful full Windows build with verification artifacts is available yet.')
+        return
+    number, run_id, run, available, win_name, proof_name = selected
+    releases = api(f'repos/{DEST}/releases?per_page=100', public=True)
+    for release in releases:
+        match = re.fullmatch(r'm(\d+)-build-(\d+)', release['tag_name'])
+        if match and not release['draft'] and tuple(map(int, match.groups())) >= (number, run_id):
+            print('Latest verified build is already published; no change.')
+            return
+    windows = download(available[win_name], win_name + '.zip')
+    verification = download(available[proof_name], proof_name + '.zip')
+    validate(windows, verification, number, run['head_sha'])
+    tag = f'm{number}-build-{run_id}'
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        (root / ASSET).write_bytes(windows)
+        (root / 'SHA256SUMS.txt').write_text(hashlib.sha256(windows).hexdigest() + '  ' + ASSET + '\n')
+        notes = root / 'notes.md'
+        notes.write_text(f'## Primalbound World M{number} — Windows playtest\n\nDownload **{ASSET}**, extract the whole ZIP, and run **PrimalboundWorld.exe**. No Godot installation is needed.\n\nRead PLAYTEST.txt for controls, save migration and known limits. This is a development playtest.\n\nSource and packaged Windows verification passed for build `{run["head_sha"]}`. A SHA-256 checksum is attached.\n\nUpdates replace the latest download link; existing installations do not update themselves.\n', encoding='utf-8')
+        existing = next((r for r in releases if r['tag_name'] == tag), None)
+        if existing is None:
+            gh('release', 'create', tag, '--repo', DEST, '--draft', '--title', f'Primalbound World M{number} — Windows playtest', '--notes-file', str(notes), public=True)
+        gh('release', 'upload', tag, str(root / ASSET), str(root / 'SHA256SUMS.txt'), '--repo', DEST, '--clobber', public=True)
+        release = api(f'repos/{DEST}/releases/tags/{tag}', public=True)
+        assert {ASSET, 'SHA256SUMS.txt'} <= {a['name'] for a in release['assets']}, 'Missing release assets'
+        gh('release', 'edit', tag, '--repo', DEST, '--draft=false', '--latest', public=True)
+    print(f'Published https://github.com/{DEST}/releases/latest')
+
+
+if __name__ == '__main__':
+    main()

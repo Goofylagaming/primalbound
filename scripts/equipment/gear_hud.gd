@@ -102,13 +102,13 @@ func selected_id() -> String:
 func _refresh_gear() -> void:
 	if not is_instance_valid(gear_panel) or not gear_panel.visible: return
 	var s:=adventure.fstate as GearState
-	gear_summary.text="%d COINS   /   GEAR %d / 60 (includes worn items)   /   STORED REWARDS %d" % [s.coins,s.gear_used(),s.mail_used()]
+	gear_summary.text="%d COINS   /   GEAR %d / %d (includes worn items)   /   STORED REWARDS %d" % [s.coins,s.gear_used(),GearCatalog.BAG_CAPACITY,s.mail_used()]
 	var signature:=JSON.stringify([s.gear,s.loadout,slot_filter.selected])
 	if signature!=last_gear_signature:
 		last_gear_signature=signature
 		var previous:=selected_id()
 		item_list.clear();displayed_ids.clear()
-		for id in GearCatalog.ids():
+		for id in GearCatalog.all_ids():
 			if s.owned(id)<1: continue
 			var data:=GearCatalog.item(id)
 			if slot_filter.selected>0 and data.slot!=GearCatalog.SLOTS[slot_filter.selected-1]: continue
@@ -176,7 +176,7 @@ func open_upgrades() -> void:
 	_label(body,"Scout: starter / Boneguard: stage 10 / Iron Warden: stage 50",13)
 	_button(body,"Upgrade material pack",func(): adventure.upgrade("pack");open_upgrades())
 	_button(body,"Craft Field Dressing / 2 fibre + 1 wood",func(): adventure.craft_at_bench("dressing"))
-	for id in GearCatalog.ids():
+	for id in GearCatalog.all_ids():
 		var data:=GearCatalog.item(id)
 		_label(body,data.name,16,PrimalPalette.AMBER_PALE)
 		var cost:=_label(body,GearCatalog.cost_text(id),12)

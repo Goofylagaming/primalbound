@@ -65,27 +65,42 @@ func apply_loadout(value: Dictionary) -> void:
 	for slot in GearCatalog.SLOTS:
 		var data:=GearCatalog.item(str(value.get(slot,"")))
 		if data.is_empty(): continue
-		var rank:=int(data.rank)
-		var color: Color=[Color("76583c"),Color("d4c393"),Color("819aa1")][rank]
+		var rank:=clampi(int(data.rank),0,2)
+		var tier:=int(data.get("tier",rank+1))
+		var color: Color=[Color("76583c"),Color("d4c393"),Color("819aa1")][rank].lightened(minf(0.22,float(maxi(0,tier-3))*0.02))
 		var trim: Color=[Color("b5965e"),Color("8a6546"),Color("d9ab56")][rank]
-		var metal:=rank==2
+		var metal:=tier>=3
 		var root: Node3D
 		match slot:
 			"main":
 				root=_mount(slot,"handslot.r",false)
 				weapon=root
-				if data.kind=="sword":
+				var family:=str(data.get("visual_family",data.kind))
+				if family in ["blade","dagger","curved","greatsword"]:
+					var blade_len:=0.62 if family=="dagger" else (1.22 if family=="greatsword" else 0.92)
 					_cylinder(root,Vector3(0,-0.06,0),0.045,0.30,Color("493c2e"))
 					_box(root,Vector3(0,0.13,0),Vector3(0.38,0.06,0.10),trim,metal)
-					_box(root,Vector3(0,0.61,0),Vector3(0.12+rank*0.025,0.92,0.045),color,metal)
-					var tip:=MeshInstance3D.new();var prism:=PrismMesh.new();prism.size=Vector3(0.12+rank*0.025,0.22,0.045)
-					tip.mesh=prism;tip.position.y=1.18;tip.material_override=_material(color,metal);root.add_child(tip)
+					var blade:=_box(root,Vector3(0,0.28+blade_len*0.45,0),Vector3(0.11+rank*0.02,blade_len,0.045),color,metal)
+					if family=="curved":blade.rotation.z=-0.12
 					_box(root,Vector3(0,-0.23,0),Vector3(0.09,0.08,0.09),trim,metal)
-				else:
+				elif family in ["axe","hammer","mace"]:
+					_cylinder(root,Vector3(0,0.35,0),0.045,1.15,Color("60452f"))
+					if family=="axe":
+						_box(root,Vector3(0.18,0.88,0),Vector3(0.42,0.34,0.10),color,metal)
+					elif family=="hammer":
+						_box(root,Vector3(0,0.88,0),Vector3(0.52,0.24,0.24),color,metal)
+					else:
+						_cylinder(root,Vector3(0,0.88,0),0.18,0.34,color)
+						for y in [0.76,0.88,1.0]: _cylinder(root,Vector3(0,y,0),0.2,0.05,trim)
+				elif family in ["spear","halberd"]:
 					_cylinder(root,Vector3(0,0.32,0),0.038,2.0,Color("60452f"))
-					for y in [0.0,0.07,0.14]: _cylinder(root,Vector3(0,y,0),0.047,0.04,trim)
-					var tip:=MeshInstance3D.new();var prism:=PrismMesh.new();prism.size=Vector3(0.22,0.42,0.10)
+					var tip:=MeshInstance3D.new()
+					var prism:=PrismMesh.new()
+					prism.size=Vector3(0.22 if family=="spear" else 0.38,0.42 if family=="spear" else 0.56,0.10)
 					tip.mesh=prism;tip.position.y=1.53;tip.material_override=_material(color,metal);root.add_child(tip)
+					if family=="halberd": _box(root,Vector3(0.22,1.35,0),Vector3(0.36,0.32,0.08),trim,metal)
+				else:
+					_cylinder(root,Vector3(0,0.32,0),0.038,1.9,Color("60452f"))
 			"off":
 				root=_mount(slot,"handslot.l",false)
 				# Shield normal points out of the grip. Round silhouette stays readable in combat.

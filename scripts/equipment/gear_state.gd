@@ -85,7 +85,7 @@ func claim_mail() -> String:
 			claimed+=1
 		if int(gear_mail[id])==0: gear_mail.erase(id)
 	changed.emit()
-	return "Collected %d stored rewards; %d waiting. Gear bag %d/60." % [claimed,mail_used(),gear_used()]
+	return "Collected %d stored rewards; %d waiting. Gear bag %d/%d." % [claimed,mail_used(),gear_used(),GearCatalog.BAG_CAPACITY]
 
 func forge(id: String, buy: bool=false) -> String:
 	var data:=GearCatalog.item(id)

@@ -24,7 +24,7 @@ func combat_interval() -> float:
 	return float((state as GearState).main_item().get("interval",0.8))
 func combat_hit_delay() -> float: return combat_interval()*0.4
 func combat_animation() -> String:
-	return str((state as GearState).main_item().get("kind","unarmed"))
+	return str((state as GearState).main_item().get("animation",(state as GearState).main_item().get("kind","unarmed")))
 
 func set_guard(held: bool) -> bool:
 	if not held:

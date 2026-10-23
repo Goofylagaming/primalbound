@@ -13,7 +13,7 @@ static func valid(data: Variant) -> bool:
 		if not s.get(key) is Dictionary: return false
 	var total:=0
 	for key in ["gear","gear_mail"]:
-		if s[key].size()>24: return false
+		if s[key].size()>256: return false
 		var subtotal:=0
 		for id in s[key]:
 			if not id is String or GearCatalog.item(id).is_empty(): return false

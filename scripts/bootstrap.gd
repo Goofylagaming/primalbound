@@ -1,7 +1,7 @@
 extends Node
 
 func _ready() -> void:
-	for mode in ["frontier-siege-test", "frontier-siege-reload", "frontier-siege-capture", "frontier-trade-test", "frontier-trade-reload", "frontier-trade-capture", "frontier-home-test", "frontier-home-reload", "frontier-home-capture", "settlement-test", "settlement-reload", "settlement-capture", "homestead-test", "homestead-reload", "homestead-capture", "wasd-test", "riding-test", "riding-reload", "riding-capture", "squad-test", "squad-reload", "squad-capture", "gear-test", "gear-reload", "gear-capture", "expedition-test", "expedition-reload", "expedition-capture", "expedition-travel-test"]:
+	for mode in ["frontier-stronghold-test", "frontier-stronghold-reload", "frontier-stronghold-capture", "frontier-siege-test", "frontier-siege-reload", "frontier-siege-capture", "frontier-trade-test", "frontier-trade-reload", "frontier-trade-capture", "frontier-home-test", "frontier-home-reload", "frontier-home-capture", "settlement-test", "settlement-reload", "settlement-capture", "homestead-test", "homestead-reload", "homestead-capture", "wasd-test", "riding-test", "riding-reload", "riding-capture", "squad-test", "squad-reload", "squad-capture", "gear-test", "gear-reload", "gear-capture", "expedition-test", "expedition-reload", "expedition-capture", "expedition-travel-test"]:
 		if OS.get_cmdline_user_args().has("--"+mode):
 			var path: String = "res://tests/" + mode.replace("-", "_") + ".gd"
 			var runner := load(path) as Script
@@ -38,4 +38,4 @@ func _ready() -> void:
 	elif OS.get_cmdline_user_args().has("--capture"):
 		add_child(load("res://tests/capture.gd").new())
 	else:
-		add_child(load("res://scenes/frontier_siege.tscn").instantiate())
+		add_child(load("res://scenes/frontier_stronghold.tscn").instantiate())

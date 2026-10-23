@@ -1,3 +1,7 @@
+## M15 Strongholds & Style
+
+Current desktop milestone adds map-local walls/watchtowers/repair crews plus ten-tier melee weapons and armour. See docs/PLAYTEST_M15.md.
+
 # Primalbound World M14 build status
 
 Milestone: M14 / Siege & Supply

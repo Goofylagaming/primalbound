@@ -1,0 +1,34 @@
+name: Primalbound World M19 Windows Source Check
+on:
+  push:
+    branches: [ai/primalbound-world-m19-wincheck]
+permissions:
+  contents: read
+jobs:
+  windows-source:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned Godot
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          Invoke-WebRequest https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_win64.exe.zip -OutFile "$env:RUNNER_TEMP/godot.zip"
+          if ((Get-FileHash "$env:RUNNER_TEMP/godot.zip" -Algorithm SHA256).Hash.ToLowerInvariant() -ne '731980f9608d61333e5baf54a2ef17210acc7a538446c0cb9969f002aca1e953') { throw 'Engine hash mismatch' }
+          Expand-Archive "$env:RUNNER_TEMP/godot.zip" "$env:RUNNER_TEMP/godot"
+      - name: Run complete M19 source suite on Windows
+        shell: pwsh
+        run: |
+          $engine="$env:RUNNER_TEMP/godot/Godot_v4.7.2-stable_win64_console.exe"
+          python scripts/verify_m19.py --godot $engine
+          if ($LASTEXITCODE -ne 0) { throw 'Windows source verification failed' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: PrimalboundWorld-M19-Windows-SourceCheck-Logs
+          path: reports/source/
+          retention-days: 7

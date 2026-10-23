@@ -1,0 +1,64 @@
+name: Primalbound World M17
+on:
+  push:
+    branches: [ai/primalbound-world-m17]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: world-m17-release-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify-and-package:
+    runs-on: windows-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned engine and templates
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Invoke-WebRequest https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_win64.exe.zip -OutFile "$env:RUNNER_TEMP/godot.zip"
+          if ((Get-FileHash "$env:RUNNER_TEMP/godot.zip" -Algorithm SHA256).Hash.ToLowerInvariant() -ne '731980f9608d61333e5baf54a2ef17210acc7a538446c0cb9969f002aca1e953') { throw 'Engine hash mismatch' }
+          Expand-Archive "$env:RUNNER_TEMP/godot.zip" "$env:RUNNER_TEMP/godot"
+          Invoke-WebRequest https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz -OutFile "$env:RUNNER_TEMP/templates.zip"
+          if ((Get-FileHash "$env:RUNNER_TEMP/templates.zip" -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011') { throw 'Templates hash mismatch' }
+          Expand-Archive "$env:RUNNER_TEMP/templates.zip" "$env:RUNNER_TEMP/export"
+      - name: Verify source, export and verify packaged Windows build
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $engine = "$env:RUNNER_TEMP/godot/Godot_v4.7.2-stable_win64_console.exe"
+          python scripts/verify_m17.py --godot $engine
+          if ($LASTEXITCODE -ne 0) { throw 'Source verification failed' }
+          & $engine --headless --fixed-fps 60 --path . -- --magic-capture
+          if ($LASTEXITCODE -ne 0) { throw 'Magic capture failed' }
+          python scripts/package_m17.py --godot $engine --templates "$env:RUNNER_TEMP/export/templates"
+          if ($LASTEXITCODE -ne 0) { throw 'Export failed' }
+          python scripts/verify_m17.py --packaged --godot "$PWD/build/PrimalboundWorld.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'Windows verification failed' }
+          python scripts/package_m17.py --finalize
+          if ($LASTEXITCODE -ne 0) { throw 'Final packaging failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PrimalboundWorld-Windows-M17
+          path: build/PrimalboundWorld-Windows-M17.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PrimalboundWorld-M17-Source
+          path: build/PrimalboundWorld-M17-Source.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PrimalboundWorld-M17-Verification
+          path: build/PrimalboundWorld-M17-Verification.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: PrimalboundWorld-M17-Test-Logs
+          path: reports/

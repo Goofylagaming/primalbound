@@ -79,6 +79,10 @@ func unit_tests()->void:
  check(FieldGuideSave.valid(migrated) and migrated.version==19 and migrated.state.codex.is_empty(),"M18 converts to valid empty M19 research layer")
 
  var data:=envelope(s)
+ for id in data.state.codex:
+  check(FieldGuideSave._entry_valid(data.state.codex[id]),"strict Codex entry validates: "+str(id))
+ var inherited:Dictionary=data.duplicate(true);inherited.version=18;inherited.state.erase("codex")
+ check(WorkshopSave.valid(inherited),"M19 retained M18 state still validates")
  check(FieldGuideSave.valid(data),"Field Guide snapshot passes strict validator")
  var bad:=data.duplicate(true);bad.state.codex["fake_species"]=s._fresh_codex_entry()
  check(not FieldGuideSave.valid(bad),"unknown Codex key is rejected")
@@ -121,7 +125,8 @@ func run()->void:
   tap(KEY_J);await frames(2)
   check(world.hud.tabs.current_tab==world.hud.guide_tab_index,"physical J key opens the Field Guide journal tab")
   world.hud.open_field_guide();await frames(2)
-  check(world.hud.modal.visible and world.hud.modal_content.get_child_count()>10,"full species Codex opens from travel journal")
+  var guide_buttons:=world.hud.modal.find_children("*","Button",true,false)
+  check(world.hud.modal.visible and guide_buttons.size()>=FieldGuideCatalog.ORDER.size(),"full species Codex opens from travel journal")
   world.hud.modal.hide()
   check(not world.companion_is_summoned(),"M19 inherits dismissed-by-default companion QoL")
   tap(KEY_G);await frames(2)

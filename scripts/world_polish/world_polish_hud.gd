@@ -80,9 +80,9 @@ func _companion_unavailable_reason(s:SquadState)->String:
 func refresh()->void:
 	super.refresh()
 	if not is_instance_valid(adventure) or not is_instance_valid(guard_text):return
-	var s:=adventure.fstate
-	if s is MagicState and (s as MagicState).combat_class()=="magic":
-		var magic:=s as MagicState
+	var s:=adventure.fstate as WorldPolishState
+	if s!=null and s.combat_class()=="magic":
+		var magic:MagicState=s
 		var slots:Array[String]=[]
 		for slot in range(4):
 			var id:=magic.active_spell(slot);var d:=MagicCatalog.spell(id)
@@ -94,8 +94,8 @@ func refresh()->void:
 			var id:=magic.active_spell(slot);spell_help.append("%d. %s — %s"%[slot+1,str(MagicCatalog.spell(id).name),spell_effect_text(magic,id)])
 		guard_text.tooltip_text="\n".join(PackedStringArray(spell_help))
 		health_text.get_parent().get_parent().offset_bottom=182
-	elif s is RangedState and (s as RangedState).combat_class()=="ranged":
-		var ranged:=s as RangedState
+	elif s!=null and s.combat_class()=="ranged":
+		var ranged:RangedState=s
 		var weapon:=ranged.main_item()
 		var ammo:=RangedCatalog.ammo_data(str(weapon.get("ammo","")))
 		var count:=ranged.ammo_count()
@@ -103,8 +103,8 @@ func refresh()->void:
 		guard_text.visible=not adventure.is_riding()
 		guard_text.text="RANGED / %s / %s x%d / %s / LV.%d"%[str(weapon.get("name","Ranged weapon")),str(ammo.get("name","Ammunition")),count,state_text,ranged.ranged_level()]
 		guard_text.tooltip_text="%s / %s / %.1f damage / %.0fm reach\n%s: %d held; one charge consumed per released shot."%[str(weapon.get("name","Ranged weapon")),str(weapon.get("category","Ranged")),float(weapon.get("damage",0.0)),float(weapon.get("reach",0.0)),str(ammo.get("name","Ammunition")),count]
-	if s is SquadState and is_instance_valid(skill_button):
-		var squad:=s as SquadState
+	if s!=null and is_instance_valid(skill_button):
+		var squad:SquadState=s
 		var info:=SquadCatalog.skill(squad.active_companion)
 		skill_button.tooltip_text="%s\n%s\nStatus: %s"%[str(info.get("name","Companion skill")),str(info.get("description","")), _companion_unavailable_reason(squad)]
 		if is_instance_valid(command_hint) and not str(info.get("description","")).is_empty() and squad.companion_mode=="assist":

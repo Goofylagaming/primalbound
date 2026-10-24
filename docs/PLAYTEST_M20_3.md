@@ -6,7 +6,7 @@ M20.3 adds the Windows launcher/update path on top of verified M20.2. Gameplay s
 
 1. Extract the entire M20.3 ZIP into a normal writable folder.
 2. Run PrimalboundLauncher.exe.
-3. The launcher should open PrimalboundWorld.exe in launcher mode and automatically check the Stable channel.
+3. The launcher should open PrimalboundWorld.exe in launcher mode and automatically check the Stable channel. Checking is automatic; installing is always opt-in.
 4. If the installed commit is already Latest, it should show Primalbound is up to date and enable PLAY.
 5. PLAY starts the actual game and closes the launcher.
 

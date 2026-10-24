@@ -26,7 +26,7 @@ jobs:
           $install = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
           if (-not $install) { throw 'MSVC toolchain not found' }
           $devcmd = Join-Path $install 'Common7\Tools\VsDevCmd.bat'
-          $compile = '"' + $devcmd + '" -arch=x64 -host_arch=x64 && cl /nologo /O2 /MT launcher\primalbound_launcher.c /link /SUBSYSTEM:WINDOWS user32.lib /OUT:build\PrimalboundLauncher.exe'
+          $compile = '"' + $devcmd + '" -arch=x64 -host_arch=x64 && cl /nologo /O2 /MT /Fo:build\primalbound_launcher.obj launcher\primalbound_launcher.c /link /SUBSYSTEM:WINDOWS user32.lib /OUT:build\PrimalboundLauncher.exe'
           cmd.exe /c $compile
           if ($LASTEXITCODE -ne 0) { throw 'Launcher compilation failed' }
           $bytes = [IO.File]::ReadAllBytes("$PWD\build\PrimalboundLauncher.exe")

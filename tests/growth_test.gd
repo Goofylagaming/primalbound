@@ -21,11 +21,11 @@ func _ready()->void:
 	ok=ok and upgraded.ok and int(state.creatures.ember.growth)==initial_growth+1 and state.wallet_count("bones")==100000-int(quote.cost)
 	var stale:=state.quote_growth("ember",1);state.frontier+=1
 	var stale_result:=state.apply_growth_quote(stale,str(stale.token))
-	ok=ok and not stale_result.ok and int(state.creatures.ember.growth)==2
+	ok=ok and not stale_result.ok and int(state.creatures.ember.growth)==initial_growth+1
 	state.frontier-=1
 	var all_quote:=state.quote_upgrade_all(10);state.creature_wallet.bones=0
 	var insufficient:=state.apply_growth_quote(all_quote,str(all_quote.token))
-	ok=ok and all_quote.ok and not insufficient.ok and int(state.creatures.ember.growth)==2
+	ok=ok and all_quote.ok and not insufficient.ok and int(state.creatures.ember.growth)==initial_growth+1
 	state.creature_wallet.bones=100000;state.creature_wallet.prime_essence=10
 	var record_before:Dictionary=state.creatures.ember.duplicate(true)
 	state.creatures.ember.growth=74
@@ -66,7 +66,7 @@ func _ready()->void:
 	ok=ok and not GrowthSave.valid(invalid)
 	var persisted:=GrowthState.new();persisted.restore(state.snapshot())
 	var separate_path:="user://m26_separate_process.json"
-	var separate_data:=persisted.snapshot();separate_data.version=GrowthSave.GROWTH_VERSION
+	var separate_data:=migrated.duplicate(true);separate_data.state=persisted.snapshot();separate_data.version=GrowthSave.GROWTH_VERSION
 	var separate_store:=GrowthSave.new();var separate_saved:=separate_store.write_save(separate_data,separate_path)
 	if not separate_saved:
 		var base:=separate_data.duplicate(true);base.version=MutantSave.MUTANT_VERSION;base.state.erase("growth_training_xp")

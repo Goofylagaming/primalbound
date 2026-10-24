@@ -2,6 +2,8 @@ class_name TrainingCatalog
 extends RefCounted
 ## M27 exposes only combat encounters already reached in the saved campaign.
 
+const STAGES_PER_TIER := 1000
+
 static func available_targets(state: GrowthState, current_tier: int) -> Array[Dictionary]:
 	var targets: Array[Dictionary] = []
 	if state == null:
@@ -24,7 +26,7 @@ static func available_targets(state: GrowthState, current_tier: int) -> Array[Di
 
 	var earned_tier := (state as CompanionPartyState).earned_tier()
 	for tier in range(1, mini(ExpeditionCatalog.TIERS, earned_tier) + 1):
-		var stage := tier * ExpeditionCatalog.STAGES_PER_TIER
+		var stage := tier * STAGES_PER_TIER
 		if stage > last_reached:
 			continue
 		var encounter := ExpeditionCatalog.encounter(stage)
@@ -38,7 +40,7 @@ static func available_targets(state: GrowthState, current_tier: int) -> Array[Di
 		if not bool(entry.get("seen", false)) and not bool(entry.get("fought", false)):
 			continue
 		var profile_tier := maxi(2, int(current_tier))
-		var boss_ref := ExpeditionCatalog.encounter(profile_tier * ExpeditionCatalog.STAGES_PER_TIER)
+		var boss_ref := ExpeditionCatalog.encounter(profile_tier * STAGES_PER_TIER)
 		if boss_ref.is_empty():
 			continue
 		targets.append({"id": "mutant:%s" % id, "kind": "mutant", "name": str(profile.name), "mutant_id": id, "tier": profile_tier, "encounter": boss_ref.duplicate(true)})

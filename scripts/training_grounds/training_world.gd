@@ -20,7 +20,14 @@ var _saved_training_dungeon := false
 var _saved_training_player_position := Vector3.ZERO
 var _saved_training_player_health := 100.0
 var _saved_training_player_speed := 8.0
+var _saved_mutant_slow_end_msec := 0
+var _saved_mutant_fracture_end_msec := 0
+var _saved_mutant_slow_was_active := false
+var _saved_mutant_fracture_was_active := false
+var _saved_mutant_original_speed := 8.0
+var _saved_mutant_slow_factor := 1.0
 var _saved_training_actor_positions: Array[Dictionary] = []
+var _saved_training_enemies: Array[Dictionary] = []
 var _last_player_health := 100.0
 var _last_target_health := 0.0
 var _last_companion_damage := 0.0
@@ -69,7 +76,7 @@ func _build_training_arena_art() -> void:
 	zone_root.add_child(title)
 
 func training_yard_available() -> bool:
-	return ready_for_play and not save_blocked and not transitioning and not pending_spawn and not raid_active and not training_session_active and not in_combat() and not get_tree().paused and tier == 1 and region == 0 and not in_dungeon and is_instance_valid(training_point) and player.global_position.distance_to(training_point.global_position) <= 4.0
+	return ready_for_play and not save_blocked and not transitioning and not pending_spawn and not raid_active and not training_session_active and not is_instance_valid(active_mutant) and not in_combat() and not get_tree().paused and tier == 1 and region == 0 and not in_dungeon and is_instance_valid(training_point) and player.global_position.distance_to(training_point.global_position) <= 4.0
 
 func open_training_grounds() -> void:
 	if training_session_active:
@@ -117,11 +124,24 @@ func _begin_training_sandbox(source: GrowthState, target: Dictionary, mode: Stri
 	_saved_training_player_position = player.global_position
 	_saved_training_player_health = player.health
 	_saved_training_player_speed = player.move_speed
+	_saved_mutant_slow_end_msec = Time.get_ticks_msec()+int(mutant_slow_remaining*1000.0)
+	_saved_mutant_fracture_end_msec = Time.get_ticks_msec()+int(mutant_fractured_remaining*1000.0)
+	_saved_mutant_slow_was_active = mutant_slow_remaining > 0.0
+	_saved_mutant_fracture_was_active = mutant_fractured_remaining > 0.0
+	_saved_mutant_original_speed = mutant_original_move_speed
+	_saved_mutant_slow_factor = mutant_slow_factor
 	_saved_training_actor_positions.clear()
 	_saved_training_actor_positions.append({"actor":companion,"position":companion.global_position})
 	for follower in party_followers:
 		if is_instance_valid(follower):
 			_saved_training_actor_positions.append({"actor":follower,"position":follower.global_position})
+	_saved_training_enemies.clear()
+	for enemy in enemies:
+		if not is_instance_valid(enemy):
+			continue
+		_saved_training_enemies.append({"actor":enemy,"physics":enemy.is_physics_processing(),"process":enemy.is_processing()})
+		enemy.set_physics_process(false)
+		enemy.set_process(false)
 	sandbox.active_party = team.duplicate(true)
 	sandbox._sync_legacy_mirrors()
 	fstate = sandbox
@@ -298,11 +318,16 @@ func _commit_training_trial(won: bool, result: String) -> void:
 	active_mutant_token = ""
 	active_mutant_reward.clear()
 	mutant_last_engagement = 0.0
-	mutant_fractured_remaining = 0.0
-	if mutant_slow_remaining > 0:
-		player.move_speed = mutant_original_move_speed
-	mutant_slow_remaining = 0.0
-	mutant_slow_factor = 1.0
+	mutant_fractured_remaining = maxf(0.0,float(_saved_mutant_fracture_end_msec-Time.get_ticks_msec())/1000.0) if _saved_mutant_fracture_was_active else 0.0
+	mutant_slow_remaining = maxf(0.0,float(_saved_mutant_slow_end_msec-Time.get_ticks_msec())/1000.0) if _saved_mutant_slow_was_active else 0.0
+	mutant_original_move_speed = _saved_mutant_original_speed
+	mutant_slow_factor = _saved_mutant_slow_factor if mutant_slow_remaining > 0.0 else 1.0
+	if _saved_mutant_slow_was_active and mutant_slow_remaining > 0.0:
+		player.move_speed = _saved_mutant_original_speed*mutant_slow_factor
+	elif _saved_mutant_slow_was_active:
+		player.move_speed = _saved_mutant_original_speed
+	else:
+		player.move_speed = _saved_training_player_speed
 	for visual in get_tree().get_nodes_in_group("mutant_hazard_visual"):
 		if is_instance_valid(visual):
 			visual.queue_free()
@@ -321,6 +346,12 @@ func _commit_training_trial(won: bool, result: String) -> void:
 		var actor: Node3D = saved.actor
 		if is_instance_valid(actor):
 			actor.global_position = WorldNavigation.nearest(actor,saved.position)+Vector3(0,0.1,0)
+	for saved in _saved_training_enemies:
+		var enemy: Node = saved.actor
+		if is_instance_valid(enemy):
+			enemy.set_physics_process(bool(saved.physics))
+			enemy.set_process(bool(saved.process))
+	_saved_training_enemies.clear()
 	player.sync_equipment()
 	if hud.has_method("show_training_report"):
 		hud.show_training_report(report,training_target.duplicate(true),training_mode)

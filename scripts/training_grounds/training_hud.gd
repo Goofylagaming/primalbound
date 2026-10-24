@@ -137,9 +137,9 @@ func show_training_report(report: Dictionary, target: Dictionary, mode: String) 
 	_label(body,"Damage dealt / explorer %.1f · companions %.1f\nDamage received / explorer %.1f · companions %.1f\nHealing %.1f · companions downed %d · abilities used %d\nAmmo that would be spent %d · Aether that would be spent %.1f" % [float(report.explorer_damage_dealt),float(report.companion_damage_dealt),float(report.explorer_damage_received),float(report.companion_damage_received),float(report.healing),int(report.downs),int(report.abilities_used),int(report.ammunition_used),float(report.aether_used)],13).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label(body,"The result describes this sandbox trial only. It is not a guaranteed win chance. Your real campaign, party health, equipment, resources and save were restored.",12).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if mode == "assessment":
-		_button(body,"RUN ANOTHER ASSESSMENT SAMPLE",func():_restart_training(target,"assessment"))
+		_button(body,"RUN ANOTHER ASSESSMENT SAMPLE",func():_restart_training(str(target.get("id","")),"assessment"))
 	else:
-		_button(body,"REPEAT PRACTICE",func():_restart_training(target,"practice"))
+		_button(body,"REPEAT PRACTICE",func():_restart_training(str(target.get("id","")),"practice"))
 	_button(body,"BACK TO TRAINING GROUNDS",func():open_training_grounds())
 	_append_recent_trials(body)
 	_button(body,"CLOSE",func():modal.hide())

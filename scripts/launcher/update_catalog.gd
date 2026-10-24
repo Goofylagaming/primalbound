@@ -6,22 +6,21 @@ const CHANNEL:="stable"
 const MANIFEST_URL:="https://github.com/Goofylagaming/primalbound-downloads/releases/latest/download/update.json"
 const DOWNLOAD_PREFIX:="https://github.com/Goofylagaming/primalbound-downloads/releases/download/"
 const ASSET_NAME:="PrimalboundWorld-Windows.zip"
-const EXPECTED_FILES:=PackedStringArray([
-	"PrimalboundWorld.exe",
-	"PrimalboundLauncher.exe",
-	"README.txt",
-	"PLAYTEST.txt",
-	"BUILD_COMMIT.txt",
-	"SHA256SUMS.txt",
-	"TEST_RESULTS.txt",
-	"THIRD_PARTY_NOTICES.txt",
-	"ASSET_CREDITS.txt",
-	"KAYKIT_LICENSE.txt",
-	"QUATERNIUS_LICENSE.txt",
-	"KAYKIT_DUNGEON_LICENSE.txt"
-])
-
-static func expected_files()->PackedStringArray:return EXPECTED_FILES.duplicate()
+static func expected_files()->PackedStringArray:
+	return PackedStringArray([
+		"PrimalboundWorld.exe",
+		"PrimalboundLauncher.exe",
+		"README.txt",
+		"PLAYTEST.txt",
+		"BUILD_COMMIT.txt",
+		"SHA256SUMS.txt",
+		"TEST_RESULTS.txt",
+		"THIRD_PARTY_NOTICES.txt",
+		"ASSET_CREDITS.txt",
+		"KAYKIT_LICENSE.txt",
+		"QUATERNIUS_LICENSE.txt",
+		"KAYKIT_DUNGEON_LICENSE.txt"
+	])
 
 static func version_key(value:String)->Vector2i:
 	var clean:=value.strip_edges()
@@ -95,7 +94,7 @@ static func validate_zip(path:String,expected_sha:String)->bool:
 	var reader:=ZIPReader.new()
 	if reader.open(path)!=OK:return false
 	var files:=reader.get_files();files.sort()
-	var expected:=EXPECTED_FILES.duplicate();expected.sort()
+	var expected:=expected_files();expected.sort()
 	var ok:=files==expected
 	if ok:
 		for name in files:
@@ -119,7 +118,7 @@ static func stage_zip(zip_path:String,stage_dir:String)->bool:
 	var reader:=ZIPReader.new()
 	if reader.open(zip_path)!=OK:return false
 	var files:=reader.get_files();files.sort()
-	var expected:=EXPECTED_FILES.duplicate();expected.sort()
+	var expected:=expected_files();expected.sort()
 	if files!=expected:
 		reader.close();return false
 	for name in files:
@@ -137,7 +136,7 @@ static func ps_quote(value:String)->String:
 
 static func apply_script_text(install:String,stage:String,backup:String,expected_commit:String,pid:int)->String:
 	var files:Array[String]=[]
-	for name in EXPECTED_FILES:files.append(ps_quote(name))
+	for name in expected_files():files.append(ps_quote(name))
 	var list:=",".join(PackedStringArray(files))
 	return """$ErrorActionPreference = 'Stop'
 $install = %s

@@ -44,6 +44,7 @@ func make_fixture_zip()->String:
 func run()->void:
 	print("[Primalbound World] M20.3 Launcher regression")
 	check(UpdateCatalog.version_key("0.20.3")==Vector2i(20,3),"installed semantic version parses")
+	check(UpdateCatalog.version_key("0.21.1")==Vector2i(21,1),"M21 patch releases parse for launcher updates")
 	check(UpdateCatalog.version_key("21.4")==Vector2i(21,4),"future milestone version parses")
 	check(UpdateCatalog.version_key("bad")==Vector2i(-1,-1),"invalid version fails closed")
 	print("[Primalbound World] M20.3 PHASE manifest")
@@ -65,6 +66,10 @@ func run()->void:
 	check(UpdateCatalog.update_available(manifest,"0.20.3","f".repeat(40)),"same version hotfix with new verified commit offered")
 	check(UpdateCatalog.update_available(manifest,"0.20.3",""),"missing local build identity repairs from verified release")
 	check(not UpdateCatalog.update_available(manifest,"0.20.3",str(manifest.commit)),"same exact build is up to date")
+	var stage_path_a:=UpdateCatalog.stage_path(str(manifest.commit),12345)
+	var stage_path_b:=UpdateCatalog.stage_path(str(manifest.commit),12346)
+	check(not stage_path_a.is_empty() and stage_path_a!=stage_path_b,"each update attempt gets an isolated staging directory")
+	check(UpdateCatalog.stage_path("invalid",12345).is_empty() and UpdateCatalog.stage_path(str(manifest.commit),0).is_empty(),"invalid staging identity fails closed")
 	print("[Primalbound World] M20.3 PHASE zip")
 	var sha:=make_fixture_zip()
 	check(UpdateCatalog.validate_zip(ZIP_PATH,sha),"ZIP SHA-256, exact contents and PE signatures validate")

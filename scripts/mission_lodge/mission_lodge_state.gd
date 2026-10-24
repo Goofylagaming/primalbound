@@ -3,6 +3,7 @@ extends WorldResourcesState
 
 const MAX_TIME := 4102444800000.0
 const MAX_COUNT := 100000000
+const MAX_OFFLINE_PRODUCTION_SECONDS := 24.0 * 60.0 * 60.0
 var creature_wallet:Dictionary=empty_wallet()
 var mission_lodge:Dictionary=empty_lodge()
 var shared_stockpile:Dictionary={}
@@ -58,7 +59,7 @@ func _record_stock_capacity(_record:Dictionary)->int:return shared_storage_capac
 func _record_stock_used(_record:Dictionary)->int:return shared_storage_used()
 func total_local_stock()->int:return shared_storage_used()
 func stock_summary_name()->String:return "Shared stockpile"
-func stock_network_description()->String:return "Workers continue producing during active play while you adventure elsewhere. Plots, housing and residents stay per map; every visited map adds capacity to this shared stockpile."
+func stock_network_description()->String:return "Workers produce during active play and while you are away, up to 24 hours per offline period. Plots, housing and residents stay per map; their materials enter this shared stockpile, which gains capacity from every visited map."
 func storage_access_note()->String:return "Construction, recruitment and local stock transfers require this map's Homestead Board. Plots, houses and residents stay per map; storage is shared across every map and town."
 func regional_bonus_storage_note()->String:return "The regional bonus enters the shared stockpile."
 func bank_used()->int:return shared_storage_used()
@@ -193,6 +194,24 @@ func effective_now(system_now:float=-1)->float:
  if not timestamp(value):return float(mission_lodge.last_clock_ms)
  mission_lodge.last_clock_ms=maxf(float(mission_lodge.last_clock_ms),value)
  return float(mission_lodge.last_clock_ms)
+func apply_offline_homestead_production(system_now:float=-1)->Dictionary:
+ var value:=now_ms() if system_now==-1 else system_now
+ if not timestamp(value):return {"seconds":0.0,"produced":false,"changed":false}
+ var previous:=float(mission_lodge.last_clock_ms)
+ if previous<=0:
+  mission_lodge.last_clock_ms=value
+  changed.emit()
+  return {"seconds":0.0,"produced":false,"changed":true}
+ var elapsed:=minf(maxf(0.0,value-previous)/1000.0,MAX_OFFLINE_PRODUCTION_SECONDS)
+ mission_lodge.last_clock_ms=maxf(previous,value)
+ var produced:=false
+ if elapsed>0:
+  for key in homesteads.keys():
+   var map_id:=str(key).to_int()
+   var record:=homesteads[key] as Dictionary
+   if _tick_record(map_id,record,elapsed):produced=true
+ if value>previous:changed.emit()
+ return {"seconds":elapsed,"produced":produced,"changed":value>previous}
 func mission_slots()->int:return 1+int(mission_lodge.completed_total>=5)+int(mission_lodge.completed_total>=20)
 func mission_mastery(route_id:String)->Dictionary:
  var runs:=int(mission_lodge.route_completions.get(route_id,0))

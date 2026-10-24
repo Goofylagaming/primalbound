@@ -12,3 +12,7 @@ The user has explicitly assigned patch-note writing to the development agent. Wh
 - Before reporting a release complete, check the published build/deployment and confirm HerbyBot saved the corresponding visible patch notes in the correct desktop/web channel. If blocked, report the specific remaining problem; do not claim delivery without evidence.
 
 Follow these requirements in current work and carry them forward when creating new milestone branches or release workflows.
+
+## Desktop patch release numbering
+
+After M21, label every update in sequence: M21.1, M21.2, M21.3, and so on. Keep the major save schema at 211 for patch releases unless a real save-format change requires a documented migration. Store the player-facing version in `project.godot` as `0.21.<patch>`; show the dotted form (such as M21.1) in README headings and release notes. For the verified publisher's branch/workflow contract, encode the patch separator as a hyphen in branch and workflow names: M21.1 uses `ai/primalbound-world-m21-1` and `.github/workflows/m21-1-ci.yml`; package artifacts use `M21-1`. Derive artifact names from `project.godot` so later patch builds keep the same pattern. Each README top section contains only the changes in that exact patch release.

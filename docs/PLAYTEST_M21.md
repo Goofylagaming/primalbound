@@ -1,14 +1,18 @@
-# Primalbound World M21 — Expedition Lodge playtest
+# Primalbound World M21.1 — Expedition Lodge playtest
 
 ## Save compatibility and controls
 
-Extract the full package and run PrimalboundLauncher.exe. PLAY CURRENT VERSION enters M21 in the same process. Optional updates retain the verified M20.3 staging, hash verification and rollback behavior. See PLAYTEST_M20_3.md for updater checks.
+Extract the full package and run PrimalboundLauncher.exe. PLAY CURRENT VERSION enters M21 in the same process. Optional updates retain the M20.3 hash verification and rollback behavior, and each attempt stages into a fresh directory. See PLAYTEST_M20_3.md for updater checks.
 
 The first M21 launch imports a valid schema-202 m20_2_progress.json into m21_progress.json (schema 211). The source file remains untouched. Existing schema-210 M21 saves merge their bank and map stocks into the shared stockpile; the prior save is preserved as the backup during upgrade. An existing corrupt M21 save must recover its backup or block saving rather than silently replacing progress. The pause menu offers an explicit M20.2/M20.3 import and new M21 expedition reset.
 
 ## One shared stockpile
 
 The town storage and each map's storehouse open the same stockpile, item balance and capacity. Depositing, withdrawing, settlement production, route deliveries, crafting and Lodge cargo all use that pool. Capacity combines the shared bank allowance with the capacity provided by every visited map's settlement storage. The carried pack remains separate. Store or withdraw at two different maps and confirm the displayed balance matches; check that migration merges old bank and map stocks without changing the source save.
+
+## Offline homestead production
+
+Assigned workers keep producing while the game is closed, using the normal job rates and regional yield. On the next launch, up to 24 hours of production is added to the shared stockpile across every developed homestead. Production stops when shared storage fills; no output is added beyond its capacity. To check it, assign a worker, save and close the game, then reopen and check the shared stockpile from a different map. A backwards device clock grants no offline production.
 
 ## Physical Lodge
 

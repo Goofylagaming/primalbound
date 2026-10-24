@@ -93,6 +93,12 @@ func _restore_progress(data:Dictionary)->void:
  await super._restore_progress(data)
  hud.save_status="M21 backup recovered" if frontier_store.recovered_backup else "M21 checkpoint loaded"
  player.emit_status(hud.save_status+" / Lodge missions and inherited progress restored.")
+ var offline:Dictionary=(fstate as MissionLodgeState).apply_offline_homestead_production()
+ if bool(offline.changed):
+  if save_progress(false):
+   if bool(offline.produced):player.emit_status("Homestead workers produced while you were away. Materials were added to the shared stockpile.")
+  else:
+   player.emit_status("Offline homestead work could not be saved. "+frontier_store.last_error)
  _lodge_tick();hud.refresh()
 
 func new_expedition()->void:

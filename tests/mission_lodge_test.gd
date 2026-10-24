@@ -14,6 +14,11 @@ func envelope(s:WorldResourcesState,version:int=211)->Dictionary:
 func dispatch(s:MissionLodgeState,ids:Array=["cinder","tide"])->Dictionary:
  var q:=s.quote_mission("fernwood",ids,NOW)
  return s.dispatch_mission("fernwood",ids,q.get("token",""),NOW)
+func offline_fixture()->MissionLodgeState:
+ var s:=fixture()
+ s.homesteads["0"]={"buildings":[{"plot":0,"kind":"home","level":1},{"plot":1,"kind":"lumber","level":1}],"removed_plots":[],"villagers":{"Rowan":{"job":"logging","progress":0.0}},"stock":{}}
+ s.active_homestead=0;s._bind_record(0);s._link_shared_storage();s.mission_lodge.last_clock_ms=NOW
+ return s
 func _ready()->void:
  var old:=WorldResourcesState.new();old.frontier=100;old.set_companion_summoned(true);old.village_stock["Mosswood"]=9;old.bank={"Flint":4};old.visit_map(2,3);old.activate_map(2,3);old.village_stock["Ash Ore"]=6
  var original:=envelope(old,202);var legacy:=WorldResourcesSave.new();var source:="user://m21_import_source.json"
@@ -133,5 +138,19 @@ func _ready()->void:
  check(store.write_save(valid,path),"repaired primary")
  s.effective_now(job.ready_at);valid.state=s.snapshot()
  check(store.write_save(valid,"user://m21_ready_process.json"),"persist Ready floor before separate rollback process")
+ var offline:=offline_fixture();var offline_data:=envelope(offline)
+ check(MissionLodgeSave.valid(offline_data) and store.write_save(offline_data,"user://m21_offline_process.json"),"persist working homestead for separate-process offline production")
+ var capped:=offline_fixture();var capped_result:=capped.apply_offline_homestead_production(NOW+100.0*86400000.0)
+ check(capped_result.seconds==MissionLodgeState.MAX_OFFLINE_PRODUCTION_SECONDS,"offline production is capped at 24 hours per period")
+ var full:=offline_fixture();full.shared_stockpile.clear();full.shared_stockpile.Mosswood=full.shared_storage_capacity()
+ var full_result:=full.apply_offline_homestead_production(NOW+30000.0)
+ check(not full_result.produced and full.shared_storage_used()==full.shared_storage_capacity(),"offline workers respect full shared-storage capacity")
+ var multi:=offline_fixture();multi.homesteads["1"]={"buildings":[{"plot":0,"kind":"home","level":1},{"plot":1,"kind":"garden","level":1}],"removed_plots":[],"villagers":{"Mira":{"job":"foraging","progress":0.0}},"stock":{}}
+ multi._link_shared_storage();var multi_result:=multi.apply_offline_homestead_production(NOW+60000.0)
+ var region_bonus:=FrontierHomesteadCatalog.regional_bonus_item(FrontierHomesteadCatalog.region_for_id(1))
+ check(multi_result.produced and int(multi.shared_stockpile.get("Mosswood",0))>=4 and int(multi.shared_stockpile.get("Mosswood Fibre",0))>=12 and int(multi.shared_stockpile.get(region_bonus,0))>=2 and multi.homestead_record(0).stock==multi.homestead_record(1).stock,"offline workers on multiple maps add base and regional yield to the shared stockpile")
+ var legacy_clock:=offline_fixture();legacy_clock.mission_lodge.last_clock_ms=0;var legacy_stock:=legacy_clock.shared_stockpile.duplicate(true)
+ var anchor_result:=legacy_clock.apply_offline_homestead_production(NOW+30000.0)
+ check(anchor_result.seconds==0.0 and legacy_clock.shared_stockpile==legacy_stock and legacy_clock.mission_lodge.last_clock_ms==NOW+30000.0,"legacy clock anchors without granting offline catch-up")
  print("[Primalbound World] M21 LODGE PASS: %d checks"%checks if failures.is_empty() else "FAIL: M21 state")
  get_tree().quit(0 if failures.is_empty() else 1)

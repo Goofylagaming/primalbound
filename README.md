@@ -1,7 +1,7 @@
-# Primalbound World M21
+# Primalbound World M21.1
 
-- Tiered melee, ranged and magic gear now unlocks only after clearing that same campaign tier. The gate applies to the Armoury, Workshop orders and collection, while matching ammunition stays locked until its tier is clear.
-- Town storage and every map's storehouse now draw from one shared stockpile and capacity. Crafting, production, trade routes and Lodge cargo use the shared balance; the carried pack remains separate. Existing M21 saves merge safely into schema 211 with a preserved schema 210 backup.
+- Homestead workers now keep producing while the game is closed, for up to 24 hours per offline period. Their output goes into the shared stockpile and stops when that storage is full.
+- Each verified update attempt now gets a fresh staging folder, so leftovers from an interrupted earlier attempt cannot prevent a later update from being prepared.
 
 # Primalbound World M20.3 — Launcher & Auto-Updater
 

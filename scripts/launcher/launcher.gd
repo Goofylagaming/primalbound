@@ -3,7 +3,6 @@ extends Control
 ## M20.3 lightweight stable-channel updater. Saves remain in user:// and are never touched.
 
 const UPDATE_ZIP:="user://updater/PrimalboundWorld-Windows.zip"
-const STAGE_DIR:="user://updater/stage"
 
 var http:HTTPRequest
 var status_label:Label
@@ -138,7 +137,11 @@ func _download_completed(result:int,response_code:int)->void:
 	if not UpdateCatalog.validate_zip(UPDATE_ZIP,str(remote.sha256)):
 		_network_failure("The downloaded update failed SHA-256/package verification.")
 		return
-	var stage:=ProjectSettings.globalize_path(STAGE_DIR)
+	var stage_path:=UpdateCatalog.stage_path(str(remote.commit),Time.get_ticks_usec())
+	if stage_path.is_empty():
+		_network_failure("Could not prepare a safe update staging folder.")
+		return
+	var stage:=ProjectSettings.globalize_path(stage_path)
 	if not UpdateCatalog.stage_zip(UPDATE_ZIP,stage):
 		_network_failure("The verified update could not be staged safely.")
 		return

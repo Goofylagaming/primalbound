@@ -80,6 +80,10 @@ static func update_available(remote:Dictionary,local_version:String,local_commit
 	if r.y<l.y:return false
 	return local_commit.is_empty() or str(manifest.commit)!=local_commit.to_lower()
 
+static func stage_path(commit:String,attempt:int)->String:
+	if not valid_commit(commit) or attempt<=0:return ""
+	return "user://updater/stage-%s-%d"%[commit.substr(0,12).to_lower(),attempt]
+
 static func install_dir()->String:
 	return OS.get_executable_path().get_base_dir()
 

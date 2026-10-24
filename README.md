@@ -1,3 +1,12 @@
+# Primalbound World M21
+
+## Expedition Lodge — implementation in progress
+
+- Adds expedition mission rules and a separate M21 save, preserving the M20.2/M20.3 source save.
+- Supports reserve crews, offline timers, route mastery and all-or-nothing cargo collection into Mosswatch storage and pack overflow.
+
+State/save verification passes; physical Lodge and packaged release verification are pending. This is not a published release.
+
 # Primalbound World M20.3 — Launcher & Auto-Updater
 
 - Add PrimalboundLauncher.exe as the normal Windows entry point. Extract once, run the launcher, and future verified Stable builds can update without manually downloading/replacing ZIPs.

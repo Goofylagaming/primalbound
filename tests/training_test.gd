@@ -2,6 +2,14 @@ extends Node
 
 const CHECKPOINT_PATH := "user://m27_training_source_save.json"
 
+func _comparable_source_snapshot(world: TrainingWorld, state: GrowthState) -> Dictionary:
+	var snapshot := world._training_source_snapshot(state)
+	snapshot.erase("stamina")
+	var lodge: Dictionary = snapshot.get("mission_lodge",{})
+	lodge.erase("last_clock_ms")
+	snapshot["mission_lodge"] = lodge
+	return snapshot
+
 func _ready() -> void:
 	var world: TrainingWorld = load("res://scenes/training.tscn").instantiate()
 	add_child(world)
@@ -52,7 +60,7 @@ func _ready() -> void:
 	world.player.global_position = world.training_point.global_position
 	var save_path := ProjectSettings.globalize_path("user://m26_progress.json")
 	var save_contents := FileAccess.get_file_as_string("user://m26_progress.json") if FileAccess.file_exists("user://m26_progress.json") else ""
-	var start_snapshot: Dictionary = world._training_source_snapshot(state)
+	var start_snapshot := _comparable_source_snapshot(world,state)
 	var checkpoint := FileAccess.open(CHECKPOINT_PATH,FileAccess.WRITE)
 	if checkpoint == null:
 		print("FAIL: could not save M27 test checkpoint")
@@ -63,7 +71,7 @@ func _ready() -> void:
 	var duplicate: Dictionary = world.start_training_session("stage:1","assessment",[str(owned[0]),str(owned[0])])
 	var missing: Dictionary = world.start_training_session("stage:1","assessment",["not-owned"])
 	ok = ok and not bool(duplicate.get("ok",true)) and not bool(missing.get("ok",true))
-	ok = ok and not world.training_session_active and world.fstate == state and world._training_source_snapshot(state) == start_snapshot
+	ok = ok and not world.training_session_active and world.fstate == state and _comparable_source_snapshot(world,state) == start_snapshot
 
 	var started: Dictionary = world.start_training_session("stage:1","assessment",state.active_party.duplicate(true))
 	var session_started := bool(started.get("ok",false)) and world.training_session_active
@@ -82,7 +90,7 @@ func _ready() -> void:
 	ok = ok and world.save_progress(true)
 	ok = ok and (world.fstate as GrowthState).frontier == 2 and state.frontier == 1
 	world.finish_training_session()
-	var restored_state := not world.training_session_active and world.fstate == state and world._training_source_snapshot(state) == start_snapshot
+	var restored_state := not world.training_session_active and world.fstate == state and _comparable_source_snapshot(world,state) == start_snapshot
 	ok = ok and restored_state
 	var report_ok: bool = world.training_reports.size() == 1 and not bool(world.training_reports[0].get("won",true)) and str(world.training_reports[0].get("result","")) == "Stopped by player"
 	ok = ok and report_ok

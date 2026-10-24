@@ -33,9 +33,9 @@ func setup(world: Node) -> void:
 	)
 	for button in pause_panel.find_children("*","Button",true,false):
 		if button.text=="Import M5 progress...": button.text="Import M6 progress..."
-	target_text.text="E: gear / Space: guard"
+	target_text.text="%s: gear / %s: guard" % [M31Controls.key_label("gear"),M31Controls.key_label("guard")]
 	var footer: Node=target_text.get_parent()
-	var open:=_button(footer,"GEAR [E]",toggle_gear)
+	var open:=_button(footer,"GEAR [%s]" % M31Controls.key_label("gear"),toggle_gear)
 	footer.move_child(open,0)
 	guard_text=_label(health_text.get_parent(),"",12,PrimalPalette.AMBER_PALE)
 	guard_bar=ProgressBar.new();guard_bar.custom_minimum_size=Vector2(284,8);guard_bar.show_percentage=false
@@ -46,7 +46,7 @@ func setup(world: Node) -> void:
 	salvage_confirm.title="Salvage one item?"
 	root_control.add_child(salvage_confirm)
 	salvage_confirm.confirmed.connect(func(): _act("salvage",pending_salvage);pending_salvage="")
-	set_status("M7: press E for visible equipment. Hold SPACE to guard with a shield. Outfitter: craft and buy gear.")
+	set_status("Press %s for visible equipment. Hold %s to guard with a shield. Outfitter: craft and buy gear." % [M31Controls.key_label("gear"),M31Controls.key_label("guard")])
 	refresh()
 
 func _build_equipment() -> void:
@@ -54,7 +54,7 @@ func _build_equipment() -> void:
 	var col:=_column(gear_panel)
 	var top:=HBoxContainer.new();col.add_child(top)
 	_label(top,"THE FIELD ARMOURY",23,PrimalPalette.AMBER).size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	_button(top,"Close [E / Esc]",func(): gear_panel.hide())
+	_button(top,"Close [%s / Esc]" % M31Controls.key_label("gear"),func(): gear_panel.hide())
 	gear_summary=_label(col,"",13)
 	var row:=HBoxContainer.new();row.add_theme_constant_override("separation",14);col.add_child(row)
 	var left:=VBoxContainer.new();left.custom_minimum_size=Vector2(300,485);row.add_child(left)
@@ -164,9 +164,9 @@ func refresh() -> void:
 	super.refresh()
 	if not is_instance_valid(adventure) or not adventure.fstate is GearState or not is_instance_valid(adventure.player): return
 	var s:=adventure.fstate as GearState
-	inventory_text.text=inventory_text.text.get_slice("\n\nSpear:",0)+"\n\nEquipment [E]\nGear %d/60 / %.1f damage\nArmour %.0f%% / Guard %.0f%%" % [s.gear_used(),s.attack_damage(),s.armour_reduction()*100,s.shield_block()*100]
+	inventory_text.text=inventory_text.text.get_slice("\n\nSpear:",0)+"\n\nEquipment [%s]\nGear %d/60 / %.1f damage\nArmour %.0f%% / Guard %.0f%%" % [M31Controls.key_label("gear"),s.gear_used(),s.attack_damage(),s.armour_reduction()*100,s.shield_block()*100]
 	if is_instance_valid(guard_text):
-		guard_text.text="GUARD %d / 100 %s" % [int(adventure.player.guard),"BROKEN" if adventure.player.guard_broken>0 else ("/ HOLD SPACE" if s.shield_block()>0 else "/ NO SHIELD")]
+		guard_text.text="GUARD %d / 100 %s" % [int(adventure.player.guard),"BROKEN" if adventure.player.guard_broken>0 else ("/ HOLD %s" % M31Controls.key_label("guard") if s.shield_block()>0 else "/ NO SHIELD")]
 		guard_bar.value=adventure.player.guard
 	_refresh_gear()
 
@@ -186,7 +186,7 @@ func open_upgrades() -> void:
 		var buy:=_button(row,"Buy %dc" % int(data.price),func(): _act("buy",id);open_upgrades())
 		craft.disabled=s.frontier<=int(data.required)
 		buy.disabled=craft.disabled
-	_button(body,"Open equipment [E]",func(): modal.hide();toggle_gear())
+	_button(body,"Open equipment [%s]" % M31Controls.key_label("gear"),func(): modal.hide();toggle_gear())
 
 func open_merchant() -> void:
 	super.open_merchant()
@@ -203,6 +203,6 @@ func toggle_atlas(local: bool=false) -> void:
 	super.toggle_atlas(local)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_E:
+	if event is InputEventKey and event.pressed and not event.echo and M31Controls.matches_event(event,"gear"):
 		toggle_gear();get_viewport().set_input_as_handled();return
 	super._unhandled_input(event)

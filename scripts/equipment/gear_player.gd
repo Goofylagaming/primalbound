@@ -45,9 +45,9 @@ func cancel_action() -> void:
 	super.cancel_action()
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventKey and not event.echo and (event.physical_keycode==KEY_SPACE or event.keycode==KEY_SPACE):
+	if event is InputEventKey and not event.echo and M31Controls.matches_event(event,"guard"):
 		if not event.pressed: set_guard(false)
-		elif not set_guard(true): emit_status("Shield guard unavailable. Equip sword + shield, then hold Space outside menus.")
+		elif not set_guard(true): emit_status("Shield guard unavailable. Equip sword + shield, then hold %s outside menus." % M31Controls.key_label("guard"))
 		get_viewport().set_input_as_handled()
 
 func _notification(what: int) -> void:
@@ -73,7 +73,7 @@ func _break_guard() -> void:
 	set_guard(false)
 	guard_broken=1.5
 	guard_regen_delay=1.5
-	emit_status("Guard broken! Move away; release and press Space again after recovery.")
+	emit_status("Guard broken! Move away; release and press %s again after recovery." % M31Controls.key_label("guard"))
 
 func take_damage(amount: float, attacker: Node3D=null) -> void:
 	if amount<=0: return

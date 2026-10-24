@@ -117,8 +117,7 @@ func refresh()->void:
 
 func _unhandled_input(event:InputEvent)->void:
  if event is InputEventKey and event.pressed and not event.echo:
-  var code:int=event.physical_keycode if event.physical_keycode!=0 else event.keycode
-  if code==KEY_G:
+  if M31Controls.matches_event(event,"companion_summon"):
    adventure.toggle_companion_summon()
    get_viewport().set_input_as_handled()
    return

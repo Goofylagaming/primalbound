@@ -44,7 +44,7 @@ func setup(world: Node) -> void:
 	demolition.confirmed.connect(_apply_plot_removal)
 	_compact_layout()
 	compact_ready = true
-	set_status("M11 / Room to Grow: B village upgrades, J journal, L loot. Click your companion for its controls.")
+	set_status("Mosswatch: B village upgrades, %s journal, L loot. Click your companion for its controls." % M31Controls.key_label("journal"))
 	refresh()
 
 func _compact_layout() -> void:
@@ -72,7 +72,7 @@ func _compact_layout() -> void:
 		if label.text=="EXPEDITION JOURNAL": label.add_theme_font_size_override("font_size",15)
 		else: label.custom_minimum_size=Vector2(218,240)
 	journal_panel.hide()
-	journal_toggle=_button(root_control,"Journal [J]",toggle_journal)
+	journal_toggle=_button(root_control,"Journal [%s]" % M31Controls.key_label("journal"),toggle_journal)
 	journal_toggle.anchor_left=1;journal_toggle.anchor_right=1
 	journal_toggle.offset_left=-150;journal_toggle.offset_right=-16;journal_toggle.offset_top=16;journal_toggle.offset_bottom=46
 	journal_toggle.focus_mode=Control.FOCUS_NONE
@@ -82,7 +82,7 @@ func _compact_layout() -> void:
 		if node is Button:
 			node.focus_mode=Control.FOCUS_NONE
 			if node.text in ["SAVE [F5]","LOAD [F9]"]: node.hide()
-			else: node.text={"GEAR [E]":"Gear [E]","ATLAS [Tab]":"Atlas [Tab]","ROUTES [R]":"Routes [R]","HEAL [H]":"Heal [H]","MENU [Esc]":"Menu [Esc]","VILLAGE [B]":"Village [B]","LOOT [L]":"Loot [L]"}.get(node.text,node.text)
+			else: node.text={"GEAR [E]":"Gear [%s]" % M31Controls.key_label("gear"),"ATLAS [Tab]":"Atlas [Tab]","ROUTES [R]":"Routes [R]","HEAL [H]":"Heal [H]","MENU [Esc]":"Menu [Esc]","VILLAGE [B]":"Village [B]","LOOT [L]":"Loot [L]"}.get(node.text,node.text)
 	target_text.hide()
 	status_text.add_theme_font_size_override("font_size",12)
 	status_text.autowrap_mode=TextServer.AUTOWRAP_OFF;status_text.clip_text=true
@@ -96,7 +96,7 @@ func _compact_layout() -> void:
 	buttons.add_theme_constant_override("separation",5)
 	skill_button.custom_minimum_size.x=145;stance_button.custom_minimum_size.x=92;recall_button.custom_minimum_size.x=78
 	skill_meter.custom_minimum_size=Vector2(45,8)
-	interaction_button=_button(buttons,"Ride [F]",_interact_companion)
+	interaction_button=_button(buttons,"Ride [%s]" % M31Controls.key_label("interact"),_interact_companion)
 	interaction_button.tooltip_text="Open saddle and riding options. Approach your companion first."
 	interaction_button.focus_mode=Control.FOCUS_NONE
 	companion_close=_button(buttons,"×",func(): adventure.companion_selected=false;refresh())
@@ -112,7 +112,7 @@ func _compact_layout() -> void:
 	modal.offset_left=-360;modal.offset_right=360;modal.offset_top=-255;modal.offset_bottom=255
 	_button(pause_panel.get_child(0),"Load checkpoint [F9]",func():
 		get_tree().paused=false;pause_panel.hide();adventure.load_progress(true))
-	var help:=_label(pause_panel.get_child(0),"WASD move / F interact / V stance / Q skill\nE gear / B village / L loot / J journal\nF5 save / F9 load / mouse wheel zoom",12)
+	var help:=_label(pause_panel.get_child(0),"%s move / %s interact / %s stance / %s skill\n%s gear / B village / L loot / %s journal\nF5 save / F9 load / mouse wheel zoom" % [M31Controls.movement_hint(),M31Controls.key_label("interact"),M31Controls.key_label("companion_stance"),M31Controls.key_label("companion_skill"),M31Controls.key_label("gear"),M31Controls.key_label("journal")],12)
 	help.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	for panel in [atlas_panel,gear_panel]:
 		panel.scale=Vector2(0.86,0.86);panel.pivot_offset=panel.size/2
@@ -123,7 +123,7 @@ func toggle_journal(tab: int = -1) -> void:
 	if get_tree().paused or not is_instance_valid(journal_panel): return
 	if tab>=0: tabs.current_tab=tab;journal_panel.show()
 	else: journal_panel.visible=not journal_panel.visible
-	journal_toggle.text="Hide journal [J]" if journal_panel.visible else "Journal [J]"
+	journal_toggle.text="Hide journal [%s]" % M31Controls.key_label("journal") if journal_panel.visible else "Journal [%s]" % M31Controls.key_label("journal")
 
 func _service_title(title: String) -> VBoxContainer:
 	storage_destination="";storage_rows.clear();storage_buttons.clear()
@@ -142,7 +142,7 @@ func set_status(message: String) -> void:
 func _process(delta: float) -> void:
 	super._process(delta)
 	toast_left=maxf(0,toast_left-delta)
-	if compact_ready and toast_left<=0: status_text.text="WASD move  /  F interact  /  Q companion skill  /  mouse wheel zoom"
+	if compact_ready and toast_left<=0: status_text.text="%s move  /  %s interact  /  %s companion skill  /  mouse wheel zoom" % [M31Controls.movement_hint(),M31Controls.key_label("interact"),M31Controls.key_label("companion_skill")]
 
 func refresh() -> void:
 	super.refresh()
@@ -158,16 +158,16 @@ func refresh() -> void:
 	command_panel.visible=adventure.companion_selected and not overlay and not adventure.is_riding()
 	var info:=SquadCatalog.skill(s.active_companion)
 	var cooldown:=float(s.skill_cooldowns[s.active_companion])
-	skill_button.text="%s [%s]" % [info.name,str(ceili(cooldown))+"s" if cooldown>0 else "Q"]
-	stance_button.text="%s [V]" % ("Assist" if s.companion_mode=="assist" else "Passive")
-	recall_button.text="Recall [X]"
+	skill_button.text="%s [%s]" % [info.name,str(ceili(cooldown))+"s" if cooldown>0 else M31Controls.key_label("companion_skill")]
+	stance_button.text="%s [%s]" % ["Assist" if s.companion_mode=="assist" else "Passive",M31Controls.key_label("companion_stance")]
+	recall_button.text="Recall [%s]" % M31Controls.key_label("companion_recall")
 	command_hint.text="%s  /  Lv.%d  /  %s" % [s.active_profile().name,s.active_profile().level,"Skill ready" if cooldown<=0 else "Skill recharging"]
 	interaction_button.disabled=adventure.in_combat() or not adventure._near_companion()
 	mount_prompt.visible=adventure.is_riding() and not overlay
-	mount_prompt.text="Dismount [F]";mount_prompt.offset_top=-117;mount_prompt.offset_bottom=-87
+	mount_prompt.text="Dismount [%s]" % M31Controls.key_label("interact");mount_prompt.offset_top=-117;mount_prompt.offset_bottom=-87
 	if is_instance_valid(adventure.companion.interaction_label): adventure.companion.interaction_label.visible=false
 	journal_toggle.visible=not overlay
-	if overlay: journal_panel.hide();journal_toggle.text="Journal [J]"
+	if overlay: journal_panel.hide();journal_toggle.text="Journal [%s]" % M31Controls.key_label("journal")
 	_update_storage()
 
 func _build_page(body: VBoxContainer, s: HomesteadState, near: bool) -> void:
@@ -313,9 +313,9 @@ func _update_storage() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		var code: int=event.physical_keycode if event.physical_keycode!=0 else event.keycode
-		if code in [KEY_J,KEY_I,KEY_K]:
-			if not (modal.visible or atlas_panel.visible or gear_panel.visible or get_tree().paused): toggle_journal({KEY_J:-1,KEY_I:1,KEY_K:3}[code])
+		if M31Controls.matches_event(event,"journal") or code in [KEY_I,KEY_K]:
+			if not (modal.visible or atlas_panel.visible or gear_panel.visible or get_tree().paused): toggle_journal(-1 if M31Controls.matches_event(event,"journal") else (1 if code==KEY_I else 3))
 			get_viewport().set_input_as_handled();return
 		if code==KEY_ESCAPE and is_instance_valid(journal_panel) and journal_panel.visible:
-			journal_panel.hide();journal_toggle.text="Journal [J]";get_viewport().set_input_as_handled();return
+			journal_panel.hide();journal_toggle.text="Journal [%s]" % M31Controls.key_label("journal");get_viewport().set_input_as_handled();return
 	super._unhandled_input(event)

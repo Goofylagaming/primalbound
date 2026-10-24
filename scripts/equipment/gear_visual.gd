@@ -5,6 +5,11 @@ var shown_loadout: Dictionary = {}
 var mounts: Array[BoneAttachment3D] = []
 var rendered_slots: Dictionary = {}
 var guarding := false
+var explorer_profile: Dictionary = {}
+var profile_hair_attachment: BoneAttachment3D
+var profile_hair_parts: Array[MeshInstance3D] = []
+var profile_base_materials: Dictionary = {}
+var default_model_scale := Vector3.ONE * 0.94
 
 func configure(role: String,tint_override:Color=Color.WHITE) -> void:
 	if role!="human":
@@ -13,6 +18,7 @@ func configure(role: String,tint_override:Color=Color.WHITE) -> void:
 	# The unhooded scout leaves the face clear for the authored helmets.
 	super.configure("keeper")
 	kind="human"
+	default_model_scale = model.scale
 	clips["guard"]="Blocking"
 	clips["sword"]="1H_Melee_Attack_Slice_Horizontal"
 	clips["spear"]="2H_Melee_Attack_Stab"
@@ -156,6 +162,115 @@ func apply_loadout(value: Dictionary) -> void:
 					root=_mount(slot,"foot."+side)
 					_box(root,Vector3(0,-0.045,0.07),Vector3(0.34,0.18,0.44),color,metal)
 					_box(root,Vector3(0,-0.09,0.07),Vector3(0.35,0.04,0.45),trim,metal)
+	_refresh_profile_hair()
+
+func apply_explorer_profile(profile: Dictionary) -> void:
+	explorer_profile = M31State.normalize_profile(profile)
+	if is_instance_valid(model):
+		var body_scale := Vector3.ONE
+		match str(explorer_profile.body):
+			"lean": body_scale = Vector3(0.94, 1.00, 0.94)
+			"broad": body_scale = Vector3(1.04, 0.96, 1.04)
+		model.scale = default_model_scale * body_scale
+	if is_instance_valid(skeleton):
+		var head_index := skeleton.find_bone("head")
+		if head_index >= 0:
+			var head_scale := Vector3.ONE
+			match str(explorer_profile.face):
+				"soft": head_scale = Vector3(1.04, 1.02, 1.04)
+				"angular": head_scale = Vector3(0.96, 1.04, 0.96)
+			skeleton.set_bone_pose_scale(head_index, head_scale)
+		_apply_skin_tint()
+		_build_profile_hair()
+	_refresh_profile_hair()
+
+func _apply_skin_tint() -> void:
+	var tones := {
+		"warm": Color(1.0, 1.0, 1.0),
+		"tan": Color(0.93, 0.86, 0.78),
+		"deep": Color(0.80, 0.72, 0.65)
+	}
+	var tint: Color = tones.get(str(explorer_profile.get("skin", "warm")), Color.WHITE)
+	for mesh in meshes:
+		if not is_instance_valid(mesh) or str(mesh.name) != "Rogue_Head":
+			continue
+		for surface in range(mesh.mesh.get_surface_count()):
+			var key := "%s:%d" % [str(mesh.get_path()), surface]
+			if not profile_base_materials.has(key):
+				var active := mesh.get_active_material(surface) as StandardMaterial3D
+				if active == null:
+					continue
+				profile_base_materials[key] = active.duplicate()
+			var material := (profile_base_materials[key] as StandardMaterial3D).duplicate() as StandardMaterial3D
+			material.albedo_color *= tint
+			mesh.set_surface_override_material(surface, material)
+
+func _profile_hair_material() -> StandardMaterial3D:
+	var colors := {
+		"dark": Color("302820"),
+		"chestnut": Color("6d452a"),
+		"blond": Color("d6b568"),
+		"silver": Color("b9c0bb")
+	}
+	return _material(colors.get(str(explorer_profile.get("hair_color", "chestnut")), Color("6d452a")))
+
+func _build_profile_hair() -> void:
+	if is_instance_valid(profile_hair_attachment) or not is_instance_valid(skeleton):
+		return
+	var head_index := skeleton.find_bone("head")
+	if head_index < 0:
+		return
+	profile_hair_attachment = BoneAttachment3D.new()
+	profile_hair_attachment.name = "ExplorerProfileHair"
+	profile_hair_attachment.bone_name = "head"
+	skeleton.add_child(profile_hair_attachment)
+	var cap := MeshInstance3D.new()
+	cap.name = "ProfileHairCap"
+	var cap_mesh := SphereMesh.new()
+	cap_mesh.radius = 0.125
+	cap_mesh.height = 0.10
+	cap_mesh.radial_segments = 12
+	cap_mesh.rings = 6
+	cap.mesh = cap_mesh
+	cap.position = Vector3(0, 0.09, 0)
+	profile_hair_attachment.add_child(cap)
+	profile_hair_parts.append(cap)
+	var swept := MeshInstance3D.new()
+	swept.name = "ProfileHairSweep"
+	var sweep_mesh := SphereMesh.new()
+	sweep_mesh.radius = 0.065
+	sweep_mesh.height = 0.16
+	sweep_mesh.radial_segments = 10
+	sweep_mesh.rings = 5
+	swept.mesh = sweep_mesh
+	swept.position = Vector3(0.07, 0.08, 0.01)
+	profile_hair_attachment.add_child(swept)
+	profile_hair_parts.append(swept)
+	var tail := MeshInstance3D.new()
+	tail.name = "ProfileHairTail"
+	var tail_mesh := CapsuleMesh.new()
+	tail_mesh.radius = 0.045
+	tail_mesh.height = 0.24
+	tail.mesh = tail_mesh
+	tail.position = Vector3(0, -0.08, -0.12)
+	profile_hair_attachment.add_child(tail)
+	profile_hair_parts.append(tail)
+	_refresh_profile_hair()
+
+func _refresh_profile_hair() -> void:
+	if not is_instance_valid(profile_hair_attachment):
+		return
+	var helmet_equipped := not str(shown_loadout.get("head", "")).is_empty()
+	profile_hair_attachment.visible = not helmet_equipped
+	var style := str(explorer_profile.get("hair", "short"))
+	if profile_hair_parts.size() >= 3:
+		profile_hair_parts[0].visible = true
+		profile_hair_parts[1].visible = style == "swept"
+		profile_hair_parts[2].visible = style == "tied"
+	var material := _profile_hair_material()
+	for part in profile_hair_parts:
+		if is_instance_valid(part):
+			part.material_override = material.duplicate()
 
 func set_guard(value: bool) -> void:
 	if guarding==value: return

@@ -2,7 +2,7 @@ class_name TravelInput
 extends Node
 ## Unhandled physical keys drive movement; releases always arrive, even over UI.
 ## Kept separate from click-to-move and never serialized into a save.
-const KEYS := [KEY_W, KEY_A, KEY_S, KEY_D]
+const ACTIONS := ["move_forward", "move_back", "move_left", "move_right"]
 var actor: RidingPlayer
 var held: Dictionary = {}
 var focused := true
@@ -46,27 +46,34 @@ func _process(_delta: float) -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and not event.pressed:
-		var code: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
-		held.erase(code)
+		for action in ACTIONS:
+			if M31Controls.matches_event(event, action):
+				held.erase(action)
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
-	var code: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
-	if not KEYS.has(code) or event.ctrl_pressed or event.alt_pressed or event.meta_pressed:
+	if event.ctrl_pressed or event.alt_pressed or event.meta_pressed:
+		return
+	var matched := ""
+	for action in ACTIONS:
+		if M31Controls.matches_event(event, action):
+			matched = action
+			break
+	if matched.is_empty():
 		return
 	if not available():
 		clear()
 		return
-	held[code] = true
+	held[matched] = true
 	get_viewport().set_input_as_handled()
 
 func direction() -> Vector3:
 	if not available():
 		clear()
 		return Vector3.ZERO
-	var axes := Vector2(float(held.has(KEY_D)) - float(held.has(KEY_A)),
-		float(held.has(KEY_S)) - float(held.has(KEY_W))).limit_length(1.0)
+	var axes := Vector2(float(held.has("move_right")) - float(held.has("move_left")),
+		float(held.has("move_back")) - float(held.has("move_forward"))).limit_length(1.0)
 	if axes.is_zero_approx():
 		return Vector3.ZERO
 	var camera := get_viewport().get_camera_3d()

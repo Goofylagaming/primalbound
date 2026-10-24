@@ -22,7 +22,7 @@ func setup(world:Node)->void:
  var col:=VBoxContainer.new();col.size_flags_horizontal=Control.SIZE_EXPAND_FILL;scroll.add_child(col)
  guide_text=_label(col,"",13);guide_text.custom_minimum_size=Vector2(238,220);guide_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
  _button(col,"Open full Field Guide",open_field_guide)
- set_status("M19 / Explorer Field Guide. Press J for species research; study tracks and nests while travelling.")
+ set_status("M19 / Explorer Field Guide. Press %s for species research; study tracks and nests while travelling." % M31Controls.key_label("journal"))
  refresh()
 
 func _guide_summary(s:FieldGuideState)->String:
@@ -91,8 +91,7 @@ func open_species(id:String)->void:
 
 func _unhandled_input(event:InputEvent)->void:
  if event is InputEventKey and event.pressed and not event.echo:
-  var code:int=event.physical_keycode if event.physical_keycode!=0 else event.keycode
-  if code==KEY_J and guide_tab_index>=0:
+  if M31Controls.matches_event(event,"journal") and guide_tab_index>=0:
    tabs.current_tab=guide_tab_index
    set_status("Explorer Field Guide opened. Study world tracks/nests or select a species for details.")
    get_viewport().set_input_as_handled()

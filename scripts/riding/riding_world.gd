@@ -205,7 +205,7 @@ func _execute_mount_action(action: String) -> void:
 		if not is_riding(): return
 		var spot:=_dismount_spot()
 		if not spot.is_finite():
-			player.emit_status("No clear place to dismount. Ride to open ground and press F again.")
+			player.emit_status("No clear place to dismount. Ride to open ground and press %s again." % M31Controls.key_label("interact"))
 			return
 		_end_ride(spot)
 		record_event("Dismounted safely. Your previous companion stance is restored.")
@@ -221,7 +221,7 @@ func _execute_mount_action(action: String) -> void:
 		return
 	if hud.gear_panel.visible or hud.atlas_panel.visible or (hud.modal.visible and not companion_menu_open): return
 	if not _near_companion() or not _companion_visible():
-		close_companion_menu();player.emit_status("Move within 3 metres of your companion with a clear path, then press F.");return
+		close_companion_menu();player.emit_status("Move within 3 metres of your companion with a clear path, then press %s." % M31Controls.key_label("interact"));return
 	var s:=fstate as RidingState
 	if action=="menu":
 		player.cancel_action();companion.velocity=Vector3.ZERO
@@ -260,7 +260,7 @@ func _start_ride() -> void:
 	(rider._visual_root as RidingVisual).set_riding(true)
 	mount.sync_rider()
 	camera_controller.target=mount.camera_focus
-	record_event("Riding %s! WASD or click to move; F dismounts. Combat, gathering and town services require dismounting." % mount.display_name)
+	record_event("Riding %s! %s or click to move; %s dismounts. Combat, gathering and town services require dismounting." % [mount.display_name,M31Controls.movement_hint(),M31Controls.key_label("interact")])
 	hud.refresh()
 
 func _end_ride(spot: Vector3) -> void:

@@ -86,18 +86,19 @@ func open_companion_party()->void:
 		open_companion_party())
 	rest.disabled=not adventure.can_recover_party() or not adventure.party_needs_recovery()
 	var columns:=HBoxContainer.new();columns.add_theme_constant_override("separation",16);body.add_child(columns)
-	var roster:=VBoxContainer.new();roster.custom_minimum_size.x=230;columns.add_child(roster)
+	var roster:=VBoxContainer.new();roster.name="CompanionRoster";roster.custom_minimum_size.x=230;columns.add_child(roster)
 	var loadout:=VBoxContainer.new();loadout.size_flags_horizontal=Control.SIZE_EXPAND_FILL;columns.add_child(loadout)
 	_label(roster,"ROSTER / choose up to 3",14)
 	for id in state.owned_creature_ids():
 		var record:Dictionary=state.creature(str(id));var reason:=state.availability_reason(str(id),"party")
-		var check:=CheckBox.new();check.text="%s · %d%% growth · %d/%d HP"%[record.display_name,int(record.growth),int(record.health),int(record.max_health)]
+		var check:=CheckBox.new();check.set_meta("creature_id",str(id));check.text="%s · %d%% growth · %d/%d HP"%[record.display_name,int(record.growth),int(record.health),int(record.max_health)]
 		check.button_pressed=id in selected_party;check.disabled=not reason.is_empty() and not check.button_pressed;roster.add_child(check)
 		check.toggled.connect(func(on:bool):
 			if on and selected_party.size()<3 and not id in selected_party:selected_party.append(id)
 			elif not on:selected_party.erase(id)
 			party_notice="Choose a team, then Apply Team to commit it.";open_companion_party())
-		if not reason.is_empty():_label(roster,reason,10).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		if not reason.is_empty():
+			var reason_label:=_label(roster,reason,10);reason_label.set_meta("creature_id",str(id));reason_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	var quote:=state.party_quote(selected_party)
 	var apply:=_button(roster,"APPLY TEAM",func():
 		if state.apply_party(selected_party,quote.get("token","")):
@@ -123,6 +124,7 @@ func open_companion_party()->void:
 			elif state.apply_preset(int(preset.slot),preset_quote.token):selected_party=state.active_party.duplicate();adventure.apply_party_runtime();adventure.save_progress(false);party_notice="Party preset applied."
 			else:party_notice=state.last_result
 			open_companion_party())
+		button.set_meta("party_preset_slot",int(preset.slot))
 		button.disabled=not state.party_quote(preset.members).ok
 	_label(loadout,"COMPANION ARMOURY / 120-item capacity",14)
 	_label(loadout,"Gear stays with its owner. Auto-equip only uses free items and never takes equipment from another companion.",11).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART

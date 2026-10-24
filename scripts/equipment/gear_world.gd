@@ -85,7 +85,7 @@ func encounter_defeated(enemy: FrontierEnemy) -> void:
 	var reward: String=GearCatalog.reward(enemy.stage) if enemy.dungeon_room<0 and enemy.stage==fstate.frontier else ""
 	super.encounter_defeated(enemy)
 	if not reward.is_empty():
-		player.emit_status("Guardian cleared! Gear reward: %s. Press E; overflow rewards wait in your gear bag's reward storage." % str(GearCatalog.item(reward).name))
+		player.emit_status("Guardian cleared! Gear reward: %s. Press %s; overflow rewards wait in your gear bag's reward storage." % [str(GearCatalog.item(reward).name),M31Controls.key_label("gear")])
 
 func _unhandled_input(event: InputEvent) -> void:
 	if is_instance_valid(hud) and hud.gear_panel.visible: return

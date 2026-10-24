@@ -63,7 +63,7 @@ func set_destination(point: Vector3) -> void:
 	cancel_action()
 	(adventure.companion as RidingCompanion).ride_to(point)
 	destination_changed.emit(point)
-	emit_status("Riding / F to dismount")
+	emit_status("Riding / %s to dismount" % M31Controls.key_label("interact"))
 
 func cancel_action() -> void:
 	if is_instance_valid(travel_input): travel_input.clear()
@@ -78,11 +78,11 @@ func get_destination() -> Vector3:
 	return (adventure.companion as RidingCompanion).ride_destination if mounted else super.get_destination()
 
 func request_interaction(target: Node) -> void:
-	if mounted: emit_status("Press F to dismount before gathering or using a town service.");return
+	if mounted: emit_status("Press %s to dismount before gathering or using a town service." % M31Controls.key_label("interact"));return
 	super.request_interaction(target)
 
 func attack(enemy: Node3D) -> void:
-	if mounted: emit_status("Dismount with F before attacking. Mounts are for travel.");return
+	if mounted: emit_status("Dismount with %s before attacking. Mounts are for travel." % M31Controls.key_label("interact"));return
 	super.attack(enemy)
 
 func set_guard(held: bool) -> bool:

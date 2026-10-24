@@ -19,7 +19,7 @@ func setup(world: Node) -> void:
 	)
 	for button in pause_panel.find_children("*","Button",true,false):
 		if button.text=="Import M7 progress...": button.text="Import M8 progress..."
-	target_text.text="WASD move / F companion / Q skill"
+	target_text.text="%s move / %s companion / %s skill" % [M31Controls.movement_hint(),M31Controls.key_label("interact"),M31Controls.key_label("companion_skill")]
 	mount_prompt=_button(root_control,"",_interact_companion)
 	mount_prompt.anchor_left=0.5;mount_prompt.anchor_right=0.5
 	mount_prompt.anchor_top=1;mount_prompt.anchor_bottom=1
@@ -27,7 +27,7 @@ func setup(world: Node) -> void:
 	mount_prompt.offset_top=-270;mount_prompt.offset_bottom=-231
 	mount_prompt.focus_mode=Control.FOCUS_NONE
 	for panel in [modal,atlas_panel,gear_panel,pause_panel]: root_control.move_child(panel,root_control.get_child_count()-1)
-	set_status("M9.1: WASD or click to move. Approach your companion and press F. Attach the free Trail Saddle, then Ride. V now changes Assist/Passive.")
+	set_status("Move with %s or click. Approach your companion and press %s. Attach the free Trail Saddle, then Ride. %s changes Assist/Passive." % [M31Controls.movement_hint(),M31Controls.key_label("interact"),M31Controls.key_label("companion_stance")])
 	refresh()
 
 func _interact_companion() -> void:
@@ -49,7 +49,7 @@ func open_companion_menu() -> void:
 	detach_button=_button(body,"Remove saddle / return to tack bag",func(): adventure.request_mount_action("detach"))
 	detach_button.disabled=not has_saddle
 	_button(body,"Switch to %s" % ("Passive" if s.companion_mode=="assist" else "Assist"),func(): adventure.request_mount_action("stance"))
-	var note:=_label(body,"One starter saddle is included. Spare saddles cost 60 coins at town outfitters (three total maximum).\n\nMounts are for outdoor travel. WASD or click to ride; press F to dismount onto clear ground. Dismount before fighting, gathering or using services. You still take damage while riding.\n\nTravelling between maps or reloading returns you safely on foot, with your saddle still attached.",14,PrimalPalette.AMBER_PALE)
+	var note:=_label(body,"One starter saddle is included. Spare saddles cost 60 coins at town outfitters (three total maximum).\n\nMounts are for outdoor travel. %s or click to ride; press %s to dismount onto clear ground. Dismount before fighting, gathering or using services. You still take damage while riding.\n\nTravelling between maps or reloading returns you safely on foot, with your saddle still attached." % [M31Controls.movement_hint(),M31Controls.key_label("interact")],14,PrimalPalette.AMBER_PALE)
 	note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size.x=570
 
@@ -58,7 +58,7 @@ func open_upgrades() -> void:
 	var body: Node=modal_content
 	var button:=_button(body,"Buy spare Trail Saddle / 60 coins",func(): adventure.request_mount_action("buy"))
 	modal_content.move_child(button,2)
-	button.tooltip_text="One free starter saddle; maximum three total. Attach saddles through F beside your companion."
+	button.tooltip_text="One free starter saddle; maximum three total. Attach saddles through %s beside your companion." % M31Controls.key_label("interact")
 
 func refresh() -> void:
 	super.refresh()
@@ -68,36 +68,40 @@ func refresh() -> void:
 	var overlay:=modal.visible or atlas_panel.visible or gear_panel.visible or pause_panel.visible or get_tree().paused
 	var near: bool=adventure._near_companion()
 	mount_prompt.visible=not overlay and (mounted or (near and not adventure.in_combat()))
-	mount_prompt.text="[F] Dismount %s" % str(s.active_profile().name) if mounted else "[F] Interact with %s / Saddle & Ride" % str(s.active_profile().name)
+	var interact_key:=M31Controls.key_label("interact")
+	var stance_key:=M31Controls.key_label("companion_stance")
+	var skill_key:=M31Controls.key_label("companion_skill")
+	var movement_keys:="%s/%s/%s/%s" % [M31Controls.key_label("move_forward"),M31Controls.key_label("move_left"),M31Controls.key_label("move_back"),M31Controls.key_label("move_right")]
+	mount_prompt.text="[%s] Dismount %s" % [interact_key,str(s.active_profile().name)] if mounted else "[%s] Interact with %s / Saddle & Ride" % [interact_key,str(s.active_profile().name)]
 	var companion:=adventure.companion as RidingCompanion
 	if is_instance_valid(companion.interaction_label):
-		companion.interaction_label.text="[F] %s / Companion" % companion.display_name
+		companion.interaction_label.text="[%s] %s / Companion" % [interact_key,companion.display_name]
 		companion.interaction_label.visible=near and not overlay and not mounted and not adventure.in_combat()
-	stance_button.text="%s [V]" % ("ASSIST" if s.companion_mode=="assist" else "PASSIVE")
+	stance_button.text="%s [%s]" % ["ASSIST" if s.companion_mode=="assist" else "PASSIVE",M31Controls.key_label("companion_stance")]
 	guard_bar.visible=not mounted
 	if mounted:
-		guard_text.text="RIDING / %.1f m/s / F TO DISMOUNT" % companion.ride_speed
+		guard_text.text="RIDING / %.1f m/s / %s TO DISMOUNT" % [companion.ride_speed,interact_key]
 		command_panel.hide()
 	mount_prompt.offset_top=-174 if mounted else -270
 	mount_prompt.offset_bottom=-135 if mounted else -231
 	if mounted:
-		command_hint.text="RIDING %s / WASD or click / F: dismount / Dismount before combat and services" % companion.display_name
-		skill_button.text="DISMOUNT TO USE SKILL [Q]"
-	elif s.companion_mode=="passive": command_hint.text="PASSIVE: companion follows without attacking. Press V to restore Assist."
+		command_hint.text="RIDING %s / %s movement or click / %s: dismount / dismount before combat and services" % [companion.display_name,movement_keys,interact_key]
+		skill_button.text="DISMOUNT TO USE SKILL [%s]" % skill_key
+	elif s.companion_mode=="passive": command_hint.text="PASSIVE: companion follows without attacking. Press %s to restore Assist." % stance_key
 	if is_instance_valid(companion_roster_text):
-		companion_roster_text.text=companion_roster_text.text.replace("F: Assist", "V: Assist")
-		companion_roster_text.text+="\nMOUNTS\nF: interact nearby / dismount.\nSpare saddles: %d\nSaddled companions: %d\n" % [s.loose_saddles,s.saddled_companions.size()]
+		companion_roster_text.text=companion_roster_text.text.replace("F: Assist", "%s: Assist" % stance_key)
+		companion_roster_text.text+="\nMOUNTS\n%s: interact nearby / dismount.\nSpare saddles: %d\nSaddled companions: %d\n" % [interact_key,s.loose_saddles,s.saddled_companions.size()]
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		var code: int=event.physical_keycode if event.physical_keycode!=0 else event.keycode
-		if code==KEY_F:
+		if M31Controls.matches_event(event,"interact"):
 			_interact_companion();get_viewport().set_input_as_handled();return
-		if code==KEY_V:
+		if M31Controls.matches_event(event,"companion_stance"):
 			if adventure.command_available(): _toggle_stance()
 			get_viewport().set_input_as_handled();return
 	super._unhandled_input(event)
 
 func toggle_gear() -> void:
-	if adventure.is_riding(): set_status("Press F to dismount before changing equipment.");return
+	if adventure.is_riding(): set_status("Press %s to dismount before changing equipment." % M31Controls.key_label("interact"));return
 	super.toggle_gear()

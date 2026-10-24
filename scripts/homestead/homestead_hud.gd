@@ -40,10 +40,10 @@ func setup(world: Node) -> void:
 	village_button.focus_mode=Control.FOCUS_NONE
 	loot_button=_button(toolbar,"LOOT [L]",open_loot)
 	loot_button.focus_mode=Control.FOCUS_NONE
-	target_text.text="WASD / F companion"
+	target_text.text="%s / %s companion" % [M31Controls.movement_hint(),M31Controls.key_label("interact")]
 	toolbar.move_child(target_text,toolbar.get_child_count()-1)
 	for panel in [modal,atlas_panel,gear_panel,pause_panel]: root_control.move_child(panel,root_control.get_child_count()-1)
-	set_status("M10: [B] build a village south of Mosswatch. [L] random loot. WASD, mounts and companion skills still work.")
+	set_status("Build a village south of Mosswatch with [B]. [L] opens loot. %s, mounts and companion skills still work." % M31Controls.movement_hint())
 
 func _service_title(title: String) -> VBoxContainer:
 	village_active=false;loot_active=false

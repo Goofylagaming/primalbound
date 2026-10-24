@@ -14,7 +14,7 @@ func setup(world:Node)->void:
  for l in root_control.find_children("*","Label",true,false):
   if l.text=="PRIMALBOUND / M20.1":l.text="PRIMALBOUND / M20.2"
  target_text.text="G summon / X recall / Q companion skill / F stance / 1-4 spells / M spellbook"
- set_status("M20.2 / World Resources. Explore biome gathering sites; J records current-map discoveries.")
+ set_status("M20.2 / World Resources. Explore biome gathering sites; %s opens the Journal." % M31Controls.key_label("journal"))
 
 
 func resource_summary()->String:

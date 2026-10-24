@@ -102,7 +102,7 @@ func forge(id: String, buy: bool=false) -> String:
 		for material in data.cost: inventory[material]=count(material)-int(data.cost[material])
 		award_xp("Crafting",10*(int(data.rank)+1))
 	obtain(id)
-	return ("Bought " if buy else "Crafted ")+str(data.name)+". Open equipment [E] to equip."
+	return ("Bought " if buy else "Crafted ")+str(data.name)+". Open equipment [%s] to equip." % M31Controls.key_label("gear")
 
 func dispose(id: String, salvage: bool) -> String:
 	var data:=GearCatalog.item(id)

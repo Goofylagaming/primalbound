@@ -240,6 +240,10 @@ func toggle_pause() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
+	if M31Controls.matches_event(event, "journal"):
+		tabs.current_tab = 0
+		get_viewport().set_input_as_handled()
+		return
 	match event.keycode:
 		KEY_ESCAPE: toggle_pause()
 		KEY_F5: adventure.save_progress(true)
@@ -248,7 +252,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			if not get_tree().paused:
 				adventure.use_dressing()
 		KEY_I: tabs.current_tab = 1
-		KEY_J: tabs.current_tab = 0
 		KEY_M: toggle_audio()
 		_: return
 	get_viewport().set_input_as_handled()

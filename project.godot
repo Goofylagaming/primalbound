@@ -5,7 +5,7 @@ config_version=5
 [application]
 
 config/name="Primalbound World"
-config/version="0.30.1"
+config/version="0.31.0"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="PrimalboundWorldPrototype"
 run/main_scene="res://scenes/bootstrap.tscn"
@@ -34,6 +34,7 @@ textures/default_filters/use_nearest_mipmap_filter=false
 
 [autoload]
 
+M31Controls="*res://scripts/m31/m31_controls.gd"
 M24Music="*res://scripts/genetics_lab/music_director.gd"
 
 [layer_names]

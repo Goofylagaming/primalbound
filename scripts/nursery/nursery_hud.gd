@@ -35,7 +35,7 @@ func mission_summary()->String:
 	if not adventure.fstate is NurseryState:return text
 	var state:=adventure.fstate as NurseryState
 	text+="\nNURSERY / LEVEL %d / %d%% faster for new eggs\n"%[state.nursery_level(),NurseryCatalog.facility_speed_percent(state.nursery_level())]
-	text+="%d / %d eggs · %d / %d bred companions\n"%[state.nursery.eggs.size(),NurseryCatalog.EGG_CAP,state.offspring_count(),NurseryCatalog.OFFSPRING_CAP]
+	text+="%d / %d eggs · %d / %d bred companions\n"%[state.nursery.eggs.size(),state.egg_capacity(),state.offspring_count(),NurseryCatalog.OFFSPRING_CAP]
 	var first_bred:Dictionary={}
 	for id in state.owned_creature_ids():
 		var record:=state.creature(str(id))
@@ -133,7 +133,7 @@ func open_nursery()->void:
 	breed.disabled=not plan.ok
 	_label(breeding,"GENES",14)
 	for gene in NurseryCatalog.GENES:_label(breeding,"%s · %s"%[str(gene.name),str(gene.description)],11)
-	_label(nursery_col,"INCUBATION / %d of %d eggs"%[state.nursery.eggs.size(),NurseryCatalog.EGG_CAP],15)
+	_label(nursery_col,"INCUBATION / %d of %d eggs"%[state.nursery.eggs.size(),state.egg_capacity()],15)
 	if state.nursery.eggs.is_empty():_label(nursery_col,"No eggs are incubating.",12)
 	for egg in state.nursery.eggs:
 		var egg_id:=str(egg.egg_id);var status:=state.egg_status(egg_id);var names:="%s + %s"%[state.creatures[egg.parent_a].display_name,state.creatures[egg.parent_b].display_name]

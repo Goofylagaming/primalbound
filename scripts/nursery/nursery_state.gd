@@ -34,6 +34,8 @@ func egg_records()->Array:
 
 func nursery_level()->int:return clampi(int(nursery.get("level",0)),0,NurseryCatalog.FACILITY_MAX_LEVEL)
 
+func egg_capacity()->int:return NurseryCatalog.EGG_CAP
+
 func offspring_count()->int:
 	var total:=0
 	for id in creatures:
@@ -120,7 +122,7 @@ func breeding_plan(parent_a:String,parent_b:String,now:float=-1)->Dictionary:
 	if diet_a!=diet_b:return {"ok":false,"reason":"Parents must share the same diet."}
 	if int(a.growth)<NurseryCatalog.BREED_GROWTH or int(b.growth)<NurseryCatalog.BREED_GROWTH:issues.append("Both parents need at least 25% growth.")
 	if maxi(int(a.get("generation",0)),int(b.get("generation",0)))>=100:issues.append("Generation 100 creatures cannot breed further.")
-	if NurseryCatalog.EGG_CAP-nursery.eggs.size()<=0:issues.append("Nursery is full (2 eggs maximum).")
+	if egg_capacity()-nursery.eggs.size()<=0:issues.append("Nursery is full (%d eggs maximum)."%egg_capacity())
 	if offspring_count()+nursery.eggs.size()>=NurseryCatalog.OFFSPRING_CAP:issues.append("Nursery is full (20 offspring maximum).")
 	var kin_reason:=_close_relative_reason(parent_a,parent_b)
 	if not kin_reason.is_empty():issues.append(kin_reason)
@@ -277,6 +279,6 @@ func restore(data:Dictionary)->void:
 	if MissionLodgeState.integer(raw.get("level",0),0,NurseryCatalog.FACILITY_MAX_LEVEL):nursery.level=int(raw.level)
 	if MissionLodgeState.integer(raw.get("total_hatched",0),0,100000):nursery.total_hatched=int(raw.total_hatched)
 	var eggs:Variant=raw.get("eggs",[])
-	if eggs is Array and eggs.size()<=MAX_EGGS:nursery.eggs=eggs.duplicate(true)
+	if eggs is Array and eggs.size()<=egg_capacity():nursery.eggs=eggs.duplicate(true)
 	var favourites:Variant=raw.get("favourites",[])
 	if favourites is Array and favourites.size()<=MAX_FAVOURITES:nursery.favourites=favourites.duplicate(true)

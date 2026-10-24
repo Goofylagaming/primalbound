@@ -1,3 +1,17 @@
+# Primalbound World M30
+
+- Upgrade six global Mosswatch facilities at their physical stations: Expedition Lodge, Nursery Shelter, Training Yard, Fossil Archive, Herbalist Hut and Genetics Research Wing. Facility levels and costs use existing Expedition Coins and materials; no construction currency is added.
+- The Lodge facility guide now shows the quick Bones routes: Fernwood Foraging (40 Bones / 15 minutes) and Fossil Recovery (120 Bones / 30 minutes), plus their frontier gates and collection point.
+- Nursery Level II and III add third and fourth incubator spaces. Nursery levels speed up only newly created eggs; saved hatch times do not change after an upgrade.
+- Research recovered Ancient Fragments at the Fossil Archive for up to +15% Fossil Excavation yield. Craft 1, 5 or 10 Herbal Tonics at a time from River Reed and Mosswood Fibre; tonics heal the explorer and living active companions but cannot revive a downed companion.
+- Run a paid Training Yard Growth Drill for the current active party. Practice sessions and Prime awakening remain available; facility levels change future actions only.
+- Existing Lodge route durations and mission slot thresholds remain unchanged. Mission rewards, crew and finish times stay frozen after dispatch.
+- M30 uses schema 300 in `user://m30_progress.json`, imports validated M29 progress into its own save and leaves the source file unchanged. Starting a new expedition preserves M29 Journey records and M30 facility progress.
+
+Read docs/PLAYTEST_M30.md for facility upgrades, incubation, research, tonics, drills, migration and packaged Windows checks.
+
+---
+
 # Primalbound World M29
 
 - Take on six timestamped weekly Field Contracts across Campaign, Gathering, Crafting, Sanctuary, Exploration and Mutant Hunts. Claim one reward or Claim All at the physical Mosswatch board; rewards use the existing World economy and commit atomically.

@@ -69,7 +69,11 @@ static func valid(data:Variant)->bool:
 		if not id is String or not records.has(id) or id in favourite_seen:return false
 		favourite_seen.append(id)
 	var eggs:Variant=nursery.get("eggs")
-	if not eggs is Array or eggs.size()>NurseryCatalog.EGG_CAP or bred_count+eggs.size()>NurseryCatalog.OFFSPRING_CAP:return false
+	var egg_cap:=NurseryCatalog.EGG_CAP
+	var facilities:Variant=s.get("facility_meta",{})
+	if facilities is Dictionary and facilities.get("edition")==SpecialistFacilityCatalog.EDITION and facilities.get("levels") is Dictionary and int(facilities.levels.get("nursery",-1))==int(nursery.level):
+		egg_cap=SpecialistFacilityCatalog.egg_capacity(int(nursery.level))
+	if not eggs is Array or eggs.size()>egg_cap or bred_count+eggs.size()>NurseryCatalog.OFFSPRING_CAP:return false
 	var egg_ids:Array=[];var child_ids:Array=[]
 	var relation:=NurseryState.new();relation.restore(s)
 	for egg in eggs:

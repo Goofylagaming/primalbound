@@ -13,6 +13,11 @@ var token := -1
 var visual: Node3D
 var label: Label3D
 
+signal gathered(node_id: String, resource: String, amount: int)
+
+func gather_cooldown_seconds() -> float: return 3.0
+func gather_yield() -> int: return 1
+
 func _ready() -> void:
 	add_to_group("interactable")
 	add_to_group("resource_node")
@@ -27,6 +32,17 @@ func _ready() -> void:
 	add_child(hit)
 	visual = Node3D.new()
 	add_child(visual)
+	_create_resource_visual()
+	label = Label3D.new()
+	label.position.y = 2.3
+	label.font_size = 28
+	label.pixel_size = 0.010
+	label.outline_size = 4
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.modulate = PrimalPalette.AMBER_PALE
+	add_child(label)
+
+func _create_resource_visual() -> void:
 	var art := WorldArt.new()
 	visual.add_child(art)
 	if skill == "Quarrying":
@@ -53,14 +69,6 @@ func _ready() -> void:
 				var frond := art.mesh_at(stem,leaf,Vector3(0,0.32+sin(j/5.0*PI)*0.38,0.15+j*0.15),Color("64814b") if i%2 else Color("426d43"))
 				frond.rotation.z = 0.25 if j%2 else -0.25
 		VisualFactory.add_sphere(visual,"AmberBud",0.1,Vector3(0,0.75,0),PrimalPalette.AMBER)
-	label = Label3D.new()
-	label.position.y = 2.3
-	label.font_size = 28
-	label.pixel_size = 0.010
-	label.outline_size = 4
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.modulate = PrimalPalette.AMBER_PALE
-	add_child(label)
 
 func _physics_process(delta: float) -> void:
 	cooldown = maxf(0.0, cooldown - delta)
@@ -81,10 +89,12 @@ func _physics_process(delta: float) -> void:
 		var player := actor
 		player.gathering = false
 		actor = null
-		if player.state.add(resource_name, 1):
+		var amount := gather_yield()
+		if player.state.add(resource_name, amount):
 			player.state.award_xp(skill, 10)
-			cooldown = 3.0
-			player.emit_status("+1 %s  /  +10 %s XP" % [resource_name,skill])
+			cooldown = gather_cooldown_seconds()
+			gathered.emit(node_id, resource_name, amount)
+			player.emit_status("+%d %s  /  +10 %s XP" % [amount,resource_name,skill])
 		else:
 			player.emit_status("Satchel full. Craft supplies or use a dressing.")
 

@@ -1,3 +1,16 @@
+# Primalbound World M20.2
+
+- Find River Reed beside real water edges and Ash Ore in mineral-rich biomes, replacing the two generic deposits previously placed on every map.
+- Explore additional deterministic biome gathering sites and physical Reed Beds, Ash Veins, Old Growth Groves, Ancient Quarries and Fossil Beds. Hotspots contain several harvestable nodes; fossil sites use existing materials, with full excavation reserved for a later milestone.
+- Recognise reeds by tall stalks, ore by dark mineral-bearing rocks, and relics and fossil sites by distinct models. Gathering prompts name the material and gathering skill.
+- Gathered nodes stay depleted through travel and reload. Mosswood, Mosswood Fibre and Flint regrow after 30 seconds; River Reed and Ash Ore after 60 seconds; Ancient Fragment after 180 seconds.
+- Record gathered materials and discovered hotspots for the current map in the existing Explorer Field Guide (J).
+- Resources now belong to the active zone and disappear with it when travelling, preventing leftover nodes and interaction targets from earlier maps.
+- Import M20.1 progress from the pause menu into a separate M20.2 checkpoint (schema 202). The original M20.1 save stays untouched; companion preferences, crafting and map-local settlement stocks carry forward.
+- Magic still uses Aether and Ward. No Rune Pouch, consumable spell runes or unused new materials are added.
+
+Human playtest remains required for subjective resource readability, hotspot appearance, density and the outstanding M20.1 compact HUD check.
+
 # Primalbound World M20.1 — Field Clarity
 
 M20.1 is a focused quality-of-life pass on verified M20 Living Bestiary.

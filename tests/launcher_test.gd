@@ -88,6 +88,9 @@ func run()->void:
 	check(launcher.update_button.visible and not launcher.update_button.disabled and launcher.update_button.text=="UPDATE & PLAY","available update is presented as an explicit opt-in action")
 	check(not launcher.play_button.disabled and launcher.play_button.text=="PLAY CURRENT VERSION","player can keep using the installed version")
 	check(not launcher.busy and launcher.request_mode.is_empty(),"offering an update does not start a download automatically")
+	check(launcher.current_game_scene()!=null,"PLAY CURRENT VERSION resolves the production World scene in-process")
+	var launcher_source:=FileAccess.get_file_as_string("res://scripts/launcher/launcher.gd")
+	check(launcher_source.contains("parent.add_child(game)") and not launcher_source.contains("OS.create_process(OS.get_executable_path()"),"PLAY no longer self-launches a second Primalbound executable")
 	launcher.free();await get_tree().process_frame
 	print("[Primalbound World] M20.3 PHASE complete")
 	print("[Primalbound World] M20.3 %s: %d checks completed"%["PASS" if failures.is_empty() else "FAIL",checks])

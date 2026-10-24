@@ -111,7 +111,15 @@ static func erase_dir_contents(path:String)->bool:
 	if not DirAccess.dir_exists_absolute(path):return DirAccess.make_dir_recursive_absolute(path)==OK
 	var dir:=DirAccess.open(path)
 	if dir==null:return false
-	return dir.erase_contents_recursive()==OK
+	# Packages are flat and strictly allowlisted. Never recursively erase a
+	# directory: reject unexpected contents and remove only known staged files.
+	if not dir.get_directories().is_empty():return false
+	var files:=dir.get_files()
+	for file in files:
+		if not file in expected_files() or dir.is_link(file):return false
+	for file in files:
+		if dir.remove(file)!=OK:return false
+	return true
 
 static func stage_zip(zip_path:String,stage_dir:String)->bool:
 	if not erase_dir_contents(stage_dir):return false

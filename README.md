@@ -7,6 +7,7 @@
 - Recall an unfinished mission without rewards. Away and Ready companions cannot join your active party or another mission until recalled or collected.
 - Progress uses a separate M21 save and safely imports valid M20.2/M20.3 progress without changing the source save. Backup recovery, backwards-clock protection and stale-review checks protect mission progress.
 - Retains the M20.3 launcher and in-process PLAY / optional UPDATE & PLAY flow, together with earlier combat, gathering, crafting and settlement systems.
+- Fixes repeat update staging when files from an earlier attempt are still present; unexpected files are preserved and the update stops safely.
 
 # Primalbound World M20.3 — Launcher & Auto-Updater
 

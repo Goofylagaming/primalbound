@@ -1,3 +1,18 @@
+# Primalbound World M20.3 — Launcher & Auto-Updater
+
+- Add PrimalboundLauncher.exe as the normal Windows entry point. Extract once, run the launcher, and future verified Stable builds can update without manually downloading/replacing ZIPs.
+- Check a stable public update.json automatically at startup. If GitHub is unavailable, the installed build remains untouched and PLAY still works offline.
+- Download newer verified Windows builds into the separate Primalbound user-data updater folder, show progress, and verify expected file size, SHA-256 and exact package contents before installation.
+- Stage updates completely before touching the live install. A post-exit Windows helper waits for Primalbound to close, backs up the current application files, installs the staged build, verifies BUILD_COMMIT.txt, and reopens Primalbound.
+- Roll back to the previous working application files automatically if installation fails. Files that did not exist in the previous build are removed during rollback.
+- Keep gameplay saves outside the installation in the existing PrimalboundWorldPrototype user-data folder. The updater never replaces save files, and M20.3 keeps M20.2 gameplay schema 202.
+- Treat a newer milestone or same-version verified hotfix commit as an update, while refusing downgrades and update manifests/URLs that fail strict validation.
+- Preserve M20.2 resources, gathering fixes, Magic/Ranged HUD, companion polish and the complete earlier World stack under the inherited regression suite.
+
+Read docs/PLAYTEST_M20_3.md for launcher, offline, update and rollback verification.
+
+---
+
 # Primalbound World M20.2
 
 - Find River Reed beside real water edges and Ash Ore in mineral-rich biomes, replacing the two generic deposits previously placed on every map.

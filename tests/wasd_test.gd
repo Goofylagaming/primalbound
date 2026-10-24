@@ -83,7 +83,9 @@ func run() -> void:
 	if not world.ready_for_play: get_tree().quit(1); return
 	var player := world.player as RidingPlayer
 	check(RidingSave.RIDING_PATH == "user://m9_progress.json", "M9.1 retains the existing M9 save path")
-	check(str(ProjectSettings.get_setting("application/config/version")).begins_with("0.30."), "build identifies the current M30 release line while testing retained movement")
+	var version_parts := str(ProjectSettings.get_setting("application/config/version")).split(".")
+	var world_release_line := version_parts.size() == 3 and version_parts[0] == "0" and int(version_parts[1]) >= 30
+	check(world_release_line, "build remains on the M30+ World release line while testing retained movement")
 	for spec in [[KEY_W, Vector3.FORWARD], [KEY_A, Vector3.LEFT], [KEY_S, Vector3.BACK], [KEY_D, Vector3.RIGHT]]:
 		await place()
 		var start: Vector3 = player.global_position

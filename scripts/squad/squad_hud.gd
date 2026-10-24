@@ -128,15 +128,15 @@ func refresh() -> void:
 	skill_button.text="%s [%s]%s" % [info.name,M31Controls.key_label("companion_skill")," / %ds" % ceili(cooldown) if cooldown>0 else (" / READY" if not busy else " / CASTING")]
 	skill_button.tooltip_text=str(info.description)
 	skill_button.disabled=not available or not alive or cooldown>0 or busy or s.companion_mode!="assist" or adventure.command_queued
-	stance_button.text="%s [F]" % ("ASSIST" if s.companion_mode=="assist" else "PASSIVE")
+	stance_button.text="%s [%s]" % ["ASSIST" if s.companion_mode=="assist" else "PASSIVE",M31Controls.key_label("companion_stance")]
 	stance_button.disabled=not available
 	recall_button.disabled=not available
 	skill_meter.value=100.0*(1.0-cooldown/float(info.cooldown))
 	var buff: String="PACK RALLY %.1fs / +35%% damage" % s.rally_remaining if s.rally_remaining>0 else str(info.description)
 	command_hint.text="%s / %s" % [str(s.active_profile().name),buff]
-	if s.companion_mode=="passive": command_hint.text="PASSIVE: companion follows without attacking. Press F to restore Assist."
+	if s.companion_mode=="passive": command_hint.text="PASSIVE: companion follows without attacking. Press %s to restore Assist." % M31Controls.key_label("companion_stance")
 	if is_instance_valid(companion_roster_text):
-		companion_roster_text.text=_roster_summary(s)+"\nCOMMANDS\n%s: active skill / F: Assist or Passive / %s: Recall\n" % [M31Controls.key_label("companion_skill"),M31Controls.key_label("companion_recall")]
+		companion_roster_text.text=_roster_summary(s)+"\nCOMMANDS\n%s: active skill / %s: Assist or Passive / %s: Recall\n" % [M31Controls.key_label("companion_skill"),M31Controls.key_label("companion_stance"),M31Controls.key_label("companion_recall")]
 		for id in SquadCatalog.ORDER:
 			companion_roster_text.text+="\n%s / %s\n%s\n" % [CompanionCatalog.profile(id).name,SquadCatalog.skill(id).name,SquadCatalog.skill(id).description]
 		if not adventure.combat_events.is_empty(): companion_roster_text.text+="\nRECENT EVENTS\n"+"\n".join(adventure.combat_events)
@@ -160,11 +160,16 @@ func refresh() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
-		var code: int=event.physical_keycode if event.physical_keycode!=0 else event.keycode
-		if M31Controls.matches_event(event,"companion_skill") or M31Controls.matches_event(event,"companion_recall"):
+		var skill := M31Controls.matches_event(event,"companion_skill")
+		var recall := M31Controls.matches_event(event,"companion_recall")
+		var stance := M31Controls.matches_event(event,"companion_stance")
+		if skill or recall or stance:
 			if adventure.command_available():
-				if M31Controls.matches_event(event,"companion_skill"):adventure.queue_companion_skill()
-				elif M31Controls.matches_event(event,"companion_recall"):adventure.recall_companion()
+				if skill: adventure.queue_companion_skill()
+				elif recall: adventure.recall_companion()
+				else:
+					var mode := "passive" if (adventure.fstate as SquadState).companion_mode=="assist" else "assist"
+					adventure.set_companion_stance(mode)
 			get_viewport().set_input_as_handled()
 			return
 	super._unhandled_input(event)

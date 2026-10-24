@@ -26,6 +26,16 @@ func _ready()->void:
 		add_child(player);players.append(player)
 	_apply_volumes()
 
+func _stop_playback()->void:
+	for player in players:
+		if is_instance_valid(player):
+			player.stop()
+			player.stream=null
+	current_context=""
+
+func _notification(what:int)->void:
+	if what==NOTIFICATION_PREDELETE:_stop_playback()
+
 func _ensure_bus(bus_name:String)->void:
 	var index:=AudioServer.get_bus_index(bus_name)
 	if index<0:

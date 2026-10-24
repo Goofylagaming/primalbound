@@ -3,6 +3,7 @@ extends Node
 ## Unhandled physical keys drive movement; releases always arrive, even over UI.
 ## Kept separate from click-to-move and never serialized into a save.
 const ACTIONS := ["move_forward", "move_back", "move_left", "move_right"]
+const KEYS := [KEY_W, KEY_A, KEY_S, KEY_D] # Compatibility for inherited movement regression tests.
 var actor: RidingPlayer
 var held: Dictionary = {}
 var focused := true

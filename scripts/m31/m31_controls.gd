@@ -155,9 +155,15 @@ func load_bindings(path: String = SETTINGS_PATH) -> bool:
 	var candidate: Dictionary = {}
 	for action in action_ids():
 		var code: Variant = raw.get(action)
-		if not code is int or not _binding_reason_for(candidate, action, int(code)).is_empty():
+		if not code is int and not code is float:
 			return false
-		candidate[action] = int(code)
+		var numeric_code := float(code)
+		if not is_finite(numeric_code) or numeric_code < 1.0 or numeric_code > 2147483647.0 or floor(numeric_code) != numeric_code:
+			return false
+		var key_code := int(numeric_code)
+		if not _binding_reason_for(candidate, action, key_code).is_empty():
+			return false
+		candidate[action] = key_code
 	bindings = candidate
 	_apply_bindings()
 	return true

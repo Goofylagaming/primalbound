@@ -14,9 +14,29 @@ var current_state := "idle"
 var locomotion_speed := 0.0
 var meshes: Array[MeshInstance3D] = []
 var tint := Color.WHITE
+var gather_tools:Dictionary={}
+var active_gather_tool:Node3D
+var gather_tool_tween:Tween
+var species_clock:=0.0
+var species_body:MeshInstance3D
+var species_body_base_scale:=Vector3.ONE
+var species_head:Node3D
+var species_tail:Node3D
+var species_limbs:Array[Node3D]=[]
 
-func configure(role: String) -> void:
+func configure(role: String, tint_override:Color=Color.WHITE) -> void:
 	kind = role
+	if role in ["crocodile","ceratopsian","stegosaur","pterosaur","deinocheirus"]:
+		model=Node3D.new();model.name="SpeciesModel";add_child(model)
+		match role:
+			"crocodile":_build_crocodile()
+			"ceratopsian":_build_ceratopsian()
+			"stegosaur":_build_stegosaur()
+			"pterosaur":_build_pterosaur()
+			"deinocheirus":_build_deinocheirus()
+		if is_instance_valid(species_body):species_body_base_scale=species_body.scale
+		for child in model.find_children("*","MeshInstance3D",true,false):meshes.append(child)
+		return
 	var path := "res://assets/models/Rogue_Hooded.glb"
 	if role == "keeper": path = "res://assets/models/Rogue.glb"
 	elif role in ["raptor","stalker"]: path = "res://assets/models/Velociraptor.fbx"
@@ -34,11 +54,13 @@ func configure(role: String) -> void:
 			# The source includes demonstration weapons. None are gameplay equipment.
 			if not str(child.name).begins_with("Rogue_"): child.hide()
 		if role == "human": _build_spear()
+		_build_gather_tools()
 	else:
 		model.scale = Vector3.ONE*(0.23 if role != "alpha" else 0.20)
 		var prefix := "Armature|TRex_" if role == "alpha" else "Armature|Velociraptor_"
 		clips = {"idle":prefix+"Idle","run":prefix+"Run","walk":prefix+"Walk","attack":prefix+"Attack","death":prefix+"Death","stomp":prefix+"Jump","hit":prefix+"Idle"}
-		if role == "stalker": tint = Color("b7a48c")
+		if tint_override!=Color.WHITE:tint=tint_override
+		elif role == "stalker": tint = Color("b7a48c")
 		elif role == "alpha": tint = Color("d4aa80")
 	for child in model.find_children("*","MeshInstance3D",true,false):
 		meshes.append(child)
@@ -64,6 +86,132 @@ func configure(role: String) -> void:
 		animation.loop_mode = Animation.LOOP_LINEAR
 	_play("idle",1.0)
 
+func _dino_ellipsoid(parent:Node3D,node_name:String,position:Vector3,dimensions:Vector3,color:Color)->MeshInstance3D:
+	return VisualFactory.add_sphere(parent,node_name,0.5,position,color,dimensions)
+
+func _dino_capsule(parent:Node3D,node_name:String,position:Vector3,radius:float,height:float,color:Color)->MeshInstance3D:
+	var mesh:=CapsuleMesh.new();mesh.radius=radius;mesh.height=height
+	var instance:=MeshInstance3D.new();instance.name=node_name;instance.mesh=mesh
+	instance.material_override=PrimalPalette.material(color);instance.position=position;parent.add_child(instance)
+	return instance
+
+func _dino_cone(parent:Node3D,node_name:String,base:Vector3,tip:Vector3,radius:float,color:Color)->MeshInstance3D:
+	var direction:=tip-base;var mesh:=CylinderMesh.new();mesh.top_radius=0.005;mesh.bottom_radius=radius;mesh.height=direction.length();mesh.radial_segments=7
+	var instance:=MeshInstance3D.new();instance.name=node_name;instance.mesh=mesh
+	instance.material_override=PrimalPalette.material(color);instance.position=(base+tip)*0.5
+	instance.quaternion=Quaternion(Vector3.UP,direction.normalized());parent.add_child(instance)
+	return instance
+
+func _dino_horn(parent:Node3D,node_name:String,base:Vector3,tip:Vector3,radius:float,color:Color)->MeshInstance3D:
+	return _dino_cone(parent,node_name,base,tip,radius,color)
+
+func _dino_legs(parent:Node3D,positions:Array[Vector3],color:Color,radius:float=0.25)->void:
+	for index in positions.size():
+		var pivot:=Node3D.new();pivot.name="LegPivot%d"%index;pivot.position=positions[index];parent.add_child(pivot)
+		_dino_capsule(pivot,"Leg",Vector3(0,-0.18,0),radius,0.78,color)
+		species_limbs.append(pivot)
+
+func _build_crocodile()->void:
+	var hide:=Color("596b3d");var back:=Color("71864b");var belly:=Color("b5a875");var teeth:=Color("ded4b0")
+	species_body=_dino_ellipsoid(model,"CrocodileBody",Vector3(0,0.82,0),Vector3(1.95,0.82,2.75),hide)
+	_dino_ellipsoid(model,"Belly",Vector3(0,0.52,0.05),Vector3(1.4,0.28,2.05),belly)
+	species_head=Node3D.new();species_head.name="BroadSnout";species_head.position=Vector3(0,0.76,-1.18);model.add_child(species_head)
+	_dino_ellipsoid(species_head,"Skull",Vector3(0,0.12,-0.28),Vector3(1.05,0.62,1.05),back)
+	_dino_ellipsoid(species_head,"UpperSnout",Vector3(0,-0.02,-0.9),Vector3(0.88,0.35,1.35),hide)
+	_dino_ellipsoid(species_head,"Jaw",Vector3(0,-0.24,-0.72),Vector3(0.82,0.22,1.28),belly)
+	for side in [-1.0,1.0]:
+		_dino_ellipsoid(species_head,"Eye",Vector3(side*0.42,0.44,-0.48),Vector3(0.2,0.18,0.2),Color("d8b94f"))
+		_dino_ellipsoid(species_head,"Pupil",Vector3(side*0.435,0.455,-0.56),Vector3(0.07,0.12,0.08),Color("1b2118"))
+		_dino_ellipsoid(species_head,"Nostril",Vector3(side*0.25,0.14,-1.45),Vector3(0.09,0.08,0.1),Color("273124"))
+		for tooth in range(4):
+			_dino_cone(species_head,"Tooth",Vector3(side*(0.25+tooth*0.1),-0.16,-0.42-tooth*0.22),Vector3(side*(0.25+tooth*0.1),-0.3,-0.42-tooth*0.22),0.065,teeth)
+	species_tail=Node3D.new();species_tail.name="HeavyTail";species_tail.position=Vector3(0,0.76,1.05);model.add_child(species_tail)
+	_dino_ellipsoid(species_tail,"TailBase",Vector3(0,0,0.58),Vector3(0.88,0.58,1.25),back)
+	_dino_ellipsoid(species_tail,"TailMiddle",Vector3(0,0,1.52),Vector3(0.52,0.38,1.0),hide)
+	_dino_ellipsoid(species_tail,"TailTip",Vector3(0,0,2.28),Vector3(0.22,0.23,0.72),back)
+	for z in [-0.75,-0.25,0.25,0.72]:
+		_dino_cone(model,"DorsalScute",Vector3(0,1.2,z),Vector3(0,1.43,z+0.06),0.12,back)
+	_dino_legs(model,[Vector3(-0.78,0.5,-0.72),Vector3(0.78,0.5,-0.72),Vector3(-0.78,0.5,0.68),Vector3(0.78,0.5,0.68)],hide,0.22)
+
+func _build_ceratopsian()->void:
+	var hide:=Color("806c4d");var body_color:=Color("927b55");var frill_color:=Color("ad9870");var horn_color:=Color("e2d3a5")
+	species_body=_dino_ellipsoid(model,"BarrelBody",Vector3(0,1.0,0.15),Vector3(2.15,1.12,2.85),body_color)
+	_dino_ellipsoid(model,"Shoulder",Vector3(0,1.12,-0.72),Vector3(1.72,1.06,1.2),hide)
+	species_head=Node3D.new();species_head.name="FrilledHead";species_head.position=Vector3(0,1.42,-1.35);model.add_child(species_head)
+	_dino_ellipsoid(species_head,"Frill",Vector3(0,0.12,0.18),Vector3(1.55,1.25,0.34),frill_color)
+	_dino_ellipsoid(species_head,"Skull",Vector3(0,-0.02,-0.34),Vector3(0.98,0.74,0.95),body_color)
+	_dino_ellipsoid(species_head,"Beak",Vector3(0,-0.2,-0.92),Vector3(0.52,0.42,0.55),horn_color)
+	_dino_horn(species_head,"NoseHorn",Vector3(0,0.18,-0.72),Vector3(0,0.82,-1.18),0.17,horn_color)
+	_dino_horn(species_head,"LeftBrowHorn",Vector3(-0.36,0.2,-0.48),Vector3(-0.65,0.88,-1.0),0.18,horn_color)
+	_dino_horn(species_head,"RightBrowHorn",Vector3(0.36,0.2,-0.48),Vector3(0.65,0.88,-1.0),0.18,horn_color)
+	for side in [-1.0,1.0]:
+		for index in range(3):
+			var base:=Vector3(side*(0.52+index*0.18),0.18+float(index%2)*0.18,0.22+float(index)*0.1)
+			_dino_horn(species_head,"FrillSpike",base,base+Vector3(side*0.18,0.34,0.06),0.09,horn_color)
+	species_tail=Node3D.new();species_tail.name="TaperedTail";species_tail.position=Vector3(0,0.88,1.28);model.add_child(species_tail)
+	_dino_ellipsoid(species_tail,"Tail",Vector3(0,0,0.8),Vector3(0.44,0.42,1.8),body_color)
+	_dino_legs(model,[Vector3(-0.72,0.62,-0.7),Vector3(0.72,0.62,-0.7),Vector3(-0.8,0.62,0.8),Vector3(0.8,0.62,0.8)],hide,0.3)
+
+func _build_stegosaur()->void:
+	var hide:=Color("65754b");var body_color:=Color("7f9056");var plate:=Color("c2784c");var tail_color:=Color("85734e")
+	species_body=_dino_ellipsoid(model,"StegosaurBody",Vector3(0,1.05,0.2),Vector3(2.1,1.0,3.05),body_color)
+	_dino_ellipsoid(model,"Neck",Vector3(0,1.0,-1.27),Vector3(1.05,0.72,1.05),hide)
+	species_head=Node3D.new();species_head.position=Vector3(0,1.0,-1.82);model.add_child(species_head)
+	_dino_ellipsoid(species_head,"SmallHead",Vector3(0,0,-0.32),Vector3(0.64,0.5,0.78),body_color)
+	for index in range(6):
+		var z:float=-1.05+float(index)*0.46;var side:float=1.0 if index%2==0 else -1.0
+		var prism:=PrismMesh.new();prism.size=Vector3(0.48,0.68,0.16)
+		var plate_node:=MeshInstance3D.new();plate_node.name="BackPlate";plate_node.mesh=prism;plate_node.position=Vector3(side*0.24,1.55,z);plate_node.rotation.z=-side*0.22
+		plate_node.material_override=PrimalPalette.material(plate);model.add_child(plate_node)
+	species_tail=Node3D.new();species_tail.name="Thagomizer";species_tail.position=Vector3(0,0.78,1.28);model.add_child(species_tail)
+	_dino_ellipsoid(species_tail,"Tail",Vector3(0,0,0.86),Vector3(0.42,0.4,1.7),tail_color)
+	for side in [-1.0,1.0]:
+		_dino_horn(species_tail,"TailSpike",Vector3(side*0.12,0.06,1.22),Vector3(side*0.58,0.55,1.5),0.14,Color("ded2a9"))
+		_dino_horn(species_tail,"TailSpike",Vector3(side*0.1,0.04,1.68),Vector3(side*0.43,0.38,2.0),0.12,Color("ded2a9"))
+	_dino_legs(model,[Vector3(-0.75,0.65,-0.7),Vector3(0.75,0.65,-0.7),Vector3(-0.8,0.65,0.85),Vector3(0.8,0.65,0.85)],hide,0.28)
+
+func _build_deinocheirus()->void:
+	var hide:=Color("696b53");var body_color:=Color("878365");var claw_color:=Color("d8c99a")
+	species_body=_dino_ellipsoid(model,"WetlandGiantBody",Vector3(0,1.25,0.25),Vector3(2.25,1.5,3.0),body_color)
+	_dino_ellipsoid(model,"ShoulderHump",Vector3(0,1.58,-0.68),Vector3(1.75,1.4,1.45),hide)
+	species_head=Node3D.new();species_head.position=Vector3(0,2.12,-1.47);model.add_child(species_head)
+	_dino_ellipsoid(species_head,"Head",Vector3(0,0,-0.2),Vector3(0.78,0.67,0.82),hide)
+	_dino_ellipsoid(species_head,"BroadBeak",Vector3(0,-0.2,-0.68),Vector3(0.88,0.3,0.58),Color("a99c6e"))
+	for side in [-1.0,1.0]:
+		var arm:=Node3D.new();arm.name="LongArm";arm.position=Vector3(side*0.86,1.72,-0.65);model.add_child(arm);species_limbs.append(arm)
+		_dino_capsule(arm,"Forearm",Vector3(side*0.12,-0.45,-0.15),0.18,1.1,hide)
+		for claw in range(3):
+			_dino_horn(arm,"LongClaw",Vector3(side*(0.04+0.15*claw),-0.9,-0.25),Vector3(side*(0.12+0.15*claw),-1.38,-0.52),0.09,claw_color)
+	species_tail=Node3D.new();species_tail.position=Vector3(0,1.0,1.25);model.add_child(species_tail)
+	_dino_ellipsoid(species_tail,"Tail",Vector3(0,0,0.85),Vector3(0.5,0.48,1.8),body_color)
+	_dino_legs(model,[Vector3(-0.65,0.72,-0.62),Vector3(0.65,0.72,-0.62),Vector3(-0.72,0.72,0.75),Vector3(0.72,0.72,0.75)],hide,0.31)
+
+func _add_wing_surface(side:float,color:Color)->void:
+	var points:=PackedVector3Array([
+		Vector3(side*0.3,1.42,0.0),Vector3(side*2.9,1.28,0.18),Vector3(side*1.2,1.38,0.16),
+		Vector3(side*1.2,1.38,0.16),Vector3(side*2.9,1.28,0.18),Vector3(side*1.85,1.24,1.15)])
+	var arrays:Array=[];arrays.resize(Mesh.ARRAY_MAX);arrays[Mesh.ARRAY_VERTEX]=points
+	var normals:=PackedVector3Array();for _i in points.size():normals.append(Vector3.UP)
+	arrays[Mesh.ARRAY_NORMAL]=normals
+	var wing_mesh:=ArrayMesh.new();wing_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	var wing:=MeshInstance3D.new();wing.name="PterosaurWing";wing.mesh=wing_mesh
+	var material:=PrimalPalette.material(color);material.cull_mode=BaseMaterial3D.CULL_DISABLED
+	wing.material_override=material;model.add_child(wing)
+
+func _build_pterosaur()->void:
+	var body_color:=Color("806b54");var wing_color:=Color("9a745a")
+	species_body=_dino_ellipsoid(model,"AerialBody",Vector3(0,1.15,0.25),Vector3(0.82,0.82,1.7),body_color)
+	species_head=Node3D.new();species_head.position=Vector3(0,1.36,-0.58);model.add_child(species_head)
+	_dino_ellipsoid(species_head,"CrestedHead",Vector3(0,0.08,-0.18),Vector3(0.58,0.52,0.72),body_color)
+	_dino_horn(species_head,"LongBeak",Vector3(0,-0.04,-0.45),Vector3(0,-0.08,-1.55),0.22,Color("c5a977"))
+	_dino_horn(species_head,"HeadCrest",Vector3(0,0.3,0.05),Vector3(0,0.85,0.4),0.13,Color("b58d61"))
+	_add_wing_surface(-1.0,wing_color);_add_wing_surface(1.0,wing_color)
+	for side in [-1.0,1.0]:
+		VisualFactory.add_box(model,"WingStrut",Vector3(2.4,0.07,0.09),Vector3(side*1.45,1.4,0.18),Color("d0aa7a"))
+	species_tail=Node3D.new();species_tail.position=Vector3(0,1.0,0.82);model.add_child(species_tail)
+	_dino_ellipsoid(species_tail,"ShortTail",Vector3(0,0,0.5),Vector3(0.16,0.16,0.9),body_color)
+	_dino_legs(model,[Vector3(-0.28,0.65,0.55),Vector3(0.28,0.65,0.55)],body_color,0.13)
+
 func _build_spear() -> void:
 	var attachment := BoneAttachment3D.new()
 	attachment.name = "PrimalboundRightHand"
@@ -84,6 +232,33 @@ func _build_spear() -> void:
 	weapon.add_child(mesh)
 	weapon.hide()
 
+func _build_gather_tools()->void:
+	var attachment:=BoneAttachment3D.new();attachment.name="PrimalboundGatherTools";attachment.bone_name="handslot.r";skeleton.add_child(attachment)
+	for id in ["sickle", "axe", "pickaxe", "fossil_brush"]:
+		var tool:=Node3D.new();tool.name=id;attachment.add_child(tool);gather_tools[id]=tool
+	VisualFactory.add_cylinder(gather_tools.sickle,"Handle",0.035,0.8,Vector3(0,0.0,0),Color("76543a"))
+	VisualFactory.add_box(gather_tools.sickle,"Blade",Vector3(0.08,0.38,0.45),Vector3(0.0,0.32,0.18),Color("c7c9bb"))
+	VisualFactory.add_cylinder(gather_tools.axe,"Handle",0.04,0.95,Vector3(0,0.12,0),Color("76543a"))
+	VisualFactory.add_box(gather_tools.axe,"AxeHead",Vector3(0.42,0.25,0.14),Vector3(0.12,0.52,0),Color("adb6af"))
+	VisualFactory.add_cylinder(gather_tools.pickaxe,"Handle",0.04,0.98,Vector3(0,0.1,0),Color("76543a"))
+	VisualFactory.add_box(gather_tools.pickaxe,"PickHead",Vector3(0.58,0.1,0.14),Vector3(0.0,0.53,0),Color("aab6b0"))
+	VisualFactory.add_cylinder(gather_tools.fossil_brush,"BrushHandle",0.035,0.62,Vector3(0,0,0),Color("9a7449"))
+	VisualFactory.add_box(gather_tools.fossil_brush,"Brush",Vector3(0.24,0.18,0.18),Vector3(0,0.36,0),Color("d4bd83"))
+	for tool in gather_tools.values():(tool as Node3D).hide()
+
+func set_gather_tool(skill:String)->void:
+	clear_gather_tool()
+	var id:=ProfessionCatalog.tool_id(skill)
+	if not gather_tools.has(id):return
+	active_gather_tool=gather_tools[id] as Node3D;active_gather_tool.show()
+
+func clear_gather_tool()->void:
+	if is_instance_valid(gather_tool_tween):gather_tool_tween.kill()
+	gather_tool_tween=null
+	for tool in gather_tools.values():
+		if is_instance_valid(tool):tool.hide();tool.rotation=Vector3.ZERO
+	active_gather_tool=null
+
 func set_equipped(value: bool) -> void:
 	equipped = value
 	if is_instance_valid(weapon): weapon.visible = value
@@ -92,19 +267,34 @@ func locomotion(speed: float) -> void:
 	locomotion_speed = speed
 
 func action(state: String, duration := 0.8) -> void:
-	if dead or not clips.has(state): return
+	if dead:return
+	if not clips.has(state):
+		if is_instance_valid(model):action_clock=duration;current_state=state
+		return
 	action_clock = duration
+	if state=="gather" and is_instance_valid(active_gather_tool):
+		if is_instance_valid(gather_tool_tween):gather_tool_tween.kill()
+		active_gather_tool.rotation=Vector3.ZERO;gather_tool_tween=create_tween()
+		gather_tool_tween.tween_property(active_gather_tool,"rotation:z",-0.85,maxf(0.12,duration*0.38)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		gather_tool_tween.tween_property(active_gather_tool,"rotation:z",0.2,maxf(0.12,duration*0.32)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		gather_tool_tween.tween_property(active_gather_tool,"rotation:z",0.0,maxf(0.12,duration*0.3))
 	var length := animator.get_animation(clips[state]).length
 	_play(state,length/maxf(0.1,duration))
 
 func cancel_action() -> void:
 	if dead: return
 	action_clock = 0
+	clear_gather_tool()
 	_play("idle",1.0)
 
 func set_dead(value: bool, instant := false) -> void:
 	dead = value
 	action_clock = 0
+	if not is_instance_valid(animator):
+		if is_instance_valid(model):
+			model.rotation.z=-0.72 if value else 0.0
+			model.position.y=-0.24 if value else 0.0
+		return
 	if value:
 		_play("death",1.0)
 		if instant:
@@ -114,9 +304,13 @@ func set_dead(value: bool, instant := false) -> void:
 		_play("idle",1.0)
 
 func _physics_process(delta: float) -> void:
-	if not is_instance_valid(animator) or dead: return
+	if not is_instance_valid(animator):
+		if not dead and is_instance_valid(model):_animate_species(delta)
+		return
+	if dead: return
 	action_clock = maxf(0,action_clock-delta)
 	if action_clock <= 0:
+		if is_instance_valid(active_gather_tool):clear_gather_tool()
 		var next := "run" if locomotion_speed > 2.5 else ("walk" if locomotion_speed > 0.2 else "idle")
 		if next != current_state or not animator.is_playing():
 			_play(next,1.0)
@@ -125,9 +319,23 @@ func _physics_process(delta: float) -> void:
 		else: animator.speed_scale = 1.0
 
 func _play(state: String, speed: float) -> void:
+	if not is_instance_valid(animator):return
 	if not clips.has(state) or not animator.has_animation(clips[state]):
 		push_error("Missing animation: "+kind+" / "+state)
 		return
 	current_state = state
 	animator.speed_scale = speed
 	animator.play(clips[state],0.12)
+
+func _animate_species(delta:float)->void:
+	species_clock+=delta
+	var gait:=clampf(locomotion_speed/4.2,0.0,1.0)
+	action_clock=maxf(0.0,action_clock-delta)
+	for index in species_limbs.size():
+		var limb:=species_limbs[index]
+		if is_instance_valid(limb):limb.rotation.x=sin(species_clock*8.5+float(index%2)*PI)*0.48*gait
+	if is_instance_valid(species_head):species_head.rotation.x=sin(species_clock*1.7)*0.025
+	if is_instance_valid(species_tail):species_tail.rotation.y=sin(species_clock*2.2)*0.12
+	if is_instance_valid(species_body):species_body.scale=species_body_base_scale*(1.0+sin(species_clock*2.0)*0.012)
+	var lunge:=0.18 if action_clock>0.0 and current_state=="attack" else 0.0
+	model.position=Vector3(0,sin(species_clock*2.0)*0.025,-lunge)

@@ -16,7 +16,7 @@ func configure_profile(profile: Dictionary) -> void:
 	# Prototype raptor mounts are consistently ride-sized, on foot and mounted.
 	_visual_root.scale=Vector3.ONE*(1.45 if companion_id!="cinder" else 1.0)
 	ride_speed={"ember":11.0,"cinder":10.5,"tide":12.0}.get(companion_id,11.0)
-	saddle_bone=_visual_root.skeleton.find_bone("Torso")
+	saddle_bone=_visual_root.skeleton.find_bone("Torso") if is_instance_valid(_visual_root.skeleton) else -1
 	if not is_instance_valid(saddle_root):
 		saddle_root=Node3D.new();saddle_root.name="TrailSaddle";add_child(saddle_root)
 		_build_saddle()
@@ -46,7 +46,10 @@ func _build_saddle() -> void:
 		art.box(saddle_root,Vector3(x,0,-0.21),Vector3(0.08,0.09,0.09),Color("c9a965"))
 
 func _update_saddle() -> void:
-	if not is_instance_valid(saddle_root) or saddle_bone<0: return
+	if not is_instance_valid(saddle_root): return
+	if saddle_bone<0 or not is_instance_valid(_visual_root.skeleton):
+		saddle_root.position=Vector3(0,1.2,0.12)
+		return
 	var skeleton:=_visual_root.skeleton
 	var anchor:=to_local(skeleton.to_global(skeleton.get_bone_global_pose(saddle_bone).origin))
 	saddle_root.position=anchor+Vector3(0,0.30 if companion_id=="cinder" else 0.23,0.05)

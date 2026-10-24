@@ -60,6 +60,7 @@ func _record_stock_used(_record:Dictionary)->int:return shared_storage_used()
 func total_local_stock()->int:return shared_storage_used()
 func stock_summary_name()->String:return "Shared stockpile"
 func stock_network_description()->String:return "Workers produce during active play and while you are away, up to 24 hours per offline period. Plots, housing and residents stay per map; their materials enter this shared stockpile, which gains capacity from every visited map."
+func offline_production_cap_seconds()->float:return MAX_OFFLINE_PRODUCTION_SECONDS
 func storage_access_note()->String:return "Construction, recruitment and local stock transfers require this map's Homestead Board. Plots, houses and residents stay per map; storage is shared across every map and town."
 func regional_bonus_storage_note()->String:return "The regional bonus enters the shared stockpile."
 func bank_used()->int:return shared_storage_used()
@@ -202,7 +203,7 @@ func apply_offline_homestead_production(system_now:float=-1)->Dictionary:
   mission_lodge.last_clock_ms=value
   changed.emit()
   return {"seconds":0.0,"produced":false,"changed":true}
- var elapsed:=minf(maxf(0.0,value-previous)/1000.0,MAX_OFFLINE_PRODUCTION_SECONDS)
+ var elapsed:=minf(maxf(0.0,value-previous)/1000.0,offline_production_cap_seconds())
  mission_lodge.last_clock_ms=maxf(previous,value)
  var produced:=false
  if elapsed>0:

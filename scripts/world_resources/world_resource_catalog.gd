@@ -4,7 +4,8 @@ extends RefCounted
 ## ExpeditionCatalog and settlement stock retain their existing 0-based IDs.
 const EDITION := 1
 const IDS := ["mosswood", "mosswood-fibre", "flint", "river-reed", "ash-ore", "ancient-fragment"]
-const HOTSPOTS := ["reed-bed-0", "ash-vein-0", "old-growth-grove-0", "ancient-quarry-0", "fossil-bed-0"]
+const HOTSPOTS := ["reed-bed-0", "ash-vein-0", "old-growth-grove-0", "ancient-quarry-0", "fossil-bed-0",
+	"fossil-quarry-0", "amber-bonebed-0", "titan-graveyard-0", "advanced-reedbed-0", "deep-ash-seam-0", "relic-excavation-0"]
 const MINERAL := ["lava", "stone", "crystal", "ice", "rift", "bones", "ruins"]
 const WET := ["marsh", "coast", "forest", "ruins"]
 const RESPAWN := {"common":30.0, "regional":60.0, "rare":180.0}
@@ -36,6 +37,9 @@ static func valid_map_key(value:Variant)->bool:
 static func valid_node(id:String,map_key:String)->bool:
  if not valid_map_key(map_key):return false
  if id in ["town_fibre","town_wood","town_flint","relic_a","relic_b"]:return true
+ for site in ["fossil_quarry", "amber_bonebed", "titan_graveyard", "advanced_reedbed", "deep_ash_seam", "relic_excavation"]:
+  for index in range(3):
+   if id=="m28_%s_%d"%[site,index]:return true
  for i in range(5):
   for j in range(2):
    if id=="r%d_%d"%[i,j]:return true

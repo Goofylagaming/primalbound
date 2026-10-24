@@ -11,6 +11,7 @@ var quantity: OptionButton
 var selected_region := 0
 var root_control: Control
 var atlas_tier: OptionButton
+var restore_pause_menu_after_modal := false
 
 func setup(world: Node) -> void:
 	adventure = world
@@ -82,6 +83,7 @@ func setup(world: Node) -> void:
 	hover_text.add_theme_color_override("font_outline_color",Color("182b22"))
 	modal=_center_panel(Vector2(650,515))
 	modal.hide()
+	modal.visibility_changed.connect(_on_service_modal_visibility_changed)
 	modal_content=_column(modal)
 	pause_panel=_center_panel(Vector2(440,600))
 	pause_panel.hide()
@@ -203,6 +205,9 @@ func refresh() -> void:
 		service_status.text="Coins %d   /   Pack %d/%d   /   Storage %d/2000" % [s.coins,s.used(),s.capacity(),s.bank_used()]
 
 func _service_title(title: String) -> VBoxContainer:
+	if is_instance_valid(pause_panel) and pause_panel.visible:
+		restore_pause_menu_after_modal = get_tree().paused
+		pause_panel.hide()
 	_clear_modal()
 	_label(modal_content,title,22,PrimalPalette.AMBER)
 	service_status=_label(modal_content,"",13)
@@ -218,6 +223,13 @@ func _service_title(title: String) -> VBoxContainer:
 	modal.show()
 	refresh()
 	return body
+
+func _on_service_modal_visibility_changed() -> void:
+	if modal.visible or not restore_pause_menu_after_modal:
+		return
+	restore_pause_menu_after_modal = false
+	if get_tree().paused and is_instance_valid(pause_panel):
+		pause_panel.show()
 
 func _quantity(body: Node) -> void:
 	var row:=HBoxContainer.new()

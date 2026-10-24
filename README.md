@@ -1,3 +1,17 @@
+# Primalbound World M28
+
+- Build the existing Foraging, Woodcraft, Quarrying, Crafting and Combat skills to level 50, and develop Fossil Excavation. Personal field and crafting mastery advances at 50 / 250 / 1,000 successful actions; workers do not count toward mastery.
+- Practised, Skilled and Master ranks improve gathering yield by 10% / 20% / 30% and Workshop output by 5% / 10% / 15%. Fractional carry preserves small bonuses until they produce an extra item.
+- Explore physical, skill-gated Fossil Quarries, Amber Bonebeds, Titan Graveyards, advanced reedbeds, Deep Ash Ore Seams and relic excavation sites. Use the matching field tools without durability chores.
+- Homestead workers produce while away for up to eight hours per offline period, subject to the linked shared stockpile capacity.
+- Pause-menu screens now replace the pause panel and return to it when closed. Mosswatch’s Growth & Prime Focus now sits inside the service area.
+- Species with distinct body plans use matching models: Deinosuchus has a crocodilian silhouette, Triceratops and Diabloceratops are horned ceratopsians, Stegosaurus has back plates and a spiked tail, Pteranodon has wings, and Deinocheirus has long arms. Prime status keeps the creature’s species model.
+- M28 stores progress in schema 280 at user://m28_progress.json. It imports valid M27-or-earlier progress into its own save and leaves the source save intact.
+
+Read docs/PLAYTEST_M28.md for mastery, gated sites, offline production, menus, models, migration and packaged Windows checks.
+
+---
+
 # Primalbound World M27
 
 - Visit the physical Training Grounds in Mosswatch to run a Practice Session or an Assessment sample against campaign encounters you have reached, unlocked Guardians, and discovered Mutant Guardians.

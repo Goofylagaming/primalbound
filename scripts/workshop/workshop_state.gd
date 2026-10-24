@@ -115,26 +115,35 @@ func workshop_lock_reason(job:Dictionary)->String:
  var required:=int(spec.required)
  return "" if frontier>required else "Clear campaign stage %d before collecting this item."%required
 
+func workshop_output_amount(job:Dictionary)->int:
+ return maxi(0,int(job.get("amount",0)))
+
+func workshop_output_collected(_job:Dictionary,_output_amount:int)->void:
+ pass
+
 func collect_workshop(index:int)->bool:
  var completed:=workshop_completed()
  if index<0 or index>=completed.size():return _fail("Unknown completed work order.")
  var job:=completed[index] as Dictionary
  var lock_reason:=workshop_lock_reason(job)
  if not lock_reason.is_empty():return _fail(lock_reason)
+ var output_amount:=workshop_output_amount(job)
+ if output_amount<1:return _fail("This completed work order has no valid output.")
  match str(job.kind):
   "gear":
    if gear_used()>=GearCatalog.BAG_CAPACITY:return _fail("Gear bag full. Completed item remains safely at the Workbench.")
    if not obtain(str(job.item)):return _fail("Could not collect gear. Completed item remains safely at the Workbench.")
   "ammo":
-   var current:=int(ammunition.get(str(job.item),0));var amount:=int(job.amount)
+   var current:=int(ammunition.get(str(job.item),0));var amount:=output_amount
    if current+amount>RangedCatalog.QUIVER_LIMIT:return _fail("Matching ammunition stack is full. Work order remains safely stored.")
    ammunition[str(job.item)]=current+amount
   "dressing":
-   if used()+int(job.amount)>capacity():return _fail("Material pack full. Completed dressing remains safely at the Workbench.")
-   inventory["Field Dressing"]=count("Field Dressing")+int(job.amount)
+   if used()+output_amount>capacity():return _fail("Material pack full. Completed dressing remains safely at the Workbench.")
+   inventory["Field Dressing"]=count("Field Dressing")+output_amount
   _:
    return _fail("Unknown completed work order.")
  completed.remove_at(index)
+ workshop_output_collected(job,output_amount)
  last_result="Collected %s from the Workbench."%str(job.label)
  changed.emit()
  return true

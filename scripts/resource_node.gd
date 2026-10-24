@@ -17,6 +17,7 @@ signal gathered(node_id: String, resource: String, amount: int)
 
 func gather_cooldown_seconds() -> float: return 3.0
 func gather_yield() -> int: return 1
+func on_gather_completed(_player:PlayerController,_amount:int)->void:pass
 
 func _ready() -> void:
 	add_to_group("interactable")
@@ -92,11 +93,14 @@ func _physics_process(delta: float) -> void:
 		var amount := gather_yield()
 		if player.state.add(resource_name, amount):
 			player.state.award_xp(skill, 10)
+			on_gather_completed(player,amount)
 			cooldown = gather_cooldown_seconds()
 			gathered.emit(node_id, resource_name, amount)
 			player.emit_status("+%d %s  /  +10 %s XP" % [amount,resource_name,skill])
+			if is_instance_valid(player._visual_root):player._visual_root.clear_gather_tool()
 		else:
 			player.emit_status("Satchel full. Craft supplies or use a dressing.")
+			if is_instance_valid(player._visual_root):player._visual_root.clear_gather_tool()
 
 func interact(player: Node) -> void:
 	if not player is PlayerController or player.state == null:

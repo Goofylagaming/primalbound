@@ -43,7 +43,7 @@ func _ready() -> void:
 	add_child(hit)
 	visual = ActorVisual.new()
 	add_child(visual)
-	visual.configure("alpha" if boss else "stalker")
+	visual.configure(_visual_role())
 	label = Label3D.new()
 	label.position.y = 3.3 if boss else 2.25
 	label.font_size = 28
@@ -66,6 +66,9 @@ func _ready() -> void:
 	warning_ring.visible = false
 	add_child(warning_ring)
 	warning_ring.top_level = true
+
+func _visual_role()->String:
+	return "alpha" if boss else "stalker"
 
 func _physics_process(delta: float) -> void:
 	if dead or not is_instance_valid(adventure):

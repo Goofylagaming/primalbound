@@ -16,11 +16,23 @@ static func valid_species(id:String)->bool:
 static func legacy_species(id:String)->String:
 	return str(LEGACY.get(id,{}).get("species_id",""))
 
+static func visual_role_for_species(id:String)->String:
+	match id:
+		"deinosuchus":return "crocodile"
+		"triceratops","diabloceratops":return "ceratopsian"
+		"stegosaurus":return "stegosaur"
+		"pteranodon":return "pterosaur"
+		"deinocheirus":return "deinocheirus"
+		"tyrannosaurus","hybrid-twin-rex","hybrid-ironjaw","hybrid-frosthowl":return "alpha"
+		"world-austroraptor":return "stalker"
+		_:return "raptor"
+
 static func profile(id:String)->Dictionary:
 	var hybrid:=GeneticsCatalog.hybrid(id)
 	if not hybrid.is_empty():
 		hybrid.attack_interval=float(hybrid.interval);hybrid.move_speed=float(hybrid.speed)
 		hybrid.abilities=[str(hybrid.ability_name)]
+		hybrid.visual_role=str(hybrid.get("visual","raptor"))
 		return hybrid
 	for legacy_id in LEGACY:
 		if str(LEGACY[legacy_id].species_id)!=id:continue
@@ -32,11 +44,13 @@ static func profile(id:String)->Dictionary:
 		else:
 			legacy.name="Velociraptor" if id=="world-velociraptor" else "Austroraptor"
 			legacy.role=str(legacy.tags[0])
+		legacy.visual_role=visual_role_for_species(id)
 		return legacy
 	if id in FieldGuideCatalog.ORDER:
 		var data:=FieldGuideCatalog.profile(id)
 		var role:=str(data.get("role",""));var body:="small" if id in ["pteranodon","troodon","hypsilophodon","dryosaurus","herrerasaurus"] else "large" if id in ["tyrannosaurus","deinosuchus","stegosaurus","triceratops","deinocheirus"] else "medium"
-		return {"species_id":id,"name":str(data.get("name",id.capitalize())),"health":100,"attack":12.0,"attack_interval":1.0,"move_speed":6.0,"tags":[role] if not role.is_empty() else [],"role":role,"abilities":data.get("abilities",[]).duplicate(true),"body":body,"diet":str(data.get("diet","Omnivore")),"visual":"raptor"}
+		var visual_role:=visual_role_for_species(id)
+		return {"species_id":id,"name":str(data.get("name",id.capitalize())),"health":100,"attack":12.0,"attack_interval":1.0,"move_speed":6.0,"tags":[role] if not role.is_empty() else [],"role":role,"abilities":data.get("abilities",[]).duplicate(true),"body":body,"diet":str(data.get("diet","Omnivore")),"visual":visual_role,"visual_role":visual_role}
 	return {}
 
 static func diet(id:String)->String:

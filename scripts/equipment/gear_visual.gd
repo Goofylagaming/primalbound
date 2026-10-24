@@ -6,9 +6,9 @@ var mounts: Array[BoneAttachment3D] = []
 var rendered_slots: Dictionary = {}
 var guarding := false
 
-func configure(role: String) -> void:
+func configure(role: String,tint_override:Color=Color.WHITE) -> void:
 	if role!="human":
-		super.configure(role)
+		super.configure(role,tint_override)
 		return
 	# The unhooded scout leaves the face clear for the authored helmets.
 	super.configure("keeper")

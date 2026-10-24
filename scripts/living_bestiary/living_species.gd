@@ -20,6 +20,9 @@ func _ready()->void:
  else:
   visual.scale*=0.88
 
+func _visual_role()->String:
+ return WorldCreatureRegistry.visual_role_for_species(species_id)
+
 func _physics_process(delta:float)->void:
  if dead or not is_instance_valid(adventure) or adventure.transitioning:return
  if not sighted and global_position.distance_to(adventure.player.global_position)<=16.0:

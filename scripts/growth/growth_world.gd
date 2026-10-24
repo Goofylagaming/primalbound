@@ -1,7 +1,7 @@
 class_name GrowthWorld
 extends "res://scripts/mutant_guardians/mutant_world.gd"
 
-const GROWTH_FOCUS_POSITION:=Vector3(-18,0,15)
+const GROWTH_FOCUS_POSITION:=Vector3(-60,0,30)
 var growth_focus:GrowthFocusPoint
 
 func _make_mission_state()->MissionLodgeState:return GrowthState.new()

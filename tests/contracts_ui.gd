@@ -65,6 +65,9 @@ func run() -> void:
 		check(not world.claim_weekly_contracts(["campaign_wins"], str(quote.get("token", ""))) and state.coins == before_coins and state.wallet_count("bones") == before_bones and "campaign_wins" not in state.contract_meta.claimed, "failed save rolls back the entire claim")
 		world.testing = true
 		world.frontier_store = ContractSave.new()
+	for music_player in M24Music.players:
+		music_player.stop()
+		music_player.stream = null
 	world.queue_free()
 	await frames(3)
 	print("[Primalbound World] M29 UI PASS: %d checks" % checks if failures.is_empty() else "FAIL: M29 board and journal UI %d / %d" % [checks, failures.size()])

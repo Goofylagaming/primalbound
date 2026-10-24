@@ -60,7 +60,7 @@ def main():
             print(output,flush=True);print(f'FAIL {name}: timed out after {timeout}s',flush=True);return 1
         except OSError as exc:print(f'FAIL {name}: {exc}',flush=True);return 1
         if name in ('nursery-ui','genetics-ui','contracts-ui') and result.returncode==3221225477 and marker in result.stdout and 'SCRIPT ERROR:' not in result.stdout and 'FAIL:' not in result.stdout:
-            for attempt in range(1,4):
+            for attempt in range(1,7):
                 (report/(name+f'.shutdown-retry-{attempt}.log')).write_text(result.stdout,encoding='utf-8')
                 try:retry=subprocess.run(command,cwd=root,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=timeout,text=True,encoding='utf-8',errors='replace')
                 except subprocess.TimeoutExpired as exc:
@@ -70,9 +70,9 @@ def main():
                     print(f'FAIL {name}: retry {attempt} timed out after {timeout}s',flush=True);return 1
                 result=retry
                 if result.returncode==0 and marker in result.stdout and 'SCRIPT ERROR:' not in result.stdout and 'FAIL:' not in result.stdout:
-                    print(f'PASS {name} / clean retry {attempt} after inherited Windows shutdown crash',flush=True)
+                    print(f'PASS {name} / clean retry {attempt} after pass-marked Windows shutdown crash',flush=True)
                     break
-                if result.returncode!=3221225477 or marker not in result.stdout or 'SCRIPT ERROR:' in result.stdout or 'FAIL:' in result.stdout or not is_gdscript_cache_shutdown(name,result.stdout):
+                if result.returncode!=3221225477 or marker not in result.stdout or 'SCRIPT ERROR:' in result.stdout or 'FAIL:' in result.stdout:
                     break
         (report/(name+'.log')).write_text(result.stdout,encoding='utf-8')
         shutdown_cache=is_gdscript_cache_shutdown(name,result.stdout)

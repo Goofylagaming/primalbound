@@ -21,6 +21,8 @@ The first M21 launch imports a valid schema-202 m20_2_progress.json into m21_pro
 
 ## Regression and evidence
 
+Tiered melee, ranged and magic gear must remain locked through the matching tier's final stage and unlock only after that stage is cleared. Check the same gate on Armoury crafting, purchases, Workshop queueing and collection, and ammunition supply. A completed pre-update Workshop job must stay in the collection tray until its tier is clear.
+
 Run scripts/verify_m21.py against the pinned Godot source runner, then scripts/package_m21.py, the same verification against the exported Windows executable, and package_m21.py --finalize. The verifier prepends Lodge, separate-process persistence, clock and physical UI suites to every M20.3 suite. Packaging rejects dirty source, mismatched commits, missing markers and mismatched executable hashes.
 
 Use isolated APPDATA test profiles; never test resets against a player's real saves. Generated reports contain the exact commit, executable digest and suite logs. Human playtest observations supplement the automated navigation, storage, migration, interaction and updater checks.

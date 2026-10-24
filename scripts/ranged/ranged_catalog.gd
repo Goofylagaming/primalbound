@@ -27,7 +27,7 @@ static func item(id:String)->Dictionary:
  if t>=2:cost["Ash Ore"]=t*2
  if t>=5:cost["Ancient Fragment"]=1+int((t-4)/2)
  var price:=70*t*t
- return {"id":id,"rank":mini(2,int((t-1)/3)),"tier":t,"kind":family,"slot":"main","name":GearCatalog.TIER_SET_NAMES[t-1]+" "+f.name,"category":f.category,"damage":(8.0+t*3.0)*float(f.damage),"interval":f.interval,"reach":f.reach,"armour":0.0,"block":0.0,"two_handed":f.two,"required":(t-1)*1000,"price":price,"sell":price/4,"cost":cost,"salvage_item":"Ash Ore" if t>=2 else "Flint","salvage_count":maxi(1,t/2),"damage_style":"pierce","animation":"ranged","visual_family":family,"class":"ranged","ammo":"%02d_%s"%[t,f.ammo],"projectile_speed":24.0 if family in ["shard","talon","spine"] else 34.0}
+ return {"id":id,"rank":mini(2,int((t-1)/3)),"tier":t,"kind":family,"slot":"main","name":GearCatalog.TIER_SET_NAMES[t-1]+" "+f.name,"category":f.category,"damage":(8.0+t*3.0)*float(f.damage),"interval":f.interval,"reach":f.reach,"armour":0.0,"block":0.0,"two_handed":f.two,"required":t*1000,"price":price,"sell":price/4,"cost":cost,"salvage_item":"Ash Ore" if t>=2 else "Flint","salvage_count":maxi(1,t/2),"damage_style":"pierce","animation":"ranged","visual_family":family,"class":"ranged","ammo":"%02d_%s"%[t,f.ammo],"projectile_speed":24.0 if family in ["shard","talon","spine"] else 34.0}
 static func ammo_data(id:String)->Dictionary:
  var parts:=id.split("_")
  if parts.size()!=2 or not parts[0].is_valid_int():return {}
@@ -35,4 +35,4 @@ static func ammo_data(id:String)->Dictionary:
  if t<1 or t>10 or not AMMO.has(kind) or id!="%02d_%s"%[t,kind]:return {}
  var cost:Dictionary={"Mosswood":2,"Flint":2,"Mosswood Fibre":1}
  if t>=2:cost["Ash Ore"]=t
- return {"name":GearCatalog.TIER_SET_NAMES[t-1]+" "+AMMO[kind],"tier":t,"cost":cost,"price":8+4*t,"count":30,"required":(t-1)*1000}
+ return {"name":GearCatalog.TIER_SET_NAMES[t-1]+" "+AMMO[kind],"tier":t,"cost":cost,"price":8+4*t,"count":30,"required":t*1000}

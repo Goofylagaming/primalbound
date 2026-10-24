@@ -9,14 +9,15 @@ func run()->void:
  check(GearCatalog.all_ids().size()==174,"M15 adds 150 tiered melee/armour definitions")
  for tier in range(1,11):
   var ids:=GearCatalog.tier_ids(tier);check(ids.size()==15,"tier %d has nine weapons, shield and five armour pieces"%tier)
+  check(int(GearCatalog.item("t%02d_dagger"%tier).required)==tier*1000,"melee gear tier %d requires that tier's clear"%tier)
   for id in ids:
    var d:=GearCatalog.item(id);check(not d.is_empty() and int(d.tier)==tier,"legal tier item "+id)
  var dagger:=GearCatalog.item("t01_dagger");var hammer:=GearCatalog.item("t01_warhammer");var halberd:=GearCatalog.item("t01_halberd")
  check(float(dagger.interval)<float(hammer.interval) and float(dagger.damage)<float(hammer.damage),"dagger is faster/lighter than warhammer")
  check(float(halberd.reach)>3.5 and bool(halberd.two_handed) and str(halberd.damage_style)=="slash","halberd is long two-handed slash weapon")
  check(str(GearCatalog.item("t01_mace").damage_style)=="crush" and str(GearCatalog.item("t01_spear").damage_style)=="stab","melee damage styles preserved")
- check(int(GearCatalog.item("t10_greatsword").required)==9000,"tier 10 arsenal unlocks on tier-ten campaign progression")
- var state:=FrontierStrongholdState.new();state.coins=100000;state.frontier=1001;state.bank={"Mosswood":100,"Mosswood Fibre":100,"Flint":100,"Ash Ore":50}
+ check(int(GearCatalog.item("t10_greatsword").required)==10000,"tier 10 arsenal requires clearing tier ten")
+ var state:=FrontierStrongholdState.new();state.coins=100000;state.frontier=1000;state.bank={"Mosswood":100,"Mosswood Fibre":100,"Flint":100,"Ash Ore":50}
  state.build(0,"home");state.build(1,"store");state.village_stock={"Mosswood":180,"Mosswood Fibre":100,"Flint":150,"Ash Ore":70,"Ancient Fragment":10}
  check(state.build_wall(0) and state.wall_count()==1,"wall section spends local supply and persists in stronghold state")
  check(state.build_wall(1) and state.build_tower(0),"two walls unlock a watchtower")
@@ -27,9 +28,12 @@ func run()->void:
  check(state.assign_repairer("Mira",true) and state.repair_amount()==2,"repair crew contributes integrity recovery")
  check(state.defense_score()>FrontierSiegeState.new().defense_score(),"walls/towers/posts add real defence score")
  check(state.defense_volley_damage()>0,"watchtower adds automatic raid damage")
- state.frontier=1001;var before:=state.gear_used();var result:=state.forge("t02_mace",false)
- check(result.begins_with("Crafted") and state.gear_used()==before+1,"tier-two melee weapon crafts from village supply")
- check(state.forge("t03_mace",false).begins_with("Clear campaign stage 2000"),"locked future-tier weapon cannot be forged early")
+ var before:=state.gear_used();var result:=state.forge("t01_mace",false)
+ check(result.begins_with("Clear campaign stage 1000") and state.gear_used()==before,"gear remains locked until its own tier is cleared")
+ state.frontier=1001
+ result=state.forge("t01_mace",false)
+ check(result.begins_with("Crafted") and state.gear_used()==before+1,"tier-one melee weapon crafts after clearing tier one")
+ check(state.forge("t02_mace",false).begins_with("Clear campaign stage 2000"),"tier-two weapon remains locked until tier two is cleared")
  var snap={"version":15,"tier":1,"region":0,"dungeon":false,"health":100,"position":[-48,0.1,45],"state":state.snapshot()}
  check(FrontierStrongholdSave.valid(snap),"M15 stronghold snapshot strictly validates")
  var legacy:=snap.duplicate(true);legacy.version=14;legacy.state.erase("stronghold_meta")

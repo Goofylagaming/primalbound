@@ -28,9 +28,12 @@ func unit_tests()->void:
  check(WorkshopCatalog.queue_capacity(1)==3 and WorkshopCatalog.queue_capacity(3)==10,"Workbench queue capacity scales 3 to 10")
  check(WorkshopCatalog.active_slots(1)==1 and WorkshopCatalog.active_slots(3)==2,"Level 3 unlocks two active production slots")
  check(WorkshopCatalog.speed(2)>WorkshopCatalog.speed(1) and WorkshopCatalog.speed(3)>WorkshopCatalog.speed(2),"Workbench upgrades increase production speed")
- var s:=WorkshopState.new();s.frontier=1;stock(s)
+ var s:=WorkshopState.new();s.frontier=1000;stock(s)
  var cost:Dictionary=(GearCatalog.item("t01_dagger").cost as Dictionary).duplicate(true)
  var before:Dictionary=s.village_stock.duplicate(true)
+ var locked_snapshot:Dictionary=s.snapshot()
+ check(not s.queue_workshop_job("gear","t01_dagger") and s.snapshot()==locked_snapshot,"tier-one gear cannot be queued before tier one is cleared")
+ s.frontier=1001
  check(s.queue_workshop_job("gear","t01_dagger"),"gear recipe accepted as Workshop order")
  check(s.workshop_jobs().size()==1 and int(s.workshop_jobs()[0].id)==1,"accepted work order appears in queue")
  for item in cost:check(int(s.village_stock.get(item,0))==int(before.get(item,0))-int(cost[item]),"reserved material removed immediately: "+str(item))
@@ -43,13 +46,16 @@ func unit_tests()->void:
  s.tick_workshops(1.0)
  check(s.workshop_jobs().is_empty() and s.workshop_completed().size()==1,"finished job moves to safe collection tray")
  check(s.village_stock==after_reserve,"completion does not spend reserved materials a second time")
+ s.frontier=1000
+ check(not s.collect_workshop(0) and s.workshop_completed().size()==1 and s.last_result.contains("Clear campaign stage 1000"),"completed gear stays locked if a saved work order predates its tier clear")
+ s.frontier=1001
  s.gear={"scout_sword":GearCatalog.BAG_CAPACITY}
  var loadout:Dictionary={}
  for slot in GearCatalog.SLOTS:loadout[slot]=""
  s.loadout=loadout
  check(not s.collect_workshop(0) and s.workshop_completed().size()==1,"full gear bag leaves completed gear safely at Workbench")
  s.gear={};check(s.collect_workshop(0) and s.owned("t01_dagger")==1 and s.workshop_completed().is_empty(),"gear collection succeeds after space is available")
- stock(s);s.ammunition={"01_arrow":RangedCatalog.QUIVER_LIMIT};s.frontier=1
+ stock(s);s.ammunition={"01_arrow":RangedCatalog.QUIVER_LIMIT};s.frontier=1001
  check(s.queue_workshop_job("ammo","01_arrow"),"ammunition can be queued")
  s.tick_workshops(WorkshopCatalog.job_seconds("ammo")+1.0)
  check(not s.collect_workshop(0) and s.workshop_completed().size()==1,"full ammunition stack safely blocks collection")
@@ -58,7 +64,7 @@ func unit_tests()->void:
  s.tick_workshops(WorkshopCatalog.job_seconds("dressing")+1.0)
  s.inventory={}
  check(s.collect_workshop(0) and s.count("Field Dressing")==1,"completed dressing collects into material pack")
- stock(s);s.frontier=1
+ stock(s);s.frontier=1001
  for id in ["t01_dagger","t01_mace","t01_longsword"]:check(s.queue_workshop_job("gear",id),"Level 1 queue accepts order "+id)
  var full:Dictionary=s.snapshot();check(not s.queue_workshop_job("gear","t01_battleaxe") and s.snapshot()==full,"Level 1 fourth queued job is rejected atomically")
  # Clear work and verify upgrades using local resources.
@@ -128,7 +134,8 @@ func run()->void:
    world.player.global_position=smith.global_position+Vector3(0,0.1,1.5);await frames(3)
    smith.interact(world.player);await frames(2)
    var s:=world.fstate as WorkshopState;s.frontier=1;stock(s)
-   check(world.service_near("smith") and world.workshop_queue("gear","t01_dagger"),"physical Workbench accepts a work order")
+   world.fstate.frontier=1001
+   check(world.service_near("smith") and world.workshop_queue("gear","t01_dagger"),"physical Workbench accepts a work order after its gear tier is cleared")
    WorkshopArt.refresh(world.workshop_board,s)
    check("ACTIVE 1" in world.workshop_board.text,"in-world board immediately reflects active order")
    world.hud.open_workshop();await frames(2)

@@ -68,7 +68,7 @@ static func item(id:String)->Dictionary:
  if tier>=5:cost["Ember Resin"]=1+int((tier-4)/2)
  if tier>=7:cost["Storm Core"]=1+int((tier-6)/2)
  if tier>=9:cost["Rift Dust"]=1
- var required:=(tier-1)*1000
+ var required:=tier*1000
  var rank:=clampi(int((tier-1)/3),0,2)
  var price:=80*tier*tier
  if MAIN_FAMILIES.has(kind):

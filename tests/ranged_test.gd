@@ -18,8 +18,9 @@ func unit_tests()->void:
   for id in RangedCatalog.ids(t):
    var d:=GearCatalog.item(id)
    check(d.tier==t and d.get("class")=="ranged" and d.damage>0 and d.reach>=8,"valid ranged definition "+id)
+   check(int(d.required)==t*1000,"ranged tier requires its own campaign clear "+id)
    check(not RangedCatalog.ammo_data(d.ammo).is_empty(),"matching ammunition "+id)
-   var s:=RangedState.new();s.coins=1000000;s.frontier=(t-1)*1000+1
+   var s:=RangedState.new();s.coins=1000000;s.frontier=t*1000+1
    check(s.forge(id,true).begins_with("Bought"),"weapon purchase unlock "+id)
    s.equip(id);check(s.loadout.main==id,"equip "+id)
    if d.two_handed:check(s.loadout.off=="","two handed shield exclusion "+id)
@@ -27,9 +28,13 @@ func unit_tests()->void:
    check(s.supply_ammo(d.ammo,true).begins_with("Supplied") and s.ammo_count()==30,"matching stack purchase "+id)
    check(s.consume_ammo() and s.ammo_count()==29,"one released shot spends one charge "+id)
    if t>1:
-    s.frontier=(t-1)*1000;var before:=s.snapshot()
+    s.frontier=t*1000;var before:=s.snapshot()
     s.forge(id,true);s.supply_ammo(d.ammo,true);check(s.snapshot()==before,"locked tier transactions atomic "+id)
    check(RangedSave.valid(envelope(s)),"ranged loadout validates "+id)
+ var locked_tier_one:=RangedState.new();locked_tier_one.frontier=1000;locked_tier_one.coins=100000
+ var locked_snapshot:=locked_tier_one.snapshot()
+ check(locked_tier_one.forge("r01_reed",true).begins_with("Clear campaign stage 1000") and locked_tier_one.snapshot()==locked_snapshot,"tier-one ranged gear stays locked until tier one is cleared")
+ check(locked_tier_one.supply_ammo("01_arrow",true).begins_with("Clear campaign stage 1000") and locked_tier_one.snapshot()==locked_snapshot,"tier-one ammunition stays locked until tier one is cleared")
  var s:=RangedState.new();s.equip("r01_reed");s.ammunition={"01_arrow":999};var before:=s.snapshot();s.supply_ammo("01_arrow",true);check(s.snapshot()==before,"stack cap never spends coins")
  s.ammunition.clear();s.inventory={};s.village_stock={"Mosswood":2,"Flint":2,"Mosswood Fibre":1};s.bank={"Mosswood":10};var bank:=s.bank.duplicate(true)
  check(s.supply_ammo("01_arrow",false).begins_with("Supplied") and s.village_stock.is_empty() and s.bank==bank,"ammo crafting spends stock before pack and never bank")

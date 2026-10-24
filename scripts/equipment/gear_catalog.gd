@@ -48,7 +48,8 @@ static func _tier_item(id:String)->Dictionary:
  if parts.size()!=2 or not str(parts[0]).begins_with("t") or not str(parts[0]).substr(1).is_valid_int():return {}
  var tier:=int(str(parts[0]).substr(1));var kind:=str(parts[1])
  if tier<1 or tier>10:return {}
- var set_name:String=TIER_SET_NAMES[tier-1];var required:int=(tier-1)*1000
+ # Tiered gear unlocks after its own campaign tier is cleared.
+ var set_name:String=TIER_SET_NAMES[tier-1];var required:int=tier*1000
  var base_damage:=8.5+tier*3.15;var price:=60*tier*tier
  var cost:Dictionary={"Mosswood":2+tier,"Flint":3+tier,"Mosswood Fibre":1+int(tier/2)}
  if tier>=2:cost["Ash Ore"]=tier*2

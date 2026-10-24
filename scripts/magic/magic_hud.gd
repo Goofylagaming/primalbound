@@ -49,7 +49,7 @@ func open_magic_supply()->void:
     var assign:=_button(row_worker,"Assign Arcanist",_arcane_toggle.bind(id,true));assign.disabled=s.arcanists().size()>=s.arcanist_slots()
  else:_label(body,"Approach the local Homestead Board to change Arcanist assignments.",12)
  for t in range(1,11):
-  if s.frontier<=(t-1)*1000:continue
+  if s.frontier<=t*1000:continue
   _label(body,"TIER %d / %s"%[t,MagicCatalog.TIER_NAMES[t-1]],18,PrimalPalette.AMBER)
   for id in MagicCatalog.ids(t):
    var d:=GearCatalog.item(id)

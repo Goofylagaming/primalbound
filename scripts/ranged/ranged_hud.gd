@@ -31,7 +31,7 @@ func open_ranged_supply()->void:
  var s:=adventure.fstate as RangedState
  _label(body,"One charge per released shot. Throws use matching charges; the launcher stays equipped. No automatic recovery. Crafting uses village stock first.",12).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
  for t in range(1,11):
-  if s.frontier<=(t-1)*1000:continue
+  if s.frontier<=t*1000:continue
   _label(body,"TIER %d / %s"%[t,GearCatalog.TIER_SET_NAMES[t-1]],18,PrimalPalette.AMBER)
   for id in RangedCatalog.ids(t):
    var d:=GearCatalog.item(id);_label(body,"%s / %s / %.1f damage / %.2fs / %.0fm"%[d.name,d.category,d.damage,d.interval,d.reach],13)

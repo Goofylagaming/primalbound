@@ -103,10 +103,19 @@ func tick_workshops(delta:float)->void:
   if _tick_workshop_record(_ensure_workshop(str(key).to_int()),delta):completed_any=true
  if completed_any:changed.emit()
 
+func workshop_lock_reason(job:Dictionary)->String:
+ if str(job.get("kind","")) not in ["gear","ammo"]:return ""
+ var spec:=_workshop_spec(str(job.kind),str(job.item))
+ if spec.is_empty():return "This work order is no longer valid."
+ var required:=int(spec.required)
+ return "" if frontier>required else "Clear campaign stage %d before collecting this item."%required
+
 func collect_workshop(index:int)->bool:
  var completed:=workshop_completed()
  if index<0 or index>=completed.size():return _fail("Unknown completed work order.")
  var job:=completed[index] as Dictionary
+ var lock_reason:=workshop_lock_reason(job)
+ if not lock_reason.is_empty():return _fail(lock_reason)
  match str(job.kind):
   "gear":
    if gear_used()>=GearCatalog.BAG_CAPACITY:return _fail("Gear bag full. Completed item remains safely at the Workbench.")

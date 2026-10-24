@@ -79,8 +79,10 @@ func open_workshop()->void:
  for i in range(completed.size()):
   var job:=completed[i] as Dictionary
   var row:=HBoxContainer.new();body.add_child(row)
-  _label(row,"#%d %s x%d"%[int(job.id),str(job.label),int(job.amount)],13).size_flags_horizontal=Control.SIZE_EXPAND_FILL
-  _button(row,"Collect",_collect_workshop.bind(i))
+  var lock_reason:=s.workshop_lock_reason(job)
+  var label:=_label(row,"#%d %s x%d%s"%[int(job.id),str(job.label),int(job.amount)," / "+lock_reason if not lock_reason.is_empty() else ""],13)
+  label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+  var collect:=_button(row,"Collect",_collect_workshop.bind(i));collect.disabled=not lock_reason.is_empty()
  _label(body,"Completed items remain here if your gear bag, material pack or matching ammunition stack is full.",12,PrimalPalette.AMBER_PALE).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 
 func _update_job_label(label:Label,job:Dictionary,active:bool,speed:float)->void:

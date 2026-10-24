@@ -20,11 +20,18 @@ func run()->void:
  for id in MagicCatalog.ids():
   var d:Dictionary=MagicCatalog.item(id)
   check(not d.is_empty() and d.get("class","")=="magic","legal magic gear: "+id)
+  check(int(d.required)==int(d.tier)*1000,"magic gear requires its own tier clear: "+id)
  for id in MagicCatalog.spell_ids():
   var d:Dictionary=MagicCatalog.spell(id)
   check(not d.is_empty() and MagicCatalog.SCHOOLS.has(str(d.school)),"legal original spell: "+id)
  var s:=MagicState.new()
  check(s.owned("m01_wand")==1 and s.owned("m01_grimoire")==1,"new M17 state owns starter caster kit")
+ check(int(MagicCatalog.item("m02_wand").required)==2000,"Tier 2 magic gear requires clearing Tier 2")
+ s.coins=100000
+ s.frontier=2000
+ check(s.forge("m02_wand",true).begins_with("Clear campaign stage 2000"),"magic gear stays locked until its tier is cleared")
+ s.frontier=2001
+ check(s.forge("m02_wand",true).begins_with("Bought"),"magic gear unlocks after clearing its tier")
  check(s.spell_slots.size()==4 and s.active_spell(0)=="s01_0","four-slot spellbook starts with Tier 1 spells")
  check(s.max_aether()>=100 and s.magic_level()==1,"Aether and Magic level initialise")
  s.loadout.main="m01_wand";s.loadout.off="m01_grimoire"

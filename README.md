@@ -1,13 +1,6 @@
 # Primalbound World M21
 
-- Visit the Expedition Lodge beside Mosswatch Sanctuary to send one or two reserve companions on eight timed routes, from 15-minute Fernwood Foraging to the eight-hour Prime Frontier.
-- Preview each crew's growth, matching roles, team bonus and route mastery before dispatch. Later routes require campaign progress and completed expeditions; additional mission slots unlock after 5 and 20 successful collections.
-- Missions continue while the game is closed. Returned companions wait at the Lodge, and the Journal shows Away or Ready status wherever you travel.
-- Collect Bones and gathering materials manually at the Lodge. Cargo fills Mosswatch storage first, then your pack; if the complete reward will not fit, the mission and all rewards remain untouched.
-- Recall an unfinished mission without rewards. Away and Ready companions cannot join your active party or another mission until recalled or collected.
-- Progress uses a separate M21 save and safely imports valid M20.2/M20.3 progress without changing the source save. Backup recovery, backwards-clock protection and stale-review checks protect mission progress.
-- Retains the M20.3 launcher and in-process PLAY / optional UPDATE & PLAY flow, together with earlier combat, gathering, crafting and settlement systems.
-- Fixes repeat update staging when files from an earlier attempt are still present; unexpected files are preserved and the update stops safely.
+- Tiered melee, ranged and magic gear now unlocks only after clearing that same campaign tier. The gate applies to the Armoury, Workshop orders and collection, while matching ammunition stays locked until its tier is clear.
 
 # Primalbound World M20.3 — Launcher & Auto-Updater
 

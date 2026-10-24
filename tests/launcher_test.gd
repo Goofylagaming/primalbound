@@ -26,7 +26,7 @@ func make_fixture_zip()->String:
 	if FileAccess.file_exists(ZIP_PATH):DirAccess.remove_absolute(ZIP_PATH)
 	var writer:=ZIPPacker.new()
 	check(writer.open(ZIP_PATH)==OK,"fixture ZIP opens")
-	for name in UpdateCatalog.EXPECTED_FILES:
+	for name in UpdateCatalog.expected_files():
 		check(writer.start_file(name)==OK,"fixture ZIP starts "+name)
 		var data:=PackedByteArray()
 		if name=="PrimalboundWorld.exe":
@@ -48,7 +48,7 @@ func run()->void:
 	check(UpdateCatalog.version_key("bad")==Vector2i(-1,-1),"invalid version fails closed")
 	var manifest:=fixture_manifest()
 	check(not UpdateCatalog.validate_manifest(manifest).is_empty(),"verified stable manifest accepted")
-	var parsed:=JSON.parse_string(JSON.stringify(manifest))
+	var parsed:Variant=JSON.parse_string(JSON.stringify(manifest))
 	check(not UpdateCatalog.validate_manifest(parsed).is_empty(),"real JSON numeric manifest fields validate after parse")
 	for key in ["channel","version","build","commit","url","sha256","size"]:
 		var bad:=manifest.duplicate(true);bad.erase(key)
@@ -69,13 +69,13 @@ func run()->void:
 	check(not UpdateCatalog.validate_zip(ZIP_PATH,"b".repeat(64)),"ZIP checksum mismatch rejected")
 	var stage:=ProjectSettings.globalize_path(STAGE_PATH)
 	check(UpdateCatalog.stage_zip(ZIP_PATH,stage),"verified flat package stages outside installation")
-	for name in UpdateCatalog.EXPECTED_FILES:check(FileAccess.file_exists(stage.path_join(name)),"staged "+name)
+	for name in UpdateCatalog.expected_files():check(FileAccess.file_exists(stage.path_join(name)),"staged "+name)
 	var script:=UpdateCatalog.apply_script_text("C:\\Games\\Primalbound",stage,ProjectSettings.globalize_path("user://updater/backup"),str(manifest.commit),12345)
 	check(script.contains("Get-Process -Id $pidToWait") and script.contains("did not exit before the update timeout"),"post-exit helper waits safely for running game")
 	check(script.contains("BUILD_COMMIT.txt") and script.contains(str(manifest.commit)),"post-exit helper verifies installed commit")
 	check(script.contains("Update failed") and script.contains("$backup"),"post-exit helper has rollback path")
 	check(script.contains("--play") and script.contains("--updated"),"successful Update & Play starts the verified game directly")
-	var launcher:=load("res://scenes/launcher.tscn").instantiate()
+	var launcher:PrimalboundLauncher=load("res://scenes/launcher.tscn").instantiate() as PrimalboundLauncher
 	add_child(launcher);await get_tree().process_frame
 	check(launcher is PrimalboundLauncher and launcher.play_button!=null and launcher.update_button!=null,"production launcher scene builds without network in regression mode")
 	launcher.remote=manifest.duplicate(true)

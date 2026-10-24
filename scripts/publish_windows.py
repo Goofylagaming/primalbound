@@ -165,7 +165,7 @@ def main():
             update = update_manifest(number, run_id, run['head_sha'], windows, tag)
             (root / UPDATE_ASSET).write_text(json.dumps(update, indent=2) + '\n', encoding='utf-8')
         entrypoint = '**PrimalboundLauncher.exe**' if launcher_release else '**PrimalboundWorld.exe**'
-        update_note = 'Future verified Stable builds can update through the launcher.\n' if launcher_release else 'This build predates the self-updater.\n'
+        update_note = 'Future verified Stable builds are offered through the launcher; updating is optional and PLAY CURRENT VERSION remains available.\n' if launcher_release else 'This build predates the self-updater.\n'
         notes.write_text(f'## Primalbound World M{display_version(number)} — Windows playtest\n\n{patch_notes}Download **{ASSET}**, extract the whole ZIP, and run {entrypoint}. No Godot installation is needed.\n\nRead PLAYTEST.txt for controls, save migration and known limits. This is a development playtest.\n\nSource and packaged Windows verification passed for build `{run["head_sha"]}`. A SHA-256 checksum is attached.\n\n{update_note}', encoding='utf-8')
         existing = next((r for r in releases if r['tag_name'] == tag), None)
         if existing is None:

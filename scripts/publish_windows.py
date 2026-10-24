@@ -100,6 +100,20 @@ def release_notes(readme_text, number):
     return '\n'.join(bullets) + '\n\n'
 
 
+
+def update_manifest(number, run_id, commit, windows, tag):
+    return {
+        'channel': 'stable',
+        'version': display_version(number),
+        'build': int(run_id),
+        'commit': commit,
+        'url': f'https://github.com/{DEST}/releases/download/{tag}/{ASSET}',
+        'sha256': hashlib.sha256(windows).hexdigest(),
+        'size': len(windows),
+        'release_url': f'https://github.com/{DEST}/releases/tag/{tag}',
+    }
+
+
 def main():
     assert os.environ.get('DOWNLOADS_TOKEN'), 'Set DOWNLOADS_TOKEN to a token with Contents write access ONLY to primalbound-downloads'
     source = api(f'repos/{SOURCE}')
@@ -169,20 +183,6 @@ def main():
     print(f'Published https://github.com/{DEST}/releases/latest')
 
 
+
 if __name__ == '__main__':
     main()
-
-
-
-def update_manifest(number, run_id, commit, windows, tag):
-    return {
-        'channel': 'stable',
-        'version': display_version(number),
-        'build': int(run_id),
-        'commit': commit,
-        'url': f'https://github.com/{DEST}/releases/download/{tag}/{ASSET}',
-        'sha256': hashlib.sha256(windows).hexdigest(),
-        'size': len(windows),
-        'release_url': f'https://github.com/{DEST}/releases/tag/{tag}',
-    }
-

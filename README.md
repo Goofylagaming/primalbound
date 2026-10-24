@@ -1,3 +1,14 @@
+# Primalbound World M29
+
+- Take on six timestamped weekly Field Contracts across Campaign, Gathering, Crafting, Sanctuary, Exploration and Mutant Hunts. Claim one reward or Claim All at the physical Mosswatch board; rewards use the existing World economy and commit atomically.
+- Protected week tracking prevents a backwards system clock from reopening or erasing a completed week. Older offline Workshop work does not count toward the new week simply because the game was opened.
+- Follow permanent Journey milestones, claim earned rewards and pin one goal to the Field Guide. The Journey Journal is available anywhere; weekly rewards remain a Mosswatch board activity.
+- M29 uses schema 290 in `user://m29_progress.json`, imports a validated M28 save without changing it, and keeps weekly event records, reward claims and Journey progress through a fresh expedition.
+
+Read docs/PLAYTEST_M29.md for weekly contracts, clock protection, Journey rewards, save migration and packaged Windows checks.
+
+---
+
 # Primalbound World M28
 
 - Build the existing Foraging, Woodcraft, Quarrying, Crafting and Combat skills to level 50, and develop Fossil Excavation. Personal field and crafting mastery advances at 50 / 250 / 1,000 successful actions; workers do not count toward mastery.

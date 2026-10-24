@@ -5,6 +5,7 @@ var party_view:=false
 var selected_party:Array=[]
 var selected_gear_creature:=""
 var selected_gear_uid:=""
+var selected_craft_tier:=1
 var preset_name:="Trail Team"
 var party_notice:=""
 
@@ -141,15 +142,23 @@ func open_companion_party()->void:
 		if result.ok:adventure.apply_party_runtime();adventure.save_progress(false)
 		open_companion_party())
 	auto_button.disabled=state.best_companion_loadout(gear_owner).is_empty()
-	_label(loadout,"CRAFT / cleared campaign tiers unlock gear",13)
+	_label(loadout,"CRAFT / choose a campaign tier",13)
+	var tier_row:=HBoxContainer.new();loadout.add_child(tier_row)
+	var tier_picker:=OptionButton.new();tier_picker.name="GearTierCategory";tier_picker.custom_minimum_size.x=250;tier_row.add_child(tier_picker)
 	for tier in range(1,11):
-		if not state.tier_unlocked(tier):
-			if tier==1:_label(loadout,"Clear campaign tier 1 to unlock companion gear.",11)
-			break
+		var tier_state:="UNLOCKED" if state.tier_unlocked(tier) else "LOCKED"
+		tier_picker.add_item("TIER %d · %s · %s"%[tier,CompanionGearCatalog.TIERS[tier-1].to_upper(),tier_state])
+	selected_craft_tier=clampi(selected_craft_tier,1,10)
+	tier_picker.select(selected_craft_tier-1)
+	tier_picker.item_selected.connect(_select_craft_tier)
+	var tier:=selected_craft_tier
+	if not state.tier_unlocked(tier):
+		_label(loadout,"LOCKED / clear campaign Tier %d to unlock its companion gear."%tier,11,PrimalPalette.AMBER_PALE).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	else:
 		var row:=HBoxContainer.new();loadout.add_child(row)
 		for slot in CompanionGearCatalog.SLOTS:
 			var template:=CompanionGearCatalog.template(CompanionGearCatalog.template_id(slot,tier))
-			var button:=_button(row,"T%d %s · %dc"%[tier,CompanionGearCatalog.SLOT_LABELS[slot],int(template.coins)],func():
+			var button:=_button(row,"%s · %dc"%[CompanionGearCatalog.SLOT_LABELS[slot],int(template.coins)],func():
 				var result:=state.craft_companion_gear(str(template.id));party_notice=str(result.reason)
 				if result.ok:adventure.save_progress(false)
 				open_companion_party())
@@ -182,6 +191,10 @@ func open_companion_party()->void:
 			var result:=state.unequip_companion(str(template.get("slot","")),gear_owner);party_notice=str(result.reason)
 			if result.ok:adventure.apply_party_runtime();adventure.save_progress(false)
 		open_companion_party())
+
+func _select_craft_tier(index:int)->void:
+	selected_craft_tier=clampi(index+1,1,10)
+	open_companion_party()
 
 func _process(delta:float)->void:
 	super._process(delta)

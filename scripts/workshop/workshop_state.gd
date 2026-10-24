@@ -45,21 +45,26 @@ func _workshop_spec(kind:String,item:String)->Dictionary:
    "duration":WorkshopCatalog.job_seconds("dressing"),"required":0}
  return {}
 
-func queue_workshop_job(kind:String,item:String)->bool:
+func queue_workshop_job(kind:String,item:String,count:int=1)->bool:
  var meta:=workshop()
  var jobs:=meta.jobs as Array
- if jobs.size()>=workshop_capacity():return _fail("Workshop queue is full. Upgrade the Workbench or wait for jobs to finish.")
+ if count<1 or count>WorkshopCatalog.MAX_BATCH:return _fail("Choose a batch between 1 and %d work orders."%WorkshopCatalog.MAX_BATCH)
+ if jobs.size()+count>workshop_capacity():return _fail("That batch needs %d free queue slots. The Lv.%d Workbench holds %d orders."%[count,workshop_level(),workshop_capacity()])
  var spec:=_workshop_spec(kind,item)
  if spec.is_empty():return _fail("Unknown Workshop recipe.")
  if frontier<=int(spec.required):return _fail("Clear campaign stage %d first."%int(spec.required))
- var cost:=spec.cost as Dictionary
- for material in cost:
-  if crafting_available(material)<int(cost[material]):return _fail("Need "+SettlementCatalog.cost_text(cost)+" across local stock + pack.")
- _spend_crafting(cost)
- var id:=int(meta.next_id);meta.next_id=id+1
- jobs.append({"id":id,"kind":kind,"item":item,"label":str(spec.label),"amount":int(spec.amount),
-  "duration":float(spec.duration),"progress":0.0,"reserved":cost.duplicate(true)})
- last_result="Work order #%d accepted: %s. Materials reserved now."%[id,spec.label]
+ var unit_cost:=spec.cost as Dictionary
+ var total_cost:Dictionary={}
+ for material in unit_cost:total_cost[material]=int(unit_cost[material])*count
+ for material in total_cost:
+  if crafting_available(material)<int(total_cost[material]):return _fail("Need "+SettlementCatalog.cost_text(total_cost)+" across local stock + pack.")
+ _spend_crafting(total_cost)
+ var first_id:=int(meta.next_id)
+ for n in range(count):
+  var id:=int(meta.next_id);meta.next_id=id+1
+  jobs.append({"id":id,"kind":kind,"item":item,"label":str(spec.label),"amount":int(spec.amount),
+   "duration":float(spec.duration),"progress":0.0,"reserved":unit_cost.duplicate(true)})
+ last_result="Queued %d x %s as work orders #%d–#%d. Materials reserved now."%[count,spec.label,first_id,int(meta.next_id)-1]
  changed.emit()
  return true
 

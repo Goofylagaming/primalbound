@@ -4,6 +4,9 @@
 - Trials use the current combat rules, party and equipment in a disposable sandbox. Bones, Coins, materials, ammunition, Aether, gear, campaign progress, first clears, DNA, set rewards and real companion health are restored when the trial ends.
 - Press Escape during a live trial to open the general menu, pause, and stop the session safely.
 - The pause menu’s Growth / Prime / Gear Guide explains campaign-tier companion gear, the Mosswatch Armoury, Auto-Equip Best, and Mutant Guardian set rewards.
+- Companion Armoury recipes are grouped behind a T1–T10 tier selector; locked tiers are marked and show the campaign clear needed to unlock them.
+- Mosswatch’s service buildings are spread out with distinct Armoury, Growth Focus, Lodge and Training Grounds landmarks, joined by clear paths.
+- Workshop crafting can queue 1, 5, or a queue-filling batch where the Workbench level allows it: Level 1 offers up to 3 orders, Level 2 up to 6, and Level 3 up to 10. Orders reserve materials together and use the queue’s existing capacity.
 - Review each session’s result, time, explorer and companion damage, healing, downs, abilities and simulated ammunition/Aether use. Assessment results are samples for comparing builds, not win odds or guaranteed outcomes; reports remain session-only.
 - M27 continues the schema-260 `user://m26_progress.json` save. It creates no M27 save and does not write practice results into campaign progress.
 

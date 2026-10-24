@@ -1,7 +1,7 @@
 class_name CompanionPartyWorld
 extends "res://scripts/mission_lodge/mission_lodge_world.gd"
 
-const ARMOURY_POSITION:=Vector3(-62,0,52)
+const ARMOURY_POSITION:=Vector3(-18,0,53)
 var armoury_point:CompanionArmouryPoint
 var party_followers:Array[PartyCompanion]=[]
 var last_combat_active:=false
@@ -28,7 +28,7 @@ func _build_zone()->void:
 	if tier!=1 or region!=0 or in_dungeon:return
 	armoury_point=CompanionArmouryPoint.new();armoury_point.kind="armoury";armoury_point.display_name="Companion Armoury / Form Party";armoury_point.position=ARMOURY_POSITION;armoury_point.adventure=self
 	zone_root.add_child(armoury_point);points.append(armoury_point)
-	var art:=MissionLodgeArt.new();art.position=ARMOURY_POSITION;zone_root.add_child(art)
+	var art:=CompanionArmouryArt.new();art.position=ARMOURY_POSITION;zone_root.add_child(art)
 
 func armoury_available()->bool:
 	return ready_for_play and not transitioning and not pending_spawn and not raid_active and not in_combat() and not get_tree().paused and tier==1 and region==0 and not in_dungeon and is_instance_valid(armoury_point) and player.global_position.distance_to(armoury_point.global_position)<=5.0 and not save_blocked

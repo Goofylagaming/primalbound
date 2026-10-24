@@ -42,10 +42,11 @@ func open_upgrades()->void:
  var row:=HBoxContainer.new();box.add_child(row)
  _button(row,"Work Orders",open_workshop)
  _button(row,"Queue Field Dressing",_queue_dressing)
+ _add_order_batch_selector(box)
  _label(box,"CRAFT now creates a timed work order and reserves its materials immediately. BUY remains instant.",12).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 
 func _queue_dressing()->void:
- adventure.craft_at_bench("dressing")
+ adventure.workshop_queue("dressing","dressing",selected_order_count)
  open_workshop()
 
 func open_workshop()->void:
@@ -54,6 +55,7 @@ func open_workshop()->void:
  var s:=adventure.fstate as WorkshopState
  workshop_header=_label(body,_workshop_note(),14,PrimalPalette.AMBER_PALE)
  workshop_header.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+ _add_order_batch_selector(body)
  var nav:=HBoxContainer.new();body.add_child(nav)
  _button(nav,"All Equipment",open_upgrades)
  _button(nav,"Ranged & Ammo",open_ranged_supply)

@@ -25,6 +25,13 @@ func _ready() -> void:
 			if (node as Label).text.contains("BETTER GEAR / QUICK GUIDE"):
 				gear_tip_found = true
 		ok = ok and gear_guide_button_found and gear_tip_found
+		world.hud.open_companion_party()
+		var tier_picker_found := false
+		for node in world.hud.modal.find_children("*","OptionButton",true,false):
+			if (node as OptionButton).name == "GearTierCategory":
+				tier_picker_found = (node as OptionButton).item_count == 10
+				break
+		ok = ok and tier_picker_found
 		world.hud.modal.hide()
 		var state := world.fstate as GrowthState
 		var owned := state.owned_creature_ids()

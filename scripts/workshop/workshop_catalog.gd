@@ -3,6 +3,7 @@ extends RefCounted
 ## M18: physical workshop queue progression.
 
 const MAX_LEVEL := 3
+const MAX_BATCH := 10
 const COMPLETED_CAPACITY := 20
 const QUEUE_CAPACITY := [0,3,6,10]
 const ACTIVE_SLOTS := [0,1,1,2]

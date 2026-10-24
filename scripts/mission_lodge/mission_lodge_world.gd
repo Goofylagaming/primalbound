@@ -2,7 +2,7 @@ extends "res://scripts/world_resources/world_resources_world.gd"
 var lodge_point:MissionLodgePoint
 var lodge_art:MissionLodgeArt
 var lodge_save_clock:=0
-const LODGE_POSITION:=Vector3(-76,0,48)
+const LODGE_POSITION:=Vector3(-82,0,47)
 
 func _build_zone()->void:
  lodge_point=null;lodge_art=null

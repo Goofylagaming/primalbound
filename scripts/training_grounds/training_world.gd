@@ -1,8 +1,8 @@
 class_name TrainingWorld
 extends "res://scripts/growth/growth_world.gd"
 
-const TRAINING_YARD_POSITION := Vector3(-43, 0, 40)
-const TRAINING_ARENA_CENTER := Vector3(-43, 0, 36)
+const TRAINING_YARD_POSITION := Vector3(18, 0, 10)
+const TRAINING_ARENA_CENTER := Vector3(18, 0, 6)
 const TRAINING_ARENA_SIZE := Vector2(18, 16)
 
 var training_point: TrainingGroundPoint
@@ -48,7 +48,35 @@ func _build_zone() -> void:
 	training_point.adventure = self
 	zone_root.add_child(training_point)
 	points.append(training_point)
+	var yard_art := TrainingGroundArt.new()
+	yard_art.position = TRAINING_YARD_POSITION + Vector3(0,0,-2)
+	zone_root.add_child(yard_art)
+	for destination in [LODGE_POSITION, ARMOURY_POSITION, NURSERY_POSITION, GROWTH_FOCUS_POSITION, GENETICS_LAB_POSITION, TRAINING_YARD_POSITION]:
+		var route: Array = [Vector3(-48,0,44),destination]
+		map_paths.append(route)
+		scenery.path_strip(route)
 	_build_training_arena_art()
+
+func _mosswatch_service_paths() -> Array:
+	var hub := Vector3(-48,0,44)
+	return [
+		[hub,LODGE_POSITION],[hub,ARMOURY_POSITION],[hub,NURSERY_POSITION],
+		[hub,GROWTH_FOCUS_POSITION],[hub,GENETICS_LAB_POSITION],[hub,TRAINING_YARD_POSITION]
+	]
+
+func _near_mosswatch_service_route(pos: Vector3, clearance: float = 9.0) -> bool:
+	if tier != 1 or region != 0 or in_dungeon:
+		return false
+	for route in _mosswatch_service_paths():
+		if pos.distance_to(Geometry3D.get_closest_point_to_segment(pos,route[0],route[1])) < clearance:
+			return true
+	return false
+
+func _near_route(pos: Vector3) -> bool:
+	return _near_mosswatch_service_route(pos) or super._near_route(pos)
+
+func placement_clear(pos: Vector3, ignore: ResourceNode = null) -> bool:
+	return not _near_mosswatch_service_route(pos,11.0) and super.placement_clear(pos,ignore)
 
 func _build_training_arena_art() -> void:
 	var floor := VisualFactory.add_box(zone_root,"TrainingArenaFloor",Vector3(TRAINING_ARENA_SIZE.x,0.045,TRAINING_ARENA_SIZE.y),TRAINING_ARENA_CENTER+Vector3(0,0.035,0),Color("78704e"))

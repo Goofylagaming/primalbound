@@ -37,6 +37,7 @@ func open_magic_supply()->void:
  var body:=_service_title("AETHER OUTFITTER / TEN-TIER CASTER GEAR")
  var s:=adventure.fstate as MagicState
  _label(body,"Crafting uses local village stock first, then your pack. High tiers also use local Arcanist components. Wands/sceptres/rods can use a focus; staves and warstaves are two-handed.",12).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+ if s is WorkshopState:_add_order_batch_selector(body)
  var recipe:=MagicCatalog.arcanist_recipe(s.active_map_id())
  var components:=s.arcane_components()
  _label(body,"ARCANIST WORKSHOP / %d/%d workers / produces %s every 60 active seconds\nStored: Aetherglass %d / Ember Resin %d / Storm Core %d / Rift Dust %d"%[s.arcanists().size(),s.arcanist_slots(),recipe.output,int(components.get("Aetherglass",0)),int(components.get("Ember Resin",0)),int(components.get("Storm Core",0)),int(components.get("Rift Dust",0))],13,PrimalPalette.AMBER_PALE).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -55,7 +56,9 @@ func open_magic_supply()->void:
    var d:=GearCatalog.item(id)
    _label(body,"%s / %s"%[d.name,MagicCatalog.MAIN_FAMILIES[d.kind].name if MagicCatalog.MAIN_FAMILIES.has(d.kind) else ("Focus" if MagicCatalog.OFF_FAMILIES.has(d.kind) else "Caster armour")],13)
    var row:=HBoxContainer.new();body.add_child(row)
-   _button(row,"Craft / "+GearCatalog.cost_text(id),func():_act("craft",id);open_magic_supply())
+   _button(row,"Craft / "+GearCatalog.cost_text(id),func():
+    if s is WorkshopState:_queue_recipe("gear",id,open_magic_supply)
+    else:_act("craft",id);open_magic_supply())
    _button(row,"Buy %dc"%int(d.price),func():_act("buy",id);open_magic_supply())
  _button(body,"Back",open_upgrades)
 

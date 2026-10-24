@@ -138,11 +138,11 @@ func _build_town()->void:
 func _refresh_workshop_board()->void:
  if is_instance_valid(workshop_board):WorkshopArt.refresh(workshop_board,fstate as WorkshopState)
 
-func workshop_queue(kind:String,item:String)->bool:
+func workshop_queue(kind:String,item:String,count:int=1)->bool:
  if not can_change_gear() or not service_near("smith"):
   player.emit_status("Approach the physical Workbench outside combat.")
   return false
- var ok:=(fstate as WorkshopState).queue_workshop_job(kind,item)
+ var ok:=(fstate as WorkshopState).queue_workshop_job(kind,item,count)
  player.emit_status((fstate as WorkshopState).last_result)
  _refresh_workshop_board()
  if ok:save_progress(false)

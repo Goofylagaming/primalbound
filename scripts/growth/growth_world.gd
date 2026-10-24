@@ -1,7 +1,7 @@
 class_name GrowthWorld
 extends "res://scripts/mutant_guardians/mutant_world.gd"
 
-const GROWTH_FOCUS_POSITION:=Vector3(-54,0,50)
+const GROWTH_FOCUS_POSITION:=Vector3(-18,0,15)
 var growth_focus:GrowthFocusPoint
 
 func _make_mission_state()->MissionLodgeState:return GrowthState.new()
@@ -18,7 +18,7 @@ func _build_zone()->void:
 	if tier!=1 or region!=0 or in_dungeon:return
 	growth_focus=GrowthFocusPoint.new();growth_focus.kind="growth_focus";growth_focus.display_name="Sanctuary Growth & Prime Focus"
 	growth_focus.position=GROWTH_FOCUS_POSITION;growth_focus.adventure=self;zone_root.add_child(growth_focus);points.append(growth_focus)
-	var art:=MissionLodgeArt.new();art.position=GROWTH_FOCUS_POSITION;zone_root.add_child(art)
+	var art:=GrowthFocusArt.new();art.position=GROWTH_FOCUS_POSITION;zone_root.add_child(art)
 
 func growth_focus_available()->bool:
 	return ready_for_play and not save_blocked and not transitioning and not pending_spawn and not raid_active and not in_combat() and not get_tree().paused and tier==1 and region==0 and not in_dungeon and is_instance_valid(growth_focus) and player.global_position.distance_to(growth_focus.global_position)<=5.0

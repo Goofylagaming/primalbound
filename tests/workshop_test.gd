@@ -28,6 +28,18 @@ func unit_tests()->void:
  check(WorkshopCatalog.queue_capacity(1)==3 and WorkshopCatalog.queue_capacity(3)==10,"Workbench queue capacity scales 3 to 10")
  check(WorkshopCatalog.active_slots(1)==1 and WorkshopCatalog.active_slots(3)==2,"Level 3 unlocks two active production slots")
  check(WorkshopCatalog.speed(2)>WorkshopCatalog.speed(1) and WorkshopCatalog.speed(3)>WorkshopCatalog.speed(2),"Workbench upgrades increase production speed")
+ check(WorkshopCatalog.MAX_BATCH==WorkshopCatalog.queue_capacity(3),"batch crafting never exceeds the Level 3 queue")
+ var batch:=WorkshopState.new();batch.frontier=1001;stock(batch,100)
+ var batch_cost:Dictionary=(GearCatalog.item("t01_dagger").cost as Dictionary).duplicate(true)
+ var stock_before:Dictionary=batch.village_stock.duplicate(true)
+ check(batch.queue_workshop_job("gear","t01_dagger",3) and batch.workshop_jobs().size()==3,"Level 1 accepts a three-order fill-queue batch")
+ for material in batch_cost:check(int(stock_before[material])-int(batch.village_stock[material])==int(batch_cost[material])*3,"batch reserves recipe materials exactly three times: "+str(material))
+ var batch_full:Dictionary=batch.snapshot()
+ check(not batch.queue_workshop_job("gear","t01_dagger",1) and batch.snapshot()==batch_full,"batch cannot overfill a queue and rejection is atomic")
+ batch.workshop().jobs=[];batch.workshop().level=2
+ check(batch.queue_workshop_job("gear","t01_dagger",5) and batch.workshop_jobs().size()==5,"Level 2 accepts a five-order batch")
+ batch.workshop().jobs=[];batch.workshop().level=3
+ check(batch.queue_workshop_job("gear","t01_dagger",10) and batch.workshop_jobs().size()==10,"Level 3 accepts a ten-order batch")
  var s:=WorkshopState.new();s.frontier=1000;stock(s)
  var cost:Dictionary=(GearCatalog.item("t01_dagger").cost as Dictionary).duplicate(true)
  var before:Dictionary=s.village_stock.duplicate(true)
@@ -140,6 +152,11 @@ func run()->void:
    check("ACTIVE 1" in world.workshop_board.text,"in-world board immediately reflects active order")
    world.hud.open_workshop();await frames(2)
    check(world.hud.workshop_view and world.hud.modal.visible and not world.hud.workshop_job_rows.is_empty(),"Workshop queue opens as visible station UI")
+   check(world.hud._order_batch_values()==[1,3],"Level 1 Workbench offers one-order and fill-queue batch choices")
+   s.workshop().level=2
+   check(world.hud._order_batch_values()==[1,5,6],"Level 2 Workbench offers 1, 5 and 6 order batches")
+   s.workshop().level=3
+   check(world.hud._order_batch_values()==[1,5,10],"Level 3 Workbench offers 1, 5 and 10 order batches")
    check(Rect2(Vector2.ZERO,Vector2(1280,720)).encloses(world.hud.modal.get_global_rect()),"Workshop interface fits 1280x720 viewport")
  world.free();await frames(2)
  print("[Primalbound World] WORKSHOP %s: %d checks completed"%["PASS" if failures.is_empty() else "FAIL",checks])

@@ -48,6 +48,8 @@ func run()->void:
 	check(UpdateCatalog.version_key("bad")==Vector2i(-1,-1),"invalid version fails closed")
 	var manifest:=fixture_manifest()
 	check(not UpdateCatalog.validate_manifest(manifest).is_empty(),"verified stable manifest accepted")
+	var parsed:=JSON.parse_string(JSON.stringify(manifest))
+	check(not UpdateCatalog.validate_manifest(parsed).is_empty(),"real JSON numeric manifest fields validate after parse")
 	for key in ["channel","version","build","commit","url","sha256","size"]:
 		var bad:=manifest.duplicate(true);bad.erase(key)
 		check(UpdateCatalog.validate_manifest(bad).is_empty(),"manifest missing "+key+" rejected")

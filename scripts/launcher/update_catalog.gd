@@ -148,7 +148,11 @@ $log = Join-Path (Split-Path $backup -Parent) 'update.log'
 function Log([string]$m) { Add-Content -LiteralPath $log -Value ((Get-Date -Format o) + ' ' + $m) }
 try {
   Log 'Waiting for Primalbound to exit.'
-  try { Wait-Process -Id $pidToWait -Timeout 60 -ErrorAction SilentlyContinue } catch {}
+  for ($i = 0; $i -lt 120; $i++) {
+    if (-not (Get-Process -Id $pidToWait -ErrorAction SilentlyContinue)) { break }
+    Start-Sleep -Milliseconds 500
+  }
+  if (Get-Process -Id $pidToWait -ErrorAction SilentlyContinue) { throw 'Primalbound did not exit before the update timeout.' }
   Start-Sleep -Milliseconds 500
   if (Test-Path -LiteralPath $backup) { Remove-Item -LiteralPath $backup -Recurse -Force }
   New-Item -ItemType Directory -Path $backup -Force | Out-Null

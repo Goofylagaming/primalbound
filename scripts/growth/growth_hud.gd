@@ -12,12 +12,15 @@ func setup(world:Node)->void:
 	for button in pause_panel.find_children("*","Button",true,false):
 		if button.text.find("Import M24")>=0:button.visible=false
 	set_status("M26 / Growth & Prime. Visit the physical Sanctuary focus in Mosswatch to review Bones upgrades or awaken eligible creatures.")
-	_button(pause_panel,"GROWTH & PRIME GUIDE",func():open_growth_guide())
+	_button(pause_panel,"GROWTH / PRIME / GEAR GUIDE",func():open_growth_guide())
 
 func open_growth_guide()->void:
 	var body:=_service_title("SANCTUARY GROWTH / PRIME")
 	_label(body,"Growth is individual. Combat and returned Lodge missions train your active companions. Bones upgrades are reviewed before any stockpile is spent.",12).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	_label(body,"Milestone bonuses come from the Growth Catalog. Prime awakening unlocks at 75% growth and costs 10 Prime Essence; it preserves genes, mutations and lineage.",12).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	_label(body,"BETTER GEAR / QUICK GUIDE",14,PrimalPalette.AMBER)
+	_label(body,"Clear a campaign tier to unlock its companion gear. At the Mosswatch Companion Armoury, craft Fang for attack, Carapace for health, or Talisman for both using Expedition Coins and materials. Equip items yourself or choose Auto-Equip Best; gear stays with its owner.",12).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	_label(body,"Mutant Guardian victories each award one guaranteed set piece. Check the Field Guide for each set’s source; collect three matching pieces for its full set effect.",12).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	_button(body,"CLOSE",func():modal.hide())
 
 func open_growth_focus()->void:

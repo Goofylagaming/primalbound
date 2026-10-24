@@ -15,6 +15,17 @@ func _ready() -> void:
 			if (node as Label).text.contains("MOSSWATCH / TRAINING GROUNDS"):
 				title_found = true
 		ok = ok and title_found
+		var gear_guide_button_found := false
+		for node in world.hud.pause_panel.find_children("*","Button",true,false):
+			if (node as Button).text == "GROWTH / PRIME / GEAR GUIDE":
+				gear_guide_button_found = true
+		world.hud.open_growth_guide()
+		var gear_tip_found := false
+		for node in world.hud.modal.find_children("*","Label",true,false):
+			if (node as Label).text.contains("BETTER GEAR / QUICK GUIDE"):
+				gear_tip_found = true
+		ok = ok and gear_guide_button_found and gear_tip_found
+		world.hud.modal.hide()
 		var state := world.fstate as GrowthState
 		var owned := state.owned_creature_ids()
 		if not owned.is_empty():

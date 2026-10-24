@@ -34,6 +34,15 @@ func _stop_training() -> void:
 	pause_panel.hide()
 	adventure.finish_training_session("Stopped by player")
 
+func _unhandled_input(event: InputEvent) -> void:
+	if adventure.training_session_active and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		modal.hide()
+		get_tree().paused = not get_tree().paused
+		pause_panel.visible = get_tree().paused
+		get_viewport().set_input_as_handled()
+		return
+	super._unhandled_input(event)
+
 func open_training_grounds() -> void:
 	if not adventure.training_yard_available():
 		adventure.player.emit_status("Approach the physical Mosswatch Training Grounds outside combat.")

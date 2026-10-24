@@ -16,6 +16,7 @@
 - Before and after each trial, compare Bones, Coins, materials, equipment, ammunition, Aether, campaign frontier, first-clear records, Mutant DNA, set drops and the real party’s health. They must remain unchanged.
 - Confirm defeated and rescued companions return to their real pre-trial state. Repeat a trial and verify it awards no campaign loot or growth XP.
 - Use the Training Grounds pause-menu shortcut during a trial to stop safely. Confirm regular combat resumes normally after the report is closed.
+- During a live trial panel, press Escape once. Confirm the general menu opens immediately and pauses the session; press Escape again to return to combat.
 
 ## Save isolation and inherited behavior
 

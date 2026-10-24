@@ -15,5 +15,25 @@ func _ready() -> void:
 			if (node as Label).text.contains("MOSSWATCH / TRAINING GROUNDS"):
 				title_found = true
 		ok = ok and title_found
+		var state := world.fstate as GrowthState
+		var owned := state.owned_creature_ids()
+		if not owned.is_empty():
+			state.frontier = 1
+			state.active_party = [str(owned[0])]
+			state.set_companion_summoned(true)
+			world.apply_party_runtime()
+			world.player.global_position = world.training_point.global_position
+			var started: Dictionary = world.start_training_session("stage:1","practice",state.active_party.duplicate(true))
+			ok = ok and bool(started.get("ok",false))
+			if bool(started.get("ok",false)):
+				var escape := InputEventKey.new();escape.keycode = KEY_ESCAPE;escape.pressed = true
+				world.hud._unhandled_input(escape)
+				var menu_opened := get_tree().paused and world.hud.pause_panel.visible and not world.hud.modal.visible
+				world.hud._unhandled_input(escape)
+				var menu_closed := not get_tree().paused and not world.hud.pause_panel.visible
+				world.finish_training_session()
+				ok = ok and menu_opened and menu_closed
+		else:
+			ok = false
 	print("[Primalbound World] M27 UI PASS: physical Training Grounds open the reached-target practice and assessment board" if ok else "FAIL: M27 physical Training Grounds UI")
 	get_tree().quit(0 if ok else 1)

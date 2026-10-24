@@ -84,7 +84,7 @@ func _ready() -> void:
 	world.finish_training_session()
 	var restored_state := not world.training_session_active and world.fstate == state and world._training_source_snapshot(state) == start_snapshot
 	ok = ok and restored_state
-	var report_ok := world.training_reports.size() == 1 and not bool(world.training_reports[0].get("won",true)) and world.training_reports[0].get("result","") == "Stopped by player"
+	var report_ok: bool = world.training_reports.size() == 1 and not bool(world.training_reports[0].get("won",true)) and str(world.training_reports[0].get("result","")) == "Stopped by player"
 	ok = ok and report_ok
 	var save_unchanged := (not FileAccess.file_exists("user://m26_progress.json") or FileAccess.get_file_as_string("user://m26_progress.json") == save_contents) and not FileAccess.file_exists("user://m27_progress.json")
 	ok = ok and save_unchanged

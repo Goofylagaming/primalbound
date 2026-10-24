@@ -62,3 +62,7 @@ still the project's generated timber structures, not this village pack.
 ## M7 equipment
 
 Swords, spears, shields and segmented armour geometry in scripts/equipment/gear_visual.gd are original procedural prototype assets. They attach to the existing licensed KayKit character rig. No additional external models or textures were added.
+
+## M24 music
+
+The Sanctuary, exploration and combat loops in `assets/music/m24_*.wav` are original algorithmic compositions rendered from synthesized tones by `tools/generate_m24_music.ps1`. They contain no third-party recordings, samples or external audio assets and are cleared for redistribution with Primalbound.

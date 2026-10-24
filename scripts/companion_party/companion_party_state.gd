@@ -15,6 +15,9 @@ var party_presets:Array=[]
 var companion_gear:Dictionary={"next_uid":1,"items":{}}
 var stamina:Dictionary={"value":STAMINA_CAP,"updated_at":0.0}
 
+func creature_gene_ids()->Array:return []
+func creature_mutation_ids()->Array:return []
+
 func _init()->void:
 	super()
 	_migrate_legacy_creatures()
@@ -347,7 +350,7 @@ func restore(data:Dictionary)->void:
 	super.restore(data)
 	var raw:Variant=data.get("creatures",{})
 	if raw is Dictionary:
-		var normalized:=CreatureRecordNormalizer.normalize_records(raw)
+		var normalized:=CreatureRecordNormalizer.normalize_records(raw,creature_gene_ids(),creature_mutation_ids())
 		creatures=normalized if not normalized.is_empty() or raw.is_empty() else {}
 	else:creatures={}
 	if creatures.is_empty():_migrate_legacy_creatures()

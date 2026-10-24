@@ -1,3 +1,4 @@
+class_name NurseryWorld
 extends "res://scripts/companion_party/companion_party_world.gd"
 
 const NURSERY_POSITION:=Vector3(-68,0,60)

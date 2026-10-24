@@ -7,6 +7,9 @@ const MAX_FAVOURITES:=NurseryCatalog.FAVOURITE_CAP
 
 var nursery:Dictionary={"level":0,"eggs":[],"favourites":[],"total_hatched":0}
 
+func creature_gene_ids()->Array:return NurseryCatalog.gene_ids()
+func creature_mutation_ids()->Array:return NurseryCatalog.mutation_ids()
+
 func level(skill:String)->int:
 	if skill=="Foraging":return mini(30,1+int(xp.get(skill,0))/50)
 	return super.level(skill)

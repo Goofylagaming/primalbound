@@ -1,3 +1,16 @@
+# Primalbound World M24
+
+- Research six Web-parity hybrid blueprints at the physical Genetics Lab beside Mosswatch Sanctuary. Each preview shows its Guardian source, campaign unlock, role, base profile, ability and exact DNA, Mutation Shard and Bones costs.
+- Forge a hybrid into a normal owned companion record at 25% growth, with full health and standard companion gear support. Hybrids cannot enter ordinary Nursery breeding, and each species can be owned once.
+- M24 progress uses a separate schema-240 save. Import M23 or earlier progress without changing its source. Migrated profiles start with zero mutant DNA; each forge stays locked until its matching Mutant Guardian DNA is recovered in M25.
+- Use the six hybrid abilities in combat: Twin Fang Barrage, Predator Veil, Venom Tide, Iron Carapace, Rift Frenzy and Shattering Howl. Their cooldowns, damage and status effects use visible gameplay feedback.
+- Hear original Sanctuary, exploration and combat music with smooth context crossfades. Set independent music and sound-effects volumes or mute either channel; preferences persist across restarts and verified updates.
+- The verified launcher keeps updates optional, verifies downloads before staging them and keeps M24 saves and audio preferences outside the installed game files.
+
+Read docs/PLAYTEST_M24.md for Genetics Lab, hybrid, migration and music checks.
+
+---
+
 # Primalbound World M23.1
 
 - M23.1 simplifies the Nursery shelter's stone props for reliable packaged Windows rendering and shutdown.

@@ -1,6 +1,16 @@
 extends Node
 
 func _ready() -> void:
+	for mode in ["genetics-test", "genetics-reload", "genetics-clock", "genetics-ui", "hybrid-abilities-test"]:
+		if OS.get_cmdline_user_args().has("--"+mode):
+			var path: String = "res://tests/" + mode.replace("-", "_") + ".gd"
+			var runner := load(path) as Script
+			if runner == null or not runner.can_instantiate():
+				push_error("Cannot start test: " + path)
+				get_tree().quit(1)
+				return
+			add_child(runner.new())
+			return
 	for mode in ["nursery-test", "nursery-reload", "nursery-clock", "nursery-ui", "companion-party-test", "companion-party-reload", "companion-party-clock", "companion-party-ui", "mission-lodge-ui", "mission-lodge-test", "mission-lodge-reload", "mission-lodge-clock", "launcher-test", "world-resources-test", "world-resources-reload", "world-resources-maps", "world-polish-test", "world-polish-reload", "living-bestiary-test", "living-bestiary-reload", "field-guide-test", "field-guide-reload", "field-guide-capture", "workshop-test", "workshop-reload", "workshop-capture", "magic-test", "magic-reload", "magic-capture", "ranged-test", "ranged-reload", "ranged-capture", "frontier-stronghold-test", "frontier-stronghold-reload", "frontier-stronghold-capture", "frontier-siege-test", "frontier-siege-reload", "frontier-siege-capture", "frontier-trade-test", "frontier-trade-reload", "frontier-trade-capture", "frontier-home-test", "frontier-home-reload", "frontier-home-capture", "settlement-test", "settlement-reload", "settlement-capture", "homestead-test", "homestead-reload", "homestead-capture", "wasd-test", "riding-test", "riding-reload", "riding-capture", "squad-test", "squad-reload", "squad-capture", "gear-test", "gear-reload", "gear-capture", "expedition-test", "expedition-reload", "expedition-capture", "expedition-travel-test"]:
 		if OS.get_cmdline_user_args().has("--"+mode):
 			var path: String = "res://tests/" + mode.replace("-", "_") + ".gd"
@@ -38,6 +48,6 @@ func _ready() -> void:
 	elif OS.get_cmdline_user_args().has("--capture"):
 		add_child(load("res://tests/capture.gd").new())
 	elif OS.get_cmdline_user_args().has("--play"):
-		add_child(load("res://scenes/companion_party.tscn").instantiate())
+		add_child(load("res://scenes/genetics_lab.tscn").instantiate())
 	else:
 		add_child(load("res://scenes/launcher.tscn").instantiate())

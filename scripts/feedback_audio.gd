@@ -48,6 +48,7 @@ func play(kind: String, volume := -14.0) -> void:
 		return
 	var sound := AudioStreamPlayer.new()
 	sound.stream = sounds[kind]
+	if AudioServer.get_bus_index("SFX")>=0:sound.bus="SFX"
 	sound.volume_db = volume
 	add_child(sound)
 	sound.finished.connect(sound.queue_free)

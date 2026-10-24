@@ -10,12 +10,18 @@ const LEGACY := {
 
 static func valid_species(id:String)->bool:
 	if id in ["world-velociraptor", "tyrannosaurus", "world-austroraptor"]: return true
+	if id in GeneticsCatalog.species_ids():return true
 	return id in FieldGuideCatalog.ORDER
 
 static func legacy_species(id:String)->String:
 	return str(LEGACY.get(id,{}).get("species_id",""))
 
 static func profile(id:String)->Dictionary:
+	var hybrid:=GeneticsCatalog.hybrid(id)
+	if not hybrid.is_empty():
+		hybrid.attack_interval=float(hybrid.interval);hybrid.move_speed=float(hybrid.speed)
+		hybrid.abilities=[str(hybrid.ability_name)]
+		return hybrid
 	for legacy_id in LEGACY:
 		if str(LEGACY[legacy_id].species_id)!=id:continue
 		var legacy:Dictionary=LEGACY[legacy_id].duplicate(true)

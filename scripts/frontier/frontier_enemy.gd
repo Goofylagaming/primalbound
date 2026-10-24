@@ -4,6 +4,9 @@ var stage := 1
 var dungeon_room := -1
 var hit_damage := 3.0
 var configured_hp := 40.0
+var hybrid_slow_multiplier:=1.0
+var hybrid_status_remaining:=0.0
+var hybrid_damage_multiplier:=1.0
 
 func _ready() -> void:
 	super._ready()
@@ -13,6 +16,8 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if dead or not is_instance_valid(adventure) or adventure.transitioning: return
 	var explorer: PlayerController = adventure.player
+	hybrid_status_remaining=maxf(0.0,hybrid_status_remaining-delta)
+	if hybrid_status_remaining<=0:hybrid_slow_multiplier=1.0;hybrid_damage_multiplier=1.0
 	label.text = display_name+"\n%d / %d HP" % [ceili(health),ceili(max_health)]
 	cooldown = maxf(0,cooldown-delta)
 	visual.locomotion(Vector2(velocity.x,velocity.z).length())
@@ -29,7 +34,7 @@ func _physics_process(delta: float) -> void:
 		melee_clock -= delta
 		if melee_clock <= 0:
 			melee_pending = false
-			if engaged and distance < 2.6: explorer.take_damage(hit_damage,self)
+			if engaged and distance < 2.6: explorer.take_damage(hit_damage*hybrid_damage_multiplier,self)
 	var desired := Vector3.ZERO
 	path_refresh -= delta
 	if path_refresh <= 0:
@@ -43,7 +48,7 @@ func _physics_process(delta: float) -> void:
 				if windup<=0:
 					warning_ring.hide()
 					if explorer.global_position.distance_to(stomp_position)<3.3:
-						explorer.take_area_damage(hit_damage*2,self)
+						explorer.take_area_damage(hit_damage*2*hybrid_damage_multiplier,self)
 					stomp_cooldown = 6.0
 			elif stomp_cooldown<=0:
 				windup = 1.8
@@ -54,7 +59,7 @@ func _physics_process(delta: float) -> void:
 				explorer.emit_status("GUARDIAN STOMP! Move outside the orange circle.")
 		if windup <= 0:
 			if distance>2:
-				desired = WorldNavigation.direction(self,agent)*(2.7 if boss else 3.2)*movement_multiplier()
+				desired = WorldNavigation.direction(self,agent)*(2.7 if boss else 3.2)*effective_movement_multiplier()
 			elif cooldown<=0:
 				cooldown = 1.3
 				var facing := explorer.global_position-global_position
@@ -63,7 +68,7 @@ func _physics_process(delta: float) -> void:
 				melee_pending = true
 				melee_clock = 0.3
 	elif global_position.distance_to(home)>0.3:
-		desired = WorldNavigation.direction(self,agent)*3*movement_multiplier()
+		desired = WorldNavigation.direction(self,agent)*3*effective_movement_multiplier()
 	velocity.x = desired.x
 	velocity.z = desired.z
 	velocity.y = -0.1 if is_on_floor() else velocity.y-24*delta
@@ -93,3 +98,11 @@ func defeat() -> void:
 # Later milestones can add status effects without replacing retained enemy rules.
 func movement_multiplier() -> float:
 	return 1.0
+
+func effective_movement_multiplier()->float:return movement_multiplier()*hybrid_slow_multiplier
+
+func apply_hybrid_status(duration:float,damage_reduction:float,slow:float)->void:
+	if dead:return
+	hybrid_status_remaining=maxf(hybrid_status_remaining,duration)
+	hybrid_damage_multiplier=minf(hybrid_damage_multiplier,1.0-clampf(damage_reduction,0.0,0.8))
+	hybrid_slow_multiplier=minf(hybrid_slow_multiplier,1.0-clampf(slow,0.0,0.8))

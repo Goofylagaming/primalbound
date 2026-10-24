@@ -10,9 +10,13 @@ var maximum_health:=100
 var downed:=false
 var equipment_attack_pct:=0.0
 var equipment_health_pct:=0.0
+var hybrid_ability:HybridAbilityController
+var hybrid_shield:MeshInstance3D
 
 func configure_record(record:Dictionary,slot_index:int,owner_state:CompanionPartyState,anchor:Node3D=null)->void:
 	creature_record=record.duplicate(true);creature_id=str(record.get("id","ember"));party_slot=slot_index
+	hybrid_ability=null
+	if str(record.get("origin",""))=="hybrid":hybrid_ability=HybridAbilityController.new(str(record.get("species_id","")).trim_prefix("hybrid-"))
 	formation_anchor=anchor
 	var profile:=WorldCreatureRegistry.profile(str(record.get("species_id","world-velociraptor")))
 	var legacy:=str(record.get("legacy_companion_id",""))
@@ -59,6 +63,7 @@ func follow_destination(fighting:bool,enemy:Node3D)->Vector3:
 
 func take_damage(amount:float,_direct:bool=true)->void:
 	if downed or amount<=0:return
+	if hybrid_ability!=null and hybrid_ability.carapace_remaining>0:amount*=0.5
 	health=maxi(0,health-roundi(amount))
 	if health<=0:
 		downed=true;pending_hit=null;attack_cooldown=0;velocity=Vector3.ZERO;set_summoned(false,false)
@@ -74,8 +79,23 @@ func _sync_health()->void:
 		state.set_creature_health(creature_id,clampi(roundi(float(health)*saved_max/float(maxi(1,maximum_health))),0,saved_max))
 
 func _physics_process(delta:float)->void:
+	if hybrid_ability!=null:hybrid_ability.tick(delta)
 	if downed:
 		pending_hit=null;velocity=Vector3.ZERO
 		if is_instance_valid(_visual_root):_visual_root.locomotion(0)
 		return
+	var target:=player.combat_target as FrontierEnemy if is_instance_valid(player) else null
+	var before_damage:=float(target.damage_from_companion) if is_instance_valid(target) else 0.0
+	var base_attack:=attack_power
+	if hybrid_ability!=null and hybrid_ability.veil_bonus_ready:attack_power*=1.6
 	super._physics_process(delta)
+	if hybrid_ability!=null:
+		if is_instance_valid(target) and float(target.damage_from_companion)>before_damage:hybrid_ability.consume_veil_bonus()
+		attack_power=base_attack
+
+func show_hybrid_shield(duration:float)->void:
+	if not is_instance_valid(hybrid_shield):
+		hybrid_shield=MeshInstance3D.new();var sphere:=SphereMesh.new();sphere.radius=1.4;sphere.height=2.8
+		hybrid_shield.mesh=sphere;hybrid_shield.material_override=PrimalPalette.material(Color("86cfd0"));hybrid_shield.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;add_child(hybrid_shield)
+	hybrid_shield.position.y=1.35;hybrid_shield.scale=Vector3.ONE*1.45;hybrid_shield.show()
+	var timer:=get_tree().create_timer(maxf(0.1,duration));timer.timeout.connect(func():if is_instance_valid(hybrid_shield):hybrid_shield.hide())

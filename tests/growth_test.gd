@@ -34,15 +34,22 @@ func _ready()->void:
 	var xp_before:=state.growth_xp("ember");state.award_growth_xp("combat")
 	ok=ok and state.growth_xp("ember")==xp_before+GrowthCatalog.xp_for_event("combat")
 	var m25:=MutantState.new().snapshot();m25.version=MutantSave.MUTANT_VERSION
-	ok=ok and MutantSave.valid(m25)
+	if not MutantSave.valid(m25):
+		print("FAIL: M25 test fixture was rejected")
+		get_tree().quit(1);return
 	var source_path:="user://m25_progress.json"
-	ok=ok and MutantSave.new().write_save(m25,source_path)
+	if not MutantSave.new().write_save(m25,source_path):
+		print("FAIL: M25 test fixture write was rejected: "+MutantSave.new().last_error)
+		get_tree().quit(1);return
 	var source_before:=FileAccess.get_file_as_string(source_path)
-	var migrated:=GrowthSave.new().load_save()
-	ok=ok and GrowthSave.valid(migrated) and int(migrated.version)==GrowthSave.GROWTH_VERSION
+	var growth_store:=GrowthSave.new();var migrated:=growth_store.load_save()
+	if not GrowthSave.valid(migrated):
+		print("FAIL: M25 migration was rejected: "+growth_store.last_error)
+		get_tree().quit(1);return
+	ok=ok and int(migrated.version)==GrowthSave.GROWTH_VERSION
 	var original:=MutantSave.new().load_save(source_path)
 	ok=ok and MutantSave.valid(original) and int(original.version)==MutantSave.MUTANT_VERSION and FileAccess.get_file_as_string(source_path)==source_before
-	var invalid:=migrated.duplicate(true);invalid.state.growth_training_xp.ember=-1
+	var invalid:=migrated.duplicate(true);invalid["state"]["growth_training_xp"]["ember"]=-1
 	ok=ok and not GrowthSave.valid(invalid)
 	var persisted:=GrowthState.new();persisted.restore(state.snapshot())
 	var separate_path:="user://m26_separate_process.json"

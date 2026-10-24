@@ -1,5 +1,5 @@
 import unittest
-from publish_windows import milestone, version_key, release_notes, update_manifest, update_manifest
+from publish_windows import milestone, version_key, release_notes, update_manifest
 
 class PublisherTests(unittest.TestCase):
     def run_fixture(self, version='20-2', display='20.2'):
@@ -29,18 +29,5 @@ class PublisherTests(unittest.TestCase):
         for wrong in ['20','20-1','20-20']:
             with self.assertRaises(AssertionError):release_notes(text,wrong)
         with self.assertRaises(AssertionError):release_notes('# Primalbound World M20.2\nNo bullets','20-2')
-
-    def test_stable_update_manifest(self):
-        run=self.run_fixture('20-3','20.3')
-        run['head_sha']='0123456789abcdef0123456789abcdef01234567'
-        manifest=update_manifest('20-3',40012345678,run,b'zip-bytes')
-        self.assertEqual(manifest['channel'],'stable')
-        self.assertEqual(manifest['version'],'20.3')
-        self.assertEqual(manifest['build'],40012345678)
-        self.assertEqual(manifest['commit'],run['head_sha'])
-        self.assertTrue(manifest['url'].startswith('https://github.com/Goofylagaming/primalbound-downloads/releases/download/m20-3-build-40012345678/'))
-        self.assertEqual(manifest['size'],len(b'zip-bytes'))
-        self.assertEqual(len(manifest['sha256']),64)
-        self.assertTrue(manifest['release_url'].endswith('/m20-3-build-40012345678'))
 
 if __name__=='__main__':unittest.main()

@@ -12,7 +12,7 @@ import zipfile
 
 SOURCE = 'Goofylagaming/primalbound'
 DEST = 'Goofylagaming/primalbound-downloads'
-ASSET = 'PrimalboundWorld-Windows.zip'
+ASSET = 'PrimalboundWorld-Windows.zip'\nUPDATE_ASSET = 'update.json'
 
 
 def gh(*args, public=False, binary=False):
@@ -55,9 +55,12 @@ def validate(windows, verification, number, commit):
     assert manifest['source_suites'] > 0, 'No source verification'
     assert manifest['windows_suites'] == manifest['source_suites'], 'Incomplete Windows verification'
     assert manifest['artifacts'][f'PrimalboundWorld-Windows-M{number}.zip'] == hashlib.sha256(windows).hexdigest(), 'ZIP checksum mismatch'
+    launcher_required = version_key(number) >= (20, 3)
     allowed = {'PrimalboundWorld.exe', 'README.txt', 'PLAYTEST.txt', 'BUILD_COMMIT.txt',
                'SHA256SUMS.txt', 'TEST_RESULTS.txt', 'THIRD_PARTY_NOTICES.txt',
                'ASSET_CREDITS.txt', 'KAYKIT_LICENSE.txt', 'QUATERNIUS_LICENSE.txt', 'KAYKIT_DUNGEON_LICENSE.txt'}
+    if launcher_required:
+        allowed.add('PrimalboundLauncher.exe')
     with zipfile.ZipFile(io.BytesIO(windows)) as z:
         assert len(z.namelist()) == len(set(z.namelist())), 'Duplicate ZIP entries'
         assert set(z.namelist()) == allowed, 'Unexpected files in public ZIP'
@@ -69,7 +72,14 @@ def validate(windows, verification, number, commit):
         assert exe[:2] == b'MZ' and len(exe) > 1000000, 'Invalid Windows executable'
         digest = hashlib.sha256(exe).hexdigest()
         assert digest == manifest['exe_sha256'], 'Executable checksum mismatch'
-        assert z.read('SHA256SUMS.txt').decode().split()[0] == digest, 'Embedded checksum mismatch'
+        sums = z.read('SHA256SUMS.txt').decode()
+        assert sums.split()[0] == digest, 'Embedded checksum mismatch'
+        if launcher_required:
+            launcher = z.read('PrimalboundLauncher.exe')
+            assert launcher[:2] == b'MZ' and len(launcher) > 4096, 'Invalid Windows launcher'
+            launcher_digest = hashlib.sha256(launcher).hexdigest()
+            assert manifest.get('launcher_sha256') == launcher_digest, 'Launcher checksum mismatch'
+            assert launcher_digest in sums, 'Embedded launcher checksum missing'
 
 
 def download(artifact, inner_name):
@@ -135,14 +145,26 @@ def main():
         (root / ASSET).write_bytes(windows)
         (root / 'SHA256SUMS.txt').write_text(hashlib.sha256(windows).hexdigest() + '  ' + ASSET + '\n')
         notes = root / 'notes.md'
-        notes.write_text(f'## Primalbound World M{display_version(number)} — Windows playtest\n\n{patch_notes}Download **{ASSET}**, extract the whole ZIP, and run **PrimalboundWorld.exe**. No Godot installation is needed.\n\nRead PLAYTEST.txt for controls, save migration and known limits. This is a development playtest.\n\nSource and packaged Windows verification passed for build `{run["head_sha"]}`. A SHA-256 checksum is attached.\n\nUpdates replace the latest download link; existing installations do not update themselves.\n', encoding='utf-8')
+        launcher_release = version_key(number) >= (20, 3)
+        if launcher_release:
+            update = update_manifest(number, run_id, run['head_sha'], windows, tag)
+            (root / UPDATE_ASSET).write_text(json.dumps(update, indent=2) + '\n', encoding='utf-8')
+        entrypoint = '**PrimalboundLauncher.exe**' if launcher_release else '**PrimalboundWorld.exe**'
+        update_note = 'Future verified Stable builds can update through the launcher.\n' if launcher_release else 'This build predates the self-updater.\n'
+        notes.write_text(f'## Primalbound World M{display_version(number)} — Windows playtest\n\n{patch_notes}Download **{ASSET}**, extract the whole ZIP, and run {entrypoint}. No Godot installation is needed.\n\nRead PLAYTEST.txt for controls, save migration and known limits. This is a development playtest.\n\nSource and packaged Windows verification passed for build `{run["head_sha"]}`. A SHA-256 checksum is attached.\n\n{update_note}', encoding='utf-8')
         existing = next((r for r in releases if r['tag_name'] == tag), None)
         if existing is None:
             gh('release', 'create', tag, '--repo', DEST, '--draft', '--title', f'Primalbound World M{display_version(number)} — Windows playtest', '--notes-file', str(notes), public=True)
-        gh('release', 'upload', tag, str(root / ASSET), str(root / 'SHA256SUMS.txt'), '--repo', DEST, '--clobber', public=True)
+        upload_files = [str(root / ASSET), str(root / 'SHA256SUMS.txt')]
+        if version_key(number) >= (20, 3):
+            upload_files.append(str(root / UPDATE_ASSET))
+        gh('release', 'upload', tag, *upload_files, '--repo', DEST, '--clobber', public=True)
         release = next((item for item in api(f'repos/{DEST}/releases?per_page=100', public=True) if item['tag_name'] == tag), None)
         assert release is not None, 'Release draft was not found'
-        assert {ASSET, 'SHA256SUMS.txt'} <= {a['name'] for a in release['assets']}, 'Missing release assets'
+        required_assets = {ASSET, 'SHA256SUMS.txt'}
+        if version_key(number) >= (20, 3):
+            required_assets.add(UPDATE_ASSET)
+        assert required_assets <= {a['name'] for a in release['assets']}, 'Missing release assets'
         gh('release', 'edit', tag, '--repo', DEST, '--draft=false', '--latest', public=True)
     print(f'Published https://github.com/{DEST}/releases/latest')
 
@@ -150,4 +172,17 @@ def main():
 if __name__ == '__main__':
     main()
 
+
+
+def update_manifest(number, run_id, commit, windows, tag):
+    return {
+        'channel': 'stable',
+        'version': display_version(number),
+        'build': int(run_id),
+        'commit': commit,
+        'url': f'https://github.com/{DEST}/releases/download/{tag}/{ASSET}',
+        'sha256': hashlib.sha256(windows).hexdigest(),
+        'size': len(windows),
+        'release_url': f'https://github.com/{DEST}/releases/tag/{tag}',
+    }
 

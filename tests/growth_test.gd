@@ -1,0 +1,49 @@
+extends Node
+
+func _ready()->void:
+	var ok:=true
+	var milestones:=GrowthCatalog.milestone_bonuses(25)
+	ok=ok and milestones.attack_pct==4 and milestones.health_pct==17 and GrowthCatalog.PRIME_ESSENCE_COST==10
+	var state:=GrowthState.new();state.active_party=["ember"]
+	state.creature_wallet.bones=100000
+	var quote:=state.quote_growth("ember",1)
+	ok=ok and quote.ok and int(quote.cost)==110
+	var upgraded:=state.apply_growth_quote(quote,str(quote.token))
+	ok=ok and upgraded.ok and int(state.creatures.ember.growth)==2 and state.wallet_count("bones")==99890
+	var stale:=state.quote_growth("ember",1);state.frontier+=1
+	var stale_result:=state.apply_growth_quote(stale,str(stale.token))
+	ok=ok and not stale_result.ok and int(state.creatures.ember.growth)==2
+	state.frontier-=1
+	var all_quote:=state.quote_upgrade_all(10);state.creature_wallet.bones=0
+	var insufficient:=state.apply_growth_quote(all_quote,str(all_quote.token))
+	ok=ok and all_quote.ok and not insufficient.ok and int(state.creatures.ember.growth)==2
+	state.creature_wallet.bones=100000;state.creature_wallet.prime_essence=10
+	var record_before:Dictionary=state.creatures.ember.duplicate(true)
+	state.creatures.ember.growth=74
+	var locked_prime:=state.awaken_prime("ember",state.prime_review_token("ember"))
+	ok=ok and not locked_prime.ok and state.wallet_count("prime_essence")==10
+	state.creatures.ember.growth=75
+	var genes_before:Variant=state.creatures.ember.genes.duplicate(true);var mutations_before:Variant=state.creatures.ember.mutations.duplicate(true)
+	var parents_before:Variant=state.creatures.ember.parents.duplicate(true);var generation_before:=int(state.creatures.ember.generation)
+	var prime:=state.awaken_prime("ember",state.prime_review_token("ember"))
+	ok=ok and prime.ok and state.creatures.ember.prime and state.wallet_count("prime_essence")==0
+	ok=ok and genes_before==state.creatures.ember.genes and mutations_before==state.creatures.ember.mutations and parents_before==state.creatures.ember.parents and generation_before==int(state.creatures.ember.generation) and record_before.has("origin")
+	var xp_before:=state.growth_xp("ember");state.award_growth_xp("combat")
+	ok=ok and state.growth_xp("ember")==xp_before+GrowthCatalog.xp_for_event("combat")
+	var m25:=MutantState.new().snapshot();m25.version=MutantSave.MUTANT_VERSION
+	ok=ok and MutantSave.valid(m25)
+	var source_path:="user://m25_progress.json"
+	ok=ok and MutantSave.new().write_save(m25,source_path)
+	var source_before:=FileAccess.get_file_as_string(source_path)
+	var migrated:=GrowthSave.new().load_save()
+	ok=ok and GrowthSave.valid(migrated) and int(migrated.version)==GrowthSave.GROWTH_VERSION
+	var original:=MutantSave.new().load_save(source_path)
+	ok=ok and MutantSave.valid(original) and int(original.version)==MutantSave.MUTANT_VERSION and FileAccess.get_file_as_string(source_path)==source_before
+	var invalid:=migrated.duplicate(true);invalid.state.growth_training_xp.ember=-1
+	ok=ok and not GrowthSave.valid(invalid)
+	var persisted:=GrowthState.new();persisted.restore(state.snapshot())
+	var separate_path:="user://m26_separate_process.json"
+	var separate_data:=persisted.snapshot();separate_data.version=GrowthSave.GROWTH_VERSION
+	ok=ok and GrowthSave.new().write_save(separate_data,separate_path)
+	print("[Primalbound World] M26 GROWTH PASS: milestones, quotes, atomic spending, Prime, XP and safe migration" if ok else "FAIL: M26 growth and migration")
+	get_tree().quit(0 if ok else 1)

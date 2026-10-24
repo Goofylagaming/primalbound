@@ -25,6 +25,7 @@ func configure_record(record:Dictionary,slot_index:int,owner_state:CompanionPart
 	var legacy:=str(record.get("legacy_companion_id",""))
 	if not legacy.is_empty():profile["visual_role"]=str(CompanionCatalog.profile(legacy).get("visual_role","raptor"))
 	var growth:=float(record.get("growth",50));var growth_multiplier:=0.75+growth*0.005
+	var growth_bonus:=GrowthCatalog.milestone_bonuses(int(growth))
 	var gene_bonus:=NurseryCatalog.gene_multiplier(record.get("genes",[]))
 	var mutation_bonus:=NurseryCatalog.mutation_multiplier(record.get("mutations",[]),bool(record.get("prime",false)))
 	equipment_attack_pct=0.0;equipment_health_pct=0.0;equipped_sets={};direct_set_hits=0;lifebloom_cooldown=0.0
@@ -41,10 +42,12 @@ func configure_record(record:Dictionary,slot_index:int,owner_state:CompanionPart
 	profile["id"]=creature_id;profile["name"]=str(record.get("display_name",profile.get("name",creature_id)))
 	profile["species"]=str(profile.get("name","Companion"));profile["role"]="Sanctuary Companion"
 	var campaign_scale:=float(owner_state.power_scale()) if owner_state!=null else 1.0
-	profile["damage"]=float(profile.get("attack",10.0))*growth_multiplier*campaign_scale*(1.0+equipment_attack_pct/100.0)*float(gene_bonus.attack)*float(mutation_bonus.attack)
+	var prime_attack:=1.0+GrowthCatalog.PRIME_ATTACK_BONUS if bool(record.get("prime",false)) else 1.0
+	var prime_health:=1.0+GrowthCatalog.PRIME_HEALTH_BONUS if bool(record.get("prime",false)) else 1.0
+	profile["damage"]=float(profile.get("attack",10.0))*growth_multiplier*(1.0+float(growth_bonus.attack_pct)/100.0)*prime_attack*campaign_scale*(1.0+equipment_attack_pct/100.0)*float(gene_bonus.attack)*float(mutation_bonus.attack)
 	profile["move_speed"]=float(profile.get("move_speed",6.0));profile["attack_interval"]=float(profile.get("attack_interval",1.0))
 	var base_hp:=int(record.get("max_health",WorldCreatureRegistry.base_health(str(record.get("species_id","world-velociraptor")))))
-	maximum_health=maxi(1,roundi(float(base_hp)*growth_multiplier*(1.0+equipment_health_pct/100.0)*float(gene_bonus.health)*float(mutation_bonus.health)))
+	maximum_health=maxi(1,roundi(float(base_hp)*growth_multiplier*(1.0+float(growth_bonus.health_pct)/100.0)*prime_health*(1.0+equipment_health_pct/100.0)*float(gene_bonus.health)*float(mutation_bonus.health)))
 	health=mini(maximum_health,roundi(float(record.get("health",maximum_health))*float(maximum_health)/float(maxi(1,base_hp))))
 	downed=health<=0
 	super.configure_profile(profile)
@@ -52,7 +55,9 @@ func configure_record(record:Dictionary,slot_index:int,owner_state:CompanionPart
 	if slot_index>0:follow_offset=Vector3.ZERO
 	if not downed:set_summoned(true,slot_index>0)
 	else:set_summoned(false,false)
-	if _visual_root!=null:_visual_root.scale=Vector3.ONE*(1.45 if str(profile.get("body","small"))=="large" else 1.0)
+	if _visual_root!=null:
+		var safe_growth_scale:=clampf(GrowthCatalog.body_scale(int(growth),bool(record.get("prime",false))),0.96,1.25)
+		_visual_root.scale=Vector3.ONE*(1.45 if str(profile.get("body","small"))=="large" else 1.0)*safe_growth_scale
 	update_collision()
 
 static func _formation_offset(slot:int,body:String)->Vector3:

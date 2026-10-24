@@ -1,3 +1,15 @@
+# Primalbound World M26
+
+- Grow each Sanctuary companion through twelve catalogued milestones. Earn individual growth training from active-party combat, Guardian wins, Mutant wins and returned Lodge missions; derived attack and health bonuses do not rewrite base stats or lineage.
+- Review Bones growth orders at the physical Growth & Prime Focus in Mosswatch. Each percent costs the current growth value × 110 Bones. Single-creature +1%/+10% orders and atomic Upgrade All reviews reject stale quotes and avoid partial spending.
+- Awaken an eligible creature at 75% growth for 10 Prime Essence. Prime is recorded per creature and adds +15% attack/+20% health; genes, mutations and lineage stay intact.
+- Body visuals scale within safe size classes while collision dimensions remain unchanged. Juvenile, adolescent, adult, mature/Prime-capable and fully grown status is shown in the Sanctuary review.
+- M26 uses its own schema-260 save at `user://m26_progress.json`, imports M25 progress without modifying the M25 source save, and stores training XP per owned creature. The existing optional verified updater and separate save directory remain in use.
+
+Read docs/PLAYTEST_M26.md for growth, Bones review, Prime awakening, migration and updater checks.
+
+---
+
 # Primalbound World M25
 
 - Challenge six data-driven Mutant Guardians from separate physical lairs beside their home-region landmarks. The ordinary landmark survey remains available; each lair has its own frontier and earned-tier gate.

@@ -33,9 +33,13 @@ func _ready()->void:
 	ok=ok and genes_before==state.creatures.ember.genes and mutations_before==state.creatures.ember.mutations and parents_before==state.creatures.ember.parents and generation_before==int(state.creatures.ember.generation) and record_before.has("origin")
 	var xp_before:=state.growth_xp("ember");state.award_growth_xp("combat")
 	ok=ok and state.growth_xp("ember")==xp_before+GrowthCatalog.xp_for_event("combat")
-	var m25:=MutantState.new().snapshot();m25.version=MutantSave.MUTANT_VERSION
+	var m24:=GeneticsState.new().snapshot();m24.version=GeneticsSave.GENETICS_VERSION
+	if not GeneticsSave.valid(m24):
+		print("FAIL: M24 test fixture was rejected")
+		get_tree().quit(1);return
+	var m25:=MutantSave.migrate_m24(m24)
 	if not MutantSave.valid(m25):
-		print("FAIL: M25 test fixture was rejected")
+		print("FAIL: M25 test fixture migration was rejected")
 		get_tree().quit(1);return
 	var source_path:="user://m25_progress.json"
 	if not MutantSave.new().write_save(m25,source_path):

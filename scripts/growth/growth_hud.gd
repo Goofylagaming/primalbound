@@ -65,10 +65,11 @@ func _review_upgrade_all(amount:int)->void:
 
 func _review_prime(id:String)->void:
 	var state:=adventure.fstate as GrowthState;var record:=state.creature(id)
+	var review_token:=state.prime_review_token(id)
 	var body:=_service_title("REVIEW PRIME AWAKENING")
 	_label(body,"%s at %d%% growth\nCost: %d Prime Essence\nCombat uplift: +15%% attack / +20%% health\nGenes, mutations, origin and lineage remain unchanged."%[str(record.get("display_name",id)),int(record.get("growth",0)),GrowthCatalog.PRIME_ESSENCE_COST],14)
 	_button(body,"CONFIRM AWAKENING",func():
-		var result:Dictionary=adventure.growth_action("prime",id,0,state.prime_review_token(id))
+		var result:Dictionary=adventure.growth_action("prime",id,0,review_token)
 		if result.ok:open_growth_focus()
 		else:_show_growth_message(str(result.reason)))
 	_button(body,"CANCEL",func():open_growth_focus())

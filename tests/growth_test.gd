@@ -22,7 +22,10 @@ func _ready()->void:
 	state.creatures.ember.growth=74
 	var locked_prime:=state.awaken_prime("ember",state.prime_review_token("ember"))
 	ok=ok and not locked_prime.ok and state.wallet_count("prime_essence")==10
+	var stale_prime_token:=state.prime_review_token("ember")
 	state.creatures.ember.growth=75
+	var stale_prime:=state.awaken_prime("ember",stale_prime_token)
+	ok=ok and not stale_prime.ok and state.wallet_count("prime_essence")==10
 	var genes_before:Variant=state.creatures.ember.genes.duplicate(true);var mutations_before:Variant=state.creatures.ember.mutations.duplicate(true)
 	var parents_before:Variant=state.creatures.ember.parents.duplicate(true);var generation_before:=int(state.creatures.ember.generation)
 	var prime:=state.awaken_prime("ember",state.prime_review_token("ember"))

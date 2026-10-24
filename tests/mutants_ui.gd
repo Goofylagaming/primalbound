@@ -26,6 +26,27 @@ func run()->void:
 	check(guide_has_mutants,"mutant sightings and victory research appear in the existing Field Guide")
 	world.hud.open_set_collection()
 	check(world.hud.modal.visible and world.hud.modal.find_children("*","Label",true,false).any(func(label):return label.text.contains("Twinfang")),"set collection uses the existing journal modal")
+	var probe:=MutantGuardian.new();probe.configure(world,"two-headed-tyrant",2,"m25_mechanics_probe_token_0000000001",1000.0,10.0);world.zone_root.add_child(probe);await frames(2)
+	var mechanic_ids:=["two-headed-tyrant","rex-raptor-chimera","abyss-splicer","ironjaw-abomination","void-stalker","frosthowl-leviathan"]
+	var warning_times:=[0.9,1.0,1.0,1.0,0.8,1.2];var health_before:=world.player.health
+	for i in mechanic_ids.size():
+		probe.mutant_id=str(mechanic_ids[i]);probe.health=probe.max_health;probe.warning_remaining=0.0;probe.special_remaining=0.0;probe.hazard_positions.clear()
+		probe._begin_special()
+		check(is_equal_approx(probe.warning_remaining,float(warning_times[i])) and world.player.health==health_before,"%s begins with its frozen telegraph before damage"%str(mechanic_ids[i]))
+		if str(mechanic_ids[i])=="abyss-splicer":check(probe.hazard_positions.size()==3,"Abyss Splicer marks three standard caustic pools")
+		probe.warning_remaining=0.0;probe.warning_mesh.hide()
+	probe.mutant_id="abyss-splicer";probe.health=probe.max_health*0.39;probe.hazard_positions.clear();probe._begin_special()
+	check(probe.hazard_positions.size()==5,"Abyss Splicer adds two tighter pools below 40% health")
+	probe.mutant_id="ironjaw-abomination";probe.health=probe.max_health;probe.armor_phase=true;var armored_health:=probe.health;probe.take_damage(100.0,true)
+	check(probe.health==armored_health-30.0,"Ironjaw armour phase reduces incoming damage by exactly 70%")
+	probe.armor_phase=false;var exposed_health:=probe.health;probe.take_damage(100.0,true)
+	check(probe.health==exposed_health-100.0,"Ironjaw exposed phase receives full incoming damage")
+	probe.hazard_positions.clear();world.show_mutant_frost_zones(probe,world.player.global_position,false)
+	check(probe.hazard_positions.size()==4,"Frosthowl has four standard slow zones")
+	world.show_mutant_frost_zones(probe,world.player.global_position,true)
+	check(probe.hazard_positions.size()==8,"Frosthowl final howl adds four cardinal zones")
+	for visual in world.get_tree().get_nodes_in_group("mutant_hazard_visual"):if is_instance_valid(visual):visual.queue_free()
+	probe.queue_free();await frames(1)
 	world.fstate.frontier=1001;world.tier=2
 	var started:Dictionary=world.start_mutant_hunt("rex-raptor-chimera")
 	check(started.ok and is_instance_valid(world.active_mutant),"Tier 2 hunt starts at physical lair with a live Guardian")

@@ -77,7 +77,7 @@ func show_mutant_warning(enemy:MutantGuardian,position:Vector3,radius:float,text
 func show_mutant_pools(enemy:MutantGuardian,positions:Array[Vector3],radius:float,_duration:float)->void:
 	for pos in positions:
 		var ring:=MeshInstance3D.new();var mesh:=CylinderMesh.new();mesh.top_radius=radius;mesh.bottom_radius=radius;mesh.height=0.12
-		ring.mesh=mesh;ring.global_position=pos+Vector3(0,0.05,0);ring.material_override=PrimalPalette.material(Color("8e47ba"));ring.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;ring.add_to_group("mutant_hazard_visual");zone_root.add_child(ring)
+		ring.mesh=mesh;ring.material_override=PrimalPalette.material(Color("8e47ba"));ring.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;ring.add_to_group("mutant_hazard_visual");zone_root.add_child(ring);ring.global_position=pos+Vector3(0,0.05,0)
 		get_tree().create_timer(6.0).timeout.connect(func():if is_instance_valid(ring):ring.queue_free())
 	player.emit_status("Abyss pools remain active for 6 seconds. Move out of the violet circles.")
 
@@ -117,7 +117,7 @@ func show_mutant_frost_zones(enemy:MutantGuardian,origin:Vector3,late:bool)->voi
 		var pos:=origin+Vector3(cos(angle)*4.0,0,sin(angle)*4.0)
 		enemy.hazard_positions.append(pos)
 		var zone:=MeshInstance3D.new();var mesh:=CylinderMesh.new();mesh.top_radius=1.25;mesh.bottom_radius=1.25;mesh.height=0.08
-		zone.mesh=mesh;zone.global_position=pos+Vector3(0,0.04,0);zone.material_override=PrimalPalette.material(Color("8fc7e1"));zone.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;zone.add_to_group("mutant_hazard_visual");zone_root.add_child(zone)
+		zone.mesh=mesh;zone.material_override=PrimalPalette.material(Color("8fc7e1"));zone.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;zone.add_to_group("mutant_hazard_visual");zone_root.add_child(zone);zone.global_position=pos+Vector3(0,0.04,0)
 		get_tree().create_timer(8.0).timeout.connect(func():if is_instance_valid(zone):zone.queue_free())
 	enemy.hazard_remaining=8.0;enemy.hazard_tick=0.2
 

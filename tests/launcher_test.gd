@@ -74,10 +74,15 @@ func run()->void:
 	check(script.contains("Get-Process -Id $pidToWait") and script.contains("did not exit before the update timeout"),"post-exit helper waits safely for running game")
 	check(script.contains("BUILD_COMMIT.txt") and script.contains(str(manifest.commit)),"post-exit helper verifies installed commit")
 	check(script.contains("Update failed") and script.contains("$backup"),"post-exit helper has rollback path")
-	check(script.contains("--launcher") and script.contains("--updated"),"successful update reopens launcher")
+	check(script.contains("--play") and script.contains("--updated"),"successful Update & Play starts the verified game directly")
 	var launcher:=load("res://scenes/launcher.tscn").instantiate()
 	add_child(launcher);await get_tree().process_frame
-	check(launcher is PrimalboundLauncher and launcher.play_button!=null,"production launcher scene builds without network in regression mode")
+	check(launcher is PrimalboundLauncher and launcher.play_button!=null and launcher.update_button!=null,"production launcher scene builds without network in regression mode")
+	launcher.remote=manifest.duplicate(true)
+	launcher._offer_update()
+	check(launcher.update_button.visible and not launcher.update_button.disabled and launcher.update_button.text=="UPDATE & PLAY","available update is presented as an explicit opt-in action")
+	check(not launcher.play_button.disabled and launcher.play_button.text=="PLAY CURRENT VERSION","player can keep using the installed version")
+	check(not launcher.busy and launcher.request_mode.is_empty(),"offering an update does not start a download automatically")
 	launcher.free();await get_tree().process_frame
 	print("[Primalbound World] M20.3 %s: %d checks completed"%["PASS" if failures.is_empty() else "FAIL",checks])
 	get_tree().quit(0 if failures.is_empty() else 1)

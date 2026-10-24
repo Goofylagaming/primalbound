@@ -159,13 +159,30 @@ func _network_failure(message:String)->void:
 	update_button.visible=false;update_button.disabled=true
 	play_button.disabled=false;play_button.text="PLAY CURRENT VERSION";retry_button.disabled=false
 
+func current_game_scene()->PackedScene:
+	return load("res://scenes/world_resources.tscn") as PackedScene
+
+func enter_current_game()->bool:
+	var parent:=get_parent()
+	var scene:=current_game_scene()
+	if parent==null or scene==null:return false
+	var game:=scene.instantiate()
+	if game==null:return false
+	parent.add_child(game)
+	queue_free()
+	return true
+
 func play_current()->void:
-	if busy and request_mode=="download":http.cancel_request()
-	var pid:=OS.create_process(OS.get_executable_path(),PackedStringArray(["--play"]),false)
-	if pid<0:
-		_set_status("Could not start Primalbound","Try launching PrimalboundWorld.exe directly.")
-		return
-	get_tree().quit()
+	if busy and request_mode=="download":
+		http.cancel_request()
+		busy=false;request_mode=""
+	play_button.disabled=true
+	if is_instance_valid(update_button):update_button.disabled=true
+	if is_instance_valid(retry_button):retry_button.disabled=true
+	_set_status("Starting Primalbound…","Loading your installed version without changing any game files.")
+	if not enter_current_game():
+		play_button.disabled=false
+		_set_status("Could not start Primalbound","The installed game scene could not be loaded. Your files and saves were not changed.")
 
 func open_release()->void:
 	if remote.has("release_url"):OS.shell_open(str(remote.release_url))

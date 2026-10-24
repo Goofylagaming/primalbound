@@ -50,7 +50,7 @@ def main():
             print(output,flush=True);print(f'FAIL {name}: timed out after {timeout}s',flush=True);return 1
         except OSError as exc:
             print(f'FAIL {name}: {exc}',flush=True);return 1
-        if name=='nursery-ui' and result.returncode==3221225477 and marker in result.stdout and 'SCRIPT ERROR:' not in result.stdout and 'FAIL:' not in result.stdout:
+        if name in ('nursery-ui','genetics-ui') and result.returncode==3221225477 and marker in result.stdout and 'SCRIPT ERROR:' not in result.stdout and 'FAIL:' not in result.stdout:
             first_output=result.stdout
             (report/(name+'.shutdown-retry.log')).write_text(first_output,encoding='utf-8')
             print(f'RETRY {name}: Windows Godot shutdown crashed after the complete pass marker; rerunning the full UI suite once',flush=True)

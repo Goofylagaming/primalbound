@@ -1,5 +1,5 @@
 import unittest
-from publish_windows import milestone, version_key, release_notes
+from publish_windows import milestone, version_key, release_notes, update_manifest
 
 class PublisherTests(unittest.TestCase):
     def run_fixture(self, version='20-2', display='20.2'):
@@ -13,6 +13,16 @@ class PublisherTests(unittest.TestCase):
         for field,value in [('conclusion','failure'),('status','in_progress'),('event','pull_request'),('name','Primalbound World M20'),('path','.github/workflows/m20-ci.yml'),('head_repository',{'full_name':'other/repo'}),('head_branch','ai/primalbound-world-m20-2-extra')]:
             run=self.run_fixture();run[field]=value
             self.assertIsNone(milestone(run))
+    def test_update_manifest_is_stable_and_exact(self):
+        data=update_manifest('20-3',400123,'a'*40,b'zip-bytes','m20-3-build-400123')
+        self.assertEqual(data['channel'],'stable')
+        self.assertEqual(data['version'],'20.3')
+        self.assertEqual(data['build'],400123)
+        self.assertEqual(data['commit'],'a'*40)
+        self.assertEqual(data['size'],9)
+        self.assertTrue(data['url'].endswith('/m20-3-build-400123/PrimalboundWorld-Windows.zip'))
+        self.assertTrue(data['release_url'].endswith('/m20-3-build-400123'))
+        self.assertEqual(len(data['sha256']),64)
     def test_exact_notes_only(self):
         text='# Primalbound World M20.2\n\n'+''.join(f'- Change {i}\n' for i in range(8))+'\n# Primalbound World M20.1\n- Old notes\n'
         self.assertEqual(len(release_notes(text,'20-2').strip().splitlines()),8)

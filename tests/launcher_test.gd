@@ -60,6 +60,7 @@ func run()->void:
 	check(UpdateCatalog.update_available(manifest,"0.20.2","f".repeat(40)),"newer point release offered")
 	check(not UpdateCatalog.update_available(fixture_manifest("20.2"),"0.20.3","f".repeat(40)),"older release never downgrades")
 	check(UpdateCatalog.update_available(manifest,"0.20.3","f".repeat(40)),"same version hotfix with new verified commit offered")
+	check(UpdateCatalog.update_available(manifest,"0.20.3",""),"missing local build identity repairs from verified release")
 	check(not UpdateCatalog.update_available(manifest,"0.20.3",str(manifest.commit)),"same exact build is up to date")
 	var sha:=make_fixture_zip()
 	check(UpdateCatalog.validate_zip(ZIP_PATH,sha),"ZIP SHA-256, exact contents and PE signatures validate")

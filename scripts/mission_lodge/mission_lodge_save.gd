@@ -1,6 +1,6 @@
 class_name MissionLodgeSave
 extends WorldResourcesSave
-## M21 uses integer schema 202; the player-facing milestone remains M21.
+## M21 uses integer schema 210; the player-facing milestone remains M21.
 
 const LODGE_PATH:="user://m21_progress.json"
 const LODGE_VERSION:=210

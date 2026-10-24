@@ -35,7 +35,7 @@ func unit_tests()->void:
  var locked_snapshot:=locked_tier_one.snapshot()
  check(locked_tier_one.forge("r01_reed",true).begins_with("Clear campaign stage 1000") and locked_tier_one.snapshot()==locked_snapshot,"tier-one ranged gear stays locked until tier one is cleared")
  check(locked_tier_one.supply_ammo("01_arrow",true).begins_with("Clear campaign stage 1000") and locked_tier_one.snapshot()==locked_snapshot,"tier-one ammunition stays locked until tier one is cleared")
- var s:=RangedState.new();s.equip("r01_reed");s.ammunition={"01_arrow":999};var before:=s.snapshot();s.supply_ammo("01_arrow",true);check(s.snapshot()==before,"stack cap never spends coins")
+ var s:=RangedState.new();s.frontier=1001;s.equip("r01_reed");s.ammunition={"01_arrow":999};var before:=s.snapshot();s.supply_ammo("01_arrow",true);check(s.snapshot()==before,"stack cap never spends coins")
  s.ammunition.clear();s.inventory={};s.village_stock={"Mosswood":2,"Flint":2,"Mosswood Fibre":1};s.bank={"Mosswood":10};var bank:=s.bank.duplicate(true)
  check(s.supply_ammo("01_arrow",false).begins_with("Supplied") and s.village_stock.is_empty() and s.bank==bank,"ammo crafting spends stock before pack and never bank")
  var old:=FrontierStrongholdState.new();old.coins=100000;old.bank={"Mosswood":100,"Flint":100,"Mosswood Fibre":100,"Ash Ore":100};old.build(0,"home");old.build(1,"store");old.village_stock={"Mosswood":100,"Flint":100,"Mosswood Fibre":100,"Ash Ore":100};old.build_wall(0);old.build_wall(1);old.build_tower(0);old.recruit("Rowan");old.assign_repairer("Rowan",true)

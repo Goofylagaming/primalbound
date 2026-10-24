@@ -7,7 +7,8 @@ Start PrimalboundWorld.exe. Use Esc > Import M20.1 progress to copy the prior ch
 - Explore forest, marsh/coast, lava/stone, ruins and bones maps. Judge whether density feels useful without crowding routes or town services.
 - Identify tall River Reed stalks at water edges, dark Ash Ore, relic fragments and bone-bearing Fossil Beds. Check clarity at normal camera distance.
 - Gather from a multi-node hotspot. Check the material/skill prompt and current-map discovery in J and Open full Field Guide.
-- Gather common materials, Reed/Ore and Ancient Fragment; check their 30/60/180-second regrowth, then travel and reload while a node is depleted.
+- Gather common materials, Reed/Ore and Ancient Fragment. On completion the gathered object and its label should disappear completely—never shrink to a tiny 40% version, flicker, or show a Regrowing billboard. Its interaction collision must be gone until the 30/60/180-second respawn. Travel/reload while depleted and confirm it stays gone, then returns once at full size when ready.
+- Rotate/move the camera around a resource-rich town. Resource labels should remain hidden beyond roughly 9 metres and appear only when you approach a node, so distant labels no longer jump around the screen.
 - Check companions can follow around gathering sites and that no old map resources remain after travel or dungeon entry/exit.
 - Check the retained M20.1 contextual combat strip is compact/readable during ordinary exploration. This subjective M20.1 item remains open.
 

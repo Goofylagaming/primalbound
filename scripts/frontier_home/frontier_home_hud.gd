@@ -27,7 +27,7 @@ func open_village() -> void:
 		_button(row, {"build":"Build plots", "people":"Recruit & jobs", "stock":"Stockpile", "network":"Homestead network"}[page], _change_page.bind(page))
 	var near: bool = adventure.village_near()
 	if not near:
-		var note := _label(body, "Construction, recruitment and local stock transfers require this map's Homestead Board. Each map has its own house, plots, residents and stored materials.", 13)
+		var note := _label(body, s.storage_access_note(), 13)
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; note.custom_minimum_size.x = 620
 		if adventure.in_dungeon:
 			_button(body, "Return to %s town" % ExpeditionCatalog.TOWNS[adventure.region], _return_to_town)
@@ -50,19 +50,19 @@ func _people_page(body: VBoxContainer, s: HomesteadState, near: bool) -> void:
 	var bonus := FrontierHomesteadCatalog.regional_bonus_item(frontier.active_region())
 	var note := "LOCAL YIELD / " + FrontierHomesteadCatalog.production_note(id)
 	if bonus.is_empty(): note += ". Mosswatch keeps the baseline resource mix."
-	else: note += ". The regional bonus is stored only in this map's stockpile."
+	else: note += ". " + frontier.regional_bonus_storage_note()
 	_label(body, note, 12, PrimalPalette.AMBER_PALE).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 func _network_page(body: VBoxContainer, s: FrontierHomesteadState) -> void:
 	_label(body, "HOMESTEAD NETWORK", 18, PrimalPalette.AMBER)
-	var summary := _label(body, "Developed maps %d / Recorded maps %d / Residents %d / Local stock %d" % [s.developed_homesteads(), s.homestead_ids().size(), s.total_residents(), s.total_local_stock()], 13)
+	var summary := _label(body, "Developed maps %d / Recorded maps %d / Residents %d / %s %d" % [s.developed_homesteads(), s.homestead_ids().size(), s.total_residents(), s.stock_summary_name(), s.total_local_stock()], 13)
 	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_label(body, "Workers continue producing during active play even while you adventure on another map. Each homestead keeps separate plots, housing, residents and storage.", 12).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_label(body, s.stock_network_description(), 12).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for map_id in s.homestead_ids():
 		var info := s.map_summary(map_id)
 		if info.is_empty(): continue
 		var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 8); body.add_child(row)
-		var text := _label(row, "%s\nBuildings %d / Residents %d / Workers %d / Stock %d/%d\n%s" % [info.name, info.buildings, info.residents, info.workers, info.stock, info.capacity, info.yield], 12)
+		var text := _label(row, "%s\nBuildings %d / Residents %d / Workers %d / %s %d/%d\n%s" % [info.name, info.buildings, info.residents, info.workers, s.stock_summary_name(), info.stock, info.capacity, info.yield], 12)
 		text.custom_minimum_size.x = 500; text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		var target_tier := FrontierHomesteadCatalog.tier_for_id(map_id)
 		var target_region := FrontierHomesteadCatalog.region_for_id(map_id)
@@ -77,7 +77,7 @@ func refresh() -> void:
 	if not is_instance_valid(adventure) or not adventure.fstate is FrontierHomesteadState: return
 	var s := adventure.fstate as FrontierHomesteadState
 	if village_active and modal.visible and is_instance_valid(village_summary):
-		village_summary.text = "%s / map %d of 200\nHomes %d / Residents %d/%d beds / Stock %d/%d / %s" % [
+		village_summary.text = "%s / map %d of 200\nHomes %d / Residents %d/%d beds / %s %d/%d / %s" % [
 			ExpeditionCatalog.map_title(adventure.tier, adventure.region), s.active_map_id() + 1,
-			s.building_count("home") + s.building_count("cottage"), s.villagers.size(), s.beds(), s.stock_used(), s.stock_capacity(), FrontierHomesteadCatalog.production_note(s.active_map_id())
+			s.building_count("home") + s.building_count("cottage"), s.villagers.size(), s.beds(), s.stock_summary_name(), s.stock_used(), s.stock_capacity(), FrontierHomesteadCatalog.production_note(s.active_map_id())
 		]

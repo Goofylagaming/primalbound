@@ -48,7 +48,7 @@ func _stock_page(body: VBoxContainer, s: HomesteadState, near: bool) -> void:
 		var button:=_button(body,"Buy +%d stockpile capacity / %d coins" % [FrontierSiegeCatalog.STORAGE_STEP,price],_buy_storage)
 		button.disabled=not near or siege.coins<price
 	else:_label(body,"Purchased stockpile capacity is maxed. Storehouse levels still add their normal capacity.",12)
-	_label(body,"Purchased capacity is local to this map. It does not consume a building plot.",12).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	_label(body,siege.storage_upgrade_scope_text(),12).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	super._stock_page(body,s,near)
 
 func _buy_storage()->void:
@@ -56,7 +56,8 @@ func _buy_storage()->void:
 
 func open_upgrades() -> void:
 	super.open_upgrades()
-	var note:=_label(modal_content,"M14 crafting supply: recipes use this map's VILLAGE STOCKPILE first, then your carried pack. Town bank materials are not spent automatically.",12,PrimalPalette.AMBER_PALE)
+	var storage_name: String = (adventure.fstate as SettlementState).storage_display_name("village")
+	var note:=_label(modal_content,"Crafting supply: recipes use " + storage_name.to_upper() + " first, then your carried pack.",12,PrimalPalette.AMBER_PALE)
 	note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;note.custom_minimum_size.x=580
 	modal_content.move_child(note,1)
 

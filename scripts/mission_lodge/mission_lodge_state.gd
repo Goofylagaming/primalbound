@@ -5,6 +5,117 @@ const MAX_TIME := 4102444800000.0
 const MAX_COUNT := 100000000
 var creature_wallet:Dictionary=empty_wallet()
 var mission_lodge:Dictionary=empty_lodge()
+var shared_stockpile:Dictionary={}
+
+func _init()->void:
+ super()
+ shared_stockpile=_merge_legacy_storage(bank,homesteads)
+ _link_shared_storage()
+
+static func _merge_legacy_storage(global_bank:Variant,records:Variant)->Dictionary:
+ var merged:Dictionary={}
+ if global_bank is Dictionary:
+  for item in global_bank:merged[item]=int(merged.get(item,0))+int(global_bank[item])
+ if records is Dictionary:
+  for record in records.values():
+   if not record is Dictionary or not record.get("stock") is Dictionary:continue
+   for item in record.stock:merged[item]=int(merged.get(item,0))+int(record.stock[item])
+ return merged
+
+static func _record_capacity(record:Dictionary)->int:
+ var store_levels:=0
+ for building in record.get("buildings",[]):
+  if building is Dictionary and str(building.get("kind",""))=="store":store_levels+=int(building.get("level",1))
+ return 400+600*store_levels+int(record.get("storage_bonus",0))
+
+static func shared_capacity_for(homes:Variant)->int:
+ var total:=FrontierState.BANK_CAPACITY
+ if homes is Dictionary:
+  for record in homes.values():
+   if record is Dictionary:total+=_record_capacity(record)
+ return total
+
+func _link_shared_storage()->void:
+ bank=shared_stockpile
+ for key in homesteads:
+  var record:=homesteads[key] as Dictionary
+  record.stock=shared_stockpile
+ if homesteads.has(str(active_homestead)):village_stock=shared_stockpile
+
+func _bind_record(map_id:int)->bool:
+ var ok:=super._bind_record(map_id)
+ if ok:_link_shared_storage()
+ return ok
+
+func shared_storage_used()->int:
+ var total:=0
+ for amount in shared_stockpile.values():total+=int(amount)
+ return total
+
+func shared_storage_capacity()->int:return shared_capacity_for(homesteads)
+func stock_capacity()->int:return shared_storage_capacity()
+func _record_stock_capacity(_record:Dictionary)->int:return shared_storage_capacity()
+func _record_stock_used(_record:Dictionary)->int:return shared_storage_used()
+func total_local_stock()->int:return shared_storage_used()
+func stock_summary_name()->String:return "Shared stockpile"
+func stock_network_description()->String:return "Workers continue producing during active play while you adventure elsewhere. Plots, housing and residents stay per map; every visited map adds capacity to this shared stockpile."
+func storage_access_note()->String:return "Construction, recruitment and local stock transfers require this map's Homestead Board. Plots, houses and residents stay per map; storage is shared across every map and town."
+func regional_bonus_storage_note()->String:return "The regional bonus enters the shared stockpile."
+func bank_used()->int:return shared_storage_used()
+func storage_used(_destination:String)->int:return shared_storage_used()
+func storage_capacity(_destination:String)->int:return shared_storage_capacity()
+func storage_goods(_destination:String)->Array:return FrontierState.GOODS
+func storage_display_name(_destination:String)->String:return "Shared stockpile"
+
+func transfer(item:String,quantity:Variant,deposit:bool)->String:
+ if not FrontierState.GOODS.has(item) or not FrontierState.quantity_ok(quantity):return "Invalid storage request."
+ var amount:=int(quantity)
+ if deposit:
+  if count(item)<amount:return "Not enough items in your pack."
+  if shared_storage_used()+amount>shared_storage_capacity():return "Shared stockpile is full."
+  inventory[item]=count(item)-amount
+  shared_stockpile[item]=int(shared_stockpile.get(item,0))+amount
+ else:
+  if int(shared_stockpile.get(item,0))<amount:return "Not enough items in the shared stockpile."
+  if used()+amount>capacity():return "Your pack is full."
+  shared_stockpile[item]=int(shared_stockpile[item])-amount
+  inventory[item]=count(item)+amount
+ if int(shared_stockpile.get(item,0))==0:shared_stockpile.erase(item)
+ changed.emit()
+ return ("Stored " if deposit else "Withdrew ")+"%d %s %s."%[amount,item,"in the shared stockpile" if deposit else "from the shared stockpile"]
+
+func transfer_materials(destination:String,item:String,amount:Variant,deposit:bool,all_items:bool=false)->bool:
+ if destination not in ["bank","village"]:return _fail("Unknown storage destination.")
+ var all_quantity:bool=amount is String and amount=="all"
+ if not all_quantity and (not amount is int or amount<1 or amount>1000000):return _fail("Enter a positive whole-number quantity.")
+ if all_items and not all_quantity:return _fail("Whole-inventory transfers require All.")
+ if not all_items and not FrontierState.GOODS.has(item):return _fail("This item cannot be stored here.")
+ var source:Dictionary=inventory if deposit else shared_stockpile
+ var target:Dictionary=shared_stockpile if deposit else inventory
+ var room:=shared_storage_capacity()-shared_storage_used() if deposit else capacity()-used()
+ var plan:Dictionary={}
+ for key in FrontierState.GOODS if all_items else [item]:
+  var available:=int(source.get(key,0))
+  var take:=mini(available,room) if all_quantity else int(amount)
+  if not all_quantity and (available<take or room<take):return _fail("Not enough items or destination space. Nothing moved.")
+  if take<=0:continue
+  plan[key]=take;room-=take
+ if plan.is_empty():return _fail("Nothing moved: no eligible items or destination is full.")
+ var moved:=0
+ for key in plan:
+  var take:=int(plan[key]);source[key]=int(source[key])-take
+  if int(source[key])==0:source.erase(key)
+  target[key]=int(target.get(key,0))+take;moved+=take
+ last_result="%s %d material units %s the shared stockpile. Any excess stays where it was."%["Stored" if deposit else "Withdrew",moved,"in" if deposit else "from"]
+ changed.emit();return true
+
+func storage_upgrade_scope_text()->String:return "This expansion adds capacity to the shared stockpile across every map."
+func crafting_storage_note()->String:return "Shared stockpile was used before your pack."
+
+func buy_storage_upgrade()->bool:
+ var ok:=super.buy_storage_upgrade()
+ if ok:last_result="Purchased +%d shared stockpile capacity. The network now holds %d material units."%[FrontierSiegeCatalog.STORAGE_STEP,shared_storage_capacity()]
+ return ok
 
 static func empty_wallet()->Dictionary:return {"bones":0,"prime_essence":0,"mutation_shards":0}
 static func empty_lodge()->Dictionary:return {"edition":1,"next_id":1,"completed_total":0,"route_completions":{},"jobs":[],"last_clock_ms":0.0}
@@ -166,7 +277,7 @@ func collect_mission(job_id:String,now:float=-1)->Dictionary:
  var room:=maxi(0,_record_stock_capacity(record)-_record_stock_used(record))
  var pack_room:=maxi(0,capacity()-used());var needed:=0
  for amount in job.reward_snapshot.cargo.values():needed+=int(amount)
- if needed>room+pack_room:return _mission_error("Cargo requires %d units; %d free (%d Mosswatch, %d pack)."%[needed,room+pack_room,room,pack_room])
+ if needed>room+pack_room:return _mission_error("Cargo requires %d units; %d free (%d shared stockpile, %d pack)."%[needed,room+pack_room,room,pack_room])
  if job.reward_snapshot.bones>MissionLodgeCatalog.WALLET_CAPS.bones-wallet_count("bones"):return _mission_error("Bones wallet is full.")
  if mission_lodge.completed_total>=MAX_COUNT:return _mission_error("Mission completion limit reached.")
  # Preflight above; no callbacks until all cargo, currency and ledger changes commit.
@@ -180,12 +291,17 @@ func collect_mission(job_id:String,now:float=-1)->Dictionary:
  mission_lodge.completed_total+=1
  mission_lodge.route_completions[job.route_id]=int(mission_lodge.route_completions.get(job.route_id,0))+1
  mission_lodge.jobs.erase(job);mission_lodge.last_clock_ms=clock;changed.emit()
- return {"ok":true,"reason":"Cargo delivered to Mosswatch and pack. Bones collected.","reward":job.reward_snapshot}
+ return {"ok":true,"reason":"Cargo delivered to the shared stockpile and pack. Bones collected.","reward":job.reward_snapshot}
 func snapshot()->Dictionary:
  var data:=super.snapshot()
  data.creature_wallet=creature_wallet.duplicate(true);data.mission_lodge=mission_lodge.duplicate(true)
+ data.shared_stockpile=shared_stockpile.duplicate(true)
+ data.bank={};data.village_stock={}
+ for key in data.homesteads:(data.homesteads[key] as Dictionary).stock={}
  return data
 func restore(data:Dictionary)->void:
  creature_wallet=normalize_wallet(data.get("creature_wallet"))
  mission_lodge=normalize_lodge(data.get("mission_lodge"),data.get("unlocked_companions",[]),str(data.get("active_companion","ember")))
+ shared_stockpile=data.get("shared_stockpile",_merge_legacy_storage(data.get("bank",{}),data.get("homesteads",{}))).duplicate(true)
  super.restore(data)
+ _link_shared_storage()

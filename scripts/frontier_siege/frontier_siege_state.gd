@@ -38,6 +38,12 @@ func storage_upgrade_level(map_id: int = active_homestead) -> int:
 func storage_upgrade_price(map_id: int = active_homestead) -> int:
 	return FrontierSiegeCatalog.storage_price(storage_upgrade_level(map_id) + 1)
 
+func storage_upgrade_scope_text()->String:
+	return "Purchased capacity is local to this map. It does not consume a building plot."
+
+func crafting_storage_note()->String:
+	return "Local stockpile was used before your pack."
+
 func stock_capacity() -> int:
 	var record := homesteads.get(str(active_homestead), {}) as Dictionary
 	return 400 + 600 * total_levels("store") + int(record.get("storage_bonus", 0))
@@ -93,7 +99,7 @@ func craft(recipe: String) -> String:
 		if quest == 1: quest = 2
 	else: inventory["Field Dressing"] = count("Field Dressing") + 1
 	award_xp("Crafting", 20); changed.emit()
-	return ("Flint Spear crafted and equipped." if recipe == "spear" else "Field Dressing crafted.") + " Local stockpile was used before your pack."
+	return ("Flint Spear crafted and equipped." if recipe == "spear" else "Field Dressing crafted.") + " " + crafting_storage_note()
 
 func forge(id: String, buy: bool = false) -> String:
 	var data := GearCatalog.item(id)
@@ -108,7 +114,7 @@ func forge(id: String, buy: bool = false) -> String:
 	if buy: coins -= int(data.price)
 	else: _spend_crafting(data.cost)
 	award_xp("Crafting", 10 * (int(data.rank) + 1)); obtain(id)
-	return ("Bought " if buy else "Crafted ") + str(data.name) + (". Local stockpile was used before your pack." if not buy else ".")
+	return ("Bought " if buy else "Crafted ") + str(data.name) + (". " + crafting_storage_note() if not buy else ".")
 
 func guard_count(map_id: int = active_homestead) -> int:
 	return (_ensure_siege(map_id).guards as Array).size()

@@ -139,6 +139,8 @@ func storage_used(destination: String) -> int:
 	return stock_used() if destination == "village" else bank_used()
 func storage_capacity(destination: String) -> int:
 	return stock_capacity() if destination == "village" else FrontierState.BANK_CAPACITY
+func storage_display_name(destination:String)->String:
+	return "Village stockpile" if destination=="village" else "Town storage"
 
 func transfer_materials(destination: String, item: String, amount: Variant, deposit: bool, all_items: bool = false) -> bool:
 	if destination not in ["bank", "village"]: return _fail("Unknown storage destination.")

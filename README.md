@@ -1,6 +1,7 @@
 # Primalbound World M21
 
 - Tiered melee, ranged and magic gear now unlocks only after clearing that same campaign tier. The gate applies to the Armoury, Workshop orders and collection, while matching ammunition stays locked until its tier is clear.
+- Town storage and every map's storehouse now draw from one shared stockpile and capacity. Crafting, production, trade routes and Lodge cargo use the shared balance; the carried pack remains separate. Existing M21 saves merge safely into schema 211 with a preserved schema 210 backup.
 
 # Primalbound World M20.3 — Launcher & Auto-Updater
 

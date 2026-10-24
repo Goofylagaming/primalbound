@@ -255,7 +255,8 @@ func _people_page(body: VBoxContainer, s: HomesteadState, near: bool) -> void:
 
 func _stock_page(body: VBoxContainer, _s: HomesteadState, _near: bool) -> void: _storage_page(body,"village")
 func open_storage() -> void:
-	var body:=_service_title("TOWN STORAGE / SHARED")
+	var s:=adventure.fstate as SettlementState
+	var body:=_service_title(s.storage_display_name("bank").to_upper())
 	_storage_page(body,"bank")
 
 func _storage_page(body: VBoxContainer, destination: String) -> void:
@@ -301,7 +302,7 @@ func _update_storage() -> void:
 	var bag: Dictionary=s.village_stock if storage_destination=="village" else s.bank
 	var near: bool=adventure.village_near() if storage_destination=="village" else adventure.service_near("bank")
 	var permitted: bool=near and adventure.can_change_gear() and not adventure.village_refresh_queued
-	storage_summary.text="Pack %d/%d   /   %s %d/%d" % [s.used(),s.capacity(),"Village" if storage_destination=="village" else "Town storage",s.storage_used(storage_destination),s.storage_capacity(storage_destination)]
+	storage_summary.text="Pack %d/%d   /   %s %d/%d" % [s.used(),s.capacity(),s.storage_display_name(storage_destination),s.storage_used(storage_destination),s.storage_capacity(storage_destination)]
 	store_all_button.disabled=not permitted;withdraw_all_button.disabled=not permitted
 	for item in storage_rows:
 		if not is_instance_valid(storage_rows[item]): continue

@@ -80,6 +80,11 @@ func total_local_stock() -> int:
 		for amount in (record as Dictionary).stock.values(): total += int(amount)
 	return total
 
+func stock_summary_name()->String:return "Local stock"
+func stock_network_description()->String:return "Workers continue producing during active play even while you adventure on another map. Each homestead keeps separate plots, housing, residents and storage."
+func storage_access_note()->String:return "Construction, recruitment and local stock transfers require this map's Homestead Board. Each map has its own house, plots, residents and stored materials."
+func regional_bonus_storage_note()->String:return "The regional bonus is stored only in this map's stockpile."
+
 func _record_levels(record: Dictionary, kind: String) -> int:
 	var total := 0
 	for building in record.buildings:

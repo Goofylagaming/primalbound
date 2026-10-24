@@ -61,6 +61,8 @@ func save_progress(_manual:bool=true)->bool:
 func load_progress(_manual:bool=true)->bool:
  if raid_active or transitioning or pending_spawn or in_combat():return false
  var data:=frontier_store.load_save(MissionLodgeSave.LODGE_PATH)
+ if frontier_store.migrated_legacy:
+  if not frontier_store.write_save(data,MissionLodgeSave.LODGE_PATH):save_blocked=true;return false
  if data.is_empty():
   save_blocked=FileAccess.file_exists(MissionLodgeSave.LODGE_PATH) or FileAccess.file_exists(MissionLodgeSave.LODGE_PATH+".bak")
   if save_blocked:return false

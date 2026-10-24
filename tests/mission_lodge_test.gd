@@ -8,21 +8,43 @@ func check(ok:bool,message:String)->void:
 func fixture()->MissionLodgeState:
  var s:=MissionLodgeState.new();s.unlocked_companions=["ember","cinder","tide"];s.frontier=10000;s.companion_xp={"ember":0,"cinder":0,"tide":0};s.map_visits=[0,1,2];s.map_landmarks=[0,1,2];s.map_dungeons=[0];s.visited=[0,1,2];s.landmarks=[0,1,2];s.dungeon_claims=[0]
  return s
-func envelope(s:WorldResourcesState,version:int=210)->Dictionary:
- return {"version":version,"tier":1,"region":0,"dungeon":false,"health":100.0,"position":[-49,0.2,45],"state":s.snapshot()}
+func envelope(s:WorldResourcesState,version:int=211)->Dictionary:
+ var home:=s as FrontierHomesteadState
+ return {"version":version,"tier":home.active_tier(),"region":home.active_region(),"dungeon":false,"health":100.0,"position":[-49,0.2,45],"state":s.snapshot()}
 func dispatch(s:MissionLodgeState,ids:Array=["cinder","tide"])->Dictionary:
  var q:=s.quote_mission("fernwood",ids,NOW)
  return s.dispatch_mission("fernwood",ids,q.get("token",""),NOW)
 func _ready()->void:
- var old:=WorldResourcesState.new();old.frontier=100;old.set_companion_summoned(true)
+ var old:=WorldResourcesState.new();old.frontier=100;old.set_companion_summoned(true);old.village_stock["Mosswood"]=9;old.bank={"Flint":4};old.visit_map(2,3);old.activate_map(2,3);old.village_stock["Ash Ore"]=6
  var original:=envelope(old,202);var legacy:=WorldResourcesSave.new();var source:="user://m21_import_source.json"
  check(legacy.write_save(original,source),"schema 202 fixture")
  var bytes:=FileAccess.get_file_as_bytes(source)
- var migrated:=MissionLodgeSave.migrate_m20_2(legacy.load_save(source))
- check(MissionLodgeSave.valid(migrated),"schema 210 migration")
+ var source_data:=legacy.load_save(source);var migrated:=MissionLodgeSave.migrate_m20_2(source_data)
+ check(MissionLodgeSave.valid(migrated) and migrated.version==211,"schema 211 migration")
  check(bytes==FileAccess.get_file_as_bytes(source),"source save bytes unchanged")
- var stripped:Dictionary=migrated.state.duplicate(true);stripped.erase("creature_wallet");stripped.erase("mission_lodge")
- check(MissionLodgeState.same(stripped,original.state),"all inherited state preserved")
+ var stripped:Dictionary=migrated.state.duplicate(true);stripped.erase("creature_wallet");stripped.erase("mission_lodge");stripped.erase("shared_stockpile")
+ var inherited:Dictionary=source_data.state.duplicate(true)
+ for key in ["bank","village_stock","homesteads"]:stripped.erase(key);inherited.erase(key)
+ var expected_pool:=MissionLodgeState._merge_legacy_storage(source_data.state.bank,source_data.state.homesteads)
+ check(MissionLodgeState.same(stripped,inherited) and migrated.state.shared_stockpile==expected_pool and int(migrated.state.shared_stockpile.get("Ash Ore",0))>=6,"inherited progress preserved and every map/bank stock merged")
+ var legacy_bank:Dictionary={"Flint":5};var legacy_records:Dictionary={"0":{"stock":{"Mosswood":3},"buildings":[],"storage_bonus":0},"23":{"stock":{"Ash Ore":4},"buildings":[],"storage_bonus":0}}
+ check(MissionLodgeState._merge_legacy_storage(legacy_bank,legacy_records)=={"Flint":5,"Mosswood":3,"Ash Ore":4} and MissionLodgeState.shared_capacity_for(legacy_records)==2800,"two map stores and town storage merge to one balance and summed capacity")
+ var old210:=migrated.duplicate(true);old210.version=210;old210.state.erase("shared_stockpile");old210.state.bank={"Flint":4};old210.state.homesteads["0"].stock={"Mosswood":9};old210.state.homesteads["23"].stock={"Ash Ore":6};old210.state.village_stock={"Ash Ore":6}
+ var old210_path:="user://m21_schema210.json";var old210_file:=FileAccess.open(old210_path,FileAccess.WRITE);old210_file.store_string(JSON.stringify(old210,"",true,true));old210_file.close()
+ var old210_bytes:=FileAccess.get_file_as_bytes(old210_path);var schema_store:=MissionLodgeSave.new();var schema211:=schema_store.load_save(old210_path)
+ check(schema_store.migrated_legacy and MissionLodgeSave.valid(schema211) and schema211.state.shared_stockpile=={"Mosswood":9,"Flint":4,"Ash Ore":6},"schema 210 stocks migrate into one schema 211 pool")
+ check(FileAccess.get_file_as_bytes(old210_path)==old210_bytes,"schema 210 source remains untouched until new save")
+ check(schema_store.write_save(schema211,old210_path) and FileAccess.get_file_as_bytes(old210_path+".bak")==old210_bytes,"schema 210 progress is preserved in backup on upgrade")
+ var linked:=fixture();var initial_flint:=int(linked.shared_stockpile.get("Flint",0));linked.inventory["Flint"]=5
+ check(linked.transfer_materials("bank","Flint",3,true) and linked.bank_used()==linked.stock_used(),"bank deposit enters the shared stockpile")
+ linked.activate_map(2,3)
+ check(int(linked.village_stock.Flint)==initial_flint+3 and int(linked.bank.Flint)==initial_flint+3 and linked.storage_used("bank")==linked.storage_used("village") and linked.storage_capacity("bank")==linked.storage_capacity("village"),"bank and every map show one shared balance and capacity")
+ var initial_ore:=int(linked.shared_stockpile.get("Ash Ore",0));linked.inventory["Ash Ore"]=4
+ check(linked.transfer_materials("village","Ash Ore",2,true) and int(linked.bank.get("Ash Ore",0))==initial_ore+2,"local store deposit is visible at town storage")
+ check(linked.transfer_materials("village","Ash Ore",1,false) and int(linked.village_stock.get("Ash Ore",0))==initial_ore+1 and int(linked.inventory.get("Ash Ore",0))==3,"local store withdrawal changes the same shared balance")
+ var linked_save:=linked.snapshot();var all_empty:bool=linked_save.bank.is_empty() and linked_save.village_stock.is_empty()
+ for record in linked_save.homesteads.values():all_empty=all_empty and (record as Dictionary).stock.is_empty()
+ check(all_empty and linked_save.shared_stockpile==linked.shared_stockpile,"save stores one canonical stockpile without duplicate map copies")
  var s:=fixture()
  for kind in MissionLodgeCatalog.WALLET_CAPS:
   check(s.wallet_count(kind)==0,"zero wallet "+kind)
@@ -77,14 +99,13 @@ func _ready()->void:
  s.effective_now(job.ready_at)
  check(s.effective_now(NOW)==job.ready_at,"backwards clock floor")
  check(not s.recall_mission(job.id,s.mission_job_token(job),NOW).ok,"Ready cannot recall under rollback")
- s.homesteads["0"].stock.clear();s.homesteads["0"].stock.Mosswood=s._record_stock_capacity(s.homesteads["0"]);s.inventory={"Mosswood":s.capacity()}
+ s.shared_stockpile.clear();s.shared_stockpile.Mosswood=s.stock_capacity();s.inventory={"Mosswood":s.capacity()}
  var before:=s.snapshot()
  var failed_collect:=s.collect_mission(job.id,NOW);check(not failed_collect.ok and s.snapshot()==before,"failed collection fully atomic")
- s.homesteads["0"].stock.clear();s.homesteads["0"].stock.Mosswood=s._record_stock_capacity(s.homesteads["0"])-2;s.inventory={}
- s.activate_map(1,1);var elsewhere:=s.homestead_record(1)
+ s.activate_map(1,1);s.shared_stockpile.clear();s.shared_stockpile.Mosswood=s.stock_capacity()-2;s.inventory={}
  check(s.collect_mission(job.id,NOW).ok,"collect with overflow")
- check(s._record_stock_used(s.homesteads["0"])==400 and s.used()>0,"Mosswatch fills before pack")
- check(s.homestead_record(1)==elsewhere,"travelling map stock unchanged")
+ check(s.shared_storage_used()==s.shared_storage_capacity() and s.used()>0,"shared stockpile fills before pack")
+ check(s.homestead_record(1).stock==s.shared_stockpile and s.homestead_record(0).stock==s.shared_stockpile,"all map storage views reflect the same stockpile")
  check(s.wallet_count("bones")==frozen.bones and s.mission_lodge.route_completions.fernwood==1,"Bones and mastery once")
  before=s.snapshot();check(not s.collect_mission(job.id,NOW).ok and s.snapshot()==before,"duplicate collect rejected")
  s=fixture();job=dispatch(s).job

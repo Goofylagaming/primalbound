@@ -495,7 +495,9 @@ func new_expedition() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		if testing or save_progress(true): get_tree().quit()
+		if testing or save_progress(true):
+			M24Music.stop_for_exit()
+			get_tree().quit()
 		elif is_instance_valid(hud): hud.show_dialogue("Close cancelled: " + ("leave combat and save first." if in_combat() else frontier_store.last_error))
 
 func _exit_tree() -> void:

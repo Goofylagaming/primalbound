@@ -95,7 +95,9 @@ func setup(world: Node) -> void:
 	_button(menu,"Save locally",func(): adventure.save_progress(true))
 	_button(menu,"New expedition...",func(): reset_confirm.popup_centered())
 	_button(menu,"Save and quit",func():
-		if adventure.save_progress(true): get_tree().quit()
+		if adventure.save_progress(true):
+			M24Music.stop_for_exit()
+			get_tree().quit()
 	)
 	_label(menu,"Offline only. No online economy or accounts.",12)
 	reset_confirm=ConfirmationDialog.new()

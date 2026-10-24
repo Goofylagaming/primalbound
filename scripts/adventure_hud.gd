@@ -116,6 +116,7 @@ func setup(world: Node) -> void:
 	_button(menu,"New expedition...",func(): reset_confirm.popup_centered())
 	_button(menu,"Save and quit",func():
 		if adventure.save_progress(true):
+			M24Music.stop_for_exit()
 			get_tree().quit()
 	)
 	_label(menu,"Offline prototype. No online accounts or trading.",13)

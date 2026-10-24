@@ -4,7 +4,7 @@
 - Save Melee, Ranged and Magic equipment-ID presets. Applying a preset uses only equipment already owned; missing pieces stay missing and stale reviews are rejected.
 - Remap movement, interaction, equipment, journal, companion commands and shield guard. Escape remains the pause key, duplicate bindings are refused, settings reload correctly, and the Squad screen uses the mapped Assist/Passive control.
 - Search the Sanctuary companion roster by name or species and filter Active, Reserve and Away/Ready records. Review growth, health and equipment, with missing-member warnings for saved packs.
-- Stop soundtrack playback cleanly when closing the game.
+- Stop soundtrack playback before a saved quit or window close; release music streams during shutdown.
 - M31 stores new profile and class-preset data in schema 310 at `user://m31_progress.json`. It safely migrates M30.1 progress, leaves that source save unchanged, and keeps the verified launcher and self-updater.
 
 Read docs/PLAYTEST_M31.md for profile, loadout, key-remapping, roster, migration and packaged Windows checks.

@@ -17,5 +17,6 @@
 
 - Open the Sanctuary companion roster. Search by companion name or species; filter Active, Reserve and Away/Ready. Confirm each entry summarizes growth, health and equipment, and saved packs warn about missing members.
 - Apply saved packs only through the existing explicit action. Confirm no roster filter or preview moves companions between active, reserve or away states.
+- Save and quit from the pause menu, then close the window after a successful save. Confirm both paths stop soundtrack playback and release the player streams before exit.
 - Run `python scripts/verify_m31.py --godot <Godot 4.7.2 console executable>` for M31 and every inherited source suite. Export Windows, then run the same verifier against `PrimalboundWorld.exe` with `--packaged`.
 - Verify the packaged launcher, self-updater, SHA-256 manifest and separate `PrimalboundWorldPrototype` save directory. Confirm M30.1 and earlier saves remain available and unchanged by migration.

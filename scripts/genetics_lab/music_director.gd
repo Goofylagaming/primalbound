@@ -16,6 +16,7 @@ var current_context:=""
 var switch_count:=0
 var players:Array[AudioStreamPlayer]=[]
 var active_player:=0
+var shutting_down:=false
 
 func _ready()->void:
 	_ensure_bus("Music")
@@ -33,8 +34,12 @@ func _stop_playback()->void:
 			player.stream=null
 	current_context=""
 
+func stop_for_exit()->void:
+	shutting_down=true
+	_stop_playback()
+
 func _notification(what:int)->void:
-	if what==NOTIFICATION_PREDELETE:_stop_playback()
+	if what==NOTIFICATION_PREDELETE:stop_for_exit()
 
 func _ensure_bus(bus_name:String)->void:
 	var index:=AudioServer.get_bus_index(bus_name)
@@ -56,6 +61,7 @@ func set_music_muted(value:bool)->void:music_muted=value;_apply_volumes();_save_
 func set_sfx_muted(value:bool)->void:sfx_muted=value;_apply_volumes();_save_preferences()
 
 func set_context(context:String)->void:
+	if shutting_down:return
 	if context=="guardian":context="combat" # M25 supplies a dedicated layer when the encounters arrive.
 	if context not in ["sanctuary","exploration","combat"]:return
 	if context==current_context:return

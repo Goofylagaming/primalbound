@@ -72,5 +72,11 @@ func run() -> void:
 	await frames(1)
 	var roster := world.hud.modal.find_child("CompanionRoster", true, false) as VBoxContainer
 	check(world.hud.modal.visible and is_instance_valid(roster) and roster.get_child_count() > 0, "companion roster opens with its filtering controls")
-	print("[Primalbound World] M31 UI PASS: %d checks / profile, controls and companion roster" % checks if failures.is_empty() else "FAIL: M31 UI / %d failures" % failures.size())
+	M24Music.stop_for_exit()
+	await frames(2)
+	var soundtrack_stopped := true
+	for player in M24Music.players:
+		soundtrack_stopped = soundtrack_stopped and not player.playing and player.stream == null
+	check(soundtrack_stopped, "soundtrack players release their streams before a clean quit")
+	print("[Primalbound World] M31 UI PASS: %d checks / profile, controls, companion roster and soundtrack shutdown" % checks if failures.is_empty() else "FAIL: M31 UI / %d failures" % failures.size())
 	get_tree().quit(1 if not failures.is_empty() else 0)

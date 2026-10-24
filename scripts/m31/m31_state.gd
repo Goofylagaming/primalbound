@@ -71,7 +71,7 @@ static func normalize_profile(raw: Variant) -> Dictionary:
 static func valid_profile(raw: Variant) -> bool:
 	if not raw is Dictionary or raw.size() != 6:
 		return false
-	var name := raw.get("name")
+	var name: Variant = raw.get("name")
 	if not name is String or str(name).strip_edges().is_empty() or str(name).length() > 24 or str(name) != str(name).strip_edges():
 		return false
 	if str(name).contains("\n") or str(name).contains("\r"):
@@ -105,7 +105,7 @@ static func valid_loadout(raw: Variant, class_id: String) -> bool:
 	if class_id not in CLASS_IDS or not raw is Dictionary or raw.size() != GearCatalog.SLOTS.size():
 		return false
 	for slot in GearCatalog.SLOTS:
-		var id := raw.get(slot)
+		var id: Variant = raw.get(slot)
 		if not id is String:
 			return false
 		if str(id).is_empty():

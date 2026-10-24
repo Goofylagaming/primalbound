@@ -92,6 +92,33 @@ func _refresh_facility_visuals() -> void:
 			(specialist_markers[id] as SpecialistFacilityMarker).set_level(state.facility_level(id))
 		if specialist_art.has(id) and is_instance_valid(specialist_art[id]):
 			(specialist_art[id] as SpecialistFacilityArt).set_level(state.facility_level(id))
+	var discovered:=state.discovered_species()
+	if is_instance_valid(lodge_art):
+		var routes:Array[String]=[]
+		var completions:Dictionary=state.mission_lodge.get("route_completions",{})
+		for route_id in MissionLodgeCatalog.IDS:
+			if int(completions.get(route_id,0))>0:routes.append(str(route_id))
+		lodge_art.set_facility_state(state.facility_level("lodge"),routes)
+	if is_instance_valid(nursery_art):
+		nursery_art.set_facility_state(state.facility_level("nursery"),state.nursery.get("eggs",[]))
+	if is_instance_valid(training_art):
+		training_art.set_facility_level(state.facility_level("training"))
+	if is_instance_valid(genetics_lab_art):
+		var specimen_names:Array=[]
+		for species_id in state.genetics.get("forged_species",[]):
+			specimen_names.append(str(species_id).replace("_"," ").capitalize())
+		for boss_id in MutantCatalog.BOSS_IDS:
+			var research:Dictionary=state.mutant_research.get(str(boss_id),{})
+			if bool(research.get("seen",false)) or bool(research.get("dna_recovered",false)):
+				specimen_names.append(str(MutantCatalog.profile(str(boss_id)).get("name",boss_id)))
+		genetics_lab_art.set_specimens(state.facility_level("genetics"),specimen_names)
+	if specialist_art.has("archive") and is_instance_valid(specialist_art.archive):
+		(specialist_art.archive as SpecialistFacilityArt).set_field_guide_specimens(discovered)
+	if specialist_art.has("herbalist") and is_instance_valid(specialist_art.herbalist):
+		var research_rank:=0
+		if state is M301State:
+			research_rank=int((state as M301State).herbal_meta.get("plant_research",0))
+		(specialist_art.herbalist as SpecialistFacilityArt).set_plant_research(research_rank)
 
 func specialist_facility_available(id:String) -> bool:
 	if id not in SpecialistFacilityCatalog.IDS or not ready_for_play or save_blocked or transitioning or pending_spawn or raid_active or training_session_active or in_combat() or get_tree().paused or tier != 1 or region != 0 or in_dungeon or not is_instance_valid(player):
@@ -99,7 +126,7 @@ func specialist_facility_available(id:String) -> bool:
 	var point := specialist_points.get(id) as SpecialistFacilityPoint
 	return is_instance_valid(point) and player.global_position.distance_to(point.global_position) <= 3.2
 
-func specialist_facility_action(action:String, id:String, token:String="", batch:int=1) -> Dictionary:
+func specialist_facility_action(action:String, id:String, token:String="", batch:int=1, tonic_tier:int=1) -> Dictionary:
 	if id not in SpecialistFacilityCatalog.IDS:
 		return {"ok":false,"reason":"Unknown Sanctuary facility."}
 	if not specialist_facility_available(id):
@@ -203,10 +230,13 @@ func new_expedition() -> void:
 	var keep_facilities := state.facility_meta.duplicate(true)
 	save_blocked = false
 	_clear_raid_runtime()
-	var fresh := M30State.new()
+	var fresh := _make_mission_state() as M30State
 	var campaign := fresh.snapshot()
 	campaign.contract_meta = keep_contract
 	campaign.facility_meta = keep_facilities
+	var extension_state := state.snapshot()
+	if campaign.has("m301_meta") and extension_state.has("m301_meta"):
+		campaign.m301_meta = extension_state.m301_meta.duplicate(true)
 	fresh.restore(campaign)
 	state.restore(fresh.snapshot())
 	tier = 1

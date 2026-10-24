@@ -6,6 +6,8 @@ var facility_name := "FOSSIL ARCHIVE"
 var level := 0
 var art:WorldArt
 var level_bits:Node3D
+var exhibit_bits:Node3D
+var plant_bits:Node3D
 
 func _ready() -> void:
 	art = WorldArt.new()
@@ -13,6 +15,12 @@ func _ready() -> void:
 	level_bits = Node3D.new()
 	level_bits.name = "LevelDetails"
 	add_child(level_bits)
+	exhibit_bits = Node3D.new()
+	exhibit_bits.name = "FieldGuideExhibits"
+	add_child(exhibit_bits)
+	plant_bits = Node3D.new()
+	plant_bits.name = "PlantResearchExhibits"
+	add_child(plant_bits)
 	if facility_id == "herbalist":
 		_build_herbalist()
 	else:
@@ -47,6 +55,83 @@ func _build_archive() -> void:
 	fossil.material_override = PrimalPalette.material(Color("dbc79a"))
 	fossil.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(fossil)
+
+func set_field_guide_specimens(species_ids:Array[String]) -> void:
+	if not is_instance_valid(exhibit_bits):
+		return
+	for child in exhibit_bits.get_children():
+		child.queue_free()
+	for index in mini(3,species_ids.size()):
+		var id := species_ids[index]
+		var profile := FieldGuideCatalog.profile(id)
+		if profile.is_empty():
+			continue
+		var stand := Node3D.new()
+		stand.name = "Fossil_"+id
+		stand.position = Vector3(-2.45+float(index)*2.45,0,1.72)
+		exhibit_bits.add_child(stand)
+		var plinth := MeshInstance3D.new()
+		var plinth_mesh := BoxMesh.new()
+		plinth_mesh.size = Vector3(1.45,0.16,0.75)
+		plinth.mesh = plinth_mesh
+		plinth.position = Vector3(0,0.48,0)
+		plinth.material_override = PrimalPalette.material(Color("78634a"))
+		stand.add_child(plinth)
+		var fossil := MeshInstance3D.new()
+		var fossil_mesh := PrismMesh.new()
+		fossil_mesh.size = Vector3(0.78,0.62,0.28)
+		fossil.mesh = fossil_mesh
+		fossil.position = Vector3(0,0.92,0)
+		fossil.material_override = PrimalPalette.material(Color("dbc79a"))
+		fossil.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		stand.add_child(fossil)
+		var label := Label3D.new()
+		label.text = str(profile.name)
+		label.position = Vector3(0,1.38,0.04)
+		label.font_size = 15
+		label.pixel_size = 0.01
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.modulate = PrimalPalette.AMBER_PALE
+		stand.add_child(label)
+
+func set_plant_research(rank:int) -> void:
+	if not is_instance_valid(plant_bits):
+		return
+	for child in plant_bits.get_children():
+		child.queue_free()
+	var names := ["Marsh Mint","Redroot","Elder Bloom"]
+	var colors := [Color("83a06a"),Color("a45e49"),Color("e2bb5f")]
+	for index in mini(3,clampi(rank,0,3)):
+		var plant := Node3D.new()
+		plant.name = "ResearchPlant_%d"%(index+1)
+		plant.position = Vector3(-2.2+float(index)*2.2,0.9,1.42)
+		plant_bits.add_child(plant)
+		var stem := MeshInstance3D.new()
+		var stem_mesh := CylinderMesh.new()
+		stem_mesh.top_radius = 0.07
+		stem_mesh.bottom_radius = 0.12
+		stem_mesh.height = 0.64
+		stem.mesh = stem_mesh
+		stem.material_override = PrimalPalette.material(Color("55764d"))
+		plant.add_child(stem)
+		for leaf_index in 2:
+			var leaf := MeshInstance3D.new()
+			var leaf_mesh := PrismMesh.new()
+			leaf_mesh.size = Vector3(0.46,0.18,0.16)
+			leaf.mesh = leaf_mesh
+			leaf.position = Vector3(-0.2 if leaf_index==0 else 0.2,0.16,0)
+			leaf.rotation.z = 0.35 if leaf_index==0 else -0.35
+			leaf.material_override = PrimalPalette.material(colors[index])
+			leaf.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			plant.add_child(leaf)
+		var label := Label3D.new()
+		label.text = names[index]
+		label.position = Vector3(0,0.86,0)
+		label.font_size = 13
+		label.pixel_size = 0.009
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.modulate = PrimalPalette.AMBER_PALE
+		plant.add_child(label)
 
 func set_level(value:int) -> void:
 	level = clampi(value,0,3)

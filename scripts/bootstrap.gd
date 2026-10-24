@@ -1,7 +1,7 @@
 extends Node
 
 func _ready() -> void:
-	for mode in ["m30-test", "m30-reload", "m30-clock", "m30-ui", "contracts-test", "contracts-reload", "contracts-clock", "contracts-ui", "profession-test", "profession-reload", "profession-clock", "profession-ui", "training-test", "training-reload", "training-ui", "growth-test", "growth-reload", "growth-ui", "mutants-test", "mutants-reload", "mutants-clock", "mutants-ui", "genetics-test", "genetics-reload", "genetics-clock", "genetics-ui", "hybrid-abilities-test"]:
+	for mode in ["m30-test", "m30-reload", "m30-clock", "m30-ui", "m30-1-test", "m30-1-reload", "m30-1-clock", "m30-1-ui", "contracts-test", "contracts-reload", "contracts-clock", "contracts-ui", "profession-test", "profession-reload", "profession-clock", "profession-ui", "training-test", "training-reload", "training-ui", "growth-test", "growth-reload", "growth-ui", "mutants-test", "mutants-reload", "mutants-clock", "mutants-ui", "genetics-test", "genetics-reload", "genetics-clock", "genetics-ui", "hybrid-abilities-test"]:
 		if OS.get_cmdline_user_args().has("--"+mode):
 			var path: String = "res://tests/" + mode.replace("-", "_") + ".gd"
 			var runner := load(path) as Script
@@ -48,6 +48,6 @@ func _ready() -> void:
 	elif OS.get_cmdline_user_args().has("--capture"):
 		add_child(load("res://tests/capture.gd").new())
 	elif OS.get_cmdline_user_args().has("--play"):
-		add_child(load("res://scenes/m30.tscn").instantiate())
+		add_child(load("res://scenes/m30_1.tscn").instantiate())
 	else:
 		add_child(load("res://scenes/launcher.tscn").instantiate())

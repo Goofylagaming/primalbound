@@ -1,3 +1,13 @@
+# Primalbound World M30.1
+
+- Research local plants at the Herbalist Hut to unlock Refined and Prime Tonics. Craft batches of 1, 5 or 10; advanced tonics restore more explorer and companion health, but cannot revive a downed companion.
+- Upgrade the Fossil Archive, Genetics Wing, Nursery, Lodge, Herbalist and Training Yard to reveal new physical details: researched fossils and plants, specimen racks, incubator spaces, Lodge trophies, practice dummies and the Prime dais.
+- M30.1 stores its new research and tonic stock in schema 301 at `user://m30_1_progress.json`. It imports a valid M30 save into the new file and leaves the M30 save untouched; M30 and earlier progression remains available.
+
+Read docs/PLAYTEST_M30_1.md for plant research, tonic recipes, facility displays, migration and packaged Windows checks.
+
+---
+
 # Primalbound World M30
 
 - Upgrade six global Mosswatch facilities at their physical stations: Expedition Lodge, Nursery Shelter, Training Yard, Fossil Archive, Herbalist Hut and Genetics Research Wing. Facility levels and costs use existing Expedition Coins and materials; no construction currency is added.

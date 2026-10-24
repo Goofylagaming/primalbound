@@ -6,6 +6,7 @@ const TRAINING_ARENA_CENTER := Vector3(18, 0, 6)
 const TRAINING_ARENA_SIZE := Vector2(18, 16)
 
 var training_point: TrainingGroundPoint
+var training_art: TrainingGroundArt
 var training_session_active := false
 var training_mode := "practice"
 var training_target: Dictionary = {}
@@ -38,6 +39,7 @@ func _make_mission_hud() -> MissionLodgeHUD:
 
 func _build_zone() -> void:
 	training_point = null
+	training_art = null
 	super._build_zone()
 	if tier != 1 or region != 0 or in_dungeon:
 		return
@@ -48,9 +50,9 @@ func _build_zone() -> void:
 	training_point.adventure = self
 	zone_root.add_child(training_point)
 	points.append(training_point)
-	var yard_art := TrainingGroundArt.new()
-	yard_art.position = TRAINING_YARD_POSITION + Vector3(0,0,-2)
-	zone_root.add_child(yard_art)
+	training_art = TrainingGroundArt.new()
+	training_art.position = TRAINING_YARD_POSITION + Vector3(0,0,-2)
+	zone_root.add_child(training_art)
 	for destination in [LODGE_POSITION, ARMOURY_POSITION, NURSERY_POSITION, GROWTH_FOCUS_POSITION, GENETICS_LAB_POSITION, TRAINING_YARD_POSITION]:
 		var route: Array = [Vector3(-48,0,44),destination]
 		map_paths.append(route)

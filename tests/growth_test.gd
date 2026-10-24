@@ -1,5 +1,13 @@
 extends Node
 
+func m24_source()->Dictionary:
+	var state:=MissionLodgeState.new();state.unlocked_companions=["ember","cinder","tide"]
+	state.companion_xp={"ember":0,"cinder":1520,"tide":800};state.active_companion="cinder";state.frontier=5001
+	state.map_visits=[0,1,2];state.map_landmarks=[0,1,2];state.map_dungeons=[0];state.visited=[0,1,2];state.landmarks=[0,1,2];state.dungeon_claims=[0]
+	var m21:={"version":211,"tier":1,"region":0,"dungeon":false,"health":100.0,"position":[-49,0.2,45],"state":state.snapshot()}
+	var m22:=CompanionPartySave.migrate_m21(m21);var m23:=NurserySave.migrate_m22(m22)
+	return GeneticsSave.migrate_m23(m23)
+
 func _ready()->void:
 	var ok:=true
 	var milestones:=GrowthCatalog.milestone_bonuses(25)
@@ -33,7 +41,7 @@ func _ready()->void:
 	ok=ok and genes_before==state.creatures.ember.genes and mutations_before==state.creatures.ember.mutations and parents_before==state.creatures.ember.parents and generation_before==int(state.creatures.ember.generation) and record_before.has("origin")
 	var xp_before:=state.growth_xp("ember");state.award_growth_xp("combat")
 	ok=ok and state.growth_xp("ember")==xp_before+GrowthCatalog.xp_for_event("combat")
-	var m24:=GeneticsState.new().snapshot();m24.version=GeneticsSave.GENETICS_VERSION
+	var m24:=m24_source()
 	if not GeneticsSave.valid(m24):
 		print("FAIL: M24 test fixture was rejected")
 		get_tree().quit(1);return

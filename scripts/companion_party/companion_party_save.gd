@@ -9,6 +9,14 @@ static func _base_m21_valid(data:Variant)->bool:
 	if not data is Dictionary or not data.get("state") is Dictionary:return false
 	var base:Dictionary=data.duplicate(true);base.version=MissionLodgeSave.LODGE_VERSION
 	for key in ["creatures","active_party","party_presets","companion_gear","stamina"]:base.state.erase(key)
+	# M22+ mirrors include every owned creature ID. The older M21 validator only
+	# understands the three legacy companions, so validate this compatibility
+	# projection without discarding the authoritative M22+ creature records.
+	var legacy_ids:Array=[];var legacy_xp:Dictionary={}
+	for id in base.state.get("unlocked_companions",[]):
+		if id in ["ember","cinder","tide"]:
+			legacy_ids.append(str(id));legacy_xp[str(id)]=int(base.state.get("companion_xp",{}).get(id,0))
+	legacy_ids.sort();base.state.unlocked_companions=legacy_ids;base.state.companion_xp=legacy_xp
 	return MissionLodgeSave.valid(base)
 
 static func migrate_m21(data:Dictionary)->Dictionary:

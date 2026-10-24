@@ -1,3 +1,15 @@
+# Primalbound World M23
+
+- Visit the new physical Nursery beside Mosswatch Sanctuary to review compatible breeding pairs, reserve UUID child identities, breed eggs, hatch ready eggs and build its three gated facility levels.
+- Breeding requires two same-diet creatures at 25% growth, 1,400 Bones and 3 River Reed. Each parent rests for six hours; the Nursery holds up to two eggs and 20 bred companions.
+- Egg species, two inherited genes, a possible mutation and the hatch timestamp are frozen when breeding is confirmed. Nursery levels unlock at campaign stages 51 / 151 / 351 and Foraging 5 / 15 / 30; upgrades speed new eggs only and never retime eggs already incubating.
+- Open the Journal anywhere to check Nursery level, egg timers and lineage. Parent, child, sibling and grandparent pairs are blocked by stable creature IDs, even after a creature is renamed.
+- M23 progress uses a separate schema-230 save. Import M22 or earlier progress without changing its source save. The M22 party, tier-cleared gear and stamina encounter repeats remain available.
+
+Read docs/PLAYTEST_M23.md for Nursery, breeding, lineage and migration checks.
+
+---
+
 # Primalbound World M22
 
 - Form a party of up to three companions, arrange them in five named presets, and keep Ember, Cinder and Tide as individual records with their own growth, health and gear.

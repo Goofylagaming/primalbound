@@ -10,7 +10,9 @@ func _build_zone()->void:
  if tier!=1 or region!=0 or in_dungeon:return
  lodge_point=MissionLodgePoint.new();lodge_point.kind="mission_lodge";lodge_point.display_name="Expedition Board / Dispatch & Collect";lodge_point.position=LODGE_POSITION;lodge_point.adventure=self
  zone_root.add_child(lodge_point);points.append(lodge_point)
- lodge_art=MissionLodgeArt.new();lodge_art.position=LODGE_POSITION;zone_root.add_child(lodge_art)
+ lodge_art=_make_lodge_art();lodge_art.position=LODGE_POSITION;zone_root.add_child(lodge_art)
+
+func _make_lodge_art()->MissionLodgeArt:return MissionLodgeArt.new()
 
 func lodge_available()->bool:
  return ready_for_play and not transitioning and not pending_spawn and not raid_active and not in_combat() and not get_tree().paused and tier==1 and region==0 and not in_dungeon and is_instance_valid(lodge_point) and player.global_position.distance_to(lodge_point.global_position)<=3.0 and not save_blocked
@@ -118,7 +120,7 @@ func _ready()->void:
  name="PrimalboundMissionLodge"
  fstate=_make_mission_state();frontier_store=_make_mission_save();state=fstate
  var args:=OS.get_cmdline_user_args()
- testing=args.has("--mission-lodge-ui") or args.has("--companion-party-ui")
+ testing=args.has("--mission-lodge-ui") or args.has("--companion-party-ui") or args.has("--nursery-ui")
  _create_environment();_build_zone();_create_actors();_add_companion_pick_area()
  player.state=fstate;player.move_speed=8.0;player.acceleration=24.0;player.chase_distance=85;companion.teleport_distance=38
  apply_active_companion();_reset_actor_positions();_create_camera();camera_controller.max_zoom=38;camera_controller.min_zoom=7;camera_controller.set_zoom(26)

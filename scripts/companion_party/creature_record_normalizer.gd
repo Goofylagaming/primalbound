@@ -23,7 +23,7 @@ static func fresh_record(id:String, species_id:String, display_name:String="", o
 		"breeding_ready_at":0,"recovering_until":0,"recovery_started_at":0,"recovery_from_health":health,
 		"recovery_target_health":health,"equipment":{"fang":"","carapace":"","talisman":""}}
 
-static func normalize_record(value:Variant, fallback_id:String="") -> Dictionary:
+static func normalize_record(value:Variant, fallback_id:String="", allowed_gene_ids:Array=[], allowed_mutation_ids:Array=[]) -> Dictionary:
 	if not value is Dictionary: return {}
 	var id:=str(value.get("id",fallback_id));var species:=str(value.get("species_id",""))
 	if id.length()>96 or not valid_creature_id(id) or not WorldCreatureRegistry.valid_species(species): return {}
@@ -37,12 +37,15 @@ static func normalize_record(value:Variant, fallback_id:String="") -> Dictionary
 	out.prime=bool(value.get("prime",false))
 	for key in ["genes","mutations","parents"]:
 		var data:Variant=value.get(key,[])
-		if not data is Array or data.size()>32:return {}
+		var limit:=2 if key=="genes" and not allowed_gene_ids.is_empty() else 3 if key=="mutations" and not allowed_mutation_ids.is_empty() else 32
+		if not data is Array or data.size()>limit:return {}
 		for entry in data:
 			if not entry is String or entry.length()>96:return {}
 			if key=="parents" and not valid_creature_id(str(entry)):return {}
-		# M22 has no gene or mutation catalog yet. Keep only values M22 can verify.
-		out[key]=[] if key in ["genes","mutations"] else data.duplicate(true)
+			if key=="genes" and not allowed_gene_ids.is_empty() and entry not in allowed_gene_ids:return {}
+			if key=="mutations" and not allowed_mutation_ids.is_empty() and entry not in allowed_mutation_ids:return {}
+		# The M22 path drops genetics unless a later schema supplies its verified catalogs.
+		out[key]=data.duplicate(true) if key=="parents" or (key=="genes" and not allowed_gene_ids.is_empty()) or (key=="mutations" and not allowed_mutation_ids.is_empty()) else []
 	var bounds:Dictionary={"generation":[0,100],"hatched_at":[0,int(MissionLodgeState.MAX_TIME)],
 		"max_health":[1,100000],"health":[0,100000],"breeding_ready_at":[0,int(MissionLodgeState.MAX_TIME)],
 		"recovering_until":[0,int(MissionLodgeState.MAX_TIME)],"recovery_started_at":[0,int(MissionLodgeState.MAX_TIME)],
@@ -66,12 +69,12 @@ static func normalize_record(value:Variant, fallback_id:String="") -> Dictionary
 		out.equipment[slot]=uid
 	return out
 
-static func normalize_records(value:Variant) -> Dictionary:
+static func normalize_records(value:Variant, allowed_gene_ids:Array=[], allowed_mutation_ids:Array=[]) -> Dictionary:
 	if not value is Dictionary or value.size()>300:return {}
 	var out:Dictionary={}
 	for key in value:
 		if not key is String:return {}
-		var record:=normalize_record(value[key],key)
+		var record:=normalize_record(value[key],key,allowed_gene_ids,allowed_mutation_ids)
 		if record.is_empty() or record.id!=key:return {}
 		out[key]=record
 	return out

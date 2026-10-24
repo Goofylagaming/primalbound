@@ -18,6 +18,8 @@ func configure_record(record:Dictionary,slot_index:int,owner_state:CompanionPart
 	var legacy:=str(record.get("legacy_companion_id",""))
 	if not legacy.is_empty():profile["visual_role"]=str(CompanionCatalog.profile(legacy).get("visual_role","raptor"))
 	var growth:=float(record.get("growth",50));var growth_multiplier:=0.75+growth*0.005
+	var gene_bonus:=NurseryCatalog.gene_multiplier(record.get("genes",[]))
+	var mutation_bonus:=NurseryCatalog.mutation_multiplier(record.get("mutations",[]),bool(record.get("prime",false)))
 	equipment_attack_pct=0.0;equipment_health_pct=0.0
 	for slot in CompanionGearCatalog.SLOTS:
 		var uid:=str(record.get("equipment",{}).get(slot,""))
@@ -27,10 +29,10 @@ func configure_record(record:Dictionary,slot_index:int,owner_state:CompanionPart
 	profile["id"]=creature_id;profile["name"]=str(record.get("display_name",profile.get("name",creature_id)))
 	profile["species"]=str(profile.get("name","Companion"));profile["role"]="Sanctuary Companion"
 	var campaign_scale:=float(owner_state.power_scale()) if owner_state!=null else 1.0
-	profile["damage"]=float(profile.get("attack",10.0))*growth_multiplier*campaign_scale*(1.0+equipment_attack_pct/100.0)
+	profile["damage"]=float(profile.get("attack",10.0))*growth_multiplier*campaign_scale*(1.0+equipment_attack_pct/100.0)*float(gene_bonus.attack)*float(mutation_bonus.attack)
 	profile["move_speed"]=float(profile.get("move_speed",6.0));profile["attack_interval"]=float(profile.get("attack_interval",1.0))
 	var base_hp:=int(record.get("max_health",WorldCreatureRegistry.base_health(str(record.get("species_id","world-velociraptor")))))
-	maximum_health=maxi(1,roundi(float(base_hp)*growth_multiplier*(1.0+equipment_health_pct/100.0)))
+	maximum_health=maxi(1,roundi(float(base_hp)*growth_multiplier*(1.0+equipment_health_pct/100.0)*float(gene_bonus.health)*float(mutation_bonus.health)))
 	health=mini(maximum_health,roundi(float(record.get("health",maximum_health))*float(maximum_health)/float(maxi(1,base_hp))))
 	downed=health<=0
 	super.configure_profile(profile)

@@ -1,7 +1,7 @@
 extends Node
 
 func _ready() -> void:
-	for mode in ["genetics-test", "genetics-reload", "genetics-clock", "genetics-ui", "hybrid-abilities-test"]:
+	for mode in ["mutants-test", "mutants-reload", "mutants-clock", "mutants-ui", "genetics-test", "genetics-reload", "genetics-clock", "genetics-ui", "hybrid-abilities-test"]:
 		if OS.get_cmdline_user_args().has("--"+mode):
 			var path: String = "res://tests/" + mode.replace("-", "_") + ".gd"
 			var runner := load(path) as Script
@@ -48,6 +48,6 @@ func _ready() -> void:
 	elif OS.get_cmdline_user_args().has("--capture"):
 		add_child(load("res://tests/capture.gd").new())
 	elif OS.get_cmdline_user_args().has("--play"):
-		add_child(load("res://scenes/genetics_lab.tscn").instantiate())
+		add_child(load("res://scenes/mutant_guardians.tscn").instantiate())
 	else:
 		add_child(load("res://scenes/launcher.tscn").instantiate())

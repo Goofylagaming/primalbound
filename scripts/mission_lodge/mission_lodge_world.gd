@@ -120,7 +120,7 @@ func _ready()->void:
  name="PrimalboundMissionLodge"
  fstate=_make_mission_state();frontier_store=_make_mission_save();state=fstate
  var args:=OS.get_cmdline_user_args()
- testing=args.has("--mission-lodge-ui") or args.has("--companion-party-ui") or args.has("--nursery-ui") or args.has("--genetics-ui") or args.has("--genetics-test") or args.has("--genetics-reload") or args.has("--genetics-clock") or args.has("--hybrid-abilities-test")
+ testing=args.has("--mission-lodge-ui") or args.has("--companion-party-ui") or args.has("--nursery-ui") or args.has("--genetics-ui") or args.has("--genetics-test") or args.has("--genetics-reload") or args.has("--genetics-clock") or args.has("--hybrid-abilities-test") or args.has("--mutants-test") or args.has("--mutants-reload") or args.has("--mutants-clock") or args.has("--mutants-ui")
  _create_environment();_build_zone();_create_actors();_add_companion_pick_area()
  player.state=fstate;player.move_speed=8.0;player.acceleration=24.0;player.chase_distance=85;companion.teleport_distance=38
  apply_active_companion();_reset_actor_positions();_create_camera();camera_controller.max_zoom=38;camera_controller.min_zoom=7;camera_controller.set_zoom(26)

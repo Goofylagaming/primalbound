@@ -241,6 +241,7 @@ func tier_unlocked(tier:int)->bool:return tier>=1 and tier<=10 and int(frontier)
 func craft_companion_gear(template_id:String)->Dictionary:
 	var template:=CompanionGearCatalog.template(template_id)
 	if template.is_empty():return _party_error("Unknown companion gear recipe.")
+	if not str(template.get("set_id","" )).is_empty():return _party_error("Guardian set pieces can only be earned from Mutant Guardian victories.")
 	var tier:=int(template.tier)
 	if not tier_unlocked(tier):return _party_error("Clear campaign tier %d before this gear tier unlocks."%tier)
 	if gear_used()>=GEAR_CAPACITY:return _party_error("Companion gear storage is full (120 items).")
@@ -370,7 +371,7 @@ func restore(data:Dictionary)->void:
 			var item:Variant=raw_gear.items[uid]
 			if uid is String and item is Dictionary and companion_gear.items.size()<GEAR_CAPACITY:
 				var template:=CompanionGearCatalog.template(str(item.get("template_id","")))
-				if not template.is_empty():companion_gear.items[uid]={"template_id":template.id,"tier":template.tier,"slot":template.slot,"set_id":"","locked":bool(item.get("locked",false)),"equipped_by":""}
+				if not template.is_empty() and str(item.get("set_id",""))==str(template.get("set_id","")):companion_gear.items[uid]={"template_id":template.id,"tier":template.tier,"slot":template.slot,"set_id":str(template.get("set_id","")),"locked":bool(item.get("locked",false)),"equipped_by":""}
 	# Rebuild ownership links from creature records; saved mirrors cannot duplicate an item.
 	var linked:Array=[]
 	for id in creatures:

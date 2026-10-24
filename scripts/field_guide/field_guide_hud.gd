@@ -64,7 +64,11 @@ func open_field_guide()->void:
  if not unmapped.is_empty():
   _label(body,"WORLD COMPANIONS WITHOUT A SHARED WEB ID",14,PrimalPalette.AMBER)
   for companion in unmapped:_label(body,"%s / %s / Lv.%d — kept unmapped rather than inventing a conflicting species ID."%[companion.name,companion.species,int(companion.level)],12)
+ _append_additional_research(body)
  _button(body,"Close",func():modal.hide())
+
+func _append_additional_research(_body:VBoxContainer)->void:
+  pass
 
 func open_species(id:String)->void:
  var profile:=FieldGuideCatalog.profile(id)

@@ -86,8 +86,9 @@ static func valid(data:Variant)->bool:
 		if not item is Dictionary or item.size()!=6:return false
 		var template:=CompanionGearCatalog.template(str(item.get("template_id","")))
 		if template.is_empty() or int(item.get("tier",0))!=int(template.tier) or str(item.get("slot",""))!=str(template.slot):return false
-		if int(s.get("frontier",1))<=int(template.tier)*1000:return false
-		if str(item.get("set_id",""))!="" or not item.get("locked") is bool:return false
+		var required_frontier:int=int(template.tier)*1000+1 if str(template.get("set_id","" )).is_empty() else (int(template.tier)-1)*1000+1
+		if int(s.get("frontier",1))<required_frontier:return false
+		if str(item.get("set_id",""))!=str(template.get("set_id","")) or not item.get("locked") is bool:return false
 		var equipped_by:=str(item.get("equipped_by",""))
 		if not equipped_by.is_empty() and not records.has(equipped_by):return false
 		if not equipped_by.is_empty():

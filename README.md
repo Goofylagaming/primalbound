@@ -1,3 +1,17 @@
+# Primalbound World M25
+
+- Challenge six data-driven Mutant Guardians from separate physical lairs beside their home-region landmarks. The ordinary landmark survey remains available; each lair has its own frontier and earned-tier gate.
+- Learn each Guardian’s readable special attacks: the Tyrant’s twin cones, the Chimera’s veil and pounce, Abyss pools, Ironjaw’s armour cycle and slam, Void rifts and rapid strikes, and Frosthowl’s fracture and frost zones.
+- Earn the corresponding hybrid DNA once per Guardian across all tiers, plus one Prime Essence on that first clear. Replay victories grant no DNA or Prime Essence.
+- Win tier-scaled Bones, Mutation Shards and Ancient Fragments, with exactly one guaranteed Fang, Carapace or Talisman set piece per victory. Set pieces use standard companion gear slots and require storage space before a hunt.
+- Collect Twinfang, Ironhide, Venomheart and Lifebloom pieces. Their item premiums, mixed-tier two-piece stats and three-piece combat effects apply through the existing companion equipment and party systems.
+- Find mutant sightings, victories, recovered DNA and set sources in the existing Field Guide; DNA continues into the existing Genetics Lab and hybrid forge.
+- M25 uses a separate schema-250 save and imports M24 or earlier progress without changing source saves. The launcher keeps updates optional and verified; saves and audio preferences remain outside installed files.
+
+Read docs/PLAYTEST_M25.md for lair, combat, reward, set, Field Guide, migration and updater checks.
+
+---
+
 # Primalbound World M24
 
 - Research six Web-parity hybrid blueprints at the physical Genetics Lab beside Mosswatch Sanctuary. Each preview shows its Guardian source, campaign unlock, role, base profile, ability and exact DNA, Mutation Shard and Bones costs.

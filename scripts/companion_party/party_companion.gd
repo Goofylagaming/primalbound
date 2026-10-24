@@ -12,6 +12,9 @@ var equipment_attack_pct:=0.0
 var equipment_health_pct:=0.0
 var hybrid_ability:HybridAbilityController
 var hybrid_shield:MeshInstance3D
+var equipped_sets:Dictionary={}
+var direct_set_hits:=0
+var lifebloom_cooldown:=0.0
 
 func configure_record(record:Dictionary,slot_index:int,owner_state:CompanionPartyState,anchor:Node3D=null)->void:
 	creature_record=record.duplicate(true);creature_id=str(record.get("id","ember"));party_slot=slot_index
@@ -24,12 +27,17 @@ func configure_record(record:Dictionary,slot_index:int,owner_state:CompanionPart
 	var growth:=float(record.get("growth",50));var growth_multiplier:=0.75+growth*0.005
 	var gene_bonus:=NurseryCatalog.gene_multiplier(record.get("genes",[]))
 	var mutation_bonus:=NurseryCatalog.mutation_multiplier(record.get("mutations",[]),bool(record.get("prime",false)))
-	equipment_attack_pct=0.0;equipment_health_pct=0.0
+	equipment_attack_pct=0.0;equipment_health_pct=0.0;equipped_sets={};direct_set_hits=0;lifebloom_cooldown=0.0
 	for slot in CompanionGearCatalog.SLOTS:
 		var uid:=str(record.get("equipment",{}).get(slot,""))
 		var item:=owner_state.gear_item(uid) if not uid.is_empty() else {}
 		var template:=CompanionGearCatalog.template(str(item.get("template_id","")))
 		equipment_attack_pct+=float(template.get("attack_pct",0));equipment_health_pct+=float(template.get("health_pct",0))
+		var set_id:=str(item.get("set_id",""))
+		if not set_id.is_empty():equipped_sets[set_id]=int(equipped_sets.get(set_id,0))+1
+	for set_id in equipped_sets:
+		var bonus:=MutantSetRuntime.two_piece_bonus(str(set_id),int(equipped_sets[set_id]))
+		equipment_attack_pct+=float(bonus.attack_pct);equipment_health_pct+=float(bonus.health_pct)
 	profile["id"]=creature_id;profile["name"]=str(record.get("display_name",profile.get("name",creature_id)))
 	profile["species"]=str(profile.get("name","Companion"));profile["role"]="Sanctuary Companion"
 	var campaign_scale:=float(owner_state.power_scale()) if owner_state!=null else 1.0
@@ -63,6 +71,7 @@ func follow_destination(fighting:bool,enemy:Node3D)->Vector3:
 
 func take_damage(amount:float,_direct:bool=true)->void:
 	if downed or amount<=0:return
+	amount*=MutantSetRuntime.incoming_multiplier("ironhide",int(equipped_sets.get("ironhide",0)),_direct)
 	if hybrid_ability!=null and hybrid_ability.carapace_remaining>0:amount*=0.5
 	health=maxi(0,health-roundi(amount))
 	if health<=0:
@@ -80,18 +89,45 @@ func _sync_health()->void:
 
 func _physics_process(delta:float)->void:
 	if hybrid_ability!=null:hybrid_ability.tick(delta)
+	lifebloom_cooldown=maxf(0.0,lifebloom_cooldown-delta)
 	if downed:
 		pending_hit=null;velocity=Vector3.ZERO
 		if is_instance_valid(_visual_root):_visual_root.locomotion(0)
 		return
 	var target:=player.combat_target as FrontierEnemy if is_instance_valid(player) else null
 	var before_damage:=float(target.damage_from_companion) if is_instance_valid(target) else 0.0
+	var direct_target:=pending_hit
+	var direct_hit_due:bool=is_instance_valid(direct_target) and hit_clock<=delta and player.combat_target==direct_target and global_position.distance_to(direct_target.global_position)<=2.7
 	var base_attack:=attack_power
 	if hybrid_ability!=null and hybrid_ability.veil_bonus_ready:attack_power*=1.6
 	super._physics_process(delta)
 	if hybrid_ability!=null:
 		if is_instance_valid(target) and float(target.damage_from_companion)>before_damage:hybrid_ability.consume_veil_bonus()
 		attack_power=base_attack
+	if direct_hit_due and is_instance_valid(direct_target) and float(direct_target.damage_from_companion)>before_damage:
+		direct_set_hits+=1
+		for set_id in ["venomheart","twinfang"]:
+			var bonus:=MutantSetRuntime.direct_bonus(set_id,int(equipped_sets.get(set_id,0)),direct_set_hits,base_attack)
+			if bonus>0:direct_target.take_damage(bonus,true)
+		var heal:=MutantSetRuntime.lifebloom_heal("lifebloom",int(equipped_sets.get("lifebloom",0)),maximum_health,lifebloom_cooldown<=0)
+		if heal>0:lifebloom_cooldown=4.0;_heal_most_injured_party(heal)
+
+func _heal_most_injured_party(amount:float)->void:
+	if not is_instance_valid(player) or not player.adventure is CompanionPartyWorld:return
+	var world:=player.adventure as CompanionPartyWorld
+	var candidates:Array[PartyCompanion]=[]
+	if is_instance_valid(world.companion) and world.companion is PartyCompanion:candidates.append(world.companion as PartyCompanion)
+	for follower in world.party_followers:
+		if is_instance_valid(follower) and follower is PartyCompanion:candidates.append(follower as PartyCompanion)
+	var target:PartyCompanion=null
+	for actor in candidates:
+		if actor.downed or actor.health>=actor.maximum_health:continue
+		if target==null or float(actor.health)/float(maxi(1,actor.maximum_health))<float(target.health)/float(maxi(1,target.maximum_health)):target=actor
+	if target!=null:target.heal_set_bonus(roundi(amount))
+
+func heal_set_bonus(amount:int)->void:
+	if downed or amount<=0:return
+	health=mini(maximum_health,health+amount);_sync_health()
 
 func show_hybrid_shield(duration:float)->void:
 	if not is_instance_valid(hybrid_shield):

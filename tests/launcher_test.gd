@@ -88,10 +88,14 @@ func run()->void:
 	check(launcher.update_button.visible and not launcher.update_button.disabled and launcher.update_button.text=="UPDATE & PLAY","available update is presented as an explicit opt-in action")
 	check(not launcher.play_button.disabled and launcher.play_button.text=="PLAY CURRENT VERSION","player can keep using the installed version")
 	check(not launcher.busy and launcher.request_mode.is_empty(),"offering an update does not start a download automatically")
-	check(launcher.current_game_scene()!=null,"PLAY CURRENT VERSION resolves the production World scene in-process")
-	var launcher_source:=FileAccess.get_file_as_string("res://scripts/launcher/launcher.gd")
-	check(launcher_source.contains("parent.add_child(game)") and not launcher_source.contains("OS.create_process(OS.get_executable_path()"),"PLAY no longer self-launches a second Primalbound executable")
-	launcher.free();await get_tree().process_frame
+	check(launcher.current_game_scene()!=null,"PLAY CURRENT VERSION resolves an in-process game scene")
+	launcher.play_current()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(get_node_or_null("LauncherGameFixture")!=null,"PLAY CURRENT VERSION replaces the launcher with the game in the same process")
+	check(not is_instance_valid(launcher) or launcher.is_queued_for_deletion(),"launcher exits after the in-process game scene is attached")
+	var fixture_node:=get_node_or_null("LauncherGameFixture")
+	if is_instance_valid(fixture_node):fixture_node.free()
 	print("[Primalbound World] M20.3 PHASE complete")
 	print("[Primalbound World] M20.3 %s: %d checks completed"%["PASS" if failures.is_empty() else "FAIL",checks])
 	get_tree().quit(0 if failures.is_empty() else 1)

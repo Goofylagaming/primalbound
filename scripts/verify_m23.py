@@ -66,7 +66,9 @@ def main():
         marker_missing=any(value not in result.stdout for value in required_markers)
         clean_travel_shutdown=(name=='expedition-travel-test' and not log_failed and not marker_missing)
         if log_failed or marker_missing or (result.returncode and not clean_travel_shutdown):
-            print(result.stdout,flush=True);print('FAIL '+name,flush=True);return 1
+            print(result.stdout,flush=True)
+            if result.returncode:print(f'FAIL {name}: process exit code {result.returncode}',flush=True)
+            print('FAIL '+name,flush=True);return 1
         if result.returncode and clean_travel_shutdown:
             print('PASS expedition-travel-test / accepted Godot Windows shutdown exit after clean completion marker',flush=True)
         if shutdown_cache:print('PASS nursery-ui / only Godot GDScript class-cache resources were retained at process shutdown',flush=True)

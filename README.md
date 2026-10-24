@@ -1,7 +1,13 @@
-# Primalbound World M21.1
+# Primalbound World M22
 
-- Homestead workers now keep producing while the game is closed, for up to 24 hours per offline period. Their output goes into the shared stockpile and stops when that storage is full.
-- Each verified update attempt now gets a fresh staging folder, so leftovers from an interrupted earlier attempt cannot prevent a later update from being prepared.
+- Form a party of up to three companions, arrange them in five named presets, and keep Ember, Cinder and Tide as individual records with their own growth, health and gear.
+- Companions can be downed in combat. They recover at the Sanctuary or a Resting Fire, with a 60-second recovery period.
+- Craft 30 Fang, Carapace and Talisman gear pieces across ten tiers. A gear tier unlocks after its campaign tier is cleared. Gear stays with its owner, and Auto-Equip only uses unclaimed items.
+- At a route marker, replay the latest cleared stage on that route ×2, ×5 or ×10. Each repeat spends one stamina, stamina restores by one every five minutes up to 100, and World replay coin rewards still apply.
+- M22 progress is stored in its own schema-220 save. Import M21 or schema-202 progress into M22 while preserving the source save.
+- The verified launcher and M21 offline homestead production remain available.
+
+Read docs/PLAYTEST_M22.md for party, gear, encounter sweep and save migration checks.
 
 # Primalbound World M20.3 — Launcher & Auto-Updater
 

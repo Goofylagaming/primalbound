@@ -45,6 +45,7 @@ func run()->void:
 	print("[Primalbound World] M20.3 Launcher regression")
 	check(UpdateCatalog.version_key("0.20.3")==Vector2i(20,3),"installed semantic version parses")
 	check(UpdateCatalog.version_key("0.21.1")==Vector2i(21,1),"M21 patch releases parse for launcher updates")
+	check(UpdateCatalog.version_key("0.22.0")==Vector2i(22,0),"M22 release parses for launcher updates")
 	check(UpdateCatalog.version_key("21.4")==Vector2i(21,4),"future milestone version parses")
 	check(UpdateCatalog.version_key("bad")==Vector2i(-1,-1),"invalid version fails closed")
 	print("[Primalbound World] M20.3 PHASE manifest")

@@ -109,16 +109,20 @@ func new_expedition()->void:
  (fstate as WorldPolishState).set_companion_summoned(false)
  hud.refresh();save_progress(true)
 
+func _make_mission_state()->MissionLodgeState:return MissionLodgeState.new()
+func _make_mission_save()->MissionLodgeSave:return MissionLodgeSave.new()
+func _make_mission_hud()->MissionLodgeHUD:return MissionLodgeHUD.new()
+
 func _ready()->void:
  process_mode=Node.PROCESS_MODE_PAUSABLE
  name="PrimalboundMissionLodge"
- fstate=MissionLodgeState.new();frontier_store=MissionLodgeSave.new();state=fstate
+ fstate=_make_mission_state();frontier_store=_make_mission_save();state=fstate
  var args:=OS.get_cmdline_user_args()
- testing=args.has("--mission-lodge-ui")
+ testing=args.has("--mission-lodge-ui") or args.has("--companion-party-ui")
  _create_environment();_build_zone();_create_actors();_add_companion_pick_area()
  player.state=fstate;player.move_speed=8.0;player.acceleration=24.0;player.chase_distance=85;companion.teleport_distance=38
  apply_active_companion();_reset_actor_positions();_create_camera();camera_controller.max_zoom=38;camera_controller.min_zoom=7;camera_controller.set_zoom(26)
- hud=MissionLodgeHUD.new();add_child(hud);hud.setup(self)
+ hud=_make_mission_hud();add_child(hud);hud.setup(self)
  audio=FeedbackAudio.new();audio.world=self;add_child(audio)
  feedback=InteractionFeedback.new();feedback.world=self;add_child(feedback)
  player.status_changed.connect(_on_status_audio);fstate.changed.connect(_on_progress_changed);(fstate as GearState).equipment_changed.connect(_on_equipment_changed)

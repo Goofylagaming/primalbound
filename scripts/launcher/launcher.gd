@@ -10,6 +10,7 @@ var status_label:Label
 var version_label:Label
 var detail_label:Label
 var progress:ProgressBar
+var update_button:Button
 var play_button:Button
 var retry_button:Button
 var release_button:Button
@@ -42,10 +43,11 @@ func _build_ui()->void:
 	detail_label=Label.new();detail_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;detail_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;detail_label.custom_minimum_size.y=72;box.add_child(detail_label)
 	progress=ProgressBar.new();progress.min_value=0;progress.max_value=100;progress.value=0;progress.show_percentage=true;progress.visible=false;box.add_child(progress)
 	var row:=HBoxContainer.new();row.alignment=BoxContainer.ALIGNMENT_CENTER;row.add_theme_constant_override("separation",12);box.add_child(row)
-	play_button=Button.new();play_button.text="PLAY";play_button.disabled=true;play_button.pressed.connect(play_current);row.add_child(play_button)
+	update_button=Button.new();update_button.text="UPDATE & PLAY";update_button.visible=false;update_button.disabled=true;update_button.pressed.connect(download_update);row.add_child(update_button)
+	play_button=Button.new();play_button.text="PLAY CURRENT VERSION";play_button.disabled=false;play_button.pressed.connect(play_current);row.add_child(play_button)
 	retry_button=Button.new();retry_button.text="CHECK AGAIN";retry_button.disabled=true;retry_button.pressed.connect(check_updates);row.add_child(retry_button)
 	release_button=Button.new();release_button.text="WHAT'S NEW";release_button.visible=false;release_button.pressed.connect(open_release);row.add_child(release_button)
-	var footer:=Label.new();footer.text="Stable channel • Updates are SHA-256 verified • Save files are stored separately and are never replaced";footer.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;footer.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;footer.add_theme_font_size_override("font_size",11);box.add_child(footer)
+	var footer:=Label.new();footer.text="Stable channel • Updates are optional and SHA-256 verified • Save files are stored separately and are never replaced";footer.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;footer.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;footer.add_theme_font_size_override("font_size",11);box.add_child(footer)
 
 func _display_local_version()->String:
 	var value:=str(ProjectSettings.get_setting("application/config/version","0.0.0"))
@@ -61,7 +63,9 @@ func _set_status(title:String,detail:String)->void:
 func check_updates()->void:
 	if busy:return
 	busy=true;request_mode="manifest";remote={}
-	play_button.disabled=true;retry_button.disabled=true;release_button.visible=false;progress.visible=false
+	update_button.visible=false;update_button.disabled=true
+	play_button.disabled=false;play_button.text="PLAY CURRENT VERSION"
+	retry_button.disabled=true;release_button.visible=false;progress.visible=false
 	_set_status("Checking for updates…","Contacting the verified Primalbound stable channel.")
 	http.download_file="";http.timeout=10.0
 	var err:=http.request(UpdateCatalog.MANIFEST_URL,PackedStringArray(["User-Agent: PrimalboundLauncher/20.3"]))
@@ -89,10 +93,18 @@ func _manifest_completed(result:int,response_code:int,body:PackedByteArray)->voi
 	var local_commit:=UpdateCatalog.local_commit()
 	if not UpdateCatalog.update_available(remote,local_version,local_commit):
 		_set_status("Primalbound is up to date.","Installed M%s • %s"%[_display_local_version(),_short_commit(local_commit)])
-		play_button.disabled=false;retry_button.disabled=false
+		update_button.visible=false;update_button.disabled=true
+		play_button.disabled=false;play_button.text="PLAY"
+		retry_button.disabled=false
 		return
-	_set_status("Update available — M%s"%str(remote.version),"Downloading the verified Windows build automatically. You can keep this window open.")
-	call_deferred("download_update")
+	_offer_update()
+
+func _offer_update()->void:
+	var size_mb:=float(int(remote.get("size",0)))/1048576.0
+	_set_status("Update available — M%s"%str(remote.version),"A verified update is available (%.1f MB). Update now, or keep playing M%s and install it later."%[size_mb,_display_local_version()])
+	update_button.visible=true;update_button.disabled=false
+	play_button.disabled=false;play_button.text="PLAY CURRENT VERSION"
+	retry_button.disabled=false
 
 func download_update()->void:
 	if busy or remote.is_empty():return
@@ -101,6 +113,7 @@ func download_update()->void:
 		_network_failure("Could not create the updater staging folder.")
 		return
 	busy=true;request_mode="download";progress.visible=true;progress.value=0
+	update_button.disabled=true
 	play_button.disabled=false;play_button.text="PLAY CURRENT VERSION";retry_button.disabled=true
 	http.timeout=0.0;http.download_file=UPDATE_ZIP
 	var err:=http.request(str(remote.url),PackedStringArray(["User-Agent: PrimalboundLauncher/20.3"]))
@@ -143,7 +156,8 @@ func _download_completed(result:int,response_code:int)->void:
 func _network_failure(message:String)->void:
 	busy=false;request_mode="";progress.visible=false
 	_set_status("Update check unavailable",message+" Your installed build is still safe and playable.")
-	play_button.disabled=false;play_button.text="PLAY";retry_button.disabled=false
+	update_button.visible=false;update_button.disabled=true
+	play_button.disabled=false;play_button.text="PLAY CURRENT VERSION";retry_button.disabled=false
 
 func play_current()->void:
 	if busy and request_mode=="download":http.cancel_request()

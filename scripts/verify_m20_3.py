@@ -4,7 +4,7 @@ from pathlib import Path
 from verify_m20_2 import CHECKS as LEGACY
 
 CHECKS=[
-    ('launcher-test','[Primalbound World] M20.3 PASS:',180),
+    ('launcher-test','[Primalbound World] M20.3 PASS:',45),
 ]+LEGACY
 
 def main():
@@ -24,8 +24,14 @@ def main():
     if not a.packaged:commands.insert(0,('import',['--editor','--quit'],'',300))
     for name,flags,marker,limit in commands:
         command=[a.godot,'--headless']+([] if a.packaged else ['--path',str(root)])+flags
-        try:r=subprocess.run(command,cwd=root,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=limit,text=True,encoding='utf-8',errors='replace')
-        except (OSError,subprocess.TimeoutExpired) as exc:
+        try:
+            r=subprocess.run(command,cwd=root,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=limit,text=True,encoding='utf-8',errors='replace')
+        except subprocess.TimeoutExpired as exc:
+            output=exc.stdout or ''
+            if isinstance(output,bytes):output=output.decode('utf-8','replace')
+            (report/(name+'.log')).write_text(output,encoding='utf-8')
+            print(output,flush=True);print(f'FAIL {name}: timed out after {limit}s',flush=True);return 1
+        except OSError as exc:
             print(f'FAIL {name}: {exc}',flush=True);return 1
         (report/(name+'.log')).write_text(r.stdout,encoding='utf-8')
         log_failed=any(x in r.stdout for x in ['SCRIPT ERROR:','ERROR:','FAIL:'])

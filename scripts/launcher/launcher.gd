@@ -160,6 +160,8 @@ func _network_failure(message:String)->void:
 	play_button.disabled=false;play_button.text="PLAY CURRENT VERSION";retry_button.disabled=false
 
 func current_game_scene()->PackedScene:
+	if OS.get_cmdline_user_args().has("--launcher-test"):
+		return load("res://tests/launcher_game_fixture.tscn") as PackedScene
 	return load("res://scenes/world_resources.tscn") as PackedScene
 
 func enter_current_game()->bool:

@@ -25,6 +25,7 @@ func _ready() -> void:
 			if (node as Label).text.contains("BETTER GEAR / QUICK GUIDE"):
 				gear_tip_found = true
 		ok = ok and gear_guide_button_found and gear_tip_found
+		world.player.global_position = world.armoury_point.global_position
 		world.hud.open_companion_party()
 		var tier_picker_found := false
 		for node in world.hud.modal.find_children("*","OptionButton",true,false):

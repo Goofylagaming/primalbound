@@ -29,6 +29,15 @@ func _ready()->void:
   check(s.add_wallet(kind,MissionLodgeCatalog.WALLET_CAPS[kind]),"wallet cap accepted "+kind)
   check(not s.add_wallet(kind,1) and not s.add_wallet(kind,-1),"wallet overflow/negative rejected "+kind)
  s=fixture()
+ var expected_cargo:Array=[{"Mosswood Fibre":6,"River Reed":2},{"Flint":4},{"Mosswood":4,"Mosswood Fibre":6,"Flint":4},{"Mosswood Fibre":6,"Flint":6,"Ash Ore":2},{"River Reed":8,"Ancient Fragment":1},{"Flint":24,"Ash Ore":12,"Ancient Fragment":2},{"Ash Ore":10,"River Reed":4,"Ancient Fragment":2},{"Ash Ore":16,"River Reed":10,"Ancient Fragment":4}]
+ var expected_tags:Array=[["Support","Forager","Scout"],["Tank","Brawler","Guardian"],["Defender","Guardian","Support"],["Hunter","Ambusher","Scout"],["Scout","Support","Hunter"],["Guardian","Tank","Brawler"],["Defender","Ambusher","Striker"],["Apex","Hunter","Guardian"]]
+ for i in range(8):
+  var r:=MissionLodgeCatalog.route(MissionLodgeCatalog.IDS[i])
+  check(r.reward.cargo==expected_cargo[i] and r.tags==expected_tags[i],"frozen cargo and final role tags "+r.id)
+ for level in [1,4,5,9,10,14,15,19,20]:
+  s.companion_xp.tide=CompanionCatalog.xp_floor(level)
+  check(s.quote_mission("fernwood",["tide"]).bonus.growth==int(floor(level/5.0))*5,"growth step %d"%level)
+ s=fixture()
  for pair in [[0,1],[4,1],[5,2],[19,2],[20,3]]:
   s.mission_lodge.completed_total=pair[0];check(s.mission_slots()==pair[1],"slot threshold")
  for r in MissionLodgeCatalog.all_routes():
@@ -44,6 +53,7 @@ func _ready()->void:
  check(not s.quote_mission("fernwood",["tide","tide"]).ok,"duplicate rejected")
  check(not s.quote_mission("fernwood",["unknown"]).ok,"unknown rejected")
  var q:=s.quote_mission("fernwood",["tide"])
+ check(not s.dispatch_mission("fernwood",["tide"],q.token,NAN).ok,"invalid dispatch clock")
  s.companion_xp.tide=CompanionCatalog.MAX_XP
  check(not s.dispatch_mission("fernwood",["tide"],q.token,NOW).ok,"growth stales review")
  s.active_companion="cinder";s.companion_xp.ember=CompanionCatalog.MAX_XP
@@ -100,5 +110,7 @@ func _ready()->void:
  var f:=FileAccess.open(path,FileAccess.WRITE);f.store_string("{broken");f.close()
  check(not store.load_save(path).is_empty() and store.recovered_backup,"corrupt primary recovers backup")
  check(store.write_save(valid,path),"repaired primary")
+ s.effective_now(job.ready_at);valid.state=s.snapshot()
+ check(store.write_save(valid,"user://m21_ready_process.json"),"persist Ready floor before separate rollback process")
  print("[Primalbound World] M21 LODGE PASS: %d checks"%checks if failures.is_empty() else "FAIL: M21 state")
  get_tree().quit(0 if failures.is_empty() else 1)

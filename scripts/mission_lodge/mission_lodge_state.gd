@@ -41,6 +41,11 @@ static func valid_job(job:Variant)->bool:
  if not bonus is Dictionary or bonus.size()!=5:return false
  if not integer(bonus.get("growth"),0,20) or int(bonus.growth)%5!=0:return false
  if not integer(bonus.get("role"),0,members.size()*5) or int(bonus.role)%5!=0:return false
+ var expected_role:=0
+ for id in members:
+  for tag in MissionLodgeCatalog.LEGACY_TAGS[id]:
+   if tag in MissionLodgeCatalog.preferred_tags(job.route_id):expected_role+=5;break
+ if bonus.role!=expected_role:return false
  if bonus.get("team")!=(10 if members.size()==2 else 0):return false
  if not integer(bonus.get("mastery"),0,15) or int(bonus.mastery)%5!=0:return false
  if bonus.get("total")!=bonus.growth+bonus.role+bonus.team+bonus.mastery:return false
@@ -63,6 +68,7 @@ static func normalize_lodge(raw:Variant, owned:Array=[], active:String="")->Dict
  for job in raw.jobs.slice(0,30):
   if not valid_job(job):continue
   out.next_id=maxi(out.next_id,int(job.id.trim_prefix("mission-"))+1)
+  if job.started_at>out.last_clock_ms:continue
   if job.id in seen or out.jobs.size()>=slots:continue
   var eligible:=true
   for id in job.members:
@@ -128,6 +134,7 @@ func quote_mission(route_id:String,members:Array,_now:float=-1)->Dictionary:
  var terms:Dictionary={"route":route_id,"members":profiles,"bonus":bonus,"runs":mastery.runs,"completed":mission_lodge.completed_total,"next_id":mission_lodge.next_id,"occupied":occupied,"slots":mission_slots(),"reward":reward,"duration":MissionLodgeCatalog.route(route_id).duration_seconds}
  return {"ok":true,"reason":"","token":JSON.stringify(terms).sha256_text(),"members":ids,"bonus":bonus,"reward":reward,"duration_seconds":terms.duration}
 func dispatch_mission(route_id:String,members:Array,expected_token:String,now:float=-1)->Dictionary:
+ if now!=-1 and not timestamp(now):return _mission_error("Invalid device clock.")
  var quote:=quote_mission(route_id,members,now)
  if not quote.ok:return quote
  if quote.token!=expected_token:return _mission_error("Review changed. Check the new quote before dispatch.")

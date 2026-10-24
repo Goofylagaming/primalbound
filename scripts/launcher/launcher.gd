@@ -162,7 +162,7 @@ func _network_failure(message:String)->void:
 func current_game_scene()->PackedScene:
 	if OS.get_cmdline_user_args().has("--launcher-test"):
 		return load("res://tests/launcher_game_fixture.tscn") as PackedScene
-	return load("res://scenes/world_resources.tscn") as PackedScene
+	return load("res://scenes/mission_lodge.tscn") as PackedScene
 
 func enter_current_game()->bool:
 	var parent:=get_parent()

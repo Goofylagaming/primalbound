@@ -46,6 +46,7 @@ func run()->void:
 	check(UpdateCatalog.version_key("0.20.3")==Vector2i(20,3),"installed semantic version parses")
 	check(UpdateCatalog.version_key("21.4")==Vector2i(21,4),"future milestone version parses")
 	check(UpdateCatalog.version_key("bad")==Vector2i(-1,-1),"invalid version fails closed")
+	print("[Primalbound World] M20.3 PHASE manifest")
 	var manifest:=fixture_manifest()
 	check(not UpdateCatalog.validate_manifest(manifest).is_empty(),"verified stable manifest accepted")
 	var parsed:Variant=JSON.parse_string(JSON.stringify(manifest))
@@ -64,17 +65,21 @@ func run()->void:
 	check(UpdateCatalog.update_available(manifest,"0.20.3","f".repeat(40)),"same version hotfix with new verified commit offered")
 	check(UpdateCatalog.update_available(manifest,"0.20.3",""),"missing local build identity repairs from verified release")
 	check(not UpdateCatalog.update_available(manifest,"0.20.3",str(manifest.commit)),"same exact build is up to date")
+	print("[Primalbound World] M20.3 PHASE zip")
 	var sha:=make_fixture_zip()
 	check(UpdateCatalog.validate_zip(ZIP_PATH,sha),"ZIP SHA-256, exact contents and PE signatures validate")
 	check(not UpdateCatalog.validate_zip(ZIP_PATH,"b".repeat(64)),"ZIP checksum mismatch rejected")
+	print("[Primalbound World] M20.3 PHASE stage")
 	var stage:=ProjectSettings.globalize_path(STAGE_PATH)
 	check(UpdateCatalog.stage_zip(ZIP_PATH,stage),"verified flat package stages outside installation")
 	for name in UpdateCatalog.expected_files():check(FileAccess.file_exists(stage.path_join(name)),"staged "+name)
+	print("[Primalbound World] M20.3 PHASE helper")
 	var script:=UpdateCatalog.apply_script_text("C:\\Games\\Primalbound",stage,ProjectSettings.globalize_path("user://updater/backup"),str(manifest.commit),12345)
 	check(script.contains("Get-Process -Id $pidToWait") and script.contains("did not exit before the update timeout"),"post-exit helper waits safely for running game")
 	check(script.contains("BUILD_COMMIT.txt") and script.contains(str(manifest.commit)),"post-exit helper verifies installed commit")
 	check(script.contains("Update failed") and script.contains("$backup"),"post-exit helper has rollback path")
 	check(script.contains("--play") and script.contains("--updated"),"successful Update & Play starts the verified game directly")
+	print("[Primalbound World] M20.3 PHASE ui")
 	var launcher:PrimalboundLauncher=load("res://scenes/launcher.tscn").instantiate() as PrimalboundLauncher
 	add_child(launcher);await get_tree().process_frame
 	check(launcher is PrimalboundLauncher and launcher.play_button!=null and launcher.update_button!=null,"production launcher scene builds without network in regression mode")
@@ -84,6 +89,7 @@ func run()->void:
 	check(not launcher.play_button.disabled and launcher.play_button.text=="PLAY CURRENT VERSION","player can keep using the installed version")
 	check(not launcher.busy and launcher.request_mode.is_empty(),"offering an update does not start a download automatically")
 	launcher.free();await get_tree().process_frame
+	print("[Primalbound World] M20.3 PHASE complete")
 	print("[Primalbound World] M20.3 %s: %d checks completed"%["PASS" if failures.is_empty() else "FAIL",checks])
 	get_tree().quit(0 if failures.is_empty() else 1)
 

@@ -49,15 +49,21 @@ static func validate_manifest(raw:Variant)->Dictionary:
 		if not data.has(key):return {}
 	if str(data.channel)!=CHANNEL:return {}
 	if version_key(str(data.version)).x<16:return {}
-	if not data.build is int or int(data.build)<=0:return {}
+	if not (data.build is int or data.build is float):return {}
+	var build:=int(data.build)
+	if build<=0 or float(build)!=float(data.build):return {}
 	if not valid_commit(str(data.commit)):return {}
 	if not valid_sha(str(data.sha256)):return {}
-	if not data.size is int or int(data.size)<1000000 or int(data.size)>1073741824:return {}
+	if not (data.size is int or data.size is float):return {}
+	var size:=int(data.size)
+	if size<1000000 or size>1073741824 or float(size)!=float(data.size):return {}
 	var url:=str(data.url)
 	if not url.begins_with(DOWNLOAD_PREFIX) or not url.ends_with("/"+ASSET_NAME):return {}
 	if url.contains("..") or url.contains("\\"):return {}
 	var out:=data.duplicate(true)
 	out.version=str(data.version)
+	out.build=build
+	out.size=size
 	out.commit=str(data.commit).to_lower()
 	out.sha256=str(data.sha256).to_lower()
 	out.url=url

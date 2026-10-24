@@ -71,7 +71,7 @@ func run()->void:
 	check(UpdateCatalog.stage_zip(ZIP_PATH,stage),"verified flat package stages outside installation")
 	for name in UpdateCatalog.EXPECTED_FILES:check(FileAccess.file_exists(stage.path_join(name)),"staged "+name)
 	var script:=UpdateCatalog.apply_script_text("C:\\Games\\Primalbound",stage,ProjectSettings.globalize_path("user://updater/backup"),str(manifest.commit),12345)
-	check(script.contains("Wait-Process -Id $pidToWait"),"post-exit helper waits for running game")
+	check(script.contains("Get-Process -Id $pidToWait") and script.contains("did not exit before the update timeout"),"post-exit helper waits safely for running game")
 	check(script.contains("BUILD_COMMIT.txt") and script.contains(str(manifest.commit)),"post-exit helper verifies installed commit")
 	check(script.contains("Update failed") and script.contains("$backup"),"post-exit helper has rollback path")
 	check(script.contains("--launcher") and script.contains("--updated"),"successful update reopens launcher")

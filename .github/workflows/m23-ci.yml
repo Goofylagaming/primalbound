@@ -63,12 +63,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: PrimalboundWorld-Windows-M23
-          path: build/PrimalboundWorld-Windows-M23.zip
+          path: build/PrimalboundWorld-Windows-M23*.zip
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: PrimalboundWorld-M23-Verification
-          path: build/PrimalboundWorld-M23-Verification.zip
+          path: build/PrimalboundWorld-M23*-Verification.zip
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()

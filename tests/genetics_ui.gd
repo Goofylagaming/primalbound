@@ -35,6 +35,8 @@ func run()->void:
 	check(world.hud.modal.find_children("*","CheckBox",true,false).size()==2,"music and effects have independent mute toggles")
 	check(M24Music.current_context=="sanctuary","sanctuary soundtrack context starts in Mosswatch")
 	var switches:=M24Music.switch_count;M24Music.set_context("sanctuary");check(M24Music.switch_count==switches,"re-entering the current context does not restart its music")
+	await frames(110)
+	world.queue_free();await frames(2)
 	if failures.is_empty():print("[Primalbound World] M24 UI PASS: %d physical lab and audio checks"%checks)
 	get_tree().quit(1 if not failures.is_empty() else 0)
 func _ready()->void:call_deferred("run")

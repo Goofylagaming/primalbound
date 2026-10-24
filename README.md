@@ -1,5 +1,6 @@
-# Primalbound World M23
+# Primalbound World M23.1
 
+- M23.1 simplifies the Nursery shelter's stone props for reliable packaged Windows rendering and shutdown.
 - Visit the new physical Nursery beside Mosswatch Sanctuary to review compatible breeding pairs, reserve UUID child identities, breed eggs, hatch ready eggs and build its three gated facility levels.
 - Breeding requires two same-diet creatures at 25% growth, 1,400 Bones and 3 River Reed. Each parent rests for six hours; the Nursery holds up to two eggs and 20 bred companions.
 - Egg species, two inherited genes, a possible mutation and the hatch timestamp are frozen when breeding is confirmed. Nursery levels unlock at campaign stages 51 / 151 / 351 and Foraging 5 / 15 / 30; upgrades speed new eggs only and never retime eggs already incubating.

@@ -21,6 +21,8 @@ const EXPECTED_FILES:=PackedStringArray([
 	"KAYKIT_DUNGEON_LICENSE.txt"
 ])
 
+static func expected_files()->PackedStringArray:return EXPECTED_FILES.duplicate()
+
 static func version_key(value:String)->Vector2i:
 	var clean:=value.strip_edges()
 	if clean.begins_with("v"):clean=clean.substr(1)

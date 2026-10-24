@@ -31,6 +31,14 @@ func run()->void:
 	check(started.ok and is_instance_valid(world.active_mutant),"Tier 2 hunt starts at physical lair with a live Guardian")
 	if started.ok:world.active_mutant.reset_without_rewards()
 	check(world.active_mutant==null and (world.fstate as MutantState).mutant_rewards.first_clear_claimed.is_empty(),"reset returns Guardian without DNA, currency, gear or clear credit")
+	var victory_start:Dictionary=world.start_mutant_hunt("rex-raptor-chimera")
+	check(victory_start.ok and is_instance_valid(world.active_mutant),"a fresh hunt can start after an unrewarded reset")
+	if victory_start.ok:
+		var live_boss:=world.active_mutant
+		live_boss.take_damage(live_boss.health+1.0,true)
+	var mutant_state:=world.fstate as MutantState
+	check(world.active_mutant==null and mutant_state.dna_count("apex-chimera")==8 and mutant_state.wallet_count("prime_essence")==1,"only the live Guardian defeated terminal event grants exact DNA and first-clear rewards")
+	check(mutant_state.mutant_research["rex-raptor-chimera"].defeated and mutant_state.gear_used()==1,"live victory updates Field Guide research and stores its guaranteed set piece")
 	world.queue_free();await frames(2)
-	if failures.is_empty():print("[Primalbound World] M25 UI PASS: physical gates, existing Field Guide, set collection and reset/no-reward")
+	if failures.is_empty():print("[Primalbound World] M25 UI PASS: physical gates, Field Guide, reset/no-reward and finalized victory")
 	get_tree().quit(1 if not failures.is_empty() else 0)

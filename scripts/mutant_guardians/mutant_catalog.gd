@@ -4,12 +4,12 @@ extends RefCounted
 
 const BOSS_IDS:=["two-headed-tyrant","rex-raptor-chimera","abyss-splicer","ironjaw-abomination","void-stalker","frosthowl-leviathan"]
 const PROFILES:=[
-	{"id":"two-headed-tyrant","name":"Two-Headed Tyrant","region":6,"biome":"Savanna","frontier":1001,"threat":1.42,"reward_bonus":1.48,"sets":["twinfang"],"mechanic":"Alternating bites; two warning cones, the second tracking your escape direction."},
-	{"id":"rex-raptor-chimera","name":"Rex–Raptor Chimera","region":0,"biome":"Forest","frontier":1001,"threat":1.49,"reward_bonus":1.55,"sets":["twinfang","lifebloom"],"mechanic":"Veil warning, safe flank reposition and a pounce line; a late feint precedes the real pounce."},
-	{"id":"abyss-splicer","name":"Abyss Splicer","region":2,"biome":"Marsh","frontier":2001,"threat":1.46,"reward_bonus":1.50,"sets":["ironhide","venomheart"],"mechanic":"Visible pools slow and damage; additional tighter pools appear below 40% health."},
-	{"id":"ironjaw-abomination","name":"Ironjaw Abomination","region":4,"biome":"Stone","frontier":3001,"threat":1.55,"reward_bonus":1.63,"sets":["ironhide"],"mechanic":"Armoured and exposed cycles; a marked crushing slam gains an outward shockwave late."},
-	{"id":"void-stalker","name":"Void Stalker","region":14,"biome":"Prime Rift","frontier":4001,"threat":1.48,"reward_bonus":1.51,"sets":["venomheart"],"mechanic":"Marked rift relocation and three rapid strikes; attack speed rises at 70% and 35%."},
-	{"id":"frosthowl-leviathan","name":"Frosthowl Leviathan","region":3,"biome":"Ice","frontier":5001,"threat":1.52,"reward_bonus":1.57,"sets":["lifebloom"],"mechanic":"Expanding howl fractures targets; frost zones slow, with four extra zones in its final phase."}
+	{"id":"two-headed-tyrant","name":"Two-Headed Tyrant","region":6,"biome":"Savanna","frontier":1001,"threat":1.42,"reward_bonus":1.48,"sets":["twinfang"],"mechanic":"Alternating bites; two warning cones, the second tracking your escape direction.","ability_name":"Twin Fang Barrage"},
+	{"id":"rex-raptor-chimera","name":"Rex–Raptor Chimera","region":0,"biome":"Forest","frontier":1001,"threat":1.49,"reward_bonus":1.55,"sets":["twinfang","lifebloom"],"mechanic":"Veil warning, safe flank reposition and a pounce line; a late feint precedes the real pounce.","ability_name":"Predator Veil"},
+	{"id":"abyss-splicer","name":"Abyss Splicer","region":2,"biome":"Marsh","frontier":2001,"threat":1.46,"reward_bonus":1.50,"sets":["ironhide","venomheart"],"mechanic":"Visible pools slow and damage; additional tighter pools appear below 40% health.","ability_name":"Venom Tide"},
+	{"id":"ironjaw-abomination","name":"Ironjaw Abomination","region":4,"biome":"Stone","frontier":3001,"threat":1.55,"reward_bonus":1.63,"sets":["ironhide"],"mechanic":"Armoured and exposed cycles; a marked crushing slam gains an outward shockwave late.","ability_name":"Iron Carapace"},
+	{"id":"void-stalker","name":"Void Stalker","region":14,"biome":"Prime Rift","frontier":4001,"threat":1.48,"reward_bonus":1.51,"sets":["venomheart"],"mechanic":"Marked rift relocation and three rapid strikes; attack speed rises at 70% and 35%.","ability_name":"Rift Frenzy"},
+	{"id":"frosthowl-leviathan","name":"Frosthowl Leviathan","region":3,"biome":"Ice","frontier":5001,"threat":1.52,"reward_bonus":1.57,"sets":["lifebloom"],"mechanic":"Expanding howl fractures targets; frost zones slow, with four extra zones in its final phase.","ability_name":"Shattering Howl"}
 ]
 const SETS:={
 	"twinfang":{"name":"Twinfang","two":"+12% Attack","three":"Every third qualifying direct attack deals +25% current Attack."},
@@ -20,9 +20,16 @@ const SETS:={
 
 static func profile(id:String)->Dictionary:
 	for value in PROFILES:
-		if str(value.id)==id:return value.duplicate(true)
+		if str(value.id)==id:
+			var out:Dictionary=value.duplicate(true)
+			out.display_name=str(value.name);out.unlock_frontier=int(value.frontier);out.special=str(value.mechanic)
+			out.source_sets=value.sets.duplicate(true);out.home_biome=str(value.biome)
+			return out
 	return {}
-static func all_profiles()->Array:return PROFILES.duplicate(true)
+static func all_profiles()->Array:
+	var out:Array=[]
+	for value in PROFILES:out.append(profile(str(value.id)))
+	return out
 static func sets_for_boss(id:String)->Array:return profile(id).get("sets",[]).duplicate(true)
 static func hybrid_dna_amount(id:String)->int:
 	var hybrid:=GeneticsCatalog.hybrid_for_boss(id)

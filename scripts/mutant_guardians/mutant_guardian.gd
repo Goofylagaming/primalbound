@@ -18,6 +18,7 @@ var hazard_remaining:=0.0
 var hazard_tick:=0.0
 var warning_mesh:MeshInstance3D
 var encounter_ended:=false
+var terminal_state:="active"
 
 func configure(world:Node,id:String,tier:int,token:String,hp:float,damage:float)->void:
 	adventure=world;mutant_id=id;hunt_token=token;stage=tier;boss=true
@@ -136,13 +137,13 @@ func take_damage(amount:float,from_companion:bool)->void:
 
 func defeat()->void:
 	if dead:return
-	dead=true;engaged=false;warning_mesh.hide();warning_ring.hide();collision_layer=0;velocity=Vector3.ZERO;visual.set_dead(true);label.text=display_name+"\nDefeated"
+	terminal_state="defeated";encounter_ended=true;dead=true;engaged=false;warning_mesh.hide();warning_ring.hide();collision_layer=0;velocity=Vector3.ZERO;visual.set_dead(true);label.text=display_name+"\nDefeated"
 	var world:=adventure as MutantWorld
 	if is_instance_valid(world):world.mutant_encounter_defeated(self)
 
 func reset_without_rewards()->void:
 	if encounter_ended:return
-	encounter_ended=true;dead=true;warning_mesh.hide();warning_ring.hide()
+	terminal_state="reset";encounter_ended=true;dead=true;warning_mesh.hide();warning_ring.hide()
 	var world:=adventure as MutantWorld
 	if is_instance_valid(world):world.mutant_encounter_reset(self)
 

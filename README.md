@@ -2,7 +2,7 @@
 
 - Challenge six data-driven Mutant Guardians from separate physical lairs beside their home-region landmarks. The ordinary landmark survey remains available; each lair has its own frontier and earned-tier gate.
 - Learn each Guardian’s readable special attacks: the Tyrant’s twin cones, the Chimera’s veil and pounce, Abyss pools, Ironjaw’s armour cycle and slam, Void rifts and rapid strikes, and Frosthowl’s fracture and frost zones.
-- Earn the corresponding hybrid DNA once per Guardian across all tiers, plus one Prime Essence on that first clear. Replay victories grant no DNA or Prime Essence.
+- Earn the corresponding hybrid DNA once per Guardian across all tiers, plus one Prime Essence on that first clear. Replay victories grant no DNA or Prime Essence; resets and duplicate victory claims grant nothing.
 - Win tier-scaled Bones, Mutation Shards and Ancient Fragments, with exactly one guaranteed Fang, Carapace or Talisman set piece per victory. Set pieces use standard companion gear slots and require storage space before a hunt.
 - Collect Twinfang, Ironhide, Venomheart and Lifebloom pieces. Their item premiums, mixed-tier two-piece stats and three-piece combat effects apply through the existing companion equipment and party systems.
 - Find mutant sightings, victories, recovered DNA and set sources in the existing Field Guide; DNA continues into the existing Genetics Lab and hybrid forge.

@@ -19,8 +19,10 @@ static func preview_reward(state:GeneticsState,boss_id:String,tier:int,rng:Rando
 	if not reward.first_clear:reward.dna=0;reward.prime_essence=0
 	return reward
 static func commit_mutant_victory(state:GeneticsState,boss_id:String,tier:int,encounter_token:String,reward:Dictionary)->Dictionary:
-	if encounter_token.is_empty():return {"ok":false,"reason":"No live Guardian victory can be claimed."}
+	if not state is MutantState or not (state as MutantState).active_mutant_encounter.get("status","")=="defeated" or not (state as MutantState).active_mutant_encounter.get("boss_id","")==boss_id or int((state as MutantState).active_mutant_encounter.get("tier",0))!=tier or str((state as MutantState).active_mutant_encounter.get("token","")).is_empty() or str((state as MutantState).active_mutant_encounter.get("token",""))!=encounter_token:
+		return {"ok":false,"reason":"No matching defeated live Guardian encounter can be claimed."}
 	if reward.is_empty() or int(reward.get("tier",0))!=tier or not MutantCatalog.profile(boss_id):return {"ok":false,"reason":"Guardian reward review is invalid."}
+	if str(reward.get("boss_id",""))!=boss_id or str(reward.get("encounter_token",""))!=encounter_token:return {"ok":false,"reason":"Guardian reward is not bound to this encounter."}
 	var ledger:Dictionary=state.get("mutant_rewards")
 	var wins:Dictionary=ledger.get("mutant_victories",{})
 	var old_claimed:Array=ledger.get("first_clear_claimed",[])
@@ -50,6 +52,7 @@ static func commit_mutant_victory(state:GeneticsState,boss_id:String,tier:int,en
 	# Preflight all caps and the UID before the one atomic state mutation.
 	var next_uid:=int(gear.next_uid)
 	if next_uid<1 or next_uid>=MissionLodgeState.MAX_COUNT:return {"ok":false,"reason":"Gear identity storage is unavailable."}
+	if not (state as MutantState).consume_mutant_victory(boss_id,tier,encounter_token):return {"ok":false,"reason":"Guardian victory has already been consumed."}
 	if not state.add_wallet("bones",int(reward_copy.bones)) or not state.add_wallet("mutation_shards",int(reward_copy.mutation_shards)) or (first and not state.add_wallet("prime_essence",1)):
 		return {"ok":false,"reason":"Wallet changed during reward claim; no Guardian reward was collected."}
 	state.inventory["Ancient Fragment"]=state.count("Ancient Fragment")+fragments

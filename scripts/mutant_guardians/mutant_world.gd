@@ -53,6 +53,7 @@ func start_mutant_hunt(id:String)->Dictionary:
 	active_mutant_id=id;active_mutant_token=Crypto.new().generate_random_bytes(20).hex_encode()
 	var before:=state.snapshot()
 	var reward:=MutantCatalog.reward_for(id,tier,mutant_rng)
+	reward.boss_id=id;reward.tier=tier;reward.encounter_token=active_mutant_token
 	reward.first_clear=not id in state.mutant_rewards.first_clear_claimed
 	if not reward.first_clear:reward.dna=0;reward.prime_essence=0
 	active_mutant_reward=reward;mutant_last_engagement=0.0
@@ -60,6 +61,9 @@ func start_mutant_hunt(id:String)->Dictionary:
 	if not save_progress(false):
 		state.restore(before);active_mutant_id="";active_mutant_token="";active_mutant_reward.clear()
 		return {"ok":false,"reason":"Could not save the hunt record. No encounter was started."}
+	if not state.begin_mutant_encounter(id,tier,active_mutant_token):
+		state.restore(before);active_mutant_id="";active_mutant_token="";active_mutant_reward.clear()
+		return {"ok":false,"reason":"A Guardian encounter is already active."}
 	var profile:=MutantCatalog.profile(id)
 	var enemy:=MutantGuardian.new();enemy.configure(self,id,tier,active_mutant_token,float(boss_ref.hp)*2.0*float(profile.threat),float(boss_ref.damage)*float(profile.threat))
 	enemy.position=mutant_lair_point.global_position+Vector3(0,0,5.0);zone_root.add_child(enemy);enemies.append(enemy);active_mutant=enemy
@@ -118,8 +122,11 @@ func show_mutant_frost_zones(enemy:MutantGuardian,origin:Vector3,late:bool)->voi
 	enemy.hazard_remaining=8.0;enemy.hazard_tick=0.2
 
 func mutant_encounter_defeated(enemy:MutantGuardian)->void:
-	if enemy!=active_mutant or enemy.hunt_token!=active_mutant_token:return
-	var state:=fstate as MutantState;var before:=state.snapshot()
+	if enemy!=active_mutant or enemy.hunt_token!=active_mutant_token or enemy.terminal_state!="defeated":return
+	var state:=fstate as MutantState
+	if not state.mark_mutant_encounter_defeated(active_mutant_id,tier,active_mutant_token):
+		player.emit_status("This Guardian defeat does not match the live hunt. No reward was claimed.");mutant_encounter_reset(enemy);return
+	var before:=state.snapshot()
 	var result:=MutantRewardState.commit_mutant_victory(state,active_mutant_id,tier,active_mutant_token,active_mutant_reward)
 	if not result.ok:
 		state.restore(before);player.emit_status(str(result.reason));mutant_encounter_reset(enemy);return
@@ -131,6 +138,7 @@ func mutant_encounter_defeated(enemy:MutantGuardian)->void:
 
 func mutant_encounter_reset(enemy:MutantGuardian)->void:
 	if enemy!=active_mutant:return
+	(fstate as MutantState).cancel_mutant_encounter(active_mutant_token)
 	if is_instance_valid(player):player.combat_target=null
 	var id:=active_mutant_id
 	if is_instance_valid(enemy):
@@ -152,6 +160,7 @@ func _process(delta:float)->void:
 		mutant_slow_remaining=maxf(0.0,mutant_slow_remaining-delta)
 		if mutant_slow_remaining<=0:player.move_speed=mutant_original_move_speed;mutant_slow_factor=1.0
 	if not is_instance_valid(active_mutant) or active_mutant.dead:return
+	if player.health<=0:active_mutant.reset_without_rewards();return
 	var home:=mutant_lair_point.global_position if is_instance_valid(mutant_lair_point) else active_mutant.home
 	if player.global_position.distance_to(home)>34.0 or active_mutant.global_position.distance_to(home)>28.0:
 		active_mutant.reset_without_rewards();return

@@ -28,7 +28,7 @@ func _ready()->void:
 		_set_status("The update could not be installed.","Your previous working build was restored. You can play it now or retry.")
 	else:
 		_set_status("Checking for updates…","Primalbound verifies every public Windows build before it can be offered here.")
-	call_deferred("check_updates")
+	if not OS.get_cmdline_user_args().has("--launcher-test"):call_deferred("check_updates")
 
 func _build_ui()->void:
 	var bg:=ColorRect.new();bg.color=Color("10161a");bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);add_child(bg)

@@ -21,7 +21,7 @@ var busy:=false
 func _ready()->void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_ui()
-	http=HTTPRequest.new();http.use_threads=true;http.timeout=10.0;add_child(http)
+	http=HTTPRequest.new();http.use_threads=not OS.get_cmdline_user_args().has("--launcher-test");http.timeout=10.0;add_child(http)
 	http.request_completed.connect(_request_completed)
 	if OS.get_cmdline_user_args().has("--updated"):
 		_set_status("Update installed successfully.","Checking the verified stable channel…")

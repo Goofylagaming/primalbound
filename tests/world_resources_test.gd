@@ -67,13 +67,22 @@ func run()->void:
  check(found_summary,"full Field Guide contains current-map resource section")
  world.hud.modal.hide()
  var node:PersistentResourceNode=world.resources[0]
- world.player.state.inventory.clear();world.player.global_position=node.global_position+Vector3(0,0,1.4)
+ world.player.state.inventory.clear()
+ world.player.global_position=node.global_position+Vector3(0,0,1.4)
  world.player.cancel_action();await frames(3)
+ check(node.label.visible,"resource label appears only when explorer is nearby")
+ world.player.global_position=node.global_position+Vector3(15,0,0);await frames(3)
+ check(not node.label.visible,"distant billboard label stays hidden instead of jumping around the screen")
+ world.player.global_position=node.global_position+Vector3(0,0,1.4);await frames(3)
+ check(node.label.visible and node.visual.scale==Vector3.ONE,"nearby available node is full size with stable label")
  var stock:Dictionary=world.fstate.homesteads.duplicate(true)
  node.interact(world.player)
  await frames(100)
  check(world.fstate.count(node.resource_name)==node.gather_yield(),"actual gathering credits canonical item once")
- check(node.cooldown>0 and node.collision_layer==0 and not node.visual.visible,"depleted node hidden and cannot be selected")
+ var hit:=node.hit_shape
+ check(node.depleted and node.cooldown>0 and node.collision_layer==0 and not node.visual.visible and not node.label.visible,"depleted node and label fully hidden")
+ await frames(2)
+ check(is_instance_valid(hit) and hit.disabled and node.visual.scale==Vector3.ONE,"depleted node collision disabled with no legacy 40% scale flicker")
  var amount:int=world.fstate.count(node.resource_name);node.interact(world.player);await frames(5)
  check(world.fstate.count(node.resource_name)==amount,"repeat interaction cannot double harvest")
  check(world.fstate.homesteads==stock,"gathering does not teleport local settlement stocks")
@@ -91,7 +100,8 @@ func run()->void:
   if candidate.node_id==id:restored=candidate
  check(restored!=null and restored.cooldown>0 and restored.collision_layer==0,"return trip/reload cannot refresh harvest")
  restored.ready_timestamp=WorldResourcesState.now_ms()-1;restored._sync_availability()
- check(restored.collision_layer==2 and restored.visual.visible and world.fstate.ready_at(key,id)==0,"expiry restores node and prunes record")
+ await frames(2)
+ check(not restored.depleted and restored.collision_layer==2 and restored.visual.visible and restored.visual.scale==Vector3.ONE and not restored.hit_shape.disabled and world.fstate.ready_at(key,id)==0,"expiry restores exactly one full-size interactive node and prunes record")
  # Hotspot yields remain atomic when only one inventory slot is free.
  var hot:PersistentResourceNode=world.hotspot_nodes.values()[0][0]
  world.player.global_position=hot.global_position+Vector3(0,0,1.4);world.player.cancel_action();await frames(3)

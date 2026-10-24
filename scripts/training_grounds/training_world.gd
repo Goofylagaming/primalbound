@@ -148,7 +148,7 @@ func _begin_training_sandbox(source: GrowthState, target: Dictionary, mode: Stri
 	state = sandbox
 	player.state = sandbox
 	training_started_at_msec = Time.get_ticks_msec()
-	training_metrics = {"player_damage":0.0,"companion_damage":0.0,"player_taken":0.0,"companion_taken":0.0,"healing":0.0,"downs":0,"abilities":0}
+	training_metrics = {"player_damage":0.0,"companion_damage":0.0,"player_taken":0.0,"companion_taken":0.0,"healing":0.0,"downs":0,"abilities":0,"aether_used":0.0}
 	_last_player_health = player.health
 	_last_party_health.clear()
 	for actor in _training_party_actors():
@@ -236,6 +236,13 @@ func _process(delta: float) -> void:
 	if hud.has_method("refresh_training_session"):
 		hud.refresh_training_session(Time.get_ticks_msec()-training_started_at_msec)
 
+func cast_spell(spell_id: String, target: Node3D = null) -> bool:
+	var aether_before := float((fstate as MagicState).aether) if training_session_active and fstate is MagicState else 0.0
+	var cast := super.cast_spell(spell_id,target)
+	if cast and training_session_active and fstate is MagicState:
+		training_metrics.aether_used += maxf(0.0,aether_before-float((fstate as MagicState).aether))
+	return cast
+
 func record_event(message: String) -> void:
 	if training_session_active and "activated" in message:
 		training_metrics.abilities += 1
@@ -300,7 +307,7 @@ func _commit_training_trial(won: bool, result: String) -> void:
 		"downs":int(training_metrics.downs),
 		"abilities_used":int(training_metrics.abilities),
 		"ammunition_used":_session_resource_use("ammunition"),
-		"aether_used":_session_aether_use()
+		"aether_used":snappedf(float(training_metrics.aether_used),0.1)
 	}
 	training_reports.push_front(report)
 	while training_reports.size() > 12:
@@ -400,19 +407,14 @@ func _session_resource_use(key: String) -> int:
 	var after: Variant = sandbox.get(key)
 	if before is Dictionary and after is Dictionary:
 		var total := 0
-		for id in before:
+		var ids: Array = before.keys()
+		for id in after.keys():
+			if id not in ids:
+				ids.append(id)
+		for id in ids:
 			total += maxi(0,int(before.get(id,0))-int(after.get(id,0)))
 		return total
 	return 0
-
-func _session_aether_use() -> float:
-	if not training_session_active or _saved_training_state == null:
-		return 0.0
-	var original := _training_source_snapshot(_saved_training_state)
-	var sandbox := _training_source_snapshot(fstate as GrowthState)
-	if original.has("aether") and sandbox.has("aether"):
-		return snappedf(maxf(0.0,float(original.aether)-float(sandbox.aether)),0.1)
-	return 0.0
 
 func _training_source_snapshot(source: GrowthState) -> Dictionary:
 	# M22 snapshotting settles stamina and advances the monotonic clock. Preserve

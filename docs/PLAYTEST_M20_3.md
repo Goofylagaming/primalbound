@@ -30,8 +30,8 @@ When a newer verified Stable build is published:
 3. Click UPDATE & PLAY. Download progress should be visible.
 4. The downloaded file size, SHA-256 and exact package contents are verified before staging.
 5. Staging occurs under the Primalbound user-data updater folder, not over the running installation.
-6. A post-exit Windows helper waits for Primalbound to close, backs up the current install files, copies the verified staged files, checks the installed BUILD_COMMIT.txt, and reopens the launcher.
-7. The launcher should show the new milestone/commit and then report Up to date. If you choose PLAY CURRENT VERSION instead, no update files are installed.
+6. A post-exit Windows helper waits for Primalbound to close, backs up the current install files, copies the verified staged files, checks the installed BUILD_COMMIT.txt, and starts the updated game directly.
+7. After UPDATE & PLAY succeeds, the updated game should start directly. On the next launcher start it should show the new milestone/commit and report Up to date. If you choose PLAY CURRENT VERSION instead, no update files are installed.
 
 The updater only replaces the twelve packaged application/documentation files. It never touches user:// gameplay saves.
 

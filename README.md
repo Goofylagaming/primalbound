@@ -1,3 +1,14 @@
+# Primalbound World M27
+
+- Visit the physical Training Grounds in Mosswatch to run a Practice Session or an Assessment sample against campaign encounters you have reached, unlocked Guardians, and discovered Mutant Guardians.
+- Trials use the current combat rules, party and equipment in a disposable sandbox. Bones, Coins, materials, ammunition, Aether, gear, campaign progress, first clears, DNA, set rewards and real companion health are restored when the trial ends.
+- Review each session’s result, time, explorer and companion damage, healing, downs, abilities and simulated ammunition/Aether use. Assessment results are samples for comparing builds, not win odds or guaranteed outcomes; reports remain session-only.
+- M27 continues the schema-260 `user://m26_progress.json` save. It creates no M27 save and does not write practice results into campaign progress.
+
+Read docs/PLAYTEST_M27.md for target-unlock, sandbox, report and save-isolation checks.
+
+---
+
 # Primalbound World M26
 
 - Grow each Sanctuary companion through twelve catalogued milestones. Earn individual growth training from active-party combat, Guardian wins, Mutant wins and returned Lodge missions; derived attack and health bonuses do not rewrite base stats or lineage.

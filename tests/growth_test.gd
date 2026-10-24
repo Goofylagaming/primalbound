@@ -66,6 +66,9 @@ func _ready()->void:
 	var persisted:=GrowthState.new();persisted.restore(state.snapshot())
 	var separate_path:="user://m26_separate_process.json"
 	var separate_data:=persisted.snapshot();separate_data.version=GrowthSave.GROWTH_VERSION
-	ok=ok and GrowthSave.new().write_save(separate_data,separate_path)
+	var separate_store:=GrowthSave.new();var separate_saved:=separate_store.write_save(separate_data,separate_path)
+	if not separate_saved:print("M26 detail / separate save: "+separate_store.last_error)
+	print("M26 detail / catalog=%s growth_quote=%s upgraded=%s stale=%s all=%s prime=%s xp=%s m25_valid=%s source_unchanged=%s malformed_rejected=%s separate_saved=%s"%[str(milestones.attack_pct==4 and milestones.health_pct==17),str(quote.ok and int(quote.cost)==110),str(upgraded.ok and int(state.creatures.ember.growth)>=2),str(not stale_result.ok),str(all_quote.ok and not insufficient.ok),str(prime.ok and bool(state.creatures.ember.prime)),str(state.growth_xp("ember")==xp_before+GrowthCatalog.xp_for_event("combat")),str(MutantSave.valid(original)),str(FileAccess.get_file_as_string(source_path)==source_before),str(not GrowthSave.valid(invalid)),str(separate_saved)])
+	ok=ok and separate_saved
 	print("[Primalbound World] M26 GROWTH PASS: milestones, quotes, atomic spending, Prime, XP and safe migration" if ok else "FAIL: M26 growth and migration")
 	get_tree().quit(0 if ok else 1)

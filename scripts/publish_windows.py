@@ -14,6 +14,7 @@ SOURCE = 'Goofylagaming/primalbound'
 DEST = 'Goofylagaming/primalbound-downloads'
 ASSET = 'PrimalboundWorld-Windows.zip'
 UPDATE_ASSET = 'update.json'
+UPDATE_ASSET = 'update.json'
 
 
 def gh(*args, public=False, binary=False):
@@ -159,6 +160,9 @@ def main():
         root = Path(folder)
         (root / ASSET).write_bytes(windows)
         (root / 'SHA256SUMS.txt').write_text(hashlib.sha256(windows).hexdigest() + '  ' + ASSET + '\n')
+        updater_build = version_key(number) >= (20, 3)
+        if updater_build:
+            (root / UPDATE_ASSET).write_text(json.dumps(update_manifest(number, run_id, run, windows), indent=2) + '\n', encoding='utf-8')
         notes = root / 'notes.md'
         launcher_release = version_key(number) >= (20, 3)
         if launcher_release:

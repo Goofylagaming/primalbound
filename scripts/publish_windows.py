@@ -12,7 +12,8 @@ import zipfile
 
 SOURCE = 'Goofylagaming/primalbound'
 DEST = 'Goofylagaming/primalbound-downloads'
-ASSET = 'PrimalboundWorld-Windows.zip'\nUPDATE_ASSET = 'update.json'
+ASSET = 'PrimalboundWorld-Windows.zip'
+UPDATE_ASSET = 'update.json'
 
 
 def gh(*args, public=False, binary=False):

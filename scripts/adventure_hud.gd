@@ -16,6 +16,7 @@ var tabs: TabContainer
 var modal: PanelContainer
 var modal_content: VBoxContainer
 var pause_panel: PanelContainer
+var pause_menu: VBoxContainer
 var reset_confirm: ConfirmationDialog
 var refresh_clock := 0.0
 var save_status := "Offline / local prototype"
@@ -106,10 +107,11 @@ func setup(world: Node) -> void:
 	pause_panel.anchor_top = 0.5
 	pause_panel.anchor_bottom = 0.5
 	pause_panel.visible = false
-	var menu := _column(pause_panel)
+	pause_menu = _column(pause_panel)
+	var menu := pause_menu
 	_label(menu,"EXPEDITION PAUSED",22,PrimalPalette.AMBER)
 	_button(menu,"Resume",toggle_pause)
-	sound_button = _button(menu,"Sound: ON  [M]",toggle_audio)
+	sound_button = _button(menu,"SFX: ON  [M]",toggle_audio)
 	_button(menu,"Save progress",func(): adventure.save_progress(true))
 	_button(menu,"New expedition...",func(): reset_confirm.popup_centered())
 	_button(menu,"Save and quit",func():
@@ -229,7 +231,9 @@ func open_workbench() -> void:
 func toggle_pause() -> void:
 	if modal.visible:
 		modal.hide()
-		return
+		if get_tree().paused:
+			pause_panel.show()
+			return
 	get_tree().paused = not get_tree().paused
 	pause_panel.visible = get_tree().paused
 
@@ -255,4 +259,4 @@ func set_hover(text: String) -> void:
 func toggle_audio() -> void:
 	if is_instance_valid(adventure.audio):
 		adventure.audio.set_muted(not adventure.audio.muted)
-		sound_button.text = "Sound: %s  [M]" % ("OFF" if adventure.audio.muted else "ON")
+		sound_button.text = "SFX: %s  [M]" % ("OFF" if adventure.audio.muted else "ON")

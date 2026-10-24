@@ -12,10 +12,10 @@ func setup(world:Node)->void:
 	for button in pause_panel.find_children("*","Button",true,false):
 		if button.text.find("Import M24")>=0:button.visible=false
 	set_status("M26 / Growth & Prime. Visit the physical Sanctuary focus in Mosswatch to review Bones upgrades or awaken eligible creatures.")
-	_button(pause_panel,"GROWTH / PRIME / GEAR GUIDE",func():open_growth_guide())
+	_button(pause_menu,"QUICK GEAR GUIDE",func():open_growth_guide())
 
 func open_growth_guide()->void:
-	var body:=_service_title("SANCTUARY GROWTH / PRIME")
+	var body:=_service_title("QUICK GUIDE / GEAR & COMPANION GROWTH")
 	_label(body,"Growth is individual. Combat and returned Lodge missions train your active companions. Bones upgrades are reviewed before any stockpile is spent.",12).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	_label(body,"Milestone bonuses come from the Growth Catalog. Prime awakening unlocks at 75% growth and costs 10 Prime Essence; it preserves genes, mutations and lineage.",12).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	_label(body,"BETTER GEAR / QUICK GUIDE",14,PrimalPalette.AMBER)

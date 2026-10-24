@@ -17,7 +17,7 @@ func setup(world:Node)->void:
 	for l in root_control.find_children("*","Label",true,false):
 		if l.text=="PRIMALBOUND / M24":l.text="PRIMALBOUND / M25"
 	set_status("M25 / Mutant Guardians. Find a physical lair on its home region; mutant DNA is awarded on the first clear only.")
-	_button(pause_panel,"MUTANT SET COLLECTION",open_set_collection)
+	_button(pause_menu,"MUTANT SET COLLECTION",open_set_collection)
 
 func _append_additional_research(body:VBoxContainer)->void:
 	if not adventure.fstate is MutantState:return

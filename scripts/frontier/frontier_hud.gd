@@ -83,12 +83,13 @@ func setup(world: Node) -> void:
 	modal=_center_panel(Vector2(650,515))
 	modal.hide()
 	modal_content=_column(modal)
-	pause_panel=_center_panel(Vector2(370,350))
+	pause_panel=_center_panel(Vector2(440,600))
 	pause_panel.hide()
-	var menu:=_column(pause_panel)
+	pause_menu=_column(pause_panel)
+	var menu:=pause_menu
 	_label(menu,"EXPEDITION PAUSED",21,PrimalPalette.AMBER)
 	_button(menu,"Resume",toggle_pause)
-	sound_button=_button(menu,"Sound: ON [M]",toggle_audio)
+	sound_button=_button(menu,"SFX: ON [M]",toggle_audio)
 	_button(menu,"Save locally",func(): adventure.save_progress(true))
 	_button(menu,"New expedition...",func(): reset_confirm.popup_centered())
 	_button(menu,"Save and quit",func():
@@ -326,7 +327,6 @@ func show_dialogue(message: String) -> void:
 func toggle_pause() -> void:
 	if atlas_panel.visible:
 		atlas_panel.hide()
-		return
 	super.toggle_pause()
 
 func _unhandled_input(event: InputEvent) -> void:

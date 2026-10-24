@@ -16,8 +16,9 @@
 - Before and after each trial, compare Bones, Coins, materials, equipment, ammunition, Aether, campaign frontier, first-clear records, Mutant DNA, set drops and the real party’s health. They must remain unchanged.
 - Confirm defeated and rescued companions return to their real pre-trial state. Repeat a trial and verify it awards no campaign loot or growth XP.
 - Use the Training Grounds pause-menu shortcut during a trial to stop safely. Confirm regular combat resumes normally after the report is closed.
-- During a live trial panel, press Escape once. Confirm the general menu opens immediately and pauses the session; press Escape again to return to combat.
-- Open the pause menu’s Growth / Prime / Gear Guide and confirm it explains tier-cleared companion recipes and Mutant Guardian set-piece sources.
+- During a live trial panel, press Escape once. Confirm the regular pause menu opens and pauses the session; press Escape again to return to combat.
+- Open the pause menu’s Quick Gear Guide and confirm it explains tier-cleared companion recipes and Mutant Guardian set-piece sources. Open the physical Growth & Prime Focus and confirm it replaces the guide in the same window.
+- Open Music & Sound Settings. Confirm music and sound effects have separate volume/mute controls and the music changes context between Mosswatch, exploration and combat.
 - Open the Sanctuary’s Companion Armoury. Confirm the T1–T10 selector groups recipes by tier, marks locked tiers and explains the required campaign clear.
 - Walk the Mosswatch service paths. Confirm the Lodge, Armoury, Growth Focus and Training Grounds are visually distinct, spaced apart and not blocked by generated scenery.
 - At the Workshop, confirm Level 1 offers 1 and 3 work-order batches, Level 2 offers 1, 5 and 6, and Level 3 offers 1, 5 and 10. Fill part of the queue and confirm choices larger than the remaining capacity are disabled.

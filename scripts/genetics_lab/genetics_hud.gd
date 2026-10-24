@@ -18,7 +18,7 @@ func setup(world:Node)->void:
 	for label in root_control.find_children("*","Label",true,false):
 		if label.text=="PRIMALBOUND / M23":label.text="PRIMALBOUND / M24"
 	set_status("M24 / Genetics Lab. Research and forge at the physical Mosswatch Lab; mutant DNA arrives through the M25 Guardian fights.")
-	_button(pause_panel,"AUDIO SETTINGS",open_audio_settings)
+	_button(pause_menu,"MUSIC & SOUND SETTINGS",open_audio_settings)
 
 func _confirm_import_m23()->void:
 	get_tree().paused=false;pause_panel.hide();adventure.import_m23()

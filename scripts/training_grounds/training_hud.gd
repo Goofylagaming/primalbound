@@ -18,8 +18,8 @@ func setup(world: Node) -> void:
 		if label.text == "PRIMALBOUND / M26":
 			label.text = "PRIMALBOUND / M27"
 	set_status("M27 / Training Grounds. Practice and assessment use reached targets inside a no-reward sandbox at the Mosswatch yard.")
-	_button(pause_panel,"TRAINING GROUNDS",_open_training_from_pause)
-	end_training_button = _button(pause_panel,"END PRACTICE SESSION",_stop_training)
+	_button(pause_menu,"TRAINING GROUNDS",_open_training_from_pause)
+	end_training_button = _button(pause_menu,"END PRACTICE SESSION",_stop_training)
 	end_training_button.visible = false
 
 func _open_training_from_pause() -> void:
@@ -35,12 +35,20 @@ func _stop_training() -> void:
 	adventure.finish_training_session("Stopped by player")
 
 func _unhandled_input(event: InputEvent) -> void:
-	if adventure.training_session_active and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		modal.hide()
-		get_tree().paused = not get_tree().paused
-		pause_panel.visible = get_tree().paused
-		get_viewport().set_input_as_handled()
-		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		if is_instance_valid(atlas_panel) and atlas_panel.visible:
+			atlas_panel.hide()
+		if adventure.training_session_active:
+			if modal.visible:
+				modal.hide()
+				if get_tree().paused:
+					pause_panel.show()
+					get_viewport().set_input_as_handled()
+					return
+			get_tree().paused = not get_tree().paused
+			pause_panel.visible = get_tree().paused
+			get_viewport().set_input_as_handled()
+			return
 	super._unhandled_input(event)
 
 func open_training_grounds() -> void:

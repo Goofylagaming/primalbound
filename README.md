@@ -3,7 +3,8 @@
 - Visit the physical Training Grounds in Mosswatch to run a Practice Session or an Assessment sample against campaign encounters you have reached, unlocked Guardians, and discovered Mutant Guardians.
 - Trials use the current combat rules, party and equipment in a disposable sandbox. Bones, Coins, materials, ammunition, Aether, gear, campaign progress, first clears, DNA, set rewards and real companion health are restored when the trial ends.
 - Press Escape during a live trial to open the general menu, pause, and stop the session safely.
-- The pause menu’s Growth / Prime / Gear Guide explains campaign-tier companion gear, the Mosswatch Armoury, Auto-Equip Best, and Mutant Guardian set rewards.
+- Escape opens the regular pause menu, including during training. The distinct Quick Gear Guide explains campaign-tier companion gear, the Mosswatch Armoury, Auto-Equip Best and Mutant Guardian set rewards; opening the physical Growth & Prime Focus replaces the guide window.
+- The pause menu separates Music & Sound Settings from the SFX mute shortcut.
 - Companion Armoury recipes are grouped behind a T1–T10 tier selector; locked tiers are marked and show the campaign clear needed to unlock them.
 - Mosswatch’s service buildings are spread out with distinct Armoury, Growth Focus, Lodge and Training Grounds landmarks, joined by clear paths.
 - Workshop crafting can queue 1, 5, or a queue-filling batch where the Workbench level allows it: Level 1 offers up to 3 orders, Level 2 up to 6, and Level 3 up to 10. Orders reserve materials together and use the queue’s existing capacity.

@@ -71,7 +71,7 @@ static func update_available(remote:Dictionary,local_version:String,local_commit
 	if r.x<l.x:return false
 	if r.y>l.y:return true
 	if r.y<l.y:return false
-	return not local_commit.is_empty() and str(manifest.commit)!=local_commit.to_lower()
+	return local_commit.is_empty() or str(manifest.commit)!=local_commit.to_lower()
 
 static func install_dir()->String:
 	return OS.get_executable_path().get_base_dir()

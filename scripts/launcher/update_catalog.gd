@@ -33,17 +33,14 @@ static func version_key(value:String)->Vector2i:
 		point=int(parts[1])
 	return Vector2i(major,point)
 
-static func valid_commit(value:String)->bool:
-	if value.length()!=40:return false
-	for ch in value.to_lower():
-		if not str(ch) in "0123456789abcdef":return false
-	return true
+static func hex_string(value:String,length:int)->bool:
+	if value.length()!=length:return false
+	var regex:=RegEx.new()
+	if regex.compile("^[0-9a-fA-F]{%d}$"%length)!=OK:return false
+	return regex.search(value)!=null
 
-static func valid_sha(value:String)->bool:
-	if value.length()!=64:return false
-	for ch in value.to_lower():
-		if not str(ch) in "0123456789abcdef":return false
-	return true
+static func valid_commit(value:String)->bool:return hex_string(value,40)
+static func valid_sha(value:String)->bool:return hex_string(value,64)
 
 static func validate_manifest(raw:Variant)->Dictionary:
 	if not raw is Dictionary:return {}

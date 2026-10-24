@@ -50,6 +50,21 @@ def main():
             print(output,flush=True);print(f'FAIL {name}: timed out after {timeout}s',flush=True);return 1
         except OSError as exc:
             print(f'FAIL {name}: {exc}',flush=True);return 1
+        if name=='nursery-ui' and result.returncode==3221225477 and marker in result.stdout and 'SCRIPT ERROR:' not in result.stdout and 'FAIL:' not in result.stdout:
+            first_output=result.stdout
+            (report/(name+'.shutdown-retry.log')).write_text(first_output,encoding='utf-8')
+            print(f'RETRY {name}: Windows Godot shutdown crashed after the complete pass marker; rerunning the full UI suite once',flush=True)
+            try:
+                retry=subprocess.run(command,cwd=root,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=timeout,text=True,encoding='utf-8',errors='replace')
+            except subprocess.TimeoutExpired as exc:
+                output=exc.stdout or ''
+                if isinstance(output,bytes):output=output.decode('utf-8','replace')
+                combined='FIRST ATTEMPT (complete marker, Windows shutdown crash):\n'+first_output+'\nRETRY TIMED OUT:\n'+output
+                (report/(name+'.log')).write_text(combined,encoding='utf-8')
+                print(combined,flush=True);print(f'FAIL {name}: retry timed out after {timeout}s',flush=True);return 1
+            retry_ok=retry.returncode==0 and marker in retry.stdout and 'SCRIPT ERROR:' not in retry.stdout and 'FAIL:' not in retry.stdout
+            result=retry
+            if not retry_ok and result.returncode==0:result.returncode=1
         (report/(name+'.log')).write_text(result.stdout,encoding='utf-8')
         shutdown_cache=is_gdscript_cache_shutdown(name,result.stdout)
         error_lines=[line for line in result.stdout.splitlines() if line.startswith('ERROR:')]

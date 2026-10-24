@@ -28,6 +28,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Verify publisher version handling
+        run: python -m unittest discover -s scripts -p test_publish_windows.py -v
       - name: Explain pending setup
         if: env.DOWNLOADS_TOKEN == ''
         run: echo 'Automatic publishing is waiting for the DOWNLOADS_TOKEN repository secret.' >> "$GITHUB_STEP_SUMMARY"

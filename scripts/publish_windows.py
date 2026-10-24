@@ -25,13 +25,22 @@ def api(path, public=False):
     return json.loads(gh('api', path, public=public))
 
 
+def version_key(number):
+    parts = str(number).split('-')
+    return (int(parts[0]), int(parts[1]) if len(parts) == 2 else 0)
+
+
+def display_version(number):
+    return str(number).replace('-', '.')
+
+
 def milestone(run):
-    match = re.fullmatch(r'ai/primalbound-world-m(\d+)', run['head_branch'] or '')
+    match = re.fullmatch(r'ai/primalbound-world-m(\d+(?:-\d+)?)', run['head_branch'] or '')
     if not match:
         return None
-    number = int(match[1])
-    if (number < 16 or run['path'] != f'.github/workflows/m{number}-ci.yml'
-            or run['name'] != f'Primalbound World M{number}'
+    number = match[1]
+    if (version_key(number)[0] < 16 or run['path'] != f'.github/workflows/m{number}-ci.yml'
+            or run['name'] != f'Primalbound World M{display_version(number)}'
             or run['event'] not in ('push', 'workflow_dispatch')
             or run['conclusion'] != 'success' or run['status'] != 'completed'
             or run['head_repository']['full_name'] != SOURCE):
@@ -74,7 +83,7 @@ def download(artifact, inner_name):
 
 def release_notes(readme_text, number):
     first_section = re.split(r'\n(?:---|##? )', readme_text, maxsplit=1)[0]
-    assert re.match(rf'# Primalbound World M{number}\b', first_section), 'Milestone release notes do not match the verified build'
+    assert re.match(rf'# Primalbound World M{re.escape(display_version(number))}(?:\s|$)', first_section), 'Milestone release notes do not match the verified build'
     bullets = [line.strip() for line in first_section.splitlines()
                if line.startswith('- ') and not re.search(r'\bM\d+\b.*\b(queued|planned|next|coming soon)\b|\b(queued|planned|coming soon)\b.*\bM\d+\b', line, re.I)]
     assert bullets, 'Add player-facing changes to the verified milestone README before publication'
@@ -96,7 +105,7 @@ def main():
         if len(runs) < 100:
             break
     selected = None
-    for number, run_id, run in sorted(candidates, key=lambda item: item[:2], reverse=True):
+    for number, run_id, run in sorted(candidates, key=lambda item: (version_key(item[0]), item[1]), reverse=True):
         artifacts = api(f'repos/{SOURCE}/actions/runs/{run_id}/artifacts?per_page=100')['artifacts']
         available = {a['name']: a for a in artifacts if not a['expired']}
         win_name = f'PrimalboundWorld-Windows-M{number}'
@@ -110,8 +119,8 @@ def main():
     number, run_id, run, available, win_name, proof_name = selected
     releases = api(f'repos/{DEST}/releases?per_page=100', public=True)
     for release in releases:
-        match = re.fullmatch(r'm(\d+)-build-(\d+)', release['tag_name'])
-        if match and not release['draft'] and tuple(map(int, match.groups())) >= (number, run_id):
+        match = re.fullmatch(r'm(\d+(?:-\d+)?)-build-(\d+)', release['tag_name'])
+        if match and not release['draft'] and (version_key(match[1]), int(match[2])) >= (version_key(number), run_id):
             print('Latest verified build is already published; no change.')
             return
     windows = download(available[win_name], win_name + '.zip')
@@ -126,10 +135,10 @@ def main():
         (root / ASSET).write_bytes(windows)
         (root / 'SHA256SUMS.txt').write_text(hashlib.sha256(windows).hexdigest() + '  ' + ASSET + '\n')
         notes = root / 'notes.md'
-        notes.write_text(f'## Primalbound World M{number} — Windows playtest\n\n{patch_notes}Download **{ASSET}**, extract the whole ZIP, and run **PrimalboundWorld.exe**. No Godot installation is needed.\n\nRead PLAYTEST.txt for controls, save migration and known limits. This is a development playtest.\n\nSource and packaged Windows verification passed for build `{run["head_sha"]}`. A SHA-256 checksum is attached.\n\nUpdates replace the latest download link; existing installations do not update themselves.\n', encoding='utf-8')
+        notes.write_text(f'## Primalbound World M{display_version(number)} — Windows playtest\n\n{patch_notes}Download **{ASSET}**, extract the whole ZIP, and run **PrimalboundWorld.exe**. No Godot installation is needed.\n\nRead PLAYTEST.txt for controls, save migration and known limits. This is a development playtest.\n\nSource and packaged Windows verification passed for build `{run["head_sha"]}`. A SHA-256 checksum is attached.\n\nUpdates replace the latest download link; existing installations do not update themselves.\n', encoding='utf-8')
         existing = next((r for r in releases if r['tag_name'] == tag), None)
         if existing is None:
-            gh('release', 'create', tag, '--repo', DEST, '--draft', '--title', f'Primalbound World M{number} — Windows playtest', '--notes-file', str(notes), public=True)
+            gh('release', 'create', tag, '--repo', DEST, '--draft', '--title', f'Primalbound World M{display_version(number)} — Windows playtest', '--notes-file', str(notes), public=True)
         gh('release', 'upload', tag, str(root / ASSET), str(root / 'SHA256SUMS.txt'), '--repo', DEST, '--clobber', public=True)
         release = next((item for item in api(f'repos/{DEST}/releases?per_page=100', public=True) if item['tag_name'] == tag), None)
         assert release is not None, 'Release draft was not found'

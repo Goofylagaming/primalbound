@@ -1,0 +1,23 @@
+import unittest
+from publish_windows import milestone, version_key, release_notes
+
+class PublisherTests(unittest.TestCase):
+    def run_fixture(self, version='20-2', display='20.2'):
+        return dict(head_branch=f'ai/primalbound-world-m{version}',path=f'.github/workflows/m{version}-ci.yml',name=f'Primalbound World M{display}',event='push',conclusion='success',status='completed',head_repository={'full_name':'Goofylagaming/primalbound'})
+    def test_versions_sort_numerically(self):
+        self.assertEqual(sorted(['21','20-2','20','20-10','20-1'],key=version_key),['20','20-1','20-2','20-10','21'])
+    def test_old_and_point_release(self):
+        self.assertEqual(milestone(self.run_fixture()),'20-2')
+        self.assertEqual(milestone(self.run_fixture('20','20')),'20')
+    def test_failed_forged_or_partial_runs_rejected(self):
+        for field,value in [('conclusion','failure'),('status','in_progress'),('event','pull_request'),('name','Primalbound World M20'),('path','.github/workflows/m20-ci.yml'),('head_repository',{'full_name':'other/repo'}),('head_branch','ai/primalbound-world-m20-2-extra')]:
+            run=self.run_fixture();run[field]=value
+            self.assertIsNone(milestone(run))
+    def test_exact_notes_only(self):
+        text='# Primalbound World M20.2\n\n'+''.join(f'- Change {i}\n' for i in range(8))+'\n# Primalbound World M20.1\n- Old notes\n'
+        self.assertEqual(len(release_notes(text,'20-2').strip().splitlines()),8)
+        for wrong in ['20','20-1','20-20']:
+            with self.assertRaises(AssertionError):release_notes(text,wrong)
+        with self.assertRaises(AssertionError):release_notes('# Primalbound World M20.2\nNo bullets','20-2')
+
+if __name__=='__main__':unittest.main()

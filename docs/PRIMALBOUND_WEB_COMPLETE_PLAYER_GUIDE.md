@@ -1,6 +1,6 @@
 # Primalbound Web — Complete Player Guide
 
-Current guide baseline: **Web branch `ai/primalbound-independent-web` at `4e1e653` (25 October 2026 guide review).**
+Current guide baseline: **Web branch `ai/primalbound-independent-web` at `54cd0948` (25 October 2026 balance release).**
 
 This guide explains the current browser game from first login to endgame. It covers the campaign, companions, growth, talents, equipment, sets, stamina, gathering, crafting, breeding, Sanctuary Missions, dungeons, Titans, mutations, DNA, hybrids, weekly/daily objectives, the Codex, Training Grounds and save/cloud systems.
 
@@ -107,7 +107,7 @@ Main source: **Quarrying** and Sanctuary Missions.
 Maximum: **100**.
 
 Natural recovery:
-- **+1 stamina every 5 minutes**.
+- **+1 stamina every 2 minutes**.
 
 Used for:
 - 5× / 10× cleared-stage sweeps;
@@ -709,12 +709,12 @@ Dungeons are power-based five-floor challenges.
 
 | Dungeon | Unlock | Stamina | Full-clear base reward |
 |---|---:|---:|---|
-| Fangwood Depths | Stage 10 | 15 | 750 Bones, 3 Prime, 3 Shards + 5 first-clear |
-| Sunken Catacombs | Stage 55 | 25 | 2,100 Bones, 8 Prime, 6 Shards + 10 first-clear |
-| Obsidian Trials | Stage 120 | 40 | 5,600 Bones, 20 Prime, 12 Shards + 20 first-clear |
-| Crystal Labyrinth | Stage 260 | 50 | 10,500 Bones, 30 Prime, 18 Shards + 30 first-clear |
-| Stormscar Gauntlet | Stage 420 | 65 | 18,000 Bones, 45 Prime, 25 Shards + 45 first-clear |
-| Eternal Prime Trial | Stage 620 | 80 | 30,000 Bones, 75 Prime, 40 Shards + 70 first-clear |
+| Fangwood Depths | Stage 10 | 10 | 750 Bones, 3 Prime, 3 Shards + 5 first-clear |
+| Sunken Catacombs | Stage 55 | 15 | 2,100 Bones, 8 Prime, 6 Shards + 10 first-clear |
+| Obsidian Trials | Stage 120 | 20 | 5,600 Bones, 20 Prime, 12 Shards + 20 first-clear |
+| Crystal Labyrinth | Stage 260 | 30 | 10,500 Bones, 30 Prime, 18 Shards + 30 first-clear |
+| Stormscar Gauntlet | Stage 420 | 40 | 18,000 Bones, 45 Prime, 25 Shards + 45 first-clear |
+| Eternal Prime Trial | Stage 620 | 50 | 30,000 Bones, 75 Prime, 40 Shards + 70 first-clear |
 
 You face five escalating power checks.
 
@@ -737,6 +737,7 @@ A Titan has **3 power phases**.
 
 Rules:
 - costs stamina;
+- Titan cost is now deliberately capped: biomes 1–4 cost 12, 5–8 cost 15, 9–12 cost 18, 13–16 cost 21, and 17–20 cost 24 stamina;
 - one successful Titan victory per biome per UTC day;
 - failed attempts can be retried if you have stamina;
 - victory gives Bones, Prime and Shards.
@@ -763,11 +764,11 @@ Milestones:
 
 | Wins | Rank | Reward |
 |---:|---|---|
-| 10 | Trail Scout | 650 Bones, 1 Prime, 1 Shard |
-| 25 | Wildlands Veteran | 1,850 Bones, 2 Prime, 3 Shards |
-| 50 | Biome Protector | 4,200 Bones, 4 Prime, 5 Shards |
-| 100 | Apex Pathfinder | 8,500 Bones, 8 Prime, 10 Shards |
-| 250 | Eternal Conqueror | 20,000 Bones, 15 Prime, 20 Shards |
+| 5 | Trail Scout | 650 Bones, 1 Prime, 1 Shard |
+| 15 | Wildlands Veteran | 1,850 Bones, 2 Prime, 3 Shards |
+| 30 | Biome Protector | 4,200 Bones, 4 Prime, 5 Shards |
+| 60 | Apex Pathfinder | 8,500 Bones, 8 Prime, 10 Shards |
+| 100 | Eternal Conqueror | 20,000 Bones, 15 Prime, 20 Shards |
 
 These rewards exist separately for each biome.
 
@@ -1107,11 +1108,11 @@ Current daily tasks:
 - 250 Bones + 1 Prime
 
 ### Expedition Veteran
-- Complete 5 stamina sweep runs
+- Complete 3 stamina sweep runs
 - 400 Bones + 2 Prime
 
 ### Apex Predator
-- Win 10 battles
+- Win 8 battles
 - 900 Bones + 3 Prime
 
 The 3-win and 10-win tasks can both be completed in the same day.
@@ -1126,19 +1127,19 @@ Reset:
 You do not need to accept them first. Valid actions automatically progress the current week's board.
 
 ## Trails of the Wild
-25 campaign wins.
+20 campaign wins.
 Reward:
 - 2,500 Bones
 - 5 Prime
 
 ## Stock the Outpost
-180 completed gathering cycles.
+120 completed gathering cycles.
 Reward:
 - 1,200 Bones
 - 8 Herbs
 
 ## Tools of Survival
-Collect 10 crafted items.
+Collect 8 crafted items.
 Reward:
 - 1,500 Bones
 - 10 Stone
@@ -1150,14 +1151,14 @@ Reward:
 - 5 Shards
 
 ## Weekly Survey
-Win 15 encounters in the featured biome.
+Win 10 encounters in the featured biome.
 Reward:
 - 2,000 Bones
 - 5 Prime
 
 ## Anomaly Watch
 Unlocks at Stage 1,001.
-Defeat 3 Mutant Guardians.
+Defeat 2 Mutant Guardians.
 Replays and sweeps count.
 Reward:
 - 5,000 Bones

@@ -21,12 +21,12 @@ Legend:
 ## Reconciliation snapshot — 2026-10-24
 
 Compared against:
-- **Web live branch:** `ai/primalbound-independent-web` at `997361d6`.
+- **Web live branch:** `ai/primalbound-independent-web` at `54cd0948`.
 - **World/Desktop latest milestone:** `ai/primalbound-world-m20` at `3958f2f5`.
 - **Notion working copy:** Primalbound — Web ↔ World Master Development Log.
 
 Findings:
-- Web gameplay parity targets through the Missions / Lineage / Guardian Balance release remain valid. The two Web commits after `00b1c38` add player-facing release-note enforcement/automation, not new gameplay parity systems.
+- Web gameplay parity targets through the Missions / Lineage / Guardian Balance release remain valid. Release `54cd0948` is a Web balance/QoL pass: stamina regenerates every 2 minutes, Titan/Dungeon stamina costs are lower, Biome Mastery finishes at 100 wins, and Daily/Weekly targets are lighter. This does not create a new mandatory World parity feature because World uses its own real-time activity model.
 - World/Desktop has advanced from M8 through **M20** and retains the earlier verified stack.
 - Items below were ticked only where the World implementation is present and retained in M20. Partial items remain unchecked with a yellow marker.
 - Still **not implemented in World**: online accounts/cloud saves, multiplayer/shared-economy safeguards, breeding/hatchery/lineage, Sanctuary Missions/route mastery, Prime progression, Web genetics/hybrids, Web companion gear/loadout parity, a dedicated no-reward Training Grounds mode, weekly contracts/Journey parity, and the mutant-boss chain.
@@ -812,6 +812,9 @@ These are World-specific and do not need Web parity.
 ---
 
 ## Change log
+
+### 2026-10-25 — Web stamina & grind balance
+Web release `54cd0948`: stamina regeneration 5m → 2m; Titan stamina 12–24; Dungeon stamina 10/15/20/30/40/50; Biome Mastery thresholds 5/15/30/60/100; lower Daily/Weekly targets. Old Mastery claims migrate safely to the corresponding new tiers. No direct World implementation requirement added.
 
 ### 2026-10-24 — reconciliation pass
 Compared the Notion/GitHub parity notes against current Web `997361d6` and World/Desktop M20 `3958f2f5`. Ticked verified World implementations, marked partial adaptations, and added M9–M20 milestone coverage.

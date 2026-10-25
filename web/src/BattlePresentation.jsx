@@ -54,7 +54,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
           <div className="pb-battle-mark"><Swords size={23}/></div>
           <div>
             <small>{biome?.name?.toUpperCase()||"WILDERNESS"} <span> / </span> TIER {encounter.tier} · LV {encounter.tierLevel}/1,000 · STAGE {encounter.global}/{encounters.length}</small>
-            <h2 id="pb-battle-heading">{encounter.boss?"GUARDIAN ENCOUNTER":"WILDERNESS ENCOUNTER"} <span>· ROUND {combat.turn+1}</span></h2>
+            <h2 id="pb-battle-heading">{encounter.milestone.label.toUpperCase()} <span>· ROUND {combat.turn+1}</span></h2>
           </div>
         </div>
         <div className="pb-battle-controls">
@@ -81,7 +81,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
           <HealthBar value={combat.heroHP} max={combat.heroMax}/>
         </div>
         <div className="pb-enemy-hud">
-          <div className="pb-hud-kicker">{encounter.boss?<Crown size={13}/>:<Skull size={13}/>} {encounter.boss?"BOSS":"ENEMY"} <strong>LV {encounter.level}</strong></div>
+          <div className="pb-hud-kicker">{encounter.boss?<Crown size={13}/>:<Skull size={13}/>} {encounter.boss?encounter.milestone.label.toUpperCase():"ENEMY"} <strong>LV {encounter.level}</strong></div>
           <h3>{name}</h3>
           {encounter.mutation&&<div className="pb-mutant-warning">☣ {encounter.mutation.kind} · {encounter.mutation.attackName} <strong>{combat.mutationPhase||"GUARDING"}</strong></div>}
           <HealthBar enemy value={combat.enemyHP} max={combat.enemyMax}/>

@@ -12,6 +12,7 @@ import {normalizeTalents,normalizeMastery,normalizeTitans} from "./legacySystems
 import {freshHatchery,normalizeHatchery,normalizeOffspring} from "./breedingState.js";
 import {EXPANDED_SPECIES} from "./prehistoricRoster.js";
 import {mutantForStage} from "./mutantBosses.js";
+import {encounterMilestone} from "./encounterMilestones.js";
 import {normalizeRecovery} from "./staminaRecovery.js";
 import {freshLoginRewards,normalizeLoginRewards} from "./dailyLogin.js";
 import {HYBRID_SPECIES,normalizeGenetics} from "./genetics.js";
@@ -160,6 +161,7 @@ export const encounters=EXPEDITION_TIERS.flatMap((tier,tierIndex)=>biomes.flatMa
  Array.from({length:STAGES_PER_BIOME},(_,i)=>{
   const level=i+1,tierLevel=biome*STAGES_PER_BIOME+level,global=tierIndex*STAGES_PER_TIER+tierLevel;
   const boss=level%10===0,finalGuardian=level===50;
+  const milestone=encounterMilestone(tierLevel);
   const mutation=boss?mutantForStage(tierIndex,biome,level):null;
   const enemy=mutation?.name||(boss?b.elites[Math.floor((level-1)/10)]:b.mobs[(i+biome)%b.mobs.length]);
   const e=enemy.toLowerCase();
@@ -191,7 +193,7 @@ export const encounters=EXPEDITION_TIERS.flatMap((tier,tierIndex)=>biomes.flatMa
    shards:boss?(tierIndex===0?(Math.floor((global-1)/200)+1)*(finalGuardian?4:2):Math.round(shards*(finalGuardian?4:2))):0};
   return {id:tierIndex===0?b.id+"-"+String(level).padStart(2,"0"):
      b.id+"-tier-"+tier.id+"-"+String(level).padStart(2,"0"),
-   biome,global,level,tierLevel,boss,finalGuardian,tier:tier.id,
+   biome,global,level,tierLevel,boss,finalGuardian,milestone,tier:tier.id,
    name:mutation?.name||(finalGuardian?b.elites[4]:boss?"Guardian Gate "+level/10:b.name.split(" ")[0]+" "+places[Math.floor(i/5)%10]+" "+(i%5+1)),
    enemy,creature,power,reward,essence,shards,firstClear,...(mutation?{mutation}:{} )};
  })));

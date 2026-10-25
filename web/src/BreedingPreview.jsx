@@ -8,6 +8,7 @@ export default function BreedingPreview({plan}){
  return <section className="breeding-plan" aria-label="Breeding outcome preview"><h3><Dna size={17}/>Before you breed</h3>
   <div className="bp-costs"><span><Coins size={14}/>{plan.cost.bones.toLocaleString()} Bones</span><span><Leaf size={14}/>{plan.cost.herbs} Herbs</span><span><Clock size={14}/>6h parent rest</span></div>
   {plan.reason&&<p className="bp-warning">{plan.reason}</p>}
+   {plan.sharedAncestors?.length>0&&<p className="bp-warning" data-testid="breeding-shared-ancestors">Shared ancestors: {plan.sharedAncestors.map(ancestor=>ancestor.name).join(' · ')}.</p>}
   {plan.hasForecast&&<><div className="bp-facts"><strong>Generation {plan.generation}</strong><span>Incubation: {plan.duration/60000} minutes</span></div>
    <h4>Possible species</h4><div className="bp-species">{plan.speciesOutcomes.map(s=><span key={s.id}><b>{s.name}</b><em>{pct(s.chance)}</em></span>)}</div>
    <p className="bp-note">The hatchling takes one parent’s species—not a new hybrid. DNA Lab hybrids remain a separate system.</p>

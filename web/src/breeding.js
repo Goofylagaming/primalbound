@@ -39,16 +39,20 @@ function ancestorDistances(dino,byId){
  }
  return distances;
 }
-/** Block pairings that share a parent or grandparent in the saved lineage. */
-export function areCloseBreedingRelatives(roster,first,second){
- if(!first?.id||!second?.id||first.id===second.id)return false;
+/** List recorded ancestors shared within the existing two-generation breeding limit. */
+export function sharedBreedingAncestors(roster,first,second){
+ if(!first?.id||!second?.id||first.id===second.id)return [];
  const byId=new Map((Array.isArray(roster)?roster:[]).filter(d=>d?.id).map(d=>[d.id,d]));
  const firstAncestors=ancestorDistances(first,byId),secondAncestors=ancestorDistances(second,byId);
- for(const [ancestor,firstDepth] of firstAncestors){
+ return [...firstAncestors].flatMap(([ancestor,firstDepth])=>{
   const secondDepth=secondAncestors.get(ancestor);
-  if(secondDepth!==undefined&&firstDepth+secondDepth<=4)return true;
- }
- return false;
+   if(secondDepth===undefined||firstDepth+secondDepth>4)return [];
+   return [{id:ancestor,dino:byId.get(ancestor)||null,firstDepth,secondDepth}];
+  }).sort((a,b)=>a.firstDepth+a.secondDepth-(b.firstDepth+b.secondDepth)||a.id.localeCompare(b.id));
+}
+/** Block pairings that share a parent or grandparent in the saved lineage. */
+export function areCloseBreedingRelatives(roster,first,second){
+ return sharedBreedingAncestors(roster,first,second).length>0;
 }
 export function geneBonuses(dino){
  const genes=Array.isArray(dino?.genes)?dino.genes:[];
@@ -104,7 +108,11 @@ export function breedingPlan(save,parentAId,parentBId,speciesCatalog,now=Date.no
  if(!a?.owned||!b?.owned||a.id===b.id)return {...base,ok:false,reason:"Choose two different owned dinosaurs."};
  const archetypeA=speciesCatalog.find(s=>s.id===speciesIdOf(a)),archetypeB=speciesCatalog.find(s=>s.id===speciesIdOf(b));
  if(!archetypeA||!archetypeB||archetypeA.diet!==archetypeB.diet)return {...base,ok:false,reason:"Parents must share the same diet."};
- if(areCloseBreedingRelatives(save.dinos,a,b))issues.push("These dinosaurs share close ancestry within two generations and cannot be bred together.");
+ const sharedAncestors=sharedBreedingAncestors(save.dinos,a,b).map(ancestor=>({
+  id:ancestor.id,
+  name:ancestor.dino?.name||speciesCatalog.find(s=>s.id===speciesIdOf(ancestor.dino))?.species||"Recorded ancestor"
+ }));
+ if(sharedAncestors.length)issues.push("These dinosaurs share close ancestry within two generations and cannot be bred together.");
  if(Math.min(a.level,b.level)<BREED_GROWTH)issues.push("Both parents need at least 25% growth.");
  const hatchery=save.hatchery||freshHatchery();
  if(hatchery.eggs.length>=HATCHERY_EGG_CAP)issues.push("Hatchery is full (2 eggs maximum).");
@@ -129,7 +137,7 @@ export function breedingPlan(save,parentAId,parentBId,speciesCatalog,now=Date.no
  }
  const pool=[...(a.mutations||[]),...(b.mutations||[])].filter(id=>typeof id==='string');
  const mutations=[...new Set(pool)].map(id=>({id,chance:.28*pool.filter(x=>x===id).length/pool.length}));
- return {...base,ok:issues.length===0,hasForecast:true,reason:issues[0]||"",issues,parents:[a,b],speciesOutcomes:[...outcomes.values()],geneOutcomes:[...pairs.values()],
+  return {...base,ok:issues.length===0,hasForecast:true,reason:issues[0]||"",issues,parents:[a,b],sharedAncestors,speciesOutcomes:[...outcomes.values()],geneOutcomes:[...pairs.values()],
   mutations,noMutationChance:pool.length?.72:1,duration,baseDuration,facilityPercent,readyAt:now+duration,
   generation:Math.min(20,Math.max(a.generation||0,b.generation||0)+1),
   eggSlots:HATCHERY_EGG_CAP-hatchery.eggs.length,offspringSlots:HATCHERY_OFFSPRING_CAP-babies.length-hatchery.eggs.length};

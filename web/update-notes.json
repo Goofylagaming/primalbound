@@ -1,9 +1,9 @@
 {
-  "title": "See close relatives in family records — W22.1B",
+  "title": "See why a breeding pair is blocked — W22.1C",
   "notes": [
-    "Family records now list parents, grandparents, siblings, offspring and rostered relatives blocked by shared ancestry.",
-    "The blocked-relative list uses the same saved parent identities and two-generation rule as the Hatchery breeding check.",
-    "The record is read-only and adds no save fields or new breeding restrictions."
+    "The Hatchery preview now names recorded ancestors shared by a pair blocked by the close-kin rule.",
+    "The explanation uses the same saved lineage and two-generation check as breeding eligibility.",
+    "Breeding rules, costs, inheritance, cooldowns and existing saves are unchanged."
   ],
-  "gameplay_manifest_sha256": "09e279ee215fde527ebbc02fcc0355fe4453aff8d11c1944e1929ead595dfd2e"
+  "gameplay_manifest_sha256": "41e582ffda286d636a0c8a5d63d59487de393099b297310639cba946bc71a464"
 }

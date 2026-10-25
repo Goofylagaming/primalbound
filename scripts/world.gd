@@ -432,7 +432,8 @@ func _on_status_audio(message: String) -> void:
 	elif "defeated" in message: audio.play("victory")
 
 func show_damage(pos: Vector3, amount: float, ember: bool = false, hurt: bool = false) -> void:
-	var text := Label3D.new()
+	var pooled := has_method("_acquire_damage_label")
+	var text := call("_acquire_damage_label") as Label3D if pooled else Label3D.new()
 	text.text = "%d" % ceili(amount)
 	text.font_size = 42
 	text.pixel_size = 0.012
@@ -444,4 +445,7 @@ func show_damage(pos: Vector3, amount: float, ember: bool = false, hurt: bool = 
 	var tween := create_tween().set_parallel()
 	tween.tween_property(text,"position:y",pos.y+0.9,0.8)
 	tween.tween_property(text,"modulate:a",0.0,0.8)
-	tween.chain().tween_callback(text.queue_free)
+	if pooled:
+		tween.chain().tween_callback(Callable(self,"_release_damage_label").bind(text))
+	else:
+		tween.chain().tween_callback(text.queue_free)

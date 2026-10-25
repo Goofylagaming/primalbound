@@ -64,28 +64,78 @@ func configure(role: String, tint_override:Color=Color.WHITE) -> void:
 	if role == "keeper": path = "res://assets/models/Rogue.glb"
 	elif role in ["raptor","stalker"]: path = "res://assets/models/Velociraptor.fbx"
 	elif role == "alpha": path = "res://assets/models/Trex.fbx"
+	if M35AssetStreamer.enabled and role in ["raptor", "stalker", "alpha"]:
+		_build_species_fallback(role)
+		M35AssetStreamer.request_model(path, self, role, tint_override)
+		return
 	var preferred_scene:=load(path) as PackedScene
 	if preferred_scene==null and role in ["raptor","stalker","alpha"]:
-		var fallback_profile:=CreatureVisualCatalog.profile_for_role(role)
-		if fallback_profile.is_empty():fallback_profile=CreatureVisualCatalog.profile_for_role("field_omniraptor")
-		model=Node3D.new();model.name="ProceduralSpeciesFallback";add_child(model)
-		_build_catalog_creature(fallback_profile)
-		if is_instance_valid(species_body):species_body_base_scale=species_body.scale
-		for child in model.find_children("*","MeshInstance3D",true,false):meshes.append(child)
+		_build_species_fallback(role)
 		return
 	if preferred_scene==null:
 		push_error("Missing required visual asset: "+path)
 		return
-	model = preferred_scene.instantiate()
+	_install_imported_model(preferred_scene, role, tint_override)
+
+func _build_species_fallback(role: String) -> void:
+	var fallback_profile := CreatureVisualCatalog.profile_for_role(role)
+	if fallback_profile.is_empty():
+		fallback_profile = CreatureVisualCatalog.profile_for_role("field_omniraptor")
+	model = Node3D.new()
+	model.name = "ProceduralSpeciesFallback"
 	add_child(model)
-	skeleton = model.find_children("*","Skeleton3D",true,false)[0]
-	animator = model.find_children("*","AnimationPlayer",true,false)[0]
+	_build_catalog_creature(fallback_profile)
+	if is_instance_valid(species_body):
+		species_body_base_scale = species_body.scale
+	for child in model.find_children("*", "MeshInstance3D", true, false):
+		meshes.append(child as MeshInstance3D)
+
+func install_streamed_model(preferred_scene: PackedScene, role: String, tint_override: Color = Color.WHITE) -> bool:
+	if not is_instance_valid(preferred_scene) or not is_instance_valid(self):
+		return false
+	var imported := preferred_scene.instantiate() as Node3D
+	if not is_instance_valid(imported):
+		return false
+	var skeletons := imported.find_children("*", "Skeleton3D", true, false)
+	var animators := imported.find_children("*", "AnimationPlayer", true, false)
+	if skeletons.is_empty() or animators.is_empty():
+		imported.free()
+		push_warning("Optional model has no rig or animation player: " + role)
+		return false
+	if is_instance_valid(model):
+		model.queue_free()
+	model = null
+	skeleton = null
+	animator = null
+	weapon = null
+	meshes.clear()
+	gather_tools.clear()
+	species_body = null
+	species_head = null
+	species_tail = null
+	species_limbs.clear()
+	kind = role
+	_apply_imported_model(imported, role, tint_override)
+	return is_instance_valid(animator)
+
+func _install_imported_model(preferred_scene: PackedScene, role: String, tint_override: Color) -> void:
+	var imported := preferred_scene.instantiate() as Node3D
+	if not is_instance_valid(imported):
+		push_error("Could not instantiate model scene for role: " + role)
+		return
+	_apply_imported_model(imported, role, tint_override)
+
+func _apply_imported_model(imported: Node3D, role: String, tint_override: Color) -> void:
+	model = imported
+	add_child(model)
+	skeleton = model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	animator = model.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
 	# Imported source assets face +Z; controllers use Godot forward (-Z).
 	model.rotation.y = PI
-	if role in ["human","keeper"]:
+	if role in ["human", "keeper"]:
 		model.scale = Vector3.ONE*0.94
 		clips = {"idle":"Idle","run":"Running_A","walk":"Walking_A","attack":"1H_Melee_Attack_Stab","unarmed":"Unarmed_Melee_Attack_Punch_A","gather":"PickUp","craft":"Interact","hit":"Hit_A","death":"Death_A","greet":"Cheer"}
-		for child in model.find_children("*","MeshInstance3D",true,false):
+		for child in model.find_children("*", "MeshInstance3D", true, false):
 			# The source includes demonstration weapons. None are gameplay equipment.
 			if not str(child.name).begins_with("Rogue_"): child.hide()
 		if role == "human": _build_spear()
@@ -97,8 +147,8 @@ func configure(role: String, tint_override:Color=Color.WHITE) -> void:
 		if tint_override!=Color.WHITE:tint=tint_override
 		elif role == "stalker": tint = Color("b7a48c")
 		elif role == "alpha": tint = Color("d4aa80")
-	for child in model.find_children("*","MeshInstance3D",true,false):
-		meshes.append(child)
+	for child in model.find_children("*", "MeshInstance3D", true, false):
+		meshes.append(child as MeshInstance3D)
 		if kind in ["human","keeper"] and str(child.name).begins_with("Rogue_"):
 			for i in range(child.mesh.get_surface_count()):
 				var source := child.get_active_material(i) as StandardMaterial3D
@@ -119,7 +169,12 @@ func configure(role: String, tint_override:Color=Color.WHITE) -> void:
 	for key in ["idle","run","walk"]:
 		var animation := animator.get_animation(clips[key])
 		animation.loop_mode = Animation.LOOP_LINEAR
-	_play("idle",1.0)
+	if dead and clips.has("death"):
+		set_dead(true, true)
+	else:
+		var resumed_state := current_state if clips.has(current_state) else "idle"
+		_play(resumed_state, 1.0)
+	set_equipped(equipped)
 
 func _dino_ellipsoid(parent:Node3D,node_name:String,position:Vector3,dimensions:Vector3,color:Color)->MeshInstance3D:
 	return VisualFactory.add_sphere(parent,node_name,0.5,position,color,dimensions)

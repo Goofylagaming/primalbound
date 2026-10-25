@@ -1,11 +1,11 @@
 ; Engine configuration file.
-; Primalbound World - Milestone 34
+; Primalbound World - Milestone 35
 config_version=5
 
 [application]
 
 config/name="Primalbound World"
-config/version="0.34.0"
+config/version="0.35.0"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="PrimalboundWorldPrototype"
 run/main_scene="res://scenes/bootstrap.tscn"
@@ -36,6 +36,9 @@ textures/default_filters/use_nearest_mipmap_filter=false
 
 M31Controls="*res://scripts/m31/m31_controls.gd"
 M24Music="*res://scripts/genetics_lab/music_director.gd"
+M35Preferences="*res://scripts/m35/m35_preferences.gd"
+M35Pools="*res://scripts/m35/m35_pools.gd"
+M35AssetStreamer="*res://scripts/m35/m35_asset_streamer.gd"
 
 [layer_names]
 

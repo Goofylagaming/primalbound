@@ -1,3 +1,16 @@
+# Primalbound World M35
+
+- Set Low, Balanced or High graphics, choose display size and window mode, and set a frame cap. Shadow, effect and model quality can be tuned separately for slower or faster Windows PCs.
+- Adjust HUD and text size, sound cue captions, camera shake, damage flash and screen effect intensity. M35 settings live in their own local preferences file and do not modify campaign saves.
+- Open the Explorer Journal to reach Creatures, Regions, Guardians, Fossils, Expeditions, Lineages, Research and Trophies. New optional returns and rewards produce a quiet review notice; nothing is claimed automatically.
+- Load imported raptor and tyrannosaur models in the background while procedural fallbacks remain visible. Build larger management screens and creature previews only when opened; generate region layouts only for visited maps.
+- Reuse common magic and ranged projectiles and floating combat text through bounded pools; Low effects reduces nonessential projectile visuals.
+- Play Current Version now opens the current milestone scene. M35 keeps campaign progress at schema 330 and retains M34 audio, M33 models and fossil collections, and all earlier World content.
+
+Read docs/PLAYTEST_M35.md for display settings, the Journal, performance controls, separate preference reload and packaged Windows verification.
+
+---
+
 # Primalbound World M34
 
 - Keep the original Sanctuary, exploration and combat music, now layered with eight generated ambience loops for settlements and biome families: forest, wetland, coast, volcanic, ice/crystal, ruins/bones and rift.

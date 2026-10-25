@@ -4,6 +4,7 @@ extends CharacterBody3D
 signal resource_changed(resource_name: String, total: int)
 signal status_changed(message: String)
 signal destination_changed(destination: Vector3)
+signal damage_taken(amount: float)
 
 @export var move_speed := 5.2
 @export var acceleration := 18.0
@@ -247,6 +248,7 @@ func take_damage(amount: float, attacker: Node3D = null) -> void:
 	action_token += 1
 	if state != null: amount = state.incoming_damage(amount)
 	health = maxf(0.0, health - amount)
+	damage_taken.emit(amount)
 	if is_instance_valid(adventure):
 		adventure.show_damage(global_position+Vector3(0,2.5,0),amount,false,true)
 		if is_instance_valid(adventure.audio): adventure.audio.play("hit",-18)

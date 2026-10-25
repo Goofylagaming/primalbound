@@ -103,8 +103,11 @@ func cast_spell(spell_id:String,target:Node3D=null)->bool:
  var multiplier:=_spell_multiplier(d)
  match type:
   "projectile":
-   var shot:=MagicProjectile.new();shot.target=target;shot.shooter=player;shot.magic_world=self;shot.source_state=s;shot.spell_id=spell_id
+   var shot:=MagicProjectile.new()
+   if has_method("_acquire_magic_projectile"):shot=call("_acquire_magic_projectile") as MagicProjectile
+   shot.target=target;shot.shooter=player;shot.magic_world=self;shot.source_state=s;shot.spell_id=spell_id
    shot.damage=s.spell_damage(spell_id)*multiplier;shot.speed=24.0+float(d.tier);shot.remaining=float(d.range)+1.0
+   shot.refresh_appearance();shot.visible=true;shot.set_physics_process(true)
    zone_root.add_child(shot);shot.global_position=player.global_position+Vector3(0,1.0,0);shot.direction=(target.global_position+Vector3(0,1.0,0)-shot.global_position).normalized()
    target.engaged=true
   "aoe":

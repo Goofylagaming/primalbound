@@ -1,6 +1,7 @@
 class_name FeedbackAudio
 extends Node
 ## Original synthesized feedback: no downloaded recordings or runtime network calls.
+signal cue_played(kind: String)
 var muted := false
 var sounds: Dictionary = {}
 var played_count := 0
@@ -50,7 +51,10 @@ func synthesize(kind: String) -> AudioStreamWAV:
 	return stream
 
 func play(kind: String, volume := -14.0) -> void:
-	if muted or not sounds.has(kind) or get_child_count() >= 8:
+	if not sounds.has(kind):
+		return
+	cue_played.emit(kind)
+	if muted or get_child_count() >= 8:
 		return
 	var sound := AudioStreamPlayer.new()
 	sound.stream = sounds[kind]

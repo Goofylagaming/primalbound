@@ -13,7 +13,10 @@ func _physics_process(delta:float)->void:
  if aim_clock>0:
   aim_clock-=delta;label.text+="\nAIMING - MOVE!"
   if aim_clock<=0:
-   var shot:=RangedProjectile.new();shot.hostile=true;shot.shooter=self;shot.target=target;shot.flight_world=adventure;shot.damage=hit_damage;shot.speed=18;shot.remaining=15
+   var shot:=RangedProjectile.new()
+   if adventure.has_method("_acquire_ranged_projectile"):shot=adventure.call("_acquire_ranged_projectile") as RangedProjectile
+   shot.hostile=true;shot.shooter=self;shot.target=target;shot.flight_world=adventure;shot.damage=hit_damage;shot.speed=18;shot.remaining=15
+   shot.refresh_appearance();shot.visible=true;shot.set_physics_process(true)
    adventure.zone_root.add_child(shot);shot.global_position=global_position+Vector3(0,1,0);shot.direction=(locked_aim-shot.global_position).normalized()
    if absf(shot.direction.dot(Vector3.UP))<0.99:shot.look_at(shot.global_position+shot.direction)
   return

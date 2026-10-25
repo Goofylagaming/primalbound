@@ -14,6 +14,9 @@ var _zoom := 14.0
 var _yaw := deg_to_rad(-38.0)
 var _pitch := deg_to_rad(-44.0)
 var _rotating := false
+var _shake_remaining := 0.0
+var _shake_power := 0.0
+var _camera_base_position := Vector3.ZERO
 
 func _ready() -> void:
 	name = "WorldCamera"
@@ -42,6 +45,16 @@ func _process(delta: float) -> void:
 		global_position = global_position.lerp(desired, blend)
 	rotation.y = _yaw
 	_pitch_pivot.rotation.x = _pitch
+	if is_instance_valid(_camera):
+		if _shake_remaining > 0.0:
+			_shake_remaining = maxf(0.0, _shake_remaining - delta)
+			var fade := _shake_remaining / 0.22
+			var phase := float(Time.get_ticks_msec()) * 0.058
+			var amplitude := _shake_power * fade
+			_camera.position = _camera_base_position + Vector3(sin(phase) * amplitude, cos(phase * 1.37) * amplitude * 0.62, 0.0)
+		else:
+			_shake_power = 0.0
+			_camera.position = _camera_base_position
 
 func _input(event: InputEvent) -> void:
 	# A release over UI must not leave camera rotation latched.
@@ -73,6 +86,11 @@ func get_zoom() -> float:
 func get_camera() -> Camera3D:
 	return _camera
 
+func request_shake(intensity: float) -> void:
+	_shake_remaining = 0.22
+	_shake_power = clampf(intensity, 0.0, 1.0) * 0.16
+
 func _apply_camera_transform() -> void:
 	if is_instance_valid(_camera):
-		_camera.position = Vector3(0, 0, _zoom)
+		_camera_base_position = Vector3(0, 0, _zoom)
+		_camera.position = _camera_base_position

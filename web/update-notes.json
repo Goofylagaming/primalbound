@@ -1,9 +1,9 @@
 {
-  "title": "See each parent’s gene pass-on odds — W22.2B",
+  "title": "See gene effects beside pass-on odds — W22.2C",
   "notes": [
-    "Parent cards now show the selection chance for each gene an egg can inherit.",
-    "Odds use the exact weighted gene entries already used by the breeding forecast, including repeated genes.",
-    "Breeding outcomes, rules, costs, cooldowns and existing saves are unchanged."
+    "Selected parents now show each pass-on gene’s effect beside its inheritance chance.",
+    "The Hatchery reads the existing gene descriptions and the same weighted entries as the breeding forecast.",
+    "Gene effects, selection weights, breeding rules and existing saves are unchanged."
   ],
-  "gameplay_manifest_sha256": "0317e8229bdb534e70585554e84cdd11d2db8c4105f19c5c29ae4156a4e1a0b0"
+  "gameplay_manifest_sha256": "026eb26867da72ae19727e1f9538534b1c17cf3fa3d8e731d5e6c1e5dc308122"
 }

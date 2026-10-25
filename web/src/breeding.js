@@ -34,6 +34,12 @@ export function heritableGeneOdds(dino,speciesCatalog){
  for(const id of pool)counts.set(id,(counts.get(id)||0)+1);
  return [...counts].map(([id,count])=>({id,chance:count/pool.length}));
 }
+export function heritableGeneDetails(dino,speciesCatalog){
+ return heritableGeneOdds(dino,speciesCatalog).map(({id,chance})=>{
+  const gene=GENES.find(entry=>entry.id===id);
+  return {id,chance,name:gene?.name||"Ancient Gene",description:gene?.description||"Effect not recorded"};
+ });
+}
 function ancestorDistances(dino,byId){
  const distances=new Map([[dino.id,0]]),queue=[dino];
  while(queue.length){

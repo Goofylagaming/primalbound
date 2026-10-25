@@ -28,6 +28,15 @@ test("all 10 tiers contain 20 biomes and 1000 levels apiece",()=>{
  }
  assert.equal(encounters.at(-1).enemy,"THE PRIMALBOUND EMPEROR");
 });
+test("tier cards use the same Bone rate multipliers as encounter rewards",()=>{
+ for(const tier of EXPEDITION_TIERS){
+  const expected=tier.id<=2?1:Math.pow(2.15,tier.id-2);
+  assert.equal(tier.rewardMultiplier,expected,"tier "+tier.id+" multiplier");
+  if(tier.id===1)continue;
+  const opening=encounters[tier.min-1];
+  assert.equal(opening.reward,Math.round(91100*expected),"tier "+tier.id+" opening Bones");
+ }
+});
 test("original stage 1-1000 IDs and balances stay unchanged, including old 200-stage reward bands",()=>{
  const oldMultipliers=[1.2,1.6,2.2,3,4];
  for(let global=1;global<=1000;global++){

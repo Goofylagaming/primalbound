@@ -440,7 +440,7 @@ export default function App(){
     <div className="expedition-tiers">{EXPEDITION_TIERS.map((tier,i)=>{
       const cleared=Math.max(0,Math.min(STAGES_PER_TIER,save.stage-tier.min));
       return <button key={tier.id} className={(expeditionTierIndex===i?"selected ":"")+(save.stage<tier.min?"locked":"unlocked")} onClick={()=>changeTier(i)}>
-       <span className="tier-index">{String(tier.id).padStart(2,"0")}</span><span><strong>{tier.name.toUpperCase()}</strong><small>{tier.title} · LEVELS {money(tier.min)}–{money(tier.max)}</small><small>{cleared}/1,000 cleared · {tier.id===1?"WILDLANDS REWARDS":"UPGRADED REWARDS ×"+tier.rewardMultiplier}</small></span>
+       <span className="tier-index">{String(tier.id).padStart(2,"0")}</span><span><strong>{tier.name.toUpperCase()}</strong><small>{tier.title} · LEVELS {money(tier.min)}–{money(tier.max)}</small><small>{cleared}/1,000 cleared · {tier.id===1?"WILDLANDS REWARDS":"BONES ×"+tier.rewardMultiplier.toFixed(2)+" · RANK BONUSES"}</small></span>
        {save.stage<tier.min?<Lock size={14}/>:cleared===STAGES_PER_TIER?<CheckCircle2 size={15}/>:<ChevronRight size={15}/>}
       </button>;
     })}</div>

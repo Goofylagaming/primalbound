@@ -1,9 +1,9 @@
 {
-  "title": "Show mutations in the Creature Codex — W22.3C",
+  "title": "Choose a Homestead gathering plot — W23.1A",
   "notes": [
-    "Owned species cards now list their recorded mutations, existing effects and unique owned-dinosaur carrier counts.",
-    "Filter the Creature Codex by mutation and combine it with search, status, diet, group and pass-on gene filters.",
-    "This is a read-only Codex tool; mutation effects, breeding, progression, resources and existing saves are unchanged."
+    "The Homestead now shows Bone, Herb and Stone plots with their selected sites and saved gathering progress.",
+    "Open a plot to inspect its site before assigning the single worker. Switching collects completed cycles and keeps other plot progress.",
+    "Gathering rates, mastery bonuses, the eight-hour offline cap and existing saves are unchanged."
   ],
-  "gameplay_manifest_sha256": "673fd983e753f78ad60f43c6b5873ea91bf5abc06d57fe4f40320a47a9c1107b"
+  "gameplay_manifest_sha256": "99bb3178f42557e174ced62f3abb5f687fb8d1e52f0c911cd1593caecbf20fc0"
 }

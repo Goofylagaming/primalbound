@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {encounters,EXPEDITION_TIERS,newSave,restore} from "../src/game.js";
+import {encounters,EXPEDITION_TIERS,biomes,newSave,restore} from "../src/game.js";
 import {encounterMilestone,nextExpeditionMilestone,EXPEDITION_MILESTONES,REGULAR_ENCOUNTER} from "../src/encounterMilestones.js";
 
 test("W21.1 resolves overlapping milestones from highest priority at each tier boundary",()=>{
@@ -64,7 +64,9 @@ test("rank metadata leaves legacy save fields, IDs, rewards and first-clear bonu
  for(const global of [10,50,100,500,1000,1001,1500,2000,10000]){
   const e=encounters[global-1],expectedBiome=Math.floor(((global-1)%1000)/50);
   const expectedLevel=(global-1)%50+1;
-  assert.equal(e.id,global<=1000?e.id.replace(/-\\d{2}$/,"-")+String(expectedLevel).padStart(2,"0"):e.id);
+  const tier=Math.floor((global-1)/1000)+1;
+  const expectedId=biomes[expectedBiome].id+(tier===1?"":"-tier-"+tier)+"-"+String(expectedLevel).padStart(2,"0");
+  assert.equal(e.id,expectedId);
   assert.equal(e.biome,expectedBiome);
   assert.equal(e.level,expectedLevel);
   assert.ok(e.power>0&&e.reward>0&&e.firstClear);

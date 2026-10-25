@@ -128,8 +128,11 @@ nav button:hover,nav button.active{background:#28472e;color:#d9f1c4}
 .repeat-buttons button small{display:flex;align-items:center;gap:5px;color:#f1cf94;font-size:10px}
 .repeat-tip{color:#9fb9a3;font-size:10px;line-height:1.5;margin:10px 0}
 .daily-missions{margin:20px 0}
-.daily-head{padding:19px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #405b49}
-.daily-head h3{font-size:17px;margin:0}.daily-head small{color:#b7c9b8}
+.daily-head{padding:19px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #405b49}
+.daily-head h3{font-size:17px;margin:0;flex:1 1 auto}.daily-head small{color:#b7c9b8;margin-left:auto}
+.daily-claim-all{display:flex;align-items:center;gap:6px;border:1px solid #83a87b;border-radius:7px;padding:9px 12px;background:#355b38;color:#dcefcf;font-size:10px;font-weight:800;letter-spacing:.4px;cursor:pointer}
+.daily-claim-all:hover:not(:disabled){background:#426d43}
+.daily-claim-all:disabled{opacity:.45;cursor:not-allowed}
 .daily-row{display:flex;align-items:center;gap:17px;padding:15px 20px;border-bottom:1px solid #36513f}
 .daily-row>svg{color:#e7c58d;flex-shrink:0}
 .daily-row>div{flex:1;min-width:0}.daily-row strong{display:block;font-size:13px;color:#e3eed6}
@@ -149,8 +152,9 @@ nav button:hover,nav button.active{background:#28472e;color:#d9f1c4}
  .daily-row>svg{width:17px}
  .daily-row button{padding:8px 6px;font-size:9px}
  .daily-head{padding:14px}
- .daily-head h3{font-size:14px}
+ .daily-head h3{font-size:14px;flex-basis:100%}
  .daily-head small{font-size:9px}
+ .daily-claim-all{padding:8px 9px;font-size:9px}
  .wallet span:last-child{padding:8px 4px;font-size:10px}
 }
 

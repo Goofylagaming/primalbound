@@ -71,3 +71,16 @@ export function claimDaily(save,id,now=Date.now()){
  if(!mission||daily.claimed.includes(id)||(daily[mission.key]||0)<mission.target)return {ok:false,reason:"Mission is not ready yet."};
  return {ok:true,save:{...save,bones:save.bones+mission.reward.bones,essence:save.essence+mission.reward.essence,daily:{...daily,claimed:[...daily.claimed,id]}},reward:mission.reward};
 }
+export function claimAllDaily(save,now=Date.now()){
+ const daily=dailyForNow(save.daily,now);
+ const ready=DAILY_MISSIONS.filter(m=>!daily.claimed.includes(m.id)&&(daily[m.key]||0)>=m.target);
+ if(!ready.length)return {ok:false,reason:"No daily rewards are ready yet."};
+ let current=save;const reward={};
+ for(const mission of ready){
+  const result=claimDaily(current,mission.id,now);
+  if(!result.ok)return result; // The original save remains untouched unless the whole batch succeeds.
+  current=result.save;
+  for(const [key,value] of Object.entries(result.reward))reward[key]=(reward[key]||0)+value;
+ }
+ return {ok:true,save:current,reward,count:ready.length};
+}

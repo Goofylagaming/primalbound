@@ -1,9 +1,9 @@
 {
-  "title": "See gene effects beside pass-on odds — W22.2C",
+  "title": "View pass-on genes in the Creature Codex — W22.3A",
   "notes": [
-    "Selected parents now show each pass-on gene’s effect beside its inheritance chance.",
-    "The Hatchery reads the existing gene descriptions and the same weighted entries as the breeding forecast.",
-    "Gene effects, selection weights, breeding rules and existing saves are unchanged."
+    "Owned species cards in the Creature Codex now show their pass-on genes, existing effects and how many owned companions carry each gene.",
+    "Carrier counts count each companion once even when a gene appears multiple times in its weighted inheritance pool; the Hatchery still shows exact parent odds.",
+    "This is a read-only Codex addition. Gene weights, breeding rules, progression and existing saves are unchanged."
   ],
-  "gameplay_manifest_sha256": "026eb26867da72ae19727e1f9538534b1c17cf3fa3d8e731d5e6c1e5dc308122"
+  "gameplay_manifest_sha256": "6f0c7dfa03474c70e8cd293dbad96bd741db1874641f9331f5369d1c05f75fde"
 }

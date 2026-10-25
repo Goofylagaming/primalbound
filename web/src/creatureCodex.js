@@ -1,5 +1,6 @@
 import {species,art,recruitCost} from "./game.js";
 import {growthPercent,isPrimeActive} from "./growth.js";
+import {GENES,heritableGenePool} from "./breeding.js";
 const sid=d=>d?.speciesId||d?.id;
 export const CODEX_FILTERS=["All","Owned","Missing","Recruitable","Prime","Needs portrait"];
 export function codexView(save,{search="",filter="All",diet="All",group="All"}={}){
@@ -7,10 +8,17 @@ export function codexView(save,{search="",filter="All",diet="All",group="All"}={
  const bySpecies=new Map();
  for(const d of instances){const id=sid(d);if(!bySpecies.has(id))bySpecies.set(id,[]);bySpecies.get(id).push(d);}
  const needle=search.trim().toLowerCase();
- const rows=species.map(s=>{const owned=bySpecies.get(s.id)||[],best=owned.slice().sort((a,b)=>growthPercent(b)-growthPercent(a)||b.level-a.level)[0]||null;
+ const rows=species.map(s=>{
+  const owned=bySpecies.get(s.id)||[],best=owned.slice().sort((a,b)=>growthPercent(b)-growthPercent(a)||b.level-a.level)[0]||null;
+  const carriers=new Map(GENES.map(g=>[g.id,0]));
+  for(const dino of owned){
+   for(const id of new Set(heritableGenePool(dino,species)))if(carriers.has(id))carriers.set(id,carriers.get(id)+1);
+  }
+  const genes=GENES.filter(g=>carriers.get(g.id)>0).map(({id,name,description})=>({id,name,description,carriers:carriers.get(id)}));
   return {species:s,ownedCount:owned.length,best,maxGrowth:best?growthPercent(best):0,maxLevel:owned.reduce((m,d)=>Math.max(m,d.level||1),0),
-   primeCount:owned.filter(isPrimeActive).length,generations:owned.reduce((m,d)=>Math.max(m,d.generation||0),0),hasPortrait:!!art.creature[s.id],recruitCost:recruitCost(s),
-   recruitable:save.stage>=s.unlock&&s.group!=="Hybrids"};});
+   primeCount:owned.filter(isPrimeActive).length,generations:owned.reduce((m,d)=>Math.max(m,d.generation||0),0),hasPortrait:!!art.creature[s.id],recruitCost:recruitCost(s),genes,
+   recruitable:save.stage>=s.unlock&&s.group!=="Hybrids"};
+ });
  const filtered=rows.filter(r=>(!needle||(r.species.species+" "+r.species.name+" "+r.species.role).toLowerCase().includes(needle))&&
   (diet==="All"||r.species.diet===diet)&&(group==="All"||r.species.group===group)&&
   (filter==="All"||filter==="Owned"&&r.ownedCount>0||filter==="Missing"&&r.ownedCount===0||filter==="Recruitable"&&r.ownedCount===0&&r.recruitable||

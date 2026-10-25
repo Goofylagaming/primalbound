@@ -54,12 +54,13 @@ export function normalizeMastery(raw,biomeIds){
  return Object.fromEntries(biomeIds.map(id=>{
   const record=source[id]&&typeof source[id]==="object"?source[id]:{};
   const claimedRaw=Array.isArray(record.claimed)?record.claimed:[];
-  const claimed=[...new Set(claimedRaw.flatMap(value=>{
-   const current=MASTERY_TIERS.find(t=>t.kills===value);if(current)return [current.kills];
-   const legacyIndex=LEGACY_MASTERY_THRESHOLDS.indexOf(value);
-   return legacyIndex>=0?[MASTERY_TIERS[legacyIndex].kills]:[];
-  }))];
-  return [id,{wins:safeInt(record.wins),claimed}];
+  const claimed=record.version===2?
+   [...new Set(claimedRaw.filter(value=>MASTERY_TIERS.some(t=>t.kills===value)))]:
+   [...new Set(claimedRaw.flatMap(value=>{
+    const legacyIndex=LEGACY_MASTERY_THRESHOLDS.indexOf(value);
+    return legacyIndex>=0?[MASTERY_TIERS[legacyIndex].kills]:[];
+   }))];
+  return [id,{version:2,wins:safeInt(record.wins),claimed}];
  }));
 }
 export function recordMastery(save,biomeId,amount=1){

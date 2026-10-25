@@ -56,6 +56,9 @@ test("normalization rejects invalid ranks and masteries from imported saves",()=
 test("old mastery claims map onto the new lower thresholds without duplicate payouts",()=>{
  const migrated=normalizeMastery({"verdant-expanse":{wins:250,claimed:[10,25,50,100,250]}},biomes.map(b=>b.id));
  assert.deepEqual(migrated["verdant-expanse"].claimed,[5,15,30,60,100]);
+ assert.equal(migrated["verdant-expanse"].version,2);
+ const current=normalizeMastery({"verdant-expanse":{version:2,wins:100,claimed:[100]}},biomes.map(b=>b.id));
+ assert.deepEqual(current["verdant-expanse"].claimed,[100]);
 });
 test("first-clear and repeat-run victories count toward the same mastery ledger",()=>{
  let save=stocked(),id=biomes[0].id;

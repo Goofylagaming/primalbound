@@ -151,6 +151,7 @@ Findings:
 - [ ] 🟡 **Partial:** Add mutant-form discovery. — M19 has a Mutant research event hook, but World mutant encounters are not implemented.
 - [ ] Optional journal completion rewards such as titles/cosmetics rather than raw power.
 - [ ] Surface inherited/pass-on gene profiles and an owned-species-by-gene filter in Field Guide entries, adapted to World lineage/research records. — Web W22.3A/B adds read-only gene effects, unique carrier counts, and filtering; review for World, but do not mark complete before implementation and tests.
+- [ ] Surface recorded mutation profiles, existing effects and unique owned-dinosaur carrier counts in Field Guide entries, with a mutation filter that composes with other filters. — Web W22.3C adds this as read-only Codex data; review a World adaptation using existing creature records and mutation effects. World implementation remains unverified.
 - [x] Make journal usable while travelling, not only at the Outpost.
 
 ### Web-only / developer-facing
@@ -817,6 +818,9 @@ These are World-specific and do not need Web parity.
 ---
 
 ## Change log
+
+### 2026-10-25 — W22.3C Creature Codex mutation profiles and filter
+Web Preview release `0855d1c2d32ded7def89a4992678552f9d626987` adds read-only owned mutation profiles: recorded effects and unique carrier counts, plus a mutation filter composed with the existing Codex filters. No mutation effects, breeding odds, progression, resources or saves changed. Review a World Field Guide adaptation; it remains unimplemented.
 
 ### 2026-10-25 — W22.3A/B Creature Codex gene profiles and filters
 Web releases merged at `d8ed9469a170024cd584207dc4e287794a1e0f00` and `64899fc1f42d17ec2ef3779ebbe1b3c15882062c`: owned species Codex cards expose inherited/pass-on gene profiles, effects, and unique owned-carrier counts; the Codex can filter owned species by gene while preserving other filters. This is read-only UI and does not change breeding odds, genes, saves or balances. Consider adapting a Field Guide profile and filter for World alongside M23 lineage; the World feature remains unimplemented.

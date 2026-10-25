@@ -27,6 +27,7 @@ export default function AccountPanel({cloud,save}){
  const [password,setPassword]=useState("");
  const [busy,setBusy]=useState(false);
  const [reveal,setReveal]=useState(false);
+ const [backupNotice,setBackupNotice]=useState("");
  if(cloud.availability!=="available"||!cloud.open)return null;
  const hasCloud=Boolean(cloud.cloudRecord?.data);
  const cloudData=cloud.cloudRecord?.data;
@@ -39,11 +40,16 @@ export default function AccountPanel({cloud,save}){
   if(success){setPassword("");setUsername("");}
   setBusy(false);
  }
- async function action(fn){setBusy(true);await fn();setBusy(false);}
+ async function action(fn){setBusy(true);try{return await fn();}finally{setBusy(false);}}
+ async function downloadBackup(){
+  setBackupNotice("");
+  const result=await action(cloud.downloadCloudBackup);
+  if(result)setBackupNotice("Downloaded saved cloud revision "+result.revision+". Import the JSON file from Legacy & Saves if you need to restore it.");
+ }
  return <div className="account-overlay" role="presentation" onClick={()=>cloud.setOpen(false)}>
   <section className="account-modal" role="dialog" aria-modal="true" aria-label="Primalbound player account" onClick={e=>e.stopPropagation()}>
    <header><div><Cloud size={21}/><strong>PRIMALBOUND PLAYER ACCOUNTS</strong></div><button aria-label="Close account panel" onClick={()=>cloud.setOpen(false)}><X size={21}/></button></header>
-   {cloud.temporary&&<div className="account-warning"><AlertTriangle size={20}/><p><b>Temporary cloud preview.</b> This test database expires after 30 days and has no automated backups. Do not treat it as permanent storage. Export your save from Legacy regularly. We'll need a durable database before moving everyone here.</p></div>}
+   {cloud.temporary&&<div className="account-warning"><AlertTriangle size={20}/><p><b>Temporary cloud preview.</b> This test database expires after 30 days and has no automated backups. Do not treat it as permanent storage. Download the latest saved cloud copy here or export your device save from Legacy regularly. We'll need a durable database before moving everyone here.</p></div>}
    {cloud.error&&<div role="alert" className="account-error"><AlertTriangle size={18}/>{cloud.error}</div>}
    {!cloud.user?<div className="account-content">
     <div className="account-tabs"><button className={!signup?"active":""} onClick={()=>{setMode("login");cloud.setError("");}}>SIGN IN</button><button className={signup?"active":""} onClick={()=>{setMode("register");cloud.setError("");}}>CREATE ACCOUNT</button></div>
@@ -64,14 +70,20 @@ export default function AccountPanel({cloud,save}){
      <div><span><Upload size={19}/> CURRENT DEVICE</span><strong>Stage {Math.max(1,(save.stage||1)-1)}</strong><small>{money(save.bones||0)} Bones · {money(save.wins||0)} victories</small><small>Import a JSON backup in the Legacy tab first if moving from the old website.</small></div>
     </div>
     <div className="account-actions"><button disabled={!hasCloud||busy} onClick={()=>action(cloud.loadRemote)}><Download size={18}/> LOAD CLOUD PROGRESS</button><button disabled={busy} onClick={()=>action(cloud.uploadDevice)}><Upload size={18}/> {hasCloud?"REPLACE CLOUD WITH DEVICE":"UPLOAD THIS DEVICE TO CLOUD"}</button></div>
+    {hasCloud&&<button type="button" className="account-local-recovery" disabled={busy} onClick={downloadBackup}><Download size={15}/> DOWNLOAD SAVED CLOUD BACKUP</button>}
+    {hasCloud&&<p className="account-footnote">Downloads the last confirmed cloud revision, not device changes that have not synced.</p>}
+    {backupNotice&&<p className="account-footnote" role="status">{backupNotice}</p>}
     {cloud.hasLocalAccountBackup()&&<button className="account-local-recovery" disabled={busy} onClick={()=>action(async()=>{cloud.loadDeviceBackup();})}><RefreshCw size={15}/> RESTORE AN UNSYNCED LOCAL BACKUP FROM THIS DEVICE</button>}
     <p className="account-footnote"><AlertTriangle size={14}/> Previous progress on primalbound-web-preview.onrender.com cannot automatically transfer to a different address. Export your JSON from the old game's Legacy tab, then import it on the cloud preview before uploading.</p>
     <button className="account-link" disabled={busy} onClick={()=>action(cloud.logout)}><LogOut size={14}/> SIGN OUT</button>
    </div>:<div className="account-content">
     <div className="account-identity"><UserRound size={20}/><span><b>{cloud.user.username}</b><small>{status.detail}</small></span></div>
-    <div className="account-connected">{cloud.sync==="saved"?<CheckCircle2 size={25}/>:<CloudOff size={25}/>}<div><h2>{status.heading}</h2><p>{cloud.sync==="error"?"The latest save was not confirmed. Your device backup is retained; use Save to Cloud Now to retry, or export a backup from Legacy.":"Cloud progress is saved under your username, with a separate local backup for this device."}</p></div></div>
+    <div className="account-connected">{cloud.sync==="saved"?<CheckCircle2 size={25}/>:<CloudOff size={25}/>}<div><h2>{status.heading}</h2><p>{cloud.sync==="error"?"The latest save was not confirmed. Your browser copy is retained; download the last saved cloud copy here or export your device save from Legacy.":"Cloud progress is saved under your username, with a separate local backup for this device."}</p></div></div>
     <div className="account-details"><div><b>Campaign Stage</b><span>{Math.max(1,save.stage-1)}</span></div><div><b>Dinosaur Collection</b><span>{save.dinos.filter(d=>d.owned).length}</span></div><div><b>Sync Status</b><span>{cloud.sync.toUpperCase()}</span></div><div><b>Last Saved</b><span>{cloud.lastSynced?new Date(cloud.lastSynced).toLocaleString("en-AU"):"Initialising"}</span></div></div>
     <div className="account-actions"><button disabled={busy} onClick={()=>action(cloud.syncNow)}><RefreshCw size={16}/> SAVE TO CLOUD NOW</button><button disabled={busy} onClick={()=>action(cloud.logout)}><LogOut size={16}/> SIGN OUT</button></div>
+    <button type="button" className="account-local-recovery" disabled={busy} onClick={downloadBackup}><Download size={15}/> DOWNLOAD SAVED CLOUD BACKUP</button>
+    <p className="account-footnote">Downloads the last confirmed cloud revision, not device changes that have not synced.</p>
+    {backupNotice&&<p className="account-footnote" role="status">{backupNotice}</p>}
     <section className="cloud-history">
       <div><h3>RECOVER AN EARLIER SAVE</h3><button disabled={busy} onClick={()=>action(cloud.refreshHistory)}><RefreshCw size={14}/> REFRESH</button></div>
       <p>Up to ten previous cloud revisions are kept in this account's database. This is not a replacement for an exported JSON backup.</p>
@@ -80,7 +92,7 @@ export default function AccountPanel({cloud,save}){
         <button disabled={busy} onClick={()=>action(()=>cloud.recoverRevision(h.revision))}>RESTORE</button>
       </div>)}
     </section>
-    {cloud.sync==="error"&&<p className="account-footnote"><AlertTriangle size={15}/> Cloud saving was interrupted. Your browser copy is retained; export a JSON backup before closing this page.</p>}
+    {cloud.sync==="error"&&<p className="account-footnote"><AlertTriangle size={15}/> Cloud saving was interrupted. Your browser copy is retained; download the last saved cloud copy here or export your device save from Legacy.</p>}
    </div>}
   </section>
  </div>;

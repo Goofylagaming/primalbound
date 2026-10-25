@@ -8,11 +8,11 @@ var step_clock := 0.0
 var world: Node
 
 func _ready() -> void:
-	for kind in ["step","gather","craft","hit","heal","victory","click"]:
+	for kind in ["step","gather","craft","hit","heal","victory","click","hatch","expedition_return","prime_awaken","guardian_telegraph","mutant_phase","mutant_special"]:
 		sounds[kind] = synthesize(kind)
 
 func synthesize(kind: String) -> AudioStreamWAV:
-	var duration: float = {"step":0.10,"gather":0.22,"craft":0.5,"hit":0.16,"heal":0.55,"victory":0.9,"click":0.07}.get(kind,0.15)
+	var duration: float = {"step":0.10,"gather":0.22,"craft":0.5,"hit":0.16,"heal":0.55,"victory":0.9,"click":0.07,"hatch":0.75,"expedition_return":0.8,"prime_awaken":1.0,"guardian_telegraph":0.34,"mutant_phase":0.62,"mutant_special":0.4}.get(kind,0.15)
 	var rate := 22050
 	var samples := int(duration*rate)
 	var bytes := PackedByteArray()
@@ -36,6 +36,12 @@ func synthesize(kind: String) -> AudioStreamWAV:
 				var pitch: float = [440,550,660][mini(2,int(fraction*3))]
 				value = sin(t*TAU*pitch)*0.28
 			"click": value = sin(t*TAU*500)*0.18
+			"hatch": value = (sin(t*TAU*720)+sin(t*TAU*1080))*0.17
+			"expedition_return": value = (sin(t*TAU*520)+sin(t*TAU*780)+sin(t*TAU*1040))*0.12
+			"prime_awaken": value = sin(t*TAU*(340+fraction*760))*0.2
+			"guardian_telegraph": value = sin(t*TAU*(180-70*fraction))*0.26
+			"mutant_phase": value = (sin(t*TAU*230)+sin(t*TAU*345))*0.17
+			"mutant_special": value = sin(t*TAU*(280-110*fraction))*0.24
 		bytes.encode_s16(i*2,int(clampf(value*envelope,-1,1)*20000))
 	var stream := AudioStreamWAV.new()
 	stream.format = AudioStreamWAV.FORMAT_16_BITS
@@ -48,7 +54,9 @@ func play(kind: String, volume := -14.0) -> void:
 		return
 	var sound := AudioStreamPlayer.new()
 	sound.stream = sounds[kind]
-	if AudioServer.get_bus_index("SFX")>=0:sound.bus="SFX"
+	if AudioServer.get_bus_index("UI")>=0 and kind=="click":sound.bus="UI"
+	elif AudioServer.get_bus_index("Effects")>=0:sound.bus="Effects"
+	elif AudioServer.get_bus_index("SFX")>=0:sound.bus="SFX"
 	sound.volume_db = volume
 	add_child(sound)
 	sound.finished.connect(sound.queue_free)

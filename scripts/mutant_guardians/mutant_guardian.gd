@@ -19,6 +19,7 @@ var hazard_tick:=0.0
 var warning_mesh:MeshInstance3D
 var encounter_ended:=false
 var terminal_state:="active"
+var last_phase_band:=0
 
 func configure(world:Node,id:String,tier:int,token:String,hp:float,damage:float)->void:
 	adventure=world;mutant_id=id;hunt_token=token;stage=tier;boss=true
@@ -60,6 +61,11 @@ func _physics_process(delta:float)->void:
 		special_cooldown-=delta
 		if special_cooldown<=0:_begin_special()
 	super._physics_process(delta)
+	var phase_ratio:=health/maxf(1.0,max_health)
+	var phase_band:=2 if phase_ratio<=0.35 else 1 if phase_ratio<=0.70 else 0
+	if phase_band>last_phase_band:
+		last_phase_band=phase_band
+		if is_instance_valid(adventure) and is_instance_valid(adventure.audio):adventure.audio.play("mutant_phase")
 	if is_instance_valid(adventure) and fracture_remaining>0 and (adventure as MutantWorld).player.health<hp_before:
 		var extra:=(hp_before-(adventure as MutantWorld).player.health)*0.20
 		(adventure as MutantWorld).player.take_damage(extra,self)
@@ -68,6 +74,7 @@ func _physics_process(delta:float)->void:
 func _begin_special()->void:
 	var world:=adventure as MutantWorld
 	if not is_instance_valid(world):return
+	if is_instance_valid(world.audio):world.audio.play("guardian_telegraph")
 	special_cooldown=12.0;special_origin=global_position;special_target=world.player.global_position
 	if mutant_id=="two-headed-tyrant":
 		warning_remaining=0.9;hits_in_special=2;world.show_mutant_warning(self,special_target,9.0,"TWIN CONES")
@@ -88,6 +95,7 @@ func _begin_special()->void:
 func _resolve_special()->void:
 	var world:=adventure as MutantWorld
 	if not is_instance_valid(world):return
+	if is_instance_valid(world.audio):world.audio.play("mutant_special")
 	var player:PlayerController=world.player
 	var late:=health/max_health
 	match mutant_id:

@@ -31,8 +31,8 @@ func run()->void:
 		if button.text.begins_with("FORGE") and button.disabled:disabled_forge=true
 	check(has_locked_text and disabled_forge,"zero-DNA migrated profile shows the locked Guardian recovery rule")
 	world.hud.open_audio_settings()
-	check(world.hud.modal.visible and world.hud.modal.find_children("*","HSlider",true,false).size()==2,"music and effects have separate visible volume controls")
-	check(world.hud.modal.find_children("*","CheckBox",true,false).size()==2,"music and effects have independent mute toggles")
+	check(world.hud.modal.visible and world.hud.modal.find_children("*","HSlider",true,false).size()>=2,"music and effects retain separate visible volume controls")
+	check(world.hud.modal.find_children("*","CheckBox",true,false).size()>=2,"music and effects retain independent mute toggles")
 	check(M24Music.current_context=="sanctuary","sanctuary soundtrack context starts in Mosswatch")
 	var switches:=M24Music.switch_count;M24Music.set_context("sanctuary");check(M24Music.switch_count==switches,"re-entering the current context does not restart its music")
 	await frames(110)

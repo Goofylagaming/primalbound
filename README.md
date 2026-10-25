@@ -1,3 +1,14 @@
+# Primalbound World M34
+
+- Keep the original Sanctuary, exploration and combat music, now layered with eight generated ambience loops for settlements and biome families: forest, wetland, coast, volcanic, ice/crystal, ruins/bones and rift.
+- Adjust Master, Music, Ambience, Effects and Interface volume and mute independently. Existing M24 music and SFX preferences migrate automatically; audio settings stay separate from campaign progress.
+- Hear original offline cues for Workshop completions, egg hatches, expedition returns, Prime awakenings, Guardian telegraphs, special attacks and mutant phases. Visual Guardian warnings remain available when sound is muted.
+- M34 adds no campaign save schema. Existing schema-330 progress, species models, palaeontology collection, and all inherited world content remain intact.
+
+Read docs/PLAYTEST_M34.md for ambience mapping, event cues, preference migration and source/packaged Windows checks.
+
+---
+
 # Primalbound World M33
 
 - See species-specific 3D models for the Field Guide roster, six hybrids and six Mutant Guardians. Deinosuchus keeps a crocodilian silhouette and Triceratops keeps its ceratopsian frill and horns; stable species IDs still drive every saved creature.

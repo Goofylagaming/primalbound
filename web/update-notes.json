@@ -1,9 +1,10 @@
 {
-  "title": "Missions, lineage and guardian balance",
+  "title": "Stamina and grind balance pass",
   "notes": [
-    "Expanded Sanctuary missions and route mastery.",
-    "Added family records, lineage tools and new creature portraits.",
-    "Updated guardian balance."
+    "Stamina now regenerates every 2 minutes instead of every 5 minutes.",
+    "Titan and Dungeon stamina costs have been reduced, with late-game Titans capped at 24 stamina.",
+    "Biome Mastery now finishes at 100 victories, with milestones at 5, 15, 30, 60 and 100.",
+    "Daily and weekly grind targets have been reduced while keeping their existing rewards."
   ],
-  "gameplay_manifest_sha256": "7d79c89f21c55e92d5db9ddecf2384bdc6934f656f065b2ce3ffcc97732880a6"
+  "gameplay_manifest_sha256": "PENDING_FEATURE_BUILD"
 }

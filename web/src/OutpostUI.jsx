@@ -66,12 +66,12 @@ export function OutpostHeader({tab,save,now,cloud,open,onMenu,onNavigate}) {
  const view=outpostView(save,now);
  const title=OUTPOST_NAV.flatMap(g=>g.items).find(x=>x[0]===tab)?.[1]||'Outpost';
  const resources=[
-  {label:'Bones',value:money(save.bones),Icon:Coins,to:'camp',tip:'Training, recruitment and crafting'},
-  {label:'Prime',value:money(save.essence),Icon:Zap,to:'forge',tip:'Prime Essence for ascension'},
+  {label:'Bones',value:money(save.bones),Icon:Coins,to:'resources',tip:'Where to find and spend Bones'},
+  {label:'Prime',value:money(save.essence),Icon:Zap,to:'resources',tip:'Where to find and spend Prime Essence'},
   {label:'Stamina',value:`${view.stamina.value}/100`,Icon:Flame,to:'overview',tip:view.full?'Stamina full':`Next point in ${formatWait(view.nextStamina)} · recovery at Outpost`},
-  {label:'Herbs',value:money(save.idle.herbs),Icon:Leaf,to:'camp',tip:'Gather herbs for tonics and breeding'},
-  {label:'Stone',value:money(save.idle.stones),Icon:Mountain,to:'camp',tip:'Gather stone for camp upgrades'},
-  {label:'Shards',value:money(save.shards||0),Icon:Dna,to:'mutations',tip:'Mutation Shards for gene traits'}
+  {label:'Herbs',value:money(save.idle.herbs),Icon:Leaf,to:'resources',tip:'Where to find and spend Herbs'},
+  {label:'Stone',value:money(save.idle.stones),Icon:Mountain,to:'resources',tip:'Where to find and spend Stone'},
+  {label:'Shards',value:money(save.shards||0),Icon:Dna,to:'resources',tip:'Where to find and spend Mutation Shards'}
  ];
  return <header className="op-top">
   <div className="op-top-line"><button className="op-menu-toggle" aria-label="Open navigation" aria-expanded={open} aria-controls="outpost-navigation" onClick={onMenu}><Menu size={22}/></button><div className="op-breadcrumb"><Compass size={17}/><span>Basecamp</span><ChevronRight size={13}/><strong>{title}</strong></div><div className="op-account"><AccountButton cloud={cloud}/></div></div>

@@ -42,6 +42,7 @@ const TalentPage=lazy(()=>import("./LegacyPages.jsx").then(module=>({default:mod
 const HuntsPage=lazy(()=>import("./LegacyPages.jsx").then(module=>({default:module.HuntsPage})));
 const SanctuaryPage=lazy(()=>import("./SanctuaryPage.jsx"));
 const CreatureCodex=lazy(()=>import("./CreatureCodex.jsx"));
+const ResourceGuidePage=lazy(()=>import("./ResourceGuidePage.jsx"));
 
 const SAVE_KEY="primalbound-independent-v2";
 function loadSave(){try{return restore(JSON.parse(localStorage.getItem(SAVE_KEY)||"null"));}catch{return newSave();}}
@@ -422,6 +423,7 @@ export default function App(){
    <OutpostHeader tab={tab} save={save} now={tick} cloud={cloud} open={menuOpen} onMenu={()=>setMenuOpen(v=>!v)} onNavigate={changeTab}/>
    <ActivityBoundary key={tab} label={tab==="training"?"Training Grounds":tab==="roster"?"Sanctuary":tab==="equipment"?"Armoury":tab==="camp"?"Idle Camp":tab==="journal"?"Journey Journal":tab==="contracts"?"Field Contracts":tab} onHome={()=>changeTab("overview")} onExport={exportSave}>
    {tab==="overview"&&<OutpostOverview save={save} now={tick} cloud={cloud} party={party} packPower={packPower} onNavigate={changeTab} onContinue={()=>{chooseStage(Math.min(encounters.length,save.stage));changeTab("world");}} onCollect={claimIdle} onRecover={recoverEnergy} onClaimMission={claimMission} onClaimLogin={claimDailyLogin}/>}
+   {tab==="resources"&&<ResourceGuidePage save={save} onNavigate={changeTab}/>}
    {typeof window!=="undefined"&&window.location.pathname.startsWith("/primalbound")&&save.stage<=1&&!migrationHidden&&<div className="migration-banner">
     <div><strong>Played Primalbound on the old Render website?</strong><p>Progress is stored per website address. Export your save from the old site, then import it here under Legacy. Your progress has not automatically transferred.</p>
     <div className="migration-actions"><a href="https://primalbound-web-preview.onrender.com/" target="_blank" rel="noopener noreferrer">OPEN OLD GAME ↗</a><button onClick={()=>changeTab("legacy")}>GO TO SAVE IMPORT</button></div></div>

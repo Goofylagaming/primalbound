@@ -1,9 +1,8 @@
 {
-  "title": "Claim ready daily contracts together — W25.1A",
+  "title": "Keep cloud accounts available during backup checks — W26.1A",
   "notes": [
-    "Claim all completed daily contract rewards from the Journal with one action.",
-    "The batch claim pays each ready reward once and leaves incomplete or already claimed missions unchanged.",
-    "The daily board now shows its 00:00 AEST reset time; mission goals and rewards are unchanged."
+    "During a scheduled backup refresh, cloud accounts stay available while the previous encrypted recovery copy is still current.",
+    "If backups remain unverified for more than 45 minutes, cloud access pauses until a fresh copy passes verification."
   ],
   "gameplay_manifest_sha256": "72264ba0b065f0e9eaf523ed8dd5c8d082586c437492dd89f32b15ea8533aa53"
 }

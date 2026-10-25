@@ -5,6 +5,7 @@ import {fileURLToPath} from "node:url";
 import {Pool} from "pg";
 import {openSqlitePool} from "./sqlite-pg-compat.mjs";
 import {backupConfig,s3BackingStore,preserveLegacyDisk,snapshotPrimalbound} from "./offsite-backups.mjs";
+import {createBackupMonitor} from "./backup-monitor.mjs";
 import {
  validUsername,validPassword,normaliseUsername,newUserId,hashPassword,checkPassword,
  newSessionToken,hashSession,setSessionCookie,clearSessionCookie,tokenFromCookie,
@@ -25,31 +26,31 @@ const pool=sqliteMode?openSqlitePool(sqliteFilename):
    ssl:process.env.DATABASE_SSL==="require"?{rejectUnauthorized:true}:undefined
   }):null;
 if(pool&&!sqliteMode)await pool.query(fs.readFileSync(path.join(__dirname,"schema.sql"),"utf8"));
-let backupVerified=!sqliteMode;
-let backupError=sqliteMode?"Off-site backup verification is required.":"";
+const BACKUP_INTERVAL_MS=15*60*1000;
+const BACKUP_STALE_AFTER_MS=45*60*1000;
 let backingStore=null;
 let backupSettings=null;
+let legacyDiskVerified=false;
 async function verifyDiskBackup(){
  if(!sqliteMode)return;
- backupVerified=false;
- try{
+ if(!backupSettings){
   backupSettings=backupConfig();
   if(!backupSettings)throw Error("Encrypted off-site object storage is not configured");
-  backingStore=await s3BackingStore(backupSettings);
-  await preserveLegacyDisk(diskRoot,sqliteDir,backingStore,backupSettings);
-  await snapshotPrimalbound(pool,backingStore,backupSettings);
-  backupVerified=true;
-  backupError="";
-  console.log("Primalbound SQLite database and legacy disk protected by verified off-site backups");
- }catch(e){
-  backupError=String(e?.message||"backup unavailable");
-  console.error("Cloud accounts locked: encrypted off-site backup verification did not pass",backupError);
  }
+ if(!backingStore)backingStore=await s3BackingStore(backupSettings);
+ if(!legacyDiskVerified){
+  await preserveLegacyDisk(diskRoot,sqliteDir,backingStore,backupSettings);
+  legacyDiskVerified=true;
+ }
+ const receipt=await snapshotPrimalbound(pool,backingStore,backupSettings);
+ console.log("Verified encrypted Primalbound cloud backup",receipt.verifiedAt);
 }
-if(sqliteMode)await verifyDiskBackup();
-const backupTimer=sqliteMode?setInterval(()=>{void verifyDiskBackup()},15*60*1000):null;
-if(backupTimer)backupTimer.unref();
-const configured=Boolean(pool)&&backupVerified;
+const backupMonitor=sqliteMode?createBackupMonitor({
+ verify:verifyDiskBackup,intervalMs:BACKUP_INTERVAL_MS,staleAfterMs:BACKUP_STALE_AFTER_MS,
+ onFailure:error=>console.error("Off-site backup verification failed; account access will pause if the last verified backup becomes stale.",String(error?.message||"backup unavailable"))
+}):null;
+if(backupMonitor)await backupMonitor.start();
+const backupsHealthy=()=>!sqliteMode||backupMonitor.healthy();
 const loginLimit=rateLimit(18,10*60*1000);
 const signupLimit=rateLimit(6,60*60*1000);
 const contentTypes={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".png":"image/png",".jpg":"image/jpeg",".jpeg":"image/jpeg",".webp":"image/webp",".svg":"image/svg+xml",".ico":"image/x-icon",".json":"application/json; charset=utf-8",".woff2":"font/woff2"};
@@ -123,17 +124,21 @@ async function handleApi(req,res,pathname){
  if(pathname==="/api/health"&&req.method==="GET"){
   if(!pool)return json(res,200,{ok:true,accountsConfigured:false});
   await pool.query("SELECT 1");
-  return json(res,200,{ok:true,accountsConfigured:!sqliteMode||backupVerified,storage:sqliteMode?"sqlite":"postgres"});
+  const status={ok:true,accountsConfigured:backupsHealthy(),storage:sqliteMode?"sqlite":"postgres"};
+  if(sqliteMode){status.backupsHealthy=backupMonitor.healthy();status.lastBackupVerifiedAt=backupMonitor.lastSuccessAt()?new Date(backupMonitor.lastSuccessAt()).toISOString():null;}
+  return json(res,200,status);
  }
  if(pathname==="/api/capabilities"&&req.method==="GET"){
-  if(!pool||!backupVerified)return json(res,200,{accounts:false,cloudSaves:false,pendingDatabaseConnection:true,
-   warning:sqliteMode?"Verified encrypted off-site backups are required before Primalbound accounts can open.":"Database connection must be configured."});
+  if(!pool)return json(res,200,{accounts:false,cloudSaves:false,pendingDatabaseConnection:true,warning:"Database connection must be configured."});
+  if(!backupsHealthy())return json(res,200,{accounts:false,cloudSaves:false,pendingDatabaseConnection:false,backupsHealthy:false,
+   warning:"Cloud accounts are paused until recent encrypted off-site backups are verified."});
   return json(res,200,{accounts:true,cloudSaves:true,
+   ...(sqliteMode?{backupsHealthy:true,lastBackupVerifiedAt:new Date(backupMonitor.lastSuccessAt()).toISOString()}:{}),
    temporaryDatabase:!sqliteMode&&process.env.TEMP_DATABASE==="true",
    warning:!sqliteMode&&process.env.TEMP_DATABASE==="true"?
     "Preview only: this free Render database expires after 30 days and has no backups. Keep a JSON export.":null});
  }
- if(!pool||!backupVerified)return fail(res,503,sqliteMode?"Cloud accounts are protected while verified off-site backups are unavailable.":"Cloud accounts are not configured yet. Database connection required.");
+ if(!pool||!backupsHealthy())return fail(res,503,sqliteMode?"Cloud accounts are protected until a recent verified off-site backup is available.":"Cloud accounts are not configured yet. Database connection required.");
  if(req.method==="POST"||req.method==="PUT"){
   if(!requireJson(req))return fail(res,415,"JSON content type required.");
   if(!safeOrigin(req.headers.origin,req.headers.host))return fail(res,403,"Invalid request origin.");
@@ -249,4 +254,11 @@ const server=http.createServer(async(req,res)=>{
  }
 });
 server.listen(port,"0.0.0.0",()=>console.log("Primalbound cloud preview listening on "+port));
-process.on("SIGTERM",async()=>{if(backupTimer)clearInterval(backupTimer);server.close();if(pool)await pool.end();});
+process.on("SIGTERM",async()=>{
+ await backupMonitor?.stop();
+ server.close(async()=>{
+  backingStore?.close?.();
+  if(pool)await pool.end();
+ });
+ server.closeIdleConnections?.();
+});

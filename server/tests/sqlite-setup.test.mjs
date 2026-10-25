@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import {spawn} from "node:child_process";
 import {setTimeout as pause} from "node:timers/promises";
+import {fileURLToPath} from "node:url";
 import {DatabaseSync} from "node:sqlite";
 
 async function awaitServer(port,child){
@@ -19,18 +20,25 @@ async function awaitServer(port,child){
 }
 test("paid SQLite account server refuses writes if off-site storage is unverified, preserving original DB",async t=>{
  const root=fs.mkdtempSync(path.join(os.tmpdir(),"pb-sqlite-setup-"));
- t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
  const legacy=path.join(root,"hollowvalley.sqlite");
  const old=new DatabaseSync(legacy);
  old.exec("CREATE TABLE territory(id INTEGER); INSERT INTO territory VALUES(49)");old.close();
  const port=23000+Math.floor(Math.random()*9000);
  const child=spawn(process.execPath,["index.mjs"],{
-  cwd:path.resolve(new URL("../",import.meta.url).pathname),
+  cwd:fileURLToPath(new URL("../",import.meta.url)),
   env:{...process.env,PORT:String(port),PRIMALBOUND_DB_ENGINE:"sqlite",PRIMALBOUND_DATA_ROOT:root,
    DATABASE_URL:"",PRIMALBOUND_BACKUP_BUCKET:"",PRIMALBOUND_BACKUP_REGION:"",PRIMALBOUND_BACKUP_KEY:""},
   stdio:"ignore"
  });
- t.after(()=>{if(child.exitCode===null)child.kill("SIGTERM")});
+ t.after(async()=>{
+  if(child.exitCode===null){
+   const exited=new Promise(resolve=>child.once("exit",resolve));
+   child.kill("SIGTERM");
+   await Promise.race([exited,pause(2000)]);
+   if(child.exitCode===null){child.kill("SIGKILL");await Promise.race([exited,pause(1000)]);}
+  }
+  fs.rmSync(root,{recursive:true,force:true});
+ });
  const health=await awaitServer(port,child);
  assert.equal(health.response.status,200);
  assert.equal(health.body.storage,"sqlite");
@@ -42,7 +50,8 @@ test("paid SQLite account server refuses writes if off-site storage is unverifie
  assert.match(cap.warning,/backups/i);
  const signup=await fetch(url+"/api/auth/register",{method:"POST",headers:{"Content-Type":"application/json",Origin:"https://test.example"},
   body:JSON.stringify({username:"DinoPlayer",password:"Superlong-unique-password-12345"})});
- assert.equal(signup.status,503);
+ const signupBody=await signup.json();
+ assert.equal(signup.status,503,JSON.stringify(signupBody));
  const original=new DatabaseSync(legacy,{readOnly:true});
  assert.equal(original.prepare("SELECT id FROM territory").get().id,49);
  original.close();

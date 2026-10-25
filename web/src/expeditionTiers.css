@@ -43,6 +43,9 @@
 .tier-reward-preview{margin:-10px 0 22px;border:1px solid #526b58;border-radius:10px;background:#14271f;color:#dce8d5}
 .tier-reward-preview>summary{padding:12px 15px;color:#e9d39d;font-size:12px;font-weight:850;cursor:pointer}
 .tier-reward-preview>p{margin:0;padding:0 15px 11px;color:#b6cbb8;font-size:11px;line-height:1.5}
+.tier-reward-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 15px 11px}.tier-reward-actions small{color:#bfd0be;font-size:10px}
+.tier-reward-actions button{min-height:34px;border:1px solid #d4b866;border-radius:7px;padding:7px 11px;background:#735e30;color:#fff0be;font-size:9px;font-weight:900;cursor:pointer}
+.tier-reward-actions button:disabled{opacity:.62;cursor:default}
 .tier-reward-list{display:grid;gap:6px;padding:0 10px 10px}
 .tier-reward-row{display:grid;grid-template-columns:minmax(145px,1.2fr) repeat(3,minmax(112px,1fr)) minmax(112px,.9fr) auto;align-items:center;gap:10px;padding:8px 10px;border:1px solid #334b3c;border-radius:8px;background:#192f24;font-size:10px}
 .tier-reward-row.selected{border-color:#c3d894;background:#254130}

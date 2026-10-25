@@ -10,7 +10,7 @@ import React,{lazy,useCallback,useEffect,useRef,useState} from "react";
 import {Swords,Map,Users,Pickaxe,Flame,Trophy,Menu,X,Shield,Zap,Heart,Coins,ChevronRight,ChevronLeft,Lock,CheckCircle2,Search,Download,Upload,Play,Pause,RotateCcw,Crown,Star,ArrowUpCircle,Leaf,Dna,Castle} from "lucide-react";
 import {species,art,biomes,encounters,EXPEDITION_TIERS,STAGES_PER_TIER,STAGES_PER_BIOME,campaignPosition,expeditionAscension,money,recruitCost,newSave,restore,idleYield,speciesForDino} from "./game.js";
 import {settleStamina,staminaNextIn,repeatStage,canAutoAdvance,autoJourneyNext,DAILY_MISSIONS,dailyForNow,creditDaily,claimDaily,STAMINA_REGEN_MS} from "./progression.js";
-import {expeditionCacheForTier,expeditionCacheProgress,claimExpeditionCache} from "./expeditionRewards.js";
+import {expeditionCacheForTier,expeditionCacheProgress,claimReadyExpeditionCaches,claimExpeditionCache} from "./expeditionRewards.js";
 import {takeCampRest,brewStamina,brewReadyIn,REST_AMOUNT,BREW_AMOUNT,BREW_HERBS,BREW_BONES} from "./staminaRecovery.js";
 import {forgeHybrid,recoverPastDNA,grantMutantDNA,dnaAmount} from "./genetics.js";
 import {acquireMutation,enterDungeon,mutationBonus,combatPower} from "./endgame.js";
@@ -309,6 +309,13 @@ export default function App(){
   setSave(current=>{const claimed=claimExpeditionCache(current,tierId);return claimed.ok?claimed.save:current;});
   showMessage("Expedition Tier "+tierId+" cache claimed: +"+money(outcome.reward.bones)+" Bones, +"+money(outcome.reward.essence)+" Prime, +"+money(outcome.reward.shards)+" Shards!");
  }
+ function claimReadyTierRewards(){
+  const outcome=claimReadyExpeditionCaches(save);
+  if(!outcome.ok){showMessage(outcome.reason);return;}
+  setSave(current=>{const latest=claimReadyExpeditionCaches(current);return latest.ok?latest.save:current;});
+  const totals=outcome.rewards.reduce((sum,reward)=>({bones:sum.bones+reward.bones,essence:sum.essence+reward.essence,shards:sum.shards+reward.shards}),{bones:0,essence:0,shards:0});
+  showMessage("Collected "+outcome.rewards.length+" tier caches: +"+money(totals.bones)+" Bones, +"+money(totals.essence)+" Prime, +"+money(totals.shards)+" Shards!");
+ }
  function applyTrait(dinoId,traitId){
    const outcome=acquireMutation(save,dinoId,traitId,species);
    if(!outcome.ok){showMessage(outcome.reason);return;}
@@ -414,6 +421,7 @@ export default function App(){
   }
  const tierCache=expeditionCacheForTier(EXPEDITION_TIERS[expeditionTierIndex].id);
  const tierCacheProgress=expeditionCacheProgress(save);
+ const readyTierCacheCount=tierCacheProgress.filter(cache=>cache.status==="ready").length;
  const tierCacheReady=save.stage>tierCache.max;
  const tierCacheClaimed=(save.claimed||[]).includes(tierCache.key);
  const items=[{label:"FIRST VICTORY",target:1,value:save.wins},{label:"TRAILBLAZER",target:50,value:save.stage-1},{label:"BIOME CONQUEROR",target:encounters.length,value:save.stage-1},{label:"SANCTUARY KEEPER",target:15,value:owned},{label:"PRIME AWAKENING",target:1,value:save.dinos.filter(isPrimeActive).length},{label:"GENETICIST",target:3,value:save.dinos.reduce((sum,d)=>sum+(d.mutations||[]).length,0)},{label:"DUNGEON DELVER",target:5,value:Object.values(save.dungeons?.clears||{}).reduce((a,b)=>a+b,0)}];
@@ -455,8 +463,9 @@ export default function App(){
       <button className="tier-cache-claim" disabled={!tierCacheReady||tierCacheClaimed} onClick={()=>claimTierReward(tierCache.tierId)}>{tierCacheClaimed?"✓ CLAIMED":tierCacheReady?"CLAIM TIER CACHE":"LOCKED · CLEAR STAGE "+money(tierCache.max)}</button>
     </section>
     <details className="tier-reward-preview">
-      <summary>Compare all 10 tier completion rewards</summary>
+      <summary>Compare all 10 tier completion rewards · {readyTierCacheCount} ready</summary>
       <p>Each cache is a one-time reward for defeating that tier’s final guardian. Earlier completed caches stay available until claimed.</p>
+      <div className="tier-reward-actions"><small>{readyTierCacheCount} completed {readyTierCacheCount===1?"cache is":"caches are"} ready to collect.</small><button disabled={!readyTierCacheCount} onClick={claimReadyTierRewards}>{readyTierCacheCount?"CLAIM ALL READY CACHES":"NO READY CACHES"}</button></div>
       <div className="tier-reward-list" aria-label="Completion cache rewards by tier">
        {tierCacheProgress.map(cache=>{
         const tier=EXPEDITION_TIERS[cache.tierId-1],selected=cache.tierId===tierCache.tierId;

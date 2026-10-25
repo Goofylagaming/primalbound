@@ -1,9 +1,8 @@
 {
-  "title": "See tier rewards at a glance — W21.3A",
+  "title": "Claim completed tier caches together — W21.3B",
   "notes": [
-    "Added a collapsible list comparing the one-time Bones, Prime Essence and Mutation Shards cache for all ten expedition tiers.",
-    "Each tier shows whether its cache is locked, ready to claim or already claimed, with a shortcut to view that tier.",
-    "Cache values and claim rules are unchanged; the preview reads your existing progress without altering saves."
+    "Added a one-click option to collect every completed, unclaimed expedition tier cache together.",
+    "Each ready cache pays its existing one-time Bones, Prime Essence and Mutation Shards reward; locked tiers and duplicate claims stay protected."
   ],
-  "gameplay_manifest_sha256": "f5e6ef468f9ea0d149f07b32878649a4234a6ad9bb6b02a810fcb370488ea636"
+  "gameplay_manifest_sha256": "1cb1755c0fca960d882d3a11328a152c195569a4a3bdaf9f925f3c4596fb76bc"
 }

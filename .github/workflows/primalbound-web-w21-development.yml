@@ -1,0 +1,46 @@
+name: Primalbound Web W21.1 Development Validation
+
+on:
+  push:
+    branches:
+      - feature/web-w21-1-milestone-hierarchy-20261025
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web-and-cloud-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install web dependencies
+        working-directory: web
+        run: npm install --no-audit --no-fund
+      - name: Run all browser game regression tests
+        working-directory: web
+        run: npm test
+      - name: Produce Vite assets and check bundle budget
+        working-directory: web
+        run: |
+          npx vite build
+          node scripts/bundle-budget.mjs
+          sha256sum dist/build-manifest.json
+      - name: Verify full unmodified Web release build and committed notes fingerprint
+        working-directory: web
+        run: npm run build
+      - name: Install cloud account API dependencies
+        working-directory: server
+        run: npm install --no-audit --no-fund
+      - name: Run cloud account regression tests
+        working-directory: server
+        run: npm test
+
+# Development validation only. This workflow never deploys or changes source files.
+# The normal build enforces that reviewed notes match the committed asset manifest.

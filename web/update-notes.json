@@ -1,9 +1,9 @@
 {
-  "title": "A clearer path to better gear — W21.2C",
+  "title": "See tier rewards at a glance — W21.3A",
   "notes": [
-    "Added a collapsible Armoury guide explaining campaign drops, guardian set gear, crafting, upgrades and protecting useful pieces.",
-    "The guide's drop rates, upgrade costs and stat gains come from the same rules used by combat and the Armoury.",
-    "Gear drop rates, upgrade prices, saves and player balances remain unchanged."
+    "Added a collapsible list comparing the one-time Bones, Prime Essence and Mutation Shards cache for all ten expedition tiers.",
+    "Each tier shows whether its cache is locked, ready to claim or already claimed, with a shortcut to view that tier.",
+    "Cache values and claim rules are unchanged; the preview reads your existing progress without altering saves."
   ],
-  "gameplay_manifest_sha256": "111c4de495381d02a490505a35c58f66aeb426a2ceaef0bbe8d9c51fe85df019"
+  "gameplay_manifest_sha256": "f5e6ef468f9ea0d149f07b32878649a4234a6ad9bb6b02a810fcb370488ea636"
 }

@@ -18,6 +18,15 @@ export function expeditionCacheForTier(tierId){
  };
 }
 
+export function expeditionCacheProgress(save){
+ const stage=Number(save?.stage)||0;
+ const claimed=Array.isArray(save?.claimed)?save.claimed:[];
+ return EXPEDITION_TIERS.map(tier=>{
+  const reward=expeditionCacheForTier(tier.id);
+  return {...reward,status:claimed.includes(reward.key)?"claimed":stage>reward.max?"ready":"locked"};
+ });
+}
+
 export function claimExpeditionCache(save,tierId){
  const reward=expeditionCacheForTier(tierId);
  if(!reward)return {ok:false,reason:"Unknown expedition tier."};

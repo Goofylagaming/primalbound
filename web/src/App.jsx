@@ -10,7 +10,7 @@ import React,{lazy,useCallback,useEffect,useRef,useState} from "react";
 import {Swords,Map,Users,Pickaxe,Flame,Trophy,Menu,X,Shield,Zap,Heart,Coins,ChevronRight,ChevronLeft,Lock,CheckCircle2,Search,Download,Upload,Play,Pause,RotateCcw,Crown,Star,ArrowUpCircle,Leaf,Dna,Castle} from "lucide-react";
 import {species,art,biomes,encounters,EXPEDITION_TIERS,STAGES_PER_TIER,STAGES_PER_BIOME,campaignPosition,expeditionAscension,money,recruitCost,newSave,restore,idleYield,speciesForDino} from "./game.js";
 import {settleStamina,staminaNextIn,repeatStage,canAutoAdvance,autoJourneyNext,DAILY_MISSIONS,dailyForNow,creditDaily,claimDaily,STAMINA_REGEN_MS} from "./progression.js";
-import {expeditionCacheForTier,claimExpeditionCache} from "./expeditionRewards.js";
+import {expeditionCacheForTier,expeditionCacheProgress,claimExpeditionCache} from "./expeditionRewards.js";
 import {takeCampRest,brewStamina,brewReadyIn,REST_AMOUNT,BREW_AMOUNT,BREW_HERBS,BREW_BONES} from "./staminaRecovery.js";
 import {forgeHybrid,recoverPastDNA,grantMutantDNA,dnaAmount} from "./genetics.js";
 import {acquireMutation,enterDungeon,mutationBonus,combatPower} from "./endgame.js";
@@ -413,6 +413,7 @@ export default function App(){
     }
   }
  const tierCache=expeditionCacheForTier(EXPEDITION_TIERS[expeditionTierIndex].id);
+ const tierCacheProgress=expeditionCacheProgress(save);
  const tierCacheReady=save.stage>tierCache.max;
  const tierCacheClaimed=(save.claimed||[]).includes(tierCache.key);
  const items=[{label:"FIRST VICTORY",target:1,value:save.wins},{label:"TRAILBLAZER",target:50,value:save.stage-1},{label:"BIOME CONQUEROR",target:encounters.length,value:save.stage-1},{label:"SANCTUARY KEEPER",target:15,value:owned},{label:"PRIME AWAKENING",target:1,value:save.dinos.filter(isPrimeActive).length},{label:"GENETICIST",target:3,value:save.dinos.reduce((sum,d)=>sum+(d.mutations||[]).length,0)},{label:"DUNGEON DELVER",target:5,value:Object.values(save.dungeons?.clears||{}).reduce((a,b)=>a+b,0)}];
@@ -453,6 +454,22 @@ export default function App(){
       <div className="tier-cache-prizes"><span><Coins size={15}/> {money(tierCache.bones)} BONES</span><span><Zap size={15}/> {money(tierCache.essence)} PRIME</span><span><Dna size={15}/> {money(tierCache.shards)} SHARDS</span></div>
       <button className="tier-cache-claim" disabled={!tierCacheReady||tierCacheClaimed} onClick={()=>claimTierReward(tierCache.tierId)}>{tierCacheClaimed?"✓ CLAIMED":tierCacheReady?"CLAIM TIER CACHE":"LOCKED · CLEAR STAGE "+money(tierCache.max)}</button>
     </section>
+    <details className="tier-reward-preview">
+      <summary>Compare all 10 tier completion rewards</summary>
+      <p>Each cache is a one-time reward for defeating that tier’s final guardian. Earlier completed caches stay available until claimed.</p>
+      <div className="tier-reward-list" aria-label="Completion cache rewards by tier">
+       {tierCacheProgress.map(cache=>{
+        const tier=EXPEDITION_TIERS[cache.tierId-1],selected=cache.tierId===tierCache.tierId;
+        const status=cache.status==="claimed"?"CLAIMED":cache.status==="ready"?"READY TO CLAIM":"CLEAR STAGE "+money(cache.max);
+        return <article className={"tier-reward-row"+(selected?" selected":"")} key={cache.tierId} aria-current={selected?"true":undefined}>
+         <div className="tier-reward-name"><strong>TIER {String(cache.tierId).padStart(2,"0")}</strong><small>{tier.title} · {money(cache.max)}</small></div>
+         <span><Coins size={14}/> {money(cache.bones)} Bones</span><span><Zap size={14}/> {money(cache.essence)} Prime</span><span><Dna size={14}/> {money(cache.shards)} Shards</span>
+         <small className={"tier-reward-status "+cache.status}>{status}</small>
+         <button disabled={selected} onClick={()=>changeTier(cache.tierId-1)}>{selected?"VIEWING":"VIEW TIER"}</button>
+        </article>;
+       })}
+      </div>
+    </details>
     <div className="section-title"><div><span>{EXPEDITION_TIERS[expeditionTierIndex].name.toUpperCase()} · 20 BIOMES × 50 LEVELS</span><h2>Choose your biome</h2></div><small>{Math.max(0,Math.min(STAGES_PER_TIER,save.stage-1-expeditionTierIndex*STAGES_PER_TIER))}/1,000 cleared</small></div>
     <div className="biomes expedition-biomes">{biomes.map((b,i)=>{
       const first=expeditionTierIndex*STAGES_PER_TIER+i*STAGES_PER_BIOME+1;

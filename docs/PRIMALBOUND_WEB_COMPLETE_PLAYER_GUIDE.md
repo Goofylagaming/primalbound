@@ -801,7 +801,7 @@ Gathering continues while you are away, up to an **8-hour offline cap**.
 
 Crafting and gathering can run at the same time.
 
-The Homestead shows separate **Bones**, **Herb** and **Stone** plots. Each remembers its selected gathering site and partial cycle, but one worker operates only one plot at a time. Opening a plot previews it; to switch the worker, choose an unlocked location and select **Assign gathering team**. Completed cycles are collected when you switch, and unfinished progress is saved. Plot selection does not add production: gathering rates, total output and the 8-hour offline cap remain unchanged.
+The Homestead shows separate **Bones**, **Herb** and **Stone** plots. Each remembers its selected gathering site and partial cycle, but one shared worker operates only one plot at a time. Opening a plot previews its current site. You can assign the worker directly from a paused plot card; **View locations** opens the selector when you want a different unlocked site. Ready cycles can be collected from the active plot card or the existing **Collect** button; both use the same worker collection action. Switching workers collects completed cycles and preserves unfinished progress. Plot selection does not add production: gathering rates, total output, mastery and the 8-hour offline cap remain unchanged.
 
 ## Fossil Excavation
 

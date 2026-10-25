@@ -369,7 +369,7 @@ Findings:
 - [x] Quarry/stone nodes.
 - [ ] 🟡 **Partial:** Gathering tools and animations. — Gathering has physical interaction and animation, but tool-specific animation coverage is still limited.
 - [x] Outpost workers continue passive work while the player explores.
-- [ ] Adapt Homestead gathering status to a clear plot view that shows the selected resource/site, worker assignment and saved partial progress; inspecting a plot should not move workers. — Web W23.1A now presents Bones/Herbs/Stone plots over one shared worker and the existing 8-hour cap; World has map-specific homestead workers and production rules, so adapt the status/interaction clarity without copying Web’s single-worker restriction or cap.
+- [ ] **Adapt for World:** Show Homestead resource/site, worker assignment and saved partial progress; inspect plots without moving workers. Web W23.1A–C now presents Bones/Herbs/Stone plots over one shared worker, supports direct assignment from paused plot cards, and collects ready cycles from the active card. These are views/actions over existing production, not added output. World has map-specific homestead workers and production rules; adapt assignment and collection as physical interactions while preserving local stock and World’s worker/timer/rate rules. Do not copy Web’s single-worker restriction or 8-hour offline cap.
 
 ---
 
@@ -819,6 +819,12 @@ These are World-specific and do not need Web parity.
 ---
 
 ## Change log
+
+### 2026-10-26 — W23.1C Homestead plot collection
+Web Preview release `fa7d1c90b4b1cda9572ee460f666f5fc90e669e7` adds a ready-cycle collection action to the active Homestead plot card. It calls the existing worker collection operation and grants no extra cycles, progress or rewards; gathering rates, mastery, offline cap and save data are unchanged. **Adapt for World:** offer a physical collection interaction at the active Homestead/worker while preserving World’s map-specific production and local-stock rules. This remains unimplemented in World.
+
+### 2026-10-26 — W23.1B direct Homestead worker assignment
+Web Preview release `af9d8b13f4542f44a5a0d5a35fad0a36624b92f9` lets players assign the shared gathering worker directly from a paused plot card; “View locations” still opens the site selector. It does not change worker count, rates, output, cap or saves. **Adapt for World:** connect plot assignment to a physical worker/station interaction and keep World’s map-specific worker and production rules. This remains unimplemented in World.
 
 ### 2026-10-26 — W23.1A Homestead gathering plots
 Web Preview release `66ae50e9aeb507bb272427eea095dbaa0d0eaa7d` adds visible Bones, Herb and Stone plots backed by the existing gathering assignment, saved site selection and partial-cycle state. Opening a plot previews it; explicit assignment changes the worker. Gathering rates, total output, save fields and the 8-hour offline cap are unchanged. Review a World physical status/interaction adaptation, but retain World’s map-specific worker and production rules.

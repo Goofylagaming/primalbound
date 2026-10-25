@@ -1,6 +1,7 @@
 import OutpostFacilitiesPanel from "./OutpostFacilitiesPanel.jsx";
 import WorkshopRecipeBook from "./WorkshopRecipeBook.jsx";
 import CraftingQueuePanel from "./CraftingQueuePanel.jsx";
+import HomesteadPlotsPanel from "./HomesteadPlotsPanel.jsx";
 import React,{useState} from 'react';
 import {Bone,Leaf,Pickaxe,Hammer,ArrowRight,Lock,Clock3,Check,FlaskConical,Backpack,Mountain,Coins,ChevronRight,Shield,Star,Info,X} from 'lucide-react';
 import {SKILLS,ACTIVITIES,SKILL_CAP,MASTERY,normalizeCampSkills,skillProgress,masteryProgress,gatheringPreview,xpForLevel} from './campSkills.js';
@@ -27,14 +28,16 @@ export default function CampPage({save,now,view="skills",onView,onBuild,onSelect
  const energy=settleStamina(save.stamina,now),cooldown=brewReadyIn(save,now);
  const tonicDisabled=!work.tonics||energy.value>=100||cooldown>0;
  function chooseSkill(id){setSkill(id);setNodeId(null);}
+ function openPlot(plot){setSkill(plot.skill);setNodeId(plot.activity.id);onView("skills");}
  return <div className="cs-page">
-  <div className="cs-heading"><div><span className="op-kicker">FIELDWORK & THE WORKSHOP</span><h1>Build a stronger outpost.</h1><p>Every completed action teaches you something. Gather, master, craft.</p></div><div className="cs-total"><Star size={18}/><strong>{levels}<small> / {SKILLS.length*SKILL_CAP}</small></strong><span>TOTAL SKILL LEVEL</span></div></div>
+  <div className="cs-heading"><div><span className="op-kicker">THE HOMESTEAD · FIELDWORK & WORKSHOP</span><h1>Build a stronger homestead.</h1><p>Assign one field worker to a resource plot, master skills, craft upgrades and prepare the next expedition.</p></div><div className="cs-total"><Star size={18}/><strong>{levels}<small> / {SKILLS.length*SKILL_CAP}</small></strong><span>TOTAL SKILL LEVEL</span></div></div>
   <div className="cs-active-strip"><span className="cs-live-dot"/><div><strong>{gather.activity.name}</strong><small>Gathering continues while crafting · up to 8 hours offline</small></div><span className="cs-pending">{gather.cycles?`${number(gather.cycles)} cycles · +${number(gather.xp)} XP ready`:'Next cycle in '+formatWait(gather.nextMs)}</span><button className="op-button op-button-primary" disabled={!gather.cycles} onClick={onCollect}><Backpack size={15}/>Collect</button></div>
-  <nav className="of-camp-tabs" aria-label="Camp workspace"><button type="button" aria-pressed={view!=="facilities"} onClick={()=>onView("skills")}>Skills &amp; Workshop</button><button type="button" aria-pressed={view==="facilities"} onClick={()=>onView("facilities")}>Outpost facilities</button></nav>
+  <HomesteadPlotsPanel save={save} now={now} gathering={gather} onOpenPlot={openPlot}/>
+  <nav className="of-camp-tabs" aria-label="Homestead workspace"><button type="button" aria-pressed={view!=="facilities"} onClick={()=>onView("skills")}>Skills &amp; Workshop</button><button type="button" aria-pressed={view==="facilities"} onClick={()=>onView("facilities")}>Outpost facilities</button></nav>
   {view==="facilities"?<OutpostFacilitiesPanel save={save} onBuild={onBuild} onSkill={id=>{setSkill(id);setNodeId(null);onView("skills");}}/>:<>
   {work.goal&&<section className="wp-goal" aria-label="Tracked crafting goal"><Hammer size={22}/><div><small>TRACKED CRAFTING GOAL</small><strong>{work.goal.quantity} × {RECIPES.find(r=>r.id===work.goal.recipeId).name}</strong><p>A saved plan, not an order. No materials reserved or spent automatically.</p></div><button type="button" className="op-button" onClick={()=>{setSkill('crafting');setRecipeId(work.goal.recipeId);setQuantity(work.goal.quantity);}}>Show tracked recipe</button><button type="button" className="wp-clear" onClick={()=>onGoal(null,1)}>Clear goal</button></section>}
   <div className="cs-workspace">
-   <nav className="cs-skill-nav" aria-label="Camp skills">{SKILLS.map(s=>{const I=icons[s.id],p=skillProgress(state.skills[s.id]),active=s.id===save.idle.job;return <button key={s.id} className={selectedSkill.id===s.id?'is-selected':''} aria-pressed={selectedSkill.id===s.id} onClick={()=>chooseSkill(s.id)} aria-label={s.name}><span className="cs-skill-icon"><I size={21}/></span><span className="cs-skill-label"><strong>{s.name}</strong><small>LEVEL {p.level}{active&&<b>GATHERING</b>}</small><Bar value={p.percent} label={`${s.name} level progress`}/></span><ChevronRight size={14}/></button>})}<p><Info size={14}/>Viewing a skill does not switch your active gathering location.</p></nav>
+   <nav className="cs-skill-nav" aria-label="Homestead skills">{SKILLS.map(s=>{const I=icons[s.id],p=skillProgress(state.skills[s.id]),active=s.id===save.idle.job;return <button key={s.id} className={selectedSkill.id===s.id?'is-selected':''} aria-pressed={selectedSkill.id===s.id} onClick={()=>chooseSkill(s.id)} aria-label={s.name}><span className="cs-skill-icon"><I size={21}/></span><span className="cs-skill-label"><strong>{s.name}</strong><small>LEVEL {p.level}{active&&<b>GATHERING</b>}</small><Bar value={p.percent} label={`${s.name} level progress`}/></span><ChevronRight size={14}/></button>})}<p><Info size={14}/>Viewing a skill does not switch your active gathering location.</p></nav>
    <div className="cs-workbench">
     <div className="cs-section-title"><span className="cs-large-icon"><Icon size={26}/></span><div><span className="op-kicker">{selectedSkill.id==='crafting'?'OUTPOST WORKSHOP':'GATHERING SKILL'}</span><h2>{selectedSkill.name}</h2><p>{selectedSkill.description}</p></div></div>
     {selectedSkill.id!=='crafting'?<>

@@ -137,7 +137,7 @@ export function breedingPlan(save,parentAId,parentBId,speciesCatalog,now=Date.no
  if(babies.length+hatchery.eggs.length>=HATCHERY_OFFSPRING_CAP)issues.push("Nursery is full (20 offspring maximum).");
  if((hatchery.cooldowns[a.id]||0)>now||(hatchery.cooldowns[b.id]||0)>now)issues.push("A parent is still resting after breeding.");
  if(save.bones<BREED_COST_BONES)issues.push("Need "+BREED_COST_BONES+" Bones.");
- if((save.idle?.herbs||0)<BREED_COST_HERBS)issues.push("Need "+BREED_COST_HERBS+" Herbs from Idle Camp.");
+ if((save.idle?.herbs||0)<BREED_COST_HERBS)issues.push("Need "+BREED_COST_HERBS+" Herbs from the Homestead.");
  const parentGrowth=Math.floor((a.level+b.level)/2);
  const baseDuration=Math.max(15*60*1000,INCUBATION_MS-Math.floor(parentGrowth/25)*5*60*1000);
  const facilityPercent=nurseryReduction(save),duration=Math.max(15*60*1000,Math.ceil(baseDuration*(100-facilityPercent)/100));

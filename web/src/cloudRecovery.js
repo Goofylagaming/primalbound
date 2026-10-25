@@ -1,0 +1,47 @@
+import {inspectSaveImport} from "./saveTransfer.js";
+
+const LAST_ACCOUNT_KEY="primalbound-cloud-last-account";
+const ACCOUNT_BACKUP=id=>"primalbound-cloud-local-"+id;
+const ACCOUNT_BACKUP_SAVED_AT=id=>ACCOUNT_BACKUP(id)+"-saved-at";
+const SAFE_ACCOUNT_ID=/^[A-Za-z0-9_-]{1,128}$/;
+
+export function rememberCloudAccount(storage,id){
+ if(!storage||typeof id!=="string"||!SAFE_ACCOUNT_ID.test(id))return false;
+ try{storage.setItem(LAST_ACCOUNT_KEY,id);return true}catch{return false;}
+}
+
+export function saveLocalAccountCopy(storage,id,save,savedAt=Date.now()){
+ if(!storage||typeof id!=="string"||!SAFE_ACCOUNT_ID.test(id))return false;
+ try{
+  storage.setItem(ACCOUNT_BACKUP(id),JSON.stringify(save));
+  storage.setItem(ACCOUNT_BACKUP_SAVED_AT(id),String(Math.trunc(savedAt)));
+  return true;
+ }catch{return false;}
+}
+
+export function readOfflineAccountCopy(storage){
+ if(!storage)return null;
+ try{
+  const id=storage.getItem(LAST_ACCOUNT_KEY);
+  if(typeof id!=="string"||!SAFE_ACCOUNT_ID.test(id))return null;
+  const raw=storage.getItem(ACCOUNT_BACKUP(id));
+  if(!raw)return null;
+  const {restored,summary,warning}=inspectSaveImport(JSON.parse(raw));
+  const parsedSavedAt=Number(storage.getItem(ACCOUNT_BACKUP_SAVED_AT(id)));
+  return {restored,summary,warning,savedAt:Number.isFinite(parsedSavedAt)&&parsedSavedAt>0?parsedSavedAt:null};
+ }catch{return null;}
+}
+
+export function commitOfflineAccountRecovery(storage,saveKey,restored,now=Date.now()){
+ const current=storage.getItem(saveKey);
+ let backupKey=null;
+ if(current!==null){
+  backupKey=saveKey+"-before-account-recovery-"+Math.max(0,Math.trunc(now));
+  while(storage.getItem(backupKey)!==null)backupKey+="-copy";
+  storage.setItem(backupKey,current);
+ }
+ const serialized=JSON.stringify(restored);
+ storage.setItem(saveKey,serialized);
+ if(storage.getItem(saveKey)!==serialized)throw new Error("Browser storage did not confirm the recovered save.");
+ return backupKey;
+}

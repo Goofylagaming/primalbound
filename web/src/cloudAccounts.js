@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from "react";
 import {restore} from "./game.js";
+import {commitOfflineAccountRecovery,readOfflineAccountCopy,rememberCloudAccount,saveLocalAccountCopy} from "./cloudRecovery.js";
 export const CLOUD_PREVIEW_URL="https://primalbound-cloud-preview.onrender.com";
 async function request(path,{method="GET",body}={}){
  const apiPath=typeof window!=="undefined"&&window.location.pathname.startsWith("/primalbound")?"/primalbound"+path:path;
@@ -28,6 +29,8 @@ export function useCloudAccount(save,setSave,guestSaveKey){
  const [error,setError]=useState("");
  const [lastSynced,setLastSynced]=useState(null);
  const [history,setHistory]=useState([]);
+ const [offlineAccountCopy,setOfflineAccountCopy]=useState(null);
+ const [offlineCopyRestored,setOfflineCopyRestored]=useState(false);
  const revision=useRef(0);
  const lastPayload=useRef("");
  const queue=useRef(null);
@@ -69,18 +72,20 @@ export function useCloudAccount(save,setSave,guestSaveKey){
    try{
     const capabilities=await request("/api/capabilities");
     if(cancelled)return;
-    if(!capabilities.accounts){setAvailability(capabilities.pendingDatabaseConnection?"setup":"external");return;}
+    if(!capabilities.accounts){setAvailability(capabilities.pendingDatabaseConnection?"setup":"external");setOfflineAccountCopy(readOfflineAccountCopy(localStorage));return;}
     setTemporary(Boolean(capabilities.temporaryDatabase));
     const recoveryDays=Number(capabilities.recoveryWindowDays);
     setRecoveryWindowDays(Number.isSafeInteger(recoveryDays)&&recoveryDays>=1&&recoveryDays<=30?recoveryDays:null);
     setAvailability("available");
     const me=await request("/api/auth/me");
-    if(cancelled||!me.user)return;
+    if(cancelled)return;
+    if(!me.user){setOfflineAccountCopy(readOfflineAccountCopy(localStorage));return;}
+    rememberCloudAccount(localStorage,me.user.id);
     setUser(me.user);currentUser.current=me.user;
     await refreshRecord();
     if(!cancelled)setOpen(true);
    }catch{
-    if(!cancelled)setAvailability("external");
+    if(!cancelled){setAvailability("external");setOfflineAccountCopy(readOfflineAccountCopy(localStorage));}
    }
   })();
   return ()=>{cancelled=true};
@@ -89,7 +94,7 @@ export function useCloudAccount(save,setSave,guestSaveKey){
   if(!connected){
    localStorage.setItem(guestSaveKey,JSON.stringify(save));
   }else if(user){
-   localStorage.setItem(ACCOUNT_BACKUP(user.id),JSON.stringify(save));
+   saveLocalAccountCopy(localStorage,user.id,save);
   }
  },[save,user,connected,guestSaveKey]);
 
@@ -108,10 +113,21 @@ export function useCloudAccount(save,setSave,guestSaveKey){
   try{setSave(restore(JSON.parse(raw)));setError("");return true;}
   catch{setError("The local account backup is unreadable.");return false;}
  }
+ function restoreOfflineAccountCopy(){
+  if(!offlineAccountCopy)return false;
+  if(!window.confirm("Load the saved account copy into this browser? This replaces current device progress, which will be backed up on this device first. The cloud save will not be changed or uploaded."))return false;
+  try{
+   commitOfflineAccountRecovery(localStorage,guestSaveKey,offlineAccountCopy.restored);
+   setSave(offlineAccountCopy.restored);setConnected(false);connectedRef.current=false;
+   setSync("idle");setError("");setOfflineCopyRestored(true);
+   return true;
+  }catch(err){setError(err.message||"The local account copy could not be loaded.");return false;}
+ }
  async function submit(mode,username,password){
   setError("");loading.current=true;
   try{
    const result=await request(mode==="register"?"/api/auth/register":"/api/auth/login",{method:"POST",body:{username,password}});
+   rememberCloudAccount(localStorage,result.user.id);
    setUser(result.user);currentUser.current=result.user;
    setConnected(false);connectedRef.current=false;
    queue.current=null;revision.current=0;lastPayload.current="";
@@ -209,7 +225,7 @@ export function useCloudAccount(save,setSave,guestSaveKey){
   if(!connected||!user)return;
   const payload=JSON.stringify(save);
   if(payload===lastPayload.current)return;
-  localStorage.setItem(ACCOUNT_BACKUP(user.id),payload);
+  saveLocalAccountCopy(localStorage,user.id,save);
   const timer=setTimeout(()=>{
    queue.current={payload,data:save};void flush();
   },2200);
@@ -236,6 +252,6 @@ export function useCloudAccount(save,setSave,guestSaveKey){
   try{restored=raw?restore(JSON.parse(raw)):restore(null)}catch{restored=restore(null)}
   setSave(restored);setSync("idle");setOpen(false);
  }
- return {availability,temporary,recoveryWindowDays,user,open,setOpen,cloudRecord,connected,sync,error,setError,lastSynced,history,
-  submit,loadRemote,loadDeviceBackup,hasLocalAccountBackup,uploadDevice,syncNow,logout,refreshHistory,recoverRevision,downloadCloudBackup};
+ return {availability,temporary,recoveryWindowDays,user,open,setOpen,cloudRecord,connected,sync,error,setError,lastSynced,history,offlineAccountCopy,offlineCopyRestored,
+  submit,loadRemote,loadDeviceBackup,hasLocalAccountBackup,restoreOfflineAccountCopy,uploadDevice,syncNow,logout,refreshHistory,recoverRevision,downloadCloudBackup};
 }

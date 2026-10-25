@@ -27,6 +27,19 @@ export function expeditionCacheProgress(save){
  });
 }
 
+export function claimReadyExpeditionCaches(save){
+ const ready=expeditionCacheProgress(save).filter(cache=>cache.status==="ready");
+ if(!ready.length)return {ok:false,reason:"No completed expedition caches are ready to claim."};
+ const claimed=Array.isArray(save.claimed)?save.claimed:[];
+ return {ok:true,rewards:ready,save:{
+  ...save,
+  bones:(Number(save.bones)||0)+ready.reduce((total,cache)=>total+cache.bones,0),
+  essence:(Number(save.essence)||0)+ready.reduce((total,cache)=>total+cache.essence,0),
+  shards:(Number(save.shards)||0)+ready.reduce((total,cache)=>total+cache.shards,0),
+  claimed:[...claimed,...ready.map(cache=>cache.key)]
+ }};
+}
+
 export function claimExpeditionCache(save,tierId){
  const reward=expeditionCacheForTier(tierId);
  if(!reward)return {ok:false,reason:"Unknown expedition tier."};

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {newSave,restore,EXPEDITION_TIERS} from "../src/game.js";
-import {expeditionCacheForTier,expeditionCacheProgress,claimExpeditionCache} from "../src/expeditionRewards.js";
+import {expeditionCacheForTier,expeditionCacheProgress,claimReadyExpeditionCaches,claimExpeditionCache} from "../src/expeditionRewards.js";
 
 test("every full expedition tier has a larger completion cache",()=>{
  let previous=null;
@@ -35,6 +35,20 @@ test("tier cache preview lists every existing reward and reports save progress w
  assert.equal(expeditionCacheProgress(claimed.save)[0].status,"claimed");
  assert.equal(save.stage,1001);
  assert.deepEqual(save.claimed,[]);
+});
+
+test("ready tier caches can be collected together once without partial or duplicate claims",()=>{
+ const save=restore({...newSave(1000),stage:2051,bones:90,essence:4,shards:3,claimed:["older-reward"]});
+ const result=claimReadyExpeditionCaches(save);
+ const first=expeditionCacheForTier(1),second=expeditionCacheForTier(2);
+ assert.equal(result.ok,true);
+ assert.deepEqual(result.rewards.map(cache=>cache.tierId),[1,2]);
+ assert.equal(result.save.bones,90+first.bones+second.bones);
+ assert.equal(result.save.essence,4+first.essence+second.essence);
+ assert.equal(result.save.shards,3+first.shards+second.shards);
+ assert.deepEqual(result.save.claimed,["older-reward",first.key,second.key]);
+ assert.deepEqual(save.claimed,["older-reward"]);
+ assert.equal(claimReadyExpeditionCaches(result.save).ok,false);
 });
 
 test("cache cannot be claimed until its guardian is defeated",()=>{

@@ -29,6 +29,11 @@ export function heritableGenePool(dino,speciesCatalog){
  const diet=speciesCatalog.find(s=>s.id===speciesIdOf(dino))?.diet;
  return [diet==="Herbivore"?"shell":diet==="Carnivore"?"apex":"adapt"];
 }
+export function heritableGeneOdds(dino,speciesCatalog){
+ const counts=new Map(),pool=heritableGenePool(dino,speciesCatalog);
+ for(const id of pool)counts.set(id,(counts.get(id)||0)+1);
+ return [...counts].map(([id,count])=>({id,chance:count/pool.length}));
+}
 function ancestorDistances(dino,byId){
  const distances=new Map([[dino.id,0]]),queue=[dino];
  while(queue.length){

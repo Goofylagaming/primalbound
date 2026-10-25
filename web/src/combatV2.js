@@ -5,6 +5,7 @@ import {missionAwayIds,missionPartyConflict} from "./sanctuaryMissions.js";
  * no changes to cloud save formats or equipped dinosaur statistics.
  */
 import {speciesForDino,abilityEffect,expeditionAscension} from "./game.js";
+import {bossDifficultyFor,bossMechanicFor} from "./encounterMilestones.js";
 import {growthBonuses,effectiveGrowthStats,isPrimeActive} from "./growth.js";
 import {mutationBonus} from "./endgame.js";
 import {geneBonuses} from "./geneBonuses.js";
@@ -36,12 +37,16 @@ export function createBattle(encounter,party,save){
    skill:species?.skill||"",ability:species?.ability||"Basic Attack",hp:max,max,attack,prime:isPrimeActive(d),talentRegen:talents.regen||0,setBonus:equipmentSetBonuses(d.id,save.inventory)};
  });
  if(!units.length)throw Error("Battle requires at least one recruited dinosaur.");
- const enemyMax=integer(140+encounter.power*3.2);
+ const difficulty=bossDifficultyFor(encounter),mechanic=bossMechanicFor(encounter);
+ const enemyPower=Math.max(1,integer(encounter.power*difficulty.attackMultiplier));
+ const enemyMax=integer((140+encounter.power*3.2)*difficulty.healthMultiplier);
  const heroMax=units.reduce((n,u)=>n+u.max,0);
  const synergies=packSynergies(units);
- return {index:encounter.global,units,heroHP:heroMax,heroMax,enemyHP:enemyMax,enemyMax,turn:0,
+ return {index:encounter.global,units,heroHP:heroMax,heroMax,enemyHP:enemyMax,enemyMax,enemyPower,turn:0,
+  mechanic,mechanicName:mechanic?.name||null,difficulty,groundHazardTurns:0,
   synergies,feed:["Your pack enters "+encounter.name,"Enemy approaches: "+encounter.enemy,...synergies.map(x=>"TEAM SYNERGY: "+x.name),...units.flatMap(u=>u.setBonus.sets.filter(s=>s.count>=2).map(s=>u.name+" · "+s.name+" "+s.count+"-piece set active"))],
-  ended:false,victory:false,last:null,bossPhase:"NORMAL",mutationPhase:encounter.mutation?"GUARDING":null,telegraph:false,autoNext:null,lootDrops:[]};
+  ended:false,victory:false,last:null,bossPhase:"NORMAL",bossPhaseLabel:encounter.milestone?.id==="tier-apex"?"APEX NORMAL":"NORMAL",
+  mutationPhase:encounter.mutation?"GUARDING":null,telegraph:false,telegraphLabel:null,autoNext:null,lootDrops:[]};
 }
 export function advanceBattle(combat,encounter,random=Math.random){
  if(!combat||combat.ended)return combat;
@@ -52,6 +57,8 @@ export function advanceBattle(combat,encounter,random=Math.random){
  const attackBonus=(combat.synergies||[]).reduce((n,x)=>n+(x.attack||0),0);
  const defence=Math.min(.65,(combat.synergies||[]).reduce((n,x)=>n+(x.defence||0),0));
  const turn=combat.turn;
+ const mechanic=bossMechanicFor(encounter)||combat.mechanic||null;
+ const enemyPower=Math.max(1,integer(combat.enemyPower??encounter.power));
  const mutation=encounter.mutation||null;
  const camouflage=mutation?.special==="camouflage"&&turn%4===0;
  const carapace=mutation?.special==="iron-carapace"&&enemyHP/combat.enemyMax>.4;
@@ -76,41 +83,73 @@ export function advanceBattle(combat,encounter,random=Math.random){
   }
  }
  const hpRatio=enemyHP/combat.enemyMax;
- const phase=encounter.boss&&hpRatio<=.4?"ENRAGED":"NORMAL";
+ const apex=mechanic?.pattern==="apex";
+ const phase=enemyHP<=0?(combat.bossPhase||"NORMAL"):apex?(hpRatio<=.25?"ENRAGED":hpRatio<=.60?"ASCENDED":"NORMAL"):
+  encounter.boss&&hpRatio<=.4?"ENRAGED":"NORMAL";
+ const phaseDamage=phase==="ENRAGED"?(apex?1.45:1.35):phase==="ASCENDED"?1.16:1;
  const mutationPhase=mutation?(hpRatio>.70?"GUARDING":hpRatio>.40?"FRACTURED":"ENRAGED"):null;
  if(mutationPhase&&combat.mutationPhase!==mutationPhase)log.push(encounter.enemy+" mutation phase: "+mutationPhase+"!");
- let telegraph=false,reply=0,targetId=null,aoe=false,mutationAbility=null;
+ if(phase!=="NORMAL"&&combat.bossPhase!==phase)log.push(encounter.enemy+(phase==="ASCENDED"?" entered ASCENDED phase!":" became ENRAGED!"));
+ let telegraph=false,telegraphLabel=null,reply=0,targetId=null,aoe=false,mutationAbility=null,mechanicAbility=null;
+ let groundHazardTurns=Math.max(0,Number(combat.groundHazardTurns)||0),newGroundHazardTurns=0;
  if(enemyHP>0){
   const round=turn+1;
-  const heavy=Boolean(encounter.boss&&round%4===0);
-  telegraph=Boolean(encounter.boss&&round%4===3);
+  const period=Math.max(2,Number(mechanic?.period)||4);
+  telegraph=Boolean(encounter.boss&&mechanic&&round%period===period-1&&!stunned);
+  telegraphLabel=telegraph?mechanic.warning:null;
+  const signatureStrike=Boolean(encounter.boss&&mechanic&&round%period===0);
+  const living=()=>units.filter(u=>u.hp>0);
+  const pickTarget=()=>{
+   const active=living(),tanks=active.filter(u=>["Tank","Defender","Guardian"].includes(u.role));
+   const pool=tanks.length&&boundedChance(random)<.7?tanks:active;
+   return pool[Math.floor(boundedChance(random)*pool.length)]||null;
+  };
+  const hitTarget=(target,requested,{defencePierce=0,guardPierce=0,roleMultiplier}={})=>{
+   if(!target||target.hp<=0)return 0;
+   const effect=abilityEffect(target.skill,turn,hpRatio);
+   const role=roleMultiplier??(["Tank","Defender","Guardian"].includes(target.role)?.84:1);
+   const dealt=Math.max(1,integer(requested*(1-defence*(1-defencePierce))*(1-Math.min(.45,(effect.guard||0)*(1-guardPierce)))*role*setIncomingMultiplier(target.setBonus?.proc)));
+   const hit=Math.min(target.hp,dealt);target.hp-=hit;reply+=hit;
+   return hit;
+  };
   if(stunned){log.push(encounter.enemy+" was stunned!");}
-  else if(heavy){
-   aoe=true;
-   const living=units.filter(u=>u.hp>0);
-   const total=Math.max(1,integer(encounter.power*(.35+.12*boundedChance(random))*(phase==="ENRAGED"?1.35:1)*(1-defence)));
-   for(const u of living){
-    const mitigation=["Tank","Defender","Guardian"].includes(u.role)?.72:1;
-    const dealt=Math.max(1,integer(total*mitigation*setIncomingMultiplier(u.setBonus?.proc)/Math.max(1,living.length)));
-    const hit=Math.min(dealt,u.hp);u.hp-=hit;reply+=hit;
+  else if(signatureStrike){
+   mechanicAbility=mechanic.name;
+   if(mechanic.pattern==="lunge"){
+    const target=pickTarget();targetId=target?.id||null;
+    hitTarget(target,enemyPower*(.52+.10*boundedChance(random))*phaseDamage);
+    log.push(encounter.enemy+" used "+mechanic.name+(target?" on "+target.name:"")+" · "+reply+" damage");
+   }else if(mechanic.pattern==="cleave"){
+    const active=living(),start=active.length?(round-1)%active.length:0;
+    const targets=active.length?Array.from({length:Math.min(2,active.length)},(_,i)=>active[(start+i)%active.length]):[];
+    for(const target of targets)hitTarget(target,enemyPower*(.22+.06*boundedChance(random))*phaseDamage);
+    targetId=targets[0]?.id||null;aoe=targets.length>1;
+    log.push(encounter.enemy+" unleashed "+mechanic.name+" · "+reply+" damage");
+   }else if(mechanic.pattern==="sunder"){
+    const target=pickTarget();targetId=target?.id||null;
+    hitTarget(target,enemyPower*(.56+.10*boundedChance(random))*phaseDamage,{defencePierce:.5,guardPierce:.5});
+    log.push(encounter.enemy+" broke through pack guard with "+mechanic.name+(target?" against "+target.name:"")+" · "+reply+" damage");
+   }else if(mechanic.pattern==="faultline"){
+    aoe=true;
+    for(const target of living())hitTarget(target,enemyPower*(.12+.04*boundedChance(random))*phaseDamage,{roleMultiplier:["Tank","Defender","Guardian"].includes(target.role)?.72:1});
+    newGroundHazardTurns=2;
+    log.push(encounter.enemy+" fractured the arena with "+mechanic.name+" · "+reply+" damage; ground remains unstable");
+   }else if(mechanic.pattern==="apex"){
+    aoe=true;
+    for(const target of living())hitTarget(target,enemyPower*(.18+.05*boundedChance(random))*phaseDamage,{defencePierce:.25,roleMultiplier:["Tank","Defender","Guardian"].includes(target.role)?.72:1});
+    log.push(encounter.enemy+" unleashed "+mechanic.name+" · "+reply+" damage");
    }
-   log.push(encounter.enemy+" unleashed "+(phase==="ENRAGED"?"ENRAGED ":"")+"GUARDIAN SWEEP · "+reply+" damage");
   }else{
-   const living=units.filter(u=>u.hp>0);
-   const tanks=living.filter(u=>["Tank","Defender","Guardian"].includes(u.role));
-   const pool=tanks.length&&boundedChance(random)<.7?tanks:living;
-   const target=pool[Math.floor(boundedChance(random)*pool.length)];
+   const target=pickTarget();
    if(target){
     targetId=target.id;
-    const effect=abilityEffect(target.skill,turn,enemyHP/combat.enemyMax);
-    const mitigation=["Tank","Defender","Guardian"].includes(target.role)?.84:1;
-    const requested=Math.max(1,integer(encounter.power*(.27+boundedChance(random)*.13)*(phase==="ENRAGED"?1.3:1)*(1-defence)*(1-Math.min(.45,effect.guard||0))*mitigation*setIncomingMultiplier(target.setBonus?.proc)));
-    const hit=Math.min(target.hp,requested);target.hp-=hit;reply=hit;
+    const normalPhase=phase==="ENRAGED"?(apex?1.45:1.3):phase==="ASCENDED"?1.16:1;
+    const hit=hitTarget(target,enemyPower*(.27+boundedChance(random)*.13)*normalPhase);
     log.push(encounter.enemy+" attacked "+target.name+" for "+hit);
    }
   }
   if(mutation&& !stunned){
-   const targets=units.filter(u=>u.hp>0);
+   const targets=living();
    const hurt=(u,requested)=>{
     const applied=Math.min(u.hp,Math.max(1,integer(requested*setIncomingMultiplier(u.setBonus?.proc)*(mutationPhase==="ENRAGED"?1.32:mutationPhase==="FRACTURED"?1.12:1))));
     u.hp-=applied;reply+=applied;
@@ -118,16 +157,16 @@ export function advanceBattle(combat,encounter,random=Math.random){
    };
    if(mutation.special==="twin-jaws"&&round%3===2&&targets.length){
     // Both heads retaliate independently against up to two pack members.
-    for(const u of targets.slice(0,2))hurt(u,encounter.power*.16*(1-defence));
+    for(const u of targets.slice(0,2))hurt(u,enemyPower*.16*(1-defence));
     mutationAbility=mutation.attackName;aoe=true;
    }else if(mutation.special==="venom-flood"&&round%3===0&&targets.length){
     for(const u of targets)hurt(u,u.max*.085);
     mutationAbility=mutation.attackName;aoe=true;
    }else if(mutation.special==="iron-carapace"&&round%4===2&&targets.length){
-    for(const u of targets)hurt(u,encounter.power*.12*(1-defence)/targets.length);
+    for(const u of targets)hurt(u,enemyPower*.12*(1-defence)/targets.length);
     mutationAbility=mutation.attackName;aoe=true;
    }else if(mutation.special==="predator-frenzy"&&round%3===1&&targets.length){
-    hurt(targets[0],encounter.power*.24*(phase==="ENRAGED"?1.5:1)*(1-defence));
+    hurt(targets[0],enemyPower*.24*phaseDamage*(1-defence));
     mutationAbility=mutation.attackName;
    }else if(mutation.special==="frost-howl"&&round%4===2&&targets.length){
     for(const u of targets)hurt(u,u.max*.11);
@@ -137,13 +176,24 @@ export function advanceBattle(combat,encounter,random=Math.random){
    }
    if(mutationAbility)log.push(mutation.name+" unleashed "+mutationAbility+"!");
   }
-  if(telegraph)log.push("WARNING: Guardian sweep incoming next round!");
-  if(phase==="ENRAGED"&&combat.bossPhase!=="ENRAGED")log.push("BOSS ENRAGED! Attacks deal more damage.");
+  if(enemyHP>0&&groundHazardTurns>0){
+   let hazardDamage=0;
+   for(const target of living()){
+    const hit=Math.min(target.hp,Math.max(1,integer(target.max*.035*setIncomingMultiplier(target.setBonus?.proc))));
+    target.hp-=hit;reply+=hit;hazardDamage+=hit;
+   }
+   groundHazardTurns--;
+   log.push("Unstable ground dealt "+hazardDamage+" total damage to the pack.");
+  }
+  if(newGroundHazardTurns>0)groundHazardTurns=newGroundHazardTurns;
+  if(telegraph)log.push("WARNING: "+mechanic.warning+" incoming next round!");
  }
  const heroHP=units.reduce((n,u)=>n+u.hp,0),won=enemyHP===0,lost=heroHP===0;
  if(won)log.push("VICTORY — rewards collected!");
  if(lost)log.push("DEFEAT — upgrade your party");
- return {...combat,turn:turn+1,units,heroHP,enemyHP,ended:won||lost,victory:won,bossPhase:phase,mutationPhase,telegraph,
+ const bossPhaseLabel=apex?(phase==="ASCENDED"?"APEX ASCENDED":phase==="ENRAGED"?"ENRAGED APEX":"APEX NORMAL"):
+  phase==="ENRAGED"?"ENRAGED BOSS":"NORMAL";
+ return {...combat,turn:turn+1,units,heroHP,enemyHP,ended:won||lost,victory:won,bossPhase:phase,bossPhaseLabel,mutationPhase,telegraph,telegraphLabel,groundHazardTurns,
    feed:[...combat.feed,...log].slice(-8),
-   last:{damage,reply,heal,stunned,lead:attacks.at(-1)?.id||null,targetId,aoe,attacks,telegraph,phase,mutationAbility}};
+   last:{damage,reply,heal,stunned,lead:attacks.at(-1)?.id||null,targetId,aoe,attacks,telegraph,telegraphLabel,phase,mutationAbility,mechanicAbility,groundHazardTurns}};
 }

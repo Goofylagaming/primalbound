@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/web-w21-1-milestone-hierarchy-20261025
+      - feature/web-w21-1b-boss-mechanics-20261025
   workflow_dispatch:
 
 permissions:

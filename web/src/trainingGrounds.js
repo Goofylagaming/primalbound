@@ -1,6 +1,7 @@
 /** Isolated campaign rehearsals. No economy, save, clock, or live combat writes. */
 import {encounters,speciesForDino} from './game.js';
 import {createBattle,advanceBattle} from './combatV2.js';
+import {bossDifficultyFor,bossMechanicFor} from './encounterMilestones.js';
 import {normalizePackPresets} from './packPresets.js';
 
 export const TRAINING_TRIALS=20;
@@ -66,7 +67,7 @@ const sampleSeed=(stage,sample)=>(Math.imul(stage,2654435761)^Math.imul(sample+1
 const practiceLine=line=>line==='VICTORY — rewards collected!'?'PRACTICE VICTORY — no rewards awarded.':line==='DEFEAT — upgrade your party'?'PRACTICE DEFEAT — your real pack is unchanged.':line;
 function frame(state,events){
  return {round:state.turn,enemyHP:state.enemyHP,enemyMax:state.enemyMax,heroHP:state.heroHP,heroMax:state.heroMax,
-  phase:state.mutationPhase||state.bossPhase,telegraph:state.telegraph,
+  phase:state.mutationPhase||state.bossPhase,telegraph:state.telegraph,telegraphLabel:state.telegraphLabel,
   damage:state.last?.damage||0,received:state.last?.reply||0,healed:state.last?.heal||0,
   units:state.units.map(u=>({id:u.id,name:u.name,hp:u.hp,max:u.max})),events:events.map(practiceLine)};
 }
@@ -113,7 +114,12 @@ export async function runTraining(plan,{signal,onProgress,yieldControl=()=>new P
 }
 export function trainingMechanics(encounter){
  const hints=[];
- if(encounter?.boss){hints.push('Guardian sweep: every fourth round, unless stunned. A warning appears one round beforehand.');hints.push('Enrage: guardian attacks strengthen at 40% enemy Health or below.');}
+ if(encounter?.boss){
+  const mechanic=bossMechanicFor(encounter),difficulty=bossDifficultyFor(encounter);
+  if(mechanic)hints.push('Boss rank mechanic — '+mechanic.name+': '+mechanic.description+' Warning: '+mechanic.warning+'.');
+  hints.push('Rank pressure: enemy Health ×'+difficulty.healthMultiplier.toFixed(2)+' and attack ×'+difficulty.attackMultiplier.toFixed(2)+(difficulty.rewardMultiplier>1?' · boss rewards ×'+difficulty.rewardMultiplier.toFixed(2):'')+'.');
+  hints.push(encounter.milestone?.id==='tier-apex'?'Apex phases: Ascended below 60% enemy Health; Enraged below 25%. Stuns can cancel a signature strike.':'Enrage: boss attacks strengthen at 40% enemy Health or below. Stuns can cancel a signature strike.');
+ }
  const mutant={
   'twin-jaws':'Twin Fang Barrage: on rounds 2, 5, 8… two jaws strike up to two living companions.',
   camouflage:'Predator Veil: on rounds 1, 5, 9… incoming pack damage is reduced.',

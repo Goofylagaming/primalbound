@@ -51,6 +51,6 @@ try{
  await page.locator(".pb-battle-modal.boss-battle").waitFor({timeout:15000});
  await page.locator(".pb-guardian-warning").waitFor({timeout:19000});
  await page.screenshot({path:"combat-v2-smoke-shots/guardian-warning.png"});
- console.log("PASS: boss telegraph appears ahead of guardian sweep in stage 10");
+ console.log("PASS: elite signature warning appears one round before the lunge at stage 10");
  await context.close();
 }finally{await browser.close();}

@@ -152,8 +152,8 @@ test('shortcuts respect campaign bounds and never wrap a completed campaign back
  assert.deepEqual(trainingShortcuts(fresh()),{frontier:1,guardian:10,mutant:1020});
  const last=trainingShortcuts({...fresh(),stage:10001});assert.equal(last.frontier,10000);assert.equal(last.guardian,10000);assert.equal(last.mutant,null);
 });
-test('all mutant types expose relevant readable hints based on existing special attacks',()=>{
- const specials=new Set();for(const e of encounters){if(!e.mutation||specials.has(e.mutation.special))continue;specials.add(e.mutation.special);const text=trainingMechanics(e).join(' ');assert.match(text,/70%/);assert.match(text,/fourth round/);assert.ok(text.length>100);}
+test('all mutant types expose both their rank mechanic and readable mutation hints',()=>{
+ const specials=new Set();for(const e of encounters){if(!e.mutation||specials.has(e.mutation.special))continue;specials.add(e.mutation.special);const text=trainingMechanics(e).join(' ');assert.match(text,/Mutation phases change at 70% and 40%/);assert.match(text,/Boss rank mechanic/);assert.match(text,/Rank pressure: enemy Health/);assert.ok(text.length>180);}
  assert.equal(specials.size,6);assert.equal(trainingMechanics(encounters[0]).length,1);
 });
 test('all ten expedition tiers and six mutant behaviours can be rehearsed without save changes',()=>{

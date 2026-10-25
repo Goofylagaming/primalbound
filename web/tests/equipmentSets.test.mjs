@@ -184,9 +184,9 @@ test('Venomheart adds 12% Attack on each living wearer strike, without stacking 
  assert.ok(b.feed.some(x=>x.includes('VENOMHEART')));
  assert.equal(fixture('venom').units[0].attack,100);
 });
-test('Ironhide reduces normal hits, guardian sweeps and mutant extra attacks',()=>{
+test('Ironhide reduces normal hits, rank signature attacks and mutant extra attacks',()=>{
  assert.equal(setIncomingMultiplier(null),1);assert.equal(setIncomingMultiplier('bulwark'),.9);
- for(const [e,turn] of [[enemy,0],[{...enemy,boss:true},3],[{...enemy,boss:true,mutation:boss('twin-rex').mutation},1],[{...enemy,boss:true,mutation:boss('abyss-splicer').mutation},2]]){
+ for(const [e,turn] of [[enemy,0],[{...enemy,boss:true},2],[{...enemy,boss:true,mutation:boss('twin-rex').mutation},1],[{...enemy,boss:true,mutation:boss('abyss-splicer').mutation},2]]){
   const normal=advanceBattle(fixture(null,turn),e,half),armored=advanceBattle(fixture('bulwark',turn),e,half);
   assert.ok(armored.last.reply<normal.last.reply);
   assert.ok(Math.abs(armored.last.reply-normal.last.reply*.9)<=2);

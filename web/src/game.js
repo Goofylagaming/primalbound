@@ -12,7 +12,7 @@ import {normalizeTalents,normalizeMastery,normalizeTitans} from "./legacySystems
 import {freshHatchery,normalizeHatchery,normalizeOffspring} from "./breedingState.js";
 import {EXPANDED_SPECIES} from "./prehistoricRoster.js";
 import {mutantForStage} from "./mutantBosses.js";
-import {encounterMilestone} from "./encounterMilestones.js";
+import {encounterMilestone,bossDifficultyFor} from "./encounterMilestones.js";
 import {normalizeRecovery} from "./staminaRecovery.js";
 import {freshLoginRewards,normalizeLoginRewards} from "./dailyLogin.js";
 import {HYBRID_SPECIES,normalizeGenetics} from "./genetics.js";
@@ -176,20 +176,21 @@ export const encounters=EXPEDITION_TIERS.flatMap((tier,tierIndex)=>biomes.flatMa
    Math.round((10100+localThreat*1.23)*Math.pow(1.85,tierIndex-1));
   const guardianPower=tierIndex>0&&boss&&!mutation?(finalGuardian?HIGH_TIER_GUARDIAN_TUNING.finalPower:HIGH_TIER_GUARDIAN_TUNING.guardianPower):1;
   const power=mutation?Math.round(basePower*mutation.threat):Math.round(basePower*guardianPower);
+  const rankRewardMultiplier=bossDifficultyFor({boss,milestone,tier:tier.id,global}).rewardMultiplier;
   const originalBones=Math.round(85+global*22+(boss?global*19:0));
   const baseReward=tierIndex===0?Math.round(originalBones*oldMultiplier):
    Math.round((91000+tierLevel*100+(boss?tierLevel*47:0))*Math.pow(2.15,tierIndex-1));
   const guardianReward=tierIndex>0&&boss&&!mutation?(finalGuardian?HIGH_TIER_GUARDIAN_TUNING.finalReward:HIGH_TIER_GUARDIAN_TUNING.guardianReward):1;
-  const reward=mutation?Math.round(baseReward*mutation.bonus):Math.round(baseReward*guardianReward);
+  const reward=Math.round((mutation?baseReward*mutation.bonus:baseReward*guardianReward)*rankRewardMultiplier);
   const baseEssence=tierIndex===0?
    Math.round((boss?2+biome*3+Math.floor(level/10):Math.floor(level/9))*Math.sqrt(oldMultiplier)):
    Math.round((65+tierLevel*.04+(boss?20+tierLevel*.05:0))*Math.pow(1.8,tierIndex-1));
   const guardianEssence=tierIndex>0&&boss&&!mutation?(finalGuardian?HIGH_TIER_GUARDIAN_TUNING.finalEssence:HIGH_TIER_GUARDIAN_TUNING.guardianEssence):1;
-  const essence=mutation?Math.round(baseEssence*mutation.bonus):Math.round(baseEssence*guardianEssence);
+  const essence=Math.round((mutation?baseEssence*mutation.bonus:baseEssence*guardianEssence)*rankRewardMultiplier);
   const baseShards=boss?(tierIndex===0?Math.floor((global-1)/200)+1:Math.round(4*Math.pow(1.55,tierIndex-1))):0;
-  const shards=mutation?Math.max(baseShards+1,Math.round(baseShards*mutation.bonus)):baseShards;
+  const shards=Math.round((mutation?Math.max(baseShards+1,Math.round(baseShards*mutation.bonus)):baseShards)*rankRewardMultiplier);
   const firstClear={bones:boss?Math.round(reward*(finalGuardian?.9:.35)):0,
-   essence:boss?(tierIndex===0?(Math.floor((global-1)/200)+1)*(finalGuardian?3:1):tier.id*(finalGuardian?4:2)):0,
+   essence:boss?Math.round((tierIndex===0?(Math.floor((global-1)/200)+1)*(finalGuardian?3:1):tier.id*(finalGuardian?4:2))*rankRewardMultiplier):0,
    shards:boss?(tierIndex===0?(Math.floor((global-1)/200)+1)*(finalGuardian?4:2):Math.round(shards*(finalGuardian?4:2))):0};
   return {id:tierIndex===0?b.id+"-"+String(level).padStart(2,"0"):
      b.id+"-tier-"+tier.id+"-"+String(level).padStart(2,"0"),

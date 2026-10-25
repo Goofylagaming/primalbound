@@ -35,6 +35,27 @@ export function useCloudAccount(save,setSave,guestSaveKey){
  const currentUser=useRef(null);
  const loading=useRef(false);
 
+ async function downloadCloudBackup(){
+  if(!user){setError("Sign in before downloading a cloud backup.");return false;}
+  try{
+   const record=await request("/api/cloud-save");
+   if(!record?.data)throw new Error("This account does not have a saved cloud copy yet.");
+   const {createCloudBackup}=await import("./cloudBackup.js");
+   const backup=createCloudBackup(record.data,record.revision);
+   const blob=new Blob([backup.contents],{type:"application/json"});
+   const url=URL.createObjectURL(blob);
+   const link=document.createElement("a");
+   link.href=url;link.download=backup.filename;link.hidden=true;
+   document.body.appendChild(link);link.click();link.remove();
+   window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+   setError("");
+   return {revision:backup.revision,updatedAt:record.updatedAt||null};
+  }catch(err){
+   if(err.status===401){connectedRef.current=false;setConnected(false);setUser(null);currentUser.current=null;setCloudRecord(null);}
+   setError(err.message||"The saved cloud copy could not be downloaded.");
+   return false;
+  }
+ }
  async function refreshRecord(){
   const result=await request("/api/cloud-save");
   revision.current=result.revision;
@@ -213,5 +234,5 @@ export function useCloudAccount(save,setSave,guestSaveKey){
   setSave(restored);setSync("idle");setOpen(false);
  }
  return {availability,temporary,user,open,setOpen,cloudRecord,connected,sync,error,setError,lastSynced,history,
-  submit,loadRemote,loadDeviceBackup,hasLocalAccountBackup,uploadDevice,syncNow,logout,refreshHistory,recoverRevision};
+  submit,loadRemote,loadDeviceBackup,hasLocalAccountBackup,uploadDevice,syncNow,logout,refreshHistory,recoverRevision,downloadCloudBackup};
 }

@@ -1,9 +1,9 @@
 {
-  "title": "See the genes each parent can pass on — W22.2A",
+  "title": "See each parent’s gene pass-on odds — W22.2B",
   "notes": [
-    "Each selected breeding parent now shows the gene or genes it can pass to an egg.",
-    "Displayed traits use the same inherited or natural gene pool as the existing outcome forecast.",
-    "Gene selection weights, breeding rules, costs, cooldowns and existing saves are unchanged."
+    "Parent cards now show the selection chance for each gene an egg can inherit.",
+    "Odds use the exact weighted gene entries already used by the breeding forecast, including repeated genes.",
+    "Breeding outcomes, rules, costs, cooldowns and existing saves are unchanged."
   ],
-  "gameplay_manifest_sha256": "72c7181e8518de5fd4ebc117df8f9b5cfff6ff1f953adf17879daf0c99dd6390"
+  "gameplay_manifest_sha256": "0317e8229bdb534e70585554e84cdd11d2db8c4105f19c5c29ae4156a4e1a0b0"
 }

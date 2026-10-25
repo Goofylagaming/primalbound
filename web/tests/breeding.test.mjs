@@ -7,7 +7,7 @@ import {assignTalent} from "../src/legacySystems.js";
 import {equipGear} from "../src/equipment.js";
 import {
  GENES,geneBonuses,speciesIdOf,breedEgg,hatchEgg,normalizeHatchery,normalizeOffspring,
- BREED_COST_BONES,BREED_COST_HERBS,BREED_COOLDOWN_MS,INCUBATION_MS,renameOffspring,lineageRecord,breedingPlan,sharedBreedingAncestors,heritableGenePool
+ BREED_COST_BONES,BREED_COST_HERBS,BREED_COOLDOWN_MS,INCUBATION_MS,renameOffspring,lineageRecord,breedingPlan,sharedBreedingAncestors,heritableGenePool,heritableGeneOdds
 } from "../src/breeding.js";
 
 const now=1_700_000_000_000;
@@ -68,6 +68,12 @@ test("parent gene cards use the same inherited or natural gene pool as the forec
  assert.deepEqual(heritableGenePool(tri,species),["shell"]);
  assert.deepEqual(heritableGenePool({...rex,genes:["shell","apex"]},species),["shell","apex"]);
  assert.deepEqual(heritableGenePool({...rex,genes:["apex","apex"]},species),["apex","apex"]);
+});
+test("parent gene odds preserve duplicate-entry selection weights",()=>{
+ const rex=parents().dinos.find(d=>d.id==="rex");
+ assert.deepEqual(heritableGeneOdds(rex,species),[{id:"apex",chance:1}]);
+ assert.deepEqual(heritableGeneOdds({...rex,genes:["shell","apex"]},species),[{id:"shell",chance:.5},{id:"apex",chance:.5}]);
+ assert.deepEqual(heritableGeneOdds({...rex,genes:["apex","apex"]},species),[{id:"apex",chance:1}]);
 });
 test("breeding requires crafting resources; parent cooldown blocks repeat breeding",()=>{
  const s=parents();

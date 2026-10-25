@@ -1,3 +1,13 @@
+# Primalbound World M36.2
+
+- The Low graphics startup check now applies the actual Low preset before Mosswatch loads.
+- Exported Windows verification samples the running game's process working set while the world is loaded. An unavailable or zero memory reading can no longer pass the 512 MiB check.
+- M36.2 changes no campaign progress or player settings; existing schema-330 saves and recovery data stay intact.
+
+Read docs/PLAYTEST_M36_2.md for the Low-preset memory check and full source/packaged Windows verification.
+
+---
+
 # Primalbound World M36.1
 
 - The Explorer Field Guide now lists each owned companion’s current growth, next growth milestone, Prime eligibility or awakening, and training XP. A species page filters that list to the matching creature.

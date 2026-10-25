@@ -19,6 +19,7 @@ func _ready() -> void:
 
 func run() -> void:
 	var startup_started := Time.get_ticks_msec()
+	check(M35Preferences.set_graphics_preset("low"), "M35 applies the Low preset before its world startup smoke")
 	world = load("res://scenes/m35.tscn").instantiate() as M35World
 	add_child(world)
 	for _index in 900:
@@ -32,7 +33,10 @@ func run() -> void:
 	var startup_ms := Time.get_ticks_msec() - startup_started
 	var memory_kib := OS.get_static_memory_usage() / 1024
 	check(startup_ms < 10000, "low-preset world startup smoke stays under the 10-second guard")
-	check(memory_kib < 512 * 1024, "low-preset startup stays inside the 512 MiB static-memory budget")
+	if memory_kib > 0:
+		check(memory_kib < 512 * 1024, "reported low-preset static memory stays inside the 512 MiB budget")
+	else:
+		print("[Primalbound World] M35 STATIC MEMORY UNAVAILABLE: exported builds require the M36.2 process working-set check")
 	print("[Primalbound World] M35 PERFORMANCE SMOKE: scene readiness in %d ms / static memory %d KiB" % [startup_ms, memory_kib])
 	check(M35AssetStreamer.enabled, "M35 enables optional creature model streaming only while its world is active")
 	var streamed_actor := ActorVisual.new()

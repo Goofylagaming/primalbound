@@ -613,6 +613,9 @@ Findings:
 - [ ] Protect against clock manipulation if online rewards matter.
 - [ ] Do not copy Web's stamina timer literally into World real-time combat; adapt pacing to the activity.
 
+### Adapt for World
+- [ ] Consider a “claim ready” action in the physical Journal/Outpost daily board; retain individual claims and World’s reward/reset rules. Web W25.1A does not change World code.
+
 ---
 
 ## 22. Mutant bosses
@@ -821,6 +824,9 @@ These are World-specific and do not need Web parity.
 ---
 
 ## Change log
+
+### 2026-10-26 — W25.1A claim ready daily contracts
+Web Preview release `bc339ae844656246933d4fa22b501ac2f4160530` adds one action to claim every completed, unclaimed daily contract reward from the Journal and corrects the reset label to 00:00 AEST. Mission goals, reward amounts, individual claims and save fields are unchanged. **Adapt for World:** consider a similar action in the physical Journal/Outpost while preserving World reset and reward rules. No World code changed in this Web release.
 
 ### 2026-10-26 — W24.1B two-run stamina sweep
 Web Preview release `63cbe6d4c8f874f1ff7c52503b549cc6b54026d7` adds a 2× repeat sweep alongside 5× and 10× for already-cleared campaign encounters. Each run still costs one stamina and grants standard rewards and eligible gear; mutant inventory capacity is checked before spending stamina. Sweeps remain repeat clears and do not grant first-clear rewards or repeat Mutation Shards. **Adapt for World:** consider matching the choices with World’s own per-run reward and inventory rules. No World code changed in this Web release.

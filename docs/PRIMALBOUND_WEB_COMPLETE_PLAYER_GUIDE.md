@@ -1163,6 +1163,8 @@ Current daily tasks:
 
 The 3-win and 10-win tasks can both be completed in the same day.
 
+Use **Claim Ready** in the Journal to collect every completed, unclaimed daily reward at once. Incomplete and already claimed missions are skipped.
+
 ---
 
 # 31. Weekly Field Contracts

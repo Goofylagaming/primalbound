@@ -6,6 +6,8 @@ const scrypt=promisify(cryptoScrypt);
 export const USERNAME_PATTERN=/^[A-Za-z][A-Za-z0-9_]{2,23}$/;
 export const SESSION_SECONDS=14*24*60*60;
 export const MAX_SAVE_BYTES=250_000;
+export const MAX_WORLD_SAVE_BYTES=20_971_520;
+export const MAX_WORLD_SAVE_REQUEST_BYTES=45_000_000;
 export const ACCOUNT_COOKIE="__Host-primalbound_session";
 export const ALLOWED_SAVE_VERSION=7;
 export const MAX_CAMPAIGN_STAGE=10001; // All 10,000 levels completed.
@@ -66,9 +68,26 @@ export function validateCloudSave(save,expectedVersion=ALLOWED_SAVE_VERSION){
  if(Buffer.byteLength(serialized,"utf8")>MAX_SAVE_BYTES)return "Cloud save exceeds 250 KB.";
  return null;
 }
-export function parseJsonPayload(raw){
- if(Buffer.byteLength(raw,"utf8")>MAX_SAVE_BYTES+10_000)throw Object.assign(new Error("Request too large"),{status:413});
+export function parseJsonPayload(raw,maxBytes=MAX_SAVE_BYTES){
+ if(Buffer.byteLength(raw,"utf8")>maxBytes+10_000)throw Object.assign(new Error("Request too large"),{status:413});
  try{return JSON.parse(raw);}catch{throw Object.assign(new Error("Invalid JSON"),{status:400});}
+}
+export function validateWorldSave(payloadJson,checksum){
+ if(typeof payloadJson!=="string"||Buffer.byteLength(payloadJson,"utf8")>MAX_WORLD_SAVE_BYTES)return "World save must be a JSON string no larger than 20 MiB.";
+ if(typeof checksum!=="string"||! /^[a-f0-9]{64}$/.test(checksum))return "Invalid World save checksum.";
+ if(createHash("sha256").update(payloadJson,"utf8").digest("hex")!==checksum)return "World save checksum did not match.";
+ let save;
+ try{save=JSON.parse(payloadJson)}catch{return "World save JSON could not be parsed."}
+ if(!save||typeof save!=="object"||Array.isArray(save)||save.version!==330)return "Unsupported World save schema.";
+ if(!Number.isInteger(save.tier)||save.tier<1||save.tier>10001||!Number.isInteger(save.region)||save.region<0||save.region>=20)return "Invalid World save location.";
+ if(!Array.isArray(save.position)||save.position.length!==3||!save.position.every(Number.isFinite))return "Invalid World save position.";
+ if(typeof save.health!=="number"||!Number.isFinite(save.health)||save.health<1||save.health>100)return "Invalid World save health.";
+ const state=save.state;
+ if(!state||typeof state!=="object"||Array.isArray(state)||!state.creatures||typeof state.creatures!=="object"||Array.isArray(state.creatures)||!state.world_resources||typeof state.world_resources!=="object"||Array.isArray(state.world_resources))return "World save is missing campaign state.";
+ if(!state.creature_wallet||typeof state.creature_wallet!=="object"||Array.isArray(state.creature_wallet))return "World save is missing its creature wallet.";
+ for(const key of ["bones","prime_essence","mutation_shards"]){const value=state.creature_wallet[key];if(typeof value!=="number"||!Number.isSafeInteger(value)||value<0)return "Invalid creature wallet balance.";}
+ if(Object.keys(state.creatures).length>256)return "World save has too many creature records.";
+ return null;
 }
 export function checkSaveRevision(revision){
  return Number.isInteger(revision)&&revision>=0&&revision<2147483647;

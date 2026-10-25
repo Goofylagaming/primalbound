@@ -14,7 +14,9 @@ function fixture(){
   sessions:[{token_hash:"f".repeat(64),user_id:uid,expires_at:"2026-12-01T00:00:00.000Z",created_at:stamp}],
   saves:[{user_id:uid,revision:3,save_data:{version:7,stage:355,bones:78000,dinos:[{id:"rex",level:75}]},updated_at:stamp}],
   history:[{user_id:uid,revision:1,save_data:{version:7,stage:170,bones:20000},saved_at:stamp},
-           {user_id:uid,revision:2,save_data:{version:7,stage:299,bones:42000},saved_at:stamp}]};
+           {user_id:uid,revision:2,save_data:{version:7,stage:299,bones:42000},saved_at:stamp}],
+  worldSaves:[{user_id:uid,revision:2,payload_json:'{"version":330}',checksum:"a".repeat(64),updated_at:stamp}],
+  worldHistory:[{user_id:uid,revision:1,payload_json:'{"version":330,"revision":1}',checksum:"b".repeat(64),saved_at:stamp}]};
 }
 function directory(t){
  const p=fs.mkdtempSync(path.join(os.tmpdir(),"pb-import-"));
@@ -28,8 +30,8 @@ test("imports PostgreSQL users, sessions, data and history to new independent SQ
   beforePublish:async pool=>{checked=true;assert.equal(pool.integrityCheck(),true);assert.equal(pool.countUsers(),1);return {verified:true};}
  });
  assert.equal(checked,true);
- assert.deepEqual({users:outcome.users,sessions:outcome.sessions,saves:outcome.saves,history:outcome.history},
-  {users:1,sessions:1,saves:1,history:2});
+ assert.deepEqual({users:outcome.users,sessions:outcome.sessions,saves:outcome.saves,history:outcome.history,worldSaves:outcome.worldSaves,worldHistory:outcome.worldHistory},
+  {users:1,sessions:1,saves:1,history:2,worldSaves:1,worldHistory:1});
  const pool=openSqlitePool(target,{create:false});
  const row=await pool.query("SELECT save_data,revision,updated_at FROM pb_saves WHERE user_id=$1",[fixture().users[0].id]);
  assert.equal(row.rows[0].revision,3);
@@ -37,6 +39,11 @@ test("imports PostgreSQL users, sessions, data and history to new independent SQ
  assert.equal(row.rows[0].save_data.dinos[0].level,75);
  const history=await pool.query("SELECT revision,saved_at,save_data->>'stage' AS stage,save_data->>'bones' AS bones,save_data->>'wins' AS wins FROM pb_save_history WHERE user_id=$1 ORDER BY revision DESC LIMIT 10",[fixture().users[0].id]);
  assert.deepEqual(history.rows.map(r=>r.revision),[2,1]);
+ const worldSave=await pool.query("SELECT payload_json,revision,checksum,updated_at FROM pb_world_saves WHERE user_id=$1",[fixture().users[0].id]);
+ assert.equal(worldSave.rows[0].revision,2);
+ assert.equal(worldSave.rows[0].payload_json,'{"version":330}');
+ const worldHistory=await pool.query("SELECT payload_json,checksum,saved_at FROM pb_world_save_history WHERE user_id=$1 AND revision=$2",[fixture().users[0].id,1]);
+ assert.equal(worldHistory.rows[0].checksum,"b".repeat(64));
  const auth=await pool.query("SELECT u.id,u.username FROM pb_sessions s JOIN pb_users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>now() LIMIT 1",["f".repeat(64)]);
  assert.equal(auth.rows[0].username,"RexPlayer");
  await pool.end();
@@ -69,12 +76,14 @@ test("Postgres source snapshot reads transactionally and commits without mutatio
    if(sql.includes("FROM pb_users"))return {rows:f.users};
    if(sql.includes("FROM pb_sessions"))return {rows:f.sessions};
    if(sql.includes("FROM pb_saves"))return {rows:f.saves};
+   if(sql.includes("FROM pb_world_save_history"))return {rows:f.worldHistory};
+   if(sql.includes("FROM pb_world_saves"))return {rows:f.worldSaves};
    if(sql.includes("FROM pb_save_history"))return {rows:f.history};
    throw Error("Unexpected source query");
   }
  };
  const rows=await readPostgresSnapshot(client);
- assert.equal(rows.users.length,1);assert.equal(rows.history.length,2);
+ assert.equal(rows.users.length,1);assert.equal(rows.history.length,2);assert.equal(rows.worldSaves.length,1);assert.equal(rows.worldHistory.length,1);
  assert.match(events[0],/READ ONLY/);
  assert.equal(events.at(-1),"COMMIT");
  assert.equal(events.filter(x=>/UPDATE|DELETE|INSERT/.test(x)).length,0);

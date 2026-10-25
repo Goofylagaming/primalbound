@@ -26,6 +26,19 @@ CREATE TABLE IF NOT EXISTS pb_save_history (
  PRIMARY KEY(user_id,revision)
 );
 CREATE INDEX IF NOT EXISTS pb_save_history_recency ON pb_save_history(user_id, revision DESC);
+CREATE TABLE IF NOT EXISTS pb_world_saves (
+ user_id TEXT PRIMARY KEY REFERENCES pb_users(id) ON DELETE CASCADE,
+ payload_json TEXT NOT NULL, checksum TEXT NOT NULL,
+ revision INTEGER NOT NULL DEFAULT 1,
+ updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS pb_world_save_history (
+ user_id TEXT NOT NULL REFERENCES pb_users(id) ON DELETE CASCADE, revision INTEGER NOT NULL,
+ payload_json TEXT NOT NULL, checksum TEXT NOT NULL,
+ saved_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+ PRIMARY KEY(user_id,revision)
+);
+CREATE INDEX IF NOT EXISTS pb_world_save_history_recency ON pb_world_save_history(user_id, revision DESC);
 `;
 const now=()=>new Date().toISOString();
 const row=(record)=>record?{...record,
@@ -148,6 +161,41 @@ export class SqlitePgCompat {
   }
   if(s.startsWith("SELECT SAVE_DATA FROM PB_SAVE_HISTORY")){
    const v=one(d,"SELECT save_data FROM pb_save_history WHERE user_id=? AND revision=?",[args[0],args[1]]);
+   return result(v?[v]:[]);
+  }
+  if(s.startsWith("SELECT PAYLOAD_JSON,REVISION,CHECKSUM,UPDATED_AT FROM PB_WORLD_SAVES")){
+   const v=one(d,"SELECT payload_json,revision,checksum,updated_at FROM pb_world_saves WHERE user_id=?",[args[0]]);
+   return result(v?[v]:[]);
+  }
+  if(s.startsWith("SELECT REVISION,PAYLOAD_JSON,CHECKSUM,UPDATED_AT FROM PB_WORLD_SAVES")){
+   const v=one(d,"SELECT revision,payload_json,checksum,updated_at FROM pb_world_saves WHERE user_id=?",[args[0]]);
+   return result(v?[v]:[]);
+  }
+  if(s.startsWith("INSERT INTO PB_WORLD_SAVES(")){
+   const changed=run(d,"INSERT OR IGNORE INTO pb_world_saves(user_id,payload_json,checksum,revision) VALUES(?,?,?,1)",[args[0],args[1],args[2]]);
+   if(!changed)return result([]);
+   const v=one(d,"SELECT revision,updated_at FROM pb_world_saves WHERE user_id=?",[args[0]]);
+   return result([v]);
+  }
+  if(s.startsWith("UPDATE PB_WORLD_SAVES SET PAYLOAD_JSON=")){
+   const changed=run(d,"UPDATE pb_world_saves SET payload_json=?,checksum=?,revision=revision+1,updated_at=? WHERE user_id=? AND revision=?",[args[2],args[3],now(),args[0],args[1]]);
+   if(!changed)return result([]);
+   const v=one(d,"SELECT revision,updated_at FROM pb_world_saves WHERE user_id=?",[args[0]]);
+   return result([v]);
+  }
+  if(s.startsWith("INSERT INTO PB_WORLD_SAVE_HISTORY(")){
+   run(d,"INSERT OR IGNORE INTO pb_world_save_history(user_id,revision,payload_json,checksum) VALUES(?,?,?,?)",[args[0],args[1],args[2],args[3]]);
+   return result([]);
+  }
+  if(s.startsWith("DELETE FROM PB_WORLD_SAVE_HISTORY WHERE USER_ID")){
+   run(d,"DELETE FROM pb_world_save_history WHERE user_id=? AND revision NOT IN (SELECT revision FROM pb_world_save_history WHERE user_id=? ORDER BY revision DESC LIMIT 10)",[args[0],args[0]]);
+   return result([]);
+  }
+  if(s.startsWith("SELECT REVISION,SAVED_AT,CHECKSUM FROM PB_WORLD_SAVE_HISTORY")){
+   return result(stmt(d,"SELECT revision,saved_at,checksum FROM pb_world_save_history WHERE user_id=? ORDER BY revision DESC LIMIT 10",[args[0]]));
+  }
+  if(s.startsWith("SELECT PAYLOAD_JSON,CHECKSUM,SAVED_AT FROM PB_WORLD_SAVE_HISTORY")){
+   const v=one(d,"SELECT payload_json,checksum,saved_at FROM pb_world_save_history WHERE user_id=? AND revision=?",[args[0],args[1]]);
    return result(v?[v]:[]);
   }
   throw Error("Unsupported Primalbound SQLite operation: "+s.slice(0,74));

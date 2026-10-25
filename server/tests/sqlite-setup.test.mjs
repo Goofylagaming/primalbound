@@ -3,13 +3,15 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import {spawn} from "node:child_process";
+import {spawn,spawnSync} from "node:child_process";
+import {once} from "node:events";
 import {setTimeout as pause} from "node:timers/promises";
 import {DatabaseSync} from "node:sqlite";
+import {fileURLToPath} from "node:url";
 
 async function awaitServer(port,child){
  for(let i=0;i<40;i++){
-  if(child.exitCode!==null)throw Error("Server exited before health check");
+  if(child.exitCode!==null)throw Error("Server exited before health check ("+child.exitCode+").");
   try{
    const response=await fetch("http://127.0.0.1:"+port+"/api/health");
    return {response,body:await response.json()};
@@ -19,19 +21,32 @@ async function awaitServer(port,child){
 }
 test("paid SQLite account server refuses writes if off-site storage is unverified, preserving original DB",async t=>{
  const root=fs.mkdtempSync(path.join(os.tmpdir(),"pb-sqlite-setup-"));
- t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
  const legacy=path.join(root,"hollowvalley.sqlite");
  const old=new DatabaseSync(legacy);
  old.exec("CREATE TABLE territory(id INTEGER); INSERT INTO territory VALUES(49)");old.close();
  const port=23000+Math.floor(Math.random()*9000);
+ let output="";
  const child=spawn(process.execPath,["index.mjs"],{
-  cwd:path.resolve(new URL("../",import.meta.url).pathname),
+  cwd:fileURLToPath(new URL("../",import.meta.url)),
   env:{...process.env,PORT:String(port),PRIMALBOUND_DB_ENGINE:"sqlite",PRIMALBOUND_DATA_ROOT:root,
    DATABASE_URL:"",PRIMALBOUND_BACKUP_BUCKET:"",PRIMALBOUND_BACKUP_REGION:"",PRIMALBOUND_BACKUP_KEY:""},
-  stdio:"ignore"
+  stdio:["ignore","pipe","pipe"]
  });
- t.after(()=>{if(child.exitCode===null)child.kill("SIGTERM")});
- const health=await awaitServer(port,child);
+ child.stdout.on("data",chunk=>output+=chunk.toString());
+ child.stderr.on("data",chunk=>output+=chunk.toString());
+ t.after(async()=>{
+  if(child.exitCode===null){
+   if(process.platform==="win32"){
+    const result=spawnSync("taskkill",["/PID",String(child.pid),"/T","/F"],{stdio:"ignore"});
+    if(result.status!==0)throw Error("Could not stop SQLite setup test server (taskkill status "+result.status+").");
+   }else child.kill("SIGTERM");
+   await Promise.race([once(child,"exit"),pause(2000)]);
+  }
+  if(child.exitCode===null)throw Error("SQLite setup test server did not exit before database cleanup.");
+  fs.rmSync(root,{recursive:true,force:true});
+ });
+ let health;
+ try{health=await awaitServer(port,child)}catch(error){throw Error(String(error?.message||error)+" Server output: "+output)}
  assert.equal(health.response.status,200);
  assert.equal(health.body.storage,"sqlite");
  assert.equal(health.body.accountsConfigured,false);
@@ -39,6 +54,7 @@ test("paid SQLite account server refuses writes if off-site storage is unverifie
  const cap=await fetch(url+"/api/capabilities").then(r=>r.json());
  assert.equal(cap.accounts,false);
  assert.equal(cap.cloudSaves,false);
+ assert.equal(cap.worldSaves,false);
  assert.match(cap.warning,/backups/i);
  const signup=await fetch(url+"/api/auth/register",{method:"POST",headers:{"Content-Type":"application/json",Origin:"https://test.example"},
   body:JSON.stringify({username:"DinoPlayer",password:"Superlong-unique-password-12345"})});

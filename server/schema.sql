@@ -35,3 +35,22 @@ CREATE TABLE IF NOT EXISTS pb_save_history (
 );
 CREATE INDEX IF NOT EXISTS pb_save_history_recency
  ON pb_save_history(user_id,revision DESC);
+
+-- M36 World campaigns use their own larger, checksummed records and never share browser-save rows.
+CREATE TABLE IF NOT EXISTS pb_world_saves (
+ user_id uuid PRIMARY KEY REFERENCES pb_users(id) ON DELETE CASCADE,
+ payload_json text NOT NULL,
+ checksum char(64) NOT NULL,
+ revision integer NOT NULL DEFAULT 1,
+ updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS pb_world_save_history (
+ user_id uuid NOT NULL REFERENCES pb_users(id) ON DELETE CASCADE,
+ revision integer NOT NULL,
+ payload_json text NOT NULL,
+ checksum char(64) NOT NULL,
+ saved_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY(user_id,revision)
+);
+CREATE INDEX IF NOT EXISTS pb_world_save_history_recency
+ ON pb_world_save_history(user_id,revision DESC);

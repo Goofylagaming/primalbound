@@ -10,6 +10,8 @@ import {
  newSessionToken,hashSession,setSessionCookie,clearSessionCookie,tokenFromCookie,
  safeOrigin,validateCloudSave,parseJsonPayload,checkSaveRevision,rateLimit,SESSION_SECONDS
 } from "./account-core.mjs";
+import {MAX_WORLD_SAVE_REQUEST_BYTES,validateWorldSave} from "./account-core.mjs";
+import {readWorldSave,persistWorldSave,listWorldSaveHistory,readWorldSaveHistory} from "./world-save-core.mjs";
 
 const __dirname=path.dirname(fileURLToPath(import.meta.url));
 const publicDir=path.resolve(__dirname,"../web/dist");
@@ -65,14 +67,14 @@ function json(res,status,data,extra={}){
  res.end(JSON.stringify(data));
 }
 function fail(res,status,message){json(res,status,{error:message});}
-async function readBody(req){
+async function readBody(req,maxBytes=270000){
  const parts=[];let length=0;
  for await (const part of req){
   length+=part.length;
-  if(length>270000)throw Object.assign(new Error("Request too large."),{status:413});
+  if(length>maxBytes)throw Object.assign(new Error("Request too large."),{status:413});
   parts.push(part);
  }
- return parseJsonPayload(Buffer.concat(parts).toString("utf8"));
+ return parseJsonPayload(Buffer.concat(parts).toString("utf8"),maxBytes);
 }
 function requireJson(req){
  return (req.headers["content-type"]||"").toLowerCase().split(";")[0]==="application/json";
@@ -126,9 +128,9 @@ async function handleApi(req,res,pathname){
   return json(res,200,{ok:true,accountsConfigured:!sqliteMode||backupVerified,storage:sqliteMode?"sqlite":"postgres"});
  }
  if(pathname==="/api/capabilities"&&req.method==="GET"){
-  if(!pool||!backupVerified)return json(res,200,{accounts:false,cloudSaves:false,pendingDatabaseConnection:true,
+  if(!pool||!backupVerified)return json(res,200,{accounts:false,cloudSaves:false,worldSaves:false,pendingDatabaseConnection:true,
    warning:sqliteMode?"Verified encrypted off-site backups are required before Primalbound accounts can open.":"Database connection must be configured."});
-  return json(res,200,{accounts:true,cloudSaves:true,
+  return json(res,200,{accounts:true,cloudSaves:true,worldSaves:true,
    temporaryDatabase:!sqliteMode&&process.env.TEMP_DATABASE==="true",
    warning:!sqliteMode&&process.env.TEMP_DATABASE==="true"?
     "Preview only: this free Render database expires after 30 days and has no backups. Keep a JSON export.":null});
@@ -214,6 +216,44 @@ async function handleApi(req,res,pathname){
   const restored=await persistCloudSave(user.id,body.revision,saved);
   if(!restored)return fail(res,409,"Cloud progress changed on another device. Reload before recovering.");
   return json(res,200,{data:saved,revision:restored.revision,updatedAt:restored.updated_at});
+ }
+ if(pathname==="/api/world-save"&&(req.method==="GET"||req.method==="PUT")){
+  const user=await getAuthenticated(req);
+  if(!user)return fail(res,401,"Sign in before accessing World cloud saves.");
+  if(req.method==="GET")return json(res,200,await readWorldSave(pool,user.id));
+  const body=await readBody(req,MAX_WORLD_SAVE_REQUEST_BYTES);
+  const problem=validateWorldSave(body?.payloadJson,body?.checksum);
+  if(problem)return fail(res,400,problem);
+  if(!checkSaveRevision(body?.revision))return fail(res,400,"Invalid World save revision.");
+  const committed=await persistWorldSave(pool,user.id,body.revision,body.payloadJson,body.checksum);
+  if(committed?.error)return fail(res,400,committed.error);
+  if(!committed)return fail(res,409,"Your World cloud save changed on another device. Compare copies before saving again.");
+  return json(res,200,{revision:committed.revision,updatedAt:committed.updated_at,checksum:committed.checksum});
+ }
+ if(pathname==="/api/world-save/history"&&req.method==="GET"){
+  const user=await getAuthenticated(req);
+  if(!user)return fail(res,401,"Sign in before viewing World recovery history.");
+  const url=new URL(req.url,"http://"+req.headers.host);
+  if(url.searchParams.has("revision")){
+   const revision=Number(url.searchParams.get("revision"));
+   if(!checkSaveRevision(revision)||revision===0)return fail(res,400,"Invalid World recovery revision.");
+   const entry=await readWorldSaveHistory(pool,user.id,revision);
+   return entry?json(res,200,entry):fail(res,404,"That World recovery point was not found or failed validation.");
+  }
+  return json(res,200,{history:await listWorldSaveHistory(pool,user.id)});
+ }
+ if(pathname==="/api/world-save/restore"&&req.method==="POST"){
+  const user=await getAuthenticated(req);
+  if(!user)return fail(res,401,"Sign in before restoring a World recovery point.");
+  const body=await readBody(req);
+  if(!checkSaveRevision(body?.revision)||!checkSaveRevision(body?.restoreRevision)||body.restoreRevision===0)return fail(res,400,"Invalid World recovery revision.");
+  const current=await readWorldSave(pool,user.id);
+  if(current.revision!==body.revision)return fail(res,409,"The World cloud save changed on another device. Compare copies before restoring.");
+  const entry=await readWorldSaveHistory(pool,user.id,body.restoreRevision);
+  if(!entry)return fail(res,404,"That World recovery point was not found or failed validation.");
+  const restored=await persistWorldSave(pool,user.id,body.revision,entry.payloadJson,entry.checksum);
+  if(!restored)return fail(res,409,"The World cloud save changed on another device. Compare copies before restoring.");
+  return json(res,200,{data:JSON.parse(entry.payloadJson),payloadJson:entry.payloadJson,checksum:entry.checksum,revision:restored.revision,updatedAt:restored.updated_at});
  }
  return fail(res,404,"API route not found.");
 }

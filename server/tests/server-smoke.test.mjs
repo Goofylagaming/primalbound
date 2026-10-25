@@ -26,6 +26,7 @@ test("account server starts safely without database credentials and never create
  const capabilities=await fetch("http://127.0.0.1:"+port+"/api/capabilities").then(x=>x.json());
  assert.equal(capabilities.accounts,false);
  assert.equal(capabilities.cloudSaves,false);
+ assert.equal(capabilities.worldSaves,false);
  assert.equal(capabilities.pendingDatabaseConnection,true);
  const attempted=await fetch("http://127.0.0.1:"+port+"/api/auth/register",{
   method:"POST",headers:{"Content-Type":"application/json",Origin:"https://example.com"},

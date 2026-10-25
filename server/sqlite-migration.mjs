@@ -13,14 +13,16 @@ function serialise(value){
 export async function readPostgresSnapshot(client){
  await client.query("BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY");
  try{
-  const [users,sessions,saves,history]=await Promise.all([
+  const [users,sessions,saves,history,worldSaves,worldHistory]=await Promise.all([
    client.query("SELECT id,username,username_lower,password_hash,failed_attempts,locked_until,created_at FROM pb_users ORDER BY id"),
    client.query("SELECT token_hash,user_id,expires_at,created_at FROM pb_sessions ORDER BY user_id"),
    client.query("SELECT user_id,save_data,revision,updated_at FROM pb_saves ORDER BY user_id"),
-   client.query("SELECT user_id,revision,save_data,saved_at FROM pb_save_history ORDER BY user_id,revision")
+   client.query("SELECT user_id,revision,save_data,saved_at FROM pb_save_history ORDER BY user_id,revision"),
+   client.query("SELECT user_id,payload_json,checksum,revision,updated_at FROM pb_world_saves ORDER BY user_id"),
+   client.query("SELECT user_id,revision,payload_json,checksum,saved_at FROM pb_world_save_history ORDER BY user_id,revision")
   ]);
   await client.query("COMMIT");
-  return {users:users.rows,sessions:sessions.rows,saves:saves.rows,history:history.rows};
+  return {users:users.rows,sessions:sessions.rows,saves:saves.rows,history:history.rows,worldSaves:worldSaves.rows,worldHistory:worldHistory.rows};
  }catch(error){await client.query("ROLLBACK").catch(()=>{});throw error;}
 }
 /**
@@ -31,7 +33,7 @@ export async function readPostgresSnapshot(client){
 export async function importSnapshotIntoNewSqlite(snapshot,target,{beforePublish}={}){
  if(typeof target!=="string"||!path.isAbsolute(target)||!target.endsWith(".sqlite"))throw Error("Target must be a dedicated absolute .sqlite file");
  if(fs.existsSync(target))throw Error("Primalbound SQLite target already exists; refusing to overwrite");
- for(const name of ["users","sessions","saves","history"]){
+ for(const name of ["users","sessions","saves","history","worldSaves","worldHistory"]){
   if(!Array.isArray(snapshot?.[name]))throw Error("Missing PostgreSQL snapshot collection: "+name);
  }
  const directory=path.dirname(target);
@@ -60,10 +62,20 @@ export async function importSnapshotIntoNewSqlite(snapshot,target,{beforePublish
     d.prepare("INSERT INTO pb_save_history(user_id,revision,save_data,saved_at) VALUES(?,?,?,?)")
      .run(String(r.user_id),r.revision,serialise(r.save_data),strTime(r.saved_at));
    }
+   for(const r of snapshot.worldSaves){
+    if(!Number.isInteger(r.revision)||r.revision<1||typeof r.payload_json!=="string"||typeof r.checksum!=="string")throw Error("Invalid PostgreSQL World save row");
+    d.prepare("INSERT INTO pb_world_saves(user_id,payload_json,checksum,revision,updated_at) VALUES(?,?,?,?,?)")
+     .run(String(r.user_id),r.payload_json,r.checksum,r.revision,strTime(r.updated_at));
+   }
+   for(const r of snapshot.worldHistory){
+    if(!Number.isInteger(r.revision)||r.revision<1||typeof r.payload_json!=="string"||typeof r.checksum!=="string")throw Error("Invalid PostgreSQL World history row");
+    d.prepare("INSERT INTO pb_world_save_history(user_id,revision,payload_json,checksum,saved_at) VALUES(?,?,?,?,?)")
+     .run(String(r.user_id),r.revision,r.payload_json,r.checksum,strTime(r.saved_at));
+   }
    d.exec("COMMIT");
   }catch(error){d.exec("ROLLBACK");throw error;}
   if(!pool.integrityCheck())throw Error("Imported database failed integrity_check");
-  for(const [name,table] of [["users","pb_users"],["sessions","pb_sessions"],["saves","pb_saves"],["history","pb_save_history"]]){
+  for(const [name,table] of [["users","pb_users"],["sessions","pb_sessions"],["saves","pb_saves"],["history","pb_save_history"],["worldSaves","pb_world_saves"],["worldHistory","pb_world_save_history"]]){
    const actual=d.prepare("SELECT count(*) AS total FROM "+table).get().total;
    if(actual!==snapshot[name].length)throw Error("PostgreSQL migration row count mismatch: "+name);
   }
@@ -77,7 +89,7 @@ export async function importSnapshotIntoNewSqlite(snapshot,target,{beforePublish
    if(!opened.integrityCheck()||opened.countUsers()!==snapshot.users.length)throw Error("Published SQLite database verification failed");
   }finally{await opened.end();}
   return {users:snapshot.users.length,sessions:snapshot.sessions.length,
-   saves:snapshot.saves.length,history:snapshot.history.length,receipt};
+   saves:snapshot.saves.length,history:snapshot.history.length,worldSaves:snapshot.worldSaves.length,worldHistory:snapshot.worldHistory.length,receipt};
  }finally{
   if(pool)await pool.end().catch(()=>{});
   for(const suffix of ["","-wal","-shm"])if(fs.existsSync(temp+suffix))fs.unlinkSync(temp+suffix);

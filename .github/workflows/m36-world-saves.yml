@@ -1,0 +1,33 @@
+name: Primalbound M36 World cloud saves
+
+on:
+  push:
+    branches: [ai/primalbound-world-m36-cloud]
+    paths:
+      - ".github/workflows/m36-world-saves.yml"
+      - "server/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  server-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install server dependencies
+        run: cd server && npm install --no-audit --no-fund
+      - name: Check changed server modules
+        run: |
+          node --check server/account-core.mjs
+          node --check server/index.mjs
+          node --check server/world-save-core.mjs
+          node --check server/sqlite-pg-compat.mjs
+          node --check server/sqlite-migration.mjs
+      - name: Run all account, cloud, migration and recovery tests
+        run: cd server && npm test

@@ -1,9 +1,9 @@
 {
-  "title": "Download your current device save from account settings — W26.6",
+  "title": "Verify device backup recovery — W26.7",
   "notes": [
-    "Account settings can now download the current device save before you choose between device and cloud progress.",
-    "The download uses the same JSON format accepted by Legacy & Saves, so you can restore it later.",
-    "Device and cloud backups remain separate; exporting the device save does not upload or change either copy."
+    "A recovery round-trip check now takes a downloaded device save through Legacy import and reloads it from browser storage.",
+    "It verifies saved progress survives the restore and that the previous browser save remains backed up.",
+    "This reliability update changes no player saves, cloud records, or game balances."
   ],
   "gameplay_manifest_sha256": "e14325f0611b117c5ff44f0924dd2ec1c32872371fd43dd311cec6e44ab20e01"
 }

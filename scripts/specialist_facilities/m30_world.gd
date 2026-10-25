@@ -94,11 +94,11 @@ func _refresh_facility_visuals() -> void:
 			(specialist_art[id] as SpecialistFacilityArt).set_level(state.facility_level(id))
 	var discovered:=state.discovered_species()
 	if is_instance_valid(lodge_art):
-		var routes:Array[String]=[]
-		var completions:Dictionary=state.mission_lodge.get("route_completions",{})
+		var route_trophies:Array[Dictionary]=[]
 		for route_id in MissionLodgeCatalog.IDS:
-			if int(completions.get(route_id,0))>0:routes.append(str(route_id))
-		lodge_art.set_facility_state(state.facility_level("lodge"),routes)
+			var mastery:=state.mission_mastery(str(route_id))
+			if int(mastery.get("rank",0))>0:route_trophies.append({"route_id":str(route_id),"rank":int(mastery.rank)})
+		lodge_art.set_facility_state(state.facility_level("lodge"),route_trophies)
 	if is_instance_valid(nursery_art):
 		nursery_art.set_facility_state(state.facility_level("nursery"),state.nursery.get("eggs",[]))
 	if is_instance_valid(training_art):
@@ -119,6 +119,11 @@ func _refresh_facility_visuals() -> void:
 		if state is M301State:
 			research_rank=int((state as M301State).herbal_meta.get("plant_research",0))
 		(specialist_art.herbalist as SpecialistFacilityArt).set_plant_research(research_rank)
+
+func lodge_action(action:String,id:String,members:Array,token:String)->Dictionary:
+	var result:Dictionary=super.lodge_action(action,id,members,token)
+	if bool(result.get("ok",false)) and action=="collect":_refresh_facility_visuals()
+	return result
 
 func specialist_facility_available(id:String) -> bool:
 	if id not in SpecialistFacilityCatalog.IDS or not ready_for_play or save_blocked or transitioning or pending_spawn or raid_active or training_session_active or in_combat() or get_tree().paused or tier != 1 or region != 0 or in_dungeon or not is_instance_valid(player):

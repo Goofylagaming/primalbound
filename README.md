@@ -1,3 +1,13 @@
+# Primalbound World M36.1
+
+- The Explorer Field Guide now lists each owned companion’s current growth, next growth milestone, Prime eligibility or awakening, and training XP. A species page filters that list to the matching creature.
+- The Mosswatch Lodge now displays route trophies only after mastery is earned, with visible Rank I, II or III crests. Collecting the mission that reaches a rank updates the Lodge display immediately.
+- M36.1 keeps the existing schema-330 campaign, local profiles, recovery points, offline play and gated cloud sync. No existing save is migrated or reset by this update.
+
+Read docs/PLAYTEST_M36_1.md for the Field Guide, mastery displays and source/packaged Windows checks.
+
+---
+
 # Primalbound World M36
 
 - Keep up to eight separate local profiles with individual campaign saves. M36 wraps the existing schema-330 campaign in a verified profile envelope and imports older progress without changing its source save.

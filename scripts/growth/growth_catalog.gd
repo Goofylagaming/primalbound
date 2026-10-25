@@ -27,6 +27,11 @@ static func milestone_bonuses(growth:int)->Dictionary:
 			attack+=int(milestone.attack);health+=int(milestone.health);earned.append(str(milestone.name))
 	return {"attack_pct":attack,"health_pct":health,"earned":earned}
 
+static func next_milestone(growth:int)->Dictionary:
+	for milestone in MILESTONES:
+		if int(milestone.growth)>growth:return milestone.duplicate(true)
+	return {}
+
 static func next_growth_xp(growth:int)->int:return 100+growth*20
 static func xp_for_event(kind:String)->int:return int(EVENT_XP.get(kind,0))
 

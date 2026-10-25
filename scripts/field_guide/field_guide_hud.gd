@@ -64,6 +64,7 @@ func open_field_guide()->void:
  if not unmapped.is_empty():
   _label(body,"WORLD COMPANIONS WITHOUT A SHARED WEB ID",14,PrimalPalette.AMBER)
   for companion in unmapped:_label(body,"%s / %s / Lv.%d — kept unmapped rather than inventing a conflicting species ID."%[companion.name,companion.species,int(companion.level)],12)
+ _append_companion_growth(body)
  _append_additional_research(body)
  _button(body,"Close",func():modal.hide())
 
@@ -87,7 +88,27 @@ func open_species(id:String)->void:
    if bool(entry[key]):evidence.append(key.capitalize())
   _label(body,"RESEARCH\n%s"%(", ".join(evidence) if not evidence.is_empty() else "Sighted only"),13)
   _label(body,"Encounters %d   /   Best companion Lv.%d   /   Best growth %d%%"%[int(entry.encounters),int(entry.best_level),int(entry.best_growth)],13)
+ _append_companion_growth(body,id)
  _button(body,"Back to Field Guide",open_field_guide)
+
+func _append_companion_growth(body:VBoxContainer,species_id:String="")->void:
+ if not adventure.fstate is GrowthState:return
+ var state:=adventure.fstate as GrowthState
+ var lines:Array[String]=[]
+ for companion_id in state.owned_creature_ids():
+  var id:=str(companion_id);var record:=state.creature(id)
+  if not species_id.is_empty() and str(record.get("species_id",""))!=species_id:continue
+  var growth:=clampi(int(record.get("growth",0)),0,100)
+  var next:=GrowthCatalog.next_milestone(growth)
+  var next_text:=str(next.get("name","Fully grown"))+" (%d%%)"%int(next.get("growth",100)) if not next.is_empty() else "all milestones reached"
+  var prime_text:="awakened" if bool(record.get("prime",false)) else "eligible" if growth>=75 else "unlocks at 75%"
+  var xp_text:="" if growth>=100 else " · training %d/%d XP"%[state.growth_xp(id),GrowthCatalog.next_growth_xp(growth)]
+  lines.append("%s · %s / %d%% · next milestone: %s / Prime: %s%s"%[str(record.get("display_name",id)),str(record.get("species_id","unknown")),growth,next_text,prime_text,xp_text])
+ if lines.is_empty():return
+ _label(body,"COMPANION GROWTH / NEXT MILESTONE / PRIME",14,PrimalPalette.AMBER)
+ for line in lines:
+  var label:=_label(body,line,12,PrimalPalette.AMBER_PALE)
+  label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 
 func _unhandled_input(event:InputEvent)->void:
  if event is InputEventKey and event.pressed and not event.echo:

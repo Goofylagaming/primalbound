@@ -45,3 +45,20 @@ export function commitOfflineAccountRecovery(storage,saveKey,restored,now=Date.n
  if(storage.getItem(saveKey)!==serialized)throw new Error("Browser storage did not confirm the recovered save.");
  return backupKey;
 }
+
+export function cloudLoadNeedsConfirmation(deviceSave,cloudSave){
+ try{
+  inspectSaveImport(deviceSave);
+  inspectSaveImport(cloudSave);
+  const stable=value=>JSON.stringify(value,(_,item)=>item&&typeof item==="object"&&!Array.isArray(item)?Object.fromEntries(Object.keys(item).sort().map(key=>[key,item[key]])):item);
+  return stable(deviceSave)!==stable(cloudSave);
+ }catch{return true;}
+}
+
+export function preserveDeviceSave(storage,saveKey,save){
+ const serialized=JSON.stringify(save);
+ if(typeof serialized!=="string")throw new Error("The current device save could not be serialized.");
+ storage.setItem(saveKey,serialized);
+ if(storage.getItem(saveKey)!==serialized)throw new Error("Browser storage did not confirm the current device save.");
+ return true;
+}

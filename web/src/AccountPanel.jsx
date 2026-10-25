@@ -54,6 +54,7 @@ export default function AccountPanel({cloud,save}){
      <div><span><Cloud size={19}/> CLOUD SAVE</span>{hasCloud?<><strong>Stage {Math.max(1,(cloudData?.stage||1)-1)}</strong><small>{money(cloudData?.bones||0)} Bones · {money(cloudData?.wins||0)} victories</small><small>Revision {cloud.cloudRecord.revision}</small></>:<><strong>EMPTY</strong><small>No existing cloud progress.</small></>}</div>
      <div><span><Upload size={19}/> CURRENT DEVICE</span><strong>Stage {Math.max(1,(save.stage||1)-1)}</strong><small>{money(save.bones||0)} Bones · {money(save.wins||0)} victories</small><small>Import a JSON backup in the Legacy tab first if moving from the old website.</small></div>
     </div>
+    {hasCloud&&<p className="account-footnote">Loading cloud progress switches this device to the cloud copy. Your current device save stays in this browser; it is not merged or uploaded.</p>}
     <div className="account-actions"><button disabled={!hasCloud||busy} onClick={()=>action(cloud.loadRemote)}><Download size={18}/> LOAD CLOUD PROGRESS</button><button disabled={busy} onClick={()=>action(cloud.uploadDevice)}><Upload size={18}/> {hasCloud?"REPLACE CLOUD WITH DEVICE":"UPLOAD THIS DEVICE TO CLOUD"}</button></div>
     {hasCloud&&<button type="button" className="account-local-recovery" disabled={busy} onClick={downloadBackup}><Download size={15}/> DOWNLOAD SAVED CLOUD BACKUP</button>}
     {hasCloud&&<p className="account-footnote">Downloads the last confirmed cloud revision, not device changes that have not synced.</p>}

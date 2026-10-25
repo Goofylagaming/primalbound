@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {newSave,restore} from "../src/game.js";
-import {commitOfflineAccountRecovery,readOfflineAccountCopy,rememberCloudAccount,saveLocalAccountCopy} from "../src/cloudRecovery.js";
+import {cloudLoadNeedsConfirmation,commitOfflineAccountRecovery,preserveDeviceSave,readOfflineAccountCopy,rememberCloudAccount,saveLocalAccountCopy} from "../src/cloudRecovery.js";
 
 class MemoryStorage{
  constructor(){this.data=new Map();}
@@ -51,4 +51,18 @@ test("account pointer accepts only safe local-storage key characters",()=>{
  const storage=new MemoryStorage();
  assert.equal(rememberCloudAccount(storage,"bad/account"),false);
  assert.equal(readOfflineAccountCopy(storage),null);
+});
+
+test("cloud load confirmation is only required when recognized progress differs",()=>{
+ const device={...newSave(),stage:24,bones:250};
+ assert.equal(cloudLoadNeedsConfirmation(device,{...device}),false);
+ assert.equal(cloudLoadNeedsConfirmation(device,{...newSave(),stage:90,bones:2400}),true);
+ assert.equal(cloudLoadNeedsConfirmation(device,{stage:90,dinos:[]}),true);
+});
+
+test("device progress is verified in browser storage before a cloud switch",()=>{
+ const storage=new MemoryStorage(),saveKey="primalbound-independent-v2";
+ const device={...newSave(),stage:24,bones:250};
+ assert.equal(preserveDeviceSave(storage,saveKey,device),true);
+ assert.deepEqual(JSON.parse(storage.getItem(saveKey)),device);
 });

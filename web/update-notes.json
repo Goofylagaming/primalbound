@@ -1,9 +1,9 @@
 {
-  "title": "Recover a local account save while offline — W26.4",
+  "title": "Protect device progress when loading a cloud save — W26.5",
   "notes": [
-    "When cloud saving is unavailable, the device-save menu can offer the last account save stored on this browser.",
-    "The local copy is checked before it can be loaded, and the game asks before replacing current device progress.",
-    "The current device save is backed up locally first. Loading the account copy does not change or upload to the cloud save."
+    "When device and cloud progress differ, loading the cloud save now asks before switching this device.",
+    "The current device save is verified in browser storage before the switch, and remains available separately from cloud progress.",
+    "Loading cloud progress does not merge saves or upload changes to the cloud."
   ],
-  "gameplay_manifest_sha256": "24da2f4219df3a73b10a9e1e9ed67ddc11d7f544af462093592b97396e7b4b03"
+  "gameplay_manifest_sha256": "a6d591884927b5264478a8592ee33bc26c56667febf7d7e75adf0a14b9afe1a5"
 }

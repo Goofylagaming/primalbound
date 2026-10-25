@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from "react";
 import {restore} from "./game.js";
-import {commitOfflineAccountRecovery,readOfflineAccountCopy,rememberCloudAccount,saveLocalAccountCopy} from "./cloudRecovery.js";
+import {cloudLoadNeedsConfirmation,commitOfflineAccountRecovery,preserveDeviceSave,readOfflineAccountCopy,rememberCloudAccount,saveLocalAccountCopy} from "./cloudRecovery.js";
 export const CLOUD_PREVIEW_URL="https://primalbound-cloud-preview.onrender.com";
 async function request(path,{method="GET",body}={}){
  const apiPath=typeof window!=="undefined"&&window.location.pathname.startsWith("/primalbound")?"/primalbound"+path:path;
@@ -141,6 +141,9 @@ export function useCloudAccount(save,setSave,guestSaveKey){
  async function loadRemote(){
   if(!cloudRecord?.data){setError("No cloud save exists yet. Upload this device's save instead.");return false;}
   const loaded=restore(cloudRecord.data);
+  if(cloudLoadNeedsConfirmation(save,cloudRecord.data)&&!window.confirm("Load the cloud save on this device? Your current device save will stay saved separately in this browser. The saves will not be merged, and this choice will not upload or change the cloud save. You can return to the device save by signing out. Continue?"))return false;
+  try{preserveDeviceSave(localStorage,guestSaveKey,save)}
+  catch(err){setError(err.message||"The current device save could not be kept before switching.");return false;}
   const payload=JSON.stringify(loaded);
   revision.current=cloudRecord.revision;
   lastPayload.current=payload;

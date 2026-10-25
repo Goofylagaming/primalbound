@@ -44,6 +44,10 @@
 .pb-encounter-mutation strong{font-size:11px;letter-spacing:.4px}
 .pb-encounter-mutation span{font-size:11px;line-height:1.45;color:#e1c4c5}
 .pb-encounter-mutation small{font-size:10px;color:#f5b6b0;font-weight:750}
+.pb-encounter-mechanic{display:flex;flex-direction:column;gap:5px;border:1px solid #b98f4c;background:linear-gradient(125deg,#393522,#252b24);border-radius:9px;padding:11px 12px;margin:10px 0;color:#f6dfab}
+.pb-encounter-mechanic strong{font-size:11px;letter-spacing:.4px}
+.pb-encounter-mechanic span{font-size:11px;line-height:1.45;color:#e4d8b8}
+.pb-encounter-mechanic small{font-size:10px;color:#f5cc7b;font-weight:750}
 
 .stamina-recovery{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:12px 0 18px;padding:13px 16px;border:1px solid #667d4d;background:linear-gradient(110deg,#1d3929,#1a2c24)}
 .stamina-recovery-copy{flex:1 1 210px;display:grid;gap:5px}.stamina-recovery-copy strong{display:flex;align-items:center;gap:7px;color:#e8c994;font-size:13px}

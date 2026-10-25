@@ -26,17 +26,19 @@ test("every living dinosaur attacks individually; enemy targets one dinosaur",()
  assert.ok(after.feed.some(x=>x.includes("strikes")||x.includes("used")));
  assert.equal(battle.turn,0);
 });
-test("guardians warn before sweep, strike all living units and enrage below 40 percent",()=>{
+test("elites warn before their single-target lunge and bosses enrage below 40 percent",()=>{
  const {save,party}=prep(),encounter={...encounters[9],power:70};
  let battle=createBattle(encounter,party,save);
  battle={...battle,enemyHP:9000,enemyMax:9000};
- for(let i=0;i<3;i++)battle=advanceBattle(battle,encounter,half);
- assert.equal(battle.telegraph,true);
- assert.ok(battle.feed.some(x=>x.includes("SWEEP INCOMING")||x.includes("sweep incoming")));
- const before=battle.units.filter(u=>u.hp>0).length;
  battle=advanceBattle(battle,encounter,half);
- assert.equal(battle.last.aoe,true);
- assert.ok(battle.units.filter(u=>u.hp<u.max).length>1);
+ battle=advanceBattle(battle,encounter,half);
+ assert.equal(battle.telegraph,true);
+ assert.match(battle.telegraphLabel,/FERAL LUNGE/);
+ assert.ok(battle.feed.some(x=>x.includes("FERAL LUNGE incoming")));
+ battle=advanceBattle(battle,encounter,half);
+ assert.equal(battle.last.mechanicAbility,"Feral Lunge");
+ assert.equal(battle.last.aoe,false);
+ assert.ok(battle.last.targetId);
  assert.ok(battle.heroHP>0);
  const enraged=advanceBattle({...battle,enemyHP:3600,enemyMax:10000},encounter,half);
  assert.equal(enraged.bossPhase,"ENRAGED");

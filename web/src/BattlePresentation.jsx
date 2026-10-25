@@ -83,6 +83,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
         <div className="pb-enemy-hud">
           <div className="pb-hud-kicker">{encounter.boss?<Crown size={13}/>:<Skull size={13}/>} {encounter.boss?encounter.milestone.label.toUpperCase():"ENEMY"} <strong>LV {encounter.level}</strong></div>
           <h3>{name}</h3>
+          {combat.mechanic&&<div className="pb-rank-mechanic" title={combat.mechanic.description}>✦ {combat.mechanic.name} · HP ×{combat.difficulty?.healthMultiplier?.toFixed(2)} · ATK ×{combat.difficulty?.attackMultiplier?.toFixed(2)}</div>}
           {encounter.mutation&&<div className="pb-mutant-warning">☣ {encounter.mutation.kind} · {encounter.mutation.attackName} <strong>{combat.mutationPhase||"GUARDING"}</strong></div>}
           <HealthBar enemy value={combat.enemyHP} max={combat.enemyMax}/>
         </div>
@@ -101,11 +102,12 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
           <div className="pb-damage-number pb-enemy-damage">−{money(event?.damage||0)}</div>
           {event?.reply>0&&<><div className="pb-enemy-attack"/><div className="pb-damage-number pb-hero-damage">−{money(event.reply)}</div></>}
           {event?.heal>0&&<div className="pb-damage-number pb-heal-number">+{money(event.heal)} <Heart size={13}/></div>}
-          {event?.stunned&&<div className="pb-status-stun"><Zap size={14}/> STUNNED</div>}{event?.mutationAbility&&<div className="pb-mutant-hit">☣ {event.mutationAbility}</div>}
+          {event?.stunned&&<div className="pb-status-stun"><Zap size={14}/> STUNNED</div>}{event?.mechanicAbility&&<div className="pb-mutant-hit">✦ {event.mechanicAbility}</div>}{event?.mutationAbility&&<div className="pb-mutant-hit">☣ {event.mutationAbility}</div>}
         </div>}
 
-        {combat.telegraph&&!combat.ended&&<div className="pb-guardian-warning"><Zap size={15}/> GUARDIAN SWEEP INCOMING — NEXT ROUND</div>}
-        {combat.bossPhase==="ENRAGED"&&!combat.ended&&<div className="pb-guardian-enraged">ENRAGED GUARDIAN</div>}
+        {combat.telegraph&&!combat.ended&&<div className="pb-guardian-warning"><Zap size={15}/> {combat.telegraphLabel||"BOSS SIGNATURE"} INCOMING — NEXT ROUND</div>}
+        {combat.groundHazardTurns>0&&!combat.ended&&<div className="pb-ground-hazard">UNSTABLE GROUND · {combat.groundHazardTurns} TURNS</div>}
+        {combat.bossPhase!=="NORMAL"&&!combat.ended&&<div className="pb-guardian-enraged">{combat.bossPhaseLabel||"ENRAGED BOSS"}</div>}
         {paused&&<div className="pb-arena-paused"><Pause size={21}/><span>BATTLE PAUSED</span></div>}
         {combat.ended&&<div className={"pb-arena-finished "+(combat.victory?"is-victory":"is-defeat")}>
           <div className="pb-result-emblem">{combat.victory?<Crown size={30}/>:<Skull size={29}/>}</div>

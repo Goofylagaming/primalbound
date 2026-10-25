@@ -19,6 +19,7 @@ import {equipGear,unequipGear,upgradeGear,salvageGear,awardGear,rollEncounterLoo
 import {growthBonuses,growthPercent,isPrimeActive,trainGrowth,trainGrowthBulk,awakenPrime,growthCost,MAX_GROWTH,PRIME_GROWTH,nextGrowthReward,effectiveGrowthStats} from "./growth.js";
 import {assignTalent,talentBonuses,talentRegen,recordMastery,claimMastery,challengeTitan,titanPowerBonus} from "./legacySystems.js";
 import {useCloudAccount} from "./cloudAccounts.js";
+import {claimLoginReward} from "./dailyLogin.js";
 import AccountPanel from "./AccountPanel.jsx";
 import {OutpostSidebar,OutpostHeader,OutpostOverview} from "./OutpostUI.jsx";
 import BattlePresentation from "./BattlePresentation.jsx";
@@ -255,6 +256,13 @@ export default function App(){
   setSave(previous=>{const latest=pinJourney(previous,id);return latest.ok?latest.save:previous;});
   showMessage(id?"Journey goal pinned to your Outpost.":"Journey goal unpinned.");
  }
+ function claimDailyLogin(){
+  const now=Date.now(),result=claimLoginReward(save,now);
+  if(!result.ok){showMessage(result.reason);return;}
+  setSave(previous=>{const latest=claimLoginReward(previous,now);return latest.ok?latest.save:previous;});
+  const parts=Object.entries(result.reward).map(([key,value])=>value+" "+({bones:"Bones",essence:"Prime",shards:"Shards",herbs:"Herbs",stones:"Stone"}[key]||key));
+  showMessage("Day "+result.day+" login reward claimed · "+parts.join(" · "));
+ }
  function claimContract(id,week){
   const now=Date.now(),result=claimWeekly(save,id,week,now);
   if(!result.ok){showMessage(result.reason);return;}
@@ -411,7 +419,7 @@ export default function App(){
   <main className="main" id="outpost-content" tabIndex={-1}>
    <OutpostHeader tab={tab} save={save} now={tick} cloud={cloud} open={menuOpen} onMenu={()=>setMenuOpen(v=>!v)} onNavigate={changeTab}/>
    <ActivityBoundary key={tab} label={tab==="training"?"Training Grounds":tab==="roster"?"Sanctuary":tab==="equipment"?"Armoury":tab==="camp"?"Idle Camp":tab==="journal"?"Journey Journal":tab==="contracts"?"Field Contracts":tab} onHome={()=>changeTab("overview")} onExport={exportSave}>
-   {tab==="overview"&&<OutpostOverview save={save} now={tick} cloud={cloud} party={party} packPower={packPower} onNavigate={changeTab} onContinue={()=>{chooseStage(Math.min(encounters.length,save.stage));changeTab("world");}} onCollect={claimIdle} onRecover={recoverEnergy} onClaimMission={claimMission}/>}
+   {tab==="overview"&&<OutpostOverview save={save} now={tick} cloud={cloud} party={party} packPower={packPower} onNavigate={changeTab} onContinue={()=>{chooseStage(Math.min(encounters.length,save.stage));changeTab("world");}} onCollect={claimIdle} onRecover={recoverEnergy} onClaimMission={claimMission} onClaimLogin={claimDailyLogin}/>}
    {typeof window!=="undefined"&&window.location.pathname.startsWith("/primalbound")&&save.stage<=1&&!migrationHidden&&<div className="migration-banner">
     <div><strong>Played Primalbound on the old Render website?</strong><p>Progress is stored per website address. Export your save from the old site, then import it here under Legacy. Your progress has not automatically transferred.</p>
     <div className="migration-actions"><a href="https://primalbound-web-preview.onrender.com/" target="_blank" rel="noopener noreferrer">OPEN OLD GAME ↗</a><button onClick={()=>changeTab("legacy")}>GO TO SAVE IMPORT</button></div></div>

@@ -26,6 +26,21 @@ var species_limbs:Array[Node3D]=[]
 
 func configure(role: String, tint_override:Color=Color.WHITE) -> void:
 	kind = role
+	var registry_profile:=CreatureVisualCatalog.profile_for_role(role)
+	if not registry_profile.is_empty() and role not in ["alpha","raptor","stalker","crocodile","ceratopsian","stegosaur","pterosaur","deinocheirus"]:
+		model=Node3D.new();model.name="SpeciesModel";add_child(model)
+		_build_catalog_creature(registry_profile)
+		if is_instance_valid(species_body):species_body_base_scale=species_body.scale
+		for child in model.find_children("*","MeshInstance3D",true,false):
+			meshes.append(child)
+			if tint_override!=Color.WHITE:
+				for surface in child.mesh.get_surface_count():
+					var source:=child.get_active_material(surface) as StandardMaterial3D
+					if source:
+						var material:=source.duplicate() as StandardMaterial3D
+						material.albedo_color*=tint_override
+						child.set_surface_override_material(surface,material)
+		return
 	if role in ["crocodile","ceratopsian","stegosaur","pterosaur","deinocheirus"]:
 		model=Node3D.new();model.name="SpeciesModel";add_child(model)
 		match role:
@@ -35,13 +50,33 @@ func configure(role: String, tint_override:Color=Color.WHITE) -> void:
 			"pterosaur":_build_pterosaur()
 			"deinocheirus":_build_deinocheirus()
 		if is_instance_valid(species_body):species_body_base_scale=species_body.scale
-		for child in model.find_children("*","MeshInstance3D",true,false):meshes.append(child)
+		for child in model.find_children("*","MeshInstance3D",true,false):
+			meshes.append(child)
+			if tint_override!=Color.WHITE:
+				for surface in child.mesh.get_surface_count():
+					var source:=child.get_active_material(surface) as StandardMaterial3D
+					if source:
+						var material:=source.duplicate() as StandardMaterial3D
+						material.albedo_color*=tint_override
+						child.set_surface_override_material(surface,material)
 		return
 	var path := "res://assets/models/Rogue_Hooded.glb"
 	if role == "keeper": path = "res://assets/models/Rogue.glb"
 	elif role in ["raptor","stalker"]: path = "res://assets/models/Velociraptor.fbx"
 	elif role == "alpha": path = "res://assets/models/Trex.fbx"
-	model = (load(path) as PackedScene).instantiate()
+	var preferred_scene:=load(path) as PackedScene
+	if preferred_scene==null and role in ["raptor","stalker","alpha"]:
+		var fallback_profile:=CreatureVisualCatalog.profile_for_role(role)
+		if fallback_profile.is_empty():fallback_profile=CreatureVisualCatalog.profile_for_role("field_omniraptor")
+		model=Node3D.new();model.name="ProceduralSpeciesFallback";add_child(model)
+		_build_catalog_creature(fallback_profile)
+		if is_instance_valid(species_body):species_body_base_scale=species_body.scale
+		for child in model.find_children("*","MeshInstance3D",true,false):meshes.append(child)
+		return
+	if preferred_scene==null:
+		push_error("Missing required visual asset: "+path)
+		return
+	model = preferred_scene.instantiate()
 	add_child(model)
 	skeleton = model.find_children("*","Skeleton3D",true,false)[0]
 	animator = model.find_children("*","AnimationPlayer",true,false)[0]
@@ -94,6 +129,138 @@ func _dino_capsule(parent:Node3D,node_name:String,position:Vector3,radius:float,
 	var instance:=MeshInstance3D.new();instance.name=node_name;instance.mesh=mesh
 	instance.material_override=PrimalPalette.material(color);instance.position=position;parent.add_child(instance)
 	return instance
+
+func _catalog_vector(values:Array, fallback:Vector3)->Vector3:
+	if values.size()<3:return fallback
+	return Vector3(float(values[0]),float(values[1]),float(values[2]))
+
+func _build_catalog_creature(profile:Dictionary)->void:
+	var dims:=_catalog_vector(profile.get("body_dimensions",[]),Vector3(1.0,0.8,1.8))
+	var body_type:=str(profile.get("body_type","biped"))
+	var head_style:=str(profile.get("head_style","narrow"))
+	var features:Array=profile.get("features",[])
+	var hide_color:=Color(str(profile.get("color","78634f")))
+	var accent:=Color(str(profile.get("accent","c99563")))
+	var belly:=hide_color.lightened(0.23)
+	var body_y:=maxf(0.65,dims.y*0.92)
+	var body_pos:=Vector3(0.0,body_y,0.18)
+	species_body=_dino_ellipsoid(model,"RegistryBody",body_pos,dims,hide_color)
+	if "deep_chest" in features or "shoulder_hump" in features:
+		_dino_ellipsoid(model,"ShoulderMass",Vector3(0.0,body_y+0.06,-dims.z*0.23),Vector3(dims.x*0.88,dims.y*0.9,dims.z*0.48),belly)
+	if body_type=="crocodile":
+		_dino_ellipsoid(model,"PaleJawline",Vector3(0.0,body_y*0.66,-dims.z*0.12),Vector3(dims.x*0.62,0.2,dims.z*0.52),belly)
+	var head_base:=Vector3(0.0,body_y+dims.y*0.16,-dims.z*0.42)
+	var head_dims:=Vector3(0.78,0.58,0.86)
+	match head_style:
+		"heavy","armoured":head_dims=Vector3(0.92,0.72,0.98)
+		"long_skull","broad_beak":head_dims=Vector3(0.76,0.58,1.08)
+		"broad_snout":head_dims=Vector3(0.98,0.52,1.18)
+		"short_skull":head_dims=Vector3(0.84,0.64,0.75)
+		"large_eyes":head_dims=Vector3(0.62,0.58,0.62)
+		"frilled":head_dims=Vector3(0.92,0.68,0.88)
+		"dome":head_dims=Vector3(0.9,0.76,0.86)
+		"beaked","duckbill":head_dims=Vector3(0.72,0.54,0.78)
+	if "twin_heads" in features:
+		for side in [-1.0,1.0]:_catalog_head(Vector3(side*0.43,head_base.y,-dims.z*0.4),head_dims*Vector3(0.72,0.8,0.78),head_style,features,hide_color,accent,belly)
+	else:
+		_catalog_head(head_base,head_dims,head_style,features,hide_color,accent,belly)
+	if body_type=="quadruped" or body_type=="crocodile":
+		var leg_radius:=clampf(dims.x*0.13,0.15,0.38)
+		_dino_legs(model,[Vector3(-dims.x*0.34,body_y*0.5,-dims.z*0.24),Vector3(dims.x*0.34,body_y*0.5,-dims.z*0.24),Vector3(-dims.x*0.34,body_y*0.5,dims.z*0.25),Vector3(dims.x*0.34,body_y*0.5,dims.z*0.25)],hide_color,leg_radius)
+	else:
+		var leg_length:=0.85 if "long_hindlegs" in features else 0.7
+		for side in [-1.0,1.0]:
+			var leg:=Node3D.new();leg.name="PowerLeg";leg.position=Vector3(side*dims.x*0.24,body_y*0.55,dims.z*0.2);model.add_child(leg);species_limbs.append(leg)
+			_dino_capsule(leg,"Thigh",Vector3(0.0,-leg_length*0.24,0.03),clampf(dims.x*0.15,0.16,0.38),leg_length,hide_color)
+			_dino_ellipsoid(leg,"Foot",Vector3(0.0,-leg_length*0.62,-0.14),Vector3(0.42,0.16,0.48),belly)
+		for side in [-1.0,1.0]:
+			var arm:=Node3D.new();arm.name="Forelimb";arm.position=Vector3(side*dims.x*0.36,body_y+dims.y*0.12,-dims.z*0.18);model.add_child(arm);species_limbs.append(arm)
+			var arm_len:=0.65 if "long_arms" in features else (0.46 if "three_finger_arms" in features else 0.3)
+			_dino_capsule(arm,"Arm",Vector3(side*0.12,-arm_len*0.28,-0.05),clampf(dims.x*0.075,0.08,0.2),arm_len,hide_color)
+			if "long_claws" in features or "sickle_claws" in features or "hooked_claws" in features:
+				var claw_len:=0.46 if "long_claws" in features else 0.25
+				_dino_horn(arm,"CurvedClaw",Vector3(side*0.12,-arm_len*0.52,-0.2),Vector3(side*0.2,-arm_len*0.58-claw_len,-0.28),0.1,accent)
+	_build_registry_tail(dims,body_y,hide_color,accent,features)
+	_build_registry_features(dims,body_y,hide_color,accent,features)
+
+func _catalog_head(position:Vector3,dimensions:Vector3,head_style:String,features:Array,hide_color:Color,accent:Color,belly:Color)->void:
+	var head:=Node3D.new();head.name="SpeciesHead";head.position=position;model.add_child(head)
+	species_head=head
+	_dino_ellipsoid(head,"Skull",Vector3(0.0,0.08,-0.12),dimensions,hide_color)
+	var snout_size:=Vector3(dimensions.x*0.76,dimensions.y*0.45,dimensions.z*0.76)
+	if head_style in ["broad_snout","beaked","duckbill","broad_beak"]:snout_size=Vector3(dimensions.x*0.9,dimensions.y*0.43,dimensions.z*0.82)
+	_dino_ellipsoid(head,"Muzzle",Vector3(0.0,-0.08,-dimensions.z*0.52),snout_size,belly if "beak" in features or "broad_beak" in features else hide_color.lightened(0.08))
+	if "reinforced_jaw" in features or "jaw_plates" in features or "venom_fangs" in features:
+		_dino_ellipsoid(head,"LowerJaw",Vector3(0.0,-dimensions.y*0.35,-dimensions.z*0.35),Vector3(dimensions.x*0.72,dimensions.y*0.22,dimensions.z*0.75),accent.darkened(0.18))
+	for side in [-1.0,1.0]:
+		_dino_ellipsoid(head,"Eye",Vector3(side*dimensions.x*0.44,dimensions.y*0.19,-dimensions.z*0.26),Vector3(0.15,0.14,0.16),Color("e4c46b"))
+		_dino_ellipsoid(head,"Pupil",Vector3(side*dimensions.x*0.47,dimensions.y*0.2,-dimensions.z*0.32),Vector3(0.055,0.1,0.06),Color("20241e"))
+	if head_style=="dome" or "domed_skull" in features:
+		_dino_ellipsoid(head,"ImpactDome",Vector3(0.0,dimensions.y*0.55,0.04),Vector3(dimensions.x*0.82,dimensions.y*0.5,dimensions.z*0.55),accent)
+	if "frill" in features:
+		_dino_ellipsoid(head,"NeckFrill",Vector3(0.0,0.15,dimensions.z*0.55),Vector3(dimensions.x*1.65,dimensions.y*1.55,0.24),accent.darkened(0.12))
+	if "nose_horn" in features:
+		_dino_horn(head,"NasalHorn",Vector3(0.0,dimensions.y*0.25,-dimensions.z*0.65),Vector3(0.0,dimensions.y*1.05,-dimensions.z*0.82),0.14,accent.lightened(0.2))
+	if "paired_brow_horns" in features or "brow_horns" in features or "frost_horns" in features:
+		var horn_scale:=1.25 if "frost_horns" in features else 1.0
+		for side in [-1.0,1.0]:
+			_dino_horn(head,"BrowHorn",Vector3(side*dimensions.x*0.36,dimensions.y*0.3,-dimensions.z*0.28),Vector3(side*(dimensions.x*0.55),dimensions.y*(1.0*horn_scale),-dimensions.z*0.4),0.15*horn_scale,accent.lightened(0.18))
+	if "rear_frill_horns" in features:
+		for side in [-1.0,1.0]:_dino_horn(head,"FrillHorn",Vector3(side*dimensions.x*0.65,dimensions.y*0.4,dimensions.z*0.55),Vector3(side*dimensions.x*0.95,dimensions.y*0.75,dimensions.z*0.78),0.12,accent)
+	if "paired_head_crests" in features or "raptor_crest" in features:
+		for side in [-1.0,1.0]:_dino_horn(head,"CranialCrest",Vector3(side*dimensions.x*0.2,dimensions.y*0.44,0.0),Vector3(side*dimensions.x*0.22,dimensions.y*1.25,-dimensions.z*0.05),0.13,accent)
+	if "long_beak" in features:
+		_dino_horn(head,"Beak",Vector3(0.0,-0.12,-dimensions.z*0.62),Vector3(0.0,-0.18,-dimensions.z*1.7),0.2,accent)
+	if "jaw_tusks" in features or "venom_fangs" in features:
+		for side in [-1.0,1.0]:_dino_horn(head,"Fang",Vector3(side*dimensions.x*0.3,-dimensions.y*0.25,-dimensions.z*0.55),Vector3(side*dimensions.x*0.34,-dimensions.y*0.7,-dimensions.z*0.62),0.08,Color("e3dbc0"))
+	if "dorsal_scutes" in features or "small_dorsal_scutes" in features:
+		for index in range(5):
+			var z:=0.12+float(index)*0.17
+			_dino_horn(head,"CranialScute",Vector3(0.0,dimensions.y*0.42,z),Vector3(0.0,dimensions.y*0.7,z+0.08),0.07,accent)
+
+func _build_registry_tail(dims:Vector3,body_y:float,hide_color:Color,accent:Color,features:Array)->void:
+	var tail:=Node3D.new();tail.name="SpeciesTail";tail.position=Vector3(0.0,body_y*0.72,dims.z*0.34);model.add_child(tail);species_tail=tail
+	var length:=dims.z*0.95
+	_dino_ellipsoid(tail,"TailBase",Vector3(0.0,0.0,length*0.28),Vector3(dims.x*0.42,dims.y*0.38,length*0.48),hide_color)
+	_dino_ellipsoid(tail,"TailTaper",Vector3(0.0,-0.04,length*0.66),Vector3(dims.x*0.22,dims.y*0.23,length*0.46),hide_color.darkened(0.08))
+	if "blade_tail" in features:
+		_dino_horn(tail,"TailBlade",Vector3(0.0,0.0,length*0.78),Vector3(0.0,0.28,length*1.15),0.28,accent)
+	if "thagomizer" in features:
+		for side in [-1.0,1.0]:_dino_horn(tail,"Thagomizer",Vector3(side*0.12,0.05,length*0.84),Vector3(side*0.5,0.48,length*1.08),0.14,accent)
+
+func _build_registry_features(dims:Vector3,body_y:float,hide_color:Color,accent:Color,features:Array)->void:
+	if "paired_back_plates" in features or "ice_spines" in features or "fin_spines" in features or "small_dorsal_scutes" in features:
+		var count:=6 if "paired_back_plates" in features else 5
+		for index in count:
+			var z:float=-dims.z*0.34+float(index)*dims.z*0.13
+			var side:float=1.0 if index%2==0 else -1.0
+			if "paired_back_plates" in features:
+				var plate:=PrismMesh.new();plate.size=Vector3(0.44,0.78,0.16)
+				var plate_mesh:=MeshInstance3D.new();plate_mesh.name="DistinctBackPlate";plate_mesh.mesh=plate;plate_mesh.position=Vector3(side*dims.x*0.12,body_y+dims.y*0.44,z);plate_mesh.rotation.z=-side*0.22;plate_mesh.material_override=PrimalPalette.material(accent);model.add_child(plate_mesh)
+			else:
+				var spike_height:=0.75 if "ice_spines" in features else 0.48
+				_dino_horn(model,"DorsalSpine",Vector3(side*dims.x*0.1,body_y+dims.y*0.35,z),Vector3(side*dims.x*0.13,body_y+dims.y*0.35+spike_height,z+0.08),0.12,accent)
+	if "armour_scutes" in features or "armor_scutes" in features:
+		for side in [-1.0,1.0]:
+			for index in range(3):
+				var plate:=VisualFactory.add_box(model,"ArmourScute",Vector3(0.32,0.22,0.44),Vector3(side*dims.x*0.43,body_y+dims.y*0.24,-dims.z*0.2+float(index)*0.38),accent.darkened(0.22))
+				plate.rotation.z=side*0.18
+	if "sail_back" in features or "rift_crown" in features:
+		for index in range(5):
+			var z:float=-dims.z*0.25+float(index)*0.24
+			var height:=dims.y*(0.55 if index in [1,2,3] else 0.35)
+			_dino_horn(model,"DorsalSailSpine",Vector3(0.0,body_y+dims.y*0.36,z),Vector3(0.0,body_y+dims.y*0.36+height,z+0.08),0.1,accent)
+	if "filament_feathers" in features or "feathered_arms" in features:
+		for side in [-1.0,1.0]:
+			for index in range(4):
+				var feather:=_dino_ellipsoid(model,"FeatherQuill",Vector3(side*(dims.x*0.42+0.12),body_y+dims.y*0.08-float(index)*0.09,-dims.z*0.05+float(index)*0.08),Vector3(0.16,0.08,0.42),accent)
+				feather.rotation.x=-0.22;feather.rotation.z=side*0.22
+	if "rift_ring" in features:
+		var torus:=TorusMesh.new();torus.inner_radius=dims.x*0.57;torus.outer_radius=dims.x*0.62
+		var ring:=MeshInstance3D.new();ring.name="RiftHalo";ring.mesh=torus;ring.position=Vector3(0.0,body_y+0.12,0.18);ring.rotation.x=deg_to_rad(72)
+		var ring_material:=PrimalPalette.material(accent);ring_material.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED;ring.material_override=ring_material;model.add_child(ring)
+	if "herd_markings" in features:
+		for side in [-1.0,1.0]:_dino_ellipsoid(model,"HerdMark",Vector3(side*dims.x*0.49,body_y+0.12,-0.05),Vector3(0.05,dims.y*0.42,dims.z*0.24),accent)
 
 func _dino_cone(parent:Node3D,node_name:String,base:Vector3,tip:Vector3,radius:float,color:Color)->MeshInstance3D:
 	var direction:=tip-base;var mesh:=CylinderMesh.new();mesh.top_radius=0.005;mesh.bottom_radius=radius;mesh.height=direction.length();mesh.radial_segments=7

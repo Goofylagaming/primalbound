@@ -17,22 +17,14 @@ static func legacy_species(id:String)->String:
 	return str(LEGACY.get(id,{}).get("species_id",""))
 
 static func visual_role_for_species(id:String)->String:
-	match id:
-		"deinosuchus":return "crocodile"
-		"triceratops","diabloceratops":return "ceratopsian"
-		"stegosaurus":return "stegosaur"
-		"pteranodon":return "pterosaur"
-		"deinocheirus":return "deinocheirus"
-		"tyrannosaurus","hybrid-twin-rex","hybrid-ironjaw","hybrid-frosthowl":return "alpha"
-		"world-austroraptor":return "stalker"
-		_:return "raptor"
+	return CreatureVisualCatalog.role_for_species(id)
 
 static func profile(id:String)->Dictionary:
 	var hybrid:=GeneticsCatalog.hybrid(id)
 	if not hybrid.is_empty():
 		hybrid.attack_interval=float(hybrid.interval);hybrid.move_speed=float(hybrid.speed)
 		hybrid.abilities=[str(hybrid.ability_name)]
-		hybrid.visual_role=str(hybrid.get("visual","raptor"))
+		hybrid.visual_role=visual_role_for_species(str(hybrid.get("species_id",id)))
 		return hybrid
 	for legacy_id in LEGACY:
 		if str(LEGACY[legacy_id].species_id)!=id:continue

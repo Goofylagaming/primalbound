@@ -1,3 +1,16 @@
+# Primalbound World M33
+
+- See species-specific 3D models for the Field Guide roster, six hybrids and six Mutant Guardians. Deinosuchus keeps a crocodilian silhouette and Triceratops keeps its ceratopsian frill and horns; stable species IDs still drive every saved creature.
+- Excavate named fossil sites to add deterministic, species-linked specimens to the permanent collection. Build the physical Mosswatch Fossil Archive, then study two duplicate specimens to add a palaeontology record while keeping one specimen for display.
+- Open the Palaeontology Index anywhere to review collection progress, research and trophy milestones. The Archive displays collected creature models and trophies; research actions require the physical Archive and do not spend Bones or add combat power.
+- Inspect 3D creature models from the Field Guide atlas and Sanctuary roster. Visual profiles include preferred model, fallback family, scale, collision and mount-anchor data; unavailable optional models use their registered fallback while saves keep species IDs.
+- M33 stores collection records in schema 330 at `user://m33_progress.json`. It safely imports verified M32 progress without changing the source save and keeps palaeontology progress when starting a new campaign.
+- M32 regional events and Expedition Operations, M31 explorer identity and controls, M30 facilities and shared stockpile, and all earlier content remain available. The verified launcher and self-updater remain in place.
+
+Read docs/PLAYTEST_M33.md for model coverage, fossil collection, Archive research, trophies, migration and packaged Windows checks.
+
+---
+
 # Primalbound World M32
 
 - Discover optional, biome- and tier-shaped regional events across visited maps. Rare herd sightings connect stable species IDs and track evidence to the Living Bestiary; event rewards are deterministic, claims are atomic and permanent, and events never expire or rotate with the calendar.

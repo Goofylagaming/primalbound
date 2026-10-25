@@ -48,7 +48,12 @@ func _build_saddle() -> void:
 func _update_saddle() -> void:
 	if not is_instance_valid(saddle_root): return
 	if saddle_bone<0 or not is_instance_valid(_visual_root.skeleton):
-		saddle_root.position=Vector3(0,1.2,0.12)
+		var profile:=_creature_visual_profile()
+		if not profile.is_empty():
+			var anchor:Vector3=profile.get("mount_anchor",Vector3(0,1.2,0.12))
+			saddle_root.position=anchor*_visual_root.scale.x
+		else:
+			saddle_root.position=Vector3(0,1.2,0.12)
 		return
 	var skeleton:=_visual_root.skeleton
 	var anchor:=to_local(skeleton.to_global(skeleton.get_bone_global_pose(saddle_bone).origin))
@@ -122,13 +127,30 @@ func _physics_process(delta: float) -> void:
 
 func ride_shape() -> CapsuleShape3D:
 	var shape:=CapsuleShape3D.new()
-	shape.radius=0.65
-	shape.height=3.9 if companion_id=="cinder" else 2.9
+	var profile:=_creature_visual_profile()
+	if not profile.is_empty():
+		var collision:Dictionary=profile.get("collision_profile",{})
+		var scale_factor:=_visual_root.scale.x if is_instance_valid(_visual_root) else 1.0
+		shape.radius=clampf(float(collision.get("radius",0.55))*scale_factor,0.32,1.5)
+		shape.height=clampf(float(collision.get("height",1.8))*scale_factor,1.5,5.2)
+	else:
+		shape.radius=0.65
+		shape.height=3.9 if companion_id=="cinder" else 2.9
 	return shape
 
 func update_collision() -> void:
 	var collision:=get_node("RaptorCollision") as CollisionShape3D
 	var shape:=ride_shape()
-	if not ridden: shape.height=2.7 if companion_id=="cinder" else 1.65
+	if not ridden:
+		shape.height=maxf(1.45,shape.height*0.68) if not _creature_visual_profile().is_empty() else (2.7 if companion_id=="cinder" else 1.65)
 	collision.shape=shape
 	collision.position=Vector3(0,shape.height/2,0)
+
+func _creature_visual_profile()->Dictionary:
+	for property in get_property_list():
+		if str(property.get("name",""))!="creature_record":continue
+		var record:Variant=get("creature_record")
+		if record is Dictionary:
+			var species_id:=str(record.get("species_id",""))
+			if not species_id.is_empty():return CreatureVisualCatalog.visual_profile(species_id)
+	return {}

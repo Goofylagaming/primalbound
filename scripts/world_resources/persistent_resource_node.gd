@@ -52,6 +52,8 @@ func on_gather_completed(_player:PlayerController,_amount:int)->void:
   var d:=WorldResourceCatalog.definition(resource_id)
   var base:=site_base_yield if site_base_yield>0 else int(d.base_yield if hotspot_id.is_empty() else d.hotspot_yield)
   state.call("complete_gather",skill,base)
+ if skill=="Fossil Excavation" and site_id in M33Catalog.FOSSIL_SITES and is_instance_valid(adventure) and adventure.has_method("record_fossil_sample"):
+  adventure.call("record_fossil_sample",site_id,map_key,node_id)
 
 func _collision_shape()->CollisionShape3D:
  for child in get_children():

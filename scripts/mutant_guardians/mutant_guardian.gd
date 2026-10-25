@@ -25,6 +25,9 @@ func configure(world:Node,id:String,tier:int,token:String,hp:float,damage:float)
 	var profile:=MutantCatalog.profile(id);enemy_id="mutant_"+id;display_name=str(profile.name)
 	configured_hp=hp;hit_damage=damage;stomp_cooldown=100000.0
 
+func _visual_role()->String:
+	return CreatureVisualCatalog.role_for_mutant(mutant_id)
+
 func _ready()->void:
 	super._ready()
 	warning_mesh=MeshInstance3D.new();var torus:=TorusMesh.new();torus.inner_radius=0.65;torus.outer_radius=0.95

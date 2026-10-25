@@ -94,6 +94,42 @@ func set_field_guide_specimens(species_ids:Array[String]) -> void:
 		label.modulate = PrimalPalette.AMBER_PALE
 		stand.add_child(label)
 
+func set_palaeontology_exhibits(species_ids:Array[String],researched:Array,research_trophies:int,archive_level:int)->void:
+	if not is_instance_valid(exhibit_bits):return
+	for child in exhibit_bits.get_children():child.queue_free()
+	var ordered:Array[String]=[]
+	for id in FieldGuideCatalog.ORDER:
+		if id in species_ids:ordered.append(id)
+	var capacity:=M33Catalog.display_capacity(archive_level)
+	var shown:=mini(capacity,ordered.size())
+	for index in shown:
+		var id:=ordered[index]
+		var row:=int(index/4);var column:=index%4
+		var stand:=Node3D.new();stand.name="SpeciesExhibit_"+id
+		stand.position=Vector3(-3.05+float(column)*2.03,0,1.72 if row==0 else -1.12)
+		exhibit_bits.add_child(stand)
+		var plinth:=MeshInstance3D.new();var plinth_mesh:=BoxMesh.new();plinth_mesh.size=Vector3(1.5,0.16,0.82)
+		plinth.mesh=plinth_mesh;plinth.position.y=0.46;plinth.material_override=PrimalPalette.material(Color("78634a"));stand.add_child(plinth)
+		var specimen:=ActorVisual.new();specimen.name="SpeciesModel_"+id
+		specimen.configure(WorldCreatureRegistry.visual_role_for_species(id),Color("e3d1a5"))
+		specimen.position=Vector3(0,0.54,0);specimen.scale=Vector3.ONE*0.23;specimen.rotation.y=-0.38
+		stand.add_child(specimen)
+		var label:=Label3D.new();label.text=M33Catalog.species_name(id)+(" · STUDIED" if id in researched else " · SPECIMEN")
+		label.position=Vector3(0,1.24,0.05);label.font_size=11;label.pixel_size=0.009
+		label.billboard=BaseMaterial3D.BILLBOARD_ENABLED;label.modulate=PrimalPalette.AMBER_PALE;stand.add_child(label)
+	var title:=Label3D.new();title.name="PalaeontologyTrophyBoard"
+	title.text="PALAEONTOLOGY / %d OF 21 STUDIED / %d TROPHIES"%[researched.size(),research_trophies]
+	title.position=Vector3(0,2.65,-2.85);title.font_size=18;title.pixel_size=0.011
+	title.billboard=BaseMaterial3D.BILLBOARD_ENABLED;title.modulate=PrimalPalette.AMBER;exhibit_bits.add_child(title)
+	for index in mini(4,research_trophies):
+		var pedestal:=MeshInstance3D.new();var pedestal_mesh:=CylinderMesh.new()
+		pedestal_mesh.top_radius=0.17;pedestal_mesh.bottom_radius=0.23;pedestal_mesh.height=0.55
+		pedestal.mesh=pedestal_mesh;pedestal.position=Vector3(-2.45+float(index)*1.65,0.36,-2.55)
+		pedestal.material_override=PrimalPalette.material(Color("b18a46"));exhibit_bits.add_child(pedestal)
+		var trophy:=MeshInstance3D.new();var trophy_mesh:=PrismMesh.new();trophy_mesh.size=Vector3(0.34,0.42,0.15)
+		trophy.mesh=trophy_mesh;trophy.position=Vector3(-2.45+float(index)*1.65,0.82,-2.55)
+		trophy.material_override=PrimalPalette.material(Color("e4cb83"));exhibit_bits.add_child(trophy)
+
 func set_plant_research(rank:int) -> void:
 	if not is_instance_valid(plant_bits):
 		return

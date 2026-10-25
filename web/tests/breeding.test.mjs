@@ -7,7 +7,7 @@ import {assignTalent} from "../src/legacySystems.js";
 import {equipGear} from "../src/equipment.js";
 import {
  GENES,geneBonuses,speciesIdOf,breedEgg,hatchEgg,normalizeHatchery,normalizeOffspring,
- BREED_COST_BONES,BREED_COST_HERBS,BREED_COOLDOWN_MS,INCUBATION_MS,renameOffspring,lineageRecord
+ BREED_COST_BONES,BREED_COST_HERBS,BREED_COOLDOWN_MS,INCUBATION_MS,renameOffspring,lineageRecord,breedingPlan,sharedBreedingAncestors
 } from "../src/breeding.js";
 
 const now=1_700_000_000_000;
@@ -52,6 +52,15 @@ test("family record lists every rostered partner blocked by shared parents or gr
  assert.ok(family.closeRelatives.some(d=>d.id==="bred-parent-b"));
  assert.ok(family.closeRelatives.some(d=>d.id==="bred-cousin-b"));
  assert.equal(family.closeRelatives.some(d=>d.id==="rex"),false);
+});
+test("breeding preview names the shared ancestor without changing eligibility rules",()=>{
+ const s=parents(),rex=s.dinos.find(d=>d.id==="rex"),offspring=(id,parents=[])=>({...rex,id,name:id,speciesId:"rex",parents,level:50,generation:2});
+ const cousins={...s,dinos:[...s.dinos,offspring("bred-shared-grandparent",[]),offspring("bred-parent-a",["bred-shared-grandparent"]),offspring("bred-parent-b",["bred-shared-grandparent"]),offspring("bred-cousin-a",["bred-parent-a","bred-other-a"]),offspring("bred-cousin-b",["bred-parent-b","bred-other-b"]) ]};
+ const plan=breedingPlan(cousins,"bred-cousin-a","bred-cousin-b",species,now);
+ assert.equal(plan.ok,false);
+ assert.deepEqual(plan.sharedAncestors.map(ancestor=>ancestor.name),["bred-shared-grandparent"]);
+ assert.deepEqual(sharedBreedingAncestors(cousins.dinos,cousins.dinos.find(d=>d.id==="bred-cousin-a"),cousins.dinos.find(d=>d.id==="bred-cousin-b")).map(ancestor=>ancestor.id),["bred-shared-grandparent"]);
+ assert.equal(breedEgg(s,"rex","raptor",species,now,()=>.2).ok,true);
 });
 test("breeding requires crafting resources; parent cooldown blocks repeat breeding",()=>{
  const s=parents();

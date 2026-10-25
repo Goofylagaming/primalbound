@@ -23,7 +23,8 @@
 .hs-plot-card button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:34px;padding:5px 7px;border:1px solid #63744e;border-radius:6px;background:#304332;color:#e4e8d7;font-size:10px;line-height:1.25}
 .hs-plot-card button:hover:not(:disabled){background:#3b5138}
 .hs-plot-card button:disabled{opacity:.72;cursor:default}
-.hs-plot-card .hs-plot-assign{border-color:#85935c;background:#394a34;color:#f0e9c8}
+.hs-plot-card .hs-plot-assign,.hs-plot-card .hs-plot-collect{border-color:#85935c;background:#394a34;color:#f0e9c8}
+.hs-plot-card .hs-plot-collect:disabled{border-color:#4e5d48;background:#25352b;color:#b8c3ae}
 .hs-plot-card .hs-plot-assign:disabled{border-color:#4e5d48;background:#25352b;color:#b8c3ae}
 .hs-plots-note{padding-top:2px}
 @media(max-width:760px){.hs-plot-grid{grid-template-columns:1fr}.hs-plots-heading{flex-direction:column}.hs-worker-count{align-self:flex-start}}

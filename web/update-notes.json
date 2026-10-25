@@ -1,9 +1,9 @@
 {
-  "title": "Assign your Homestead worker from plot cards — W23.1B",
+  "title": "Collect Homestead supplies from the active plot — W23.1C",
   "notes": [
-    "Assign the shared gathering worker directly to a plot’s saved site, or view locations to preview and choose another site.",
-    "The active plot is marked Assigned. Paused plots keep their selected sites and partial progress while existing switching rules collect completed cycles.",
-    "Gathering rates, total output, skill unlocks, the eight-hour offline cap and existing saves are unchanged."
+    "Collect ready gathering supplies directly from the active Homestead plot card.",
+    "Plot-card collection uses the existing worker collection action, so it grants no extra cycles or progress.",
+    "Gathering rates, total output, mastery, the eight-hour offline cap and existing saves are unchanged."
   ],
-  "gameplay_manifest_sha256": "51b8d38361af19ef11bfacf9e2471cdec0a44caeb838279949ee0b99e6626795"
+  "gameplay_manifest_sha256": "0d5bdcbd8a71793a676091657dad30cd63b8d0b672d65b8dabfe3e19a35cb516"
 }

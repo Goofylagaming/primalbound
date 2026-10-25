@@ -1,12 +1,12 @@
 import React from "react";
-import { ArrowRight, Bone, Check, Leaf, Pickaxe, Users } from "lucide-react";
+import { ArrowRight, Backpack, Bone, Leaf, Pickaxe, Users } from "lucide-react";
 import { homesteadPlotView } from "./homesteadPlots.js";
 import "./homesteadPlots.css";
 
 const icons = { fossils: Bone, forage: Leaf, stone: Pickaxe };
 const number = (value) => Math.floor(value || 0).toLocaleString("en-AU");
 
-export default function HomesteadPlotsPanel({ save, now, gathering, onOpenPlot, onAssignPlot }) {
+export default function HomesteadPlotsPanel({ save, now, gathering, onOpenPlot, onAssignPlot, onCollect }) {
   const view = homesteadPlotView(save, now, gathering);
 
   return (
@@ -15,7 +15,7 @@ export default function HomesteadPlotsPanel({ save, now, gathering, onOpenPlot, 
         <div>
           <span className="op-kicker">THE HOMESTEAD · PERSISTENT PLOTS</span>
           <h2 id="hs-plots-title">Choose where your worker gathers.</h2>
-          <p>Each plot remembers its site and saved partial cycle. Assign the shared worker here; opening locations only previews them.</p>
+          <p>Each plot remembers its site and saved partial cycle. Assign the shared worker or collect from its card; opening locations only previews them.</p>
         </div>
         <span className="hs-worker-count"><Users size={16} /> 1 shared worker</span>
       </div>
@@ -49,15 +49,26 @@ export default function HomesteadPlotsPanel({ save, now, gathering, onOpenPlot, 
                 <button type="button" className="hs-plot-details" onClick={() => onOpenPlot(plot)}>
                   View locations <ArrowRight size={14} />
                 </button>
-                <button
-                  type="button"
-                  className="hs-plot-assign"
-                  disabled={plot.working}
-                  aria-label={plot.working ? `${plot.resourceName} worker already assigned` : `Assign worker to ${plot.resourceName} plot`}
-                  onClick={() => onAssignPlot(plot)}
-                >
-                  {plot.working ? <><Check size={14} /> Assigned</> : <>Assign worker <ArrowRight size={14} /></>}
-                </button>
+                {plot.working ? (
+                  <button
+                    type="button"
+                    className="hs-plot-collect"
+                    disabled={!plot.readyCycles}
+                    aria-label={plot.readyCycles ? `Collect ${number(plot.readyAmount)} ${plot.resourceName} and gathering experience` : `No ${plot.resourceName} ready to collect`}
+                    onClick={onCollect}
+                  >
+                    <Backpack size={14} /> {plot.readyCycles ? `Collect ${number(plot.readyAmount)}` : "Collect supplies"}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="hs-plot-assign"
+                    aria-label={`Assign worker to ${plot.resourceName} plot`}
+                    onClick={() => onAssignPlot(plot)}
+                  >
+                    Assign worker <ArrowRight size={14} />
+                  </button>
+                )}
               </div>
             </article>
           );

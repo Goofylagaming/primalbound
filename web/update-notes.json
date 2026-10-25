@@ -1,9 +1,9 @@
 {
-  "title": "Add 2× stamina sweeps for cleared encounters — W24.1B",
+  "title": "Claim ready daily contracts together — W25.1A",
   "notes": [
-    "Cleared campaign encounters can now be swept in 2× runs alongside the existing 5× and 10× options.",
-    "Each run still costs one stamina and grants the standard per-run rewards, battle progress and eligible loot.",
-    "Sweeps remain locked until the stage is cleared; mutant inventory checks happen before stamina is spent."
+    "Claim all completed daily contract rewards from the Journal with one action.",
+    "The batch claim pays each ready reward once and leaves incomplete or already claimed missions unchanged.",
+    "The daily board now shows its 00:00 AEST reset time; mission goals and rewards are unchanged."
   ],
-  "gameplay_manifest_sha256": "a471c5bdcf90602d112834cfbb9750a9bc56b1e3d5a5febd50d9a963031825ca"
+  "gameplay_manifest_sha256": "72264ba0b065f0e9eaf523ed8dd5c8d082586c437492dd89f32b15ea8533aa53"
 }

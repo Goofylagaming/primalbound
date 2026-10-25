@@ -2,6 +2,7 @@ import React,{useMemo,useState} from "react";
 import {Swords,Heart,Shield,Zap,Crown,Star,Coins,Flame,CheckCircle2,Lock,ArrowUpCircle,Trophy,Map,ChevronRight,Clock} from "lucide-react";
 import {species,biomes,encounters,art,money,speciesForDino} from "./game.js";
 import {growthPercent} from "./growth.js";
+import {todayKey} from "./progression.js";
 import {TALENT_BRANCHES,MASTERY_TIERS,earnedTalentPoints,spentTalentPoints,availableTalentPoints,talentBonuses,titanThreat,titanPowerBonus,titanStaminaCost} from "./legacySystems.js";
 
 function DinosaurThumbnail({id,name}){
@@ -30,7 +31,7 @@ export function HuntsPage({save,stamina,packPower,onHunt,onClaim}){
  const [result,setResult]=useState(null);
  const b=biomes[selected],mastery=save.mastery?.[b.id]||{wins:0,claimed:[]},unlocked=save.stage>(selected+1)*50;
  const threat=titanThreat(selected,encounters),clears=save.titans?.clears?.[b.id]||0;
- const today=new Date().toISOString().slice(0,10),defeatedToday=save.titans?.lastWinDay?.[b.id]===today;
+ const today=todayKey(),defeatedToday=save.titans?.lastWinDay?.[b.id]===today;
  const totalWins=Object.values(save.mastery||{}).reduce((n,x)=>n+(x.wins||0),0);
  return <div className="legacy-page"><div className="page-title"><span>ENDGAME · SINGLE-PLAYER CHALLENGES</span><h1>TITAN HUNTS & BIOME MASTERY</h1><p>Return to conquered biomes, defeat their Prime Titan and earn permanent regional mastery rewards. Battle victories and stamina-powered 5×/10× sweeps both contribute to mastery.</p></div>
   <div className="talent-overview hunt-overview"><div><Trophy size={23}/><strong>{Object.values(save.titans?.clears||{}).filter(x=>x>0).length}/{biomes.length}</strong><small>UNIQUE TITANS DEFEATED</small></div><div><Swords size={23}/><strong>{money(totalWins)}</strong><small>BIOME VICTORIES</small></div><div><Zap size={23}/><strong>+{Math.round((titanPowerBonus(save.titans)-1)*100)}%</strong><small>TITAN TROPHY ATTACK AURA</small></div></div>
@@ -40,13 +41,13 @@ export function HuntsPage({save,stamina,packPower,onHunt,onClaim}){
     <div className="titan-header"><span>{b.icon}</span><div><small>PRIMORDIAL TITAN · BIOME {selected+1}</small><h2>{b.elites[4]}</h2><p>{b.subtitle}</p></div></div>
     <div className="titan-phases">{[.75,1,1.15].map((p,i)=><div key={i}><span>PHASE {i+1}</span><b>{money(Math.round(threat*p))} POWER</b></div>)}</div>
     <div className="titan-details"><span><Swords size={15}/> Pack: {money(Math.round(packPower))} PWR</span><span><Flame size={15}/> Costs {titanStaminaCost(selected)} stamina</span><span><Crown size={15}/> {clears} victories</span></div>
-    <div className="titan-status">{unlocked?(defeatedToday?"✓ Titan defeated today — returns tomorrow at 00:00 UTC":"Battle through three progressively tougher phases."):"🔒 Clear biome stage "+((selected+1)*50)+" before challenging this Titan."}</div>
+    <div className="titan-status">{unlocked?(defeatedToday?"✓ Titan defeated today — returns tomorrow at 00:00 AEST":"Battle through three progressively tougher phases."):"🔒 Clear biome stage "+((selected+1)*50)+" before challenging this Titan."}</div>
     <button className="primary" disabled={!unlocked||defeatedToday||stamina.value<titanStaminaCost(selected)} onClick={()=>{const outcome=onHunt(selected);if(outcome?.ok)setResult(outcome);}}>{!unlocked?"BIOME LOCKED":defeatedToday?"DEFEATED TODAY":stamina.value<titanStaminaCost(selected)?"NOT ENOUGH STAMINA":"CHALLENGE THE TITAN"}<ChevronRight size={17}/></button>
    </div>
    <section className="panel mastery-board"><header><Map size={19}/><div><h2>{b.name} Mastery</h2><p>{mastery.wins} victories earned in this biome</p></div></header>
    <div className="mastery-tiers">{MASTERY_TIERS.map(t=>{const claimed=mastery.claimed.includes(t.kills),ready=mastery.wins>=t.kills;return <div className="mastery-tier" key={t.kills}><span className="mastery-medal">{claimed?<CheckCircle2 size={22}/>:ready?<Trophy size={22}/>:<Lock size={18}/>}</span><div><strong>{t.label} · {t.kills} VICTORIES</strong><div className="mastery-meter"><div style={{width:Math.min(100,mastery.wins/t.kills*100)+"%"}}/></div><small>{money(t.bones)} Bones · {t.essence} Prime · {t.shards} Shards</small></div><button disabled={!ready||claimed} onClick={()=>onClaim(b.id,t.kills)}>{claimed?"CLAIMED":ready?"CLAIM":"LOCKED"}</button></div>})}</div>
    </section>
    </section></div>
-   <p className="muted-note">Titan hunts are single-player, power-based encounters, not real-time multiplayer raids. One successful Titan clear per biome per UTC day; attempts use stamina. Each unique Titan defeated gives your active pack a permanent +1% attack aura. These rewards are browser-local until cloud accounts and secure game servers are implemented.</p>
+   <p className="muted-note">Titan hunts are single-player, power-based encounters, not real-time multiplayer raids. One successful Titan clear per biome per AEST day; attempts use stamina. Each unique Titan defeated gives your active pack a permanent +1% attack aura. These rewards are browser-local until cloud accounts and secure game servers are implemented.</p>
  </div>;
 }

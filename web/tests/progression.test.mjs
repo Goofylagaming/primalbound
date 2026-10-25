@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {staminaFresh,settleStamina,staminaNextIn,repeatStage,canAutoAdvance,autoJourneyNext,creditDaily,claimDaily} from "../src/progression.js";
+import {staminaFresh,settleStamina,staminaNextIn,repeatStage,canAutoAdvance,autoJourneyNext,creditDaily,claimDaily,todayKey} from "../src/progression.js";
 import {newSave,restore,encounters,species} from "../src/game.js";
 const minute=60*1000;
 
@@ -13,6 +13,11 @@ test("all 10000 stages remain present and unique",()=>{
   assert.equal(levels.length,50);
   assert.equal(levels.filter(x=>x.boss).length,5);
  }
+});
+test("AEST day changes at 00:00 UTC+10, not at UTC midnight",()=>{
+ const before=Date.UTC(2026,9,24,13,59,59),after=Date.UTC(2026,9,24,14,0,0);
+ assert.equal(todayKey(before),"2026-10-24");
+ assert.equal(todayKey(after),"2026-10-25");
 });
 test("fresh saves start with full stamina, auto-advance and daily missions",()=>{
  const s=newSave(100000000);assert.equal(s.stamina.value,100);

@@ -3,6 +3,12 @@ import {newSave,restore} from "../src/game.js";
 import {settleStamina,STAMINA_REGEN_MS} from "../src/progression.js";
 import {takeCampRest,brewStamina,brewReadyIn,REST_AMOUNT,BREW_AMOUNT} from "../src/staminaRecovery.js";
 const day=Date.UTC(2026,9,21,9);
+test("camp rest resets at midnight AEST",()=>{
+ const before=Date.UTC(2026,9,24,13,59),after=Date.UTC(2026,9,24,14,1);
+ const save={...newSave(before),stamina:{value:10,updatedAt:before}};
+ const first=takeCampRest(save,before);assert.equal(first.ok,true);
+ assert.equal(takeCampRest({...first.save,stamina:{value:10,updatedAt:after}},after).ok,true);
+});
 test("daily free rest persists and pays no duplicates",()=>{
  const save={...newSave(day),stamina:{value:10,updatedAt:day}};
  const rest=takeCampRest(save,day);assert.equal(rest.ok,true);assert.equal(rest.gained,REST_AMOUNT);

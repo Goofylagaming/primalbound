@@ -1,7 +1,8 @@
 {
   "title": "Daily rewards and stamina balance",
   "notes": [
-    "Added a 7-day daily login reward cycle that never resets when a day is missed.",
+    "Added a 7-day daily login reward cycle that never resets when a day is missed, using the AEST (UTC+10) game clock.",
+    "Daily and weekly reset systems now use AEST (UTC+10), including Titans, Camp Rest and Field Contracts.",
     "Stamina now regenerates every 2 minutes instead of every 5 minutes.",
     "Titan and Dungeon stamina costs have been reduced, with late-game Titans capped at 24 stamina.",
     "Biome Mastery now finishes at 100 victories, with milestones at 5, 15, 30, 60 and 100.",

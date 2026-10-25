@@ -99,7 +99,7 @@ test("Titan battle uses three increasing power phases and requires enough stamin
  assert.equal(titanStaminaCost(18),24);
  assert.equal(r.save.stamina.value,88);
 });
-test("first Titan kill rewards shards, unique permanent aura, and resets next UTC day",()=>{
+test("first Titan kill rewards shards, unique permanent aura, and resets next AEST day",()=>{
  const save=stocked(),id=biomes[0].id;
  const first=challengeTitan(save,0,1e9,biomes,encounters,now);
  assert.equal(first.ok,true);assert.equal(first.victory,true);assert.equal(first.firstClear,true);
@@ -115,6 +115,13 @@ test("first Titan kill rewards shards, unique permanent aura, and resets next UT
  assert.equal(nextDay.firstClear,false);
  assert.ok(nextDay.reward.shards<first.reward.shards);
  assert.equal(titanPowerBonus(nextDay.save.titans),1.01);
+});
+test("Titan lockout rolls over at midnight AEST",()=>{
+ const before=Date.UTC(2026,9,24,13,59),after=Date.UTC(2026,9,24,14,1),id=biomes[0].id;
+ const save={...stocked(),stage:1001,stamina:{value:100,updatedAt:before}};
+ const first=challengeTitan(save,0,1e9,biomes,encounters,before);assert.equal(first.ok,true);assert.equal(first.victory,true);
+ assert.equal(first.save.titans.lastWinDay[id],"2026-10-24");
+ const second=challengeTitan(first.save,0,1e9,biomes,encounters,after);assert.equal(second.ok,true);
 });
 test("later Titans unlock additional permanent aura but not beyond 15%",()=>{
  let save=stocked();

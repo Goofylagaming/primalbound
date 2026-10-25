@@ -16,7 +16,12 @@ test("new and migrated saves begin at day one with a claim ready",()=>{
  assert.equal(loginRewardView(restored,day1).ready,true);
  assert.equal(validateCloudSave(restored),null);
 });
-test("daily reward can only be claimed once per UTC day",()=>{
+test("login reward rolls over at midnight AEST",()=>{
+ const before=Date.UTC(2026,9,24,13,59),after=Date.UTC(2026,9,24,14,1);
+ const first=claimLoginReward(newSave(before),before);assert.equal(first.ok,true);
+ const second=claimLoginReward(first.save,after);assert.equal(second.ok,true);assert.equal(second.day,2);
+});
+test("daily reward can only be claimed once per AEST day",()=>{
  const save=newSave(day1),first=claimLoginReward(save,day1);
  assert.equal(first.ok,true);assert.equal(first.day,1);
  assert.equal(first.save.bones,save.bones+500);

@@ -4,7 +4,7 @@ import {missionAwayIds,missionPartyConflict} from "./sanctuaryMissions.js";
  * Saved achievements are browser-local, not authoritative for multiplayer.
  */
 import {growthPercent} from "./growth.js";
-import {spendStamina} from "./progression.js";
+import {spendStamina,todayKey} from "./progression.js";
 
 export const TALENT_BRANCHES=[
  {id:"ferocity",name:"Ferocity",icon:"⚔️",perRank:"+6% attack",description:"Train lethal strikes and relentless hunting",maxRank:5},
@@ -91,15 +91,14 @@ export function titanThreat(biomeIndex,encounters){
  return Math.round(boss.power*1.1);
 }
 export const titanStaminaCost=biomeIndex=>12+Math.floor(Math.max(0,biomeIndex)/4)*3;
-const utcDay=now=>new Date(now).toISOString().slice(0,10);
-/** One personal titan victory per biome per UTC day, not a multiplayer raid. */
+/** One personal titan victory per biome per AEST calendar day, not a multiplayer raid. */
 export function challengeTitan(save,biomeIndex,packPower,biomes,encounters,now=Date.now()){
  if(missionPartyConflict(save))return {ok:false,reason:"A companion is away on a Sanctuary Mission. Collect or recall its team first."};
  if(!Number.isInteger(biomeIndex)||biomeIndex<0||biomeIndex>=biomes.length)return {ok:false,reason:"Unknown biome."};
  const biome=biomes[biomeIndex],endLevel=(biomeIndex+1)*50;
  if(save.stage<=endLevel)return {ok:false,reason:"Clear stage "+endLevel+" first."};
  const state=normalizeTitans(save.titans,biomes.map(x=>x.id));
- if(state.lastWinDay[biome.id]===utcDay(now))return {ok:false,reason:"Titan defeated today. Return after 00:00 UTC."};
+ if(state.lastWinDay[biome.id]===todayKey(now))return {ok:false,reason:"Titan defeated today. Return after 00:00 AEST."};
  const cost=titanStaminaCost(biomeIndex);
  const stamina=spendStamina(save.stamina,cost,now);
  if(!stamina)return {ok:false,reason:"Requires "+cost+" stamina."};
@@ -114,6 +113,6 @@ export function challengeTitan(save,biomeIndex,packPower,biomes,encounters,now=D
  const shards=victory?4+biomeIndex+(wasFirst?8:0):0;
  const next={...save,stamina,bones:save.bones+bones,essence:save.essence+essence,shards:(save.shards||0)+shards,
   titans:{attempts:state.attempts+1,clears:{...state.clears,[biome.id]:state.clears[biome.id]+(victory?1:0)},
-   lastWinDay:victory?{...state.lastWinDay,[biome.id]:utcDay(now)}:state.lastWinDay}};
+   lastWinDay:victory?{...state.lastWinDay,[biome.id]:todayKey(now)}:state.lastWinDay}};
  return {ok:true,victory,firstClear:victory&&wasFirst,phases,cleared,threat,cost,biome,reward:{bones,essence,shards},save:next};
 }

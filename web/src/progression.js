@@ -3,6 +3,7 @@ import {hasMutantLootCapacity} from "./equipment.js";
 /** Client-side progression for the browser prototype. The eventual multiplayer backend must revalidate rewards. */
 export const STAMINA_CAP=100;
 export const STAMINA_REGEN_MS=2*60*1000;
+export const AEST_OFFSET_MS=10*60*60*1000;
 export const SWEEP_COUNTS=[5,10];
 export const staminaFresh=(now=Date.now())=>({value:STAMINA_CAP,updatedAt:now});
 export function settleStamina(state,now=Date.now()){
@@ -39,7 +40,8 @@ export function autoJourneyNext(wonGlobal,unlockedStage,next,packPower,enabled,m
  if(!enabled||wonGlobal!==unlockedStage||!next||next.global!==wonGlobal+1)return null;
  return mode==="continuous"||canAutoAdvance(wonGlobal,next,packPower,true)?next.global:null;
 }
-export function todayKey(now=Date.now()){return new Date(now).toISOString().slice(0,10);}
+/** Calendar day for the game clock: fixed AEST (UTC+10), with no daylight-saving shift. */
+export function todayKey(now=Date.now()){return new Date(now+AEST_OFFSET_MS).toISOString().slice(0,10);}
 export function newDaily(now=Date.now()){return {date:todayKey(now),battleWins:0,sweepRuns:0,claimed:[]};}
 export function dailyForNow(daily,now=Date.now()){
  if(!daily||daily.date!==todayKey(now))return newDaily(now);

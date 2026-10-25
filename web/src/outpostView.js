@@ -47,7 +47,7 @@ export function outpostView(save,now=Date.now()) {
   eggs:eggs.length,readyEggs:eggs.filter(e=>e.readyAt<=now).length,
   nextEgg:eggs.filter(e=>e.readyAt>now).reduce((min,e)=>Math.min(min,e.readyAt-now),Infinity),
   gearCount:save.inventory?.items?.length||0,gearCap:inventoryCapacity(save),
-  restDisabled:full||restUsed,restReason:full?'Stamina full':restUsed?'Rest used today':'Free · once per UTC day',
+  restDisabled:full||restUsed,restReason:full?'Stamina full':restUsed?'Rest used today':'Free · once per AEST day',
   brewDisabled:full||cooldown>0||(!(save.workshop?.tonics>0)&&((save.idle?.herbs||0)<BREW_HERBS||save.bones<BREW_BONES)),
   brewReason:full?'Stamina full':cooldown>0?`Ready in ${formatWait(cooldown)}`:save.workshop?.tonics>0?`Use stored tonic (${save.workshop.tonics} ready)`:`${BREW_HERBS} Herbs + ${BREW_BONES} Bones`
  };

@@ -7,14 +7,20 @@ import {startCrafting,collectCrafting,cancelCrafting} from '../src/crafting.js';
 import {repeatStage} from '../src/progression.js';
 import {breedEgg,hatchEgg} from '../src/breeding.js';
 import {validateCloudSave} from '../../server/account-core.mjs';
-const now=Date.UTC(2026,9,21,12),monday=Date.UTC(2026,9,19),next=monday+WEEK_MS;
+const now=Date.UTC(2026,9,21,12),monday=Date.UTC(2026,9,18,14),next=monday+WEEK_MS;
 const fresh=()=>newSave(now);
 const ready=s=>({...s,weekly:{...s.weekly,counters:{wins:20,gather:120,craft:8,hatches:1,survey:10,mutants:2}}});
 
-test('weekly boundaries are Monday 00:00 UTC, including year transitions',()=>{
+test('weekly boundaries are Monday 00:00 AEST, including year transitions',()=>{
  assert.equal(weekStart(now),monday);assert.equal(weekStart(next-1),monday);assert.equal(weekStart(next),next);
- assert.equal(new Date(weekStart(Date.UTC(2027,0,1))).toISOString(),'2026-12-28T00:00:00.000Z');
+ assert.equal(new Date(weekStart(Date.UTC(2027,0,1))).toISOString(),'2026-12-27T14:00:00.000Z');
  assert.throws(()=>weekStart(NaN));assert.throws(()=>weekStart(-1));
+});
+test('legacy UTC weekly progress migrates into the matching AEST week',()=>{
+ const legacyWeek=Date.UTC(2026,9,19),raw={...freshWeekly(now,3000),version:1,week:legacyWeek,startedAt:legacyWeek,counters:{wins:7,gather:8,craft:1,hatches:0,survey:4,mutants:1},claimed:['trailblazer']};
+ const migrated=normalizeWeekly(raw,now,3000);
+ assert.equal(migrated.version,2);assert.equal(migrated.week,monday);
+ assert.equal(migrated.counters.wins,7);assert.deepEqual(migrated.claimed,['trailblazer']);
 });
 test('new and migrated saves start counters at zero, never from lifetime balances',()=>{
  const s=fresh();assert.equal(s.weekly.startedAt,now);assert.equal(weeklyView(s,now).ready,0);
@@ -111,7 +117,7 @@ test('offline gathering spanning Monday credits only completion times in the new
  const start=next-90000,s=newSave(start),time=next+90000;
  const result=creditGatheringContracts(s,collectGathering(s,time),time);
  assert.equal(result.preview.cycles,3);assert.equal(result.save.weekly.week,next);
- // Completion times: Sunday 23:59:30, Monday 00:00:30, Monday 00:01:30.
+ // Completion times: Sunday 23:59:30 AEST, Monday 00:00:30 AEST, Monday 00:01:30 AEST.
  assert.equal(result.save.weekly.counters.gather,2);
 });
 test('old capped offline gathering is not moved into a new week by collecting late',()=>{

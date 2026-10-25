@@ -57,7 +57,7 @@ func open_mission_lodge()->void:
 	lodge_view=true
 	var state:=adventure.fstate as NurseryState
 	_label(body,"%d / %d slots occupied · %d completed · %d Bones"%[state.mission_lodge.jobs.size(),state.mission_slots(),state.mission_lodge.completed_total,state.wallet_count("bones")],14)
-	_label(body,"Reserve companions, including Nursery-hatched creatures, return here when their frozen route timer ends.",12).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	_label(body,"Need Bones? Fernwood Foraging gives 40 Bones after 15 minutes (frontier 1); Fossil Recovery gives 120 after 30 minutes (frontier 51). Lodge missions need reserve crew: at the Companion Armoury, uncheck one starter and press APPLY TEAM, then choose that companion here. Collect ready missions at this Board.",12).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	if not lodge_notice.is_empty():_label(body,lodge_notice,13,PrimalPalette.AMBER_PALE).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	for job in state.mission_lodge.jobs:
 		var names:Array[String]=[]

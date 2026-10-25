@@ -65,6 +65,11 @@ func set_context(context:String)->void:
 	if context=="guardian":context="combat" # M25 supplies a dedicated layer when the encounters arrive.
 	if context not in ["sanctuary","exploration","combat"]:return
 	if context==current_context:return
+	# Headless verification tracks context without sending looped WAV streams
+	# through Godot's unavailable audio device.
+	if DisplayServer.get_name()=="headless":
+		current_context=context;switch_count+=1
+		return
 	var path:=str(TRACKS.get(context,""));var stream:=load(path) as AudioStreamWAV
 	if stream==null:return
 	stream.loop_mode=AudioStreamWAV.LOOP_FORWARD

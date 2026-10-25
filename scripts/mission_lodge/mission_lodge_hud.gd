@@ -27,7 +27,7 @@ func mission_summary()->String:
  if s==null:return ""
  var text:="\nEXPEDITION LODGE / %d of %d slots / %d Bones\n"%[s.mission_lodge.jobs.size(),s.mission_slots(),s.wallet_count("bones")]
  for job in s.mission_lodge.jobs:text+=MissionLodgeCatalog.route(job.route_id).name+" / "+_job_status(job)+"\n"
- return text+"Dispatch, recall and collect at Mosswatch Lodge (Tier 1 / region 0).\n"
+ return text+"Mosswatch Lodge / Need Bones? Fernwood Foraging pays 40 Bones after 15 minutes (frontier 1). Missions need reserve crew: leave one companion off your active team at the Armoury, then dispatch and collect here.\n"
 func _guide_summary(s:FieldGuideState)->String:return super._guide_summary(s)+mission_summary()
 func _job_status(job:Dictionary)->String:
  var left:=maxf(0,float(job.ready_at)-(adventure.fstate as MissionLodgeState).effective_now())
@@ -41,7 +41,8 @@ func open_mission_lodge()->void:
  lodge_view=true
  var s:=adventure.fstate as MissionLodgeState
  _label(body,"%d / %d slots occupied · %d completed · %d Bones"%[s.mission_lodge.jobs.size(),s.mission_slots(),s.mission_lodge.completed_total,s.wallet_count("bones")],14)
- _label(body,"Slots unlock at 0 / 5 / 20 collections. Crew stays reserved until collected or recalled.",12).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+ _label(body,"Need Bones? Fernwood Foraging gives 40 Bones after 15 minutes (frontier 1). Missions only use reserve companions: at the Armoury, uncheck one starter and press APPLY TEAM, then select that reserve here. Collect ready missions at this Board.",12).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+ _label(body,"Slots unlock at 0 / 5 / 20 collections. Dispatched crew stays Away until collected or recalled.",12).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
  if not lodge_notice.is_empty():_label(body,lodge_notice,13,PrimalPalette.AMBER_PALE).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
  for job in s.mission_lodge.jobs:
   var names:Array[String]=[]

@@ -36,6 +36,8 @@ func run()->void:
 	check(M24Music.current_context=="sanctuary","sanctuary soundtrack context starts in Mosswatch")
 	var switches:=M24Music.switch_count;M24Music.set_context("sanctuary");check(M24Music.switch_count==switches,"re-entering the current context does not restart its music")
 	await frames(110)
+	world.audio.set_muted(true)
+	M24Music.stop_for_exit();await frames(60)
 	world.queue_free();await frames(2)
 	if failures.is_empty():print("[Primalbound World] M24 UI PASS: %d physical lab and audio checks"%checks)
 	get_tree().quit(1 if not failures.is_empty() else 0)

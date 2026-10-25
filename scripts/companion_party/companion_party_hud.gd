@@ -78,7 +78,7 @@ func open_companion_party()->void:
 	if selected_party.is_empty():selected_party=state.active_party.duplicate()
 	if selected_gear_creature.is_empty() and not state.active_party.is_empty():selected_gear_creature=str(state.active_party[0])
 	_label(body,"ACTIVE PARTY / Lead, rear-left, rear-right",15)
-	_label(body,"Growth scales attack and health. Downed companions recover at the Sanctuary or a Resting Fire.",12).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	_label(body,"Growth scales attack and health. Downed companions recover at the Sanctuary or a Resting Fire. Need a reserve for Bones missions? Uncheck a companion and press APPLY TEAM; off-team companions can be sent from the Expedition Lodge.",12).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	if not party_notice.is_empty():_label(body,party_notice,13,PrimalPalette.AMBER_PALE).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	var rest:=_button(body,"REST PARTY / BEGIN 60-SECOND RECOVERY",func():
 		if adventure.start_party_recovery():party_notice="Party recovery began. Check again in 60 seconds."

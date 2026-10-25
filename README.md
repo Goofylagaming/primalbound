@@ -1,3 +1,17 @@
+# Primalbound World M32
+
+- Discover optional, biome- and tier-shaped regional events across visited maps. Rare herd sightings connect stable species IDs and track evidence to the Living Bestiary; event rewards are deterministic, claims are atomic and permanent, and events never expire or rotate with the calendar.
+- The Lodge and Sanctuary now explain the first Bones route and reserve-crew setup: make one starter a reserve at the Companion Armoury, then collect 40 Bones from Fernwood Foraging after 15 minutes.
+- Dispatch active-play Expedition Operations at Mosswatch’s physical Expedition Board. Choose a visited map, objective, saved companion pack and reviewed supplies; operation seeds, costs and base/deep rewards are saved at dispatch.
+- Travel to the marked field objectives, resolve local encounters and choose to extract after three steps or continue for two more. Retreat gives no reward, while the optional five-step Trailblazer route awards a permanent clear/depth record and no currency.
+- Open the Field Events & Readiness index from the Journal or pause menu anywhere. It quietly counts event opportunities, Lodge returns, ready eggs, completed Workbench orders, claimable Field Contracts and Journey rewards.
+- M32 stores progress in schema 320 at `user://m32_progress.json`. It imports valid M31 progress without changing the source save; event claims, active operation snapshots and challenge records persist through reloads and a new campaign.
+- M31 explorer identity, owned-item class loadouts, remappable controls, companion roster, M30 facilities and shared stockpile, and the existing verified launcher/self-updater remain available.
+
+Read docs/PLAYTEST_M32.md for events, Lodge dispatch, field operations, challenge records, readiness indexing, migration and packaged Windows checks.
+
+---
+
 # Primalbound World M31
 
 - Edit a saved explorer profile with visible body, head, hair and color choices.

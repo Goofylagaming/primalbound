@@ -1,6 +1,6 @@
 # Primalbound Web — Complete Player Guide
 
-Current guide baseline: **Web Preview branch `ai/primalbound-independent-web` at `64899fc1` (25 October 2026 W22.3B Creature Codex gene filter release).**
+Current guide baseline: **Web Preview branch `ai/primalbound-independent-web` at `0855d1c2` (25 October 2026 W22.3C Creature Codex mutation profile release).**
 
 This guide explains the current browser game from first login to endgame. It covers the campaign, companions, growth, talents, equipment, sets, stamina, gathering, crafting, breeding, Sanctuary Missions, dungeons, Titans, mutations, DNA, hybrids, weekly/daily objectives, the Codex, Training Grounds and save/cloud systems.
 
@@ -1281,7 +1281,7 @@ It shows:
 - rarity/group;
 - portrait coverage.
 
-Owned species also show their inherited/pass-on gene pool, the existing effect for each gene, and a unique owned-species carrier count. Use the gene filter to find owned species with Apex Instinct, Ancient Hide or Adaptive Nature; it works alongside the other Codex filters. This is read-only and does not change genes or breeding odds.
+Owned species also show their inherited/pass-on gene pool, the existing effect for each gene, and a unique owned-species carrier count. Use the gene filter to find owned species with Apex Instinct, Ancient Hide or Adaptive Nature; it works alongside the other Codex filters. Owned species also show recorded active mutations, their existing effects and unique owned-dinosaur carrier counts; the mutation filter works alongside the other Codex filters. These profiles and filters are read-only and do not change genes, mutation effects, breeding odds, progression, resources or saves.
 
 Collection markers appear at:
 - 25 species

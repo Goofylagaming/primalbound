@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {staminaFresh,settleStamina,staminaNextIn,repeatStage,canAutoAdvance,autoJourneyNext,creditDaily,claimDaily,todayKey,clearedCampaignStage,hasClearedCampaignStage} from "../src/progression.js";
+import {staminaFresh,settleStamina,staminaNextIn,repeatStage,canAutoAdvance,autoJourneyNext,creditDaily,claimDaily,todayKey,clearedCampaignStage,hasClearedCampaignStage,SWEEP_COUNTS} from "../src/progression.js";
 import {newSave,restore,encounters,species} from "../src/game.js";
 const minute=60*1000;
 
@@ -47,7 +47,14 @@ test("stamina spending preserves partial regeneration",()=>{
 test("no sweeps on uncleared stages, valid sweep pays exactly once",()=>{
  const s=newSave(100000000),first=encounters[0];
  assert.equal(repeatStage(s,first,5,100000000).ok,false);
+ assert.deepEqual(SWEEP_COUNTS,[2,5,10]);
  const unlocked={...s,stage:2};
+ const quick=repeatStage(unlocked,first,2,100000000);
+ assert.equal(quick.ok,true);
+ assert.equal(quick.reward.bones,first.reward*2);
+ assert.equal(quick.reward.essence,first.essence*2);
+ assert.equal(quick.save.wins,s.wins+2);
+ assert.equal(quick.save.stamina.value,98);
  const result=repeatStage(unlocked,first,5,100000000);
  assert.equal(result.ok,true);
  assert.equal(result.save.bones,s.bones+first.reward*5);
@@ -57,9 +64,11 @@ test("no sweeps on uncleared stages, valid sweep pays exactly once",()=>{
  assert.equal(repeatStage(result.save,first,10,100000000).save.stamina.value,85);
 });
 test("sweeps reject insufficient stamina and disallowed run counts",()=>{
- const s={...newSave(100000000),stage:2,stamina:{value:4,updatedAt:100000000}};
+ const s={...newSave(100000000),stage:2,stamina:{value:1,updatedAt:100000000}};
+ assert.equal(repeatStage(s,encounters[0],2,100000000).ok,false);
  assert.equal(repeatStage(s,encounters[0],5,100000000).ok,false);
  assert.equal(repeatStage(s,encounters[0],1,100000000).ok,false);
+ assert.equal(repeatStage({...s,stamina:{value:10,updatedAt:100000000}},encounters[0],3,100000000).ok,false);
 });
 test("auto-advance requires a win, next level and strictly greater power",()=>{
  const next=encounters[1];

@@ -4,7 +4,7 @@ import {hasMutantLootCapacity} from "./equipment.js";
 export const STAMINA_CAP=100;
 export const STAMINA_REGEN_MS=2*60*1000;
 export const AEST_OFFSET_MS=10*60*60*1000;
-export const SWEEP_COUNTS=[5,10];
+export const SWEEP_COUNTS=[2,5,10];
 export const staminaFresh=(now=Date.now())=>({value:STAMINA_CAP,updatedAt:now});
 /** Save.stage is the next playable campaign level, so the highest completed
  * level is one lower. Keep gates explicit to avoid unlocking rewards early.
@@ -33,7 +33,7 @@ export function spendStamina(state,amount,now=Date.now()){
 }
 export function repeatStage(save,encounter,runs,now=Date.now()){
  if(missionPartyConflict(save))return {ok:false,reason:"A companion is away on a Sanctuary Mission. Collect or recall its team first."};
- if(!SWEEP_COUNTS.includes(runs))return {ok:false,reason:"Choose a 5× or 10× sweep."};
+ if(!SWEEP_COUNTS.includes(runs))return {ok:false,reason:"Choose a 2×, 5×, or 10× sweep."};
  if(!encounter||!Number.isInteger(encounter.global)||encounter.global>=save.stage)return {ok:false,reason:"Clear this stage once to unlock stamina sweeps."};
  if(!hasMutantLootCapacity(save,encounter,runs))return {ok:false,reason:"Free "+runs+" gear slots before sweeping this mutant guardian. No stamina was spent."};
  const stamina=spendStamina(save.stamina,runs,now);

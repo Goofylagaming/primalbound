@@ -42,6 +42,9 @@ func _read_contract(path: String) -> Dictionary:
 	return json.data if error == OK and valid(json.data) else {}
 
 func load_save(path: String = CONTRACT_PATH) -> Dictionary:
+	return load_save_with_legacy_source(path, ProfessionSave.PROFESSION_PATH)
+
+func load_save_with_legacy_source(path: String, source_path: String) -> Dictionary:
 	recovered_backup = false
 	migrated_legacy = false
 	last_error = ""
@@ -59,10 +62,10 @@ func load_save(path: String = CONTRACT_PATH) -> Dictionary:
 	if not data.is_empty():
 		recovered_backup = true
 		return data
-	if path != CONTRACT_PATH:
+	if path != CONTRACT_PATH and source_path == ProfessionSave.PROFESSION_PATH:
 		last_error = "No valid M29 save found; no progress was overwritten."
 		return {}
-	var source := ProfessionSave.new().load_save(ProfessionSave.PROFESSION_PATH)
+	var source := ProfessionSave.new().load_save(source_path)
 	if source.is_empty():
 		last_error = "No valid M28 source save found; no progress was overwritten."
 		return {}

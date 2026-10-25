@@ -1,7 +1,9 @@
 extends Node
 
+const M30_TEST_PATH := "user://m30_test_m30_progress.json"
+
 func _ready() -> void:
-	var data := M30Save.new().load_save()
+	var data := M30Save.new().load_save(M30_TEST_PATH)
 	var ok := M30Save.valid(data)
 	if ok:
 		var state := M30State.new()

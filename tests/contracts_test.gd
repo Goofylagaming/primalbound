@@ -2,6 +2,8 @@ extends Node
 
 const NOW := 1800000000000.0
 const RELOAD_PATH := "user://m29_separate_process.json"
+const M28_TEST_PATH := "user://m29_test_m28_progress.json"
+const M29_TEST_PATH := "user://m29_test_m29_progress.json"
 var checks := 0
 var failures: Array[String] = []
 
@@ -25,18 +27,18 @@ func add_events(state: ContractState, kind: String, amount: int, timestamp: floa
 		state.record_contract_event(kind, 0, 0, timestamp)
 
 func _ready() -> void:
-	var old_path := ProfessionSave.PROFESSION_PATH
-	var new_path := ContractSave.CONTRACT_PATH
+	var old_path := M28_TEST_PATH
+	var new_path := M29_TEST_PATH
 	clean(old_path); clean(new_path); clean(RELOAD_PATH)
 	var old := m28_fixture()
 	var old_store := ProfessionSave.new()
 	check(ProfessionSave.valid(old) and old_store.write_save(old, old_path), "schema-280 M28 fixture is valid")
 	var source_bytes := FileAccess.get_file_as_bytes(old_path)
 	var store := ContractSave.new()
-	var migrated := store.load_save()
+	var migrated := store.load_save_with_legacy_source(new_path, old_path)
 	check(ContractSave.valid(migrated) and int(migrated.version) == 290 and store.migrated_legacy, "M29 imports valid M28 data into schema 290")
 	check(FileAccess.get_file_as_bytes(old_path) == source_bytes, "M28 source save remains byte-for-byte unchanged")
-	check(store.write_save(migrated) and FileAccess.file_exists(new_path), "M29 writes its own m29_progress.json file")
+	check(store.write_save(migrated, new_path) and FileAccess.file_exists(new_path), "M29 writes its own schema-290 progress file")
 	var malformed := migrated.duplicate(true)
 	malformed.state.contract_meta.events.append({"id":"event-1", "week_id":1, "kind":"gather", "completed_at_ms":NOW, "region_id":0})
 	check(not ContractSave.valid(malformed), "save validation rejects malformed or incomplete event records")

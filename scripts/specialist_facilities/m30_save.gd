@@ -43,6 +43,9 @@ func _read_m30(path:String) -> Dictionary:
 	return json.data if error == OK and valid(json.data) else {}
 
 func load_save(path:String=M30_PATH) -> Dictionary:
+	return load_save_with_m29_source(path, ContractSave.CONTRACT_PATH)
+
+func load_save_with_m29_source(path:String, source_path:String) -> Dictionary:
 	recovered_backup = false
 	migrated_legacy = false
 	last_error = ""
@@ -60,11 +63,11 @@ func load_save(path:String=M30_PATH) -> Dictionary:
 	if not data.is_empty():
 		recovered_backup = true
 		return data
-	if path != M30_PATH:
+	if path != M30_PATH and source_path == ContractSave.CONTRACT_PATH:
 		last_error = "No valid M30 save found; no progress was overwritten."
 		return {}
 	var source_store := ContractSave.new()
-	var source := source_store.load_save(ContractSave.CONTRACT_PATH)
+	var source := source_store.load_save(source_path)
 	if source.is_empty():
 		last_error = "No valid M29 or earlier source save found; no progress was overwritten."
 		return {}

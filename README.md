@@ -1,3 +1,15 @@
+# Primalbound World M36
+
+- Keep up to eight separate local profiles with individual campaign saves. M36 wraps the existing schema-330 campaign in a verified profile envelope and imports older progress without changing its source save.
+- Recover damaged local progress from the verified backup or one of the ten retained save points. Export a standalone JSON backup, or validate an imported backup into a new profile so an existing profile stays intact.
+- Keep playing offline without an account. Cloud sync stays gated because the configured account service does not yet advertise M36 World-save support; local saves remain on this device.
+- Open and manage local profiles without replacing another profile. Earlier schema-330 progress can be imported as a separate local profile, and JSON backups can be exported or imported safely.
+- M36 adds no campaign gameplay schema. Existing schema-330 progress, M35 settings, the optional updater and all earlier World content remain available.
+
+Read docs/PLAYTEST_M36.md for profile separation, migration, local recovery, cloud availability and source/packaged Windows checks.
+
+---
+
 # Primalbound World M35
 
 - Set Low, Balanced or High graphics, choose display size and window mode, and set a frame cap. Shadow, effect and model quality can be tuned separately for slower or faster Windows PCs.

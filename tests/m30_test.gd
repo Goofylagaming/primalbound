@@ -1,5 +1,8 @@
 extends Node
 
+const M29_TEST_PATH := "user://m30_test_m29_progress.json"
+const M30_TEST_PATH := "user://m30_test_m30_progress.json"
+
 var checks := 0
 var failures:Array[String] = []
 
@@ -15,8 +18,8 @@ func clean(path:String) -> void:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path + suffix))
 
 func _ready() -> void:
-	var m29_path := ContractSave.CONTRACT_PATH
-	var m30_path := M30Save.M30_PATH
+	var m29_path := M29_TEST_PATH
+	var m30_path := M30_TEST_PATH
 	clean(m29_path)
 	clean(m30_path)
 	var old_state := GrowthState.new()
@@ -35,10 +38,10 @@ func _ready() -> void:
 	var m28 := ProfessionSave.migrate_m27(m27)
 	var old := ContractSave.migrate_m28(m28)
 	var old_store := ContractSave.new()
-	check(GrowthSave.valid(m27) and ProfessionSave.valid(m28) and ContractSave.valid(old) and old_store.write_save(old), "verified M29 source fixture is accepted")
+	check(GrowthSave.valid(m27) and ProfessionSave.valid(m28) and ContractSave.valid(old) and old_store.write_save(old, m29_path), "verified M29 test source fixture is accepted in an isolated path")
 	var old_bytes := FileAccess.get_file_as_bytes(m29_path)
 	var store := M30Save.new()
-	var migrated := store.load_save()
+	var migrated := store.load_save_with_m29_source(m30_path, m29_path)
 	check(M30Save.valid(migrated) and bool(store.get("migrated_legacy")), "M30 imports a validated M29 save into schema 300")
 	check(FileAccess.get_file_as_bytes(m29_path) == old_bytes, "M29 source save remains byte-for-byte unchanged during migration")
 	check(migrated.state.facility_meta.levels.lodge == 1 and migrated.state.facility_meta.levels.training == 1 and migrated.state.facility_meta.levels.genetics == 1, "existing global facilities migrate as Level I")
@@ -92,7 +95,7 @@ func _ready() -> void:
 	check(state.dna_display_slots() == 4, "Genetics Wing Level I has four specimen display spaces")
 	var save_data := {"version":M30Save.M30_VERSION,"tier":1,"region":0,"dungeon":false,"health":100.0,"position":[-49,0.2,45],"state":state.snapshot()}
 	check(M30Save.valid(save_data), "M30 schema validates three saved egg identities, facility levels, research, tonic stock and inherited progress")
-	check(store.write_save(save_data), "M30 writes and rereads its own separate progress file")
+	check(store.write_save(save_data, m30_path), "M30 writes and rereads its isolated test progress file")
 	print("[Primalbound World] M30 FACILITIES PASS: %d checks / migration, upgrades, research, tonics, drills and schema" % checks if failures.is_empty() else "FAIL: M30 facilities / %d failures" % failures.size())
 	get_tree().quit(1 if not failures.is_empty() else 0)
 

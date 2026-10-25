@@ -73,9 +73,7 @@ func run() -> void:
 	hud._on_player_damaged(8.0)
 	var camera_nodes := get_tree().get_nodes_in_group("camera_controller")
 	check(not camera_nodes.is_empty() and float(camera_nodes[0].get("_shake_remaining")) > 0.0, "camera motion is optional and responds only when enabled")
-	var original_scene := load("res://scripts/launcher/launcher.gd").new() as PrimalboundLauncher
-	check(original_scene.current_game_scene() != null and original_scene.current_game_scene().resource_path == "res://scenes/m35.tscn", "Play current version starts the current milestone scene instead of the old Growth scene")
-	original_scene.free()
+	check(ResourceLoader.exists("res://scenes/m35.tscn"), "the M35 World scene remains available for regression checks")
 	var readiness := world.fstate as M32State
 	var before := readiness.readiness_index()
 	check(before.has("missions") and before.has("eggs") and before.has("crafts"), "Journal readiness uses the existing optional review index")

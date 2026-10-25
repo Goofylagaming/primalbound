@@ -1,9 +1,9 @@
 {
-  "title": "Protect family lines — W22.1A",
+  "title": "See close relatives in family records — W22.1B",
   "notes": [
-    "Breeding now blocks parent/offspring, sibling and first-cousin pairings using recorded parent and grandparent identities.",
-    "Unrelated compatible pairs keep their existing costs, inheritance odds, recovery time and incubation rules.",
-    "Existing eggs, hatchlings and saves remain compatible; only new breeding pairings are affected."
+    "Family records now list parents, grandparents, siblings, offspring and rostered relatives blocked by shared ancestry.",
+    "The blocked-relative list uses the same saved parent identities and two-generation rule as the Hatchery breeding check.",
+    "The record is read-only and adds no save fields or new breeding restrictions."
   ],
-  "gameplay_manifest_sha256": "ab62ef428b1355fe092646a45db1e8c6aea50275d2b11c1d959534e955dc8c80"
+  "gameplay_manifest_sha256": "09e279ee215fde527ebbc02fcc0355fe4453aff8d11c1944e1929ead595dfd2e"
 }

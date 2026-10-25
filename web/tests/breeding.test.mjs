@@ -7,7 +7,7 @@ import {assignTalent} from "../src/legacySystems.js";
 import {equipGear} from "../src/equipment.js";
 import {
  GENES,geneBonuses,speciesIdOf,breedEgg,hatchEgg,normalizeHatchery,normalizeOffspring,
- BREED_COST_BONES,BREED_COST_HERBS,BREED_COOLDOWN_MS,INCUBATION_MS,renameOffspring,lineageRecord,breedingPlan,sharedBreedingAncestors,heritableGenePool,heritableGeneOdds
+ BREED_COST_BONES,BREED_COST_HERBS,BREED_COOLDOWN_MS,INCUBATION_MS,renameOffspring,lineageRecord,breedingPlan,sharedBreedingAncestors,heritableGenePool,heritableGeneOdds,heritableGeneDetails
 } from "../src/breeding.js";
 
 const now=1_700_000_000_000;
@@ -74,6 +74,14 @@ test("parent gene odds preserve duplicate-entry selection weights",()=>{
  assert.deepEqual(heritableGeneOdds(rex,species),[{id:"apex",chance:1}]);
  assert.deepEqual(heritableGeneOdds({...rex,genes:["shell","apex"]},species),[{id:"shell",chance:.5},{id:"apex",chance:.5}]);
  assert.deepEqual(heritableGeneOdds({...rex,genes:["apex","apex"]},species),[{id:"apex",chance:1}]);
+});
+test("parent gene details pair each pass-on chance with its existing trait effect",()=>{
+ const rex=parents().dinos.find(d=>d.id==="rex");
+ assert.deepEqual(heritableGeneDetails(rex,species),[{id:"apex",chance:1,name:"Apex Instinct",description:"+8% attack"}]);
+ assert.deepEqual(heritableGeneDetails({...rex,genes:["shell","apex"]},species).map(({id,chance,name,description})=>({id,chance,name,description})),[
+  {id:"shell",chance:.5,name:"Ancient Hide",description:"+10% health"},
+  {id:"apex",chance:.5,name:"Apex Instinct",description:"+8% attack"}
+ ]);
 });
 test("breeding requires crafting resources; parent cooldown blocks repeat breeding",()=>{
  const s=parents();

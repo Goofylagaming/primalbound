@@ -7,7 +7,7 @@ import {assignTalent} from "../src/legacySystems.js";
 import {equipGear} from "../src/equipment.js";
 import {
  GENES,geneBonuses,speciesIdOf,breedEgg,hatchEgg,normalizeHatchery,normalizeOffspring,
- BREED_COST_BONES,BREED_COST_HERBS,BREED_COOLDOWN_MS,INCUBATION_MS,renameOffspring,lineageRecord,breedingPlan,sharedBreedingAncestors
+ BREED_COST_BONES,BREED_COST_HERBS,BREED_COOLDOWN_MS,INCUBATION_MS,renameOffspring,lineageRecord,breedingPlan,sharedBreedingAncestors,heritableGenePool
 } from "../src/breeding.js";
 
 const now=1_700_000_000_000;
@@ -61,6 +61,13 @@ test("breeding preview names the shared ancestor without changing eligibility ru
  assert.deepEqual(plan.sharedAncestors.map(ancestor=>ancestor.name),["bred-shared-grandparent"]);
  assert.deepEqual(sharedBreedingAncestors(cousins.dinos,cousins.dinos.find(d=>d.id==="bred-cousin-a"),cousins.dinos.find(d=>d.id==="bred-cousin-b")).map(ancestor=>ancestor.id),["bred-shared-grandparent"]);
  assert.equal(breedEgg(s,"rex","raptor",species,now,()=>.2).ok,true);
+});
+test("parent gene cards use the same inherited or natural gene pool as the forecast",()=>{
+ const s=parents(),rex=s.dinos.find(d=>d.id==="rex"),tri=s.dinos.find(d=>d.id==="tri");
+ assert.deepEqual(heritableGenePool(rex,species),["apex"]);
+ assert.deepEqual(heritableGenePool(tri,species),["shell"]);
+ assert.deepEqual(heritableGenePool({...rex,genes:["shell","apex"]},species),["shell","apex"]);
+ assert.deepEqual(heritableGenePool({...rex,genes:["apex","apex"]},species),["apex","apex"]);
 });
 test("breeding requires crafting resources; parent cooldown blocks repeat breeding",()=>{
  const s=parents();

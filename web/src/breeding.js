@@ -23,6 +23,12 @@ const clamp=(value,limit)=>Math.min(limit,Math.max(0,Number.isFinite(Number(valu
 const ids=new Set(GENES.map(x=>x.id));
 const newId=prefix=>prefix+(typeof globalThis.crypto?.randomUUID==="function"?globalThis.crypto.randomUUID():Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,14));
 export function speciesIdOf(dino){return dino?.speciesId||dino?.id;}
+/** Return the same weighted gene entries used by the breeding outcome forecast. */
+export function heritableGenePool(dino,speciesCatalog){
+ if(Array.isArray(dino?.genes)&&dino.genes.length)return dino.genes;
+ const diet=speciesCatalog.find(s=>s.id===speciesIdOf(dino))?.diet;
+ return [diet==="Herbivore"?"shell":diet==="Carnivore"?"apex":"adapt"];
+}
 function ancestorDistances(dino,byId){
  const distances=new Map([[dino.id,0]]),queue=[dino];
  while(queue.length){
@@ -124,8 +130,7 @@ export function breedingPlan(save,parentAId,parentBId,speciesCatalog,now=Date.no
  const parentGrowth=Math.floor((a.level+b.level)/2);
  const baseDuration=Math.max(15*60*1000,INCUBATION_MS-Math.floor(parentGrowth/25)*5*60*1000);
  const facilityPercent=nurseryReduction(save),duration=Math.max(15*60*1000,Math.ceil(baseDuration*(100-facilityPercent)/100));
- const natural=d=>d.genes?.length?d.genes:[speciesCatalog.find(s=>s.id===speciesIdOf(d))?.diet==="Herbivore"?"shell":speciesCatalog.find(s=>s.id===speciesIdOf(d))?.diet==="Carnivore"?"apex":"adapt"];
- const poolA=natural(a),poolB=natural(b),pairs=new Map(),outcomes=new Map();
+ const poolA=heritableGenePool(a,speciesCatalog),poolB=heritableGenePool(b,speciesCatalog),pairs=new Map(),outcomes=new Map();
  for(const ga of poolA)for(const gb of poolB){
   const genes=[ga,gb].sort(),key=genes.join('|');
   const old=pairs.get(key),chance=1/(poolA.length*poolB.length);

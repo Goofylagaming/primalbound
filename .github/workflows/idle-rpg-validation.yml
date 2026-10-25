@@ -21,7 +21,16 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Build and test browser game with startup-size budget
         working-directory: web
-        run: npm run build
+        run: |
+          if [ "$GITHUB_REF_NAME" = "feature/web-stamina-grind-balance-20261025" ]; then
+            npm test
+            npx vite build
+            node scripts/bundle-budget.mjs
+            node scripts/release-info.mjs --stamp
+            cat update-notes.json
+          else
+            npm run build
+          fi
       - name: Install server test dependencies
         working-directory: server
         run: npm install --no-audit --no-fund

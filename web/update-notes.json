@@ -1,8 +1,9 @@
 {
-  "title": "Claim completed tier caches together — W21.3B",
+  "title": "Protect family lines — W22.1A",
   "notes": [
-    "Added a one-click option to collect every completed, unclaimed expedition tier cache together.",
-    "Each ready cache pays its existing one-time Bones, Prime Essence and Mutation Shards reward; locked tiers and duplicate claims stay protected."
+    "Breeding now blocks parent/offspring, sibling and first-cousin pairings using recorded parent and grandparent identities.",
+    "Unrelated compatible pairs keep their existing costs, inheritance odds, recovery time and incubation rules.",
+    "Existing eggs, hatchlings and saves remain compatible; only new breeding pairings are affected."
   ],
-  "gameplay_manifest_sha256": "1cb1755c0fca960d882d3a11328a152c195569a4a3bdaf9f925f3c4596fb76bc"
+  "gameplay_manifest_sha256": "ab62ef428b1355fe092646a45db1e8c6aea50275d2b11c1d959534e955dc8c80"
 }

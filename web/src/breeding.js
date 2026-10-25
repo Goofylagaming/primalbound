@@ -23,6 +23,33 @@ const clamp=(value,limit)=>Math.min(limit,Math.max(0,Number.isFinite(Number(valu
 const ids=new Set(GENES.map(x=>x.id));
 const newId=prefix=>prefix+(typeof globalThis.crypto?.randomUUID==="function"?globalThis.crypto.randomUUID():Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,14));
 export function speciesIdOf(dino){return dino?.speciesId||dino?.id;}
+function ancestorDistances(dino,byId){
+ const distances=new Map([[dino.id,0]]),queue=[dino];
+ while(queue.length){
+  const current=queue.shift(),depth=distances.get(current.id);
+  if(depth>=2)continue;
+  for(const parentId of Array.isArray(current.parents)?current.parents:[]){
+   if(typeof parentId!=="string"||!parentId)continue;
+   const nextDepth=depth+1,previous=distances.get(parentId);
+   if(previous!==undefined&&previous<=nextDepth)continue;
+   distances.set(parentId,nextDepth);
+   const parent=byId.get(parentId);
+   if(parent)queue.push(parent);
+  }
+ }
+ return distances;
+}
+/** Block pairings that share a parent or grandparent in the saved lineage. */
+export function areCloseBreedingRelatives(roster,first,second){
+ if(!first?.id||!second?.id||first.id===second.id)return false;
+ const byId=new Map((Array.isArray(roster)?roster:[]).filter(d=>d?.id).map(d=>[d.id,d]));
+ const firstAncestors=ancestorDistances(first,byId),secondAncestors=ancestorDistances(second,byId);
+ for(const [ancestor,firstDepth] of firstAncestors){
+  const secondDepth=secondAncestors.get(ancestor);
+  if(secondDepth!==undefined&&firstDepth+secondDepth<=4)return true;
+ }
+ return false;
+}
 export function geneBonuses(dino){
  const genes=Array.isArray(dino?.genes)?dino.genes:[];
  return genes.reduce((acc,geneId)=>{
@@ -77,6 +104,7 @@ export function breedingPlan(save,parentAId,parentBId,speciesCatalog,now=Date.no
  if(!a?.owned||!b?.owned||a.id===b.id)return {...base,ok:false,reason:"Choose two different owned dinosaurs."};
  const archetypeA=speciesCatalog.find(s=>s.id===speciesIdOf(a)),archetypeB=speciesCatalog.find(s=>s.id===speciesIdOf(b));
  if(!archetypeA||!archetypeB||archetypeA.diet!==archetypeB.diet)return {...base,ok:false,reason:"Parents must share the same diet."};
+ if(areCloseBreedingRelatives(save.dinos,a,b))issues.push("These dinosaurs share close ancestry within two generations and cannot be bred together.");
  if(Math.min(a.level,b.level)<BREED_GROWTH)issues.push("Both parents need at least 25% growth.");
  const hatchery=save.hatchery||freshHatchery();
  if(hatchery.eggs.length>=HATCHERY_EGG_CAP)issues.push("Hatchery is full (2 eggs maximum).");

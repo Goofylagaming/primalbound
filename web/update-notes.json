@@ -1,9 +1,9 @@
 {
-  "title": "Show cloud recovery status — W26.3",
+  "title": "Recover a local account save while offline — W26.4",
   "notes": [
-    "The account panel now shows the configured point-in-time recovery window for the Preview cloud database.",
-    "Temporary databases keep their expiry warning, and JSON exports remain recommended for longer-term protection.",
-    "The account panel now loads when opened, reducing the game's initial download."
+    "When cloud saving is unavailable, the device-save menu can offer the last account save stored on this browser.",
+    "The local copy is checked before it can be loaded, and the game asks before replacing current device progress.",
+    "The current device save is backed up locally first. Loading the account copy does not change or upload to the cloud save."
   ],
-  "gameplay_manifest_sha256": "99e5e1db51dbaad6f33773e8738f0dc2d81b84a26c84dd165edd9de0e79d2e1b"
+  "gameplay_manifest_sha256": "24da2f4219df3a73b10a9e1e9ed67ddc11d7f544af462093592b97396e7b4b03"
 }

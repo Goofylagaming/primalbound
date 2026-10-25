@@ -600,9 +600,13 @@ Findings:
 
 - [ ] Daily recovery/rest concept.
 - [ ] Daily objectives where they add value.
+- [ ] If World adopts login rewards, use the Web rule: **7-day cycle, one claim per AEST day, missed days never reset or skip the sequence**.
+- [ ] Keep login rewards resource/utility based; do not lock exclusive creatures or mandatory power behind attendance.
+- [ ] Use the shared fixed **AEST (UTC+10)** reset convention for equivalent World daily/weekly systems unless World later becomes region/server-time authoritative.
 - [ ] Avoid excessive daily-login pressure.
 - [ ] Keep repeatable activities supplementary to exploration.
 - [ ] Protect against clock manipulation if online rewards matter.
+- [ ] Do not copy Web's stamina timer literally into World real-time combat; adapt pacing to the activity.
 
 ---
 
@@ -813,8 +817,8 @@ These are World-specific and do not need Web parity.
 
 ## Change log
 
-### 2026-10-25 — Web stamina & grind balance
-Web release `54cd0948`: stamina regeneration 5m → 2m; Titan stamina 12–24; Dungeon stamina 10/15/20/30/40/50; Biome Mastery thresholds 5/15/30/60/100; lower Daily/Weekly targets. Old Mastery claims migrate safely to the corresponding new tiers. No direct World implementation requirement added.
+### 2026-10-25 — Web daily rewards, AEST clock & grind balance
+Web release `46e21d22`: added a no-reset 7-day Daily Login Reward cycle; standardised Daily Login, Daily Contracts, Daily Camp Rest, Titan lockouts and Monday Weekly resets on fixed AEST (UTC+10); stamina regeneration 5m → 2m; Titan stamina 12–24; Dungeon stamina 10/15/20/30/40/50; Biome Mastery thresholds 5/15/30/60/100; lower Daily/Weekly targets. Old Mastery claims and matching legacy weekly progress migrate safely. World should copy the **forgiving/no-streak-reset philosophy and shared AEST convention only if it adopts equivalent timed systems**; do not copy browser stamina gating literally into real-time World combat.
 
 ### 2026-10-24 — reconciliation pass
 Compared the Notion/GitHub parity notes against current Web `997361d6` and World/Desktop M20 `3958f2f5`. Ticked verified World implementations, marked partial adaptations, and added M9–M20 milestone coverage.

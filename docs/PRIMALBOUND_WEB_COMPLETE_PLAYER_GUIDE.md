@@ -1,6 +1,6 @@
 # Primalbound Web — Complete Player Guide
 
-Current guide baseline: **Web branch `ai/primalbound-independent-web` at `54cd0948` (25 October 2026 balance release).**
+Current guide baseline: **Web branch `ai/primalbound-independent-web` at `46e21d22` (25 October 2026 daily rewards + balance release).**
 
 This guide explains the current browser game from first login to endgame. It covers the campaign, companions, growth, talents, equipment, sets, stamina, gathering, crafting, breeding, Sanctuary Missions, dungeons, Titans, mutations, DNA, hybrids, weekly/daily objectives, the Codex, Training Grounds and save/cloud systems.
 
@@ -28,7 +28,7 @@ If you are brand new:
 7. From **Expedition Tier 2 (stage 1,001+)**, farm **Mutant Guardians** for full equipment sets and first-clear DNA.
 8. Send reserve dinosaurs on **Sanctuary Missions** so your inactive collection keeps earning supplies.
 9. Use **Training Grounds** before spending resources if you want to compare packs against a difficult stage.
-10. Check **Daily Hunting Contracts, Weekly Field Contracts and Journey rewards** regularly.
+10. Claim your **Daily Login Reward**, and check Daily Hunting Contracts, Weekly Field Contracts and Journey rewards regularly.
 
 The main progression loop is:
 
@@ -115,9 +115,20 @@ Used for:
 - Titan Hunts.
 
 Recovery:
-- Daily Rest: **+35**, once per UTC day.
+- Daily Rest: **+35**, once per **AEST (UTC+10) day**.
 - Herb Tonic: **+25**, costs **8 Herbs + 250 Bones**, 30-minute cooldown.
 - Crafted Field Tonics: also **+25** and use the same 30-minute tonic cooldown.
+
+## Game reset clock
+
+Timed daily/weekly progression uses a fixed **AEST (GMT+10 / UTC+10)** clock:
+- daily login rewards reset at 00:00 AEST;
+- Daily Hunting Contracts reset at 00:00 AEST;
+- Daily Camp Rest resets at 00:00 AEST;
+- Titan daily victory lockouts reset at 00:00 AEST;
+- Weekly Field Contracts reset Monday at 00:00 AEST.
+
+This clock does **not** move for daylight saving.
 
 ---
 
@@ -738,7 +749,7 @@ A Titan has **3 power phases**.
 Rules:
 - costs stamina;
 - Titan cost is now deliberately capped: biomes 1–4 cost 12, 5–8 cost 15, 9–12 cost 18, 13–16 cost 21, and 17–20 cost 24 stamina;
-- one successful Titan victory per biome per UTC day;
+- one successful Titan victory per biome per **AEST (UTC+10) day**;
 - failed attempts can be retried if you have stamina;
 - victory gives Bones, Prime and Shards.
 
@@ -1096,10 +1107,38 @@ Once a mission is complete, collect it instead.
 
 ---
 
+# 29. Daily Login Rewards
+
+Primalbound now has a **7-day login reward cycle**.
+
+Rules:
+- one reward can be claimed per **AEST (UTC+10) calendar day**;
+- the game day changes at **00:00 AEST**;
+- missing a day **does not reset the cycle**;
+- missing several days does not skip rewards — you simply continue from the next unclaimed day;
+- after Day 7, the cycle returns to Day 1;
+- login rewards contain normal game resources only, not exclusive dinosaurs or permanent paid-style power.
+
+| Day | Reward |
+|---:|---|
+| 1 | 500 Bones |
+| 2 | 8 Herbs |
+| 3 | 12 Stone |
+| 4 | 3 Prime Essence |
+| 5 | 5 Mutation Shards |
+| 6 | 1,000 Bones + 10 Herbs + 15 Stone |
+| 7 | 2,000 Bones + 6 Prime Essence + 10 Mutation Shards |
+
+The claim panel appears on the **Outpost overview**.
+
+Primalbound deliberately uses **AEST (GMT+10 / UTC+10)** as a fixed game clock, so daily resets do not move with daylight saving.
+
+---
+
 # 29. Daily Hunting Contracts
 
 Reset:
-- **00:00 UTC**
+- **00:00 AEST (UTC+10)**
 
 Current daily tasks:
 
@@ -1119,10 +1158,10 @@ The 3-win and 10-win tasks can both be completed in the same day.
 
 ---
 
-# 30. Weekly Field Contracts
+# 31. Weekly Field Contracts
 
 Reset:
-- **Monday 00:00 UTC**
+- **Monday 00:00 AEST (UTC+10)**
 
 You do not need to accept them first. Valid actions automatically progress the current week's board.
 
@@ -1165,11 +1204,11 @@ Reward:
 - 8 Prime
 - 10 Shards
 
-Unclaimed weekly rewards expire when the board resets.
+Unclaimed weekly rewards expire when the board resets. Primalbound uses a fixed **AEST / UTC+10 game clock** for these reset systems; it does not shift for daylight saving.
 
 ---
 
-# 31. Journey Journal
+# 32. Journey Journal
 
 The Journey Journal contains **30 permanent milestones** across five chapters:
 
@@ -1224,7 +1263,7 @@ You can pin one Journey objective to your Outpost.
 
 ---
 
-# 32. Creature Codex
+# 33. Creature Codex
 
 The Codex tracks the current species roster.
 
@@ -1252,7 +1291,7 @@ These Codex milestone markers are currently informational rather than separate p
 
 ---
 
-# 33. Genetic Laboratory and boss DNA
+# 34. Genetic Laboratory and boss DNA
 
 Mutant Guardian first clears can provide **boss-specific DNA**.
 
@@ -1274,7 +1313,7 @@ The DNA type belongs to the specific mutant boss.
 
 ---
 
-# 34. Hybrids
+# 35. Hybrids
 
 Hybrids are created in the Genetic Lab, not through normal breeding.
 
@@ -1295,7 +1334,7 @@ Once evolved, hybrids:
 
 ---
 
-# 35. Training Grounds
+# 36. Training Grounds
 
 Training Grounds are free practice simulations.
 
@@ -1329,7 +1368,7 @@ Training is one of the best ways to decide whether a new pack or gear setup is a
 
 ---
 
-# 36. Saves and cloud accounts
+# 37. Saves and cloud accounts
 
 Primalbound supports device saves and cloud-account progress where the cloud service is available.
 
@@ -1371,7 +1410,7 @@ Browser local storage belongs to the website address. If Primalbound moves to a 
 
 ---
 
-# 37. Legacy screen
+# 38. Legacy screen
 
 Legacy currently contains:
 - lifetime milestone summary;
@@ -1383,7 +1422,7 @@ VIP/supporter purchases are **not currently enabled**.
 
 ---
 
-# 38. Recommended progression path
+# 39. Recommended progression path
 
 ## Very early game — stages 1–50
 
@@ -1460,7 +1499,7 @@ Use:
 
 ---
 
-# 39. If you are stuck on a stage
+# 40. If you are stuck on a stage
 
 Use this checklist in order.
 
@@ -1508,7 +1547,7 @@ Compare packs without spending anything.
 
 ---
 
-# 40. Common mistakes
+# 41. Common mistakes
 
 ## Using only one strong dinosaur
 Pack systems reward having a proper team.
@@ -1554,7 +1593,7 @@ Export the JSON first.
 
 ---
 
-# 41. Best current ways to increase power
+# 42. Best current ways to increase power
 
 If the goal is simply **get stronger**, roughly prioritise:
 
@@ -1577,7 +1616,7 @@ There is no single mandatory build. Different roles and sets solve different pro
 
 ---
 
-# 42. Quick farming reference
+# 43. Quick farming reference
 
 ## Need Bones?
 - Fossil Excavation
@@ -1632,7 +1671,7 @@ There is no single mandatory build. Different roles and sets solve different pro
 
 ---
 
-# 43. Final advice
+# 44. Final advice
 
 Primalbound rewards **multiple progression systems working together**.
 

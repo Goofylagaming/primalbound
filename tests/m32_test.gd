@@ -15,6 +15,29 @@ func _ready() -> void:
 	check(event == M32Catalog.event_for_map(0) and int(event.map_id) == 0 and int(event.tier) == 1, "regional event identity is deterministic for a visited map")
 	check(str(event.id) in M32Catalog.EVENT_IDS and M32Catalog.event_reward(str(event.id), 1).has("bones"), "regional events use the locked event catalog and existing Bones/material rewards")
 	check(FieldGuideCatalog.valid_id(str(event.get("species_id", ""))) and "tracks" in event.get("research_events", []), "rare herd events connect stable species IDs to Living Bestiary track research")
+	var observed_event_ids: Dictionary = {}
+	for map_id in range(M32Catalog.MAX_MAP_ID + 1):
+		var definition := M32Catalog.event_for_map(map_id)
+		observed_event_ids[str(definition.get("id", ""))] = true
+	check(M32Catalog.EVENT_IDS.size() == M32Catalog.EVENT_NAMES.size() and observed_event_ids.size() == M32Catalog.EVENT_IDS.size(), "all ten regional event families are reachable across the World map catalog")
+	check(M32State.normalize_map_ids([0.0, 72.0, 72, -1.0, 1.5]) == [0, 72], "JSON-number map IDs retain valid event completion records after reload")
+	var families_valid := true
+	for event_id in M32Catalog.EVENT_IDS:
+		families_valid = families_valid and observed_event_ids.has(event_id)
+		var reward := M32Catalog.event_reward(event_id, 1)
+		families_valid = families_valid and M32State._valid_reward(reward)
+	check(families_valid, "all regional event families have reachable definitions and valid existing-economy rewards")
+	var nest_found := false
+	var storm_found := false
+	var bestiary_found := false
+	for map_id in range(M32Catalog.MAX_MAP_ID + 1):
+		var definition := M32Catalog.event_for_map(map_id)
+		match str(definition.get("id", "")):
+			"nest_track_chain":
+				nest_found = FieldGuideCatalog.valid_id(str(definition.get("species_id", ""))) and "tracks" in definition.get("research_events", [])
+			"severe_storm": storm_found = "storm" in str(definition.get("description", "")).to_lower()
+			"bestiary_sighting": bestiary_found = FieldGuideCatalog.valid_id(str(definition.get("species_id", ""))) and "seen" in definition.get("research_events", [])
+	check(nest_found and storm_found and bestiary_found, "new nest, severe-storm and rare Bestiary events grant the right research context")
 	state.map_visits = [0]
 	var token := state.event_token(0)
 	var stale_event := state.claim_regional_event(0, "stale-review")

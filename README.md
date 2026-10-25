@@ -1,3 +1,15 @@
+# Primalbound World M36.4
+
+- Discover three more optional regional events across the visited World map: Rare Nest / Track Chain, Severe Storm and Rare Bestiary Sighting. Events remain deterministic, non-expiring and claimable once per map.
+- New rewards use the existing Bones and physical-material economy. Nest and Bestiary events add the matching sighting or track evidence to the Living Bestiary; no event grants DNA, Prime Essence or Mutation Shards.
+- Fixed regional event completion IDs after JSON reload so already resolved events stay resolved after restarting the game.
+- The pause panel stays within the visible screen, with scrolling for its lower options on small or portrait windows.
+- Existing event claims and campaign saves remain valid. M36.4 adds no campaign save-schema change.
+
+Read docs/PLAYTEST_M36_4.md for the added event families, repeat-claim protection and full source/packaged Windows verification.
+
+---
+
 # Primalbound World M36.3
 
 - Melee, ranged and magic impacts now each have a distinct sound cue. Raising shield guard, releasing a ranged shot and casting a spell also have their own cues.

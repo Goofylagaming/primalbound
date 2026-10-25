@@ -4,6 +4,7 @@ var atlas_panel: PanelContainer
 var atlas: AtlasCanvas
 var atlas_details: Label
 var atlas_travel: Button
+var pause_scroll: ScrollContainer
 var region_label: Label
 var purse: Label
 var service_status: Label
@@ -86,8 +87,26 @@ func setup(world: Node) -> void:
 	modal.visibility_changed.connect(_on_service_modal_visibility_changed)
 	modal_content=_column(modal)
 	pause_panel=_center_panel(Vector2(440,600))
+	pause_panel.custom_minimum_size=Vector2.ZERO
+	pause_panel.clip_contents=true
+	_layout_pause_panel()
+	get_viewport().size_changed.connect(_layout_pause_panel)
 	pause_panel.hide()
-	pause_menu=_column(pause_panel)
+	var pause_viewport:=Control.new()
+	pause_viewport.name="PauseMenuViewport"
+	pause_viewport.custom_minimum_size=Vector2.ONE
+	pause_panel.add_child(pause_viewport)
+	pause_scroll=ScrollContainer.new()
+	pause_scroll.name="PauseMenuScroll"
+	pause_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pause_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	pause_scroll.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_AUTO
+	pause_scroll.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	pause_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	pause_viewport.add_child(pause_scroll)
+	pause_menu=_column(pause_scroll)
+	pause_menu.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	pause_menu.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	var menu:=pause_menu
 	_label(menu,"EXPEDITION PAUSED",21,PrimalPalette.AMBER)
 	_button(menu,"Resume",toggle_pause)
@@ -117,6 +136,16 @@ func _center_panel(dimensions: Vector2) -> PanelContainer:
 	panel.add_theme_stylebox_override("panel",_style(Color("18251f")))
 	panel.anchor_left=0.5;panel.anchor_right=0.5;panel.anchor_top=0.5;panel.anchor_bottom=0.5
 	return panel
+
+func _layout_pause_panel()->void:
+	if not is_instance_valid(pause_panel):return
+	var viewport_size:=get_viewport().get_visible_rect().size
+	var panel_width:=maxf(1.0,minf(680.0,viewport_size.x-24.0))
+	var panel_height:=maxf(1.0,minf(960.0,viewport_size.y-24.0))
+	pause_panel.offset_left=-panel_width*0.5
+	pause_panel.offset_right=panel_width*0.5
+	pause_panel.offset_top=-panel_height*0.5
+	pause_panel.offset_bottom=panel_height*0.5
 
 func _build_atlas() -> void:
 	atlas_panel=_center_panel(Vector2(1190,624))
@@ -342,6 +371,8 @@ func toggle_pause() -> void:
 	if atlas_panel.visible:
 		atlas_panel.hide()
 	super.toggle_pause()
+	if pause_panel.visible and is_instance_valid(pause_scroll):
+		pause_scroll.scroll_vertical=0
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo: return

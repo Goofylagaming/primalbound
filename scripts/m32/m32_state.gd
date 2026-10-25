@@ -20,8 +20,10 @@ static func normalize_map_ids(raw: Variant) -> Array:
 	if not raw is Array:
 		return result
 	for value in raw:
-		if value is int and value >= 0 and value <= M32Catalog.MAX_MAP_ID and value not in result:
-			result.append(value)
+		# JSON numbers reload as floats in Godot. Keep integral map IDs so event
+		# completion ledgers remain authoritative after a separate-process load.
+		if MissionLodgeState.integer(value, 0, M32Catalog.MAX_MAP_ID) and int(value) not in result:
+			result.append(int(value))
 	result.sort()
 	return result
 

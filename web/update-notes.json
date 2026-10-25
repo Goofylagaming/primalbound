@@ -1,9 +1,9 @@
 {
-  "title": "Filter the Creature Codex by gene — W22.3B",
+  "title": "Show mutations in the Creature Codex — W22.3C",
   "notes": [
-    "The Creature Codex now filters owned species by Apex Instinct, Ancient Hide or Adaptive Nature.",
-    "The gene filter combines with search, status, diet and group filters and uses the same pass-on gene pools shown on species cards.",
-    "This is a read-only Codex tool; genetics, breeding odds, progression and existing saves are unchanged."
+    "Owned species cards now list their recorded mutations, existing effects and unique owned-dinosaur carrier counts.",
+    "Filter the Creature Codex by mutation and combine it with search, status, diet, group and pass-on gene filters.",
+    "This is a read-only Codex tool; mutation effects, breeding, progression, resources and existing saves are unchanged."
   ],
-  "gameplay_manifest_sha256": "4be0c0cf7a76dd18ccddc316c8afd6f4cd1c672085e7b57f7b59ab5e6decc641"
+  "gameplay_manifest_sha256": "673fd983e753f78ad60f43c6b5873ea91bf5abc06d57fe4f40320a47a9c1107b"
 }

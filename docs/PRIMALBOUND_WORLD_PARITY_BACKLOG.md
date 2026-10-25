@@ -150,6 +150,7 @@ Findings:
 - [x] Add track/nest/study discoveries.
 - [ ] 🟡 **Partial:** Add mutant-form discovery. — M19 has a Mutant research event hook, but World mutant encounters are not implemented.
 - [ ] Optional journal completion rewards such as titles/cosmetics rather than raw power.
+- [ ] Surface inherited/pass-on gene profiles and an owned-species-by-gene filter in Field Guide entries, adapted to World lineage/research records. — Web W22.3A/B adds read-only gene effects, unique carrier counts, and filtering; review for World, but do not mark complete before implementation and tests.
 - [x] Make journal usable while travelling, not only at the Outpost.
 
 ### Web-only / developer-facing
@@ -816,6 +817,9 @@ These are World-specific and do not need Web parity.
 ---
 
 ## Change log
+
+### 2026-10-25 — W22.3A/B Creature Codex gene profiles and filters
+Web releases merged at `d8ed9469a170024cd584207dc4e287794a1e0f00` and `64899fc1f42d17ec2ef3779ebbe1b3c15882062c`: owned species Codex cards expose inherited/pass-on gene profiles, effects, and unique owned-carrier counts; the Codex can filter owned species by gene while preserving other filters. This is read-only UI and does not change breeding odds, genes, saves or balances. Consider adapting a Field Guide profile and filter for World alongside M23 lineage; the World feature remains unimplemented.
 
 ### 2026-10-25 — Web daily rewards, AEST clock & grind balance
 Web release `46e21d22`: added a no-reset 7-day Daily Login Reward cycle; standardised Daily Login, Daily Contracts, Daily Camp Rest, Titan lockouts and Monday Weekly resets on fixed AEST (UTC+10); stamina regeneration 5m → 2m; Titan stamina 12–24; Dungeon stamina 10/15/20/30/40/50; Biome Mastery thresholds 5/15/30/60/100; lower Daily/Weekly targets. Old Mastery claims and matching legacy weekly progress migrate safely. World should copy the **forgiving/no-streak-reset philosophy and shared AEST convention only if it adopts equivalent timed systems**; do not copy browser stamina gating literally into real-time World combat.

@@ -1,8 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {staminaFresh,settleStamina,staminaNextIn,repeatStage,canAutoAdvance,autoJourneyNext,creditDaily,claimDaily,todayKey} from "../src/progression.js";
+import {staminaFresh,settleStamina,staminaNextIn,repeatStage,canAutoAdvance,autoJourneyNext,creditDaily,claimDaily,todayKey,clearedCampaignStage,hasClearedCampaignStage} from "../src/progression.js";
 import {newSave,restore,encounters,species} from "../src/game.js";
 const minute=60*1000;
+
+test("campaign clear gates use completed stages, not the next playable stage",()=>{
+ assert.equal(clearedCampaignStage(1),0);assert.equal(clearedCampaignStage(10),9);assert.equal(clearedCampaignStage(1001),1000);
+ assert.equal(hasClearedCampaignStage(10,9),true);assert.equal(hasClearedCampaignStage(10,10),false);
+ assert.equal(hasClearedCampaignStage(1000,1000),false);assert.equal(hasClearedCampaignStage(1001,1000),true);
+ for(const frontier of [0,-1,NaN,Infinity,1.5])assert.equal(clearedCampaignStage(frontier),0);
+ for(const stage of [0,-1,NaN,Infinity,1.5])assert.equal(hasClearedCampaignStage(1001,stage),false);
+});
 
 test("all 10000 stages remain present and unique",()=>{
  assert.equal(encounters.length,10000);

@@ -31,7 +31,7 @@ test('crafting unlocks require skill level and stage, with no spend on failure',
  const s=rich();assert.equal(startCrafting(s,'bone-kit',1,now).ok,false);
  s.campSkills.skills.crafting.xp=xpForLevel(20);
  assert.equal(startCrafting(s,'iron-kit',1,now).ok,false);
- s.stage=10;assert.equal(startCrafting(s,'emblem-kit',1,now).ok,true);
+ s.stage=11;assert.equal(startCrafting(s,'emblem-kit',1,now).ok,true);
  s.bones=0;assert.equal(startCrafting(s,'field-tonic',1,now).ok,false);
 });
 test('cancellation refunds all materials once without experience or partial output',()=>{
@@ -51,7 +51,7 @@ test('crafting preserves existing global camp upgrades and awards each new tier 
  assert.equal(restore(done.save).idle.claws,22);
 });
 test('gear outputs are unique and not destroyed when storage fills before collection',()=>{
- const s=rich(),a=startCrafting(s,'flint-kit',5,now);
+ const s=rich();s.stage=2;const a=startCrafting(s,'flint-kit',5,now);
  const full={...a.save,inventory:{...a.save.inventory,items:Array.from({length:120},(_,i)=>({uid:'full-'+i,baseId:'flint-fangs',level:1}))}};
  assert.equal(collectCrafting(full,a.job.id,a.job.readyAt).ok,false);assert.equal(full.workshop.job.id,a.job.id);
  const space={...full,inventory:{...full.inventory,items:full.inventory.items.slice(0,115)}};

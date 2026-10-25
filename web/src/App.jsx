@@ -325,7 +325,7 @@ export default function App(){
  }
  function enterChallenge(dungeonId){
    const outcome=enterDungeon(save,dungeonId,packPower,Date.now());
-    const loot=outcome.ok?rollDungeonLoot(outcome.challenge,outcome.victory):[];
+    const loot=outcome.ok?rollDungeonLoot(outcome.challenge,outcome.victory,Math.random,Date.now(),Math.max(0,save.stage-1)):[];
    if(!outcome.ok){showMessage(outcome.reason);return outcome;}
    setSave(current=>{const latest=enterDungeon(current,dungeonId,packPower,Date.now());return latest.ok?awardGear(latest.save,loot):current;});
    showMessage(outcome.victory?"Ancient guardian defeated!"+(loot.length?" Gear found!":""):"Your pack reached floor "+outcome.floorsCleared+"/5.");

@@ -51,7 +51,7 @@ func _build_ui() -> void:
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(content)
 	var title := Label.new()
-	title.text = "PRIMALBOUND / M36.1"
+	title.text = "PRIMALBOUND / M36.3"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 28)
 	title.add_theme_color_override("font_color", Color("e0a13b"))

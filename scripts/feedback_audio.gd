@@ -9,11 +9,11 @@ var step_clock := 0.0
 var world: Node
 
 func _ready() -> void:
-	for kind in ["step","gather","craft","hit","heal","victory","click","hatch","expedition_return","prime_awaken","guardian_telegraph","mutant_phase","mutant_special"]:
+	for kind in ["step","gather","craft","hit","heal","victory","click","hatch","expedition_return","prime_awaken","guardian_telegraph","mutant_phase","mutant_special","melee_hit","ranged_hit","magic_hit","melee_ability","ranged_ability","magic_ability"]:
 		sounds[kind] = synthesize(kind)
 
 func synthesize(kind: String) -> AudioStreamWAV:
-	var duration: float = {"step":0.10,"gather":0.22,"craft":0.5,"hit":0.16,"heal":0.55,"victory":0.9,"click":0.07,"hatch":0.75,"expedition_return":0.8,"prime_awaken":1.0,"guardian_telegraph":0.34,"mutant_phase":0.62,"mutant_special":0.4}.get(kind,0.15)
+	var duration: float = {"step":0.10,"gather":0.22,"craft":0.5,"hit":0.16,"heal":0.55,"victory":0.9,"click":0.07,"hatch":0.75,"expedition_return":0.8,"prime_awaken":1.0,"guardian_telegraph":0.34,"mutant_phase":0.62,"mutant_special":0.4,"melee_hit":0.13,"ranged_hit":0.16,"magic_hit":0.32,"melee_ability":0.3,"ranged_ability":0.24,"magic_ability":0.48}.get(kind,0.15)
 	var rate := 22050
 	var samples := int(duration*rate)
 	var bytes := PackedByteArray()
@@ -43,6 +43,12 @@ func synthesize(kind: String) -> AudioStreamWAV:
 			"guardian_telegraph": value = sin(t*TAU*(180-70*fraction))*0.26
 			"mutant_phase": value = (sin(t*TAU*230)+sin(t*TAU*345))*0.17
 			"mutant_special": value = sin(t*TAU*(280-110*fraction))*0.24
+			"melee_hit": value = filtered*0.42 + sin(t*TAU*(210-115*fraction))*0.24
+			"ranged_hit": value = filtered*0.32 + sin(t*TAU*(920-620*fraction))*0.25
+			"magic_hit": value = (sin(t*TAU*(670+fraction*310))+sin(t*TAU*(1005+fraction*450))*0.4)*0.18
+			"melee_ability": value = (sin(t*TAU*(145+fraction*95))+sin(t*TAU*(218+fraction*145))*0.48)*0.2
+			"ranged_ability": value = filtered*0.38 + sin(t*TAU*(610-280*fraction))*0.25
+			"magic_ability": value = (sin(t*TAU*(420+fraction*720))+sin(t*TAU*(630+fraction*1080))*0.42)*0.19
 		bytes.encode_s16(i*2,int(clampf(value*envelope,-1,1)*20000))
 	var stream := AudioStreamWAV.new()
 	stream.format = AudioStreamWAV.FORMAT_16_BITS

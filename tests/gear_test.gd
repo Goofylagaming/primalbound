@@ -116,6 +116,8 @@ func run() -> void:
 		if world.ready_for_play: break
 	check(world.ready_for_play and world.testing,"M7 boots with real saves isolated")
 	if not world.ready_for_play: get_tree().quit(1);return
+	var audio_events:Array[String]=[]
+	world.audio.cue_played.connect(func(kind:String):audio_events.append(kind))
 	var s:=world.fstate as GearState
 	var player:=world.player as GearPlayer
 	var visual:=player._visual_root as GearVisual
@@ -190,6 +192,7 @@ func run() -> void:
 	player.rotation.y=0;player.combat_target=null
 	player.guard=100;player.health=100
 	check(player.set_guard(true),"shield can enter guard without selecting an enemy")
+	check(audio_events.has("melee_ability"),"raising the shield plays the melee ability cue")
 	player.take_damage(20,enemy)
 	check(player.guarding and is_equal_approx(player.health,100-20*0.55*0.85),"frontal hit reduced by guard then armour, without forcing auto-attack")
 	check(player.blocked_hits==1 and player.guard==86,"successful block spends guard once")
@@ -221,10 +224,12 @@ func run() -> void:
 	check(get_tree().paused and not player.guarding,"pause releases guard to avoid stuck held input")
 	world.hud.toggle_pause();await frames(2)
 	player.attack_cooldown=0;enemy.global_position=player.global_position+Vector3(0,0,-2);enemy.health=1000
+	var melee_hits_before:=audio_events.count("melee_hit")
 	player.attack(enemy);await frames(8)
 	check(visual.current_state=="sword" and enemy.health==1000,"sword swing winds up before its hit")
 	await frames(16)
 	check(enemy.health<1000 and is_equal_approx(1000-enemy.health,s.attack_damage()),"sword hit applies equipment damage exactly once")
+	check(audio_events.count("melee_hit")==melee_hits_before+1,"confirmed sword damage plays the melee impact cue")
 	player.cancel_action();enemy.engaged=false
 	world.enemies.erase(enemy);enemy.free()
 	world.companion.set_physics_process(true)

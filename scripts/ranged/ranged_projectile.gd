@@ -39,6 +39,8 @@ func _physics_process(delta:float)->void:
   else:
    target.take_damage(damage,false)
    if source_state!=null:source_state.award_ranged_hit()
+   var feedback:=flight_world.get("audio") as FeedbackAudio
+   if is_instance_valid(feedback):feedback.play("ranged_hit")
   _retire();return
  global_position=next;remaining-=step
  if remaining<=0:_retire()

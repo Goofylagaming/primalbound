@@ -1,3 +1,13 @@
+# Primalbound World M36.3
+
+- Melee, ranged and magic impacts now each have a distinct sound cue. Raising shield guard, releasing a ranged shot and casting a spell also have their own cues.
+- The cues use the existing Effects volume and mute settings. Sound captions identify each hit and ability, including when audio is muted.
+- M36.3 keeps schema-330 campaign progress, local profiles, recovery points, M35 preferences, offline play and gated cloud sync. It does not migrate or reset existing saves.
+
+Read docs/PLAYTEST_M36_3.md for combat-cue checks and full source/packaged Windows verification.
+
+---
+
 # Primalbound World M36.2
 
 - The Low graphics startup check now applies the actual Low preset before Mosswatch loads.

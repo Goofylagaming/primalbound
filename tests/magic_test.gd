@@ -60,17 +60,22 @@ func run()->void:
   if world.ready_for_play:break
  check(world.ready_for_play and world.testing,"M17 world boots in isolated test mode")
  if world.ready_for_play:
+  var audio_events:Array[String]=[]
+  world.audio.cue_played.connect(func(kind:String):audio_events.append(kind))
   var ms:=world.fstate as MagicState
   ms.loadout.main="m01_wand";ms.loadout.off="m01_grimoire";world.player.sync_equipment()
   check(world.player is MagicPlayer and world.hud is MagicHUD,"M17 uses Magic player and Spellbook HUD")
   check((world.player._visual_root as GearVisual).rendered_slots.has("main"),"magic weapon has visible attached model")
   var enemy:=FrontierEnemy.new();enemy.adventure=world;enemy.configured_hp=250;enemy.position=world.player.global_position+Vector3(0,0,-5)
   world.zone_root.add_child(enemy);enemy.set_physics_process(false);world.enemies.append(enemy)
-  var hp:=enemy.health;check(world.cast_spell("s01_0",enemy),"direct spell casts at a target")
+  var hp:=enemy.health;var ability_before:=audio_events.count("magic_ability");var impact_before:=audio_events.count("magic_hit")
+  check(world.cast_spell("s01_0",enemy),"direct spell casts at a target")
+  check(audio_events.count("magic_ability")==ability_before+1,"casting a spell plays the magic ability cue")
   for _i in range(120):
    await frames(1)
    if enemy.health<hp:break
   check(enemy.health<hp,"magic projectile applies damage")
+  check(audio_events.count("magic_hit")==impact_before+1,"confirmed spell impact plays the magic hit cue")
   world.player.health=50;check(world.cast_spell("s01_3",null) and world.player.health>50,"healing spell restores explorer health")
   check(world.cast_spell("s01_2",null) and ms.ward_points>0,"ward spell creates absorb shield")
   ms.magic_xp=maxi(ms.magic_xp,144);ms.spell_mastery["s01_0"]=maxi(64,int(ms.spell_mastery.get("s01_0",0)));ms.arcane_components()["Aetherglass"]=maxi(2,int(ms.arcane_components().get("Aetherglass",0)))

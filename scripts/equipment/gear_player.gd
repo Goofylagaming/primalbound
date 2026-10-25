@@ -31,6 +31,7 @@ func set_guard(held: bool) -> bool:
 		guarding=false
 		if is_instance_valid(_visual_root): (_visual_root as GearVisual).set_guard(false)
 		return true
+	var was_guarding:=guarding
 	if guard_broken>0 or guard<10 or not state is GearState or (state as GearState).shield_block()<=0: return false
 	if not is_instance_valid(adventure) or adventure.transitioning or get_tree().paused: return false
 	if adventure.hud.modal.visible or adventure.hud.atlas_panel.visible or adventure.hud.gear_panel.visible: return false
@@ -38,7 +39,13 @@ func set_guard(held: bool) -> bool:
 	if is_instance_valid(combat_target): face_point(combat_target.global_position)
 	guarding=true
 	(_visual_root as GearVisual).set_guard(true)
+	if not was_guarding and is_instance_valid(adventure) and is_instance_valid(adventure.audio):adventure.audio.play("melee_ability")
 	return true
+
+func resolve_combat_hit(target:Node3D)->void:
+	if not is_instance_valid(target) or bool(target.get("dead")):return
+	super.resolve_combat_hit(target)
+	if is_instance_valid(adventure) and is_instance_valid(adventure.audio):adventure.audio.play("melee_hit")
 
 func cancel_action() -> void:
 	set_guard(false)

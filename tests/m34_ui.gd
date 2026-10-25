@@ -35,6 +35,16 @@ func run()->void:
 	var result:=world.growth_action("prime","ember",0,"invalid")
 	check(not bool(result.get("ok",false)),"invalid Prime action cannot award an awakening cue")
 	check(world.audio.sounds.has("hatch") and world.audio.sounds.has("expedition_return") and world.audio.sounds.has("prime_awaken") and world.audio.sounds.has("guardian_telegraph") and world.audio.sounds.has("mutant_phase"),"event cues are present without changing their visual telegraphs or save state")
+	var combat_cues:Array[String]=["melee_hit","ranged_hit","magic_hit","melee_ability","ranged_ability","magic_ability"]
+	var observed_cues:Array[String]=[]
+	world.audio.cue_played.connect(func(kind:String):observed_cues.append(kind))
+	var played_before:=world.audio.played_count
+	world.audio.set_muted(true)
+	for cue in combat_cues:
+		check(world.audio.sounds.has(cue),"distinct combat cue is registered: "+cue)
+		world.audio.play(cue)
+	world.audio.set_muted(false)
+	check(observed_cues==combat_cues and world.audio.played_count==played_before,"muted combat cues still reach captions without playing audio")
 	var workshop:=world.fstate as WorkshopState;var map_key:=str(workshop.workshop_meta.keys()[0]);var completed:Array=workshop.workshop_meta[map_key].completed
 	world._track_workshop_completions()
 	for child in world.audio.get_children():

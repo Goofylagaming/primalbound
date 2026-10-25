@@ -63,7 +63,13 @@ func _on_audio_cue(kind: String) -> void:
 		"prime_awaken": "Prime awakened",
 		"guardian_telegraph": "Guardian attack warning",
 		"mutant_phase": "Guardian phase changed",
-		"mutant_special": "Guardian special attack"
+		"mutant_special": "Guardian special attack",
+		"melee_hit": "Melee strike",
+		"ranged_hit": "Ranged hit",
+		"magic_hit": "Magic impact",
+		"melee_ability": "Shield guard raised",
+		"ranged_ability": "Ranged shot released",
+		"magic_ability": "Spell cast"
 	}
 	if not captions.has(kind):
 		return

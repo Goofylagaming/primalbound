@@ -7,10 +7,10 @@ func _ready() -> void:
 	name = "PrimalboundWorldM36"
 	if is_instance_valid(hud):
 		for label in hud.root_control.find_children("*", "Label", true, false):
-			if label.text == "PRIMALBOUND / M36":
-				label.text = "PRIMALBOUND / M36.1"
+			if label.text in ["PRIMALBOUND / M36", "PRIMALBOUND / M36.1", "PRIMALBOUND / M36.2"]:
+				label.text = "PRIMALBOUND / M36.3"
 		if hud.has_method("set_status"):
-			hud.call("set_status", "M36.1 / companion progress and Lodge route trophies, with safe local profiles.")
+			hud.call("set_status", "M36.3 / distinct melee, ranged and magic combat feedback.")
 
 func _make_mission_save() -> MissionLodgeSave:
 	return M36Save.new()

@@ -100,6 +100,7 @@ func cast_spell(spell_id:String,target:Node3D=null)->bool:
  if type=="projectile" and not (player as MagicPlayer).clear_shot(target):
   player.emit_status("Spell path blocked by cover.");return false
  if not s.spend_cast(spell_id):return false
+ if is_instance_valid(audio):audio.play("magic_ability")
  var multiplier:=_spell_multiplier(d)
  match type:
   "projectile":
@@ -115,6 +116,7 @@ func cast_spell(spell_id:String,target:Node3D=null)->bool:
    for enemy in enemies.duplicate():
     if is_instance_valid(enemy) and not enemy.dead and enemy.global_position.distance_to(center)<=float(d.radius):
      enemy.take_damage(s.spell_damage(spell_id)*multiplier,false);hits+=1
+   if hits>0 and is_instance_valid(audio):audio.play("magic_hit")
    player.emit_status("%s struck %d target%s."%[d.name,hits,"" if hits==1 else "s"])
   "ward":
    s.add_ward(18.0+float(d.tier)*7.0);player.emit_status("%s raised a %d-point ward."%[d.name,int(18+int(d.tier)*7)])
@@ -136,7 +138,9 @@ func magic_impact(spell_id:String,target:Node3D)->void:
    if is_instance_valid(enemy) and enemy!=target and not enemy.dead:
     var current:=enemy.global_position.distance_to(target.global_position)
     if current<5.0 and current<distance:distance=current;best=enemy
-  if is_instance_valid(best):best.take_damage((fstate as MagicState).spell_damage(spell_id)*0.35,false)
+  if is_instance_valid(best):
+   best.take_damage((fstate as MagicState).spell_damage(spell_id)*0.35,false)
+   if is_instance_valid(audio):audio.play("magic_hit")
 
 func _make_raid_enemy(index:int)->FrontierRaidEnemy:
  if index%5==0:return MagicRaider.new()

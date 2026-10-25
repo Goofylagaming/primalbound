@@ -22,3 +22,4 @@ func resolve_combat_hit(target:Node3D)->void:
  adventure.zone_root.add_child(shot);shot.global_position=global_position+Vector3(0,1.0,0);shot.direction=(target.global_position+Vector3(0,1.0,0)-shot.global_position).normalized()
  if absf(shot.direction.dot(Vector3.UP))<0.99:shot.look_at(shot.global_position+shot.direction)
  target.engaged=true
+ if is_instance_valid(adventure) and is_instance_valid(adventure.audio):adventure.audio.play("ranged_ability")

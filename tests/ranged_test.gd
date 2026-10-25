@@ -81,6 +81,8 @@ func run()->void:
   if world.ready_for_play:break
  check(world.ready_for_play and world.fstate is RangedState and world.player is RangedPlayer,"M16 production scene boots")
  var s:=world.fstate as RangedState;var player:=world.player as RangedPlayer
+ var audio_events:Array[String]=[]
+ world.audio.cue_played.connect(func(kind:String):audio_events.append(kind))
  world.companion.set_physics_process(false)
  player.global_position=Vector3(-48,0.4,45);player.set_physics_process(false)
  var enemy:=FrontierEnemy.new();enemy.adventure=world;enemy.configured_hp=10000;enemy.display_name="Ranged test target";world.zone_root.add_child(enemy);enemy.global_position=player.global_position+Vector3(0,0,-8);enemy.home=enemy.global_position;enemy.set_physics_process(false)
@@ -91,11 +93,14 @@ func run()->void:
   check(visual.rendered_slots.has("main") and visual.rendered_slots.has("ammunition"),"weapon and quiver visible "+family)
   check(visual.weapon.name=="Ranged_"+family,"distinct family model "+family)
   var hp:=enemy.health;var ammo:=s.ammo_count();var xp:=s.ranged_xp
+  var ability_cues_before:=audio_events.count("ranged_ability");var hit_cues_before:=audio_events.count("ranged_hit")
   player.resolve_combat_hit(enemy)
   check(enemy.health==hp and s.ammo_count()==ammo-1,"damage waits for flight "+family)
+  check(audio_events.count("ranged_ability")==ability_cues_before+1,"released ranged shot plays its ability cue "+family)
   check(world.in_combat(),"projectile blocks saving/equipment changes")
   await frames(40)
   check(enemy.health<hp and s.ranged_xp==xp+8,"projectile impact awards ranged XP "+family)
+  check(audio_events.count("ranged_hit")==hit_cues_before+1,"confirmed projectile impact plays the ranged hit cue "+family)
  s.equip("r01_reed");player.sync_equipment();s.ammunition["01_arrow"]=30
  var hp:=enemy.health;player.resolve_combat_hit(enemy);enemy.position.x+=4;await frames(50);check(enemy.health==hp,"moving target can evade fixed trajectory");enemy.position.x-=4
  var wall:=StaticBody3D.new();wall.collision_layer=1;var collision:=CollisionShape3D.new();var shape:=BoxShape3D.new();shape.size=Vector3(4,4,1);collision.shape=shape;wall.add_child(collision);world.zone_root.add_child(wall);wall.global_position=player.global_position+Vector3(0,1,-4);await frames(3)

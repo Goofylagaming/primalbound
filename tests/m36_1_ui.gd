@@ -41,11 +41,12 @@ func run() -> void:
 	var companions_before := state.creatures.duplicate(true)
 	var training_before := state.growth_training_xp.duplicate(true)
 	var hud := world.hud as M36HUD
+	var current_release := str(ProjectSettings.get_setting("application/config/version")).trim_prefix("0.")
 	var has_point_release_title := false
 	for label in hud.root_control.find_children("*", "Label", true, false):
-		if str((label as Label).text) == "PRIMALBOUND / M36.1":
+		if str((label as Label).text) == "PRIMALBOUND / M" + current_release:
 			has_point_release_title = true
-	check(has_point_release_title, "the active World scene identifies the M36.1 point release")
+	check(has_point_release_title, "the active World scene identifies the current point release")
 	hud.open_field_guide()
 	var guide_text: Array[String] = []
 	for label in hud.modal.find_children("*", "Label", true, false):

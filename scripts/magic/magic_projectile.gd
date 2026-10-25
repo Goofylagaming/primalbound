@@ -89,6 +89,8 @@ func _physics_process(delta: float) -> void:
 			target.take_damage(damage, shooter)
 		else:
 			target.take_damage(damage, false)
+			var feedback:=magic_world.get("audio") as FeedbackAudio
+			if is_instance_valid(feedback):feedback.play("magic_hit")
 			if source_state != null:
 				source_state.magic_xp = mini(100000000, source_state.magic_xp + 4)
 				source_state.changed.emit()

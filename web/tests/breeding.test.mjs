@@ -32,6 +32,17 @@ test("breeding cannot occur between different diets or juvenile parents",()=>{
  const juvenile={...s,dinos:s.dinos.map(d=>d.id==="raptor"?{...d,level:24}:d)};
  assert.match(breedEgg(juvenile,"rex","raptor",species,now).reason,/25%/);
 });
+test("breeding blocks parent-child, sibling and first-cousin pairings from saved lineage",()=>{
+ const s=parents(),rex=s.dinos.find(d=>d.id==="rex");
+ const offspring=(id,parents=[])=>({...rex,id,name:id,speciesId:"rex",parents,level:50,generation:2});
+ const parentChild={...s,dinos:[...s.dinos,offspring("bred-child",["rex"])]};
+ assert.match(breedEgg(parentChild,"rex","bred-child",species,now).reason,/close ancestry/);
+ const siblings={...s,dinos:[...s.dinos,offspring("bred-sibling-a",["rex","raptor"]),offspring("bred-sibling-b",["rex","raptor"])]};
+ assert.match(breedEgg(siblings,"bred-sibling-a","bred-sibling-b",species,now).reason,/close ancestry/);
+ const cousins={...s,dinos:[...s.dinos,offspring("bred-shared-grandparent"),offspring("bred-parent-a",["bred-shared-grandparent"]),offspring("bred-parent-b",["bred-shared-grandparent"]),offspring("bred-cousin-a",["bred-parent-a","bred-other-a"]),offspring("bred-cousin-b",["bred-parent-b","bred-other-b"])]};
+ assert.match(breedEgg(cousins,"bred-cousin-a","bred-cousin-b",species,now).reason,/close ancestry/);
+ assert.equal(breedEgg(s,"rex","raptor",species,now,()=>.2).ok,true,"unrelated compatible founders remain breedable");
+});
 test("breeding requires crafting resources; parent cooldown blocks repeat breeding",()=>{
  const s=parents();
  const broke={...s,bones:5};

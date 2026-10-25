@@ -1,0 +1,1664 @@
+# Primalbound Web — Complete Player Guide
+
+Current guide baseline: **Web branch `ai/primalbound-independent-web` at `4e1e653` (25 October 2026 guide review).**
+
+This guide explains the current browser game from first login to endgame. It covers the campaign, companions, growth, talents, equipment, sets, stamina, gathering, crafting, breeding, Sanctuary Missions, dungeons, Titans, mutations, DNA, hybrids, weekly/daily objectives, the Codex, Training Grounds and save/cloud systems.
+
+> Primalbound Web changes regularly. If the live game and this guide disagree, the live game UI is authoritative and this guide should be updated.
+
+---
+
+## 1. The short version — what should a new player do?
+
+If you are brand new:
+
+1. **Keep a full active pack of up to three dinosaurs.**
+2. **Push campaign stages** until you start losing.
+3. When stuck, improve your pack in this order:
+   - Growth
+   - Talents
+   - Equipment
+   - Equipment levels
+   - Mutations
+   - Prime
+   - Better species / better team synergy
+4. **Gather Bones, Herbs and Stone** from the Outpost while you are away.
+5. **Craft useful equipment and camp upgrades** in the Workshop.
+6. **Repeat cleared bosses or dungeons for gear.**
+7. From **Expedition Tier 2 (stage 1,001+)**, farm **Mutant Guardians** for full equipment sets and first-clear DNA.
+8. Send reserve dinosaurs on **Sanctuary Missions** so your inactive collection keeps earning supplies.
+9. Use **Training Grounds** before spending resources if you want to compare packs against a difficult stage.
+10. Check **Daily Hunting Contracts, Weekly Field Contracts and Journey rewards** regularly.
+
+The main progression loop is:
+
+**Campaign → Bones/Prime/Shards/Gear → improve dinosaurs → beat harder Guardians → unlock better systems → repeat.**
+
+---
+
+# 2. Main resources
+
+## Bones
+Your main progression currency.
+
+Used for:
+- recruiting dinosaurs;
+- Growth;
+- equipment upgrades;
+- mutations;
+- crafting;
+- Outpost facility upgrades;
+- breeding;
+- late-game hybrid evolution.
+
+Best sources:
+- campaign battles;
+- cleared-stage sweeps;
+- dungeons;
+- Titans;
+- gathering through Fossil Excavation;
+- Daily/Weekly/Journey rewards;
+- Sanctuary Missions.
+
+## Prime Essence
+Used mainly for **Prime Awakening**.
+
+A dinosaur must reach **75% Growth** and costs **10 Prime Essence** to awaken Prime.
+
+Sources:
+- campaign encounters;
+- Guardians;
+- dungeons;
+- Titans;
+- Daily/Weekly/Journey rewards.
+
+## Mutation Shards
+Used for permanent dinosaur mutations and hybrid evolution.
+
+Sources:
+- Guardian fights;
+- first-clear bonuses;
+- dungeons;
+- Titans;
+- Weekly/Journey rewards.
+
+Important farming note:
+- **Manual boss replays award repeat Shards.**
+- **5×/10× stamina sweeps do not award repeat Shards.** Sweeps are for fast Bones, Prime, gear, wins and mastery.
+
+## Herbs
+Used for:
+- breeding;
+- stamina tonics;
+- crafting;
+- Nursery / Workshop / Storehouse upgrades.
+
+Main source: **Foraging** and Sanctuary Missions.
+
+## Stone
+Used heavily for:
+- equipment upgrades;
+- crafting;
+- facility upgrades.
+
+Main source: **Quarrying** and Sanctuary Missions.
+
+## Stamina
+Maximum: **100**.
+
+Natural recovery:
+- **+1 stamina every 5 minutes**.
+
+Used for:
+- 5× / 10× cleared-stage sweeps;
+- Ancient Dungeons;
+- Titan Hunts.
+
+Recovery:
+- Daily Rest: **+35**, once per UTC day.
+- Herb Tonic: **+25**, costs **8 Herbs + 250 Bones**, 30-minute cooldown.
+- Crafted Field Tonics: also **+25** and use the same 30-minute tonic cooldown.
+
+---
+
+# 3. Campaign structure
+
+Primalbound currently has:
+
+- **10 Expedition Tiers**
+- **1,000 stages per tier**
+- **10,000 campaign stages total**
+- **20 biomes per tier**
+- **50 stages per biome**
+- **Guardian every 10 stages**
+- **Final Guardian at stage 50 of each biome**
+
+## Expedition Tiers
+
+| Tier | Stages | Name | Automatic Ascension Multiplier |
+|---|---:|---|---:|
+| 1 | 1–1,000 | The Wildlands | ×1.00 |
+| 2 | 1,001–2,000 | Savage Reawakening | ×1.65 |
+| 3 | 2,001–3,000 | Ancient Dominion | ×2.72 |
+| 4 | 3,001–4,000 | Prime Ascension | ×4.49 |
+| 5 | 4,001–5,000 | The Sovereigns | ×7.41 |
+| 6 | 5,001–6,000 | Extinction Storm | ×12.23 |
+| 7 | 6,001–7,000 | The First Ancients | ×20.18 |
+| 8 | 7,001–8,000 | Oblivion Rift | ×33.30 |
+| 9 | 8,001–9,000 | Apex Eternity | ×54.95 |
+| 10 | 9,001–10,000 | Primalbound Zenith | ×90.67 |
+
+Reaching a new Expedition Tier automatically increases pack strength through Ascension. You do not buy this bonus.
+
+Each completed tier also has a **one-time Expedition Completion Cache** after its final Guardian. Check the selected tier panel and claim it manually.
+
+---
+
+# 4. Combat and your active pack
+
+Your active battle party can contain **1–3 recruited dinosaurs**.
+
+A full three-dinosaur pack is generally recommended unless you are deliberately testing something.
+
+## Battle flow
+
+Combat is automatic once started.
+
+You can:
+- run at normal speed;
+- switch to 2×;
+- switch to 4×;
+- pause;
+- allow Auto Journey.
+
+## Auto Journey modes
+
+### Cautious
+Moves to the next stage only if your displayed Pack Power exceeds the next enemy's threat.
+
+### Continuous
+Keeps fighting the next available stage until your pack loses.
+
+Continuous is faster but can throw your pack into a fight it is not ready for.
+
+---
+
+# 5. Pack roles and synergies
+
+Species have roles such as Tank, Guardian, Support, Striker, Hunter, Ambusher, Defender and Apex.
+
+Current combat can activate multiple pack synergies at once.
+
+## Frontline Assault
+Requires:
+- a Tank;
+- plus an attacker role such as Striker, Apex, Ambusher or Hunter.
+
+Effect:
+- **+8% pack damage**
+- **+5% defence**
+
+## Ancient Bulwark
+Requires:
+- Support, Defender or Guardian;
+- plus Tank or Brawler.
+
+Effect:
+- **+12% damage reduction**
+
+## Pack Hunters
+Requires:
+- at least **2 Carnivores**.
+
+Effect:
+- **+7% pack damage**
+
+Defensive roles also attract more normal enemy attacks and receive some built-in mitigation.
+
+### Practical pack advice
+
+A balanced early pack usually benefits from:
+- one durable frontliner;
+- one high-damage dinosaur;
+- one Support / utility dinosaur.
+
+Three glass-cannon attackers may clear easy stages quickly but can collapse against Guardians.
+
+---
+
+# 6. Guardian mechanics
+
+Every 10th campaign level is a Guardian.
+
+Current Guardian rules include:
+
+- A Guardian Sweep every **fourth round**.
+- A warning appears **one round before** the Sweep.
+- Guardians enter **Enraged** state at **40% Health or lower**.
+- Stuns can prevent some Guardian actions.
+- Higher-tier normal Guardians are deliberately stronger than surrounding normal encounters.
+- Final Guardians are stronger again and pay better rewards.
+
+Use the **Training Grounds** if you are unsure whether your current pack can handle a Guardian.
+
+---
+
+# 7. Mutant Guardians
+
+Mutant Guardians begin in **Expedition Tier 2**.
+
+They are not random normal enemies. They occupy specific Guardian checkpoints.
+
+Within each 50-stage biome in Tiers 2–10:
+- biome level **20** is a Mutant Guardian;
+- biome level **40** is a Mutant Guardian;
+- biome level **50** is also a Mutant Guardian in biomes **1, 5, 9, 13 and 17**;
+- the final stage 10,000 story Guardian remains its own final encounter.
+
+Example — first biome of Tier 2:
+- stage **1,020** mutant;
+- stage **1,040** mutant;
+- stage **1,050** mutant.
+
+The easiest way to find the exact boss you need is:
+
+**Armoury → Set Field Guide → choose a set → Find Boss.**
+
+## Mutant types
+
+- Two-Headed Tyrant — Twin Fang Barrage.
+- Rex–Raptor Chimera — Predator Veil / camouflage.
+- Abyss Splicer — Venom Tide.
+- Ironjaw Abomination — Iron Carapace.
+- Void Stalker — Rift Frenzy.
+- Frosthowl Leviathan — Shattering Howl.
+
+Mutants change behaviour at roughly 70% and 40% Health.
+
+---
+
+# 8. Sanctuary and recruiting dinosaurs
+
+The Sanctuary contains the full current roster: **175 species**, including normal prehistoric creatures, expanded groups and six hybrids.
+
+You can filter by:
+- Owned
+- On mission
+- Reserve
+- Active pack
+- Recruitable
+- Hybrids
+- Dinosaurs
+- Fliers
+- Oceans
+- Mammals
+- Deepwilds
+- diet
+- and more.
+
+Normal species become recruitable when you reach their unlock stage. Recruitment costs Bones; rarer and later-unlocking creatures cost more.
+
+Hybrids are not normally recruited from the Sanctuary. They are evolved through the **DNA Lab**.
+
+---
+
+# 9. Active pack and saved packs
+
+You can have up to **3 active dinosaurs**.
+
+You can save up to **5 pack presets**.
+
+Saved packs:
+- remember membership;
+- do not move equipment;
+- do not automatically replace your active pack when merely selected in the Armoury;
+- refuse to apply if a required dinosaur is missing;
+- refuse to silently substitute another dinosaur;
+- cannot use a dinosaur currently away on a Sanctuary Mission.
+
+Use presets for different purposes, for example:
+- Campaign pack
+- Guardian pack
+- Tanky dungeon pack
+- Carnivore damage pack
+- Breeding / experimental team
+
+---
+
+# 10. Dinosaur Growth
+
+Growth runs from **1% to 100%**.
+
+Each +1% Growth:
+- raises the dinosaur's level by 1;
+- adds normal base stats;
+- costs Bones.
+
+Current +1% cost:
+**current Growth × 110 Bones**.
+
+Example:
+- growing from 25% to 26% costs 2,750 Bones;
+- later Growth becomes progressively more expensive.
+
+You can:
+- buy +1%;
+- buy +10%;
+- upgrade all owned dinosaurs;
+- hold the +1% button for repeated upgrades.
+
+Bulk purchases are atomic: if you cannot afford the entire requested purchase, no partial bulk spend occurs.
+
+## Growth milestones
+
+| Growth | Reward |
+|---:|---|
+| 10% | Young Hunter — +4% Attack |
+| 20% | Hardened Scales — +5% Health |
+| 25% | Juvenile Resilience — +12% Health |
+| 35% | Refined Claws — +4% Attack |
+| 45% | Vital Endurance — +5% Health |
+| 50% | Mature Ferocity — +12% Attack |
+| 60% | Instinctive Precision — +4% Attack |
+| 70% | Ancient Constitution — +5% Health |
+| 75% | Elder Instinct — +8% Attack and Health; unlocks Prime |
+| 85% | Apex Reflexes — +5% Attack |
+| 95% | Titanic Vitality — +6% Health |
+| 100% | Fully Grown — +10% Attack and Health |
+
+---
+
+# 11. Prime Awakening
+
+Requirements:
+- dinosaur at **75% Growth or higher**;
+- **10 Prime Essence**.
+
+Prime gives additional permanent power and is applied per individual dinosaur.
+
+If an old save contains a Prime dinosaur below 75% Growth, the Prime state is preserved but remains dormant until 75%.
+
+---
+
+# 12. Talent Trees
+
+A dinosaur earns **1 Talent Point every 10% Growth**.
+
+At 100% Growth, a dinosaur has earned **10 total Talent Points**.
+
+Each branch has up to 5 ranks.
+
+## Ferocity
+Per rank:
+- **+6% Attack**
+
+Max rank:
+- +30% Attack
+
+## Fortitude
+Per rank:
+- **+8% Health**
+
+Max rank:
+- +40% Health
+
+## Survival Instinct
+Per rank:
+- **+3% Attack**
+- **+3% Health**
+- **+5 flat healing every fourth round**
+
+At Rank 5:
+- +15% Attack
+- +15% Health
+- **25 flat healing every fourth round**
+
+### Important current behaviour
+
+Survival Instinct:
+- starts counting from the beginning of combat;
+- does **not** wait until the dinosaur is hit;
+- triggers on rounds **4, 8, 12, 16...**;
+- heals the **most injured living pack member**, not necessarily the dinosaur that owns the Talent.
+
+The current Rank 5 heal is **25 HP flat, not 25%**. At high Health totals this is intentionally documented here because it can look almost invisible on the Health bar.
+
+---
+
+# 13. Permanent mutations
+
+Each dinosaur can equip up to **3 permanent mutations**.
+
+Current mutations:
+
+| Mutation | Diet | Requirements | Cost | Effect |
+|---|---|---|---|---|
+| Predator's Instinct | Carnivore | Lv 3, stage 1 | 3 Shards + 450 Bones | +13% Attack |
+| Serrated Bite | Carnivore | Lv 8, stage 20 | 8 Shards + 1,100 Bones | +19% Attack |
+| Iron Hide | Any | Lv 3, stage 1 | 4 Shards + 500 Bones | +16% Health |
+| Unyielding Bones | Herbivore | Lv 5, stage 12 | 6 Shards + 850 Bones | +22% Health |
+| Herd Fury | Herbivore | Lv 8, stage 35 | 8 Shards + 1,300 Bones | +18% Attack |
+| Opportunist | Omnivore | Lv 4, stage 15 | 5 Shards + 750 Bones | +15% Attack |
+| Resilient Metabolism | Omnivore | Lv 5, stage 28 | 6 Shards + 950 Bones | +20% Health |
+| Prime Resonance | Any | Lv 10, stage 50, Prime required | 14 Shards + 3,000 Bones | +12% Attack and Health |
+
+These traits are permanent in the current system, so do not spend Shards blindly.
+
+---
+
+# 14. Equipment basics
+
+Every dinosaur has three equipment slots:
+
+1. **Weapon / Fang**
+2. **Armour / Hide**
+3. **Relic**
+
+Equipment belongs to individual items. One physical item cannot be equipped on two dinosaurs at once.
+
+## Item levels
+
+Gear starts at Level 1 and can be upgraded to **Level 10**.
+
+Every additional equipment level adds **18% of that item's base stats**.
+
+Upgrade cost from current gear level L:
+- **120 × L Bones**
+- **3 × L Stone**
+
+Example:
+- Lv 1 → 2: 120 Bones + 3 Stone
+- Lv 5 → 6: 600 Bones + 15 Stone
+
+## Inventory capacity
+
+Base capacity:
+- **120 equipment items**
+
+Armoury Storehouse:
+- Tier I: 140
+- Tier II: 160
+- Tier III: 180
+
+## Locking gear
+
+The Lock button protects equipment from **Breakdown**.
+
+Locked gear can still:
+- be equipped;
+- be upgraded.
+
+## Auto Equip
+
+Auto Equip:
+- finds better free equipment;
+- does not steal items from another dinosaur;
+- refuses improvements that would break an active set bonus.
+
+It is intentionally conservative. Manual fitting may still produce a better specialised build.
+
+---
+
+# 15. How to get better weapons, armour and relics
+
+This is one of the most important progression systems.
+
+## Normal campaign enemies
+
+A normal encounter has a **24% chance** to drop equipment.
+
+At later stages, successful drops can roll higher rarity.
+
+## Normal Guardians
+
+Bosses / Guardians **always drop gear**.
+
+If you simply need a better third dinosaur loadout, farming a cleared Guardian is much more reliable than farming ordinary stages.
+
+## Dungeons
+
+A successful full Dungeon clear guarantees one gear drop.
+
+Dungeon gear is useful for filling weak slots:
+- early dungeon → Common;
+- stage-55 dungeon → Rare;
+- stage-120+ dungeons → Epic.
+
+## Mutant Guardians
+
+This is the best source of **equipment sets**.
+
+Every Mutant Guardian run drops a targeted set piece from one of its supported sets.
+
+A 5× or 10× sweep of a cleared Mutant Guardian can therefore produce **5 or 10 set pieces**, provided you have enough free inventory slots.
+
+## First-clear Mutant artifact
+
+The first clear of a Tier 2+ Mutant Guardian also grants a one-time Tier artifact:
+- Sovereign Fang;
+- Ancient Carapace;
+- or Primal Relic.
+
+These are separate from the normal targeted set drop.
+
+---
+
+# 16. Equipment set farming
+
+## Twinfang
+Boss sources:
+- Two-Headed Tyrant
+- Rex–Raptor Chimera
+
+2-piece:
+- **+12% equipment Attack**
+
+3-piece:
+- every third round, +25% Attack damage on the set trigger.
+
+## Ironhide
+Boss sources:
+- Ironjaw Abomination
+- Abyss Splicer
+
+2-piece:
+- **+15% equipment Health**
+
+3-piece:
+- **10% less damage from all enemy attacks**
+
+## Venomheart
+Boss sources:
+- Abyss Splicer
+- Void Stalker
+
+2-piece:
+- **+8% equipment Attack and Health**
+
+3-piece:
+- every strike adds venom equal to **12% of Attack**
+
+## Lifebloom
+Boss sources:
+- Frosthowl Leviathan
+- Rex–Raptor Chimera
+
+2-piece:
+- **+12% equipment Health**
+
+3-piece:
+- after attacking, heal the most injured living pack member for **2% of the set wearer's maximum Health**
+
+### Mixing tiers
+
+Set pieces **do not need to come from the same Expedition Tier**.
+
+Example:
+- T2 Twinfang Fangs
+- T3 Twinfang Carapace
+- T4 Twinfang Talisman
+
+still counts as a full 3-piece Twinfang set.
+
+However, higher-tier pieces have much better raw stats, so replace weaker old pieces over time.
+
+---
+
+# 17. Fast gear-farming strategy
+
+If one dinosaur has bad gear:
+
+1. Open **Armoury**.
+2. Inspect the weak dinosaur.
+3. Use **Sort: Power**.
+4. Try **Auto Equip Selected** first.
+5. Upgrade any decent existing item that is likely to remain useful.
+6. If you need ordinary filler gear:
+   - farm a cleared Guardian;
+   - or clear the best Dungeon you can reliably beat.
+7. If you want a proper set:
+   - open **Set Field Guide**;
+   - choose the set;
+   - press **Find Boss**;
+   - clear that Mutant Guardian once;
+   - then use 5× / 10× sweeps when you have stamina and inventory space.
+8. Lock good pieces.
+9. Break down unwanted gear for Bones and Stone.
+
+### Need Shards as well as gear?
+
+Do **manual Guardian replays** rather than only sweeps.
+
+Sweeps give:
+- Bones;
+- Prime;
+- gear;
+- victory/mastery/contract credit.
+
+Manual boss replays additionally pay that boss's repeat Mutation Shards.
+
+---
+
+# 18. Standard craftable gear progression
+
+The Workshop can craft standard equipment, but **Mutant sets and tier-exclusive artifacts are hunt rewards only**.
+
+Useful standard progression:
+
+### Early
+- Flint Fangs
+- Bone Claws
+- Bark Plating
+- Stone Shell
+- Ancient Amber
+- Fern Talisman
+
+### Rare
+- Serrated Talons
+- Iron Scales
+- Guardian Emblem
+
+### Epic
+- Emberjaw
+- Lava Harness
+- Sunken Heart
+- Tidal Ripper
+- Glacier Mail
+- Winter Sigil
+
+### Standard Legendary
+- Prime Sovereign Fang
+- Primordial Carapace
+- Prime Crown
+
+Crafting these is a dependable way to fill a missing slot while waiting for better boss/set drops.
+
+---
+
+# 19. Stamina sweeps
+
+Once a stage has been cleared, you can repeat it using:
+
+- **5× sweep** — 5 stamina
+- **10× sweep** — 10 stamina
+
+Each run gives the stage's normal:
+- Bones;
+- Prime reward;
+- gear roll;
+- victory credit;
+- biome mastery credit;
+- relevant Weekly/Daily progress.
+
+Mutant Guardian sweeps require enough free equipment space for all guaranteed set drops.
+
+Sweeps are excellent for:
+- Bones;
+- Prime;
+- gear;
+- mastery;
+- weekly progress.
+
+They are not the method for farming repeat boss Shards.
+
+---
+
+# 20. Ancient Dungeons
+
+Dungeons are power-based five-floor challenges.
+
+| Dungeon | Unlock | Stamina | Full-clear base reward |
+|---|---:|---:|---|
+| Fangwood Depths | Stage 10 | 15 | 750 Bones, 3 Prime, 3 Shards + 5 first-clear |
+| Sunken Catacombs | Stage 55 | 25 | 2,100 Bones, 8 Prime, 6 Shards + 10 first-clear |
+| Obsidian Trials | Stage 120 | 40 | 5,600 Bones, 20 Prime, 12 Shards + 20 first-clear |
+| Crystal Labyrinth | Stage 260 | 50 | 10,500 Bones, 30 Prime, 18 Shards + 30 first-clear |
+| Stormscar Gauntlet | Stage 420 | 65 | 18,000 Bones, 45 Prime, 25 Shards + 45 first-clear |
+| Eternal Prime Trial | Stage 620 | 80 | 30,000 Bones, 75 Prime, 40 Shards + 70 first-clear |
+
+You face five escalating power checks.
+
+If you fail part-way:
+- stamina is still spent;
+- you can receive partial Bones;
+- no Shards are paid unless the Dungeon is fully cleared.
+
+A successful full clear also gives one gear item.
+
+---
+
+# 21. Titan Hunts
+
+After clearing a biome's stage 50, its Titan Hunt unlocks.
+
+Titans are separate from Mutant Guardians.
+
+A Titan has **3 power phases**.
+
+Rules:
+- costs stamina;
+- one successful Titan victory per biome per UTC day;
+- failed attempts can be retried if you have stamina;
+- victory gives Bones, Prime and Shards.
+
+## Titan Trophy Aura
+
+Each **different biome Titan** defeated gives a permanent:
+- **+1% Attack aura**
+
+Maximum:
+- **+15%**
+
+That makes Titan Hunting a useful long-term account progression system.
+
+---
+
+# 22. Biome Mastery
+
+Campaign wins and stamina sweeps count toward the current biome's Mastery.
+
+Titan victory also grants extra local mastery wins.
+
+Milestones:
+
+| Wins | Rank | Reward |
+|---:|---|---|
+| 10 | Trail Scout | 650 Bones, 1 Prime, 1 Shard |
+| 25 | Wildlands Veteran | 1,850 Bones, 2 Prime, 3 Shards |
+| 50 | Biome Protector | 4,200 Bones, 4 Prime, 5 Shards |
+| 100 | Apex Pathfinder | 8,500 Bones, 8 Prime, 10 Shards |
+| 250 | Eternal Conqueror | 20,000 Bones, 15 Prime, 20 Shards |
+
+These rewards exist separately for each biome.
+
+---
+
+# 23. Outpost gathering skills
+
+There are four Outpost skills:
+
+- Fossil Excavation
+- Foraging
+- Quarrying
+- Crafting
+
+Maximum skill level:
+- **50**
+
+Gathering continues while you are away, up to an **8-hour offline cap**.
+
+Crafting and gathering can run at the same time.
+
+## Fossil Excavation
+
+| Level | Location | Base output |
+|---:|---|---|
+| 1 | Fossil Quarry | 10 Bones / minute |
+| 10 | Amber Bonebeds | 15 Bones / minute |
+| 25 | Titan Graveyard | 22 Bones / minute |
+
+## Foraging
+
+| Level | Location | Base output |
+|---:|---|---|
+| 1 | Forager's Route | 1 Herb / minute |
+| 10 | Moonmoss Grove | 2 Herbs / minute |
+| 25 | Ancient Bloom Basin | 3 Herbs / minute |
+
+## Quarrying
+
+| Level | Location | Base output |
+|---:|---|---|
+| 1 | Ancient Stone | 1 Stone / 2 minutes |
+| 10 | Basalt Cut | 2 Stone / 2 minutes |
+| 25 | Deepwild Quarry | 3 Stone / 2 minutes |
+
+## Skill Mastery
+
+Completed actions also increase Mastery.
+
+| Actions | Rank | Gathering bonus | Crafting bonus |
+|---:|---|---:|---:|
+| 50 | Practised | +10% yield | -5% time |
+| 250 | Skilled | +20% yield | -10% time |
+| 1,000 | Master | +30% yield | -15% time |
+
+Switching gathering locations does not throw away completed work. Completed cycles are collected and unfinished cycle progress is preserved.
+
+---
+
+# 24. Workshop and crafting queue
+
+Crafting uses:
+- Bones;
+- Herbs;
+- Stone.
+
+Materials are **reserved immediately** when you accept an order.
+
+The queue runs sequentially.
+
+Completed items remain safely waiting until you collect them.
+
+If the gear inventory is full, completed equipment is **not deleted**.
+
+## Queue capacity
+
+Base:
+- **1 order slot**
+
+Two slots:
+- Crafting level 15 **OR**
+- Workbench Tier I
+
+Three slots:
+- Crafting level 30 **AND**
+- Workbench Tier II or better
+
+## Batch sizes
+
+Recipes can be queued in:
+- ×1
+- ×5
+- ×10
+
+## Cancelled orders
+
+Cancelling an uncollected order:
+- returns all reserved materials;
+- grants no Crafting XP.
+
+## Crafting speed
+
+Crafting Mastery and Workbench upgrades both reduce new order time.
+
+Existing orders keep the duration they had when they were accepted.
+
+---
+
+# 25. Important Workshop utility crafts
+
+## Field Tonic
+- +25 stamina
+- shares 30-minute tonic cooldown
+
+## Razor Claws
+Each tier adds:
+- **+10% camp damage contribution**
+
+## Scale Guard
+Each tier adds:
+- **+12% camp Health contribution**
+
+These older camp upgrades still contribute to pack combat power.
+
+---
+
+# 26. Outpost facilities
+
+There are three permanent facilities, each with three tiers.
+
+## Armoury Storehouse
+
+Effect:
+- +20 equipment slots per tier.
+
+| Tier | Requirement | Cost |
+|---|---|---|
+| I | Stage 26, Quarrying 5 | 600 Bones, 10 Herbs, 20 Stone |
+| II | Stage 101, Quarrying 15 | 1,800 Bones, 30 Herbs, 60 Stone |
+| III | Stage 251, Quarrying 30 | 4,500 Bones, 80 Herbs, 140 Stone |
+
+## Artisan Workbench
+
+Effect:
+- new orders are 5% faster per tier.
+
+| Tier | Requirement | Cost |
+|---|---|---|
+| I | Stage 51, Crafting 5 | 900 Bones, 20 Herbs, 30 Stone |
+| II | Stage 151, Crafting 15 | 2,400 Bones, 50 Herbs, 80 Stone |
+| III | Stage 351, Crafting 30 | 6,000 Bones, 120 Herbs, 180 Stone |
+
+## Nursery Shelter
+
+Effect:
+- new egg incubation is 10% faster per tier.
+
+| Tier | Requirement | Cost |
+|---|---|---|
+| I | Stage 51, Foraging 5 | 800 Bones, 30 Herbs, 15 Stone |
+| II | Stage 151, Foraging 15 | 2,200 Bones, 80 Herbs, 45 Stone |
+| III | Stage 351, Foraging 30 | 5,500 Bones, 180 Herbs, 100 Stone |
+
+Facility upgrades do not retroactively speed up an already-running crafting job or egg.
+
+---
+
+# 27. Breeding and Hatchery
+
+Breeding is normal-species breeding. It does **not** create hybrids.
+
+## Requirements
+
+Two parents must:
+- both be owned;
+- be different dinosaurs;
+- share the same **diet**;
+- both have at least **25% Growth**;
+- not be away on Sanctuary Missions;
+- not be resting from previous breeding.
+
+Cost:
+- **1,400 Bones**
+- **3 Herbs**
+
+Parent recovery:
+- **6 hours**
+
+Egg capacity:
+- **2**
+
+Hatched offspring capacity:
+- **20**
+
+## Offspring species
+
+The offspring has a:
+- 50% chance to use Parent A's species;
+- 50% chance to use Parent B's species.
+
+Parents do not need to be the same species.
+
+## Genes
+
+Current genes:
+
+### Apex Instinct
+- +8% Attack
+
+### Ancient Hide
+- +10% Health
+
+### Adaptive Nature
+- +4% Attack and Health
+
+The hatchling inherits one gene contribution from each parent.
+
+## Mutation inheritance
+
+If compatible parent mutations exist:
+- total mutation-inheritance chance is **28%**.
+
+Otherwise:
+- no mutation is inherited.
+
+## Incubation
+
+Base incubation:
+- **45 minutes**
+
+Average parent Growth reduces the base time in 5-minute steps for each 25% bracket.
+
+Nursery Shelter then reduces new incubation by:
+- 10%
+- 20%
+- 30%
+
+Minimum incubation:
+- **15 minutes**
+
+## Favourites
+
+Up to **12** breeding-stock favourites.
+
+Favouriting:
+- sorts/organises breeders;
+- does **not** improve genes, mutations or odds.
+
+## Lineage
+
+Hatchlings keep stable parent IDs.
+
+The Family Record can show:
+- parents;
+- grandparents;
+- siblings;
+- offspring;
+- generation.
+
+Renaming a hatchling does not break lineage.
+
+---
+
+# 28. Sanctuary Missions
+
+Sanctuary Missions use **reserve dinosaurs**.
+
+Active battle-party dinosaurs cannot be dispatched.
+
+Crew size:
+- **1 or 2 companions**
+
+There is no permanent dinosaur death from these missions.
+
+Mission rewards are fixed when you dispatch the crew.
+
+## Mission slots
+
+- Start: **1**
+- after 5 completed missions: **2**
+- after 20 completed missions: **3**
+
+## Mission routes
+
+| Mission | Unlock | Time | Base reward |
+|---|---|---:|---|
+| Fernwood Foraging | Stage 1 | 15m | 40 Bones, 6 Herbs |
+| Fossil Recovery | Stage 51 | 30m | 120 Bones, 4 Stone |
+| Outpost Supply Run | Stage 251 | 60m | 240 Bones, 12 Herbs, 6 Stone |
+| Guardian Reconnaissance | Stage 1,001 | 120m | 600 Bones, 16 Herbs, 12 Stone |
+| Amber Trail Survey | Stage 2,001 + 10 missions | 4h | 1,200 Bones, 30 Herbs, 18 Stone |
+| Ancient Quarry Expedition | Stage 4,001 + 20 missions | 8h | 2,800 Bones, 20 Herbs, 48 Stone |
+| Riftwatch Patrol | Stage 6,001 + 35 missions | 4h | 3,600 Bones, 36 Herbs, 30 Stone |
+| Prime Frontier Expedition | Stage 8,001 + 50 missions | 8h | 8,000 Bones, 50 Herbs, 60 Stone |
+
+## Mission bonuses
+
+Growth:
+- +5% per 25% average Growth bracket.
+
+Preferred roles:
+- +5% for each crew member whose role matches the route.
+
+Two-dinosaur team:
+- +10%.
+
+Route Mastery:
+- 5 completions: +5%
+- 15 completions: +10%
+- 30 completions: +15%
+
+Maximum bonus:
+- solo: up to 40%
+- two-dinosaur team: up to 55%
+
+## Recall
+
+You can recall an unfinished mission safely.
+
+Recall:
+- returns the dinosaurs;
+- gives **no reward**.
+
+Once a mission is complete, collect it instead.
+
+---
+
+# 29. Daily Hunting Contracts
+
+Reset:
+- **00:00 UTC**
+
+Current daily tasks:
+
+### Prehistoric Hunter
+- Win 3 battles
+- 250 Bones + 1 Prime
+
+### Expedition Veteran
+- Complete 5 stamina sweep runs
+- 400 Bones + 2 Prime
+
+### Apex Predator
+- Win 10 battles
+- 900 Bones + 3 Prime
+
+The 3-win and 10-win tasks can both be completed in the same day.
+
+---
+
+# 30. Weekly Field Contracts
+
+Reset:
+- **Monday 00:00 UTC**
+
+You do not need to accept them first. Valid actions automatically progress the current week's board.
+
+## Trails of the Wild
+25 campaign wins.
+Reward:
+- 2,500 Bones
+- 5 Prime
+
+## Stock the Outpost
+180 completed gathering cycles.
+Reward:
+- 1,200 Bones
+- 8 Herbs
+
+## Tools of Survival
+Collect 10 crafted items.
+Reward:
+- 1,500 Bones
+- 10 Stone
+
+## A New Bloodline
+Hatch one egg.
+Reward:
+- 2,000 Bones
+- 5 Shards
+
+## Weekly Survey
+Win 15 encounters in the featured biome.
+Reward:
+- 2,000 Bones
+- 5 Prime
+
+## Anomaly Watch
+Unlocks at Stage 1,001.
+Defeat 3 Mutant Guardians.
+Replays and sweeps count.
+Reward:
+- 5,000 Bones
+- 8 Prime
+- 10 Shards
+
+Unclaimed weekly rewards expire when the board resets.
+
+---
+
+# 31. Journey Journal
+
+The Journey Journal contains **30 permanent milestones** across five chapters:
+
+## Into the Wilds
+Campaign milestones:
+- 10
+- 50
+- 250
+- 1,000
+- 5,000
+- 10,000 stages
+
+## A Living Sanctuary
+Collection and breeding:
+- 5 species
+- 15 species
+- 30 species
+- one 100% dinosaur
+- three 100% dinosaurs
+- first hatchling
+
+## Life at the Outpost
+Fieldwork:
+- 50 gathering actions
+- 250 actions
+- 1,000 actions
+- skill level 10
+- skill level 25
+- skill level 50
+
+## Tools of the Trade
+Workshop:
+- first crafted item
+- 10 crafted items
+- 50 crafted items
+- one Level 5 gear item
+- one Level 10 gear item
+- 3 locked/protected gear items
+
+## Against the Ancients
+Endgame:
+- 100 campaign wins
+- 5 dungeon clears
+- first Titan
+- 5 different Titans
+- first hybrid
+- first complete 3-piece set
+
+Journey milestones remain earned even if you later change equipment.
+
+You can pin one Journey objective to your Outpost.
+
+---
+
+# 32. Creature Codex
+
+The Codex tracks the current species roster.
+
+It shows:
+- owned / missing;
+- recruitable state;
+- best Growth;
+- best level;
+- Prime count;
+- generation;
+- diet;
+- role;
+- ability;
+- unlock stage;
+- rarity/group;
+- portrait coverage.
+
+Collection markers appear at:
+- 25 species
+- 50 species
+- 100 species
+- full Codex
+
+These Codex milestone markers are currently informational rather than separate payout rewards.
+
+---
+
+# 33. Genetic Laboratory and boss DNA
+
+Mutant Guardian first clears can provide **boss-specific DNA**.
+
+DNA is first-clear only for each individual mutant stage.
+
+Replaying the same cleared mutant does not duplicate that stage's DNA.
+
+If you completed mutant stages before the DNA feature existed, the Genetic Lab can recover eligible past DNA retroactively.
+
+## DNA amount by Expedition Tier
+
+- Tier 2–3: 2 DNA per first-clear mutant
+- Tier 4–5: 3
+- Tier 6–7: 4
+- Tier 8–9: 5
+- Tier 10: 6
+
+The DNA type belongs to the specific mutant boss.
+
+---
+
+# 34. Hybrids
+
+Hybrids are created in the Genetic Lab, not through normal breeding.
+
+| Hybrid | Boss DNA | Unlock | DNA | Shards | Bones |
+|---|---|---:|---:|---:|---:|
+| Bicephalon | Two-Headed Tyrant | 1,001 | 6 | 20 | 120,000 |
+| Veilstalker | Rex–Raptor Chimera | 1,001 | 8 | 35 | 360,000 |
+| Tidefang | Abyss Splicer | 2,001 | 10 | 50 | 1,080,000 |
+| Ironhide | Ironjaw | 3,001 | 12 | 65 | 3,240,000 |
+| Nightfall | Void Stalker | 4,001 | 14 | 80 | 9,720,000 |
+| Frostbane | Frosthowl | 5,001 | 16 | 95 | 29,160,000 |
+
+Once evolved, hybrids:
+- join the Sanctuary;
+- can grow;
+- can equip gear;
+- can join battle packs.
+
+---
+
+# 35. Training Grounds
+
+Training Grounds are free practice simulations.
+
+They:
+- cost no stamina;
+- award no Bones;
+- award no loot;
+- award no DNA;
+- do not alter campaign progression.
+
+You can test:
+- current active pack;
+- saved pack presets;
+- stages from 1–10,000;
+- normal fights;
+- Guardians;
+- Mutants.
+
+Each report runs **20 deterministic samples**.
+
+It shows:
+- wins/losses;
+- average damage;
+- damage received;
+- healing;
+- survivor Health;
+- average winning rounds;
+- a replay of one sample.
+
+Training is one of the best ways to decide whether a new pack or gear setup is actually stronger before spending resources.
+
+---
+
+# 36. Saves and cloud accounts
+
+Primalbound supports device saves and cloud-account progress where the cloud service is available.
+
+## Cloud account basics
+
+Account:
+- username/password;
+- separate from Hollow Valley / Steam login.
+
+When first connecting an account, you must choose:
+- load the Cloud save;
+- or upload the current Device save.
+
+**They are not merged.**
+
+## Cloud safety
+
+Cloud saves use revisions.
+
+The account UI can retain up to:
+- **10 previous cloud revisions**
+
+You can restore an older revision if necessary.
+
+A separate local account backup is also kept on the device.
+
+## Exporting your save
+
+Under **Legacy & Saves**:
+- Export Save downloads a JSON backup.
+- Import Save validates the file before replacing progress.
+
+Always keep an exported backup before:
+- changing domain/site address;
+- switching devices;
+- experimenting with save migration.
+
+Browser local storage belongs to the website address. If Primalbound moves to a new domain, a local-only save will not automatically appear there.
+
+---
+
+# 37. Legacy screen
+
+Legacy currently contains:
+- lifetime milestone summary;
+- Daily Hunting Contracts;
+- save export/import;
+- reset tools.
+
+VIP/supporter purchases are **not currently enabled**.
+
+---
+
+# 38. Recommended progression path
+
+## Very early game — stages 1–50
+
+Focus on:
+- keeping 3 active dinosaurs;
+- Growth;
+- first Talents;
+- basic crafted equipment;
+- Fossil Excavation / Foraging / Quarrying;
+- Fangwood Dungeon after Stage 10;
+- recruiting useful early species.
+
+Do not spend all Shards immediately. Permanent mutations are valuable later.
+
+## Early-mid game — stages 50–250
+
+Focus on:
+- filling all 3 gear slots on each active dinosaur;
+- getting gear to useful levels;
+- unlocking better gathering nodes;
+- starting Breeding;
+- upgrading Storehouse / Workshop / Nursery;
+- clearing stronger Dungeons;
+- working toward 75% Growth and Prime;
+- building alternate saved packs.
+
+## Late Tier 1 — stages 250–1,000
+
+You should be developing:
+- full Levelled equipment;
+- Growth milestones;
+- Prime dinosaurs;
+- mutations;
+- stronger species;
+- Titans and biome mastery;
+- Workshop skill;
+- hatchlings/genes;
+- Weekly/Journey progress.
+
+Try to enter Tier 2 with a stable three-dinosaur team rather than one overpowered dinosaur carrying two weak companions.
+
+## Tier 2 — stage 1,001+
+
+This is where the major endgame loop begins.
+
+Priorities:
+- Mutant Guardians;
+- set farming;
+- first-clear DNA;
+- Guardian Reconnaissance Sanctuary Missions;
+- Anomaly Watch Weekly Contract;
+- Tier 2 artifacts;
+- full 3-piece sets;
+- hybrid preparation.
+
+## Higher Expedition Tiers
+
+Continue replacing lower-tier gear with higher-tier versions.
+
+Even if an old set gives the correct 3-piece bonus, later-tier pieces have dramatically larger raw stats.
+
+Use:
+- Titan aura;
+- full Growth;
+- Prime;
+- Talents;
+- Mutations;
+- genes;
+- equipment sets;
+- higher-tier species/hybrids;
+- facilities;
+- skill Mastery;
+- Expedition Ascension.
+
+---
+
+# 39. If you are stuck on a stage
+
+Use this checklist in order.
+
+### 1. Check active party
+Are all three active slots filled?
+
+### 2. Check Pack Power
+Compare your Pack Power against enemy threat.
+
+### 3. Check Growth
+Are your main dinosaurs far behind their current Growth potential?
+
+### 4. Spend Talent Points
+Unused points provide no benefit.
+
+### 5. Check equipment slots
+Does every dinosaur have Weapon + Armour + Relic?
+
+### 6. Upgrade equipment
+Level 1 gear can often be made substantially better cheaply.
+
+### 7. Use Auto Equip
+Then inspect manually.
+
+### 8. Check set bonuses
+Do not accidentally break a good 2/3-piece set.
+
+### 9. Consider mutations
+A good permanent mutation can be a major jump.
+
+### 10. Awaken Prime
+At 75% Growth if you have Essence.
+
+### 11. Improve team synergy
+A Tank + attacker or Support + Tank/Brawler can outperform three random high-stat dinosaurs.
+
+### 12. Farm a better Guardian / Mutant
+Gear is often the bottleneck.
+
+### 13. Fight Titans
+Unique Titan kills add permanent Attack aura.
+
+### 14. Use Training Grounds
+Compare packs without spending anything.
+
+---
+
+# 40. Common mistakes
+
+## Using only one strong dinosaur
+Pack systems reward having a proper team.
+
+## Ignoring reserve dinosaurs
+Reserves can run Sanctuary Missions while your main pack fights.
+
+## Farming normal enemies for gear
+Normal enemies only have a 24% gear chance. Cleared Guardians are more reliable.
+
+## Expecting sweeps to farm Shards
+Sweeps do not award repeat boss Mutation Shards. Manually replay bosses when Shards are the goal.
+
+## Breaking a full equipment set
+Use the comparison warning before replacing a piece.
+
+## Salvaging good gear accidentally
+Use gear locks.
+
+## Spending every Shard early
+Mutations are permanent and hybrids need Shards later.
+
+## Forgetting free Stamina recovery
+Use Daily Rest before paying for a tonic if appropriate.
+
+## Leaving gathering capped
+Gathering stops accumulating after 8 hours until collected.
+
+## Assuming breeding requires the same species
+Parents only need the same diet. Offspring is one of the two parent species.
+
+## Expecting breeding to make hybrids
+It cannot. Hybrids require Mutant DNA and the Genetic Lab.
+
+## Sending battle-party dinosaurs on missions
+Sanctuary Missions use reserve companions.
+
+## Forgetting Weekly reset
+Weekly rewards must be claimed before Monday 00:00 UTC.
+
+## Moving websites without a backup
+Export the JSON first.
+
+---
+
+# 41. Best current ways to increase power
+
+If the goal is simply **get stronger**, roughly prioritise:
+
+1. Fill all three active party slots.
+2. Equip all three slots on every active dinosaur.
+3. Growth.
+4. Spend Talent Points.
+5. Upgrade good equipment.
+6. Complete useful 2-piece / 3-piece sets.
+7. Mutations.
+8. Prime.
+9. Team synergy.
+10. Titan Trophy Aura.
+11. Better/higher-tier equipment.
+12. Genes / strong hatchlings.
+13. Stronger species and hybrids.
+14. Expedition Tier Ascension.
+
+There is no single mandatory build. Different roles and sets solve different problems.
+
+---
+
+# 42. Quick farming reference
+
+## Need Bones?
+- Fossil Excavation
+- campaign progression
+- 5×/10× sweeps
+- dungeons
+- Titans
+- Sanctuary Missions
+- Weekly/Journey rewards
+
+## Need Prime Essence?
+- campaign
+- Guardians
+- sweeps
+- dungeons
+- Titans
+- Daily/Weekly/Journey
+
+## Need Mutation Shards?
+- manual Guardian fights
+- first clears
+- dungeons
+- Titans
+- Weekly/Journey
+
+## Need standard gear?
+- bosses
+- dungeons
+- Workshop
+
+## Need set gear?
+- Tier 2+ Mutant Guardians
+
+## Need DNA?
+- first clear of Mutant Guardians only
+- recover old eligible first clears in Genetic Lab
+
+## Need Herbs?
+- Foraging
+- Sanctuary Missions
+
+## Need Stone?
+- Quarrying
+- Sanctuary Missions
+- salvage unwanted equipment
+
+## Need stronger breeding?
+- higher-Growth parents
+- useful parent genes
+- useful parent mutations
+- Nursery upgrades for speed
+
+---
+
+# 43. Final advice
+
+Primalbound rewards **multiple progression systems working together**.
+
+Do not focus only on campaign stage.
+
+A strong account gradually improves:
+- collection;
+- active pack;
+- Growth;
+- Talents;
+- equipment;
+- set bonuses;
+- mutations;
+- Prime;
+- Titans;
+- gathering skills;
+- crafting;
+- facilities;
+- breeding/genes;
+- Sanctuary Missions;
+- DNA/Hybrids;
+- Journey/Weekly rewards.
+
+When you hit a wall, there is usually another system you can progress rather than simply grinding the same normal stage.
+
+---
+
+## Guide maintenance note
+
+This guide is intended to be updated whenever a verified Primalbound Web release changes player-facing mechanics, unlock requirements, costs, drops, balance, progression or save behaviour.

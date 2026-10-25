@@ -369,6 +369,7 @@ Findings:
 - [x] Quarry/stone nodes.
 - [ ] 🟡 **Partial:** Gathering tools and animations. — Gathering has physical interaction and animation, but tool-specific animation coverage is still limited.
 - [x] Outpost workers continue passive work while the player explores.
+- [ ] Adapt Homestead gathering status to a clear plot view that shows the selected resource/site, worker assignment and saved partial progress; inspecting a plot should not move workers. — Web W23.1A now presents Bones/Herbs/Stone plots over one shared worker and the existing 8-hour cap; World has map-specific homestead workers and production rules, so adapt the status/interaction clarity without copying Web’s single-worker restriction or cap.
 
 ---
 
@@ -818,6 +819,9 @@ These are World-specific and do not need Web parity.
 ---
 
 ## Change log
+
+### 2026-10-26 — W23.1A Homestead gathering plots
+Web Preview release `66ae50e9aeb507bb272427eea095dbaa0d0eaa7d` adds visible Bones, Herb and Stone plots backed by the existing gathering assignment, saved site selection and partial-cycle state. Opening a plot previews it; explicit assignment changes the worker. Gathering rates, total output, save fields and the 8-hour offline cap are unchanged. Review a World physical status/interaction adaptation, but retain World’s map-specific worker and production rules.
 
 ### 2026-10-25 — W22.3C Creature Codex mutation profiles and filter
 Web Preview release `0855d1c2d32ded7def89a4992678552f9d626987` adds read-only owned mutation profiles: recorded effects and unique carrier counts, plus a mutation filter composed with the existing Codex filters. No mutation effects, breeding odds, progression, resources or saves changed. Review a World Field Guide adaptation; it remains unimplemented.

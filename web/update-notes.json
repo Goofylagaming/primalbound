@@ -1,9 +1,9 @@
 {
-  "title": "See why a breeding pair is blocked — W22.1C",
+  "title": "See the genes each parent can pass on — W22.2A",
   "notes": [
-    "The Hatchery preview now names recorded ancestors shared by a pair blocked by the close-kin rule.",
-    "The explanation uses the same saved lineage and two-generation check as breeding eligibility.",
-    "Breeding rules, costs, inheritance, cooldowns and existing saves are unchanged."
+    "Each selected breeding parent now shows the gene or genes it can pass to an egg.",
+    "Displayed traits use the same inherited or natural gene pool as the existing outcome forecast.",
+    "Gene selection weights, breeding rules, costs, cooldowns and existing saves are unchanged."
   ],
-  "gameplay_manifest_sha256": "41e582ffda286d636a0c8a5d63d59487de393099b297310639cba946bc71a464"
+  "gameplay_manifest_sha256": "72c7181e8518de5fd4ebc117df8f9b5cfff6ff1f953adf17879daf0c99dd6390"
 }

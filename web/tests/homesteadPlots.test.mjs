@@ -55,6 +55,17 @@ test("only the active plot accrues production and its existing rate remains unch
   assert.equal(herbs.progressPercent, 50);
 });
 
+test("a plot card can assign its remembered site through the existing worker switch", () => {
+  const started = selectGatheringActivity(newSave(now), "fern-trail", now);
+  const bones = homesteadPlotView(started.save, now + 30_000).plots.find((plot) => plot.id === "bones");
+
+  const assigned = selectGatheringActivity(started.save, bones.activity.id, now + 30_000);
+  assert.equal(assigned.ok, true);
+  assert.equal(assigned.save.idle.job, "fossils");
+  assert.equal(assigned.save.campSkills.nodes.fossils, bones.activity.id);
+  assert.equal(assigned.save.campSkills.partial["fern-trail"], 30_000);
+});
+
 test("plot views follow existing resource rates and do not add a second offline cap", () => {
   const save = newSave(now);
   const time = now + OFFLINE_CAP_MS * 2;

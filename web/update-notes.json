@@ -1,9 +1,9 @@
 {
-  "title": "Choose a Homestead gathering plot — W23.1A",
+  "title": "Assign your Homestead worker from plot cards — W23.1B",
   "notes": [
-    "The Homestead now shows Bone, Herb and Stone plots with their selected sites and saved gathering progress.",
-    "Open a plot to inspect its site before assigning the single worker. Switching collects completed cycles and keeps other plot progress.",
-    "Gathering rates, mastery bonuses, the eight-hour offline cap and existing saves are unchanged."
+    "Assign the shared gathering worker directly to a plot’s saved site, or view locations to preview and choose another site.",
+    "The active plot is marked Assigned. Paused plots keep their selected sites and partial progress while existing switching rules collect completed cycles.",
+    "Gathering rates, total output, skill unlocks, the eight-hour offline cap and existing saves are unchanged."
   ],
-  "gameplay_manifest_sha256": "99bb3178f42557e174ced62f3abb5f687fb8d1e52f0c911cd1593caecbf20fc0"
+  "gameplay_manifest_sha256": "51b8d38361af19ef11bfacf9e2471cdec0a44caeb838279949ee0b99e6626795"
 }

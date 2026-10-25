@@ -19,7 +19,12 @@
 .hs-plot-progress{height:5px;overflow:hidden;border-radius:5px;background:#344334}
 .hs-plot-progress>span{display:block;height:100%;border-radius:inherit;background:#b7ca89;transition:width .2s linear}
 .hs-plot-ready{min-height:14px;font-size:9px;color:#c1ccaa;margin:0}
-.hs-plot-card button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:32px;border:1px solid #63744e;border-radius:6px;background:#304332;color:#e4e8d7;font-size:10px}
-.hs-plot-card button:hover{background:#3b5138}
+.hs-plot-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.hs-plot-card button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:34px;padding:5px 7px;border:1px solid #63744e;border-radius:6px;background:#304332;color:#e4e8d7;font-size:10px;line-height:1.25}
+.hs-plot-card button:hover:not(:disabled){background:#3b5138}
+.hs-plot-card button:disabled{opacity:.72;cursor:default}
+.hs-plot-card .hs-plot-assign{border-color:#85935c;background:#394a34;color:#f0e9c8}
+.hs-plot-card .hs-plot-assign:disabled{border-color:#4e5d48;background:#25352b;color:#b8c3ae}
 .hs-plots-note{padding-top:2px}
 @media(max-width:760px){.hs-plot-grid{grid-template-columns:1fr}.hs-plots-heading{flex-direction:column}.hs-worker-count{align-self:flex-start}}
+@media(max-width:430px){.hs-plot-actions{grid-template-columns:1fr}.hs-plot-card button{min-height:38px}}

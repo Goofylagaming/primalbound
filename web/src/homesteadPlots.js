@@ -31,6 +31,7 @@ export function homesteadPlotView(save, now = Date.now(), gathering = null) {
     plots: HOMESTEAD_PLOTS.map((plot) => {
       const activity = ACTIVITIES.find((candidate) => candidate.id === state.nodes[plot.skill]);
       const working = plot.id === activePlotId;
+      const level = skillProgress(state.skills[plot.skill]).level;
       const progressMs = working
         ? Math.round((activePreview.cyclePercent / 100) * activity.ms)
         : (state.partial[activity.id] ?? 0);
@@ -39,7 +40,7 @@ export function homesteadPlotView(save, now = Date.now(), gathering = null) {
       return {
         ...plot,
         activity,
-        level: skillProgress(state.skills[plot.skill]).level,
+        level,
         working,
         progressMs,
         progressPercent,

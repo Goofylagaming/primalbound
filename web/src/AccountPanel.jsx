@@ -4,7 +4,7 @@ import {CLOUD_PREVIEW_URL} from "./cloudAccounts.js";
 import {money} from "./game.js";
 import {cloudStatus,cloudRecoveryNotice} from "./cloudStatus.js";
 
-export default function AccountPanel({cloud,save}){
+export default function AccountPanel({cloud,save,onExportDevice}){
  const [mode,setMode]=useState("login");
  const [username,setUsername]=useState("");
  const [password,setPassword]=useState("");
@@ -29,6 +29,11 @@ export default function AccountPanel({cloud,save}){
   setBackupNotice("");
   const result=await action(cloud.downloadCloudBackup);
   if(result)setBackupNotice("Downloaded saved cloud revision "+result.revision+". Import the JSON file from Legacy & Saves if you need to restore it.");
+ }
+ function downloadDeviceBackup(){
+  setBackupNotice("");
+  const filename=onExportDevice?.();
+  if(filename)setBackupNotice("Downloaded the current device save as "+filename+". Restore it from Legacy & Saves when needed; this did not upload it.");
  }
  return <div className="account-overlay" role="presentation" onClick={()=>cloud.setOpen(false)}>
   <section className="account-modal" role="dialog" aria-modal="true" aria-label="Primalbound player account" onClick={e=>e.stopPropagation()}>
@@ -56,6 +61,8 @@ export default function AccountPanel({cloud,save}){
     </div>
     {hasCloud&&<p className="account-footnote">Loading cloud progress switches this device to the cloud copy. Your current device save stays in this browser; it is not merged or uploaded.</p>}
     <div className="account-actions"><button disabled={!hasCloud||busy} onClick={()=>action(cloud.loadRemote)}><Download size={18}/> LOAD CLOUD PROGRESS</button><button disabled={busy} onClick={()=>action(cloud.uploadDevice)}><Upload size={18}/> {hasCloud?"REPLACE CLOUD WITH DEVICE":"UPLOAD THIS DEVICE TO CLOUD"}</button></div>
+    <button type="button" className="account-local-recovery" disabled={busy} onClick={downloadDeviceBackup}><Download size={15}/> DOWNLOAD CURRENT DEVICE SAVE</button>
+    <p className="account-footnote">Exports this device's current save in the Legacy &amp; Saves import format. It does not upload or change either save.</p>
     {hasCloud&&<button type="button" className="account-local-recovery" disabled={busy} onClick={downloadBackup}><Download size={15}/> DOWNLOAD SAVED CLOUD BACKUP</button>}
     {hasCloud&&<p className="account-footnote">Downloads the last confirmed cloud revision, not device changes that have not synced.</p>}
     {backupNotice&&<p className="account-footnote" role="status">{backupNotice}</p>}
@@ -69,6 +76,8 @@ export default function AccountPanel({cloud,save}){
     <div className="account-actions"><button disabled={busy} onClick={()=>action(cloud.syncNow)}><RefreshCw size={16}/> SAVE TO CLOUD NOW</button><button disabled={busy} onClick={()=>action(cloud.logout)}><LogOut size={16}/> SIGN OUT</button></div>
     <button type="button" className="account-local-recovery" disabled={busy} onClick={downloadBackup}><Download size={15}/> DOWNLOAD SAVED CLOUD BACKUP</button>
     <p className="account-footnote">Downloads the last confirmed cloud revision, not device changes that have not synced.</p>
+    <button type="button" className="account-local-recovery" disabled={busy} onClick={downloadDeviceBackup}><Download size={15}/> DOWNLOAD CURRENT DEVICE SAVE</button>
+    <p className="account-footnote">Exports this device's current save in the Legacy &amp; Saves import format. It does not upload or change either save.</p>
     {backupNotice&&<p className="account-footnote" role="status">{backupNotice}</p>}
     <section className="cloud-history">
       <div><h3>RECOVER AN EARLIER SAVE</h3><button disabled={busy} onClick={()=>action(cloud.refreshHistory)}><RefreshCw size={14}/> REFRESH</button></div>

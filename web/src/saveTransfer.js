@@ -1,5 +1,11 @@
 import {species,encounters,restore} from "./game.js";
 
+export function createDeviceBackup(save,exportedAt=new Date().toISOString()){
+ if(!save||typeof save!=="object"||Array.isArray(save))throw new TypeError("A current device save is required.");
+ if(typeof exportedAt!=="string"||!Number.isFinite(Date.parse(exportedAt)))throw new TypeError("A valid export timestamp is required.");
+ return {filename:"primalbound-device-save.json",contents:JSON.stringify({...save,exportedAt},null,2)};
+}
+
 /**
  * Confirm that an uploaded JSON is a recognizable Primalbound save before
  * replacing anything. Old game builds can have fewer dinosaurs than now.

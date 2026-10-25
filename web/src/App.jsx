@@ -24,7 +24,7 @@ import {OutpostSidebar,OutpostHeader,OutpostOverview} from "./OutpostUI.jsx";
 import {createBattle,advanceBattle} from "./combatV2.js";
 import {bossDifficultyFor} from "./encounterMilestones.js";
 import "./expeditionTiers.css";
-import {inspectSaveImport,commitGuestImport} from "./saveTransfer.js";
+import {createDeviceBackup,inspectSaveImport,commitGuestImport} from "./saveTransfer.js";
 
 const BattlePresentation=lazy(()=>import("./BattlePresentation.jsx"));
 const AccountPanel=lazy(()=>import("./AccountPanel.jsx"));
@@ -400,7 +400,7 @@ export default function App(){
  function claimCraft(id){const now=Date.now();applyCampOperation(s=>{const result=collectCrafting(s,id,now);return result.ok?{...result,save:creditWeekly(result.save,{type:"craft",count:result.quantity,completedAt:result.completedAt},now)}:result;},r=>"Collected "+r.quantity+" × "+r.recipe.name+" · +"+r.xp+" Crafting XP.");}
  function cancelCraft(id){applyCampOperation(s=>cancelCrafting(s,id),()=>"Order cancelled. All reserved materials returned; no XP granted.");}
  function drinkStoredTonic(){const now=Date.now();applyCampOperation(s=>useCraftedTonic(s,now),r=>"Stored tonic used: +"+r.gained+" stamina.");}
- function exportSave(){const blob=new Blob([JSON.stringify({...save,exportedAt:new Date().toISOString()},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="primalbound-save.json";a.click();URL.revokeObjectURL(url);}
+ function exportSave(){const backup=createDeviceBackup(save);const blob=new Blob([backup.contents],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=backup.filename;a.click();URL.revokeObjectURL(url);return backup.filename;}
   async function importSave(event){
     const file=event.target.files?.[0];
     if(!file)return;
@@ -525,7 +525,7 @@ export default function App(){
    </ActivityBoundary>
   </main>
    {combat&&<React.Suspense fallback={<div role="status" className="toast">Preparing battle…</div>}><BattlePresentation combat={combat} encounter={encounters[combat.index-1]} party={party} paused={paused} speed={speed} onSpeed={()=>setSpeed(v=>v===1?2:v===2?4:1)} onPause={()=>setPaused(v=>!v)} onClose={()=>combat.ended?setCombat(null):showMessage("Finish the fight first")} onContinue={()=>{if(combat.victory)chooseStage(Math.min(encounters.length,combat.index+1));setCombat(null);}} onStopAuto={()=>setCombat(x=>({...x,autoNext:null}))}/></React.Suspense>}
-  {cloud.open&&<React.Suspense fallback={<div role="status" className="toast">Opening account…</div>}><AccountPanel cloud={cloud} save={save}/></React.Suspense>}
+  {cloud.open&&<React.Suspense fallback={<div role="status" className="toast">Opening account…</div>}><AccountPanel cloud={cloud} save={save} onExportDevice={exportSave}/></React.Suspense>}
   {importNotice&&<div role={importNotice.ok?"status":"alert"} className={"save-import-notice "+(importNotice.ok?"success":"failure")}>
     <strong>{importNotice.ok?"SAVE IMPORT COMPLETE":"SAVE IMPORT NOT COMPLETED"}</strong>
     <span>{importNotice.text}</span>

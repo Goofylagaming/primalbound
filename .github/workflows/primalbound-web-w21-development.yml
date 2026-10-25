@@ -32,11 +32,9 @@ jobs:
           npx vite build
           node scripts/bundle-budget.mjs
           sha256sum dist/build-manifest.json
-      - name: Validate reviewed release notes against build (ephemeral CI stamp only)
+      - name: Verify full unmodified Web release build and committed notes fingerprint
         working-directory: web
-        run: |
-          node scripts/release-info.mjs --stamp
-          npm run build
+        run: npm run build
       - name: Install cloud account API dependencies
         working-directory: server
         run: npm install --no-audit --no-fund
@@ -44,6 +42,5 @@ jobs:
         working-directory: server
         run: npm test
 
-# CI's temporary notes stamp is never committed or deployed.
-# Before a release, stamp the production build and commit web/update-notes.json,
-# then run the normal unmodified build and release verification again.
+# Development validation only. This workflow never deploys or changes source files.
+# The normal build enforces that reviewed notes match the committed asset manifest.

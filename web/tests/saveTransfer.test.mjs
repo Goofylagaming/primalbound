@@ -67,3 +67,25 @@ test("device backup rejects invalid saves and timestamps",()=>{
  assert.throws(()=>createDeviceBackup(null),/save/i);
  assert.throws(()=>createDeviceBackup(newSave(1),"not-a-date"),/timestamp/i);
 });
+
+test("device backup survives a full Legacy import round-trip and preserves the prior browser save",()=>{
+ const storage=new MemoryStorage(),key="primalbound-independent-v2";
+ const current={...newSave(1_700_000_000_000),stage:18,bones:340};
+ const device={...newSave(1_700_000_000_000),stage:741,bones:98231,essence:77,wins:123};
+ device.dinos=device.dinos.map(d=>d.id==="rex"?{...d,owned:true,level:80,prime:true}:d);
+ storage.setItem(key,JSON.stringify(current));
+ const backup=createDeviceBackup(device,"2026-10-26T02:00:00.000Z");
+ const {restored,summary}=inspectSaveImport(JSON.parse(backup.contents));
+ const previousKey=commitGuestImport(storage,key,restored);
+ const reloaded=restore(JSON.parse(storage.getItem(key)),1_800_000_000_000);
+ assert.equal(summary.stage,741);
+ assert.equal(summary.bones,98231);
+ assert.equal(reloaded.stage,741);
+ assert.equal(reloaded.bones,98231);
+ assert.equal(reloaded.essence,77);
+ assert.equal(reloaded.wins,123);
+ assert.equal(reloaded.dinos.find(d=>d.id==="rex").level,80);
+ assert.equal(reloaded.dinos.find(d=>d.id==="rex").prime,true);
+ assert.equal(JSON.parse(storage.getItem(previousKey)).stage,18);
+ assert.equal(JSON.parse(storage.getItem(previousKey)).bones,340);
+});

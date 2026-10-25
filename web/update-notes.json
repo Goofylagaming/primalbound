@@ -1,12 +1,9 @@
 {
-  "title": "Daily rewards and stamina balance",
+  "title": "Expedition encounter ranks — W21.1",
   "notes": [
-    "Added a 7-day daily login reward cycle that never resets when a day is missed, using the AEST (UTC+10) game clock.",
-    "Daily and weekly reset systems now use AEST (UTC+10), including Titans, Camp Rest and Field Contracts.",
-    "Stamina now regenerates every 2 minutes instead of every 5 minutes.",
-    "Titan and Dungeon stamina costs have been reduced, with late-game Titans capped at 24 stamina.",
-    "Biome Mastery now finishes at 100 victories, with milestones at 5, 15, 30, 60 and 100.",
-    "Daily and weekly grind targets have been reduced while keeping their existing rewards."
+    "Expedition stages now show distinct Elite, Mini-boss, Major Boss, Biome Guardian and Tier Apex identities.",
+    "Every tier follows the same encounter milestones at stages 10, 50, 100, 500 and 1,000, with higher ranks taking precedence.",
+    "The expedition selector and battle screen identify encounter ranks; previous stage rewards, combat balance and saves are unchanged."
   ],
   "gameplay_manifest_sha256": "dcef94bf7385af2368ed53741cb2643bfd0038180549fdd5427fc2f3eab61325"
 }

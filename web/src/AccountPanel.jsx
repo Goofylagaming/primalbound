@@ -1,25 +1,8 @@
 import React,{useState} from "react";
-import {Cloud,CloudOff,UserRound,KeyRound,ShieldCheck,Download,Upload,RefreshCw,LogOut,X,AlertTriangle,CheckCircle2,ExternalLink} from "lucide-react";
+import {Cloud,CloudOff,UserRound,KeyRound,ShieldCheck,Download,Upload,RefreshCw,LogOut,X,AlertTriangle,CheckCircle2} from "lucide-react";
 import {CLOUD_PREVIEW_URL} from "./cloudAccounts.js";
 import {money} from "./game.js";
-import {cloudStatus} from "./cloudStatus.js";
-
-export function AccountButton({cloud}){
- const status=cloudStatus(cloud);
- if(cloud.availability==="checking")return <span className="account-status">CLOUD CHECK…</span>;
- if(cloud.availability==="setup")return <span className="account-status" title="Database connection is not configured yet.">CLOUD SETUP PENDING</span>;
- if(cloud.availability==="external")return <details className="account-fallback">
-  <summary className="account-launch" title="Cloud saving is not connected here. Open save options."><CloudOff size={15}/> DEVICE SAVE</summary>
-  <div className="account-fallback-note" role="region" aria-label="Cloud save options"><strong>Cloud save not connected here</strong>
-   <p>Cloud saving is unavailable on this page or could not be reached. This label does not confirm a cloud backup.</p>
-   <p>Export a backup under <b>Legacy &amp; Saves</b> before moving to another game address. Browser saves do not transfer between websites automatically.</p>
-   <a href={CLOUD_PREVIEW_URL} target="_blank" rel="noopener noreferrer">Open cloud game <ExternalLink size={13}/></a>
-  </div>
- </details>;
- return <button className="account-launch" title={cloud.user?status.detail:undefined} onClick={()=>cloud.setOpen(true)}>
-  {cloud.user?<><UserRound size={15}/> {cloud.user.username} <small>{status.badge}</small></>:<><Cloud size={16}/> PLAYER ACCOUNT</>}
- </button>;
-}
+import {cloudStatus,cloudRecoveryNotice} from "./cloudStatus.js";
 
 export default function AccountPanel({cloud,save}){
  const [mode,setMode]=useState("login");
@@ -33,6 +16,7 @@ export default function AccountPanel({cloud,save}){
  const cloudData=cloud.cloudRecord?.data;
  const signup=mode==="register";
  const status=cloudStatus(cloud);
+ const recoveryNotice=cloudRecoveryNotice(cloud.recoveryWindowDays);
  async function submit(e){
   e.preventDefault();if(busy)return;
   setBusy(true);
@@ -50,6 +34,7 @@ export default function AccountPanel({cloud,save}){
   <section className="account-modal" role="dialog" aria-modal="true" aria-label="Primalbound player account" onClick={e=>e.stopPropagation()}>
    <header><div><Cloud size={21}/><strong>PRIMALBOUND PLAYER ACCOUNTS</strong></div><button aria-label="Close account panel" onClick={()=>cloud.setOpen(false)}><X size={21}/></button></header>
    {cloud.temporary&&<div className="account-warning"><AlertTriangle size={20}/><p><b>Temporary cloud preview.</b> This test database expires after 30 days and has no automated backups. Do not treat it as permanent storage. Download the latest saved cloud copy here or export your device save from Legacy regularly. We'll need a durable database before moving everyone here.</p></div>}
+   {recoveryNotice&&<div className="account-recovery" role="note"><ShieldCheck size={20}/><p><b>Cloud recovery available.</b> {recoveryNotice}</p></div>}
    {cloud.error&&<div role="alert" className="account-error"><AlertTriangle size={18}/>{cloud.error}</div>}
    {!cloud.user?<div className="account-content">
     <div className="account-tabs"><button className={!signup?"active":""} onClick={()=>{setMode("login");cloud.setError("");}}>SIGN IN</button><button className={signup?"active":""} onClick={()=>{setMode("register");cloud.setError("");}}>CREATE ACCOUNT</button></div>

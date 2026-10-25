@@ -20,7 +20,6 @@ import {growthBonuses,growthPercent,isPrimeActive,trainGrowth,trainGrowthBulk,aw
 import {assignTalent,talentBonuses,talentRegen,recordMastery,claimMastery,challengeTitan,titanPowerBonus} from "./legacySystems.js";
 import {useCloudAccount} from "./cloudAccounts.js";
 import {claimLoginReward} from "./dailyLogin.js";
-import AccountPanel from "./AccountPanel.jsx";
 import {OutpostSidebar,OutpostHeader,OutpostOverview} from "./OutpostUI.jsx";
 import {createBattle,advanceBattle} from "./combatV2.js";
 import {bossDifficultyFor} from "./encounterMilestones.js";
@@ -28,6 +27,7 @@ import "./expeditionTiers.css";
 import {inspectSaveImport,commitGuestImport} from "./saveTransfer.js";
 
 const BattlePresentation=lazy(()=>import("./BattlePresentation.jsx"));
+const AccountPanel=lazy(()=>import("./AccountPanel.jsx"));
 const TrainingGroundsPage=lazy(()=>import("./TrainingGroundsPage.jsx"));
 const JourneyJournal=lazy(()=>import("./JourneyJournal.jsx"));
 const FieldContractsPage=lazy(()=>import("./FieldContractsPage.jsx"));
@@ -525,7 +525,7 @@ export default function App(){
    </ActivityBoundary>
   </main>
    {combat&&<React.Suspense fallback={<div role="status" className="toast">Preparing battle…</div>}><BattlePresentation combat={combat} encounter={encounters[combat.index-1]} party={party} paused={paused} speed={speed} onSpeed={()=>setSpeed(v=>v===1?2:v===2?4:1)} onPause={()=>setPaused(v=>!v)} onClose={()=>combat.ended?setCombat(null):showMessage("Finish the fight first")} onContinue={()=>{if(combat.victory)chooseStage(Math.min(encounters.length,combat.index+1));setCombat(null);}} onStopAuto={()=>setCombat(x=>({...x,autoNext:null}))}/></React.Suspense>}
-  <AccountPanel cloud={cloud} save={save}/>
+  {cloud.open&&<React.Suspense fallback={<div role="status" className="toast">Opening account…</div>}><AccountPanel cloud={cloud} save={save}/></React.Suspense>}
   {importNotice&&<div role={importNotice.ok?"status":"alert"} className={"save-import-notice "+(importNotice.ok?"success":"failure")}>
     <strong>{importNotice.ok?"SAVE IMPORT COMPLETE":"SAVE IMPORT NOT COMPLETED"}</strong>
     <span>{importNotice.text}</span>

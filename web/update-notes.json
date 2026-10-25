@@ -1,8 +1,9 @@
 {
-  "title": "Download a saved cloud backup — W26.2",
+  "title": "Show cloud recovery status — W26.3",
   "notes": [
-    "Signed-in players can download the latest saved cloud revision from the account panel, even before loading it onto this device.",
-    "The downloaded JSON uses the existing Legacy & Saves import format; it contains the last confirmed cloud save, not unsaved device changes."
+    "The account panel now shows the configured point-in-time recovery window for the Preview cloud database.",
+    "Temporary databases keep their expiry warning, and JSON exports remain recommended for longer-term protection.",
+    "The account panel now loads when opened, reducing the game's initial download."
   ],
-  "gameplay_manifest_sha256": "75fb182b4f6c26a0dcd63925f3373e938ec552aa323a25ab53d6230763a57299"
+  "gameplay_manifest_sha256": "99e5e1db51dbaad6f33773e8738f0dc2d81b84a26c84dd165edd9de0e79d2e1b"
 }

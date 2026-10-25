@@ -532,6 +532,9 @@ nav button:hover,nav button.active{background:#28472e;color:#d9f1c4}
 .account-warning{display:flex;gap:11px;align-items:flex-start;background:#443b26;border-bottom:1px solid #ab8451;color:#f0d3a2;padding:12px 17px}
 .account-warning>svg{flex-shrink:0}
 .account-warning p{font-size:11px;margin:0;line-height:1.55}
+.account-recovery{display:flex;gap:11px;align-items:flex-start;background:#17382f;border-bottom:1px solid #4f896b;color:#cce9d5;padding:12px 17px}
+.account-recovery>svg{flex-shrink:0}
+.account-recovery p{font-size:11px;margin:0;line-height:1.55}
 .account-error{display:flex;gap:8px;align-items:flex-start;padding:12px 17px;background:#62332d;color:#fff0db;font-size:12px;line-height:1.4}
 .account-error svg{flex-shrink:0}
 .account-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;background:#132f22;border:1px solid #507653;border-radius:8px;margin-bottom:22px}

@@ -888,6 +888,10 @@ Crafting Mastery and Workbench upgrades both reduce new order time.
 
 Existing orders keep the duration they had when they were accepted.
 
+## Gear unlocks
+
+Workshop gear recipes become available after you clear the campaign stage shown on the recipe. Reaching that stage is not enough; the stage must be completed. Dungeon rewards follow the same campaign limit and cannot give gear ahead of your cleared stage. Any gear order already in the queue remains safe and can still be collected.
+
 ---
 
 # 25. Important Workshop utility crafts

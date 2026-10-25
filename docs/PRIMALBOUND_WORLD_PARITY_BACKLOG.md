@@ -188,6 +188,7 @@ Findings:
 ### Adapt for World
 - [x] Armoury building or equipment station in Outpost.
 - [x] Physical/visual companion equipment preview where assets allow.
+- [ ] Reconcile Web W24.1A’s stage-clear gate for Workshop gear and dungeon loot with World’s existing M21 tier-clear gate; show the requirement clearly at the physical Armoury while preserving World’s tier rewards and owned gear. This is an adaptation review, not a World code change.
 - [ ] Quick compare three current companions side-by-side.
 - [ ] Show weakest equipment slot.
 - [ ] Show best available upgrade.
@@ -819,6 +820,9 @@ These are World-specific and do not need Web parity.
 ---
 
 ## Change log
+
+### 2026-10-26 — W24.1A cleared-stage gear unlocks
+Web Preview release `f4b8f0358b7d53cc245caa2a93159eaaf6c1d2db` unlocks Workshop gear recipes only after the listed campaign stage is cleared and limits dungeon gear to items whose campaign unlock stage has already been cleared. Existing queued orders remain collectable. **Adapt for World:** compare these stage-level requirements with World’s existing M21 tier-clear gate and make the requirement clear in the physical Armoury; preserve World’s tier rewards and already-owned gear. No World code changed in this Web release.
 
 ### 2026-10-26 — W23.1C Homestead plot collection
 Web Preview release `fa7d1c90b4b1cda9572ee460f666f5fc90e669e7` adds a ready-cycle collection action to the active Homestead plot card. It calls the existing worker collection operation and grants no extra cycles, progress or rewards; gathering rates, mastery, offline cap and save data are unchanged. **Adapt for World:** offer a physical collection interaction at the active Homestead/worker while preserving World’s map-specific production and local-stock rules. This remains unimplemented in World.

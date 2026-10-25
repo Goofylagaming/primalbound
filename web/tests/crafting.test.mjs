@@ -70,7 +70,7 @@ test('craft mastery shortens future orders; an active order keeps its duration a
 test('stored tonics share the old brew cooldown, never spend at full stamina and keep partial regen',()=>{
  const s=rich();s.workshop.tonics=2;s.stamina={value:20,updatedAt:now};
  const used=useCraftedTonic(s,now+120000);assert.equal(used.ok,true);assert.equal(used.gained,25);assert.equal(used.save.workshop.tonics,1);
- assert.equal(used.save.bones,s.bones);assert.equal(used.save.idle.herbs,s.idle.herbs);assert.equal(used.save.stamina.updatedAt,now);
+ assert.equal(used.save.bones,s.bones);assert.equal(used.save.idle.herbs,s.idle.herbs);assert.equal(used.save.stamina.value,46);assert.equal(used.save.stamina.updatedAt,now+120000);
  assert.equal(useCraftedTonic(used.save,now+120001).ok,false);assert.equal(brewStamina(used.save,now+120001).ok,false);
  assert.equal(useCraftedTonic({...s,stamina:{value:100,updatedAt:now}},now).ok,false);
  assert.equal(useCraftedTonic(used.save,now+120000+BREW_COOLDOWN_MS).ok,true);

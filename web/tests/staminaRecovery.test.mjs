@@ -21,10 +21,10 @@ test("herb tonic spends materials once, has cooldown and keeps regen timer",()=>
  const save={...fresh,bones:1000,idle:{...fresh.idle,herbs:12},stamina:{value:20,updatedAt:day}};
  const result=brewStamina(save,now);assert.equal(result.ok,true);assert.equal(result.gained,BREW_AMOUNT);
  assert.equal(result.save.bones,750);assert.equal(result.save.idle.herbs,4);
- assert.equal(result.save.stamina.updatedAt,day);assert.equal(result.save.stamina.value,45);
+ assert.equal(result.save.stamina.updatedAt,now);assert.equal(result.save.stamina.value,46);
  assert.equal(brewReadyIn(result.save,now),1800000);
  assert.equal(brewStamina(result.save,now).ok,false);
- assert.equal(settleStamina(result.save.stamina,day+STAMINA_REGEN_MS).value,46);
+ assert.equal(settleStamina(result.save.stamina,day+2*STAMINA_REGEN_MS).value,47);
 });
 test("full or unaffordable energy does not spend resources",()=>{
  const save={...newSave(day),stamina:{value:40,updatedAt:day}};

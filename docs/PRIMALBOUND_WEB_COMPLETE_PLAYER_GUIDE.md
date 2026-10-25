@@ -84,7 +84,7 @@ Sources:
 
 Important farming note:
 - **Manual boss replays award repeat Shards.**
-- **5×/10× stamina sweeps do not award repeat Shards.** Sweeps are for fast Bones, Prime, gear, wins and mastery.
+- **2×/5×/10× stamina sweeps do not award repeat Shards.** Sweeps are for fast Bones, Prime, gear, wins and mastery.
 
 ## Herbs
 Used for:
@@ -110,7 +110,7 @@ Natural recovery:
 - **+1 stamina every 2 minutes**.
 
 Used for:
-- 5× / 10× cleared-stage sweeps;
+- 2× / 5× / 10× cleared-stage sweeps;
 - Ancient Dungeons;
 - Titan Hunts.
 
@@ -541,7 +541,7 @@ This is the best source of **equipment sets**.
 
 Every Mutant Guardian run drops a targeted set piece from one of its supported sets.
 
-A 5× or 10× sweep of a cleared Mutant Guardian can therefore produce **5 or 10 set pieces**, provided you have enough free inventory slots.
+A 2×, 5× or 10× sweep of a cleared Mutant Guardian can therefore produce **2, 5 or 10 set pieces**, provided you have enough free inventory slots.
 
 ## First-clear Mutant artifact
 
@@ -632,7 +632,7 @@ If one dinosaur has bad gear:
    - choose the set;
    - press **Find Boss**;
    - clear that Mutant Guardian once;
-   - then use 5× / 10× sweeps when you have stamina and inventory space.
+   - then use 2× / 5× / 10× sweeps when you have stamina and inventory space.
 8. Lock good pieces.
 9. Break down unwanted gear for Bones and Stone.
 
@@ -690,6 +690,7 @@ Crafting these is a dependable way to fill a missing slot while waiting for bett
 
 Once a stage has been cleared, you can repeat it using:
 
+- **2× sweep** — 2 stamina
 - **5× sweep** — 5 stamina
 - **10× sweep** — 10 stamina
 
@@ -1629,7 +1630,7 @@ There is no single mandatory build. Different roles and sets solve different pro
 ## Need Bones?
 - Fossil Excavation
 - campaign progression
-- 5×/10× sweeps
+- 2×/5×/10× sweeps
 - dungeons
 - Titans
 - Sanctuary Missions

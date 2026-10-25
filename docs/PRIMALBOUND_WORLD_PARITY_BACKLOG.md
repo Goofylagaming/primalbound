@@ -521,6 +521,7 @@ Findings:
 - [x] Target selection/lock-on.
 - [x] Dodge/movement.
 - [x] Companion command wheel or hotkeys.
+- [ ] Consider Web W24.1B’s 2×/5×/10× stamina sweep choices for already-cleared encounters; preserve World’s own per-run reward and inventory rules if adapted. No World code changed in the Web release.
 - [ ] Group/formation commands later.
 - [x] Visible boss attack telegraphs.
 - [ ] Distinct mutant animations/effects.
@@ -820,6 +821,9 @@ These are World-specific and do not need Web parity.
 ---
 
 ## Change log
+
+### 2026-10-26 — W24.1B two-run stamina sweep
+Web Preview release `63cbe6d4c8f874f1ff7c52503b549cc6b54026d7` adds a 2× repeat sweep alongside 5× and 10× for already-cleared campaign encounters. Each run still costs one stamina and grants standard rewards and eligible gear; mutant inventory capacity is checked before spending stamina. Sweeps remain repeat clears and do not grant first-clear rewards or repeat Mutation Shards. **Adapt for World:** consider matching the choices with World’s own per-run reward and inventory rules. No World code changed in this Web release.
 
 ### 2026-10-26 — W24.1A cleared-stage gear unlocks
 Web Preview release `f4b8f0358b7d53cc245caa2a93159eaaf6c1d2db` unlocks Workshop gear recipes only after the listed campaign stage is cleared and limits dungeon gear to items whose campaign unlock stage has already been cleared. Existing queued orders remain collectable. **Adapt for World:** compare these stage-level requirements with World’s existing M21 tier-clear gate and make the requirement clear in the physical Armoury; preserve World’s tier rewards and already-owned gear. No World code changed in this Web release.

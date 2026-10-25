@@ -124,17 +124,19 @@ export const biomes=[
 // All original stages 1–1,000 retain IDs, enemy catalogs and exact balancing.
 export const STAGES_PER_BIOME=50;
 export const STAGES_PER_TIER=biomes.length*STAGES_PER_BIOME;
+// Tier 1 keeps its legacy bands; Tier 2 starts the high-tier base, then later tiers scale by 2.15.
+const tierBoneRewardMultiplier=tierId=>tierId<=2?1:Math.pow(2.15,tierId-2);
 export const EXPEDITION_TIERS=[
  {id:1,name:"Expedition Tier 1",title:"The Wildlands",min:1,max:1000,rewardMultiplier:1,ascensionMultiplier:1},
- {id:2,name:"Expedition Tier 2",title:"Savage Reawakening",min:1001,max:2000,rewardMultiplier:2.15,ascensionMultiplier:1.65},
- {id:3,name:"Expedition Tier 3",title:"Ancient Dominion",min:2001,max:3000,rewardMultiplier:4.62,ascensionMultiplier:2.72},
- {id:4,name:"Expedition Tier 4",title:"Prime Ascension",min:3001,max:4000,rewardMultiplier:9.94,ascensionMultiplier:4.49},
- {id:5,name:"Expedition Tier 5",title:"The Sovereigns",min:4001,max:5000,rewardMultiplier:21.38,ascensionMultiplier:7.41},
- {id:6,name:"Expedition Tier 6",title:"Extinction Storm",min:5001,max:6000,rewardMultiplier:45.97,ascensionMultiplier:12.23},
- {id:7,name:"Expedition Tier 7",title:"The First Ancients",min:6001,max:7000,rewardMultiplier:98.84,ascensionMultiplier:20.18},
- {id:8,name:"Expedition Tier 8",title:"Oblivion Rift",min:7001,max:8000,rewardMultiplier:212.51,ascensionMultiplier:33.30},
- {id:9,name:"Expedition Tier 9",title:"Apex Eternity",min:8001,max:9000,rewardMultiplier:456.91,ascensionMultiplier:54.95},
- {id:10,name:"Expedition Tier 10",title:"Primalbound Zenith",min:9001,max:10000,rewardMultiplier:982.36,ascensionMultiplier:90.67}
+ {id:2,name:"Expedition Tier 2",title:"Savage Reawakening",min:1001,max:2000,rewardMultiplier:tierBoneRewardMultiplier(2),ascensionMultiplier:1.65},
+ {id:3,name:"Expedition Tier 3",title:"Ancient Dominion",min:2001,max:3000,rewardMultiplier:tierBoneRewardMultiplier(3),ascensionMultiplier:2.72},
+ {id:4,name:"Expedition Tier 4",title:"Prime Ascension",min:3001,max:4000,rewardMultiplier:tierBoneRewardMultiplier(4),ascensionMultiplier:4.49},
+ {id:5,name:"Expedition Tier 5",title:"The Sovereigns",min:4001,max:5000,rewardMultiplier:tierBoneRewardMultiplier(5),ascensionMultiplier:7.41},
+ {id:6,name:"Expedition Tier 6",title:"Extinction Storm",min:5001,max:6000,rewardMultiplier:tierBoneRewardMultiplier(6),ascensionMultiplier:12.23},
+ {id:7,name:"Expedition Tier 7",title:"The First Ancients",min:6001,max:7000,rewardMultiplier:tierBoneRewardMultiplier(7),ascensionMultiplier:20.18},
+ {id:8,name:"Expedition Tier 8",title:"Oblivion Rift",min:7001,max:8000,rewardMultiplier:tierBoneRewardMultiplier(8),ascensionMultiplier:33.30},
+ {id:9,name:"Expedition Tier 9",title:"Apex Eternity",min:8001,max:9000,rewardMultiplier:tierBoneRewardMultiplier(9),ascensionMultiplier:54.95},
+ {id:10,name:"Expedition Tier 10",title:"Primalbound Zenith",min:9001,max:10000,rewardMultiplier:tierBoneRewardMultiplier(10),ascensionMultiplier:90.67}
 ];
 export const CAMPAIGN_STAGES=STAGES_PER_TIER*EXPEDITION_TIERS.length;
 export function expeditionTier(global){
@@ -179,7 +181,7 @@ export const encounters=EXPEDITION_TIERS.flatMap((tier,tierIndex)=>biomes.flatMa
   const rankRewardMultiplier=bossDifficultyFor({boss,milestone,tier:tier.id,global}).rewardMultiplier;
   const originalBones=Math.round(85+global*22+(boss?global*19:0));
   const baseReward=tierIndex===0?Math.round(originalBones*oldMultiplier):
-   Math.round((91000+tierLevel*100+(boss?tierLevel*47:0))*Math.pow(2.15,tierIndex-1));
+   Math.round((91000+tierLevel*100+(boss?tierLevel*47:0))*tier.rewardMultiplier);
   const guardianReward=tierIndex>0&&boss&&!mutation?(finalGuardian?HIGH_TIER_GUARDIAN_TUNING.finalReward:HIGH_TIER_GUARDIAN_TUNING.guardianReward):1;
   const reward=Math.round((mutation?baseReward*mutation.bonus:baseReward*guardianReward)*rankRewardMultiplier);
   const baseEssence=tierIndex===0?

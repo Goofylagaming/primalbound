@@ -1,10 +1,8 @@
 {
-  "title": "Distinct boss tactics — W21.1B",
+  "title": "Accurate tier reward rates — W21.2A",
   "notes": [
-    "Each boss rank now has a distinct warned attack: Feral Lunge, Packbreaker Cleave, Sunder Break, Faultline and Apex Verdict.",
-    "Biome Guardians leave a short ground hazard. Tier Apex fights shift at 60% Health and enrage below 25%.",
-    "Boss Health and attack pressure scale by rank and tier; Tier 2–10 boss Bones, Prime Essence, Shards and unearned first-clear bonuses scale with rank.",
-    "Tier 1's legacy rewards remain unchanged, existing saves and player balances are not backfilled, and Training Grounds now explains each boss tactic."
+    "Expedition tier cards now show the Bone reward multiplier actually used by encounters, with boss rank bonuses called out separately.",
+    "The displayed rate and battle payout use the same value. Existing encounter payouts, Tier 1 legacy rewards, saves and stored balances remain unchanged."
   ],
-  "gameplay_manifest_sha256": "2328044c913b66f1bc781b706f1eab3b7acbd0d95c219a1e931d79e30173d8f5"
+  "gameplay_manifest_sha256": "2da837a2717b76231b6857029762778c3fa33a17860b72eed1ee993c8059888d"
 }

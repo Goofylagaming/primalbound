@@ -11,6 +11,13 @@ export const EQUIPMENT_SLOTS=[
  {id:"hide",label:"Armour",icon:"🛡"},
  {id:"relic",label:"Relic",icon:"✦"}
 ];
+export const GEAR_MAX_LEVEL=10;
+export const GEAR_STAT_PER_LEVEL=.18;
+export const REGULAR_ENCOUNTER_GEAR_CHANCE=.24;
+export const GEAR_UPGRADE_BONES_PER_LEVEL=120;
+export const GEAR_UPGRADE_STONE_PER_LEVEL=3;
+export const gearUpgradeCost=level=>Number.isInteger(level)&&level>=1&&level<GEAR_MAX_LEVEL?
+ {bones:GEAR_UPGRADE_BONES_PER_LEVEL*level,stones:GEAR_UPGRADE_STONE_PER_LEVEL*level}:null;
 export const INVENTORY_CAP=BASE_GEAR_CAPACITY;
 export const TIER_LEGENDARIES=Array.from({length:9},(_,index)=>{
  const tier=index+2,unlock=(tier-1)*1000+1,scale=Math.round(220*Math.pow(1.75,index));
@@ -46,8 +53,8 @@ export const gearDefinition=id=>GEAR_BY_ID.get(id);
 export const itemNumbers=item=>{
  const def=gearDefinition(item?.baseId);
  if(!def)return {attack:0,hp:0};
- const level=Math.max(1,Math.min(10,Number(item.level)||1));
- return {attack:Math.round(def.attack*(1+(level-1)*.18)),hp:Math.round(def.hp*(1+(level-1)*.18))};
+ const level=Math.max(1,Math.min(GEAR_MAX_LEVEL,Number(item.level)||1));
+ return {attack:Math.round(def.attack*(1+(level-1)*GEAR_STAT_PER_LEVEL)),hp:Math.round(def.hp*(1+(level-1)*GEAR_STAT_PER_LEVEL))};
 };
 export function inventoryFresh(){
  return {items:[
@@ -159,11 +166,11 @@ export function salvageGear(save,selection){
 export function upgradeGear(save,uid){
  const inv=save.inventory,item=inv?.items?.find(x=>x.uid===uid);
  if(!item)return {ok:false,reason:"Equipment item not found."};
- if(item.level>=10)return {ok:false,reason:"Equipment has reached level 10."};
- const level=item.level,bones=120*level,stones=3*level;
- if(save.bones<bones)return {ok:false,reason:"Requires "+bones+" Bones."};
- if((save.idle?.stones||0)<stones)return {ok:false,reason:"Requires "+stones+" Stone."};
- return {ok:true,cost:{bones,stones},save:{...save,bones:save.bones-bones,idle:{...save.idle,stones:save.idle.stones-stones},inventory:{...inv,items:inv.items.map(x=>x.uid===uid?{...x,level:x.level+1}:x)}}};
+ const cost=gearUpgradeCost(item.level);
+ if(!cost)return {ok:false,reason:`Equipment has reached level ${GEAR_MAX_LEVEL}.`};
+ if(save.bones<cost.bones)return {ok:false,reason:"Requires "+cost.bones+" Bones."};
+ if((save.idle?.stones||0)<cost.stones)return {ok:false,reason:"Requires "+cost.stones+" Stone."};
+ return {ok:true,cost,save:{...save,bones:save.bones-cost.bones,idle:{...save.idle,stones:save.idle.stones-cost.stones},inventory:{...inv,items:inv.items.map(x=>x.uid===uid?{...x,level:x.level+1}:x)}}};
 }
 export function awardGear(save,items){
  const inv=save.inventory||inventoryFresh();
@@ -210,7 +217,7 @@ export function rollEncounterLoot(encounter,runs=1,random=Math.random,now=Date.n
  });
  const results=[];
  for(let i=0;i<runs;i++){
-  if(!encounter.boss&&random()>=.24)continue;
+  if(!encounter.boss&&random()>=REGULAR_ENCOUNTER_GEAR_CHANCE)continue;
   const rarityRoll=random();
   const wanted=encounter.boss&&encounter.global>=180&&rarityRoll<.09?"Legendary":
      encounter.global>=55&&rarityRoll<.16?"Epic":encounter.global>=10&&rarityRoll<.50?"Rare":"Common";

@@ -100,7 +100,7 @@ test('boss loot tables cover all six mutations and never leak into normal encoun
  for(const e of [encounters[9],encounters.find(e=>e.tier===5&&e.boss&&!e.mutation)]){
   assert.ok(rollEncounterLoot(e,10,()=>0,now).every(i=>!gearDefinition(i.baseId).setId));
  }
- assert.ok(rollDungeonLoot({minStage:5000},true,()=>0,now).every(i=>!gearDefinition(i.baseId).setId));
+ assert.ok(rollDungeonLoot({minStage:5000},true,()=>0,now,5000).every(i=>!gearDefinition(i.baseId).setId));
 });
 test('shared loot tables give each set-slot pair one equal interval, including boundary rolls',()=>{
  const e=boss('apex-chimera'),bins=setsForBoss(e.mutation.id).flatMap(s=>['fang','hide','relic'].map(slot=>`${s.id}:${slot}`));

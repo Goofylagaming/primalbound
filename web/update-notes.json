@@ -1,9 +1,9 @@
 {
-  "title": "Collect Homestead supplies from the active plot — W23.1C",
+  "title": "Unlock gear after clearing its campaign stage — W24.1A",
   "notes": [
-    "Collect ready gathering supplies directly from the active Homestead plot card.",
-    "Plot-card collection uses the existing worker collection action, so it grants no extra cycles or progress.",
-    "Gathering rates, total output, mastery, the eight-hour offline cap and existing saves are unchanged."
+    "Workshop gear recipes now unlock only after you clear their listed campaign stage.",
+    "Dungeon victories can award only gear whose campaign unlock stage you have already cleared.",
+    "Existing orders remain collectable, and non-gear workshop recipes keep their current stage requirements."
   ],
-  "gameplay_manifest_sha256": "0d5bdcbd8a71793a676091657dad30cd63b8d0b672d65b8dabfe3e19a35cb516"
+  "gameplay_manifest_sha256": "be9db93933f24b3ff3820d437f45bbccd8516222663c9784a2ea7a94106bf96e"
 }

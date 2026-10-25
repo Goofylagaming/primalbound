@@ -6,6 +6,15 @@ export const STAMINA_REGEN_MS=2*60*1000;
 export const AEST_OFFSET_MS=10*60*60*1000;
 export const SWEEP_COUNTS=[5,10];
 export const staminaFresh=(now=Date.now())=>({value:STAMINA_CAP,updatedAt:now});
+/** Save.stage is the next playable campaign level, so the highest completed
+ * level is one lower. Keep gates explicit to avoid unlocking rewards early.
+ */
+export function clearedCampaignStage(frontier){
+ return Number.isSafeInteger(frontier)&&frontier>=1?frontier-1:0;
+}
+export function hasClearedCampaignStage(frontier,required){
+ return Number.isSafeInteger(required)&&required>=1&&clearedCampaignStage(frontier)>=required;
+}
 export function settleStamina(state,now=Date.now()){
  const raw=Math.max(0,Math.min(STAMINA_CAP,Number(state?.value??STAMINA_CAP)||0));
  const stamp=Number.isFinite(Number(state?.updatedAt))?Math.min(now,Math.max(0,Number(state.updatedAt))):now;

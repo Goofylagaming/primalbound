@@ -3,6 +3,7 @@ import {RECIPES,CRAFT_QUANTITIES,craftingQuote,normalizeWorkshop} from './crafti
 import {ACTIVITIES,OFFLINE_CAP_MS,normalizeCampSkills,skillProgress,masteryProgress} from './campSkills.js';
 import {gatheringPreview} from './campSkills.js';
 import {gearDefinition,inventoryCapacity,itemNumbers} from './equipment.js';
+import {hasClearedCampaignStage} from './progression.js';
 
 export const RECIPE_CATEGORIES=[
  {id:'all',label:'All recipes'}, {id:'tonic',label:'Consumables'},
@@ -22,7 +23,8 @@ export function recipeBook(save,{search='',category='all',status='all'}={},now=D
  const query=String(search).trim().toLowerCase().slice(0,160);
  return RECIPES.map((recipe,index)=>{
   const gear=recipe.gear?gearDefinition(recipe.gear):null,kind=recipeCategory(recipe);
-  const unlocked=Number.isSafeInteger(save.stage)&&save.stage>=recipe.stage&&level>=recipe.level;
+  const stageUnlocked=gear?hasClearedCampaignStage(save.stage,recipe.stage):Number.isSafeInteger(save.stage)&&save.stage>=recipe.stage;
+  const unlocked=stageUnlocked&&level>=recipe.level;
   return {recipe,gear,kind,unlocked,craftable:work.queue.length===0&&craftingQuote(save,recipe.id,1,now).ok,index};
  }).filter(row=>(category==='all'||row.kind===category)&&
   (status==='all'||status==='unlocked'&&row.unlocked||status==='ready'&&row.craftable)&&

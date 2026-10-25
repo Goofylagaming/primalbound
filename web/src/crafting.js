@@ -4,7 +4,7 @@ import {facilityLevel,craftingDuration} from "./facilityState.js";
  */
 import {addSkillActions,normalizeCampSkills,skillProgress,masteryProgress,xpForLevel,SKILL_CAP} from './campSkills.js';
 import {inventoryCapacity,gearDefinition} from './equipment.js';
-import {STAMINA_CAP,settleStamina} from './progression.js';
+import {STAMINA_CAP,settleStamina,hasClearedCampaignStage} from './progression.js';
 import {BREW_AMOUNT,BREW_COOLDOWN_MS,normalizeRecovery,brewReadyIn} from './staminaRecovery.js';
 export const CRAFT_QUANTITIES=[1,5,10];
 export const RECIPES=[
@@ -103,7 +103,8 @@ export function craftingQuote(save,recipeId,quantity,now=Date.now()){
  if(work.queue.length>=slots)missing.push('Crafting queue full ('+slots+'/'+slots+'). Collect or cancel an order first.');
  if(level<r.level)missing.push('Requires Crafting level '+r.level+'.');
  if(!Number.isSafeInteger(save.stage)||save.stage<1||save.stage>10001)missing.push('Invalid campaign progress.');
- if(save.stage<r.stage)missing.push('Requires campaign stage '+r.stage+'.');
+ if(r.gear&&!hasClearedCampaignStage(save.stage,r.stage))missing.push('Clear campaign stage '+r.stage+' to unlock this gear recipe.');
+ else if(!r.gear&&save.stage<r.stage)missing.push('Requires campaign stage '+r.stage+'.');
  if(!finiteBalances(save))missing.push('Invalid resource balances.');
  else if(save.bones<cost.bones||(save.idle.herbs||0)<cost.herbs||(save.idle.stones||0)<cost.stones)missing.push('Not enough Bones, Herbs or Stone.');
  if(r.gear&&(save.inventory?.items?.length||0)+reserved.gear+quantity>inventoryCapacity(save))missing.push('Free '+quantity+' gear slot'+(quantity===1?'':'s')+' before adding this queued batch.');

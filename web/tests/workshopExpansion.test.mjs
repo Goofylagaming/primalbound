@@ -38,10 +38,27 @@ test('new crafting cannot create a profitable material loop through gear breakdo
 test('every new recipe respects its own level and campaign gates without spending',()=>{
  for(const r of extras()){
   const s=rich();s.stage=r.stage;s.campSkills.skills.crafting.xp=xpForLevel(r.level);
-  assert.equal(craftingQuote(s,r.id,1,now).ok,true,r.id);
+  if(r.gear){
+   const before=JSON.stringify(s);const locked=craftingQuote(s,r.id,1,now);
+   assert.equal(locked.ok,false,r.id);assert.match(locked.reason,/Clear campaign stage/);assert.equal(JSON.stringify(s),before);
+   const cleared={...s,stage:r.stage+1};assert.equal(craftingQuote(cleared,r.id,1,now).ok,true,r.id);
+  }else assert.equal(craftingQuote(s,r.id,1,now).ok,true,r.id);
   if(r.level>1){const low=copy(s);low.campSkills.skills.crafting.xp=xpForLevel(r.level)-1;assert.equal(startCrafting(low,r.id,1,now).ok,false);}
-  if(r.stage>1){const low={...s,stage:r.stage-1};const before=JSON.stringify(low);assert.equal(startCrafting(low,r.id,1,now).ok,false);assert.equal(JSON.stringify(low),before);}
+  if(r.stage>1||r.gear){const low={...s,stage:r.stage-1};const before=JSON.stringify(low);assert.equal(startCrafting(low,r.id,1,now).ok,false);assert.equal(JSON.stringify(low),before);}
  }
+});
+test('gear unlocks only after its campaign stage is cleared, while queued orders remain collectable',()=>{
+ for(const r of RECIPES.filter(x=>x.gear)){
+  const before=rich();before.stage=r.stage;before.campSkills.skills.crafting.xp=xpForLevel(r.level);
+  assert.equal(recipeBook(before).find(row=>row.recipe.id===r.id).unlocked,false,r.id);
+  const after={...before,stage:r.stage+1};assert.equal(recipeBook(after).find(row=>row.recipe.id===r.id).unlocked,true,r.id);
+  const started=startCrafting(after,r.id,1,now);assert.equal(started.ok,true,r.id);
+  const legacyFrontier={...started.save,stage:r.stage};
+  assert.equal(collectCrafting(legacyFrontier,started.job.id,started.job.readyAt).ok,true,r.id);
+ }
+ const starter=newSave(now);starter.bones=1000;starter.idle.herbs=100;starter.idle.stones=100;
+ assert.equal(craftingQuote(starter,'field-tonic',1,now).ok,true);
+ assert.equal(craftingQuote(starter,'flint-kit',1,now).ok,false);
 });
 test('all new recipes and batch sizes reserve exact costs and collect unique level-one outputs once',()=>{
  for(const r of extras())for(const count of CRAFT_QUANTITIES){

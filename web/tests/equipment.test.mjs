@@ -119,9 +119,12 @@ test("later biomes can reward higher rarity and locked items never drop early",(
 test("dungeon loot only awarded for winning expeditions",()=>{
  const dungeon={minStage:120};
  assert.equal(rollDungeonLoot(dungeon,false,()=>0,now).length,0);
- const good=rollDungeonLoot(dungeon,true,()=>0,now);
+ assert.equal(rollDungeonLoot(dungeon,true,()=>0,now,0).length,0);
+ assert.equal(rollDungeonLoot(dungeon,true,()=>0,now,119).every(item=>gearDefinition(item.baseId).unlock<=119),true);
+ const good=rollDungeonLoot(dungeon,true,()=>0,now,120);
  assert.equal(good.length,1);
  assert.equal(gearDefinition(good[0].baseId).rarity,"Epic");
+ assert.ok(gearDefinition(good[0].baseId).unlock<=120);
 });
 test("restored equipment retains upgrades and strips invalid item references",()=>{
  let s=fresh();

@@ -52,12 +52,12 @@ export function acquireMutation(save,dinoId,mutationId,speciesCatalog){
  return {ok:true,mutation:m,save:{...save,shards:save.shards-m.shards,bones:save.bones-m.bones,dinos:save.dinos.map(x=>x.id===dinoId?{...x,mutations:[...(x.mutations||[]),mutationId]}:x)}};
 }
 export const DUNGEONS=[
- {id:"fangwood-depths",name:"Fangwood Depths",subtitle:"A forgotten hunting ground beneath the ancient forest.",icon:"🌲",minStage:10,stamina:15,baseThreat:145,bones:750,essence:3,shards:3,firstClearShards:5,gradient:"forest"},
- {id:"sunken-catacombs",name:"Sunken Catacombs",subtitle:"Survive predators lurking in drowned halls.",icon:"🌊",minStage:55,stamina:25,baseThreat:540,bones:2100,essence:8,shards:6,firstClearShards:10,gradient:"delta"},
- {id:"obsidian-trials",name:"Obsidian Trials",subtitle:"Five ruthless trials before the Prime throne.",icon:"👑",minStage:120,stamina:40,baseThreat:1170,bones:5600,essence:20,shards:12,firstClearShards:20},
- {id:"crystal-labyrinth",name:"Crystal Labyrinth",subtitle:"Fight echoes of yourself beneath crystalline caverns.",icon:"💎",minStage:260,stamina:50,baseThreat:2300,bones:10500,essence:30,shards:18,firstClearShards:30},
- {id:"stormscar-gauntlet",name:"Stormscar Gauntlet",subtitle:"Survive five punishing challenges against the lightning.",icon:"⛈️",minStage:420,stamina:65,baseThreat:3900,bones:18000,essence:45,shards:25,firstClearShards:45},
- {id:"eternal-prime-trial",name:"Eternal Prime Trial",subtitle:"Challenge the last five guardian forms of the ancient world.",icon:"🌀",minStage:620,stamina:80,baseThreat:5700,bones:30000,essence:75,shards:40,firstClearShards:70}
+ {id:"fangwood-depths",name:"Fangwood Depths",subtitle:"A forgotten hunting ground beneath the ancient forest.",icon:"🌲",minStage:10,stamina:10,baseThreat:145,bones:750,essence:3,shards:3,firstClearShards:5,gradient:"forest"},
+ {id:"sunken-catacombs",name:"Sunken Catacombs",subtitle:"Survive predators lurking in drowned halls.",icon:"🌊",minStage:55,stamina:15,baseThreat:540,bones:2100,essence:8,shards:6,firstClearShards:10,gradient:"delta"},
+ {id:"obsidian-trials",name:"Obsidian Trials",subtitle:"Five ruthless trials before the Prime throne.",icon:"👑",minStage:120,stamina:20,baseThreat:1170,bones:5600,essence:20,shards:12,firstClearShards:20},
+ {id:"crystal-labyrinth",name:"Crystal Labyrinth",subtitle:"Fight echoes of yourself beneath crystalline caverns.",icon:"💎",minStage:260,stamina:30,baseThreat:2300,bones:10500,essence:30,shards:18,firstClearShards:30},
+ {id:"stormscar-gauntlet",name:"Stormscar Gauntlet",subtitle:"Survive five punishing challenges against the lightning.",icon:"⛈️",minStage:420,stamina:40,baseThreat:3900,bones:18000,essence:45,shards:25,firstClearShards:45},
+ {id:"eternal-prime-trial",name:"Eternal Prime Trial",subtitle:"Challenge the last five guardian forms of the ancient world.",icon:"🌀",minStage:620,stamina:50,baseThreat:5700,bones:30000,essence:75,shards:40,firstClearShards:70}
 ];
 export const dungeonOf=id=>DUNGEONS.find(d=>d.id===id);
 export function dungeonFloors(dungeon){

@@ -19,17 +19,17 @@ test("fresh saves start with full stamina, auto-advance and daily missions",()=>
  assert.equal(s.autoAdvance,true);
  assert.equal(s.daily.battleWins,0);
 });
-test("stamina regenerates 1 every 5 minutes up to 100",()=>{
+test("stamina regenerates 1 every 2 minutes up to 100",()=>{
  const start={value:60,updatedAt:100000000};
- assert.equal(settleStamina(start,100000000+5*minute).value,61);
- assert.equal(settleStamina(start,100000000+200*minute).value,100);
- assert.equal(staminaNextIn(start,100000000+2*minute),3*minute);
+ assert.equal(settleStamina(start,100000000+2*minute).value,61);
+ assert.equal(settleStamina(start,100000000+80*minute).value,100);
+ assert.equal(staminaNextIn(start,100000000+minute),minute);
 });
 test("stamina spending preserves partial regeneration",()=>{
- let s=settleStamina({value:10,updatedAt:100000000},100000000+7*minute);
+ let s=settleStamina({value:10,updatedAt:100000000},100000000+3*minute);
  assert.equal(s.value,11);
- assert.equal(s.updatedAt,100000000+5*minute);
- assert.equal(settleStamina(s,100000000+10*minute).value,12);
+ assert.equal(s.updatedAt,100000000+2*minute);
+ assert.equal(settleStamina(s,100000000+4*minute).value,12);
 });
 test("no sweeps on uncleared stages, valid sweep pays exactly once",()=>{
  const s=newSave(100000000),first=encounters[0];

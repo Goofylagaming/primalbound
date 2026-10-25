@@ -6,18 +6,18 @@ const MONDAY_EPOCH = Date.UTC(1970, 0, 5);
 const MAX_COUNT = 1_000_000;
 const KEYS = ['wins', 'gather', 'craft', 'hatches', 'survey', 'mutants'];
 export const WEEKLY_CONTRACTS = [
-  {id:'trailblazer', name:'Trails of the Wild', key:'wins', target:25, activity:'world',
-    description:'Win 25 campaign encounters. Cleared-stage sweeps count.', reward:{bones:2500,essence:5}},
-  {id:'supply-line', name:'Stock the Outpost', key:'gather', target:180, activity:'camp',
-    description:'Collect 180 completed gathering cycles earned this week.', reward:{bones:1200,herbs:8}},
-  {id:'workshop', name:'Tools of Survival', key:'craft', target:10, activity:'camp',
-    description:'Collect 10 items from crafting orders completed this week.', reward:{bones:1500,stones:10}},
+  {id:'trailblazer', name:'Trails of the Wild', key:'wins', target:20, activity:'world',
+    description:'Win 20 campaign encounters. Cleared-stage sweeps count.', reward:{bones:2500,essence:5}},
+  {id:'supply-line', name:'Stock the Outpost', key:'gather', target:120, activity:'camp',
+    description:'Collect 120 completed gathering cycles earned this week.', reward:{bones:1200,herbs:8}},
+  {id:'workshop', name:'Tools of Survival', key:'craft', target:8, activity:'camp',
+    description:'Collect 8 items from crafting orders completed this week.', reward:{bones:1500,stones:10}},
   {id:'new-life', name:'A New Bloodline', key:'hatches', target:1, activity:'hatchery',
     description:'Hatch one egg. Creating an egg alone does not count.', reward:{bones:2000,shards:5}},
-  {id:'survey', name:'The Weekly Survey', key:'survey', target:15, activity:'world',
-    description:'Win 15 encounters in your featured biome. Sweeps count.', reward:{bones:2000,essence:5}},
-  {id:'anomaly', name:'Anomaly Watch', key:'mutants', target:3, minStage:1001, activity:'equipment',
-    description:'Defeat three mutated campaign guardians. Replays and sweeps count.', reward:{bones:5000,essence:8,shards:10}}
+  {id:'survey', name:'The Weekly Survey', key:'survey', target:10, activity:'world',
+    description:'Win 10 encounters in your featured biome. Sweeps count.', reward:{bones:2000,essence:5}},
+  {id:'anomaly', name:'Anomaly Watch', key:'mutants', target:2, minStage:1001, activity:'equipment',
+    description:'Defeat two mutated campaign guardians. Replays and sweeps count.', reward:{bones:5000,essence:8,shards:10}}
 ];
 const count = n => Number.isSafeInteger(n) ? Math.max(0,Math.min(MAX_COUNT,n)) : 0;
 const validTime = n => Number.isSafeInteger(n) && n>=0 && n<8_000_000_000_000_000;

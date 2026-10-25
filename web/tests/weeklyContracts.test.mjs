@@ -9,7 +9,7 @@ import {breedEgg,hatchEgg} from '../src/breeding.js';
 import {validateCloudSave} from '../../server/account-core.mjs';
 const now=Date.UTC(2026,9,21,12),monday=Date.UTC(2026,9,19),next=monday+WEEK_MS;
 const fresh=()=>newSave(now);
-const ready=s=>({...s,weekly:{...s.weekly,counters:{wins:25,gather:180,craft:10,hatches:1,survey:15,mutants:3}}});
+const ready=s=>({...s,weekly:{...s.weekly,counters:{wins:20,gather:120,craft:8,hatches:1,survey:10,mutants:2}}});
 
 test('weekly boundaries are Monday 00:00 UTC, including year transitions',()=>{
  assert.equal(weekStart(now),monday);assert.equal(weekStart(next-1),monday);assert.equal(weekStart(next),next);

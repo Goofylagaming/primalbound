@@ -2,7 +2,7 @@ import {missionAwayIds,missionPartyConflict} from "./sanctuaryMissions.js";
 import {hasMutantLootCapacity} from "./equipment.js";
 /** Client-side progression for the browser prototype. The eventual multiplayer backend must revalidate rewards. */
 export const STAMINA_CAP=100;
-export const STAMINA_REGEN_MS=5*60*1000;
+export const STAMINA_REGEN_MS=2*60*1000;
 export const SWEEP_COUNTS=[5,10];
 export const staminaFresh=(now=Date.now())=>({value:STAMINA_CAP,updatedAt:now});
 export function settleStamina(state,now=Date.now()){
@@ -27,7 +27,7 @@ export function repeatStage(save,encounter,runs,now=Date.now()){
  if(!encounter||!Number.isInteger(encounter.global)||encounter.global>=save.stage)return {ok:false,reason:"Clear this stage once to unlock stamina sweeps."};
  if(!hasMutantLootCapacity(save,encounter,runs))return {ok:false,reason:"Free "+runs+" gear slots before sweeping this mutant guardian. No stamina was spent."};
  const stamina=spendStamina(save.stamina,runs,now);
- if(!stamina)return {ok:false,reason:"Not enough stamina. Regenerates 1 every 5 minutes."};
+ if(!stamina)return {ok:false,reason:"Not enough stamina. Regenerates 1 every "+STAMINA_REGEN_MS/60000+" minutes."};
  return {ok:true,save:{...save,stamina,wins:save.wins+runs,bones:save.bones+encounter.reward*runs,essence:save.essence+encounter.essence*runs},reward:{runs,bones:encounter.reward*runs,essence:encounter.essence*runs,staminaUsed:runs}};
 }
 export function canAutoAdvance(wonGlobal,next,packPower,enabled){
@@ -47,8 +47,8 @@ export function dailyForNow(daily,now=Date.now()){
 }
 export const DAILY_MISSIONS=[
  {id:"victory",name:"Prehistoric Hunter",target:3,key:"battleWins",reward:{bones:250,essence:1},description:"Win 3 battles today"},
- {id:"sweep",name:"Expedition Veteran",target:5,key:"sweepRuns",reward:{bones:400,essence:2},description:"Complete 5 stamina sweep runs"},
- {id:"apex",name:"Apex Predator",target:10,key:"battleWins",reward:{bones:900,essence:3},description:"Win 10 battles today"}
+ {id:"sweep",name:"Expedition Veteran",target:3,key:"sweepRuns",reward:{bones:400,essence:2},description:"Complete 3 stamina sweep runs"},
+ {id:"apex",name:"Apex Predator",target:8,key:"battleWins",reward:{bones:900,essence:3},description:"Win 8 battles today"}
 ];
 export function creditDaily(daily,{wins=0,sweeps=0},now=Date.now()){
  const state=dailyForNow(daily,now);

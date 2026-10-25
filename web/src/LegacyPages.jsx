@@ -2,7 +2,7 @@ import React,{useMemo,useState} from "react";
 import {Swords,Heart,Shield,Zap,Crown,Star,Coins,Flame,CheckCircle2,Lock,ArrowUpCircle,Trophy,Map,ChevronRight,Clock} from "lucide-react";
 import {species,biomes,encounters,art,money,speciesForDino} from "./game.js";
 import {growthPercent} from "./growth.js";
-import {TALENT_BRANCHES,MASTERY_TIERS,earnedTalentPoints,spentTalentPoints,availableTalentPoints,talentBonuses,titanThreat,titanPowerBonus} from "./legacySystems.js";
+import {TALENT_BRANCHES,MASTERY_TIERS,earnedTalentPoints,spentTalentPoints,availableTalentPoints,talentBonuses,titanThreat,titanPowerBonus,titanStaminaCost} from "./legacySystems.js";
 
 function DinosaurThumbnail({id,name}){
  const [fallback,setFallback]=useState(false);
@@ -39,9 +39,9 @@ export function HuntsPage({save,stamina,packPower,onHunt,onClaim}){
    <div className="panel titan-card" style={{background:`radial-gradient(circle at right,hsl(${selected*29%360} 36% 29% / .6),transparent 70%),linear-gradient(135deg,#263526,#122619)`}}>
     <div className="titan-header"><span>{b.icon}</span><div><small>PRIMORDIAL TITAN · BIOME {selected+1}</small><h2>{b.elites[4]}</h2><p>{b.subtitle}</p></div></div>
     <div className="titan-phases">{[.75,1,1.15].map((p,i)=><div key={i}><span>PHASE {i+1}</span><b>{money(Math.round(threat*p))} POWER</b></div>)}</div>
-    <div className="titan-details"><span><Swords size={15}/> Pack: {money(Math.round(packPower))} PWR</span><span><Flame size={15}/> Costs {20+Math.floor(selected/3)*5} stamina</span><span><Crown size={15}/> {clears} victories</span></div>
+    <div className="titan-details"><span><Swords size={15}/> Pack: {money(Math.round(packPower))} PWR</span><span><Flame size={15}/> Costs {titanStaminaCost(selected)} stamina</span><span><Crown size={15}/> {clears} victories</span></div>
     <div className="titan-status">{unlocked?(defeatedToday?"✓ Titan defeated today — returns tomorrow at 00:00 UTC":"Battle through three progressively tougher phases."):"🔒 Clear biome stage "+((selected+1)*50)+" before challenging this Titan."}</div>
-    <button className="primary" disabled={!unlocked||defeatedToday||stamina.value<20+Math.floor(selected/3)*5} onClick={()=>{const outcome=onHunt(selected);if(outcome?.ok)setResult(outcome);}}>{!unlocked?"BIOME LOCKED":defeatedToday?"DEFEATED TODAY":stamina.value<20+Math.floor(selected/3)*5?"NOT ENOUGH STAMINA":"CHALLENGE THE TITAN"}<ChevronRight size={17}/></button>
+    <button className="primary" disabled={!unlocked||defeatedToday||stamina.value<titanStaminaCost(selected)} onClick={()=>{const outcome=onHunt(selected);if(outcome?.ok)setResult(outcome);}}>{!unlocked?"BIOME LOCKED":defeatedToday?"DEFEATED TODAY":stamina.value<titanStaminaCost(selected)?"NOT ENOUGH STAMINA":"CHALLENGE THE TITAN"}<ChevronRight size={17}/></button>
    </div>
    <section className="panel mastery-board"><header><Map size={19}/><div><h2>{b.name} Mastery</h2><p>{mastery.wins} victories earned in this biome</p></div></header>
    <div className="mastery-tiers">{MASTERY_TIERS.map(t=>{const claimed=mastery.claimed.includes(t.kills),ready=mastery.wins>=t.kills;return <div className="mastery-tier" key={t.kills}><span className="mastery-medal">{claimed?<CheckCircle2 size={22}/>:ready?<Trophy size={22}/>:<Lock size={18}/>}</span><div><strong>{t.label} · {t.kills} VICTORIES</strong><div className="mastery-meter"><div style={{width:Math.min(100,mastery.wins/t.kills*100)+"%"}}/></div><small>{money(t.bones)} Bones · {t.essence} Prime · {t.shards} Shards</small></div><button disabled={!ready||claimed} onClick={()=>onClaim(b.id,t.kills)}>{claimed?"CLAIMED":ready?"CLAIM":"LOCKED"}</button></div>})}</div>

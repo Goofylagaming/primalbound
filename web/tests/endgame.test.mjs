@@ -53,6 +53,9 @@ test("mutation percentage bonuses translate into actual party combat power",()=>
  assert.ok(after>before);
  assert.equal(Math.round(mutationBonus(s.dinos.find(d=>d.id==="rex")).attack*100),113);
 });
+test("dungeon stamina costs use the reduced 10 to 50 curve",()=>{
+ assert.deepEqual(DUNGEONS.map(d=>d.stamina),[10,15,20,30,40,50]);
+});
 test("every dungeon defines five increasing floors",()=>{
  assert.equal(DUNGEONS.length,6);
  for(const dungeon of DUNGEONS){
@@ -69,11 +72,11 @@ test("dungeon consumes stamina; clears award first-time shards once",()=>{
  const s=advanced(),id=DUNGEONS[0].id;
  let r=enterDungeon(s,id,9999,now);
  assert.equal(r.ok,true);assert.equal(r.victory,true);assert.equal(r.floorsCleared,5);
- assert.equal(r.save.stamina.value,85);
+ assert.equal(r.save.stamina.value,90);
  assert.equal(r.reward.shards,DUNGEONS[0].shards+DUNGEONS[0].firstClearShards);
  assert.equal(r.save.dungeons.clears[id],1);
  const next=enterDungeon(r.save,id,9999,now);
- assert.equal(next.ok,true);assert.equal(next.save.stamina.value,70);
+ assert.equal(next.ok,true);assert.equal(next.save.stamina.value,80);
  assert.equal(next.reward.shards,DUNGEONS[0].shards);
  assert.equal(next.save.dungeons.clears[id],2);
 });
@@ -82,7 +85,7 @@ test("failing a dungeon still consumes stamina, never grants mutation shards",()
  const result=enterDungeon(s,DUNGEONS[0].id,100,now);
  assert.equal(result.ok,true);assert.equal(result.victory,false);
  assert.equal(result.reward.shards,0);assert.equal(result.reward.essence,0);
- assert.equal(result.save.stamina.value,85);
+ assert.equal(result.save.stamina.value,90);
  assert.equal(result.save.dungeons.clears[DUNGEONS[0].id]||0,0);
 });
 test("insufficient dungeon stamina returns no rewards",()=>{

@@ -12,12 +12,13 @@ export const TALENT_BRANCHES=[
  {id:"instinct",name:"Survival Instinct",icon:"✨",perRank:"+3% attack & health; periodic recovery",description:"Adapt, outlast and regenerate every four rounds",maxRank:5}
 ];
 export const MASTERY_TIERS=[
- {kills:10,bones:650,essence:1,shards:1,label:"Trail Scout"},
- {kills:25,bones:1850,essence:2,shards:3,label:"Wildlands Veteran"},
- {kills:50,bones:4200,essence:4,shards:5,label:"Biome Protector"},
- {kills:100,bones:8500,essence:8,shards:10,label:"Apex Pathfinder"},
- {kills:250,bones:20000,essence:15,shards:20,label:"Eternal Conqueror"}
+ {kills:5,bones:650,essence:1,shards:1,label:"Trail Scout"},
+ {kills:15,bones:1850,essence:2,shards:3,label:"Wildlands Veteran"},
+ {kills:30,bones:4200,essence:4,shards:5,label:"Biome Protector"},
+ {kills:60,bones:8500,essence:8,shards:10,label:"Apex Pathfinder"},
+ {kills:100,bones:20000,essence:15,shards:20,label:"Eternal Conqueror"}
 ];
+const LEGACY_MASTERY_THRESHOLDS=[10,25,50,100,250];
 const safeInt=(n,max=1_000_000)=>Math.min(max,Math.max(0,Math.floor(Number(n)||0)));
 export function normalizeTalents(raw,maxPoints=10){
  const entries=raw&&typeof raw==="object"?raw:{};
@@ -52,7 +53,12 @@ export function normalizeMastery(raw,biomeIds){
  const source=raw&&typeof raw==="object"?raw:{};
  return Object.fromEntries(biomeIds.map(id=>{
   const record=source[id]&&typeof source[id]==="object"?source[id]:{};
-  const claimed=Array.isArray(record.claimed)?[...new Set(record.claimed.filter(x=>MASTERY_TIERS.some(t=>t.kills===x)))]:[];
+  const claimedRaw=Array.isArray(record.claimed)?record.claimed:[];
+  const claimed=[...new Set(claimedRaw.flatMap(value=>{
+   const current=MASTERY_TIERS.find(t=>t.kills===value);if(current)return [current.kills];
+   const legacyIndex=LEGACY_MASTERY_THRESHOLDS.indexOf(value);
+   return legacyIndex>=0?[MASTERY_TIERS[legacyIndex].kills]:[];
+  }))];
   return [id,{wins:safeInt(record.wins),claimed}];
  }));
 }
@@ -83,6 +89,7 @@ export function titanThreat(biomeIndex,encounters){
  if(!boss)return 0;
  return Math.round(boss.power*1.1);
 }
+export const titanStaminaCost=biomeIndex=>12+Math.floor(Math.max(0,biomeIndex)/4)*3;
 const utcDay=now=>new Date(now).toISOString().slice(0,10);
 /** One personal titan victory per biome per UTC day, not a multiplayer raid. */
 export function challengeTitan(save,biomeIndex,packPower,biomes,encounters,now=Date.now()){
@@ -92,7 +99,7 @@ export function challengeTitan(save,biomeIndex,packPower,biomes,encounters,now=D
  if(save.stage<=endLevel)return {ok:false,reason:"Clear stage "+endLevel+" first."};
  const state=normalizeTitans(save.titans,biomes.map(x=>x.id));
  if(state.lastWinDay[biome.id]===utcDay(now))return {ok:false,reason:"Titan defeated today. Return after 00:00 UTC."};
- const cost=20+Math.floor(biomeIndex/3)*5;
+ const cost=titanStaminaCost(biomeIndex);
  const stamina=spendStamina(save.stamina,cost,now);
  if(!stamina)return {ok:false,reason:"Requires "+cost+" stamina."};
  const threat=titanThreat(biomeIndex,encounters);

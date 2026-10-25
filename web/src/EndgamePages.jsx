@@ -2,6 +2,7 @@ import React,{useMemo,useState} from "react";
 import {Dna,Shield,Heart,Zap,Swords,Flame,Crown,ChevronRight,Lock,CheckCircle2,Coins,AlertCircle,Layers,Star,Trophy} from "lucide-react";
 import {species,art,money,speciesForDino} from "./game.js";
 import {MUTATIONS,MUTATION_LIMIT,mutationBonus,mutationEligibility,DUNGEONS,dungeonFloors} from "./endgame.js";
+import {STAMINA_REGEN_MS} from "./progression.js";
 
 function MiniPortrait({id,name}){
  const [missing,setMissing]=useState(false);
@@ -37,7 +38,7 @@ export function DungeonsPage({save,packPower,stamina,onEnter}){
  const [result,setResult]=useState(null);
  return <div className="endgame">
   <div className="page-title"><span>REPEATABLE ENDGAME · CHALLENGES</span><h1>ANCIENT DUNGEONS</h1><p>Descend through five increasingly dangerous floors, defeat guardians and earn rare mutation shards. Your pack must have enough power to survive each floor.</p></div>
-  <div className="dungeon-overview"><div><Layers size={23}/><strong>{DUNGEONS.length} DUNGEONS</strong><small>5 floors each</small></div><div><Swords size={23}/><strong>{money(Math.floor(packPower))} POWER</strong><small>Active battle party</small></div><div><Flame size={23}/><strong>{stamina.value}/100 STAMINA</strong><small>Regenerates 1 / 5 min</small></div><div><Crown size={23}/><strong>{money(save.shards||0)} SHARDS</strong><small>Research currency</small></div></div>
+  <div className="dungeon-overview"><div><Layers size={23}/><strong>{DUNGEONS.length} DUNGEONS</strong><small>5 floors each</small></div><div><Swords size={23}/><strong>{money(Math.floor(packPower))} POWER</strong><small>Active battle party</small></div><div><Flame size={23}/><strong>{stamina.value}/100 STAMINA</strong><small>Regenerates 1 / {STAMINA_REGEN_MS/60000} min</small></div><div><Crown size={23}/><strong>{money(save.shards||0)} SHARDS</strong><small>Research currency</small></div></div>
   {result&&<section className={"dungeon-report panel "+(result.victory?"victory":"defeat")}><div><Trophy size={25}/><div><h3>{result.victory?"DUNGEON CLEARED!":"EXPEDITION ENDED"}</h3><p>{result.challenge.name} · {result.floorsCleared}/{result.floors.length} floors survived</p></div><button onClick={()=>setResult(null)} aria-label="Dismiss results">✕</button></div>
    <div className="floor-results">{result.floors.map(f=><span key={f.floor} className={f.floor<=result.floorsCleared?"cleared":""}>{f.floor<=result.floorsCleared?"✓":"✕"} FLOOR {f.floor}</span>)}</div>
    <p className="dungeon-prizes">+{money(result.reward.bones)} Bones · +{result.reward.essence} Prime Essence · +{result.reward.shards} Mutation Shards</p>

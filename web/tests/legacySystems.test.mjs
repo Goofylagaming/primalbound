@@ -6,7 +6,7 @@ import {combatPower} from "../src/endgame.js";
 import {
  TALENT_BRANCHES,MASTERY_TIERS,normalizeTalents,earnedTalentPoints,spentTalentPoints,availableTalentPoints,
  talentBonuses,talentRegen,assignTalent,normalizeMastery,recordMastery,claimMastery,
- normalizeTitans,titanThreat,titanPowerBonus,challengeTitan
+ normalizeTitans,titanThreat,titanPowerBonus,titanStaminaCost,challengeTitan
 } from "../src/legacySystems.js";
 
 const now=1_700_000_000_000;
@@ -50,8 +50,12 @@ test("normalization rejects invalid ranks and masteries from imported saves",()=
  assert.deepEqual(normalizeTalents({ferocity:99,fortitude:-5,instinct:"2"}),{ferocity:5,fortitude:0,instinct:2});
  const mastery=normalizeMastery({"verdant-expanse":{wins:24,claimed:[10,10,999]}},biomes.map(b=>b.id));
  assert.equal(mastery["verdant-expanse"].wins,24);
- assert.deepEqual(mastery["verdant-expanse"].claimed,[10]);
+ assert.deepEqual(mastery["verdant-expanse"].claimed,[5]);
  assert.equal(Object.keys(mastery).length,20);
+});
+test("old mastery claims map onto the new lower thresholds without duplicate payouts",()=>{
+ const migrated=normalizeMastery({"verdant-expanse":{wins:250,claimed:[10,25,50,100,250]}},biomes.map(b=>b.id));
+ assert.deepEqual(migrated["verdant-expanse"].claimed,[5,15,30,60,100]);
 });
 test("first-clear and repeat-run victories count toward the same mastery ledger",()=>{
  let save=stocked(),id=biomes[0].id;
@@ -59,13 +63,13 @@ test("first-clear and repeat-run victories count toward the same mastery ledger"
  save=recordMastery(save,id,5);
  save=recordMastery(save,id,10);
  assert.equal(save.mastery[id].wins,16);
- const result=claimMastery(save,id,10);
+ const result=claimMastery(save,id,5);
  assert.equal(result.ok,true);
  assert.equal(result.save.bones,save.bones+MASTERY_TIERS[0].bones);
  assert.equal(result.save.essence,save.essence+MASTERY_TIERS[0].essence);
  assert.equal(result.save.shards,save.shards+MASTERY_TIERS[0].shards);
- assert.equal(claimMastery(result.save,id,10).ok,false);
- assert.equal(claimMastery(result.save,id,25).ok,false);
+ assert.equal(claimMastery(result.save,id,5).ok,false);
+ assert.equal(claimMastery(result.save,id,15).ok,true);
 });
 test("mastery cannot be credited to an unknown biome or with abusive run quantity",()=>{
  const save=stocked();
@@ -88,7 +92,9 @@ test("Titan battle uses three increasing power phases and requires enough stamin
  assert.equal(r.victory,false);
  assert.equal(r.cleared,1);
  assert.equal(r.reward.shards,0);
- assert.equal(r.save.stamina.value,80);
+ assert.equal(titanStaminaCost(0),12);
+ assert.equal(titanStaminaCost(18),24);
+ assert.equal(r.save.stamina.value,88);
 });
 test("first Titan kill rewards shards, unique permanent aura, and resets next UTC day",()=>{
  const save=stocked(),id=biomes[0].id;
@@ -96,7 +102,7 @@ test("first Titan kill rewards shards, unique permanent aura, and resets next UT
  assert.equal(first.ok,true);assert.equal(first.victory,true);assert.equal(first.firstClear,true);
  assert.equal(first.cleared,3);
  assert.equal(first.save.titans.clears[id],1);
- assert.equal(first.save.stamina.value,80);
+ assert.equal(first.save.stamina.value,88);
  assert.ok(first.reward.shards>0);
  assert.equal(titanPowerBonus(first.save.titans),1.01);
  assert.equal(challengeTitan(first.save,0,1e9,biomes,encounters,now).ok,false);

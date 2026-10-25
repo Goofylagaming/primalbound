@@ -8,7 +8,7 @@ import {LayoutDashboard,Compass,Pickaxe,Castle,Swords,PawPrint,Sprout,Shield,Egg
 import {art, biomes, encounters, money, species, speciesForDino} from './game.js';
 import {growthPercent, isPrimeActive} from './growth.js';
 import {REST_AMOUNT, BREW_AMOUNT} from './staminaRecovery.js';
-import {AccountButton} from './AccountPanel.jsx';
+import {AccountButton} from './AccountButton.jsx';
 import {cloudStatus} from './cloudStatus.js';
 import {OUTPOST_NAV, outpostView, formatWait} from './outpostView.js';
 import {weeklyView} from "./weeklyContracts.js";

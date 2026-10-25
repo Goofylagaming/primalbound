@@ -19,6 +19,7 @@ const ACCOUNT_BACKUP=id=>"primalbound-cloud-local-"+id;
 export function useCloudAccount(save,setSave,guestSaveKey){
  const [availability,setAvailability]=useState("checking");
  const [temporary,setTemporary]=useState(false);
+ const [recoveryWindowDays,setRecoveryWindowDays]=useState(null);
  const [user,setUser]=useState(null);
  const [open,setOpen]=useState(false);
  const [cloudRecord,setCloudRecord]=useState(null);
@@ -70,6 +71,8 @@ export function useCloudAccount(save,setSave,guestSaveKey){
     if(cancelled)return;
     if(!capabilities.accounts){setAvailability(capabilities.pendingDatabaseConnection?"setup":"external");return;}
     setTemporary(Boolean(capabilities.temporaryDatabase));
+    const recoveryDays=Number(capabilities.recoveryWindowDays);
+    setRecoveryWindowDays(Number.isSafeInteger(recoveryDays)&&recoveryDays>=1&&recoveryDays<=30?recoveryDays:null);
     setAvailability("available");
     const me=await request("/api/auth/me");
     if(cancelled||!me.user)return;
@@ -233,6 +236,6 @@ export function useCloudAccount(save,setSave,guestSaveKey){
   try{restored=raw?restore(JSON.parse(raw)):restore(null)}catch{restored=restore(null)}
   setSave(restored);setSync("idle");setOpen(false);
  }
- return {availability,temporary,user,open,setOpen,cloudRecord,connected,sync,error,setError,lastSynced,history,
+ return {availability,temporary,recoveryWindowDays,user,open,setOpen,cloudRecord,connected,sync,error,setError,lastSynced,history,
   submit,loadRemote,loadDeviceBackup,hasLocalAccountBackup,uploadDevice,syncNow,logout,refreshHistory,recoverRevision,downloadCloudBackup};
 }

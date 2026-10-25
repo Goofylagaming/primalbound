@@ -27,10 +27,10 @@ cd ../server && npm install && DATABASE_URL='postgres://...' PORT=3000 npm start
 - New Postgres database in same region
 - Build: `cd web && npm install --no-audit --no-fund && npm run build && cd ../server && npm install --no-audit --no-fund && npm test`
 - Start: `node server/index.mjs`
-- Env: `DATABASE_URL` (internal PostgreSQL URL), `NODE_VERSION=22`, `TEMP_DATABASE=true`
+- Env: `DATABASE_URL` (internal PostgreSQL URL), `NODE_VERSION=22`, and `TEMP_DATABASE=true` for a temporary free database. If unset, the API treats Postgres as temporary. For paid Postgres with verified Render PITR, use `TEMP_DATABASE=false` and set `DATABASE_RECOVERY_WINDOW_DAYS` to the current recovery window.
 - Set `DATABASE_SSL=require` only when using TLS database connection with a verifiable cert.
 
-**Free Render Postgres expires after 30 days and provides no backups.** It is exclusively for account testing, NOT permanent player progress. Upgrade to a durable database with backups before routing Hollow Valley's live Primalbound navigation to this service.
+Free Render Postgres expires after 30 days and provides no backups; keep `TEMP_DATABASE=true` for it. A paid Postgres deployment can advertise its configured point-in-time recovery window. The account panel still recommends JSON exports for longer-term protection.
 
 ## Import previous progress
 
@@ -41,32 +41,30 @@ cd ../server && npm install && DATABASE_URL='postgres://...' PORT=3000 npm start
 
 ## Production readiness not yet completed
 
-- Durable paid DB and backup/restore rehearsal.
+- Backup and restore rehearsal on the paid Preview database before production cutover.
 - Email verification and password reset (users must safeguard their preview credentials).
 - Automated account abuse controls beyond a single free server's in-process IP limits.
 - Server-authoritative battle rewards and economy before multiplayer/VIP/trading.
 - Dedicated production hostname and cutover from old URL after save-migration testing.
 
 
-## Current deployment — 20 October 2026
+## Current deployment — 26 October 2026
 
 - Static game: `primalbound-web-preview` at `https://primalbound-web-preview.onrender.com` (live).
-- Cloud account app: `primalbound-cloud-preview` at `https://primalbound-cloud-preview.onrender.com`, service `srv-dbbhn3c9v7es73f9n0p0` (deployed in setup-only mode).
-- Separate free PostgreSQL: `primalbound-cloud-preview-db`, ID `dpg-dbbgtm8u01pc73bb0ncg-a`, Singapore.
-- Free database expiration is **2026-11-19**; no Render-managed backups. Browser backup and up to 10 cloud revisions are NOT protection against expiry.
-- Database credentials are not exposed by our connected Render tools, so the final private-network binding must be completed in the Render Dashboard by the account owner.
+- Cloud account app: `primalbound-cloud-preview` at `https://primalbound-cloud-preview.onrender.com`, service `srv-dbbhn3c9v7es73f9n0p0` (live and connected).
+- PostgreSQL: `primalbound-cloud-preview-db`, ID `dpg-dbbgtm8u01pc73bb0ncg-a`, Singapore, paid plan `0.1c-256mb`, status available.
+- The current Hobby workspace provides a 3-day Render point-in-time recovery window. W26.3 reports this only when the service's `TEMP_DATABASE=false` and `DATABASE_RECOVERY_WINDOW_DAYS=3` settings are current.
+- Database credentials are not exposed by connected tools and are not stored in source control.
 
-### One-time private DB connection (owner only, never paste credentials into chat)
+### Preview recovery settings
 
-1. Open `https://dashboard.render.com/d/dpg-dbbgtm8u01pc73bb0ncg-a`.
-2. Open **Connect**, copy the **Internal Database URL**, not the External URL. Both the account service and PostgreSQL are in Singapore.
-3. Open `primalbound-cloud-preview` in Render, select **Environment** and add **DATABASE_URL** containing that internal URL; select **Save, rebuild, and deploy**.
-4. Wait for the account app's `/api/health` endpoint to report `accountsConfigured: true` and `/api/capabilities` to report `accounts: true`. Server startup automatically creates `pb_users`, `pb_sessions`, `pb_saves` and `pb_save_history` tables only in the Primalbound database.
-5. On the account preview, create a test account, upload a JSON-imported game save, sign out, sign back in, load it, and verify saved stage, inventory, dinosaur growth, hatchery eggs and talents.
-6. **Do not route production Hollow Valley visitors to cloud accounts before upgrading the free database to a backed-up durable plan.** After testing and upgrade, set `PRIMALBOUND_CLOUD_API_URL=https://primalbound-cloud-preview.onrender.com` on the Hollow Valley website service to enable namespaced `/primalbound/api` gateway routing.
+1. Confirm the Postgres plan and recovery window in the Render Dashboard before advertising them in the game.
+2. Set `TEMP_DATABASE=false` and `DATABASE_RECOVERY_WINDOW_DAYS=3` on `primalbound-cloud-preview`; do not copy the internal database URL into source or chat.
+3. Verify `/api/health` reports `accountsConfigured: true` and `/api/capabilities` reports `accounts: true` with the recovery window. Server startup creates only the Primalbound tables.
+4. Before production cutover, verify a Render recovery/export and the account save/import flow without overwriting player records.
 
 Cloud recoverability:
 - Each successful revision write retains the previous save, up to 10 on-server revisions.
 - Client offers a history browser and one-click recovery, plus separate per-account offline browser backups.
 - Concurrent writes require a current revision and return HTTP 409 on conflict.
-- The database snapshots are in the SAME database. Export JSON and implement external backups before treating it as durable.
+- Up to 10 cloud revisions are stored in the same database. Render paid Postgres PITR is separate and covers the workspace recovery window. Download JSON copies for longer retention; a restore rehearsal is still required before production cutover.

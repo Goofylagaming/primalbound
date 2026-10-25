@@ -6,6 +6,7 @@ import {Pool} from "pg";
 import {openSqlitePool} from "./sqlite-pg-compat.mjs";
 import {backupConfig,s3BackingStore,preserveLegacyDisk,snapshotPrimalbound} from "./offsite-backups.mjs";
 import {createBackupMonitor} from "./backup-monitor.mjs";
+import {cloudStorageCapabilities} from "./cloud-recovery.mjs";
 import {
  validUsername,validPassword,normaliseUsername,newUserId,hashPassword,checkPassword,
  newSessionToken,hashSession,setSessionCookie,clearSessionCookie,tokenFromCookie,
@@ -132,11 +133,14 @@ async function handleApi(req,res,pathname){
   if(!pool)return json(res,200,{accounts:false,cloudSaves:false,pendingDatabaseConnection:true,warning:"Database connection must be configured."});
   if(!backupsHealthy())return json(res,200,{accounts:false,cloudSaves:false,pendingDatabaseConnection:false,backupsHealthy:false,
    warning:"Cloud accounts are paused until recent encrypted off-site backups are verified."});
+  const storage=cloudStorageCapabilities({
+   sqliteMode,
+   temporaryDatabase:process.env.TEMP_DATABASE!=="false",
+   recoveryWindowDays:process.env.DATABASE_RECOVERY_WINDOW_DAYS,
+  });
   return json(res,200,{accounts:true,cloudSaves:true,
    ...(sqliteMode?{backupsHealthy:true,lastBackupVerifiedAt:new Date(backupMonitor.lastSuccessAt()).toISOString()}:{}),
-   temporaryDatabase:!sqliteMode&&process.env.TEMP_DATABASE==="true",
-   warning:!sqliteMode&&process.env.TEMP_DATABASE==="true"?
-    "Preview only: this free Render database expires after 30 days and has no backups. Keep a JSON export.":null});
+   ...storage});
  }
  if(!pool||!backupsHealthy())return fail(res,503,sqliteMode?"Cloud accounts are protected until a recent verified off-site backup is available.":"Cloud accounts are not configured yet. Database connection required.");
  if(req.method==="POST"||req.method==="PUT"){

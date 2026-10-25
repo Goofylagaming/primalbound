@@ -6,5 +6,5 @@
     "The expedition selector and battle screen identify encounter ranks; previous stage rewards, combat balance and saves are unchanged.",
     "The animated battle screen now loads on demand to keep the initial game download lean."
   ],
-  "gameplay_manifest_sha256": "dcef94bf7385af2368ed53741cb2643bfd0038180549fdd5427fc2f3eab61325"
+  "gameplay_manifest_sha256": "92ad7942e26c5c3e2718026e6183f99b7c0f7735bac0fbc85598460d23d81a92"
 }

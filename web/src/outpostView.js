@@ -6,7 +6,7 @@ import {BREW_BONES, BREW_HERBS, brewReadyIn} from './staminaRecovery.js';
 import {inventoryCapacity} from './equipment.js';
 
 export const OUTPOST_NAV = [
- {label:'Fieldwork', items:[['overview','Outpost','LayoutDashboard'],['world','Expedition','Compass'],['training','Training Grounds','Target'],['camp','Idle Camp','Pickaxe'],['contracts','Field Contracts','CalendarDays'],['dungeons','Dungeons','Castle'],['hunts','Titan Hunts','Swords']]},
+ {label:'Fieldwork', items:[['overview','Outpost','LayoutDashboard'],['world','Expedition','Compass'],['training','Training Grounds','Target'],['camp','Idle Camp','Pickaxe'],['contracts','Field Contracts','CalendarDays'],['resources','Resource Guide','BookOpen'],['dungeons','Dungeons','Castle'],['hunts','Titan Hunts','Swords']]},
  {label:'Your creatures', items:[['roster','Sanctuary','PawPrint'],['codex','Creature Codex','BookOpen'],['growth','Growth','Sprout'],['equipment','Armoury','Shield'],['hatchery','Hatchery','Egg'],['talents','Talents','Star']]},
  {label:'Research & records', items:[['journal','Journey Journal','Trophy'],['mutations','Gene Traits','Dna'],['genetics','DNA Lab','FlaskConical'],['forge','Prime Forge','Flame'],['legacy','Legacy & Saves','BookOpen']]}
 ];

@@ -1,8 +1,10 @@
 {
-  "title": "Accurate tier reward rates — W21.2A",
+  "title": "Find every supply — W21.2B",
   "notes": [
-    "Expedition tier cards now show the Bone reward multiplier actually used by encounters, with boss rank bonuses called out separately.",
-    "The displayed rate and battle payout use the same value. Existing encounter payouts, Tier 1 legacy rewards, saves and stored balances remain unchanged."
+    "Added a Resource Guide with the verified sources and uses for Bones, Prime Essence, Mutation Shards, Herbs, Stone and Stamina.",
+    "The resource counters now open the guide with links to related game screens.",
+    "The Bone section shows the Fossil Quarry starter rate and higher skill unlocks.",
+    "The guide reads current resource balances and existing reward settings. It does not change payouts, saves or stored balances."
   ],
-  "gameplay_manifest_sha256": "2da837a2717b76231b6857029762778c3fa33a17860b72eed1ee993c8059888d"
+  "gameplay_manifest_sha256": "341aa39adf28055db0ad9bf804c62fa23e12e39e3db848da9f0c29683d0e9278"
 }

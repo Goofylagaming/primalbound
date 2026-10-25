@@ -31,6 +31,7 @@ jobs:
         run: |
           npx vite build
           node scripts/bundle-budget.mjs
+          sha256sum dist/build-manifest.json
       - name: Validate reviewed release notes against build (ephemeral CI stamp only)
         working-directory: web
         run: |

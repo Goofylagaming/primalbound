@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {newSave,restore} from "../src/game.js";
-import {inspectSaveImport,commitGuestImport} from "../src/saveTransfer.js";
+import {createDeviceBackup,inspectSaveImport,commitGuestImport} from "../src/saveTransfer.js";
 
 class MemoryStorage {
  constructor(){this.data=new Map();}
@@ -47,4 +47,23 @@ test("import of newer stage beyond campaign cap discloses clamping",()=>{
  const {restored,warning}=inspectSaveImport(save);
  assert.equal(restored.stage,10001);
  assert.match(warning,/capped/);
+});
+
+test("device backup download uses the regular import format without mutating progress",()=>{
+ const save=newSave(Date.UTC(2026,9,26));
+ save.stage=741;save.bones=98231;
+ const before=JSON.stringify(save);
+ const backup=createDeviceBackup(save,"2026-10-26T02:00:00.000Z");
+ const parsed=JSON.parse(backup.contents);
+ const imported=inspectSaveImport(parsed);
+ assert.equal(backup.filename,"primalbound-device-save.json");
+ assert.equal(parsed.exportedAt,"2026-10-26T02:00:00.000Z");
+ assert.equal(imported.summary.stage,741);
+ assert.equal(imported.summary.bones,98231);
+ assert.equal(JSON.stringify(save),before);
+});
+
+test("device backup rejects invalid saves and timestamps",()=>{
+ assert.throws(()=>createDeviceBackup(null),/save/i);
+ assert.throws(()=>createDeviceBackup(newSave(1),"not-a-date"),/timestamp/i);
 });

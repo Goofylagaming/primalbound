@@ -1,9 +1,9 @@
 {
-  "title": "Verify device backup recovery — W26.7",
+  "title": "Rehearse cloud save recovery in both directions — W26.8",
   "notes": [
-    "A recovery round-trip check now takes a downloaded device save through Legacy import and reloads it from browser storage.",
-    "It verifies saved progress survives the restore and that the previous browser save remains backed up.",
-    "This reliability update changes no player saves, cloud records, or game balances."
+    "The cloud recovery check now restores an earlier save, then restores the newer progress again.",
+    "It confirms each current save remains available in revision history throughout both recovery steps.",
+    "This reliability update adds no gameplay or save format changes."
   ],
   "gameplay_manifest_sha256": "e14325f0611b117c5ff44f0924dd2ec1c32872371fd43dd311cec6e44ab20e01"
 }

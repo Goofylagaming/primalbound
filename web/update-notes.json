@@ -1,9 +1,9 @@
 {
-  "title": "Unlock gear after clearing its campaign stage — W24.1A",
+  "title": "Add 2× stamina sweeps for cleared encounters — W24.1B",
   "notes": [
-    "Workshop gear recipes now unlock only after you clear their listed campaign stage.",
-    "Dungeon victories can award only gear whose campaign unlock stage you have already cleared.",
-    "Existing orders remain collectable, and non-gear workshop recipes keep their current stage requirements."
+    "Cleared campaign encounters can now be swept in 2× runs alongside the existing 5× and 10× options.",
+    "Each run still costs one stamina and grants the standard per-run rewards, battle progress and eligible loot.",
+    "Sweeps remain locked until the stage is cleared; mutant inventory checks happen before stamina is spent."
   ],
-  "gameplay_manifest_sha256": "be9db93933f24b3ff3820d437f45bbccd8516222663c9784a2ea7a94106bf96e"
+  "gameplay_manifest_sha256": "a471c5bdcf90602d112834cfbb9750a9bc56b1e3d5a5febd50d9a963031825ca"
 }

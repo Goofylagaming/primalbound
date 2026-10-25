@@ -133,8 +133,11 @@ test('capacity reserves first-clear artifact, replay set drop, and every sweep b
  assert.equal(hasMutantLootCapacity({...base,stage:e.global,inventory:inventory(118)},e),true);
  assert.equal(hasMutantLootCapacity({...base,stage:e.global+1,inventory:inventory(119)},e),true);
  assert.equal(hasMutantLootCapacity({...base,stage:e.global+1,inventory:inventory(120)},e),false);
- let s={...base,stage:e.global+1,inventory:inventory(116)},before=JSON.stringify(s);
+ let s={...base,stage:e.global+1,inventory:inventory(117)},before=JSON.stringify(s);
  assert.equal(repeatStage(s,e,5,now).ok,false);assert.equal(JSON.stringify(s),before);
+ s.inventory=inventory(118);const quickSweep=repeatStage(s,e,2,now);assert.equal(quickSweep.ok,true);
+ const quickDrops=awardGear(quickSweep.save,rollEncounterLoot(e,2,half,now));assert.equal(quickDrops.inventory.items.length,120);
+ assert.equal(quickDrops.stamina.value,98);
  s.inventory=inventory(115);const sweep=repeatStage(s,e,5,now);assert.equal(sweep.ok,true);
  const awarded=awardGear(sweep.save,rollEncounterLoot(e,5,half,now));assert.equal(awarded.inventory.items.length,120);
  assert.equal(awarded.stamina.value,95);

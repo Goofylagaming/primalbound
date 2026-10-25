@@ -121,7 +121,7 @@ nav button:hover,nav button.active{background:#28472e;color:#d9f1c4}
 .repeat-runs{padding:15px 0 5px;border-bottom:1px solid #40583f}
 .repeat-title{display:flex;align-items:center;gap:7px;color:#f0d69b;font-size:10px;letter-spacing:.6px}
 .repeat-title small{margin-left:auto;color:#c7d4bf;letter-spacing:0}
-.repeat-buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.repeat-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
 .repeat-buttons button{border:1px solid #b8ac75;border-radius:7px;background:linear-gradient(140deg,#3d472e,#223a2a);color:#e8efce;padding:11px 6px;display:flex;flex-direction:column;gap:8px;align-items:center}
 .repeat-buttons button:hover:not(:disabled){background:linear-gradient(140deg,#52603c,#30513c)}
 .repeat-buttons button>b{font-size:12px}

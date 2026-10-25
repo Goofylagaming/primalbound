@@ -7,7 +7,7 @@ import {assignTalent} from "../src/legacySystems.js";
 import {equipGear} from "../src/equipment.js";
 import {
  GENES,geneBonuses,speciesIdOf,breedEgg,hatchEgg,normalizeHatchery,normalizeOffspring,
- BREED_COST_BONES,BREED_COST_HERBS,BREED_COOLDOWN_MS,INCUBATION_MS,renameOffspring
+ BREED_COST_BONES,BREED_COST_HERBS,BREED_COOLDOWN_MS,INCUBATION_MS,renameOffspring,lineageRecord
 } from "../src/breeding.js";
 
 const now=1_700_000_000_000;
@@ -42,6 +42,16 @@ test("breeding blocks parent-child, sibling and first-cousin pairings from saved
  const cousins={...s,dinos:[...s.dinos,offspring("bred-shared-grandparent"),offspring("bred-parent-a",["bred-shared-grandparent"]),offspring("bred-parent-b",["bred-shared-grandparent"]),offspring("bred-cousin-a",["bred-parent-a","bred-other-a"]),offspring("bred-cousin-b",["bred-parent-b","bred-other-b"])]};
  assert.match(breedEgg(cousins,"bred-cousin-a","bred-cousin-b",species,now).reason,/close ancestry/);
  assert.equal(breedEgg(s,"rex","raptor",species,now,()=>.2).ok,true,"unrelated compatible founders remain breedable");
+});
+test("family record lists every rostered partner blocked by shared parents or grandparents",()=>{
+ const s=parents(),rex=s.dinos.find(d=>d.id==="rex"),offspring=(id,parents=[])=>({...rex,id,name:id,speciesId:"rex",parents,level:50,generation:2});
+ const cousins={...s,dinos:[...s.dinos,offspring("bred-shared-grandparent"),offspring("bred-parent-a",["bred-shared-grandparent"]),offspring("bred-parent-b",["bred-shared-grandparent"]),offspring("bred-cousin-a",["bred-parent-a","bred-other-a"]),offspring("bred-cousin-b",["bred-parent-b","bred-other-b"])]};
+ const family=lineageRecord(cousins,"bred-cousin-a");
+ assert.ok(family.closeRelatives.some(d=>d.id==="bred-shared-grandparent"));
+ assert.ok(family.closeRelatives.some(d=>d.id==="bred-parent-a"));
+ assert.ok(family.closeRelatives.some(d=>d.id==="bred-parent-b"));
+ assert.ok(family.closeRelatives.some(d=>d.id==="bred-cousin-b"));
+ assert.equal(family.closeRelatives.some(d=>d.id==="rex"),false);
 });
 test("breeding requires crafting resources; parent cooldown blocks repeat breeding",()=>{
  const s=parents();

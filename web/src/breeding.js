@@ -204,5 +204,6 @@ export function lineageRecord(save,dinoId){
  const children=roster.filter(d=>Array.isArray(d.parents)&&d.parents.includes(dinoId));
  const parentSet=new Set(parentIds),siblings=parentIds.length?roster.filter(d=>d.id!==dinoId&&Array.isArray(d.parents)&&d.parents.some(id=>parentSet.has(id))):[];
  const grandparents=[...new Set(parents.flatMap(p=>Array.isArray(p.parents)?p.parents:[]).filter(id=>byId.has(id)))].map(id=>byId.get(id));
- return {dino,generation:Math.max(0,Math.min(20,Number(dino.generation)||0)),parents,children,siblings,grandparents};
+ const closeRelatives=roster.filter(other=>other.id!==dinoId&&areCloseBreedingRelatives(roster,dino,other));
+ return {dino,generation:Math.max(0,Math.min(20,Number(dino.generation)||0)),parents,children,siblings,grandparents,closeRelatives};
 }

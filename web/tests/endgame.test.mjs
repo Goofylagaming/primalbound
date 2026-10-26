@@ -53,11 +53,20 @@ test("mutation percentage bonuses translate into actual party combat power",()=>
  assert.ok(after>before);
  assert.equal(Math.round(mutationBonus(s.dinos.find(d=>d.id==="rex")).attack*100),113);
 });
-test("dungeon stamina costs use the reduced 10 to 50 curve",()=>{
- assert.deepEqual(DUNGEONS.map(d=>d.stamina),[10,15,20,30,40,50]);
+test("dungeon stamina costs are reduced and stay at or below 25",()=>{
+ assert.deepEqual(DUNGEONS.slice(0,6).map(d=>d.stamina),[5,8,10,12,15,18]);
+ assert.equal(Math.max(...DUNGEONS.map(d=>d.stamina)),25);
+ assert.ok(DUNGEONS.every(d=>d.stamina>=5&&d.stamina<=25));
+ assert.ok(DUNGEONS.slice(6).every((d,i,all)=>i===0||d.stamina>=all[i-1].stamina));
+});
+test("the dungeon catalog expands to thirty unique, campaign-gated routes",()=>{
+ assert.equal(DUNGEONS.length,30);
+ assert.equal(new Set(DUNGEONS.map(d=>d.id)).size,30);
+ assert.deepEqual(DUNGEONS.slice(6).map(d=>d.minStage),[800,1200,1600,2000,2400,2800,3200,3600,4000,4400,4800,5200,5600,6000,6400,6800,7200,7600,8000,8400,8800,9200,9600,10000]);
+ assert.ok(DUNGEONS.every(d=>Number.isFinite(d.baseThreat)&&d.baseThreat>0&&d.bones>0&&d.essence>0&&d.shards>0));
 });
 test("every dungeon defines five increasing floors",()=>{
- assert.equal(DUNGEONS.length,6);
+ assert.equal(DUNGEONS.length,30);
  for(const dungeon of DUNGEONS){
   const floors=dungeonFloors(dungeon);
   assert.equal(floors.length,5);
@@ -72,20 +81,32 @@ test("dungeon consumes stamina; clears award first-time shards once",()=>{
  const s=advanced(),id=DUNGEONS[0].id;
  let r=enterDungeon(s,id,9999,now);
  assert.equal(r.ok,true);assert.equal(r.victory,true);assert.equal(r.floorsCleared,5);
- assert.equal(r.save.stamina.value,90);
+ assert.equal(r.save.stamina.value,95);
  assert.equal(r.reward.shards,DUNGEONS[0].shards+DUNGEONS[0].firstClearShards);
  assert.equal(r.save.dungeons.clears[id],1);
  const next=enterDungeon(r.save,id,9999,now);
- assert.equal(next.ok,true);assert.equal(next.save.stamina.value,80);
+ assert.equal(next.ok,true);assert.equal(next.save.stamina.value,90);
  assert.equal(next.reward.shards,DUNGEONS[0].shards);
  assert.equal(next.save.dungeons.clears[id],2);
+});
+test("expanded dungeon progress persists and the final route can be entered at its stage gate",()=>{
+ const final=DUNGEONS.at(-1),save={...advanced(),stage:10001,dungeons:{runs:4,clears:{[final.id]:2,unknown:8},best:{[final.id]:4,unknown:5}}};
+ const restored=restore(save,now);
+ assert.equal(restored.dungeons.clears[final.id],2);
+ assert.equal(restored.dungeons.best[final.id],4);
+ assert.equal(restored.dungeons.clears.unknown,undefined);
+ const result=enterDungeon(restored,final.id,1e12,now);
+ assert.equal(result.ok,true);
+ assert.equal(result.victory,true);
+ assert.equal(result.save.stamina.value,75);
+ assert.equal(result.save.dungeons.clears[final.id],3);
 });
 test("failing a dungeon still consumes stamina, never grants mutation shards",()=>{
  const s=advanced();
  const result=enterDungeon(s,DUNGEONS[0].id,100,now);
  assert.equal(result.ok,true);assert.equal(result.victory,false);
  assert.equal(result.reward.shards,0);assert.equal(result.reward.essence,0);
- assert.equal(result.save.stamina.value,90);
+ assert.equal(result.save.stamina.value,95);
  assert.equal(result.save.dungeons.clears[DUNGEONS[0].id]||0,0);
 });
 test("insufficient dungeon stamina returns no rewards",()=>{

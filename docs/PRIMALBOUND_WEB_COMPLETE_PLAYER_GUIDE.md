@@ -1,6 +1,104 @@
 # Primalbound Web — Complete Player Guide
 
-**Current documentation baseline: Web Preview branch `ai/primalbound-independent-web` through W26.28 (merged commit `5467b419`, 26 October 2026).** The core gameplay was originally audited through W22.3C; later player-facing changes are incorporated below. This guide update does not verify a separate production deployment.
+**Latest verified Web Preview: W31.2 (`3a3ca37a91c8f69dfc2b2fb7d3435a9e07b0fdd6`, Render LIVE on 26 October 2026).** The foundational gameplay chapters were originally audited through W22.3C; verified release-specific instructions and save migrations below extend coverage through W31.2. This is not a separate production game deploy or cross-platform save migration.
+
+## Newer Web Preview features: W27.1–W31.2
+
+**Verified Web Preview W31.2** is LIVE on Render at deployed commit `3a3ca37a91c8f69dfc2b2fb7d3435a9e07b0fdd6` (26 October 2026). These **Web-only** mechanics and save rules are separate from World/Desktop. This section backfills the complete documented W27.1–W31.2 release progression, not merely the recent patch-note feed.
+
+### W31.2 — 30 Ancient Dungeons, Lower Stamina Costs
+
+Enter the **Ancient Dungeons** screen and inspect the exact route card before spending stamina: **30 five-floor routes** exist now. The six original routes cost **5–18** stamina, while 24 added tier-scaled routes cost **18–25**. Later ones unlock between campaign **stage 800** and **stage 10,000**. Old per-route stamina tables are obsolete; the release notes do not supply individual prices.
+
+Verified notes:
+- Dungeon stamina costs are lower: the six original routes now cost 5–18 stamina, and the 24 new routes cost 18–25.
+- The dungeon roster grows from 6 to 30 five-floor expeditions, unlocked from stage 800 through the Tier 10 finale at stage 10,000.
+- New routes are grouped by Expedition Tier and scale their threats and rewards with campaign progress.
+
+### W31.1 — Endgame Boss Balance
+
+Retry Trial or Frontier bosses that proved too difficult in older Web builds. Their Tier 10 difficulty was rebalanced without adding a further Growth tier, more Frontier Hunts or repeat first-clear loot.
+
+Verified notes:
+- Prime Trial and Frontier Guardians are rebalanced for their already-scaled Tier 10 encounters, so the Trial ladder is beatable as Prime Growth unlocks.
+- The five Frontier Hunts remain clearable with the existing 200% total Growth cap; no extra Growth tier is needed.
+
+### W31 — Prime Frontier Hunts — W31
+
+After clearing **stage 10,000** and **all five Prime Trial ranks**, enter **Prime Frontier**. Meet proof requirements such as Prime team roles, at least **125% total Prime Growth**, a full three-piece set, any hybrid and a cleared Prime Territory Ancient Trail. Clear each of the **five** hunts once for its fixed Bones/Prime/Shards trophy reward. Replays consume stamina but cannot duplicate first-clear rewards, set gear or DNA.
+
+Verified notes:
+- Prime Frontier opens after stage 10,000 and all five Prime Trial ranks, adding five finite advanced Guardian Hunts.
+- Entry proofs cover Prime team roles, 125% Prime Growth, a complete three-piece set, any hybrid, and a cleared Prime Territory Ancient Trail.
+- First clears award fixed Bones, Prime Essence and Mutation Shards. Replays cost stamina and cannot award repeat rewards, set gear or DNA.
+- Save format 13 records Frontier trophies and Prime Territory mastery. Format 12 campaign and Prime Trial progress carries forward.
+
+### W30 — Prime Growth & the Five Prime Tiers — W30
+
+For an awakened Prime already at **100% natural Growth**, spend Bones on separate **Prime Growth**. Trial Ranks I–IV sequentially open four +25% tiers to **200% total Growth**; each adds **+5% Attack and Health**, up to +20%. Inspect +1%/+10% prices before confirming: insufficient funds stop the whole purchase. Rank V is the final Trial, not a fifth Growth tier. Natural Growth, breeding and mission bonuses still cap at 100%.
+
+Verified notes:
+- Fully grown, awakened Prime companions can continue from 100% to 200% total growth through four post-campaign tiers.
+- Prime Trial Ranks I–IV unlock the next 25% Prime Growth tier in order. Rank V remains the final trial.
+- Each Prime Growth tier adds +5% Attack and Health, up to +20% at 200% total growth.
+- Prime Growth costs Bones. The +1% and +10% buttons preview the exact price and never make partial purchases.
+- Prime Growth requires 100% natural Growth and an awakened Prime. Missions, breeding and hatchling Growth bonuses keep their natural 100% cap.
+- Format 11 saves retain campaign, natural Growth and Prime Trial progress; Prime Growth begins at 0% and unlocks from cleared trials.
+
+### W29 — Pack Formations & Role Tactics — W29
+
+Arrange the battle pack in **Frontline, Centre and Rear**; save the positions in presets. Front Tanks/Guardians intercept; Brawlers open strongly; Centre Supports heal and Defenders guard neighbours; Rear Hunters/Ambushers attack; Centre/Rear Scouts reveal Guardian warnings early. An applicable role-based formation synergy can activate. Changing positions does not move equipment or change Growth.
+
+Verified notes:
+- Set Frontline, Centre and Rear. Saved order shapes campaign battles, Prime Trials, training and operation crews.
+- Tanks and Guardians intercept up front; Brawlers open strong, Support heals in Centre, and Hunters or Ambushers strike from Rear.
+- Centre Defenders guard adjacent positions. Scouts in Centre or Rear see guardian warnings earlier; one role-based formation synergy can activate.
+- Saved packs retain their member order. Switching or rearranging companions never moves gear or changes growth.
+- Format 10 saves migrate to format 11 with the existing companion order and campaign progress preserved.
+
+### W28 — Expedition Operations & Fossil Research — W28
+
+Choose a **Survey, Hunt, Recover, Escort or Explore** Expedition Operation in an eligible cleared/visited region; review route conditions, crew, kit and previewed reward **before dispatch**, when they become locked. After each node, **extract** secured cargo or continue. Logistics unlocks five-node Deep Routes, and Ancient Studies opens named-Guardian Ancient Trails. Operations award Bones, fossils and Insight once; failed nodes cannot be replayed to duplicate cargo. Fossil Research tracks **four fossil types per species**: unique specimens progress collections, duplicates grant Insight for Biology, Logistics, Craftsmanship, Guardian and Ancient research.
+
+Verified notes:
+- Survey, Hunt, Recover, Escort and Explore cleared regions. Logistics unlocks five-node Deep Routes; Ancient Studies opens named-Guardian Ancient Trails.
+- Dispatch locks the route, reward preview and crew loadout. Choose route conditions and kits, fight each node, then extract cargo or press on.
+- Four fossil types per species. Unique finds build milestones; duplicates grant Insight for Biology, Logistics, Craftsmanship, Guardian and Ancient research.
+- Extraction credits Bones, fossils and Insight once. An interrupted node cannot be replayed; cleared cargo stays safe and companions or gear are never lost.
+- Format 9 saves migrate to 10 with campaign, Trial and weekly records intact. Operations leave campaign battle rewards and the 100% Growth cap unchanged.
+
+### W27.2 — Prime Trial Ascension — W27.2
+
+Complete Rank IV **Veilstalker** and Rank V **Frosthowl** after the first three Prime Trials. Each has distinct warning/signature attacks. Their unlocked **Veilbreaker** and **The Unbroken Crown** masteries are limited to Prime Trials rather than normal campaign combat.
+
+Verified notes:
+- Two optional endgame fights add Rank IV’s Veilstalker and Rank V’s Frosthowl, each with a distinct warning and signature mutation attack.
+- Ranks IV–V unlock Veilbreaker and The Unbroken Crown, trial-only masteries. Campaign battles and the 100% Growth cap stay unchanged.
+- Format 8 saves migrate to 9 while preserving campaign progress, Trial clears, mastery and weekly claims. Older builds cannot overwrite format 9.
+
+### W27.1 — Prime Trials and protected saves — W27.1
+
+After beating campaign **stage 10,000**, begin the three optional Prime Trial ranks. First clears give fixed rewards; each rank can pay repeat rewards up to **three times per week** and then stays playable without payout. Unlock/select **one active Prime Mastery** for Trial fights only. The **Tactical Grounds** offers free, rewardless practice of campaign fights and Prime Trials. If another tab saves first, download this tab's progress or reload the newer saved campaign instead of overwriting it.
+
+Verified notes:
+- Clear campaign stage 10,000 to unlock three optional Prime Trial ranks with distinct guardian attacks and custom mutation attacks at later ranks.
+- First clears grant fixed rewards; each rank pays repeat rewards up to three times per week. Capped ranks remain playable without rewards.
+- Clearing ranks unlocks Prime Masteries. Choose one active bonus that applies in Prime Trials only; campaign battles and Growth remain unchanged.
+- Preview campaign encounters and Prime Trials in the Tactical Grounds. Practice costs no stamina and never changes your save.
+- Existing campaigns gain a separate Prime Trial record when loaded. Older game versions recognize the updated save format and will not overwrite it.
+- If another tab saves first, this tab pauses saving and offers download or reload. Previous-save recovery rechecks that the reviewed copy is still current.
+- Battle calculations now load when you enter a fight instead of during the opening page load.
+
+### Save compatibility and recovery — W27.1–W31.2
+
+- **W27.1** introduced protected Prime Trial records in save format **8**, as evidenced by W27.2's migration from 8. Existing campaigns retain their prior stage and roster. A tab that falls behind another writer pauses saving.
+- **W27.2:** **8 → 9**; campaign progress, Trial clears/masteries and weekly claims carry forward.
+- **W28:** **9 → 10**; campaign, Trial and weekly progress remains alongside new operations/fossil research.
+- **W29:** **10 → 11**; existing companion order, equipment, Growth and campaign remain intact.
+- **W30:** **11 → 12**; Trial history and natural Growth carry forward, new Prime Growth begins at 0% and opens with cleared Trial ranks.
+- **W31:** **12 → 13**; saves Frontier trophies and Prime Territory mastery while retaining campaign and Trial data.
+- **W31.1 and W31.2:** verified release notes do **not announce another save-format change**. Do not assume an older game build can read format 13 or that cloud and device saves merge.
+- **Before updates/imports:** export your Device Save and any confirmed Cloud revision. Never force a newer-format Web save into an old build; if a stale tab or save mismatch warning appears, preserve the current copy and reload the newest valid save. **World/Desktop local profiles are incompatible with Web saves**.
 
 ## Newer Web Preview features: W23–W26.28
 
@@ -42,7 +140,7 @@
 
 ### Which guide sections are current?
 
-The detailed **campaign, battle, crafting, breeding, set, mutation and progression** sections below retain their **W22.3C verification baseline**. This addendum records the W23–W26.28 Preview player changes; the full handbook has **not yet been exhaustively re-audited against every subsequent screen**. Use the game's live labels for any remaining difference.
+The detailed chapters began from a **W22.3C audit** and now contain targeted verified changes through **W31.2**. This is not an exhaustive re-audit of every subsequent screen. Prefer the currently deployed Web client's cost previews and labels for any older examples that differ.
 
 ---
 
@@ -240,6 +338,8 @@ Continuous is faster but can throw your pack into a fight it is not ready for.
 
 # 5. Pack roles and synergies
 
+**W29 formation tactics:** Position your three members in Frontline, Centre and Rear before battling. Tanks/Guardians intercept from front; Brawlers strike early; Centre Supports heal and Centre Defenders protect adjacent slots; Rear Hunters/Ambushers specialise in damage. Scouts in Centre/Rear reveal Guardian warnings earlier. One relevant role-based formation synergy can activate separately from the older pack synergies below.
+
 Species have roles such as Tank, Guardian, Support, Striker, Hunter, Ambusher, Defender and Apex.
 
 Current combat can activate multiple pack synergies at once.
@@ -359,6 +459,8 @@ Hybrids are not normally recruited from the Sanctuary. They are evolved through 
 
 # 9. Active pack and saved packs
 
+Since **W29**, presets also retain the **order** of members in Frontline, Centre and Rear. Applying an ordered preset does not move or replace their gear, alter Growth or change campaign records. Check your order before Trial and Operation fights.
+
 You can have up to **3 active dinosaurs**.
 
 You can save up to **5 pack presets**.
@@ -382,7 +484,7 @@ Use presets for different purposes, for example:
 
 # 10. Dinosaur Growth
 
-Growth runs from **1% to 100%**.
+**Natural Growth** runs from **1% to 100%**. Since **W30**, eligible awakened Prime creatures can separately reach **200% total Growth** without lifting natural/breeding Growth beyond 100%.
 
 Each +1% Growth:
 - raises the dinosaur's level by 1;
@@ -421,6 +523,10 @@ Bulk purchases are atomic: if you cannot afford the entire requested purchase, n
 | 95% | Titanic Vitality — +6% Health |
 | 100% | Fully Grown — +10% Attack and Health |
 
+## W30 Prime Growth (100–200% total)
+
+First reach **100% natural Growth** and awaken Prime. Trial Ranks I–IV unlock the next four +25% tiers in order; the maximum is **200% total Growth**. Each tier grants +5% Attack and Health, max +20%. Prime Growth consumes Bones, and +1%/+10% purchases show the complete price and either fully succeed or do nothing when unaffordable. Rank V does not add a fifth Growth tier.
+
 ---
 
 # 11. Prime Awakening
@@ -432,6 +538,14 @@ Requirements:
 Prime gives additional permanent power and is applied per individual dinosaur.
 
 If an old save contains a Prime dinosaur below 75% Growth, the Prime state is preserved but remains dormant until 75%.
+
+## W27–W31 Prime Trials, Masteries and Frontier
+
+1. **Clear stage 10,000**, then complete the five optional Trial ranks (I–III from W27.1; IV Veilstalker and V Frosthowl from W27.2). Watch their Guardian warnings and signature mutation attacks.
+2. A rank's first clear grants a fixed prize; only the first **three repeat rewards per rank per week** pay out. Select **one** unlocked Prime Mastery; it changes **Prime Trial fights only**, not campaign damage.
+3. After Trial Ranks I–IV, grow eligible awakened Prime companions to higher 25% tiers (up to 200% total Growth); then finish Rank V.
+4. **Prime Frontier** opens after stage 10,000 and all five Trial ranks. The five advanced Guardian Hunts require proofs including Prime pack roles, 125% total Prime Growth, a three-piece set, a hybrid, and a cleared Prime Territory Ancient Trail. Check proof status before entering.
+5. First clears give fixed Bones, Prime Essence and Shards. Replays cost stamina but award **no duplicate Frontier first-clear rewards, set gear or DNA**. W31.1 adjusts endgame balance without adding a Growth tier.
 
 ---
 
@@ -762,25 +876,12 @@ They are not the method for farming repeat boss Shards.
 
 # 20. Ancient Dungeons
 
-Dungeons are power-based five-floor challenges.
+**W31.2 expands Ancient Dungeons to 30 five-floor routes.** The six original routes are Fangwood Depths, Sunken Catacombs, Obsidian Trials, Crystal Labyrinth, Stormscar Gauntlet and Eternal Prime Trial. Their **current stamina costs fall in the 5–18 range**. The 24 additional tier-scaled routes unlock between **stage 800 and the Tier 10 finale at stage 10,000**, and cost **18–25 stamina**. The verified patch notes do not give exact individual route prices or payouts. **Check each live route card** rather than using older six-dungeon cost/reward tables.
 
-| Dungeon | Unlock | Stamina | Full-clear base reward |
-|---|---:|---:|---|
-| Fangwood Depths | Stage 10 | 10 | 750 Bones, 3 Prime, 3 Shards + 5 first-clear |
-| Sunken Catacombs | Stage 55 | 15 | 2,100 Bones, 8 Prime, 6 Shards + 10 first-clear |
-| Obsidian Trials | Stage 120 | 20 | 5,600 Bones, 20 Prime, 12 Shards + 20 first-clear |
-| Crystal Labyrinth | Stage 260 | 30 | 10,500 Bones, 30 Prime, 18 Shards + 30 first-clear |
-| Stormscar Gauntlet | Stage 420 | 40 | 18,000 Bones, 45 Prime, 25 Shards + 45 first-clear |
-| Eternal Prime Trial | Stage 620 | 50 | 30,000 Bones, 75 Prime, 40 Shards + 70 first-clear |
-
-You face five escalating power checks.
-
-If you fail part-way:
-- stamina is still spent;
-- you can receive partial Bones;
-- no Shards are paid unless the Dungeon is fully cleared.
-
-A successful full clear also gives one gear item.
+1. Reach and **clear** the required campaign stage for the route; open the Dungeon list and review its stamina cost, enemy strength and reward preview.
+2. Bring an ordered three-member pack suited to the five escalating floors. An incomplete attempt still spends its stamina; older dungeon rules allow partial Bones, while Shards require a full clear.
+3. On a complete run, inspect the current gear and material reward. Earlier fixed Bones/Prime/Shards figures should not be assumed unchanged for the 24 new routes.
+4. For the exact balance/release sequence, see [Web patch notes](/web/patch-notes/).
 
 ---
 
@@ -884,6 +985,12 @@ Completed actions also increase Mastery.
 | 1,000 | Master | +30% yield | -15% time |
 
 Switching gathering locations does not throw away completed work. Completed cycles are collected and unfinished cycle progress is preserved.
+
+## W28 Expedition Operations and Fossil Research
+
+**Operations are not passive Sanctuary Missions.** From a cleared/visited region choose Survey, Hunt, Recover, Escort or Explore. Preview route conditions, crew, kit and payout **before dispatch**, because dispatch freezes them. Fight nodes, **extract** secured cargo or continue toward deeper objectives. Logistics research unlocks five-node Deep Routes; Ancient Studies enables named-Guardian Ancient Trails. Interrupted nodes cannot be replayed for duplicate rewards; extraction credits cargo only once and never deletes your companions or gear.
+
+Research up to **four fossil types per species**. Unique finds count toward milestones; duplicate specimens produce Insight for Biology, Logistics, Craftsmanship, Guardian and Ancient research. This system does not alter the natural 100% Growth cap.
 
 ---
 
@@ -1398,6 +1505,8 @@ Once evolved, hybrids:
 
 # 36. Training Grounds
 
+**W27.1 Tactical Grounds** includes previews of campaign encounters **and Prime Trials** at no stamina cost and with no rewards or save changes. Use the Trial preview to learn warnings before a ranked attempt.
+
 Training Grounds are free practice simulations.
 
 They:
@@ -1430,9 +1539,13 @@ Training is one of the best ways to decide whether a new pack or gear setup is a
 
 ---
 
-# 37. Saves, cloud accounts and recovery (W26.28)
+# 37. Saves, cloud accounts and recovery (W31.2)
 
 Primalbound Web can keep a **Device Save** in this browser and, where account services are available, a separate **Cloud Save**. Cloud account login uses a username/password separate from Hollow Valley or Steam accounts. **These saves do not merge automatically.** Desktop/World has a separate save system and does not automatically share these characters or resources.
+
+## Protected W27–W31.2 format migrations
+
+Web milestones migrate through **8 → 9 → 10 → 11 → 12 → 13**, corresponding to W27.1, W27.2, W28, W29, W30 and W31. Format 13 records Frontier trophies and Prime Territory mastery. W31.1/W31.2 notes do not announce a newer schema. **Never downgrade** a format 13 save into an older Web client: export Device Save and confirmed Cloud History revisions first, follow stale-tab warnings and keep local recovery copies. World/Desktop has unrelated local profile files and no automatic Web account conversion.
 
 ## Starting or reconnecting a cloud account
 

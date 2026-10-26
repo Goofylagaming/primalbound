@@ -190,6 +190,14 @@ export default function App(){
   setSave(prev=>{const result=trainGrowthBulk(prev,dinoIds,steps);return result.ok?result.save:prev;});
   if(!silent)showMessage("Growth upgraded: "+before.levels+" level"+(before.levels===1?"":"s")+" · "+money(before.cost)+" Bones.");
  }
+ async function growPrime(id,steps=1){
+  const {trainPrimeGrowth}=await import("./primeGrowth.js"),now=Date.now();
+  const before=trainPrimeGrowth(save,id,steps,now);
+  if(!before.ok){showMessage(before.reason);return false;}
+  setSave(previous=>{const next=trainPrimeGrowth(previous,id,steps,now);return next.ok?next.save:previous;});
+  showMessage("Prime Growth reached "+before.totalTo+"% total growth · "+money(before.cost)+" Bones.");
+  return true;
+ }
  function recruit(id){const s=species.find(x=>x.id===id);if(!s)return;if(s.group==="Hybrids"){showMessage("Evolve this dinosaur in the DNA Laboratory.");changeTab("genetics");return;}const cost=recruitCost(s);if(save.stage<s.unlock){showMessage("Requires campaign level "+s.unlock);return;}if(save.bones<cost){showMessage("Need "+money(cost)+" Bones");return;}setSave(v=>({...v,bones:v.bones-cost,dinos:v.dinos.map(d=>d.id===id?{...d,owned:true}:d)}));showMessage(s.species+" recruited!");}
  async function toggle(id){
   if(combat){showMessage("Close the battle before changing your pack.");return;}
@@ -641,7 +649,7 @@ export default function App(){
     {stage<save.stage&&<div className="repeat-runs"><div className="repeat-title"><Flame size={15}/><b>REPEAT CLEARED STAGE</b><small>{stamina.value} stamina ready · 1 per run</small></div><div className="repeat-buttons">{SWEEP_COUNTS.map(runs=><button key={runs} disabled={stamina.value<runs} onClick={()=>sweepStage(runs)}><b>{runs}× RUN</b><small><Flame size={13}/> {runs} stamina</small></button>)}</div><div className="repeat-tip">Each sweep grants the stage's standard Bones and Prime rewards. Stamina restores every {STAMINA_REGEN_MS/60000} minutes.</div></div>}
     <div className="pack-power"><Shield size={16}/> PACK POWER <b>{money(packPower)}</b>{expeditionAscension(save.stage)>1&&<small> · TIER ASCENSION ×{expeditionAscension(save.stage).toFixed(2)}</small>}</div></section></div>
    </>}
-   {tab==="growth"&&<GrowthPage save={save} onTrain={train} onGrow={grow} onPrime={awaken}/>}
+   {tab==="growth"&&<GrowthPage save={save} onTrain={train} onGrow={grow} onPrime={awaken} onPrimeGrow={growPrime}/>}
    {tab==="hatchery"&&<HatcheryPage save={save} onBreed={breedParents} onHatch={hatchBaby} onActivate={deployHatchling} onRename={renameBaby} onFavorite={favoriteBreeder} now={tick}/>}
    {tab==="talents"&&<TalentPage save={save} onTalent={investTalent}/>}
    {tab==="hunts"&&<HuntsPage save={save} stamina={stamina} packPower={packPower} onHunt={fightTitan} onClaim={claimBiomeMastery}/>}

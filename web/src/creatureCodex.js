@@ -1,5 +1,5 @@
 import {species,art,recruitCost} from "./game.js";
-import {growthPercent,isPrimeActive} from "./growth.js";
+import {growthPercent,isPrimeActive,totalGrowthPercent} from "./growth.js";
 import {GENES,heritableGenePool} from "./breeding.js";
 import {MUTATIONS} from "./mutationCatalog.js";
 import {hasCreatureArtwork} from "./creatureArtwork.js";
@@ -11,7 +11,7 @@ export function codexView(save,{search="",filter="All",diet="All",group="All",ge
  for(const d of instances){const id=sid(d);if(!bySpecies.has(id))bySpecies.set(id,[]);bySpecies.get(id).push(d);}
  const needle=search.trim().toLowerCase();
  const rows=species.map(s=>{
-  const owned=bySpecies.get(s.id)||[],best=owned.slice().sort((a,b)=>growthPercent(b)-growthPercent(a)||b.level-a.level)[0]||null;
+  const owned=bySpecies.get(s.id)||[],best=owned.slice().sort((a,b)=>totalGrowthPercent(b)-totalGrowthPercent(a)||growthPercent(b)-growthPercent(a)||b.level-a.level)[0]||null;
   const carriers=new Map(GENES.map(g=>[g.id,0]));
   for(const dino of owned){
    for(const id of new Set(heritableGenePool(dino,species)))if(carriers.has(id))carriers.set(id,carriers.get(id)+1);
@@ -22,7 +22,7 @@ export function codexView(save,{search="",filter="All",diet="All",group="All",ge
    for(const id of new Set(Array.isArray(dino.mutations)?dino.mutations:[]))if(mutationCarriers.has(id))mutationCarriers.set(id,mutationCarriers.get(id)+1);
   }
   const mutations=MUTATIONS.filter(m=>mutationCarriers.get(m.id)>0).map(({id,name,description})=>({id,name,description,carriers:mutationCarriers.get(id)}));
-  return {species:s,ownedCount:owned.length,best,maxGrowth:best?growthPercent(best):0,maxLevel:owned.reduce((m,d)=>Math.max(m,d.level||1),0),
+  return {species:s,ownedCount:owned.length,best,maxGrowth:best?totalGrowthPercent(best):0,maxNaturalGrowth:best?growthPercent(best):0,maxLevel:owned.reduce((m,d)=>Math.max(m,d.level||1),0),
    primeCount:owned.filter(isPrimeActive).length,generations:owned.reduce((m,d)=>Math.max(m,d.generation||0),0),hasPortrait:hasCreatureArtwork(s.id,art),recruitCost:recruitCost(s),genes,mutations,
    recruitable:save.stage>=s.unlock&&s.group!=="Hybrids"};
  });
@@ -34,6 +34,6 @@ export function codexView(save,{search="",filter="All",diet="All",group="All",ge
   (mutation==="All"||r.mutations.some(m=>m.name===mutation)));
  const ownedSpecies=rows.filter(r=>r.ownedCount>0).length;
  return {rows:filtered,total:rows.length,ownedSpecies,missing:rows.length-ownedSpecies,primeSpecies:rows.filter(r=>r.primeCount>0).length,
-  grownSpecies:rows.filter(r=>r.maxGrowth>=100).length,portraitCoverage:rows.filter(r=>r.hasPortrait).length,
+  grownSpecies:rows.filter(r=>r.maxNaturalGrowth>=100).length,portraitCoverage:rows.filter(r=>r.hasPortrait).length,
   diets:[...new Set(species.map(s=>s.diet))].sort(),groups:[...new Set(species.map(s=>s.group))].sort(),genes:GENES.map(g=>g.name),mutations:MUTATIONS.map(m=>m.name)};
 }

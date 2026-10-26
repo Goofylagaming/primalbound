@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {
  validUsername,validPassword,normaliseUsername,hashPassword,checkPassword,
  newSessionToken,hashSession,setSessionCookie,clearSessionCookie,tokenFromCookie,
- safeOrigin,validateCloudSave,checkSaveRevision,rateLimit,MAX_CAMPAIGN_STAGE,BASE_DINOSAUR_COUNT,MAX_DINOSAUR_COUNT
+ safeOrigin,validateCloudSave,checkSaveRevision,rateLimit,MAX_CAMPAIGN_STAGE,BASE_DINOSAUR_COUNT,MAX_DINOSAUR_COUNT,
+ CLOUD_HISTORY_INTERVAL_MS,shouldCreateCloudHistoryCheckpoint
 } from "../account-core.mjs";
 const validSave={version:7,stage:75,dinos:Array.from({length:49},(_,i)=>({id:"creature-"+i,owned:true,level:1})),active:["creature-0"],bones:250,inventory:{items:[],equipped:{}},hatchery:{eggs:[]}};
 test("restrict account usernames and strong non-common passwords",()=>{
@@ -81,4 +82,14 @@ test("server-side rate limits throttle excessive requests by key",()=>{
  assert.equal(block("ip",1002),true);
  assert.equal(block("other",1002),false);
  assert.equal(block("ip",2001),false);
+});
+test("cloud history creates spaced recovery points without treating a backwards clock as elapsed time",()=>{
+ const now=Date.UTC(2026,9,26,12);
+ assert.equal(CLOUD_HISTORY_INTERVAL_MS,6*60*60*1000);
+ assert.equal(shouldCreateCloudHistoryCheckpoint(null,now),true);
+ assert.equal(shouldCreateCloudHistoryCheckpoint(new Date(now-6*60*60*1000+1),now),false);
+ assert.equal(shouldCreateCloudHistoryCheckpoint(new Date(now-6*60*60*1000),now),true);
+ assert.equal(shouldCreateCloudHistoryCheckpoint("2026-10-26T06:00:00.000Z",now),true);
+ assert.equal(shouldCreateCloudHistoryCheckpoint("not-a-timestamp",now),true);
+ assert.equal(shouldCreateCloudHistoryCheckpoint(new Date(now+1),now),false);
 });

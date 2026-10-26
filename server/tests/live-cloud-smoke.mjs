@@ -120,6 +120,19 @@ const afterForwardHistory=await api("/api/cloud-save/history");
 assert.ok(afterForwardHistory.data.history.some(row=>row.revision===3&&row.stage===10&&row.bones===11572),
  "The rolled-back save must remain available after forward recovery");
 console.log("PASS: Cloud history, rollback, and forward recovery preserve each current save");
+let rapidSave=afterForward.data.data,rapidRevision=afterForward.data.revision;
+for(let i=1;i<=12;i++){
+ rapidSave={...rapidSave,bones:19881+i};
+ const rapidWrite=await api("/api/cloud-save","PUT",{revision:rapidRevision,data:rapidSave});
+ assert.equal(rapidWrite.response.status,200,rapidWrite.data.error||"Rapid cloud save rejected");
+ rapidRevision=rapidWrite.data.revision;
+}
+const spacedHistory=await api("/api/cloud-save/history");
+assert.deepEqual(spacedHistory.data.history.map(row=>row.revision),[3,2,1],"Rapid autosaves must not crowd older recovery points out of history");
+const latestRapidSave=await api("/api/cloud-save");
+assert.equal(latestRapidSave.data.revision,16);
+assert.equal(latestRapidSave.data.data.bones,19893);
+console.log("PASS: Rapid autosaves preserve six-hour recovery points instead of filling all ten slots");
 const logout=await api("/api/auth/logout","POST",{});
 assert.equal(logout.response.status,200);
 const anonymous=await api("/api/auth/me");
@@ -131,6 +144,6 @@ cookie=login.response.headers.get("set-cookie")?.split(";")[0]||"";
 assert.ok(cookie);
 const afterLogin=await api("/api/cloud-save");
 assert.equal(afterLogin.data.data.stage,10001);
-assert.equal(afterLogin.data.data.bones,19881);
+assert.equal(afterLogin.data.data.bones,19893);
 console.log("PASS: Logout, new login session and cross-session progress");
 console.log("SUCCESS: Account API end-to-end smoke test passed; a disposable test account was created and both recovery directions were verified.");

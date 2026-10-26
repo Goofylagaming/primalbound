@@ -243,11 +243,12 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
   if(!user||!connected)return false;
   const found=history.find(h=>h.revision===restoreRevision);
   if(!found){setError("That cloud backup is no longer available.");return false;}
-  if(!window.confirm("Restore revision "+restoreRevision+" from stage "+found.stage+"? Your current cloud save will be preserved as a newer backup."))return false;
+  if(!window.confirm("Restore this revision? Device campaign is copied first; cloud history stays intact."))return false;
   setError("");setSync("saving");
   try{
-   localStorage.setItem(ACCOUNT_BACKUP(user.id)+"-before-recovery",JSON.stringify(save));
-   const result=await request("/api/cloud-save/restore",{method:"POST",body:{revision:revision.current,restoreRevision}});
+   const {backupCloudCampaignBeforeRevisionRestore:backup}=await import("./cloudRestoreCopies.js");
+   const {result}=await backup(browserStorage(),user.id,latestSave.current,
+    ()=>request("/api/cloud-save/restore",{method:"POST",body:{revision:revision.current,restoreRevision}}));
    const restored=restore(result.data);
    lastPayload.current=JSON.stringify(restored);
    revision.current=result.revision;

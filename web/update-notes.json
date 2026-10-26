@@ -1,9 +1,9 @@
 {
-  "title": "Protect local progress during account recovery — W26.21",
+  "title": "Keep a local copy before restoring cloud progress — W26.22",
   "notes": [
-    "Restoring a local account copy now shows its stage, Bones, and saved time before replacing device progress.",
-    "The current device campaign is verified and kept in Legacy & Saves; stale copies are rejected and cloud progress stays unchanged.",
-    "If storage refuses a replacement, the active campaign is restored where possible and its recovery copy remains reviewable."
+    "Cloud restore saves and verifies a local copy of your current campaign first. If that fails, the restore stops.",
+    "Legacy & Saves lists these copies for review, download, restore to this device, or removal after download.",
+    "Restoring a local copy saves your current campaign first and leaves cloud progress unchanged."
   ],
-  "gameplay_manifest_sha256": "9361d51dfdbf584cb33d00b2f0c8c55e9336c46ccb23b66b4fa6a60be542659a"
+  "gameplay_manifest_sha256": "9a32387b0c6d9891147bdd96aaf95f580a2ed3fbad4b24ac7da02aed87c34bd5"
 }

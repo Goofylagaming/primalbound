@@ -31,7 +31,7 @@ async function downloadSaveBackup(data,revision){
  window.setTimeout(()=>URL.revokeObjectURL(url),1000);
  return backup;
 }
-export function useCloudAccount(save,setSave,guestSaveKey){
+export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=null){
  const [availability,setAvailability]=useState("checking");
  const [temporary,setTemporary]=useState(false);
  const [recoveryWindowDays,setRecoveryWindowDays]=useState(null);
@@ -124,12 +124,16 @@ export function useCloudAccount(save,setSave,guestSaveKey){
  useEffect(()=>{
   if(!connected){
    if(!user)setLocalBackupWarning("");
+   if(deviceSaveRecovery){
+    setDeviceSaveWarning(typeof deviceSaveRecovery.raw==="string"?"The previous device save is still protected. Download its original bytes before continuing with this campaign.":"Browser storage could not read your save. Autosaving is paused; reload after storage access returns.");
+    return;
+   }
    setDeviceSaveWarning(trySaveDeviceProgress(browserStorage,guestSaveKey,save)?"":DEVICE_SAVE_WARNING);
   }else if(user){
    setDeviceSaveWarning("");
    storeLocalAccountCopy();
   }
- },[save,user,connected,guestSaveKey]);
+ },[save,user,connected,guestSaveKey,deviceSaveRecovery]);
 
  async function refreshHistory(){
   const result=await request("/api/cloud-save/history");
@@ -173,6 +177,7 @@ export function useCloudAccount(save,setSave,guestSaveKey){
   finally{loading.current=false;}
  }
  async function loadRemote(){
+  if(deviceSaveRecovery){setError("Download the unreadable device save and continue before switching to cloud progress.");return false;}
   if(!cloudRecord?.data){setError("No cloud save exists yet. Upload this device's save instead.");return false;}
   const loaded=restore(cloudRecord.data);
   if(cloudLoadNeedsConfirmation(save,cloudRecord.data)&&!window.confirm("Load the cloud save on this device? Your current device save will stay saved separately in this browser. The saves will not be merged, and this choice will not upload or change the cloud save. You can return to the device save by signing out. Continue?"))return false;
@@ -187,6 +192,7 @@ export function useCloudAccount(save,setSave,guestSaveKey){
   return true;
  }
  async function uploadDevice(){
+  if(deviceSaveRecovery){setError("Download the unreadable device save and continue before uploading this campaign.");return false;}
   if(!user)return false;
   if(cloudRecord?.data&&!window.confirm("Replace this account's existing cloud progress with the current device's save? Export a backup first if unsure."))return false;
   setError("");setSync("saving");

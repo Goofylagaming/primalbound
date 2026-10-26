@@ -1,9 +1,9 @@
 {
-  "title": "Protect guest device saves from browser storage errors — W26.13",
+  "title": "Recover unreadable device saves safely — W26.14",
   "notes": [
-    "Guest and disconnected device saves now verify browser storage writes and show a warning instead of letting storage errors interrupt play.",
-    "The account button signals the issue, and the account panel offers a current device save download.",
-    "Account-backup and cloud-sync warnings remain distinct; the game save format is unchanged."
+    "Unreadable device saves stay untouched while autosaving pauses, so a fresh campaign cannot overwrite them.",
+    "When possible, a verified browser recovery copy is made. Download the original bytes before continuing.",
+    "If browser storage cannot read a save, restore access and reload. Readable saves and the format stay unchanged."
   ],
-  "gameplay_manifest_sha256": "fc3eb5ba8421357f34ec81d4daa3554305058ba7fadde17d725b9bc896129726"
+  "gameplay_manifest_sha256": "feff3e5a79ba4f36f4815bd6b4c11aa5af100d46afcb1cbf65b33f3ece1aec31"
 }

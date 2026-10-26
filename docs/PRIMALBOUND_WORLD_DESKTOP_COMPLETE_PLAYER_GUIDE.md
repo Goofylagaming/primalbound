@@ -145,6 +145,8 @@ Walk to a **physical Workbench** (near an Outfitter) and open its order board.
 
 The reviewed M27 workshop batch options were: **Level 1: 1 or 3**, **Level 2: 1, 5 or 6**, **Level 3: 1, 5 or 10**. Every batch item creates its own job and requires queue capacity. World Workshop production uses active-play timing; do not assume Web-style offline crafting.
 
+**M30–M30.1 Herbalist Hut (archived backfill):** At the physical Mosswatch Herbalist Hut, research local plants to unlock **Refined** and **Prime Tonics**. Craft eligible tonics in batches of **1, 5 or 10** using the listed materials, including River Reed and Mosswood Fibre. Advanced tonics heal the explorer and **living** active companions, but **cannot revive a downed companion**. Facility upgrades reveal new station details without changing saved egg finish times or already accepted jobs.
+
 ## 11. Expedition Lodge and reserve companion missions
 
 Visit the **physical Mosswatch Expedition Lodge**. Active party members cannot be dispatched; first move an eligible companion into **Reserve** at the Companion Armoury.
@@ -201,6 +203,7 @@ Open the Explorer Field Guide through **J** or its full menu. This tracks owned/
 - Build the **Fossil Archive** in Mosswatch and study a species when you hold at least three matching specimens. Research consumes two duplicates, leaving one specimen for display; it does not directly grant combat power.
 - Open the **Palaeontology Index** anywhere to track samples, research, regions and trophies. Performing new studies requires returning to the physical Archive.
 - 3D creature inspection uses species-specific models where available, with safe registered fallback models.
+- **M36.1:** owned-companion Field Guide records expose current Growth, the **next milestone**, Prime eligibility/awakening and training progress. Lodge Rank I/II/III trophy crests appear only once the corresponding mastery is earned.
 
 ## 16. Regional events and active Expedition Operations
 
@@ -208,6 +211,7 @@ The physical World map supports optional regional events: migrating herds, preda
 
 - Review the event marker and its reward before resolving it. Events are **deterministic, non-expiring and one-time per map**, not a daily FOMO timer.
 - Wildlife-related events add appropriate sighting/track evidence to the Living Bestiary. Rewards use the existing Bones/material economy, **not new event tokens, DNA or Prime Essence**.
+- **M36.4:** Rare Nest / Track Chain, Severe Storm and Rare Bestiary Sighting complete the ten event families. Resolved event IDs persist through JSON reload; an already completed event is not a new claim after restart.
 - At Mosswatch's **Expedition Board**, choose a visited destination, operation type, pack, and optional Field Kit. Review supplies and potential rewards before dispatch.
 - Travel to the marked location and complete three objectives. **Extract** for the base reward, **Continue** for two more objectives and the reviewed deeper reward, or **Retreat** for no reward.
 - Optional five-step **Trailblazer** challenge routes save a permanent record but do not directly pay currency.
@@ -226,7 +230,7 @@ At Mosswatch, use the **physical Field Contract Board** for weekly activities sp
 
 Open **Esc → Graphics & Accessibility** for Low, Balanced or High graphics, frame cap, window mode, resolution, shadow/effect/model quality, HUD/text size, captions, camera shake and effect intensity. **Esc → Music & Sound Settings** separates Master, Music, Ambience, Effects and Interface volume/mute.
 
-Combat sound captions can explain attack/guard/cast cues even when Effects sound is muted. Visual warning indicators remain available without sound. Preferences are saved separately from campaign progression. If the game runs slowly, try **Low** or **Balanced**, lower effects, and reduce model/shadow quality.
+**M36.3:** Melee, Ranged and Magic impacts have distinct cues, alongside shield-raise, ranged-release and spell-cast sounds. All follow the existing **Effects** volume/mute options. Combat sound captions can explain attack/guard/cast cues even when Effects sound is muted. Visual warning indicators remain available without sound. Preferences are saved separately from campaign progression. If the game runs slowly, try **Low** or **Balanced**, lower effects, and reduce model/shadow quality. **M36.2** applies the actual Low graphics preset before loading Mosswatch, rather than only displaying Low on the settings screen.
 
 ## 19. Local profiles, saves and safe recovery
 
@@ -244,6 +248,7 @@ Local profile data is stored under the Primalbound World application-data area o
 
 ## 20. Common problems
 
+- **Lower pause options hidden in a small or portrait window:** From **M36.4**, the Esc pause menu scrolls to expose lower controls. Adjust HUD/text scaling or window size if needed.
 - **Launcher reaches Play but no world loads:** First confirm the whole ZIP was extracted, use the latest complete launcher package, and consult PLAYTEST.txt. Export or preserve saves before changing the install.
 - **Companion blocks interactions:** Press **G** to dismiss; return to clear ground before summoning it again.
 - **Q does nothing:** Verify a companion is summoned, in Assist mode, with a selected valid target, in range, and its ability off cooldown.

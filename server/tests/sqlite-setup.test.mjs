@@ -26,7 +26,7 @@ test("paid SQLite account server refuses writes if off-site storage is unverifie
  const port=23000+Math.floor(Math.random()*9000);
  const child=spawn(process.execPath,["index.mjs"],{
   cwd:fileURLToPath(new URL("../",import.meta.url)),
-  env:{...process.env,PORT:String(port),PRIMALBOUND_DB_ENGINE:"sqlite",PRIMALBOUND_DATA_ROOT:root,
+  env:{...process.env,PORT:String(port),PRIMALBOUND_DB_ENGINE:"sqlite",PRIMALBOUND_DATA_ROOT:root,STAGING_TEST_ONLY:"false",GAME_BASE_PATH:"",
    DATABASE_URL:"",PRIMALBOUND_BACKUP_BUCKET:"",PRIMALBOUND_BACKUP_REGION:"",PRIMALBOUND_BACKUP_KEY:""},
   stdio:"ignore"
  });

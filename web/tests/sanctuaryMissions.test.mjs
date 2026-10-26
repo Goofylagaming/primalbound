@@ -1,3 +1,4 @@
+import {DUNGEONS,dungeonFloors} from "../src/dungeonCatalog.js";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newSave,restore,species,encounters,biomes} from '../src/game.js';
@@ -6,7 +7,7 @@ import {togglePackMember,storePackPreset,applyPackPreset,packPresetsView} from '
 import {breedingPlan,breedEgg} from '../src/breeding.js';
 import {createBattle} from '../src/combatV2.js';
 import {repeatStage} from '../src/progression.js';
-import {enterDungeon,DUNGEONS} from '../src/endgame.js';
+import {reviewDungeonRun} from '../src/dungeonRuns.js';
 import {challengeTitan} from '../src/legacySystems.js';
 import {sanctuaryView} from '../src/sanctuaryView.js';
 import {validateCloudSave} from '../../server/account-core.mjs';
@@ -161,7 +162,7 @@ test('actual battle, sweep, dungeon and titan entry reject a conflicting assigne
  const r=send();r.save.active=['tri','raptor'];r.save.stage=501;const party=r.save.dinos.filter(d=>r.save.active.includes(d.id));
  assert.equal(missionPartyConflict(r.save),true);assert.throws(()=>createBattle(encounters[0],party,r.save),/Sanctuary Mission/);
  assert.equal(repeatStage(r.save,encounters[0],1,now).ok,false);
- assert.equal(enterDungeon(r.save,DUNGEONS[0].id,1e8,now).ok,false);
+ assert.equal(reviewDungeonRun(r.save,DUNGEONS[0].id,now).ok,false);
  assert.equal(challengeTitan(r.save,0,1e8,biomes,encounters,now).ok,false);
 });
 test('hatchling identities can dispatch separately without removing their species parent',()=>{

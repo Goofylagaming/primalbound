@@ -1,7 +1,8 @@
+import {DUNGEONS,dungeonFloors} from "../src/dungeonCatalog.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {newSave,restore,species} from "../src/game.js";
-import {MUTATIONS,mutationBonus,mutationEligibility,acquireMutation,dungeonFloors,DUNGEONS,enterDungeon,combatPower} from "../src/endgame.js";
+import {MUTATIONS,mutationBonus,mutationEligibility,acquireMutation,combatPower} from "../src/endgame.js";
 const now=1_000_000_000;
 function advanced(){
  const s=newSave(now);return {...s,stage:120,bones:50000,shards:120,dinos:s.dinos.map(d=>({...d,level:15,atk:d.atk+100,hp:d.hp+180}))};
@@ -72,45 +73,4 @@ test("every dungeon defines five increasing floors",()=>{
   assert.equal(floors.length,5);
   assert.ok(floors.every((f,i)=>f.floor===i+1&&(i===0||f.threat>floors[i-1].threat)));
  }
-});
-test("locked dungeon cannot be entered even with stamina",()=>{
- const s=newSave(now);const d=DUNGEONS[0];
- assert.equal(enterDungeon(s,d.id,9999,now).ok,false);
-});
-test("dungeon consumes stamina; clears award first-time shards once",()=>{
- const s=advanced(),id=DUNGEONS[0].id;
- let r=enterDungeon(s,id,9999,now);
- assert.equal(r.ok,true);assert.equal(r.victory,true);assert.equal(r.floorsCleared,5);
- assert.equal(r.save.stamina.value,95);
- assert.equal(r.reward.shards,DUNGEONS[0].shards+DUNGEONS[0].firstClearShards);
- assert.equal(r.save.dungeons.clears[id],1);
- const next=enterDungeon(r.save,id,9999,now);
- assert.equal(next.ok,true);assert.equal(next.save.stamina.value,90);
- assert.equal(next.reward.shards,DUNGEONS[0].shards);
- assert.equal(next.save.dungeons.clears[id],2);
-});
-test("expanded dungeon progress persists and the final route can be entered at its stage gate",()=>{
- const final=DUNGEONS.at(-1),save={...advanced(),stage:10001,dungeons:{runs:4,clears:{[final.id]:2,unknown:8},best:{[final.id]:4,unknown:5}}};
- const restored=restore(save,now);
- assert.equal(restored.dungeons.clears[final.id],2);
- assert.equal(restored.dungeons.best[final.id],4);
- assert.equal(restored.dungeons.clears.unknown,undefined);
- const result=enterDungeon(restored,final.id,1e12,now);
- assert.equal(result.ok,true);
- assert.equal(result.victory,true);
- assert.equal(result.save.stamina.value,75);
- assert.equal(result.save.dungeons.clears[final.id],3);
-});
-test("failing a dungeon still consumes stamina, never grants mutation shards",()=>{
- const s=advanced();
- const result=enterDungeon(s,DUNGEONS[0].id,100,now);
- assert.equal(result.ok,true);assert.equal(result.victory,false);
- assert.equal(result.reward.shards,0);assert.equal(result.reward.essence,0);
- assert.equal(result.save.stamina.value,95);
- assert.equal(result.save.dungeons.clears[DUNGEONS[0].id]||0,0);
-});
-test("insufficient dungeon stamina returns no rewards",()=>{
- const s={...advanced(),stamina:{value:1,updatedAt:now}};
- const result=enterDungeon(s,DUNGEONS[1].id,9999,now);
- assert.equal(result.ok,false);assert.equal(s.stamina.value,1);
 });

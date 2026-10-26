@@ -11,7 +11,7 @@ import {settleStamina,staminaNextIn,repeatStage,canAutoAdvance,autoJourneyNext,D
 import {expeditionCacheForTier,expeditionCacheProgress,claimReadyExpeditionCaches,claimExpeditionCache} from "./expeditionRewards.js";
 import {takeCampRest,brewStamina,brewReadyIn,REST_AMOUNT,BREW_AMOUNT,BREW_HERBS,BREW_BONES} from "./staminaRecovery.js";
 import {forgeHybrid,recoverPastDNA,grantMutantDNA,dnaAmount} from "./genetics.js";
-import {acquireMutation,enterDungeon,mutationBonus,combatPower} from "./endgame.js";
+import {acquireMutation,mutationBonus,combatPower} from "./endgame.js";
 import {EncounterSetLoot} from "./EncounterSetLoot.jsx";
 import {hasMutantLootCapacity} from "./equipmentCatalog.js";
 import {growthBonuses,growthPercent,isPrimeActive,trainGrowth,trainGrowthBulk,awakenPrime,growthCost,MAX_GROWTH,PRIME_GROWTH,nextGrowthReward,effectiveGrowthStats} from "./growth.js";
@@ -35,7 +35,7 @@ const EquipmentPage=lazy(()=>import("./EquipmentPage.jsx"));
 const GrowthPage=lazy(()=>import("./GrowthPage.jsx"));
 const HatcheryPage=lazy(()=>import("./HatcheryPage.jsx"));
 const MutationsPage=lazy(()=>import("./EndgamePages.jsx").then(module=>({default:module.MutationsPage})));
-const DungeonsPage=lazy(()=>import("./EndgamePages.jsx").then(module=>({default:module.DungeonsPage})));
+const DungeonsPage=lazy(()=>import("./DungeonsPage.jsx"));
 const TalentPage=lazy(()=>import("./LegacyPages.jsx").then(module=>({default:module.TalentPage})));
 const HuntsPage=lazy(()=>import("./LegacyPages.jsx").then(module=>({default:module.HuntsPage})));
 const SanctuaryPage=lazy(()=>import("./SanctuaryPage.jsx"));
@@ -60,6 +60,11 @@ function loadOperationsController(){
  if(!operationsControllerPromise)operationsControllerPromise=import("./operationsController.js").catch(error=>{operationsControllerPromise=null;throw error;});
  return operationsControllerPromise;
 }
+let dungeonControllerPromise=null;
+function loadDungeonController(){
+ if(!dungeonControllerPromise)dungeonControllerPromise=import("./dungeonController.js").catch(error=>{dungeonControllerPromise=null;throw error;});
+ return dungeonControllerPromise;
+}
 export default function App(){
  const [startupSave]=useState(()=>loadDeviceSave(safeLocalStorage(),SAVE_KEY));
  const [deviceSaveRecovery,setDeviceSaveRecovery]=useState(startupSave.recovery);
@@ -67,6 +72,8 @@ export default function App(){
  // Record earned milestones in the same state transition as the triggering action.
  const setSave=useCallback(action=>updateSave(previous=>observeJourney(typeof action==="function"?action(previous):action)),[]);
  const cloud=useCloudAccount(save,setSave,SAVE_KEY,deviceSaveRecovery);
+ const dungeonSaveRef=useRef(save);
+ useEffect(()=>{dungeonSaveRef.current=save;},[save]);
  const [tab,setTab]=useState("overview");
  const [trainingStage,setTrainingStage]=useState(Math.min(encounters.length,save.stage));
  const [trainingTrialId,setTrainingTrialId]=useState(null);
@@ -399,16 +406,11 @@ export default function App(){
    showMessage(outcome.mutation.name+" successfully evolved!");
  }
  async function enterChallenge(dungeonId){
-   const now=Date.now();
-   const gear=await loadActionModule("equipment");if(!gear)return;
-   const outcome=enterDungeon(save,dungeonId,packPower,now);
-    const loot=outcome.ok?gear.rollDungeonLoot(outcome.challenge,outcome.victory,Math.random,now,Math.max(0,save.stage-1)):[];
-   if(!outcome.ok){showMessage(outcome.reason);return outcome;}
-   setSave(current=>{const latest=enterDungeon(current,dungeonId,packPower,now);return latest.ok?gear.awardGear(latest.save,loot):current;});
-   showMessage(outcome.victory?"Ancient guardian defeated!"+(loot.length?" Gear found!":""):"Your pack reached floor "+outcome.floorsCleared+"/5.");
-    outcome.loot=loot;
-   return outcome;
+  if(combat||battlePreparing||battleStartLock.current){showMessage("Close the current battle before entering a dungeon.");return;}
+  try{const api=await loadDungeonController();return api.enterDungeonExpedition(dungeonSaveRef.current,dungeonId,setSave,showMessage);}catch(error){showMessage(error.message||"Unable to enter dungeon.");}
  }
+ async function startDungeonEncounter(id){try{const api=await loadDungeonController();await api.startDungeonEncounter({id,save,readSave:()=>dungeonSaveRef.current,combat,battleStartLock,setBattlePreparing,setSave,setCombat,setPaused,loadCombatEngine,showMessage});}catch(error){showMessage(error.message||"Unable to start dungeon floor.");}}
+ async function collectDungeonExpedition(id){try{const api=await loadDungeonController();api.collectDungeonExpedition(dungeonSaveRef.current,id,setSave,showMessage);}catch(error){showMessage(error.message||"Unable to collect dungeon cargo.");}}
  async function dispatchFieldOperation(review){try{const api=await loadOperationsController();await api.dispatchFieldOperation(save,review,setSave,showMessage);}catch(error){showMessage(error.message||"Could not prepare this operation.");}}
  async function startOperationEncounter(id){try{const api=await loadOperationsController();await api.startOperationEncounter({id,save,combat,battleStartLock,setBattlePreparing,setSave,setCombat,setPaused,loadCombatEngine,showMessage});}catch(error){showMessage(error.message||"Unable to start operation encounter");}}
  async function extractFieldOperation(id){try{const api=await loadOperationsController();api.extractFieldOperation(save,id,setSave,showMessage);}catch(error){showMessage(error.message||"Could not extract operation cargo.");}}
@@ -445,9 +447,12 @@ export default function App(){
  useEffect(()=>{
   if(!combat||combat.ended||paused)return;
   const timer=setTimeout(async()=>{
-   const e=combat.primeTrialEncounter||combat.primeFrontierEncounter||combat.operationEncounter||encounters[combat.index-1];
+   const e=combat.primeTrialEncounter||combat.primeFrontierEncounter||combat.dungeonEncounter||combat.operationEncounter||encounters[combat.index-1];
    const progressed=combatEngineModule.advanceBattle(combat,e);
    const won=progressed.ended&&progressed.victory,lost=progressed.ended&&!progressed.victory;
+   if(combat.dungeonRunId&&progressed.ended){
+    const api=await loadDungeonController();api.finishDungeonBattle(save,combat,progressed,setSave,setCombat,showMessage);return;
+   }
    if(combat.operationId&&progressed.ended){
     const api=await loadOperationsController();api.finishOperationBattle(save,combat,progressed,won,setSave,setCombat,showMessage);return;
    }
@@ -671,12 +676,12 @@ export default function App(){
    {tab==="equipment"&&<EquipmentPage save={save} onEquip={equipToDino} onAutoEquip={autoEquip} onUnequip={removeFromDino} onUpgrade={upgradeItem} onSalvage={salvageItem} onSetLock={lockItem} onNavigate={changeTab} onFindBoss={n=>{chooseStage(n);changeTab("world");}}/>}
     {tab==="mutations"&&<MutationsPage save={save} onMutate={applyTrait}/>}
     {tab==="genetics"&&<GeneticLab save={save} onRecover={claimPastDNA} onForge={evolveHybrid}/>}
-    {tab==="dungeons"&&<DungeonsPage save={save} stamina={stamina} packPower={packPower} onEnter={enterChallenge}/>}
+    {tab==="dungeons"&&<DungeonsPage save={save} stamina={stamina} packPower={packPower} onEnter={enterChallenge} onStartFloor={startDungeonEncounter} onCollect={collectDungeonExpedition} battleActive={Boolean(combat)||battlePreparing}/>}
     {tab==="forge"&&<><div className="page-title"><span>ANCIENT ASCENSION</span><h1>PRIME FORGE</h1><p>Prime evolution requires at least 75% dinosaur growth and 10 Prime Essence. Permanent passives unlock automatically at 25%, 50% and 75%.</p></div><div className="forge-banner"><span>✦</span><div><h2>AWAKEN PRIME POWER</h2><p>Your mightiest creatures are waiting to ascend beyond the ancient world.</p></div><strong>{save.essence} ✦</strong></div><div className="roster">{save.dinos.filter(d=>d.owned).map(d=>{const s=speciesForDino(d);return <article className="dino-card" key={d.id}><div className="dino-art"><Portrait id={d.speciesId||d.id} name={s.species} prime={isPrimeActive(d)}/></div><div className="dino-head"><small>PRIME ASCENSION</small><h3>{d.name||s.name}</h3><p>{growthPercent(d)}% GROWTH · {s.species}{d.prime&&!isPrimeActive(d)?" · PRIME DORMANT":""}</p></div><button className="small-action" disabled={d.prime||growthPercent(d)<PRIME_GROWTH||save.essence<10} onClick={()=>awaken(d.id)}>{isPrimeActive(d)?"✦ AWAKENED":d.prime?"PRIME DORMANT UNTIL 75%":growthPercent(d)<PRIME_GROWTH?"LOCKED · "+(PRIME_GROWTH-growthPercent(d))+"% REMAINING":"ASCEND · 10 ESSENCE"}</button></article>})}</div><PrimeTrialsBoard save={save} stamina={stamina} now={tick} onStart={startPrimeTrial} onStartFrontier={startPrimeFrontierHunt} onPractice={openPrimeTrialPractice} onSelectMastery={choosePrimeMastery} battleActive={Boolean(combat)||battlePreparing}/></>}
    {tab==="legacy"&&<><div className="page-title"><span>JOURNAL OF THE ANCIENTS</span><h1>YOUR LEGACY</h1><p>Write your story across {encounters.length} encounters and the entire dinosaur collection.</p></div><div className="stats"><div><b>{money(save.wins)}</b><small>BATTLES WON</small></div><div><b>{Math.min(encounters.length,save.stage-1)}</b><small>STAGES CLEARED</small></div><div><b>{save.dinos.filter(isPrimeActive).length}</b><small>PRIME CREATURES</small></div></div><div className="milestones panel">{items.map(it=><div key={it.label}><Trophy size={22}/><b>{it.label}</b><span>{Math.min(it.target,it.value)} / {it.target} {it.value>=it.target?"✓":""}</span></div>)}</div><div className="daily-missions panel"><div className="daily-head"><h3>DAILY HUNTING CONTRACTS</h3><button type="button" className="daily-claim-all" disabled={!readyDaily} aria-label={"Claim "+readyDaily+" ready daily rewards"} onClick={claimReadyDaily}><Gift size={15}/>CLAIM READY ({readyDaily})</button><small>Resets at 00:00 AEST</small></div>{DAILY_MISSIONS.map(m=>{const value=Math.min(daily[m.key]||0,m.target),claimed=daily.claimed.includes(m.id);return <div className="daily-row" key={m.id}><Trophy size={22}/><div><strong>{m.name}</strong><small>{m.description}</small><div className="daily-meter"><div style={{width:(value/m.target*100)+"%"}}/></div></div><span>{value}/{m.target}</span><button disabled={claimed||value<m.target} onClick={()=>claimMission(m.id)}>{claimed?"✓ CLAIMED":"CLAIM"}</button></div>})}</div><div className="vip panel"><Crown size={28}/><div><h3>VIP AND SUPPORTER PACKAGES — PLANNED</h3><p>No purchases are enabled yet. We'll design fair cosmetics and supporter rewards later.</p></div></div><div className="save-tools panel"><h3>SAVE DATA TOOLS</h3><p><a href="./migration.html">Move your save from Floot</a> · <a href={window.location.hostname==="primalbound-web-route-staging.onrender.com"?"./wiki/":"https://primalboundgame.com/web/wiki/"}>Web player guide</a></p>{save.flootMigration&&<p>Original Floot save retained. <button onClick={()=>downloadRecoveryCopy(save.flootMigration.original,"primalbound-original-floot-save.json")}>DOWNLOAD ORIGINAL FLOOT SAVE</button></p>}<p>Download a backup or import an existing Primalbound JSON save. Keep a personal backup alongside your local or cloud save.</p><button onClick={exportSave}><Download size={16}/> EXPORT SAVE</button><button onClick={()=>fileRef.current?.click()}><Upload size={16}/> IMPORT SAVE</button><input ref={fileRef} hidden type="file" accept=".json,application/json" onChange={importSave}/><button className="restart" onClick={()=>{if(confirm("Permanently reset progress on this browser?")){setSave(newSave());chooseStage(1);setCombat(null);}}}><RotateCcw size={16}/> RESET CAMPAIGN</button></div></>}
    </ActivityBoundary>
   </main>
-   {combat&&<React.Suspense fallback={<div role="status" className="toast">Preparing battle…</div>}><BattlePresentation combat={combat} encounter={combat.primeTrialEncounter||combat.primeFrontierEncounter||combat.operationEncounter||encounters[combat.index-1]} party={combat.operationParty||party} paused={paused} speed={speed} onSpeed={()=>setSpeed(v=>v===1?2:v===2?4:1)} onPause={()=>setPaused(v=>!v)} onClose={()=>combat.ended?setCombat(null):showMessage("Finish the fight first")} onContinue={()=>{if(combat.victory&&!combat.primeTrialId&&!combat.primeFrontierId&&!combat.operationId)chooseStage(Math.min(encounters.length,combat.index+1));setCombat(null);}} onStopAuto={()=>setCombat(x=>({...x,autoNext:null}))}/></React.Suspense>}
+   {combat&&<React.Suspense fallback={<div role="status" className="toast">Preparing battle…</div>}><BattlePresentation combat={combat} encounter={combat.primeTrialEncounter||combat.primeFrontierEncounter||combat.dungeonEncounter||combat.operationEncounter||encounters[combat.index-1]} party={combat.dungeonParty||combat.operationParty||party} paused={paused} speed={speed} onSpeed={()=>setSpeed(v=>v===1?2:v===2?4:1)} onPause={()=>setPaused(v=>!v)} onClose={()=>combat.ended?setCombat(null):showMessage("Finish the fight first")} onContinue={()=>{if(combat.victory&&!combat.primeTrialId&&!combat.primeFrontierId&&!combat.operationId&&!combat.dungeonRunId)chooseStage(Math.min(encounters.length,combat.index+1));setCombat(null);}} onStopAuto={()=>setCombat(x=>({...x,autoNext:null}))}/></React.Suspense>}
   {cloud.open&&<React.Suspense fallback={<div role="status" className="toast">Opening account…</div>}><AccountPanel cloud={cloud} save={save} onExportDevice={exportSave}/></React.Suspense>}
   {importNotice&&<div role={importNotice.ok?"status":"alert"} className={"save-import-notice "+(importNotice.ok?"success":"failure")}>
     <strong>{importNotice.ok?"SAVE IMPORT COMPLETE":"SAVE IMPORT NOT COMPLETED"}</strong>

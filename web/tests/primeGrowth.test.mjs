@@ -73,7 +73,7 @@ test('format 11 migration adds no Prime Growth and preserves the source save',()
  for(const dino of current.dinos)delete dino.primeGrowth;
  const before=structuredClone(current),loaded=restore(current,now);
  assert.deepEqual(current,before);
- assert.equal(loaded.version,14);assert.equal(loaded.dinos.find(d=>d.id==='rex').primeGrowth,0);
+ assert.equal(loaded.version,15);assert.equal(loaded.dinos.find(d=>d.id==='rex').primeGrowth,0);
 });
 
 test('restore clamps Prime Growth to cleared Trial tiers and resets it when Prime prerequisites are missing',()=>{

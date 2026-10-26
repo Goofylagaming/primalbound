@@ -1,8 +1,9 @@
+import {DUNGEONS,dungeonFloors} from "../src/dungeonCatalog.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {newSave,restore,biomes,encounters} from "../src/game.js";
 import {GROWTH_BOOSTS,growthPercent,growthBonuses,nextGrowthReward,trainGrowth,awakenPrime,isPrimeActive,effectiveGrowthStats,growthCost,quoteGrowth,trainGrowthBulk} from "../src/growth.js";
-import {combatPower,mutationEligibility,MUTATIONS,DUNGEONS} from "../src/endgame.js";
+import {combatPower,mutationEligibility,MUTATIONS} from "../src/endgame.js";
 const start=1_000_000_000;
 function stocked(){
  const s=newSave(start);return {...s,bones:2_000_000,essence:100};

@@ -11,7 +11,7 @@ Four original equipment sets, each with a weapon, armour and relic variant in Ex
 - Venomheart: two pieces add 8% equipment Attack and Health; three pieces add 12%-of-Attack venom damage to every strike. This is on-hit damage, not a persistent damage-over-time debuff.
 - Lifebloom: two pieces add 12% equipment Health; three pieces heal the most injured living pack member, including the wearer, for up to 2% of the wearer's maximum Health after attacking. It cannot revive dead units or overheal.
 
-Three-piece effects run in the campaign turn-based combat engine. Stat-only dungeons, Titan challenges and stamina sweeps do not simulate those special effects. Two-piece equipment stats flow into existing power calculations. Equipment and effects are frozen when a campaign battle starts.
+Three-piece effects run in the campaign turn-based combat engine and, from W33.0, playable dungeon floors. Titan challenges and stamina sweeps do not simulate those special effects. Two-piece equipment stats flow into existing power calculations. Equipment and effects are frozen when a campaign battle starts.
 
 ## Targeted drops
 

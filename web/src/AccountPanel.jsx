@@ -3,6 +3,7 @@ import {Cloud,CloudOff,UserRound,KeyRound,ShieldCheck,Download,Upload,RefreshCw,
 import {CLOUD_PREVIEW_URL} from "./cloudAccounts.js";
 import {money} from "./game.js";
 import {cloudStatus,cloudRecoveryNotice} from "./cloudStatus.js";
+import {getSaveFormatVersion,SAVE_FORMAT_VERSION} from "./saveVersion.js";
 
 export default function AccountPanel({cloud,save,onExportDevice}){
  const [mode,setMode]=useState("login");
@@ -14,6 +15,10 @@ export default function AccountPanel({cloud,save,onExportDevice}){
  if(cloud.availability!=="available"||!cloud.open)return null;
  const hasCloud=Boolean(cloud.cloudRecord?.data);
  const cloudData=cloud.cloudRecord?.data;
+ const cloudVersion=hasCloud?getSaveFormatVersion(cloudData):null;
+ const deviceVersion=getSaveFormatVersion(save);
+ const cloudRequiresUpdate=hasCloud&&(cloudVersion===null||cloudVersion>SAVE_FORMAT_VERSION);
+ const cannotReplaceCloud=hasCloud&&(cloudVersion===null||deviceVersion===null||cloudVersion>deviceVersion);
  const signup=mode==="register";
  const status=cloudStatus(cloud);
  const recoveryNotice=cloudRecoveryNotice(cloud.recoveryWindowDays);
@@ -66,8 +71,10 @@ export default function AccountPanel({cloud,save,onExportDevice}){
      <div><span><Cloud size={19}/> CLOUD SAVE</span>{hasCloud?<><strong>Stage {Math.max(1,(cloudData?.stage||1)-1)}</strong><small>{money(cloudData?.bones||0)} Bones · {money(cloudData?.wins||0)} victories</small><small>Revision {cloud.cloudRecord.revision}</small></>:<><strong>EMPTY</strong><small>No existing cloud progress.</small></>}</div>
      <div><span><Upload size={19}/> CURRENT DEVICE</span><strong>Stage {Math.max(1,(save.stage||1)-1)}</strong><small>{money(save.bones||0)} Bones · {money(save.wins||0)} victories</small><small>Import a JSON backup in the Legacy tab first if moving from the old website.</small></div>
     </div>
+    {cloudRequiresUpdate&&<div className="account-warning" role="alert"><AlertTriangle size={20}/><p><b>This cloud save needs a newer game version.</b> Its save format is {cloudVersion===null?"unverified":"v"+cloudVersion}, and this game supports v{SAVE_FORMAT_VERSION}. You can download a backup, but loading or replacing this cloud save is blocked until you update. Neither save has changed.</p></div>}
+    {!cloudRequiresUpdate&&cannotReplaceCloud&&<div className="account-warning" role="alert"><AlertTriangle size={20}/><p><b>This device save uses an older format.</b> Update Primalbound or load the newer cloud copy before replacing it. Cloud progress has not changed.</p></div>}
     {hasCloud&&<p className="account-footnote">Loading cloud progress switches this device to the cloud copy. Your current device save stays in this browser; it is not merged or uploaded.</p>}
-    <div className="account-actions"><button disabled={!hasCloud||busy} onClick={()=>action(cloud.loadRemote)}><Download size={18}/> LOAD CLOUD PROGRESS</button><button disabled={busy} onClick={()=>action(cloud.uploadDevice)}><Upload size={18}/> {hasCloud?"REPLACE CLOUD WITH DEVICE":"UPLOAD THIS DEVICE TO CLOUD"}</button></div>
+    <div className="account-actions"><button disabled={!hasCloud||busy||cloudRequiresUpdate} onClick={()=>action(cloud.loadRemote)}><Download size={18}/> LOAD CLOUD PROGRESS</button><button disabled={busy||cannotReplaceCloud} onClick={()=>action(cloud.uploadDevice)}><Upload size={18}/> {hasCloud?"REPLACE CLOUD WITH DEVICE":"UPLOAD THIS DEVICE TO CLOUD"}</button></div>
     <button type="button" className="account-local-recovery" disabled={busy} onClick={downloadDeviceBackup}><Download size={15}/> DOWNLOAD CURRENT DEVICE SAVE</button>
     <p className="account-footnote">Exports this device's current save in the Legacy &amp; Saves import format. It does not upload or change either save.</p>
     {hasCloud&&<button type="button" className="account-local-recovery" disabled={busy} onClick={downloadBackup}><Download size={15}/> DOWNLOAD SAVED CLOUD BACKUP</button>}
@@ -78,9 +85,10 @@ export default function AccountPanel({cloud,save,onExportDevice}){
     <button className="account-link" disabled={busy} onClick={()=>action(cloud.logout)}><LogOut size={14}/> SIGN OUT</button>
    </div>:<div className="account-content">
     <div className="account-identity"><UserRound size={20}/><span><b>{cloud.user.username}</b><small>{status.detail}</small></span></div>
+    {cloudRequiresUpdate&&<div className="account-warning" role="alert"><AlertTriangle size={20}/><p><b>This cloud save needs a newer game version.</b> This game cannot load or sync format {cloudVersion===null?"unverified":"v"+cloudVersion}. The saved cloud copy is still available to download, and sign-in will not replace it.</p></div>}
     <div className="account-connected">{cloud.sync==="saved"?<CheckCircle2 size={25}/>:<CloudOff size={25}/>}<div><h2>{status.heading}</h2><p>{cloud.sync==="error"?"The latest save was not confirmed. "+(cloud.localBackupWarning||cloud.deviceSaveWarning?"This browser could not confirm a local recovery copy; download the last saved cloud copy here or export the current device save.":"Your browser copy is retained; download the last saved cloud copy here or export your device save from Legacy."):cloud.localBackupWarning?"Cloud progress is saved under your username, but this browser could not confirm a separate local recovery copy.":cloud.deviceSaveWarning?"This browser could not confirm the current device save. Your latest cloud sync may not include changes made while disconnected.":"Cloud progress is saved under your username, with a separate local backup for this device."}</p></div></div>
     <div className="account-details"><div><b>Campaign Stage</b><span>{Math.max(1,save.stage-1)}</span></div><div><b>Dinosaur Collection</b><span>{save.dinos.filter(d=>d.owned).length}</span></div><div><b>Sync Status</b><span>{cloud.sync.toUpperCase()}</span></div><div><b>Last Saved</b><span>{cloud.lastSynced?new Date(cloud.lastSynced).toLocaleString("en-AU"):"Initialising"}</span></div></div>
-    <div className="account-actions"><button disabled={busy} onClick={()=>action(cloud.syncNow)}><RefreshCw size={16}/> SAVE TO CLOUD NOW</button><button disabled={busy} onClick={()=>action(cloud.logout)}><LogOut size={16}/> SIGN OUT</button></div>
+    <div className="account-actions"><button disabled={busy||cloudRequiresUpdate} onClick={()=>action(cloud.syncNow)}><RefreshCw size={16}/> SAVE TO CLOUD NOW</button><button disabled={busy} onClick={()=>action(cloud.logout)}><LogOut size={16}/> SIGN OUT</button></div>
     <button type="button" className="account-local-recovery" disabled={busy} onClick={downloadBackup}><Download size={15}/> DOWNLOAD SAVED CLOUD BACKUP</button>
     <p className="account-footnote">Downloads the last confirmed cloud revision, not device changes that have not synced.</p>
     <button type="button" className="account-local-recovery" disabled={busy} onClick={downloadDeviceBackup}><Download size={15}/> DOWNLOAD CURRENT DEVICE SAVE</button>
@@ -89,10 +97,10 @@ export default function AccountPanel({cloud,save,onExportDevice}){
     <section className="cloud-history">
       <div><h3>RECOVER AN EARLIER SAVE</h3><button disabled={busy} onClick={()=>action(cloud.refreshHistory)}><RefreshCw size={14}/> REFRESH</button></div>
       <p>Up to ten earlier cloud recovery points are kept. Restoring one preserves the current cloud save as a newer point and verifies a separate copy of this device's campaign in Legacy &amp; Saves before changing the cloud. The device copy is not uploaded as part of the restore. Downloading a point leaves cloud and device progress unchanged.</p>
-      {cloud.history.length===0?<small>No earlier cloud revisions have been recorded.</small>:cloud.history.map(h=><div className="cloud-history-row" key={h.revision}>
-        <span><b>Revision {h.revision} · Stage {h.stage}</b><small>{money(h.bones)} Bones · {new Date(h.savedAt).toLocaleString("en-AU")}</small></span>
-        <div className="cloud-history-actions"><button disabled={busy} aria-label={"Download revision "+h.revision} onClick={()=>downloadHistoryBackup(h.revision)}><Download size={13}/> DOWNLOAD</button><button disabled={busy} onClick={()=>action(()=>cloud.recoverRevision(h.revision))}>RESTORE</button></div>
-      </div>)}
+      {cloud.history.length===0?<small>No earlier cloud revisions have been recorded.</small>:cloud.history.map(h=>{const version=getSaveFormatVersion({version:h.version}),unsupported=version===null||version>SAVE_FORMAT_VERSION;return <div className="cloud-history-row" key={h.revision}>
+        <span><b>Revision {h.revision} · Stage {h.stage}</b><small>{money(h.bones)} Bones · Format {version===null?"unverified":"v"+version} · {new Date(h.savedAt).toLocaleString("en-AU")}</small></span>
+        <div className="cloud-history-actions"><button disabled={busy} aria-label={"Download revision "+h.revision} onClick={()=>downloadHistoryBackup(h.revision)}><Download size={13}/> DOWNLOAD</button><button disabled={busy||unsupported} title={unsupported?"Update Primalbound to restore this save format":""} onClick={()=>action(()=>cloud.recoverRevision(h.revision))}>{unsupported?"UPDATE TO RESTORE":"RESTORE"}</button></div>
+      </div>;})}
     </section>
     {cloud.sync==="error"&&<p className="account-footnote"><AlertTriangle size={15}/> Cloud saving was interrupted. Your browser copy is retained; download the last saved cloud copy here or export your device save from Legacy.</p>}
    </div>}

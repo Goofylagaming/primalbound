@@ -23,6 +23,15 @@ test("old independent web save restores campaign, bones and growth correctly",()
  assert.equal(restored.dinos.find(x=>x.id==="rex").level,75);
  assert.equal(restored.dinos.find(x=>x.id==="rex").prime,true);
 });
+test("a save from a newer game is rejected before restore or clamping",()=>{
+ const future={...newSave(),version:8,stage:10001,bones:987654};
+ assert.throws(()=>inspectSaveImport(future),error=>error.code==="UNSUPPORTED_SAVE_VERSION"&&/newer save/.test(error.message));
+});
+test("malformed save format versions are rejected while versionless legacy saves remain readable",()=>{
+ for(const version of [null,"7",-1,1.5])assert.throws(()=>inspectSaveImport({...newSave(),version}),error=>error.code==="INVALID_SAVE_VERSION");
+ const legacy=newSave();delete legacy.version;
+ assert.equal(inspectSaveImport(legacy).restored.version,7);
+});
 test("import backs up previous device save and persists restored data across reload",async()=>{
  const storage=new MemoryStorage(),key="primalbound-independent-v2";
  const current=newSave(1_700_000_000_000);

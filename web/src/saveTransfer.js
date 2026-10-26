@@ -1,4 +1,5 @@
 import {species,encounters,restore} from "./game.js";
+import {assertSupportedSaveVersion} from "./saveVersion.js";
 
 export function createDeviceBackup(save,exportedAt=new Date().toISOString()){
  if(!save||typeof save!=="object"||Array.isArray(save))throw new TypeError("A current device save is required.");
@@ -12,6 +13,7 @@ export function createDeviceBackup(save,exportedAt=new Date().toISOString()){
  */
 export function inspectSaveImport(source){
  if(!source||typeof source!=="object"||Array.isArray(source))throw new Error("The selected JSON is not a Primalbound save.");
+ assertSupportedSaveVersion(source);
  if(!Array.isArray(source.dinos)||source.dinos.length===0)throw new Error("Save is missing its dinosaur collection.");
  const stage=Number(source.stage);
  if(!Number.isFinite(stage)||stage<1)throw new Error("Save is missing a valid campaign stage. No progress was replaced.");
@@ -30,8 +32,7 @@ export function inspectSaveImport(source){
    cleared:Math.min(encounters.length,imported.stage-1),
    bones:imported.bones,
    prime:imported.essence,
-   dinosaurs:imported.dinos.filter(d=>d.owned).length,
-   version:Number(source.version)||0
+   dinosaurs:imported.dinos.filter(d=>d.owned).length
   }
  };
 }

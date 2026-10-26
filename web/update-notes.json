@@ -1,10 +1,10 @@
 {
-  "title": "Clearer hybrid creatures — W26.27",
+  "title": "Protect progress across tabs — W26.28",
   "notes": [
-    "The Genetic Lab now shows each hybrid’s in-game name, including Veilstalker.",
-    "Hybrid portraits use their correct component species across the Codex, Sanctuary, battles, gear, growth, breeding, and Outpost.",
-    "Corrected the Void Stalker’s Troodon and the Frosthowl’s Yutyrannus artwork.",
+    "If another tab saves newer progress, this tab pauses its local saving and offers a download and reload path instead of overwriting it.",
+    "Save imports and local account recovery now stop when the device save changes during review, keeping the newer campaign intact.",
+    "Browsers with Web Locks serialize cooperating save writes; a compare-before-write check also protects browsers without that feature.",
     "Existing saves and progression are unchanged."
   ],
-  "gameplay_manifest_sha256": "4b4420d7001074863be41068e5774a20b02dea70597e16454b55d214a115a2db"
+  "gameplay_manifest_sha256": "b2bb2e3b6ba372eb2d1cca4ad3c1f7fd8ea004917e7da76abe64edc253973e72"
 }

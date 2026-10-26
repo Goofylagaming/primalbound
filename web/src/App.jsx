@@ -471,14 +471,14 @@ export default function App(){
     try{
       if(file.size>1000000)throw new Error("Save exceeds the 1 MB import limit.");
       const source=JSON.parse(await file.text());
-      const {inspectSaveImport,commitGuestImport}=await import("./saveTransfer.js");
+      const {inspectSaveImport}=await import("./saveTransfer.js");
       const {restored,summary,warning}=inspectSaveImport(source);
       const action=cloud.connected?"Your account is connected to cloud saving, so importing will replace its current progress. ":"";
       const message=action+"Import "+file.name+"?\n\nStage: "+summary.stage+" (currently "+save.stage+")\nDinosaurs: "+summary.dinosaurs+"\nBones: "+money(summary.bones)+"\n\nA local backup of your current save will be kept.";
       if(!window.confirm(message)){
         setImportNotice({ok:false,text:"Import cancelled. Your current save was not replaced."});return;
       }
-      await commitGuestImport(localStorage,SAVE_KEY,restored);
+      await cloud.commitDeviceSaveImport(restored);
       setSave(restored);
       setCombat(null);
       chooseStage(Math.max(1,Math.min(encounters.length,restored.stage)));
@@ -502,7 +502,7 @@ export default function App(){
   <a className="op-skip" href="#outpost-content">Skip to game content</a>
   <OutpostSidebar tab={tab} save={save} now={tick} open={menuOpen} onClose={closeMenu} onNavigate={changeTab}/>
   <main className="main" id="outpost-content" tabIndex={-1}>
-   <OutpostHeader tab={tab} save={save} now={tick} cloud={cloud} open={menuOpen} onMenu={()=>setMenuOpen(v=>!v)} onNavigate={changeTab}/>
+  <OutpostHeader tab={tab} save={save} now={tick} cloud={cloud} open={menuOpen} onMenu={()=>setMenuOpen(v=>!v)} onNavigate={changeTab} onExport={exportSave}/>
     {deviceSaveRecovery&&<React.Suspense fallback={<div className="device-save-recovery" role="alert">Protecting saved progress…</div>}><DeviceSaveRecoveryNotice recovery={deviceSaveRecovery} onDownload={exportUnreadableSave} onContinue={()=>setDeviceSaveRecovery(null)}/></React.Suspense>}
    {tab==="legacy"&&<React.Suspense fallback={null}><DeviceRecoveryCopies saveKey={SAVE_KEY} currentSave={save}/></React.Suspense>}
    <ActivityBoundary key={tab} label={tab==="training"?"Training Grounds":tab==="roster"?"Sanctuary":tab==="equipment"?"Armoury":tab==="camp"?"Homestead":tab==="journal"?"Journey Journal":tab==="contracts"?"Field Contracts":tab} onHome={()=>changeTab("overview")} onExport={exportSave}>

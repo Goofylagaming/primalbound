@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from "react";
 import {restore} from "./game.js";
-import {cloudLoadNeedsConfirmation,preserveDeviceSave,rememberCloudAccount,saveLocalAccountCopy,trySaveDeviceProgress} from "./cloudRecovery.js";
+import {cloudLoadNeedsConfirmation,rememberCloudAccount,saveLocalAccountCopy} from "./cloudRecovery.js";
+import {createDeviceSaveGuard} from "./deviceSaveGuard.js";
 import {SAVE_FORMAT_VERSION} from "./saveVersion.js";
 export const CLOUD_PREVIEW_URL="https://primalbound-cloud-preview.onrender.com";
 async function request(path,{method="GET",body}={}){
@@ -36,6 +37,7 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
  const [history,setHistory]=useState([]);
  const [localBackupWarning,setLocalBackupWarning]=useState("");
  const [deviceSaveWarning,setDeviceSaveWarning]=useState("");
+ const [deviceSaveConflict,setDeviceSaveConflict]=useState(false);
  const [offlineAccountCopy,setOfflineAccountCopy]=useState(null);
  const [offlineCopyRestored,setOfflineCopyRestored]=useState(false);
  const revision=useRef(0);
@@ -48,6 +50,11 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
  const connectedRef=useRef(false);
  const currentUser=useRef(null);
  const loading=useRef(false);
+ const deviceGuard=useRef(null);
+ if(!deviceGuard.current||deviceGuard.current.key!==guestSaveKey){
+  deviceGuard.current={key:guestSaveKey,guard:createDeviceSaveGuard(browserStorage(),guestSaveKey,()=>setDeviceSaveConflict(true))};
+ }
+ const saveGuard=deviceGuard.current.guard;
 
  function storeLocalAccountCopy(){
   if(!user)return false;
@@ -101,13 +108,22 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
   return ()=>{cancelled=true};
  },[]);
  useEffect(()=>{
+  const onStorage=event=>{saveGuard.handleStorageEvent(event);setDeviceSaveConflict(saveGuard.isConflicted());};
+  window.addEventListener("storage",onStorage);
+  return ()=>window.removeEventListener("storage",onStorage);
+ },[guestSaveKey]);
+ useEffect(()=>{
   if(deviceSaveRecovery){
    setDeviceSaveWarning(typeof deviceSaveRecovery.raw==="string"?"The previous device save is still protected. Download its original bytes before continuing with this campaign.":"Browser storage could not read your save. Autosaving is paused; reload after storage access returns.");
    return;
   }
   if(!connected){
    if(!user)setLocalBackupWarning("");
-   setDeviceSaveWarning(trySaveDeviceProgress(browserStorage,guestSaveKey,save)?"":DEVICE_SAVE_WARNING);
+   void saveGuard.write(save).then(result=>{
+    const conflicted=saveGuard.isConflicted();
+    setDeviceSaveConflict(conflicted);
+    setDeviceSaveWarning(conflicted||result.ok?"":DEVICE_SAVE_WARNING);
+   });
   }else if(user){
    setDeviceSaveWarning("");
    storeLocalAccountCopy();
@@ -128,13 +144,16 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
   if(!storage){setError("Browser storage is unavailable.");return false;}
   try{
    const {restoreLocalAccountBackup}=await import("./localAccountRestore.js");
-   const result=await restoreLocalAccountBackup(storage,{saveKey:guestSaveKey,accountBackupKey,savedAtKey:accountBackupKey+"-saved-at",currentSave:latestSave.current,expectedAccountRaw});
+   const result=await restoreLocalAccountBackup(storage,{saveKey:guestSaveKey,accountBackupKey,savedAtKey:accountBackupKey+"-saved-at",currentSave:latestSave.current,expectedAccountRaw,expectedDeviceRaw:saveGuard.expectedRaw()});
    if(!result)return false;
+   const currentAccepted=saveGuard.acceptRaw(JSON.stringify(result.restored));
+   setDeviceSaveConflict(!currentAccepted);
+   if(!currentAccepted)setError("The backup was restored, but a newer device save appeared in another tab immediately afterward. Download this tab's progress or reload the latest campaign.");
    setSave(result.restored);setConnected(false);connectedRef.current=false;
    setSync("idle");setError("");if(markOffline)setOfflineCopyRestored(true);
    queue.current=null;lastPayload.current="";
    return true;
-  }catch(err){setError(err.message||"The local account backup could not be restored safely.");return false;}
+  }catch(err){saveGuard.check();setDeviceSaveConflict(saveGuard.isConflicted());setError(err.message||"The local account backup could not be restored safely.");return false;}
  }
  async function loadDeviceBackup(){if(!user)return false;return restoreLocalBackup(ACCOUNT_BACKUP(user.id));}
  async function restoreOfflineAccountCopy(){if(!offlineAccountCopy)return false;return restoreLocalBackup(offlineAccountCopy.key,offlineAccountCopy.raw,true);}
@@ -164,7 +183,7 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
    loaded=inspectSaveImport(cloudRecord.data).restored;
   }catch(err){setError(err.message);return false;}
   if(cloudLoadNeedsConfirmation(save,cloudRecord.data)&&!window.confirm("Load the cloud save on this device? Your current device save will stay saved separately in this browser. The saves will not be merged, and this choice will not upload or change the cloud save. You can return to the device save by signing out. Continue?"))return false;
-  try{preserveDeviceSave(browserStorage(),guestSaveKey,save)}
+  try{const result=await saveGuard.write(save);if(!result.ok)throw new Error(result.conflict?"A newer device save was written in another tab. Reload the latest campaign before switching to cloud progress.":DEVICE_SAVE_WARNING);}
   catch(err){setError(err.message||"The current device save could not be kept before switching.");return false;}
   const payload=JSON.stringify(loaded);
   revision.current=cloudRecord.revision;
@@ -277,10 +296,21 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
   queue.current=null;lastPayload.current="";
   let raw=null;
   try{raw=browserStorage()?.getItem(guestSaveKey)??null}catch{}
+  if(raw!==null&&saveGuard.acceptRaw(raw))setDeviceSaveConflict(false);
   let restored=null;
   try{restored=raw?restore(JSON.parse(raw)):restore(null)}catch{restored=restore(null)}
   setSave(restored);setSync("idle");setOpen(false);
  }
- return {availability,temporary,recoveryWindowDays,user,open,setOpen,cloudRecord,connected,sync,error,setError,lastSynced,history,localBackupWarning,deviceSaveWarning,offlineAccountCopy,offlineCopyRestored,
-  submit,loadRemote,loadDeviceBackup,hasLocalAccountBackup,restoreOfflineAccountCopy,uploadDevice,syncNow,logout,refreshHistory,recoverRevision,downloadCloudBackup,downloadRevisionBackup};
+ async function commitDeviceSaveImport(restored){
+  if(deviceSaveRecovery)throw new Error("Download or recover the unreadable device save before importing another save.");
+  const result=await saveGuard.write(latestSave.current);
+  if(!result.ok)throw new Error(result.conflict?"A newer device save was written in another tab. Reload the latest campaign before importing.":DEVICE_SAVE_WARNING);
+  const expectedCurrentRaw=saveGuard.expectedRaw();
+  const {commitGuestImport}=await import("./saveTransfer.js");
+  await commitGuestImport(browserStorage(),guestSaveKey,restored,{expectedCurrentRaw});
+  if(!saveGuard.acceptRaw(JSON.stringify(restored)))throw new Error("The save was imported, but another tab changed it immediately afterward. Reload the latest campaign before continuing.");
+  setDeviceSaveConflict(false);return true;
+ }
+ return {availability,temporary,recoveryWindowDays,user,open,setOpen,cloudRecord,connected,sync,error,setError,lastSynced,history,localBackupWarning,deviceSaveWarning,deviceSaveConflict,offlineAccountCopy,offlineCopyRestored,
+  submit,loadRemote,loadDeviceBackup,hasLocalAccountBackup,restoreOfflineAccountCopy,uploadDevice,syncNow,logout,refreshHistory,recoverRevision,downloadCloudBackup,downloadRevisionBackup,commitDeviceSaveImport};
 }

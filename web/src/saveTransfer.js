@@ -36,7 +36,7 @@ export function inspectSaveImport(source){
   }
  };
 }
-export async function commitGuestImport(storage,saveKey,restored){
+export async function commitGuestImport(storage,saveKey,restored,options={}){
  const {commitGuestImportTransaction}=await import("./saveReplacement.js");
- return commitGuestImportTransaction(storage,saveKey,restored);
+ return commitGuestImportTransaction(storage,saveKey,restored,options);
 }

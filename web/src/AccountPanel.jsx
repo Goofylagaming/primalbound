@@ -73,7 +73,7 @@ export default function AccountPanel({cloud,save,onExportDevice}){
     {hasCloud&&<button type="button" className="account-local-recovery" disabled={busy} onClick={downloadBackup}><Download size={15}/> DOWNLOAD SAVED CLOUD BACKUP</button>}
     {hasCloud&&<p className="account-footnote">Downloads the last confirmed cloud revision, not device changes that have not synced.</p>}
     {backupNotice&&<p className="account-footnote" role="status">{backupNotice}</p>}
-    {cloud.hasLocalAccountBackup()&&<button className="account-local-recovery" disabled={busy} onClick={()=>action(async()=>{cloud.loadDeviceBackup();})}><RefreshCw size={15}/> RESTORE AN UNSYNCED LOCAL BACKUP FROM THIS DEVICE</button>}
+    {cloud.hasLocalAccountBackup()&&<button className="account-local-recovery" disabled={busy} onClick={()=>action(async()=>{if(await cloud.loadDeviceBackup())setBackupNotice("Local account progress restored. Your previous device campaign is kept in Legacy & Saves; cloud progress was not changed.");})}><RefreshCw size={15}/> RESTORE AN UNSYNCED LOCAL BACKUP FROM THIS DEVICE</button>}
     <p className="account-footnote"><AlertTriangle size={14}/> Previous progress on primalbound-web-preview.onrender.com cannot automatically transfer to a different address. Export your JSON from the old game's Legacy tab, then import it on the cloud preview before uploading.</p>
     <button className="account-link" disabled={busy} onClick={()=>action(cloud.logout)}><LogOut size={14}/> SIGN OUT</button>
    </div>:<div className="account-content">

@@ -1,8 +1,9 @@
 {
-  "title": "Verify local account recovery copies — W26.20",
+  "title": "Protect local progress during account recovery — W26.21",
   "notes": [
-    "Account recovery copies now verify both the saved campaign and its timestamp after writing.",
-    "If the browser drops either write, the previous confirmed copy is restored where possible and the existing Account warning stays on."
+    "Restoring a local account copy now shows its stage, Bones, and saved time before replacing device progress.",
+    "The current device campaign is verified and kept in Legacy & Saves; stale copies are rejected and cloud progress stays unchanged.",
+    "If storage refuses a replacement, the active campaign is restored where possible and its recovery copy remains reviewable."
   ],
-  "gameplay_manifest_sha256": "900d16394ef3a2d2d73ef33907d855e464764e39ef9a613c16caa3ab594763f7"
+  "gameplay_manifest_sha256": "9361d51dfdbf584cb33d00b2f0c8c55e9336c46ccb23b66b4fa6a60be542659a"
 }

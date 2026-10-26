@@ -429,7 +429,7 @@ export default function App(){
       if(!window.confirm(message)){
         setImportNotice({ok:false,text:"Import cancelled. Your current save was not replaced."});return;
       }
-      commitGuestImport(localStorage,SAVE_KEY,restored);
+      await commitGuestImport(localStorage,SAVE_KEY,restored);
       setSave(restored);
       setCombat(null);
       chooseStage(Math.max(1,Math.min(encounters.length,restored.stage)));

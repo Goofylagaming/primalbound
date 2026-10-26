@@ -120,12 +120,11 @@ const afterForwardHistory=await api("/api/cloud-save/history");
 assert.ok(afterForwardHistory.data.history.some(row=>row.revision===3&&row.stage===10&&row.bones===11572),
  "The rolled-back save must remain available after forward recovery");
 console.log("PASS: Cloud history, rollback, and forward recovery preserve each current save");
-const staleRestore=await api("/api/cloud-save/restore","POST",{revision:2,restoreRevision:2});
+const staleRestore=await api("/api/cloud-save/restore","POST",{revision:afterForward.data.revision-1,restoreRevision:2});
 assert.equal(staleRestore.response.status,409,"A stale restore must not replace a newer cloud revision");
 const afterStaleRestore=await api("/api/cloud-save");
-assert.equal(afterStaleRestore.data.revision,3);
-assert.equal(afterStaleRestore.data.data.stage,10);
-assert.equal(afterStaleRestore.data.data.bones,11572);
+assert.equal(afterStaleRestore.data.revision,afterForward.data.revision);
+assert.deepEqual(afterStaleRestore.data.data,afterForward.data.data,"A stale restore must leave the full current save unchanged");
 console.log("PASS: A stale cloud history restore leaves newer progress unchanged");
 let rapidSave=afterForward.data.data,rapidRevision=afterForward.data.revision;
 for(let i=1;i<=12;i++){

@@ -1,12 +1,13 @@
 import React,{useEffect,useState} from "react";
 import {Download,RotateCcw} from "lucide-react";
-import {listDeviceSaveRecoveryCopies,removeDeviceSaveRecoveryCopy} from "./deviceSaveArchives.js";
+import {listDeviceSaveRecoveryCopies,removeDeviceSaveRecoveryCopy,listImportRecoveryCopies} from "./deviceSaveArchives.js";
 import {inspectGuestImportBackup,restoreGuestImportBackup} from "./guestImportRecovery.js";
 import {listCloudRestoreCopies,removeCloudRestoreCopy} from "./cloudRestoreCopies.js";
 import {restoreLocalAccountBackup} from "./localAccountRestore.js";
 
 export default function DeviceRecoveryCopies({saveKey,currentSave}){
  const [copies,setCopies]=useState(()=>listDeviceSaveRecoveryCopies(browserStorage(),saveKey));
+ const [importCopies]=useState(()=>listImportRecoveryCopies(browserStorage(),saveKey));
  const [previousImport,setPreviousImport]=useState(()=>inspectGuestImportBackup(browserStorage(),saveKey));
  const [cloudCopies,setCloudCopies]=useState(()=>listCloudRestoreCopies(browserStorage()));
  const [downloadedKeys,setDownloadedKeys]=useState(()=>new Set());
@@ -19,7 +20,12 @@ export default function DeviceRecoveryCopies({saveKey,currentSave}){
   window.addEventListener("primalbound:cloud-recovery-copy-saved",refresh);
   return ()=>window.removeEventListener("primalbound:cloud-recovery-copy-saved",refresh);
  },[]);
- if(!copies.length&&!previousImport&&!cloudCopies.length)return null;
+ if(!copies.length&&!previousImport&&!cloudCopies.length&&!importCopies.length)return null;
+ function downloadImportArchive(copy){
+  if(browserStorage()?.getItem(copy.key)!==copy.raw){setStatus("This recovery copy changed. Reload before downloading it.");return;}
+  const url=URL.createObjectURL(new Blob([copy.raw],{type:"application/json;charset=utf-8"})),anchor=document.createElement("a");
+  anchor.href=url;anchor.download="primalbound-import-original-"+copy.key.slice(-12)+".json";anchor.click();URL.revokeObjectURL(url);
+ }
  function downloadPreviousImport(){
   if(typeof previousImport?.raw!=="string")return;
   const blob=new Blob([previousImport.raw],{type:"application/json;charset=utf-8"});
@@ -78,6 +84,12 @@ export default function DeviceRecoveryCopies({saveKey,currentSave}){
   }else setCloudStatus(result.reason==="changed"?"This recovery copy changed, so it was not removed. Reload Legacy & Saves to review it.":"The browser could not confirm removal. Reload Legacy & Saves to check the copy.");
  }
  return <>
+  {importCopies.length>0&&<section className="save-tools panel" aria-labelledby="import-originals-title">
+   <h3 id="import-originals-title">ORIGINAL IMPORT RECOVERY COPIES</h3>
+   <p>Original imported files and displaced saves are retained unchanged. Download these copies somewhere safe before moving devices or clearing browser storage.</p>
+   {importCopies.map((copy,index)=><button type="button" key={copy.key} onClick={()=>downloadImportArchive(copy)}><Download size={16}/> DOWNLOAD ORIGINAL COPY {index+1}</button>)}
+   {status&&<p role="status">{status}</p>}
+  </section>}
   {previousImport&&<section className="save-tools panel" aria-labelledby="previous-import-save-title">
    <h3 id="previous-import-save-title">PREVIOUS SAVE BEFORE LAST REPLACEMENT</h3>
    {previousImport.valid?<><p>Stage {previousImport.summary.stage} · {previousImport.summary.dinosaurs} dinosaurs · {Number(previousImport.summary.bones).toLocaleString()} Bones. Restore this save to undo the last import or local account recovery. Your current campaign will be kept as the latest recovery copy.</p>

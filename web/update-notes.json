@@ -1,11 +1,11 @@
 {
-  "title": "Protect progress during cloud history restores — W26.23",
+  "title": "Safer Floot save imports — staging review",
   "notes": [
-    "A cloud history restore waits until the latest device campaign is confirmed; if sync fails, the selected older revision is left alone.",
-    "Autosaves and account changes pause during restore so a delayed save cannot overwrite the revision you selected.",
-    "Progress made during a restore gets a verified Legacy & Saves recovery copy before this device applies the selected campaign.",
-    "If that additional copy cannot be confirmed, this device keeps its current campaign and shows an error.",
-    "The account panel follows the latest confirmed cloud revision after background saves, so later actions use the current revision."
+    "Original imported files and displaced saves remain available to download from Legacy & Saves.",
+    "Repeat imports cannot replace the original recovery copy or rewind newer progress.",
+    "Unsupported save versions, unrecognized dinosaurs and invalid numbers are rejected before progress changes.",
+    "Any campaign or dinosaur level cap is shown before confirming an import.",
+    "Imported sound preferences survive saving and reloading."
   ],
-  "gameplay_manifest_sha256": "7656bdfe626ef021fe3e32dc38477406fe1cd987b1e0050488aa5e65ed377402"
+  "gameplay_manifest_sha256": "75718ca6cceb2837cea8c6fe79ba0478e72bd27b46e14f3fcfe27604939efa91"
 }

@@ -6,6 +6,8 @@ export function commitGuestImportTransaction(storage,saveKey,restored){
   current=storage.getItem(saveKey)??null;
   previousBackup=storage.getItem(beforeKey)??null;
  }catch{throw new Error("Browser storage could not read the current save and its recovery copy.");}
+ const serialized=JSON.stringify(restored);
+ if(current===serialized)return beforeKey;
  if(current!==null){
   try{
    storage.setItem(beforeKey,current);
@@ -15,7 +17,6 @@ export function commitGuestImportTransaction(storage,saveKey,restored){
    throw new Error("Browser storage did not confirm a backup of the current save. The current campaign was not replaced.");
   }
  }
- const serialized=JSON.stringify(restored);
  try{
   storage.setItem(saveKey,serialized);
   if(storage.getItem(saveKey)!==serialized)throw new Error("Replacement write was not confirmed.");

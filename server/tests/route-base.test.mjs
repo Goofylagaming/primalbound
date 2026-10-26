@@ -13,5 +13,7 @@ test('web mount routes assets and API, preserves wiki and canonical slash',()=>{
 test('staging refuses any existing game database',()=>{
  assert.doesNotThrow(()=>assertStagingDatabase('postgres://test:test@dpg-dbfd9d29lscs739mijg0-a/primalbound_web_route_staging_db'));
  assert.throws(()=>assertStagingDatabase('postgres://test:test@production/primalbound_web_route_staging_db'));
+ assert.throws(()=>assertStagingDatabase('postgres://test:test@dpg-dbfd9d29lscs739mijg0-a.evil.example/primalbound_web_route_staging_db'));
+ assert.doesNotThrow(()=>assertStagingDatabase('postgres://test:test@dpg-dbfd9d29lscs739mijg0-a.oregon-postgres.render.com/primalbound_web_route_staging_db'));
  assert.throws(()=>assertStagingDatabase('postgres://test:test@dpg-dbfd9d29lscs739mijg0-a/production'));
 });

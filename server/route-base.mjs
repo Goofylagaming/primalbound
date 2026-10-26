@@ -8,5 +8,5 @@ export function mountedGamePath(pathname,base='',staging=false){
 }
 export function assertStagingDatabase(url){
  const parsed=new URL(url);
- if(parsed.pathname!=='/primalbound_web_route_staging_db'||!parsed.hostname.startsWith('dpg-dbfd9d29lscs739mijg0-a'))throw Error('Staging must use its isolated test database');
+ if(parsed.pathname!=='/primalbound_web_route_staging_db'||!/^dpg-dbfd9d29lscs739mijg0-a(?:\.[a-z0-9-]+-postgres\.render\.com)?$/.test(parsed.hostname))throw Error('Staging must use its isolated test database');
 }

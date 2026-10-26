@@ -1,9 +1,11 @@
 {
-  "title": "Prime Trial Ascension — W27.2",
+  "title": "Expedition Operations & Fossil Research — W28",
   "notes": [
-    "Two optional endgame fights add Rank IV’s Veilstalker and Rank V’s Frosthowl, each with a distinct warning and signature mutation attack.",
-    "Ranks IV–V unlock Veilbreaker and The Unbroken Crown, trial-only masteries. Campaign battles and the 100% Growth cap stay unchanged.",
-    "Format 8 saves migrate to 9 while preserving campaign progress, Trial clears, mastery and weekly claims. Older builds cannot overwrite format 9."
+    "Survey, Hunt, Recover, Escort and Explore cleared regions. Logistics unlocks five-node Deep Routes; Ancient Studies opens named-Guardian Ancient Trails.",
+    "Dispatch locks the route, reward preview and crew loadout. Choose route conditions and kits, fight each node, then extract cargo or press on.",
+    "Four fossil types per species. Unique finds build milestones; duplicates grant Insight for Biology, Logistics, Craftsmanship, Guardian and Ancient research.",
+    "Extraction credits Bones, fossils and Insight once. An interrupted node cannot be replayed; cleared cargo stays safe and companions or gear are never lost.",
+    "Format 9 saves migrate to 10 with campaign, Trial and weekly records intact. Operations leave campaign battle rewards and the 100% Growth cap unchanged."
   ],
-  "gameplay_manifest_sha256": "cfe82158fb8acb9a1475edda07067dc4990d2599a0f9251c57333d19adcc4a0d"
+  "gameplay_manifest_sha256": "ca368fecabcc960b0dc8ee1fb6eec5a15fac32674e12fc98d05f333a822461a9"
 }

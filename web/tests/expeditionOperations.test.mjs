@@ -1,0 +1,62 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {newSave,restore,biomes,encounters} from "../src/game.js";
+import {dispatchOperation,extractOperation,freshResearchArchive,normalizeOperations,operationReview,researchProject,resolveOperationNode,startOperationNode} from "../src/expeditionOperations.js";
+
+const context={biomes,encounters};
+const crew=save=>save.active.slice(0,2);
+function review(save,overrides={}){return operationReview(save,{typeId:"survey",biomeId:biomes[0].id,modifierId:"none",supply:"none",crew:crew(save),...overrides},context);}
+
+test("schema 10 adds empty research and operations while preserving earlier campaign progress",()=>{
+ const old={...newSave(),version:9,stage:82,bones:731};delete old.operations;delete old.researchArchive;
+ const loaded=restore(old,1000);
+ assert.equal(loaded.version,10);assert.equal(loaded.stage,82);assert.equal(loaded.bones,731);
+ assert.equal(loaded.operations.active,null);assert.equal(loaded.researchArchive.insight||0,0);
+});
+
+test("operation review rejects duplicate, away, and over-cap crews",()=>{
+ const save=newSave(1000);
+ assert.match(operationReview(save,{typeId:"survey",biomeId:biomes[0].id,crew:["rex","rex"]},context).reason,/one crew position/);
+ assert.match(operationReview(save,{typeId:"survey",biomeId:biomes[0].id,crew:["rex","tri","raptor","rex"]},context).reason,/one to three/);
+ save.missions={active:[{id:"mission-1",edition:1,missionId:"fernwood-foraging",members:["rex"],startedAt:1000,readyAt:901000,bonus:0}]};
+ assert.match(operationReview(save,{typeId:"survey",biomeId:biomes[0].id,crew:["rex"]},context).reason,/assigned companion must return/);
+});
+
+test("dispatch revalidates stale supply tokens, reserves the selected kit, and freezes route snapshots",()=>{
+ const save=newSave(1000);save.idle.herbs=2;
+ const planned=review(save,{supply:"ration"});assert.equal(planned.ok,true);
+ const stale={...save,idle:{...save.idle,herbs:1}};
+ assert.match(dispatchOperation(stale,planned,2000).reason,/Review the operation again/);
+ const sent=dispatchOperation(save,planned,2000);assert.equal(sent.ok,true);assert.equal(sent.save.idle.herbs,0);
+ assert.equal(sent.save.operations.active.nodes.length,3);
+ assert.ok(sent.save.operations.active.snapshot.party.length===2);
+ assert.equal(sent.save.operations.active.nodes[0].encounter.global<=save.stage,true);
+});
+
+test("cleared operation cargo is atomic and credited only on extraction",()=>{
+ const save=newSave(1000),planned=review(save),sent=dispatchOperation(save,planned,2000);
+ assert.equal(sent.ok,true);const op=sent.save.operations.active,id=op.id;
+ const started=startOperationNode(sent.save,id);assert.equal(started.ok,true);
+ const cleared=resolveOperationNode(started.save,id,true);assert.equal(cleared.ok,true);
+ assert.equal(cleared.save.operations.active.cleared,1);
+ assert.equal(cleared.save.bones,save.bones);
+ assert.equal(cleared.save.researchArchive.insight||0,0);
+ const extracted=extractOperation(cleared.save,id);assert.equal(extracted.ok,true);
+ assert.equal(extracted.save.bones,save.bones+extracted.rewards.bones);
+ assert.equal(extracted.save.researchArchive.fossilCount,1);
+ assert.ok(extracted.save.researchArchive.insight>=2);
+ assert.equal(extractOperation(extracted.save,id).ok,false);
+});
+
+test("reloading during a node turns it into an extract-only interruption",()=>{
+ const save=newSave(1000),sent=dispatchOperation(save,review(save),2000),started=startOperationNode(sent.save,sent.save.operations.active.id);
+ const recovered=normalizeOperations(started.save.operations);
+ assert.equal(recovered.active.status,"interrupted");assert.equal(recovered.active.nodeStarted,false);
+ assert.equal(recovered.active.cleared,0);
+});
+
+test("Research Insight unlocks the five-node Deep Route",()=>{
+ const save=newSave(1000);save.researchArchive={...freshResearchArchive(),insight:5};
+ const upgrade=researchProject(save,"logistics");assert.equal(upgrade.ok,true);assert.equal(upgrade.level,1);
+ const deep=review(upgrade.save,{typeId:"deep-route"});assert.equal(deep.ok,true);assert.equal(deep.review.nodes.length,5);
+});

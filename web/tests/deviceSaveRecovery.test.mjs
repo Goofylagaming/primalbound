@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {newSave} from "../src/game.js";
 import {loadDeviceSave} from "../src/deviceSaveRecovery.js";
-import {listDeviceSaveRecoveryCopies} from "../src/deviceSaveArchives.js";
+import {listDeviceSaveRecoveryCopies,removeDeviceSaveRecoveryCopy} from "../src/deviceSaveArchives.js";
 
 class MemoryStorage{
  constructor(){this.data=new Map();}
@@ -10,6 +10,7 @@ class MemoryStorage{
  key(index){return [...this.data.keys()][index]??null;}
  getItem(key){return this.data.has(key)?this.data.get(key):null;}
  setItem(key,value){this.data.set(key,String(value));}
+ removeItem(key){this.data.delete(key);}
 }
 
 test("a valid saved campaign loads without a recovery warning",()=>{
@@ -82,6 +83,23 @@ test("saved recovery copies are listed in order without including unrelated stor
 
 test("recovery-copy listing fails closed when browser storage cannot be read",()=>{
  assert.deepEqual(listDeviceSaveRecoveryCopies({get length(){throw new Error("storage access blocked");}},"save"),[]);
+});
+
+test("a downloaded recovery copy can be removed only while its original bytes still match",()=>{
+ const storage=new MemoryStorage(),copy={key:"save-unreadable-backup-2",raw:"original bytes"};
+ storage.setItem(copy.key,copy.raw);
+ assert.deepEqual(removeDeviceSaveRecoveryCopy(storage,"save",copy),{ok:true});
+ assert.equal(storage.getItem(copy.key),null);
+});
+
+test("recovery removal preserves changed data and rejects unrelated keys",()=>{
+ const storage=new MemoryStorage(),changed={key:"save-unreadable-backup",raw:"old bytes"};
+ storage.setItem(changed.key,"new bytes");
+ assert.deepEqual(removeDeviceSaveRecoveryCopy(storage,"save",changed),{ok:false,reason:"changed"});
+ const unrelated={key:"save-backup-before-import",raw:"other bytes"};
+ storage.setItem(unrelated.key,unrelated.raw);
+ assert.deepEqual(removeDeviceSaveRecoveryCopy(storage,"save",unrelated),{ok:false,reason:"invalid"});
+ assert.equal(storage.getItem(unrelated.key),unrelated.raw);
 });
 
 test("storage read failures pause saving instead of risking an unknown existing save",()=>{

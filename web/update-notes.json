@@ -1,8 +1,8 @@
 {
-  "title": "Download saved device recovery copies — W26.16",
+  "title": "Manage saved device recovery copies — W26.17",
   "notes": [
-    "Legacy & Saves now lists browser recovery copies after you continue, so you can download the preserved originals later.",
-    "Viewing and downloading the copies does not change campaign progress or remove the browser copies."
+    "After downloading a saved recovery copy, Legacy & Saves lets you remove that copy from this browser with a confirmation.",
+    "Removing a recovery copy does not change the active campaign or other saved copies."
   ],
-  "gameplay_manifest_sha256": "6077512df8f447b777224ca07be550cb59245fba6c700fd93c414401bd8d7b28"
+  "gameplay_manifest_sha256": "295da98c8d23d8edfa196b32c3cf1ff6ef567aac4b616152101dad6e69b682f5"
 }

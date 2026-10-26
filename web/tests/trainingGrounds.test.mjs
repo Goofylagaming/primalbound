@@ -20,11 +20,11 @@ test('current and saved packs are discoverable without applying any preset',()=>
  assert.deepEqual(p.map(x=>x.name),['Current pack','Apex scout','Defensive pair']);
  assert.ok(p.every(x=>x.available));assert.equal(p[1].party.length,1);assert.equal(snapshot(s),before);
 });
-test('practice uses the same roster turn order as a real campaign battle',()=>{
+test('practice preserves the current formation and each saved pack formation independently',()=>{
  let s=fresh();s.active=['raptor','tri','rex'];s=storePackPreset(s,'Reverse',['raptor','rex','tri']).save;
- const expected=s.dinos.filter(d=>d.owned&&s.active.includes(d.id)).map(d=>d.id);
  const p=prepareTraining(s,1,'all');assert.equal(p.ok,true);
- assert.deepEqual(p.packs[0].initial.units.map(u=>u.id),expected);assert.deepEqual(p.packs[1].initial.units.map(u=>u.id),expected);
+ assert.deepEqual(p.packs[0].initial.units.map(u=>u.id),['rex','tri','raptor']);
+ assert.deepEqual(p.packs[1].initial.units.map(u=>u.id),['raptor','rex','tri']);
 });
 test('empty, duplicated and oversized current parties cannot silently fall back to other creatures',()=>{
  for(const active of [[],['rex','rex'],['rex','tri','raptor','stego']]){
@@ -82,10 +82,13 @@ test('a whole comparison preserves every resource, collection, contract and save
  assert.equal(r.reports.length,3);assert.equal(snapshot(s),before);assert.equal(snapshot(p),planBefore);
  assert.deepEqual(restore(JSON.parse(snapshot(s))).inventory,s.inventory);
 });
-test('identical saved teams receive identical samples despite name and array-order differences',async()=>{
+test('training simulates each saved formation in its remembered member order',async()=>{
  let s=fresh();s=storePackPreset(s,'Same team',['raptor','rex','tri']).save;
  const r=await runTraining(prepareTraining(s,50,'all'),options),[a,b]=r.reports;
- for(const field of ['wins','losses','unresolved','meanWinRounds','meanHealthPercent','meanDamage','meanReceived','meanHealing','example'])assert.deepEqual(a[field],b[field]);
+ for(const field of ['wins','losses','unresolved','meanWinRounds','meanHealthPercent','meanDamage','meanReceived','meanHealing'])assert.deepEqual(a[field],b[field]);
+ assert.deepEqual(b.initial.units.map(u=>u.id),['raptor','rex','tri']);
+ assert.deepEqual(a.initial.units.map(u=>u.position),['frontline','centre','rear']);
+ assert.deepEqual(b.initial.units.map(u=>u.position),['frontline','centre','rear']);
 });
 test('set effects and role synergies are included from actual worn gear',()=>{
  let s=fresh();const items=['fang','hide','relic'].map(slot=>({uid:'practice-'+slot,baseId:'set-lifebloom-2-'+slot,level:1,obtainedAt:now}));

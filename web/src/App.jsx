@@ -1,7 +1,6 @@
 import {dispatchMission,collectMissions,recallMission} from "./sanctuaryMissions.js";
 import ActivityBoundary from "./ActivityBoundary.jsx";
 import Portrait from "./CreaturePortrait.jsx";
-import {storePackPreset,renamePackPreset,deletePackPreset,applyPackPreset,togglePackMember} from "./packPresets.js";
 import {observeJourney,claimJourney,pinJourney} from "./journey.js";
 import {creditWeekly,creditGatheringContracts,claimWeekly,claimAllWeekly} from "./weeklyContracts.js";
 import {collectGathering,selectGatheringActivity} from "./campSkills.js";
@@ -107,7 +106,7 @@ export default function App(){
   if(tab==="camp")void loadActionModule("crafting");
   if(tab==="world"||tab==="dungeons"||tab==="equipment")void loadActionModule("equipment");
  },[tab]);
- const party=save.dinos.filter(d=>d.owned&&save.active.includes(d.id));
+ const party=(save.formation||save.active).map(id=>save.dinos.find(d=>d.id===id&&d.owned)).filter(Boolean);
  const packPower=combatPower(party,save.idle,save.inventory,save.titans)*expeditionAscension(save.stage);
  const owned=save.dinos.filter(d=>d.owned).length;
  const current=encounters[Math.max(0,Math.min(encounters.length-1,stage-1))];
@@ -192,26 +191,33 @@ export default function App(){
   if(!silent)showMessage("Growth upgraded: "+before.levels+" level"+(before.levels===1?"":"s")+" · "+money(before.cost)+" Bones.");
  }
  function recruit(id){const s=species.find(x=>x.id===id);if(!s)return;if(s.group==="Hybrids"){showMessage("Evolve this dinosaur in the DNA Laboratory.");changeTab("genetics");return;}const cost=recruitCost(s);if(save.stage<s.unlock){showMessage("Requires campaign level "+s.unlock);return;}if(save.bones<cost){showMessage("Need "+money(cost)+" Bones");return;}setSave(v=>({...v,bones:v.bones-cost,dinos:v.dinos.map(d=>d.id===id?{...d,owned:true}:d)}));showMessage(s.species+" recruited!");}
- function toggle(id){
+ async function toggle(id){
   if(combat){showMessage("Close the battle before changing your pack.");return;}
+  const {togglePackMember}=await import("./packPresets.js");
   const result=togglePackMember(save,id);
   if(!result.ok){showMessage(result.reason);return;}
   setSave(previous=>{const next=togglePackMember(previous,id);return next.ok?next.save:previous;});
  }
- function managePreset(action){
+ async function managePreset(action){
   if(combat){showMessage("Close the battle before managing your packs.");return false;}
+  const {storePackPreset,renamePackPreset,deletePackPreset,applyPackPreset}=await import("./packPresets.js");
   const perform=state=>{
    if(action.type==="store")return storePackPreset(state,action.name,action.members);
    if(action.type==="replace")return storePackPreset(state,action.name,action.members,action.id,action.expected);
    if(action.type==="rename")return renamePackPreset(state,action.id,action.name,action.expected);
    if(action.type==="delete")return deletePackPreset(state,action.id,action.expected);
    if(action.type==="apply")return applyPackPreset(state,action.id,action.expected);
+   if(action.type==="move"){
+    const order=state.formation||state.active;
+    if(JSON.stringify(order)!==JSON.stringify(action.expected))return {ok:false,reason:"Formation changed. Review the pack before moving companions."};
+    return {ok:true,save:{...state,formation:action.formation}};
+   }
    return {ok:false,reason:"Unknown pack action."};
   };
   const result=perform(save);
   if(!result.ok){showMessage(result.reason);return false;}
   setSave(previous=>{const next=perform(previous);return next.ok?next.save:previous;});
-  showMessage(action.type==="apply"?"Pack switched. Equipment and growth were kept.":action.type==="delete"?"Preset deleted. Your companions and active pack are unchanged.":"Pack preset saved.");
+  showMessage(action.type==="apply"?"Pack switched. Equipment and growth were kept.":action.type==="delete"?"Preset deleted. Your companions and active pack are unchanged.":action.type==="move"?"Formation updated.":"Pack preset saved.");
   return true;
  }
 

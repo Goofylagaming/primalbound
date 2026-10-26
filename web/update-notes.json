@@ -1,11 +1,11 @@
 {
-  "title": "Expedition Operations & Fossil Research — W28",
+  "title": "Pack Formations & Role Tactics — W29",
   "notes": [
-    "Survey, Hunt, Recover, Escort and Explore cleared regions. Logistics unlocks five-node Deep Routes; Ancient Studies opens named-Guardian Ancient Trails.",
-    "Dispatch locks the route, reward preview and crew loadout. Choose route conditions and kits, fight each node, then extract cargo or press on.",
-    "Four fossil types per species. Unique finds build milestones; duplicates grant Insight for Biology, Logistics, Craftsmanship, Guardian and Ancient research.",
-    "Extraction credits Bones, fossils and Insight once. An interrupted node cannot be replayed; cleared cargo stays safe and companions or gear are never lost.",
-    "Format 9 saves migrate to 10 with campaign, Trial and weekly records intact. Operations leave campaign battle rewards and the 100% Growth cap unchanged."
+    "Set Frontline, Centre and Rear. Saved order shapes campaign battles, Prime Trials, training and operation crews.",
+    "Tanks and Guardians intercept up front; Brawlers open strong, Support heals in Centre, and Hunters or Ambushers strike from Rear.",
+    "Centre Defenders guard adjacent positions. Scouts in Centre or Rear see guardian warnings earlier; one role-based formation synergy can activate.",
+    "Saved packs retain their member order. Switching or rearranging companions never moves gear or changes growth.",
+    "Format 10 saves migrate to format 11 with the existing companion order and campaign progress preserved."
   ],
-  "gameplay_manifest_sha256": "ca368fecabcc960b0dc8ee1fb6eec5a15fac32674e12fc98d05f333a822461a9"
+  "gameplay_manifest_sha256": "64e199925afd44369103fe6f2d20adb07bd89d65ac57d8078bff9c177680f226"
 }

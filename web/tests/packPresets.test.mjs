@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newSave,restore,species} from '../src/game.js';
-import {freshPackPresets,normalizePackPresets,packPresetsView,presetToken,storePackPreset,renamePackPreset,deletePackPreset,applyPackPreset,togglePackMember} from '../src/packPresets.js';
+import {freshPackPresets,normalizePackPresets,packPresetsView,presetToken,storePackPreset,renamePackPreset,deletePackPreset,applyPackPreset,togglePackMember,formationOrder,reorderActiveFormation} from '../src/packPresets.js';
 import {createBattle} from '../src/combatV2.js';
 import {encounters} from '../src/game.js';
 import {breedEgg,hatchEgg} from '../src/breeding.js';
@@ -32,14 +32,32 @@ test('deleting a preset frees that slot, not a dinosaur, item or active member',
  assert.deepEqual(r.save.active,s.active);assert.equal(r.save.dinos,s.dinos);assert.equal(r.save.inventory,s.inventory);assert.equal(r.save.packPresets.slots.length,0);
  assert.equal(storePackPreset(r.save,'New name').preset.id,'pack-1');assert.equal(deletePackPreset(r.save,p.id,p.token).ok,false);
 });
-test('apply changes party membership only and preserves currencies, gear locks, skills, orders and claims',()=>{
+test('apply changes membership and its saved formation order while preserving everything else',()=>{
  const s=storePackPreset(fresh(),'Solo',['rex']).save,p=first(s),r=applyPackPreset(freeze(s),p.id,p.token);
  assert.equal(r.ok,true);assert.deepEqual(r.save.active,['rex']);
- for(const key of Object.keys(s).filter(k=>k!=='active'))assert.equal(r.save[key],s[key],key);
+ for(const key of Object.keys(s).filter(k=>!['active','formation'].includes(k)))assert.equal(r.save[key],s[key],key);
+ assert.deepEqual(r.save.formation,['rex']);
  assert.equal(validateCloudSave(r.save),null);
 });
 test('pack view recognizes the same active members regardless of ordering',()=>{
  const s=stored();s.active=[...s.active].reverse();assert.equal(first(s).current,true);
+});
+test('formation migration preserves roster order and current saves retain a custom order',()=>{
+ const old={...fresh(),version:10};delete old.formation;
+ assert.deepEqual(formationOrder(restore(old,now)),['rex','tri','raptor']);
+ const custom=restore({...old,formation:['raptor','rex','raptor','missing']},now);
+ assert.deepEqual(formationOrder(custom),['raptor','rex','tri']);
+ assert.equal(custom.stage,old.stage);assert.equal(custom.bones,old.bones);
+});
+test('formation controls reorder adjacent owned companions and reject invalid moves',()=>{
+ const s=fresh(),moved=reorderActiveFormation(s,'raptor',-1);
+ assert.equal(moved.ok,true);assert.deepEqual(moved.save.formation,['rex','raptor','tri']);
+ assert.equal(reorderActiveFormation(s,'rex',-1).ok,false);assert.equal(reorderActiveFormation(s,'missing',1).ok,false);
+});
+test('adding a companion assigns the next open position and removing one closes the gap',()=>{
+ let s=fresh();s.dinos=s.dinos.map(d=>d.id==='stego'?{...d,owned:true}:d);
+ const short=togglePackMember(s,'tri');assert.deepEqual(short.save.formation,['rex','raptor']);
+ const added=togglePackMember(short.save,'stego');assert.deepEqual(added.save.formation,['rex','raptor','stego']);
 });
 test('renaming edits only the preset name, trimming whitespace and requiring a nonempty name',()=>{
  const s=stored(),p=first(s),r=renamePackPreset(s,p.id,'  Night watch  ',p.token);assert.equal(r.ok,true);assert.equal(first(r.save).name,'Night watch');

@@ -10,7 +10,7 @@ import "./battlePresentation.css";
 import "./combatV2.css";
 
 const fallback={rex:"🦖",tri:"🦕",stego:"🦕",deino:"🐊",ptera:"🪽",anky:"🦕",giga:"🦖"};
-function DinoActor({id,name,prime=false,enemy=false,index=0,lead=false,hp,max,mutation=null}){
+function DinoActor({id,name,prime=false,enemy=false,index=0,lead=false,hp,max,mutation=null,position=null,positionBonus=null}){
   const [failed,setFailed]=useState(false);
   const image=creatureArtworkSources(id,art);
   return <div className={["pb-actor",enemy?"pb-actor-enemy":"pb-actor-hero",prime?"is-prime":"",lead?"is-lead":"",hp===0?"is-fallen":""].filter(Boolean).join(" ")}
@@ -24,7 +24,7 @@ function DinoActor({id,name,prime=false,enemy=false,index=0,lead=false,hp,max,mu
        </div>:image&&!failed?<SpeciesArtwork id={id} name={name} draggable="false" onError={()=>setFailed(true)}/>:<span role="img" aria-label={name}>{fallback[id]||({"Oceans":"🐋","Fliers":"🦅","Mammals":"🐾","Deepwilds":"👾","Mythic Beasts":"🐉"}[speciesForDino({id})?.group])||"🦖"}</span>}
     </div>
     <div className="pb-actor-plinth" aria-hidden="true"/>
-    {!enemy&&<><div className="pb-actor-name">{prime&&<span>✦ </span>}{name}</div><div className="pb-unit-health" title={name+" "+hp+" / "+max+" HP"}><div style={{width:healthPercent(hp,max)+"%"}}/></div></>}
+    {!enemy&&<>{position&&<div className="pb-actor-position" title={positionBonus?.label||position}>{position.toUpperCase()}</div>}<div className="pb-actor-name">{prime&&<span>✦ </span>}{name}</div><div className="pb-unit-health" title={name+" "+hp+" / "+max+" HP"}><div style={{width:healthPercent(hp,max)+"%"}}/></div></>}
   </div>;
 }
 function HealthBar({value,max,enemy=false}){
@@ -92,7 +92,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
 
         <div className="pb-combat-actors">
           <div className={"pb-player-formation pb-party-"+Math.min(units.length,3)}>
-            {units.map((u,i)=><DinoActor key={u.id} id={u.speciesId} name={u.name} prime={u.prime} index={i} lead={u.id===lead} hp={u.hp} max={u.max}/>)}
+            {units.map((u,i)=><DinoActor key={u.id} id={u.speciesId} name={u.name} prime={u.prime} index={i} lead={u.id===lead} hp={u.hp} max={u.max} position={u.position} positionBonus={u.positionBonus}/>)}
           </div>
           <div className="pb-battle-sigil" aria-hidden="true"><Swords size={23}/></div>
           <div className="pb-enemy-formation"><DinoActor id={encounter.creature} name={name} enemy prime={encounter.boss} mutation={encounter.mutation}/></div>
@@ -107,7 +107,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
           {event?.stunned&&<div className="pb-status-stun"><Zap size={14}/> STUNNED</div>}{event?.mechanicAbility&&<div className="pb-mutant-hit">✦ {event.mechanicAbility}</div>}{event?.mutationAbility&&<div className="pb-mutant-hit">☣ {event.mutationAbility}</div>}
         </div>}
 
-        {combat.telegraph&&!combat.ended&&<div className="pb-guardian-warning"><Zap size={15}/> {combat.telegraphLabel||"BOSS SIGNATURE"} INCOMING — NEXT ROUND</div>}
+        {combat.telegraph&&!combat.ended&&<div className="pb-guardian-warning"><Zap size={15}/> {combat.telegraphLabel||"BOSS SIGNATURE"} INCOMING {combat.telegraphLead>1?"IN "+combat.telegraphLead+" ROUNDS":"NEXT ROUND"}</div>}
         {combat.groundHazardTurns>0&&!combat.ended&&<div className="pb-ground-hazard">UNSTABLE GROUND · {combat.groundHazardTurns} TURNS</div>}
         {combat.bossPhase!=="NORMAL"&&!combat.ended&&<div className="pb-guardian-enraged">{combat.bossPhaseLabel||"ENRAGED BOSS"}</div>}
         {paused&&<div className="pb-arena-paused"><Pause size={21}/><span>BATTLE PAUSED</span></div>}
@@ -122,6 +122,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
       <div className="pb-battle-bottom">
         <div className="pb-chronicle">
           {combat.synergies?.length>0&&<div className="pb-synergy-bar"><Shield size={12}/> {combat.synergies.map(x=>x.name).join(" · ")}</div>}
+          {combat.formationSynergy&&<div className="pb-synergy-bar pb-formation-synergy"><Shield size={12}/> {combat.formationSynergy.name} · {combat.formationSynergy.description}</div>}
           {units.some(u=>u.setBonus?.sets?.some(s=>s.count>=2))&&<div className="es-battle-sets">ACTIVE SETS · {units.flatMap(u=>(u.setBonus?.sets||[]).filter(s=>s.count>=2).map(s=>u.name+": "+s.name+" "+s.count+"/3")).join(" · ")}</div>}
           {event?.attacks?.length>0&&<div className="pb-attack-summary">{event.attacks.map(a=><span key={a.id}><b>{a.name}</b> +{money(a.damage)} DMG{a.ability&&<em> · {a.ability}</em>}</span>)}</div>}
           <div className="pb-chronicle-title"><Zap size={13}/> LIVE COMBAT LOG <span>ROUND {combat.turn+1}</span></div>

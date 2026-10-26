@@ -25,16 +25,36 @@ export function packSynergies(units){
   ...(carnivores>=2?[{id:"pack",name:"Pack Hunters",description:"Carnivore synergy: +7% pack damage",attack:.07,defence:0}]:[])
  ];
 }
+export function formationPositionBonus(role,position){
+ if(position==="frontline"&&["Tank","Guardian"].includes(role))return {id:"intercept",label:"Interception · 6% less damage",incoming:.06};
+ if(position==="frontline"&&role==="Brawler")return {id:"opening-drive",label:"Opening drive · +8% first strike",openingAttack:.08};
+ if(position==="centre"&&role==="Support")return {id:"field-support",label:"Field support · +10% healing",healing:.10};
+ if((position==="centre"||position==="rear")&&role==="Scout")return {id:"scout-warning",label:"Scout · earlier guardian warning",earlyWarning:true};
+ if(position==="rear"&&role==="Hunter")return {id:"finisher",label:"Hunter · +10% against weakened foes",woundedAttack:.10};
+ if(position==="rear"&&role==="Ambusher")return {id:"ambush-opening",label:"Ambush · +10% first strike",openingAttack:.10};
+ if(position==="centre"&&role==="Defender")return {id:"covering-guard",label:"Covering guard · protect adjacent positions",adjacentDefence:.05};
+ return null;
+}
+export function formationSynergyFor(units){
+ const at=position=>units.find(unit=>unit.position===position),frontline=at("frontline"),centre=at("centre"),rear=at("rear");
+ if(["Tank","Guardian"].includes(frontline?.role)&&["Hunter","Ambusher"].includes(rear?.role))
+  return {id:"guarded-hunt",name:"Guarded Hunt",description:"Frontline protection opens a Rear strike · +4% pack damage",attack:.04};
+ if(frontline?.role==="Brawler"&&centre?.role==="Support")
+  return {id:"rallying-line",name:"Rallying Line",description:"Centre support amplifies frontline pressure · +4% pack damage",attack:.04};
+ return null;
+}
 export function createBattle(encounter,party,save){
  if(party?.some(d=>missionAwayIds(save).has(d.id)))throw Error("An assigned companion must return from its Sanctuary Mission first.");
  if(!encounter||!party?.length)throw Error("Select an eligible dinosaur pack to enter battle.");
  const ascension=expeditionAscension(save.stage);
- const units=party.filter(d=>d.owned).slice(0,3).map(d=>{
+ const positions=["frontline","centre","rear"];
+ const units=party.filter(d=>d.owned).slice(0,3).map((d,index)=>{
   const species=speciesForDino(d),growth=growthBonuses(d),mutations=mutationBonus(d),genes=geneBonuses(d),talents=talentBonuses(d),base=effectiveGrowthStats(d),equipment=equipmentStats(d.id,save.inventory);
   const max=Math.max(1,integer((base.hp*growth.hp*mutations.hp*genes.hp*talents.hp+equipment.hp)*.55*(1+(save.idle?.guard||0)*.12)*ascension));
   const attack=Math.max(1,integer((base.atk*growth.attack*mutations.attack*genes.attack*talents.attack*titanPowerBonus(save.titans)*(1+hatchlingAttackBonus(d))+equipment.attack)*(isPrimeActive(d)?1.35:1)*(1+(save.idle?.claws||0)*.1)*ascension));
-  return {id:d.id,name:d.name||species?.name||d.id,speciesId:d.speciesId||d.id,role:species?.role||"Fighter",diet:species?.diet||"Unknown",
-   skill:species?.skill||"",ability:species?.ability||"Basic Attack",hp:max,max,attack,prime:isPrimeActive(d),talentRegen:talents.regen||0,setBonus:equipmentSetBonuses(d.id,save.inventory)};
+  const role=species?.role||"Fighter",position=positions[index];
+  return {id:d.id,name:d.name||species?.name||d.id,speciesId:d.speciesId||d.id,role,diet:species?.diet||"Unknown",position,
+   positionBonus:formationPositionBonus(role,position),skill:species?.skill||"",ability:species?.ability||"Basic Attack",hp:max,max,attack,prime:isPrimeActive(d),talentRegen:talents.regen||0,setBonus:equipmentSetBonuses(d.id,save.inventory)};
  });
  if(!units.length)throw Error("Battle requires at least one recruited dinosaur.");
  const baseDifficulty=bossDifficultyFor(encounter),trial=encounter?.primeTrial;
@@ -43,13 +63,13 @@ export function createBattle(encounter,party,save){
  const enemyPower=Math.max(1,integer(encounter.power*difficulty.attackMultiplier));
  const enemyMax=integer((140+encounter.power*3.2)*difficulty.healthMultiplier);
  const heroMax=units.reduce((n,u)=>n+u.max,0);
- const synergies=packSynergies(units);
+ const synergies=packSynergies(units),formationSynergy=formationSynergyFor(units);
  return {index:encounter.global,units,heroHP:heroMax,heroMax,enemyHP:enemyMax,enemyMax,enemyPower,turn:0,
   mechanic,mechanicName:mechanic?.name||null,difficulty,groundHazardTurns:0,
   primeTrialId:encounter?.primeTrial?.id||null,primeMastery:encounter?.primeTrial?save?.primeTrials?.activeMastery||null:null,
-  synergies,feed:["Your pack enters "+encounter.name,"Enemy approaches: "+encounter.enemy,...synergies.map(x=>"TEAM SYNERGY: "+x.name),...units.flatMap(u=>u.setBonus.sets.filter(s=>s.count>=2).map(s=>u.name+" · "+s.name+" "+s.count+"-piece set active"))],
+  synergies,formationSynergy,feed:["Your pack enters "+encounter.name,"Enemy approaches: "+encounter.enemy,...units.map(u=>u.name+" takes "+u.position.toUpperCase()+" position"+(u.positionBonus?" · "+u.positionBonus.label:"")),...synergies.map(x=>"TEAM SYNERGY: "+x.name),...(formationSynergy?["FORMATION SYNERGY: "+formationSynergy.name]:[]),...units.flatMap(u=>(u.setBonus?.sets||[]).filter(s=>s.count>=2).map(s=>u.name+" · "+s.name+" "+s.count+"-piece set active"))],
   ended:false,victory:false,last:null,bossPhase:"NORMAL",bossPhaseLabel:encounter.milestone?.id==="tier-apex"?"APEX NORMAL":"NORMAL",
-  mutationPhase:encounter.mutation?"GUARDING":null,telegraph:false,telegraphLabel:null,autoNext:null,lootDrops:[]};
+  mutationPhase:encounter.mutation?"GUARDING":null,telegraph:false,telegraphLead:0,telegraphLabel:null,autoNext:null,lootDrops:[]};
 }
 function primeMasteryMitigation(combat,encounter,units,signatureStrike=false){
  if(!encounter?.primeTrial)return 1;
@@ -65,6 +85,7 @@ export function advanceBattle(combat,encounter,random=Math.random){
  let enemyHP=combat.enemyHP,damage=0,heal=0,stunned=false;
  const log=[],attacks=[];
  const attackBonus=(combat.synergies||[]).reduce((n,x)=>n+(x.attack||0),0);
+ const formationAttackBonus=combat.formationSynergy?.attack||0;
  const riposteBonus=encounter?.primeTrial&&combat.primeMastery==='riposte'&&combat.telegraph?0.15:0;
  const defence=Math.min(.65,(combat.synergies||[]).reduce((n,x)=>n+(x.defence||0),0));
  const turn=combat.turn;
@@ -79,7 +100,10 @@ export function advanceBattle(combat,encounter,random=Math.random){
   const effect=abilityEffect(u.skill,turn,enemyHP/combat.enemyMax);
   const setEffect=setTurnEffect(u.setBonus?.proc,turn,u.attack,u.max);
   const roll=.78+boundedChance(random)*.42;
-  const dealt=Math.max(1,integer((u.attack*(1+(effect.bonus||0)+attackBonus+setEffect.bonus+riposteBonus)*roll+(effect.dot||0)+setEffect.venom)*(camouflage?.64:carapace?.8:1)));
+  const openingAttack=turn===0?(u.positionBonus?.openingAttack||0):0;
+  const weakenedAttack=u.positionBonus?.woundedAttack&&enemyHP/combat.enemyMax<=.5?u.positionBonus.woundedAttack:0;
+  const rallyBuff=units.some(support=>support.hp>0&&support.position==="centre"&&support.role==="Support"&&support.skill==="rally"&&(abilityEffect(support.skill,turn,enemyHP/combat.enemyMax).bonus||0)>0)?.04:0;
+  const dealt=Math.max(1,integer((u.attack*(1+(effect.bonus||0)+attackBonus+formationAttackBonus+rallyBuff+openingAttack+weakenedAttack+setEffect.bonus+riposteBonus)*roll+(effect.dot||0)+setEffect.venom)*(camouflage?.64:carapace?.8:1)));
   enemyHP=Math.max(0,enemyHP-dealt);
   damage+=dealt;
   const useAbility=Boolean(effect.stun||effect.heal||(effect.bonus||0)>.19||(effect.dot||0)>0||(turn%3===0&&["guard","rally","thorns","dodge","regen"].includes(u.skill)));
@@ -87,7 +111,7 @@ export function advanceBattle(combat,encounter,random=Math.random){
   log.push(u.name+(useAbility?" used "+u.ability:" strikes")+" · "+dealt+" damage"+(setEffect.bonus?" · TWINFANG BARRAGE":setEffect.venom?" · VENOMHEART":""));
   if(effect.stun&&enemyHP>0)stunned=true;
   const baseHealing=setEffect.heal+(effect.heal||0)+(turn%4===3?(u.talentRegen||0):0);
-  const healing=integer(baseHealing*(encounter?.primeTrial&&combat.primeMastery==='mender'?1.2:1));
+  const healing=integer(baseHealing*(1+(u.positionBonus?.healing||0))*(encounter?.primeTrial&&combat.primeMastery==='mender'?1.2:1));
   if(healing>0){
    const targets=units.filter(v=>v.hp>0&&v.hp<v.max).sort((a,b)=>a.hp/a.max-b.hp/b.max);
    const target=targets[0];
@@ -102,18 +126,22 @@ export function advanceBattle(combat,encounter,random=Math.random){
  const mutationPhase=mutation?(hpRatio>.70?"GUARDING":hpRatio>.40?"FRACTURED":"ENRAGED"):null;
  if(mutationPhase&&combat.mutationPhase!==mutationPhase)log.push(encounter.enemy+" mutation phase: "+mutationPhase+"!");
  if(phase!=="NORMAL"&&combat.bossPhase!==phase)log.push(encounter.enemy+(phase==="ASCENDED"?" entered ASCENDED phase!":" became ENRAGED!"));
- let telegraph=false,telegraphLabel=null,reply=0,targetId=null,aoe=false,mutationAbility=null,mechanicAbility=null;
+ let telegraph=false,telegraphLead=0,telegraphLabel=null,reply=0,targetId=null,aoe=false,mutationAbility=null,mechanicAbility=null;
  let groundHazardTurns=Math.max(0,Number(combat.groundHazardTurns)||0),newGroundHazardTurns=0;
  if(enemyHP>0){
   const round=turn+1;
   const period=Math.max(2,Number(mechanic?.period)||4);
-  telegraph=Boolean(encounter.boss&&mechanic&&round%period===period-1&&!stunned);
+  const scoutWarning=units.some(u=>u.hp>0&&u.positionBonus?.earlyWarning);telegraphLead=scoutWarning?Math.min(2,period-1):1;
+  telegraph=Boolean(encounter.boss&&mechanic&&round%period===period-telegraphLead&&!stunned);
+  if(!telegraph)telegraphLead=0;
   telegraphLabel=telegraph?mechanic.warning:null;
   const signatureStrike=Boolean(encounter.boss&&mechanic&&round%period===0);
   const living=()=>units.filter(u=>u.hp>0);
   const pickTarget=()=>{
-   const active=living(),tanks=active.filter(u=>["Tank","Defender","Guardian"].includes(u.role));
-   const pool=tanks.length&&boundedChance(random)<.7?tanks:active;
+   const active=living(),tanks=active.filter(u=>["Tank","Defender","Guardian"].includes(u.role)),frontGuards=active.filter(u=>u.position==="frontline"&&["Tank","Guardian"].includes(u.role));
+   let pool=active;
+   if(frontGuards.length)pool=boundedChance(random)<.75?frontGuards:active;
+   else if(tanks.length&&boundedChance(random)<.7)pool=tanks;
    return pool[Math.floor(boundedChance(random)*pool.length)]||null;
   };
   const hitTarget=(target,requested,{defencePierce=0,guardPierce=0,roleMultiplier}={})=>{
@@ -121,7 +149,9 @@ export function advanceBattle(combat,encounter,random=Math.random){
    const effect=abilityEffect(target.skill,turn,hpRatio);
    const role=roleMultiplier??(["Tank","Defender","Guardian"].includes(target.role)?.84:1);
    const masteryMitigation=primeMasteryMitigation(combat,encounter,units,signatureStrike);
-   const dealt=Math.max(1,integer(requested*(1-defence*(1-defencePierce))*(1-Math.min(.45,(effect.guard||0)*(1-guardPierce)))*role*setIncomingMultiplier(target.setBonus?.proc)*masteryMitigation));
+   const defender=units.find(u=>u.hp>0&&u.position==="centre"&&u.role==="Defender"),adjacentGuard=defender&&target.position!=="centre"?(defender.positionBonus?.adjacentDefence||0):0;
+   const formationGuard=Math.min(.2,(target.positionBonus?.incoming||0)+adjacentGuard);
+   const dealt=Math.max(1,integer(requested*(1-defence*(1-defencePierce))*(1-Math.min(.45,(effect.guard||0)*(1-guardPierce)))*(1-formationGuard)*role*setIncomingMultiplier(target.setBonus?.proc)*masteryMitigation));
    const hit=Math.min(target.hp,dealt);target.hp-=hit;reply+=hit;
    return hit;
   };
@@ -201,14 +231,14 @@ export function advanceBattle(combat,encounter,random=Math.random){
    log.push("Unstable ground dealt "+hazardDamage+" total damage to the pack.");
   }
   if(newGroundHazardTurns>0)groundHazardTurns=newGroundHazardTurns;
-  if(telegraph)log.push("WARNING: "+mechanic.warning+" incoming next round!");
+  if(telegraph)log.push("WARNING: "+mechanic.warning+" incoming in "+telegraphLead+" round"+(telegraphLead===1?"!":"s!"));
  }
  const heroHP=units.reduce((n,u)=>n+u.hp,0),won=enemyHP===0,lost=heroHP===0;
  if(won)log.push("VICTORY — rewards collected!");
  if(lost)log.push("DEFEAT — upgrade your party");
  const bossPhaseLabel=apex?(phase==="ASCENDED"?"APEX ASCENDED":phase==="ENRAGED"?"ENRAGED APEX":"APEX NORMAL"):
   phase==="ENRAGED"?"ENRAGED BOSS":"NORMAL";
- return {...combat,turn:turn+1,units,heroHP,enemyHP,ended:won||lost,victory:won,bossPhase:phase,bossPhaseLabel,mutationPhase,telegraph,telegraphLabel,groundHazardTurns,
+ return {...combat,turn:turn+1,units,heroHP,enemyHP,ended:won||lost,victory:won,bossPhase:phase,bossPhaseLabel,mutationPhase,telegraph,telegraphLead,telegraphLabel,groundHazardTurns,
    feed:[...combat.feed,...log].slice(-8),
    last:{damage,reply,heal,stunned,lead:attacks.at(-1)?.id||null,targetId,aoe,attacks,telegraph,telegraphLabel,phase,mutationAbility,mechanicAbility,groundHazardTurns}};
 }

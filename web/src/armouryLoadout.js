@@ -1,10 +1,10 @@
-import {packPresetsView} from "./packPresets.js";
+import {formationOrder,packPresetsView} from "./packPresets.js";
 import {missionAwayIds} from "./sanctuaryMissions.js";
 
 /** Read-only Armoury grouping. Selecting a saved pack here never mutates save.active. */
 export function armouryLoadoutOptions(save){
  const owned=new Map((Array.isArray(save?.dinos)?save.dinos:[]).filter(d=>d?.owned===true&&typeof d.id==="string").map(d=>[d.id,d]));
- const active=(Array.isArray(save?.active)?save.active:[]).filter(id=>owned.has(id)).slice(0,3);
+ const active=formationOrder(save).filter(id=>owned.has(id)).slice(0,3);
  const presets=packPresetsView(save).slots.map(p=>({
   id:p.id,name:p.name,members:p.members.filter(id=>owned.has(id)),current:p.current,
   missing:[...p.missing],away:[...p.away]

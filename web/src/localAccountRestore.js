@@ -25,7 +25,7 @@ export async function restoreLocalAccountBackup(storage,{saveKey,accountBackupKe
  try{backup=inspectSaveImport(JSON.parse(raw));current=inspectSaveImport(currentSave);}
  catch{throw new Error("The local account backup or current device save could not be verified. Neither save was replaced.");}
  const savedAt=Number(savedAtRaw),savedLabel=Number.isFinite(savedAt)&&savedAt>0?" saved "+new Date(savedAt).toLocaleString("en-AU"):"";
- const confirmation="Restore the local account backup"+savedLabel+"? Target: Stage "+Math.max(1,backup.summary.stage-1)+" · "+backup.summary.dinosaurs+" dinosaurs · "+Number(backup.summary.bones).toLocaleString()+" Bones. Your current device save (Stage "+Math.max(1,current.summary.stage-1)+" · "+Number(current.summary.bones).toLocaleString()+" Bones) will be kept as a recovery copy in Legacy & Saves first. This will not change or upload cloud progress. Continue?";
+ const confirmation="Restore this local recovery copy"+savedLabel+"? Target: Stage "+Math.max(1,backup.summary.stage-1)+" · "+backup.summary.dinosaurs+" dinosaurs · "+Number(backup.summary.bones).toLocaleString()+" Bones. Your current device save (Stage "+Math.max(1,current.summary.stage-1)+" · "+Number(current.summary.bones).toLocaleString()+" Bones) will be kept as a recovery copy in Legacy & Saves first. This will not change or upload cloud progress. Continue?";
  if(!window.confirm(confirmation))return null;
  await commitLocalAccountBackupRestore(storage,saveKey,backup.restored,currentSave,{accountBackupKey,expectedAccountRaw:raw,expectedDeviceRaw});
  return {restored:backup.restored,summary:backup.summary};

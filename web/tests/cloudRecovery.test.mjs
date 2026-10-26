@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {newSave,restore} from "../src/game.js";
-import {cloudLoadNeedsConfirmation,preserveDeviceSave,readOfflineAccountCopy,rememberCloudAccount,saveLocalAccountCopy,trySaveDeviceProgress} from "../src/cloudRecovery.js";
+import {cloudLoadNeedsConfirmation,preserveDeviceSave,rememberCloudAccount,saveLocalAccountCopy,trySaveDeviceProgress} from "../src/cloudRecovery.js";
+import {readOfflineAccountCopy} from "../src/cloudOfflineCopy.js";
 import {inspectGuestImportBackup} from "../src/guestImportRecovery.js";
 import {commitLocalAccountBackupRestore} from "../src/localAccountRestore.js";
 
@@ -26,6 +27,16 @@ test("last local account copy is found and validated after a service outage",()=
 test("local account backup failures are reported without throwing",()=>{
  const storage={setItem(){throw new Error("storage quota exceeded");}};
  assert.equal(saveLocalAccountCopy(storage,"account-123",newSave(),1_800_000_000_000),false);
+});
+
+test("an older client cannot replace its newer local cloud recovery copy",()=>{
+ const storage=new MemoryStorage(),id="account-123",backupKey="primalbound-cloud-local-"+id;
+ const future={...newSave(),version:8,stage:10001,bones:987654},older={...newSave(),version:7,stage:22,bones:600};
+ const original=JSON.stringify(future);
+ storage.setItem(backupKey,original);storage.setItem(backupKey+"-saved-at","1700000000000");
+ assert.equal(saveLocalAccountCopy(storage,id,older,1_800_000_000_000),false);
+ assert.equal(storage.getItem(backupKey),original);
+ assert.equal(storage.getItem(backupKey+"-saved-at"),"1700000000000");
 });
 
 test("local account backup silently dropped writes are not reported as saved",()=>{

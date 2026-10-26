@@ -1,11 +1,11 @@
 {
-  "title": "Protect progress during cloud history restores — W26.23",
+  "title": "Protect newer campaign saves — W26.24",
   "notes": [
-    "A cloud history restore waits until the latest device campaign is confirmed; if sync fails, the selected older revision is left alone.",
-    "Autosaves and account changes pause during restore so a delayed save cannot overwrite the revision you selected.",
-    "Progress made during a restore gets a verified Legacy & Saves recovery copy before this device applies the selected campaign.",
-    "If that additional copy cannot be confirmed, this device keeps its current campaign and shows an error.",
-    "The account panel follows the latest confirmed cloud revision after background saves, so later actions use the current revision."
+    "Saves created by a newer game version are protected on this device. The game pauses saving, keeps the original, and asks you to update before loading it.",
+    "Cloud progress from a newer version can still be downloaded as a backup, but older games cannot load it or replace it.",
+    "Cloud history shows each backup's save format and blocks restores the installed game cannot read.",
+    "Cloud saving now rejects version downgrades, and older clients cannot restore a backup from a newer format.",
+    "Older saves without a format number can still be imported and upgraded safely."
   ],
-  "gameplay_manifest_sha256": "7656bdfe626ef021fe3e32dc38477406fe1cd987b1e0050488aa5e65ed377402"
+  "gameplay_manifest_sha256": "892b52a826791f00daf5ef29fb635beb5ccbb7bce2a7eaceda1b234595aa5e9f"
 }

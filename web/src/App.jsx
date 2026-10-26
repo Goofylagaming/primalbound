@@ -24,10 +24,10 @@ import {OutpostSidebar,OutpostHeader,OutpostOverview} from "./OutpostUI.jsx";
 import {createBattle,advanceBattle} from "./combatV2.js";
 import {bossDifficultyFor} from "./encounterMilestones.js";
 import "./expeditionTiers.css";
-import {createDeviceBackup,inspectSaveImport,commitGuestImport} from "./saveTransfer.js";
 import {loadDeviceSave,safeLocalStorage} from "./deviceSaveRecovery.js";
 
 const BattlePresentation=lazy(()=>import("./BattlePresentation.jsx"));
+const DeviceSaveRecoveryNotice=lazy(()=>import("./DeviceSaveRecoveryNotice.jsx"));
 const AccountPanel=lazy(()=>import("./AccountPanel.jsx"));
 const TrainingGroundsPage=lazy(()=>import("./TrainingGroundsPage.jsx"));
 const JourneyJournal=lazy(()=>import("./JourneyJournal.jsx"));
@@ -403,7 +403,7 @@ export default function App(){
  function claimCraft(id){const now=Date.now();applyCampOperation(s=>{const result=collectCrafting(s,id,now);return result.ok?{...result,save:creditWeekly(result.save,{type:"craft",count:result.quantity,completedAt:result.completedAt},now)}:result;},r=>"Collected "+r.quantity+" × "+r.recipe.name+" · +"+r.xp+" Crafting XP.");}
  function cancelCraft(id){applyCampOperation(s=>cancelCrafting(s,id),()=>"Order cancelled. All reserved materials returned; no XP granted.");}
  function drinkStoredTonic(){const now=Date.now();applyCampOperation(s=>useCraftedTonic(s,now),r=>"Stored tonic used: +"+r.gained+" stamina.");}
- function exportSave(){const backup=createDeviceBackup(save);const blob=new Blob([backup.contents],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=backup.filename;a.click();URL.revokeObjectURL(url);return backup.filename;}
+  function exportSave(){const filename="primalbound-device-save.json",contents=JSON.stringify({...save,exportedAt:new Date().toISOString()},null,2);const blob=new Blob([contents],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);return filename;}
  function downloadRecoveryCopy(raw,filename){
   if(typeof raw!=="string")return false;
   const blob=new Blob([raw],{type:"text/plain;charset=utf-8"});
@@ -423,6 +423,7 @@ export default function App(){
     try{
       if(file.size>1000000)throw new Error("Save exceeds the 1 MB import limit.");
       const source=JSON.parse(await file.text());
+      const {inspectSaveImport,commitGuestImport}=await import("./saveTransfer.js");
       const {restored,summary,warning}=inspectSaveImport(source);
       const action=cloud.connected?"Your account is connected to cloud saving, so importing will replace its current progress. ":"";
       const message=action+"Import "+file.name+"?\n\nStage: "+summary.stage+" (currently "+save.stage+")\nDinosaurs: "+summary.dinosaurs+"\nBones: "+money(summary.bones)+"\n\nA local backup of your current save will be kept.";
@@ -454,10 +455,7 @@ export default function App(){
   <OutpostSidebar tab={tab} save={save} now={tick} open={menuOpen} onClose={closeMenu} onNavigate={changeTab}/>
   <main className="main" id="outpost-content" tabIndex={-1}>
    <OutpostHeader tab={tab} save={save} now={tick} cloud={cloud} open={menuOpen} onMenu={()=>setMenuOpen(v=>!v)} onNavigate={changeTab}/>
-   {deviceSaveRecovery&&<section className="device-save-recovery" role="alert" aria-labelledby="device-save-recovery-title">
-    <div><Shield size={21}/><div><strong id="device-save-recovery-title">{typeof deviceSaveRecovery.raw==="string"?"PREVIOUS DEVICE SAVE NEEDS RECOVERY":"DEVICE SAVE STORAGE IS UNAVAILABLE"}</strong><p>{typeof deviceSaveRecovery.raw!=="string"?"The browser could not read the current save. Autosaving is paused; restore browser storage access and reload before continuing.":deviceSaveRecovery.archived?"A separate browser copy of the unreadable save was confirmed.":"A separate browser copy could not be confirmed; the original save is still untouched."} {typeof deviceSaveRecovery.raw==="string"&&"Autosaving is paused so this campaign cannot overwrite it. Download the original bytes, then you can continue with the current campaign."}</p></div></div>
-    {typeof deviceSaveRecovery.raw==="string"&&<><button type="button" onClick={exportUnreadableSave}><Download size={15}/> DOWNLOAD ORIGINAL SAVE</button><button type="button" disabled={!deviceSaveRecovery.downloaded} onClick={()=>setDeviceSaveRecovery(null)}>CONTINUE WITH CURRENT CAMPAIGN</button></>}
-   </section>}
+    {deviceSaveRecovery&&<React.Suspense fallback={<div className="device-save-recovery" role="alert">Protecting saved progress…</div>}><DeviceSaveRecoveryNotice recovery={deviceSaveRecovery} onDownload={exportUnreadableSave} onContinue={()=>setDeviceSaveRecovery(null)}/></React.Suspense>}
    {tab==="legacy"&&<React.Suspense fallback={null}><DeviceRecoveryCopies saveKey={SAVE_KEY} currentSave={save}/></React.Suspense>}
    <ActivityBoundary key={tab} label={tab==="training"?"Training Grounds":tab==="roster"?"Sanctuary":tab==="equipment"?"Armoury":tab==="camp"?"Homestead":tab==="journal"?"Journey Journal":tab==="contracts"?"Field Contracts":tab} onHome={()=>changeTab("overview")} onExport={exportSave}>
    {tab==="overview"&&<OutpostOverview save={save} now={tick} cloud={cloud} party={party} packPower={packPower} onNavigate={changeTab} onContinue={()=>{chooseStage(Math.min(encounters.length,save.stage));changeTab("world");}} onCollect={claimIdle} onRecover={recoverEnergy} onClaimMission={claimMission} onClaimLogin={claimDailyLogin}/>}

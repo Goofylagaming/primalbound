@@ -1,5 +1,5 @@
-import {newSave} from "./game.js";
-import {inspectSaveImport} from "./saveTransfer.js";
+import {newSave,restore,species} from "./game.js";
+import {assertSupportedSaveVersion} from "./saveVersion.js";
 
 export function safeLocalStorage(){try{return globalThis.localStorage}catch{return null}}
 
@@ -26,9 +26,13 @@ export function loadDeviceSave(storage,saveKey,now=Date.now()){
  if(raw===null)return {save:newSave(now),recovery:null};
  try{
   const parsed=JSON.parse(raw);
-  return {save:inspectSaveImport(parsed).restored,recovery:null};
- }catch{
+  if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))throw new Error("Unrecognized save.");
+  assertSupportedSaveVersion(parsed);
+  if(!Array.isArray(parsed.dinos)||!parsed.dinos.length||!parsed.dinos.some(d=>d&&species.some(s=>s.id===d.id))||!Number.isFinite(Number(parsed.stage))||Number(parsed.stage)<1)throw new Error("Unrecognized save.");
+  return {save:restore(parsed),recovery:null};
+ }catch(error){
   const backupKey=archiveUnreadableSave(storage,saveKey,raw);
-  return {save:newSave(now),recovery:{raw,backupKey,archived:Boolean(backupKey),downloaded:false}};
+  return {save:newSave(now),recovery:{raw,backupKey,archived:Boolean(backupKey),downloaded:false,
+   reason:error?.code==="UNSUPPORTED_SAVE_VERSION"?"newer-version":error?.code==="INVALID_SAVE_VERSION"?"invalid-version":"unreadable"}};
  }
 }

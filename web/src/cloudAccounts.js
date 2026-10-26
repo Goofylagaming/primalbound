@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from "react";
 import {restore} from "./game.js";
-import {cloudLoadNeedsConfirmation,preserveDeviceSave,readOfflineAccountCopy,rememberCloudAccount,saveLocalAccountCopy,trySaveDeviceProgress} from "./cloudRecovery.js";
+import {cloudLoadNeedsConfirmation,preserveDeviceSave,rememberCloudAccount,saveLocalAccountCopy,trySaveDeviceProgress} from "./cloudRecovery.js";
+import {SAVE_FORMAT_VERSION} from "./saveVersion.js";
 export const CLOUD_PREVIEW_URL="https://primalbound-cloud-preview.onrender.com";
 async function request(path,{method="GET",body}={}){
  const apiPath=typeof window!=="undefined"&&window.location.pathname.startsWith("/primalbound")?"/primalbound"+path:path;
@@ -54,6 +55,12 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
   setLocalBackupWarning(saved?"":LOCAL_ACCOUNT_BACKUP_WARNING);
   return saved;
  }
+ async function readOfflineCopy(){
+  try{
+   const {readOfflineAccountCopy}=await import("./cloudOfflineCopy.js");
+   return readOfflineAccountCopy(browserStorage());
+  }catch{return null;}
+ }
 
  async function downloadCloudBackup(){
   const {downloadCloudSave}=await import("./cloudRevisionDownload.js");
@@ -75,31 +82,31 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
    try{
     const capabilities=await request("/api/capabilities");
     if(cancelled)return;
-    if(!capabilities.accounts){setAvailability(capabilities.pendingDatabaseConnection?"setup":"external");setOfflineAccountCopy(readOfflineAccountCopy(browserStorage()));return;}
+    if(!capabilities.accounts){setAvailability(capabilities.pendingDatabaseConnection?"setup":"external");const copy=await readOfflineCopy();if(!cancelled)setOfflineAccountCopy(copy);return;}
     setTemporary(Boolean(capabilities.temporaryDatabase));
     const recoveryDays=Number(capabilities.recoveryWindowDays);
     setRecoveryWindowDays(Number.isSafeInteger(recoveryDays)&&recoveryDays>=1&&recoveryDays<=30?recoveryDays:null);
     setAvailability("available");
     const me=await request("/api/auth/me");
     if(cancelled)return;
-    if(!me.user){setOfflineAccountCopy(readOfflineAccountCopy(browserStorage()));return;}
+    if(!me.user){const copy=await readOfflineCopy();if(!cancelled)setOfflineAccountCopy(copy);return;}
     rememberCloudAccount(browserStorage(),me.user.id);
     setUser(me.user);currentUser.current=me.user;
     await refreshRecord();
     if(!cancelled)setOpen(true);
    }catch{
-    if(!cancelled){setAvailability("external");setOfflineAccountCopy(readOfflineAccountCopy(browserStorage()));}
+    if(!cancelled){setAvailability("external");const copy=await readOfflineCopy();if(!cancelled)setOfflineAccountCopy(copy);}
    }
   })();
   return ()=>{cancelled=true};
  },[]);
  useEffect(()=>{
+  if(deviceSaveRecovery){
+   setDeviceSaveWarning(typeof deviceSaveRecovery.raw==="string"?"The previous device save is still protected. Download its original bytes before continuing with this campaign.":"Browser storage could not read your save. Autosaving is paused; reload after storage access returns.");
+   return;
+  }
   if(!connected){
    if(!user)setLocalBackupWarning("");
-   if(deviceSaveRecovery){
-    setDeviceSaveWarning(typeof deviceSaveRecovery.raw==="string"?"The previous device save is still protected. Download its original bytes before continuing with this campaign.":"Browser storage could not read your save. Autosaving is paused; reload after storage access returns.");
-    return;
-   }
    setDeviceSaveWarning(trySaveDeviceProgress(browserStorage,guestSaveKey,save)?"":DEVICE_SAVE_WARNING);
   }else if(user){
    setDeviceSaveWarning("");
@@ -151,7 +158,11 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
   if(restorePhase.current!=="idle")return false;
   if(deviceSaveRecovery){setError("Download the unreadable device save and continue before switching to cloud progress.");return false;}
   if(!cloudRecord?.data){setError("No cloud save exists yet. Upload this device's save instead.");return false;}
-  const loaded=restore(cloudRecord.data);
+  let loaded;
+  try{
+   const {inspectSaveImport}=await import("./saveTransfer.js");
+   loaded=inspectSaveImport(cloudRecord.data).restored;
+  }catch(err){setError(err.message);return false;}
   if(cloudLoadNeedsConfirmation(save,cloudRecord.data)&&!window.confirm("Load the cloud save on this device? Your current device save will stay saved separately in this browser. The saves will not be merged, and this choice will not upload or change the cloud save. You can return to the device save by signing out. Continue?"))return false;
   try{preserveDeviceSave(browserStorage(),guestSaveKey,save)}
   catch(err){setError(err.message||"The current device save could not be kept before switching.");return false;}
@@ -210,14 +221,15 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
      clearAutosave:()=>{if(autosaveTimer.current){clearTimeout(autosaveTimer.current);autosaveTimer.current=null;}},
      getLatestSave:()=>latestSave.current,lastPayload,queue,flush,
      storage:browserStorage(),userId:user.id,
-     restoreCloud:()=>request("/api/cloud-save/restore",{method:"POST",body:{revision:revision.current,restoreRevision}})
+     restoreCloud:()=>request("/api/cloud-save/restore",{method:"POST",body:{revision:revision.current,restoreRevision,clientSaveVersion:SAVE_FORMAT_VERSION}})
    });
    if(!outcome.ok){
      if(outcome.value){const current=outcome.value;revision.current=current.revision;setCloudRecord({data:current.data,revision:current.revision,updatedAt:current.updatedAt});setLastSynced(current.updatedAt);await refreshHistory().catch(()=>{});}
     if(outcome.message){setError(outcome.message);setSync("error");}
     return false;
    }
-   const result=outcome.value,restored=restore(result.data);
+   const result=outcome.value;
+   const restored=restore(result.data);
    lastPayload.current=JSON.stringify(restored);
    revision.current=result.revision;
    queue.current=null;

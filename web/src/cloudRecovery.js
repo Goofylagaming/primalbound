@@ -1,4 +1,4 @@
-import {inspectSaveImport} from "./saveTransfer.js";
+import {getSaveFormatVersion} from "./saveVersion.js";
 
 const LAST_ACCOUNT_KEY="primalbound-cloud-last-account";
 const ACCOUNT_BACKUP=id=>"primalbound-cloud-local-"+id;
@@ -21,6 +21,13 @@ export function saveLocalAccountCopy(storage,id,save,savedAt=Date.now()){
   previousBackup=storage.getItem(backupKey);
   previousSavedAt=storage.getItem(savedAtKey);
  }catch{return false;}
+ const nextVersion=getSaveFormatVersion(save);
+ if(nextVersion===null)return false;
+ if(previousBackup!==null){
+  let previousVersion;
+  try{previousVersion=getSaveFormatVersion(JSON.parse(previousBackup));}catch{return false;}
+  if(previousVersion===null||previousVersion>nextVersion)return false;
+ }
  const rollback=()=>{
   try{if(previousBackup===null)storage.removeItem(backupKey);else storage.setItem(backupKey,previousBackup);}catch{}
   try{if(previousSavedAt===null)storage.removeItem(savedAtKey);else storage.setItem(savedAtKey,previousSavedAt);}catch{}
@@ -34,23 +41,9 @@ export function saveLocalAccountCopy(storage,id,save,savedAt=Date.now()){
  }catch{rollback();return false;}
 }
 
-export function readOfflineAccountCopy(storage){
- if(!storage)return null;
- try{
-  const id=storage.getItem(LAST_ACCOUNT_KEY);
-  if(typeof id!=="string"||!SAFE_ACCOUNT_ID.test(id))return null;
-  const key=ACCOUNT_BACKUP(id),raw=storage.getItem(key);
-  if(!raw)return null;
-  const {restored,summary,warning}=inspectSaveImport(JSON.parse(raw));
-  const savedAtRaw=storage.getItem(ACCOUNT_BACKUP_SAVED_AT(id)),parsedSavedAt=Number(savedAtRaw);
-  return {key,raw,restored,summary,warning,savedAt:Number.isFinite(parsedSavedAt)&&parsedSavedAt>0?parsedSavedAt:null,savedAtRaw};
- }catch{return null;}
-}
-
 export function cloudLoadNeedsConfirmation(deviceSave,cloudSave){
  try{
-  inspectSaveImport(deviceSave);
-  inspectSaveImport(cloudSave);
+  if(![deviceSave,cloudSave].every(save=>save&&typeof save==="object"&&!Array.isArray(save)&&Array.isArray(save.dinos)&&save.dinos.length>0))return true;
   const stable=value=>JSON.stringify(value,(_,item)=>item&&typeof item==="object"&&!Array.isArray(item)?Object.fromEntries(Object.keys(item).sort().map(key=>[key,item[key]])):item);
   return stable(deviceSave)!==stable(cloudSave);
  }catch{return true;}

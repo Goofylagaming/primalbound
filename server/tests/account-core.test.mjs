@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
  validUsername,validPassword,normaliseUsername,hashPassword,checkPassword,
  newSessionToken,hashSession,setSessionCookie,clearSessionCookie,tokenFromCookie,
- safeOrigin,validateCloudSave,checkSaveRevision,rateLimit,MAX_CAMPAIGN_STAGE,BASE_DINOSAUR_COUNT,MAX_DINOSAUR_COUNT,
+ safeOrigin,validateCloudSave,validateCloudSaveVersionTransition,checkSaveRevision,rateLimit,MAX_CAMPAIGN_STAGE,BASE_DINOSAUR_COUNT,MAX_DINOSAUR_COUNT,
  CLOUD_HISTORY_INTERVAL_MS,shouldCreateCloudHistoryCheckpoint
 } from "../account-core.mjs";
 const validSave={version:7,stage:75,dinos:Array.from({length:49},(_,i)=>({id:"creature-"+i,owned:true,level:1})),active:["creature-0"],bones:250,inventory:{items:[],equipped:{}},hatchery:{eggs:[]}};
@@ -74,6 +74,14 @@ test("cloud saves are bounded, minimally structured and use optimistic integer r
  assert.equal(checkSaveRevision(250),true);
  assert.equal(checkSaveRevision(-1),false);
  assert.equal(checkSaveRevision(1.5),false);
+});
+test("cloud save version transitions reject downgrades while allowing current or upgraded saves",()=>{
+ assert.equal(validateCloudSaveVersionTransition(validSave,{...validSave,bones:300}),null);
+ assert.equal(validateCloudSaveVersionTransition({...validSave,version:6},{...validSave,version:7}),null);
+ assert.match(validateCloudSaveVersionTransition({...validSave,version:7},{...validSave,version:6}),/newer game version/);
+ assert.match(validateCloudSaveVersionTransition({...validSave,version:8},{...validSave,version:7}),/newer game version/);
+ assert.match(validateCloudSaveVersionTransition({...validSave,version:null},{...validSave,version:7}),/could not be verified/);
+ assert.match(validateCloudSaveVersionTransition(validSave,{...validSave,version:8}),/newer format/);
 });
 test("server-side rate limits throttle excessive requests by key",()=>{
  const block=rateLimit(2,1000);

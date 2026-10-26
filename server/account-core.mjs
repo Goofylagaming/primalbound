@@ -1,13 +1,14 @@
 import {randomBytes,randomUUID,scrypt as cryptoScrypt,timingSafeEqual,createHash} from "node:crypto";
 import {EXPANDED_SPECIES} from "../web/src/prehistoricRoster.js";
 import {HYBRID_SPECIES} from "../web/src/genetics.js";
+import {SAVE_FORMAT_VERSION,getSaveFormatVersion} from "../web/src/saveVersion.js";
 import {promisify} from "node:util";
 const scrypt=promisify(cryptoScrypt);
 export const USERNAME_PATTERN=/^[A-Za-z][A-Za-z0-9_]{2,23}$/;
 export const SESSION_SECONDS=14*24*60*60;
 export const MAX_SAVE_BYTES=250_000;
 export const ACCOUNT_COOKIE="__Host-primalbound_session";
-export const ALLOWED_SAVE_VERSION=7;
+export const ALLOWED_SAVE_VERSION=SAVE_FORMAT_VERSION;
 export const MAX_CAMPAIGN_STAGE=10001; // All 10,000 levels completed.
 export const BASE_DINOSAUR_COUNT=49+EXPANDED_SPECIES.length+HYBRID_SPECIES.length;
 export const MAX_DINOSAUR_COUNT=BASE_DINOSAUR_COUNT+20; // Hatchlings
@@ -62,7 +63,9 @@ export function safeOrigin(origin,host){
 }
 export function validateCloudSave(save,expectedVersion=ALLOWED_SAVE_VERSION){
  if(!save||typeof save!=="object"||Array.isArray(save))return "Save must be a JSON object.";
- if(save.version>expectedVersion)return "Newer save version is not supported by this server.";
+ const version=getSaveFormatVersion(save);
+ if(version===null)return "Save has an invalid format version.";
+ if(version>expectedVersion)return "This backup uses a newer save format. Update Primalbound before loading it.";
  if(!Number.isSafeInteger(save.stage)||save.stage<1||save.stage>MAX_CAMPAIGN_STAGE)return "Invalid campaign stage.";
  if(!Array.isArray(save.dinos)||save.dinos.length<49||save.dinos.length>MAX_DINOSAUR_COUNT)return "Invalid dinosaur roster.";
  if(!Array.isArray(save.active)||save.active.length<1||save.active.length>3)return "Invalid battle party.";
@@ -71,6 +74,14 @@ export function validateCloudSave(save,expectedVersion=ALLOWED_SAVE_VERSION){
  if(typeof save.bones!=="number"||!Number.isFinite(save.bones)||save.bones<0)return "Invalid Bones balance.";
  const serialized=JSON.stringify(save);
  if(Buffer.byteLength(serialized,"utf8")>MAX_SAVE_BYTES)return "Cloud save exceeds 250 KB.";
+ return null;
+}
+export function validateCloudSaveVersionTransition(currentSave,nextSave){
+ const currentVersion=getSaveFormatVersion(currentSave),nextVersion=getSaveFormatVersion(nextSave);
+ if(currentVersion===null)return "The current cloud save format could not be verified. Download it before replacing it.";
+ if(nextVersion===null)return "The replacement save has an invalid format version.";
+ if(nextVersion>ALLOWED_SAVE_VERSION)return "This save uses a newer format than this cloud service supports.";
+ if(nextVersion<currentVersion)return "This cloud save was created by a newer game version. Update Primalbound before replacing it; cloud progress was not changed.";
  return null;
 }
 export function parseJsonPayload(raw){

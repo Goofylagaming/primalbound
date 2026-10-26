@@ -41,6 +41,17 @@ test("unrecognized JSON is preserved instead of silently becoming a new save",()
  assert.equal(storage.getItem("save"),raw);
 });
 
+test("a newer device save is archived without changing its original bytes",()=>{
+ const storage=new MemoryStorage(),raw=JSON.stringify({...newSave(),version:8,stage:10001,bones:987654});
+ storage.setItem("save",raw);
+ const loaded=loadDeviceSave(storage,"save",1_800_000_000_000);
+ assert.equal(loaded.save.stage,1);
+ assert.equal(loaded.recovery.reason,"newer-version");
+ assert.equal(loaded.recovery.archived,true);
+ assert.equal(storage.getItem("save"),raw);
+ assert.equal(storage.getItem("save-unreadable-backup"),raw);
+});
+
 test("valid JSON null is preserved instead of treated as an empty save",()=>{
  const storage=new MemoryStorage(),raw="null";
  storage.setItem("save",raw);

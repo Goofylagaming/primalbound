@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {encounters,newSave} from "../src/game.js";
-import {createBattle,advanceBattle,packSynergies} from "../src/combatV2.js";
+import {createBattle,advanceBattle,packSynergies,formationPositionBonus,formationSynergyFor} from "../src/combatV2.js";
 const half=()=>0.5;
 const prep=()=>{const save=newSave(1000);return {save,party:save.dinos.filter(d=>save.active.includes(d.id))};};
 test("combat initializes distinct health pools, frozen attack, team synergies without modifying save",()=>{
@@ -12,7 +12,37 @@ test("combat initializes distinct health pools, frozen attack, team synergies wi
  assert.ok(battle.units.every(u=>u.attack>0&&u.max===u.hp));
  assert.ok(battle.synergies.some(s=>s.id==="frontline"));
  assert.ok(battle.synergies.some(s=>s.id==="pack"));
+ assert.deepEqual(battle.units.map(u=>u.position),["frontline","centre","rear"]);
  assert.equal(JSON.stringify(save),before);
+});
+test("formation position bonuses and the one-per-team role synergy are bounded and explicit",()=>{
+ assert.equal(formationPositionBonus("Tank","frontline").incoming,.06);
+ assert.equal(formationPositionBonus("Hunter","rear").woundedAttack,.10);
+ assert.equal(formationPositionBonus("Support","frontline"),null);
+ const units=[{position:"frontline",role:"Guardian"},{position:"centre",role:"Scout"},{position:"rear",role:"Hunter"}];
+ assert.equal(formationSynergyFor(units).id,"guarded-hunt");
+ assert.equal(formationSynergyFor([{position:"frontline",role:"Brawler"},{position:"centre",role:"Support"}]).attack,.04);
+});
+test("reordered party assigns bonuses by formation position and retains frozen positions during combat",()=>{
+ const {save}=prep(),party=["tri","rex","raptor"].map(id=>save.dinos.find(d=>d.id===id));
+ const battle=createBattle(encounters[0],party,save);
+ assert.deepEqual(battle.units.map(u=>[u.id,u.position]),[["tri","frontline"],["rex","centre"],["raptor","rear"]]);
+ const turn=advanceBattle(battle,encounters[0],half);
+ assert.deepEqual(turn.units.map(u=>u.position),["frontline","centre","rear"]);
+});
+test("frontline guards draw normal attacks and Scouts reveal boss signatures two rounds early",()=>{
+ const {save}=prep(),tri=save.dinos.find(d=>d.id==="tri"),rex=save.dinos.find(d=>d.id==="rex"),raptor=save.dinos.find(d=>d.id==="raptor");
+ const guardBattle=createBattle(encounters[0],[tri,rex,raptor],save),guardTurn=advanceBattle(guardBattle,encounters[0],()=>.5);
+ assert.equal(guardTurn.last.targetId,"tri");
+ const encounter=encounters[49],ptera={...save.dinos.find(d=>d.id==="ptera"),owned:true};
+ const scoutBattle=createBattle(encounter,[rex,ptera,tri],save),plainBattle=createBattle(encounter,[rex,tri,raptor],save);
+ let scoutWarning=advanceBattle({...scoutBattle,enemyHP:100000,enemyMax:100000},encounter,half);
+ scoutWarning=advanceBattle(scoutWarning,encounter,half);
+ let ordinaryWarning=advanceBattle({...plainBattle,enemyHP:100000,enemyMax:100000},encounter,half);
+ ordinaryWarning=advanceBattle(ordinaryWarning,encounter,half);
+ assert.equal(scoutWarning.telegraph,true);assert.equal(scoutWarning.telegraphLead,2);
+ assert.match(scoutWarning.feed.at(-1),/incoming in 2 rounds/);
+ assert.equal(ordinaryWarning.telegraph,false);
 });
 test("every living dinosaur attacks individually; enemy targets one dinosaur",()=>{
  const {save,party}=prep();

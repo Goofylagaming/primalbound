@@ -7,10 +7,11 @@ const context={biomes,encounters};
 const crew=save=>save.active.slice(0,2);
 function review(save,overrides={}){return operationReview(save,{typeId:"survey",biomeId:biomes[0].id,modifierId:"none",supply:"none",crew:crew(save),...overrides},context);}
 
-test("schema 10 adds empty research and operations while preserving earlier campaign progress",()=>{
+test("schema 10 migration adds formation order without changing campaign progress",()=>{
  const old={...newSave(),version:9,stage:82,bones:731};delete old.operations;delete old.researchArchive;
  const loaded=restore(old,1000);
- assert.equal(loaded.version,10);assert.equal(loaded.stage,82);assert.equal(loaded.bones,731);
+ assert.equal(loaded.version,11);assert.equal(loaded.stage,82);assert.equal(loaded.bones,731);
+ assert.deepEqual(loaded.formation,loaded.active);
  assert.equal(loaded.operations.active,null);assert.equal(loaded.researchArchive.insight||0,0);
 });
 

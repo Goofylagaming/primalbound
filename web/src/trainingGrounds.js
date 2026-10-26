@@ -2,7 +2,7 @@
 import {encounters,speciesForDino} from './game.js';
 import {createBattle,advanceBattle} from './combatV2.js';
 import {bossDifficultyFor,bossMechanicFor} from './encounterMilestones.js';
-import {normalizePackPresets} from './packPresets.js';
+import {formationOrder,normalizePackPresets} from './packPresets.js';
 import {PRIME_TRIALS,primeTrialBoard,primeTrialEncounter} from './primeTrials.js';
 
 export const TRAINING_TRIALS=20;
@@ -14,15 +14,15 @@ export function trainingEncounter(stage){
 }
 export function trainingPacks(save){
  const roster=Array.isArray(save?.dinos)?save.dinos:[];
- const choices=[{id:'current',name:'Current pack',members:save?.active},...normalizePackPresets(save?.packPresets).slots];
+ const active=save?.active,currentIsValid=Array.isArray(active)&&active.length>=1&&active.length<=3&&active.every(validId)&&new Set(active).size===active.length;
+ const choices=[{id:'current',name:'Current pack',members:currentIsValid?formationOrder(save):active},...normalizePackPresets(save?.packPresets).slots];
  return choices.map(choice=>{
   const members=Array.isArray(choice.members)?[...choice.members]:[];
   let reason='';
   if(!members.length||members.length>3||!members.every(validId)||new Set(members).size!==members.length)reason='Choose one to three different recruited companions.';
   else if(members.some(id=>roster.filter(d=>d?.id===id&&d.owned===true).length!==1))reason='A saved companion is missing or is no longer recruited.';
   else if(roster.some(d=>members.includes(d?.id)&&d.owned===true&&!speciesForDino(d)))reason='A companion species is unavailable.';
-  // The live campaign takes its turn order from the roster, not preset-array order.
-  const party=reason?[]:roster.filter(d=>d?.owned===true&&members.includes(d.id));
+  const party=reason?[]:members.map(id=>roster.find(d=>d?.owned===true&&d.id===id)).filter(Boolean);
   return {...choice,members,party,available:!reason,reason};
  });
 }

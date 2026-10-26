@@ -1,6 +1,6 @@
 import React,{useMemo,useState} from "react";
 import {Trash2,ShieldCheck,ChevronDown,CheckCircle2,AlertTriangle} from "lucide-react";
-import {EQUIPMENT,inventoryCapacity,gearDefinition} from "./equipment.js";
+import {EQUIPMENT,inventoryCapacity,gearDefinition} from "./equipmentCatalog.js";
 import {equippedGearIds,quoteGearSalvage,salvageValue} from "./gearSalvage.js";
 import "./gearBreakdown.css";
 const format=value=>value.toLocaleString("en-AU");

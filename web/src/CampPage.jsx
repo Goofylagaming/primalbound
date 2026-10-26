@@ -5,7 +5,7 @@ import HomesteadPlotsPanel from "./HomesteadPlotsPanel.jsx";
 import React,{useState} from 'react';
 import {Bone,Leaf,Pickaxe,Hammer,ArrowRight,Lock,Clock3,Check,FlaskConical,Backpack,Mountain,Coins,ChevronRight,Shield,Star,Info,X} from 'lucide-react';
 import {SKILLS,ACTIVITIES,SKILL_CAP,MASTERY,normalizeCampSkills,skillProgress,masteryProgress,gatheringPreview,xpForLevel} from './campSkills.js';
-import {RECIPES,normalizeWorkshop} from './crafting.js';
+import {RECIPES,normalizeWorkshop} from './craftingState.js';
 import {brewReadyIn,BREW_AMOUNT} from './staminaRecovery.js';
 import {settleStamina} from './progression.js';
 import {formatWait} from './outpostView.js';

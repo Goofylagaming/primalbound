@@ -1,8 +1,8 @@
 /** Read-only workshop planning. No timers, reward grants or automatic orders. */
-import {RECIPES,CRAFT_QUANTITIES,craftingQuote,normalizeWorkshop} from './crafting.js';
+import {RECIPES,CRAFT_QUANTITIES,craftingQuote,normalizeWorkshop} from './craftingState.js';
 import {ACTIVITIES,OFFLINE_CAP_MS,normalizeCampSkills,skillProgress,masteryProgress} from './campSkills.js';
 import {gatheringPreview} from './campSkills.js';
-import {gearDefinition,inventoryCapacity,itemNumbers} from './equipment.js';
+import {gearDefinition,inventoryCapacity,itemNumbers} from './equipmentCatalog.js';
 import {hasClearedCampaignStage} from './progression.js';
 
 export const RECIPE_CATEGORIES=[

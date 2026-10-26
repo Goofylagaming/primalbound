@@ -10,7 +10,7 @@ import {growthBonuses,effectiveGrowthStats,isPrimeActive} from "./growth.js";
 import {mutationBonus} from "./endgame.js";
 import {geneBonuses,hatchlingAttackBonus} from "./geneBonuses.js";
 import {talentBonuses,talentRegen,titanPowerBonus} from "./legacySystems.js";
-import {equipmentStats,equipmentSetBonuses} from "./equipment.js";
+import {equipmentStats,equipmentSetBonuses} from "./equipmentCatalog.js";
 
 import {setTurnEffect,setIncomingMultiplier} from "./equipmentSets.js";
 

@@ -1,5 +1,5 @@
 import {facilityTotal} from "./facilityState.js";
-import {normalizeWorkshop,RECIPES,craftingQuote} from "./crafting.js";
+import {normalizeWorkshop,RECIPES,craftingQuote} from "./craftingState.js";
 import {missionView} from "./sanctuaryMissions.js";
 import {JourneySummary} from "./OutpostSummaries.jsx";
 import {journeyView} from "./journey.js";

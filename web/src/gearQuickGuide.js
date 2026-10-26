@@ -1,4 +1,4 @@
-import {GEAR_MAX_LEVEL,GEAR_STAT_PER_LEVEL,REGULAR_ENCOUNTER_GEAR_CHANCE,GEAR_UPGRADE_BONES_PER_LEVEL,GEAR_UPGRADE_STONE_PER_LEVEL} from './equipment.js';
+import {GEAR_MAX_LEVEL,GEAR_STAT_PER_LEVEL,REGULAR_ENCOUNTER_GEAR_CHANCE,GEAR_UPGRADE_BONES_PER_LEVEL,GEAR_UPGRADE_STONE_PER_LEVEL} from './equipmentCatalog.js';
 
 export const GEAR_QUICK_GUIDE=Object.freeze([
  {id:'fights',title:'Win fights for drops',text:`Regular campaign encounters have a ${Math.round(REGULAR_ENCOUNTER_GEAR_CHANCE*100)}% gear drop chance per run; bosses always drop gear. The loot pool only includes items unlocked by the stage you beat.`,action:'fight'},

@@ -1,6 +1,6 @@
 import React,{useEffect,useMemo,useState} from 'react';
 import {Hammer,Lock,FlaskConical,Shield,Swords,Star,Search,Pin,Leaf,Coins,Mountain,Clock3,Check,ArrowRight,ArrowUpRight,Info} from 'lucide-react';
-import {RECIPES,CRAFT_QUANTITIES,craftingReviewKey,normalizeWorkshop,workshopQueueSlots} from './crafting.js';
+import {RECIPES,CRAFT_QUANTITIES,craftingReviewKey,normalizeWorkshop,workshopQueueSlots} from './craftingState.js';
 import {RECIPE_CATEGORIES,recipeBook,craftingPlan} from './workshopPlanner.js';
 import {formatWait} from './outpostView.js';
 import './workshopPlanner.css';

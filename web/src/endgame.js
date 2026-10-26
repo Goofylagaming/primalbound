@@ -5,7 +5,7 @@ import {missionAwayIds,missionPartyConflict} from "./sanctuaryMissions.js";
  * This local save prototype is NOT authoritative for multiplayer or paid currency.
  */
 import {settleStamina,spendStamina} from "./progression.js";
-import {equipmentStats} from "./equipment.js";
+import {equipmentStats} from "./equipmentCatalog.js";
 import {growthBonuses,isPrimeActive,effectiveGrowthStats} from "./growth.js";
 import {talentBonuses,titanPowerBonus} from "./legacySystems.js";
 import {geneBonuses,speciesIdOf,hatchlingAttackBonus} from "./geneBonuses.js";

@@ -44,6 +44,16 @@ test("import backs up previous device save and persists restored data across rel
  assert.equal(restore(JSON.parse(storage.getItem(key))).bones,88321);
 });
 
+test("import refuses to overwrite a newer save from another tab",async()=>{
+ const storage=new MemoryStorage(),key="primalbound-independent-v2";
+ const expected={...newSave(),stage:21,bones:300},newer={...newSave(),stage:22,bones:350};
+ const expectedRaw=JSON.stringify(expected),newerRaw=JSON.stringify(newer);
+ storage.setItem(key,newerRaw);
+ await assert.rejects(()=>commitGuestImport(storage,key,{...newSave(),stage:90},{expectedCurrentRaw:expectedRaw}),/newer device save/i);
+ assert.equal(storage.getItem(key),newerRaw);
+ assert.equal(storage.getItem(key+"-backup-before-import"),null);
+});
+
 test("import stops before replacing progress when the previous-save backup is not confirmed",async()=>{
  const storage=new MemoryStorage(),key="primalbound-independent-v2";
  const original=JSON.stringify(newSave()),beforeKey=key+"-backup-before-import";

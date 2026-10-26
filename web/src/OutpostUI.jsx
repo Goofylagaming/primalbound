@@ -64,7 +64,7 @@ export function OutpostSidebar({tab,save,now,open,onClose,onNavigate}) {
   </aside>
  </>;
 }
-export function OutpostHeader({tab,save,now,cloud,open,onMenu,onNavigate}) {
+export function OutpostHeader({tab,save,now,cloud,open,onMenu,onNavigate,onExport}) {
  const view=outpostView(save,now);
  const title=OUTPOST_NAV.flatMap(g=>g.items).find(x=>x[0]===tab)?.[1]||'Outpost';
  const resources=[
@@ -76,7 +76,7 @@ export function OutpostHeader({tab,save,now,cloud,open,onMenu,onNavigate}) {
   {label:'Shards',value:money(save.shards||0),Icon:Dna,to:'resources',tip:'Where to find and spend Mutation Shards'}
  ];
  return <header className="op-top">
-  <div className="op-top-line"><button className="op-menu-toggle" aria-label="Open navigation" aria-expanded={open} aria-controls="outpost-navigation" onClick={onMenu}><Menu size={22}/></button><div className="op-breadcrumb"><Compass size={17}/><span>Basecamp</span><ChevronRight size={13}/><strong>{title}</strong></div><div className="op-account"><AccountButton cloud={cloud}/></div></div>
+  <div className="op-top-line"><button className="op-menu-toggle" aria-label="Open navigation" aria-expanded={open} aria-controls="outpost-navigation" onClick={onMenu}><Menu size={22}/></button><div className="op-breadcrumb"><Compass size={17}/><span>Basecamp</span><ChevronRight size={13}/><strong>{title}</strong></div><div className="op-account"><AccountButton cloud={cloud} onExportDevice={onExport}/></div></div>
   <div className="op-resource-bar" aria-label="Player resources">{resources.map(({label,value,Icon,to,tip})=><button key={label} className={'op-resource resource-'+label.toLowerCase()} title={tip} aria-label={`${label}: ${value}. ${tip}`} onClick={()=>onNavigate(to)}><Icon size={19}/><span><small>{label}</small><strong>{value}</strong></span></button>)}</div>
  </header>;
 }

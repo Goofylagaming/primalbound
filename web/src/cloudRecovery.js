@@ -11,12 +11,27 @@ export function rememberCloudAccount(storage,id){
 }
 
 export function saveLocalAccountCopy(storage,id,save,savedAt=Date.now()){
- if(!storage||typeof id!=="string"||!SAFE_ACCOUNT_ID.test(id))return false;
+ if(!storage||typeof id!=="string"||!SAFE_ACCOUNT_ID.test(id)||!Number.isFinite(savedAt))return false;
+ const backupKey=ACCOUNT_BACKUP(id),savedAtKey=ACCOUNT_BACKUP_SAVED_AT(id);
+ let serialized,previousBackup,previousSavedAt,timestamp;
  try{
-  storage.setItem(ACCOUNT_BACKUP(id),JSON.stringify(save));
-  storage.setItem(ACCOUNT_BACKUP_SAVED_AT(id),String(Math.trunc(savedAt)));
-  return true;
+  serialized=JSON.stringify(save);
+  if(typeof serialized!=="string")return false;
+  timestamp=String(Math.trunc(savedAt));
+  previousBackup=storage.getItem(backupKey);
+  previousSavedAt=storage.getItem(savedAtKey);
  }catch{return false;}
+ const rollback=()=>{
+  try{if(previousBackup===null)storage.removeItem(backupKey);else storage.setItem(backupKey,previousBackup);}catch{}
+  try{if(previousSavedAt===null)storage.removeItem(savedAtKey);else storage.setItem(savedAtKey,previousSavedAt);}catch{}
+ };
+ try{
+  storage.setItem(backupKey,serialized);
+  if(storage.getItem(backupKey)!==serialized){rollback();return false;}
+  storage.setItem(savedAtKey,timestamp);
+  if(storage.getItem(savedAtKey)!==timestamp){rollback();return false;}
+  return true;
+ }catch{rollback();return false;}
 }
 
 export function readOfflineAccountCopy(storage){

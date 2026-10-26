@@ -7,6 +7,7 @@ class MemoryStorage{
  constructor(){this.data=new Map();}
  getItem(key){return this.data.has(key)?this.data.get(key):null;}
  setItem(key,value){this.data.set(key,String(value));}
+ removeItem(key){this.data.delete(key);}
 }
 
 test("last local account copy is found and validated after a service outage",()=>{
@@ -23,6 +24,40 @@ test("last local account copy is found and validated after a service outage",()=
 test("local account backup failures are reported without throwing",()=>{
  const storage={setItem(){throw new Error("storage quota exceeded");}};
  assert.equal(saveLocalAccountCopy(storage,"account-123",newSave(),1_800_000_000_000),false);
+});
+
+test("local account backup silently dropped writes are not reported as saved",()=>{
+ const storage=new MemoryStorage(),id="account-123",backupKey="primalbound-cloud-local-"+id;
+ const previous={...newSave(),stage:27,bones:480},next={...newSave(),stage:89,bones:2900};
+ const previousRaw=JSON.stringify(previous);
+ storage.setItem(backupKey,previousRaw);storage.setItem(backupKey+"-saved-at","1700000000000");
+ const setItem=storage.setItem.bind(storage);
+ storage.setItem=(key,value)=>{if(key===backupKey&&value===JSON.stringify(next))return;setItem(key,value);};
+ assert.equal(saveLocalAccountCopy(storage,id,next,1_800_000_000_000),false);
+ assert.equal(storage.getItem(backupKey),previousRaw);
+ assert.equal(storage.getItem(backupKey+"-saved-at"),"1700000000000");
+});
+
+test("a local account backup timestamp write failure restores the previous verified copy",()=>{
+ const storage=new MemoryStorage(),id="account-123",backupKey="primalbound-cloud-local-"+id;
+ const previous={...newSave(),stage:27,bones:480},next={...newSave(),stage:89,bones:2900};
+ const previousRaw=JSON.stringify(previous),nextTimestamp="1800000000000";
+ storage.setItem(backupKey,previousRaw);storage.setItem(backupKey+"-saved-at","1700000000000");
+ const setItem=storage.setItem.bind(storage);
+ storage.setItem=(key,value)=>{if(key===backupKey+"-saved-at"&&value===nextTimestamp)return;setItem(key,value);};
+ assert.equal(saveLocalAccountCopy(storage,id,next,Number(nextTimestamp)),false);
+ assert.equal(storage.getItem(backupKey),previousRaw);
+ assert.equal(storage.getItem(backupKey+"-saved-at"),"1700000000000");
+});
+
+test("an unconfirmed first local account backup removes its partial data",()=>{
+ const storage=new MemoryStorage(),id="account-123",backupKey="primalbound-cloud-local-"+id;
+ const next={...newSave(),stage:89,bones:2900};
+ const setItem=storage.setItem.bind(storage);
+ storage.setItem=(key,value)=>{if(key===backupKey+"-saved-at")return;setItem(key,value);};
+ assert.equal(saveLocalAccountCopy(storage,id,next,1_800_000_000_000),false);
+ assert.equal(storage.getItem(backupKey),null);
+ assert.equal(storage.getItem(backupKey+"-saved-at"),null);
 });
 
 test("offline recovery preserves the current device save and leaves the cloud copy alone",()=>{

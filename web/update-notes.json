@@ -1,14 +1,9 @@
 {
-  "title": "Dungeon Practice & Pack Comparisons — W34.0",
+  "title": "More Dungeon Runs, Less Stamina — W34.1",
   "notes": [
-    "Practise all 30 dungeons for free from Training Grounds or each dungeon card, including previews of locked routes.",
-    "Compare your current formation and up to five saved packs across 20 repeatable full-run samples each, using their existing gear and combat stats.",
-    "Rehearsals use real five-floor battles, carried Health, 20% survivor recovery and downed-companion rules. Each sample starts fresh from floor 1.",
-    "Reports show full clears, defeats, round limits, average floors cleared and the most common stopping floor to help you prepare before spending stamina.",
-    "Inspect floor reach and clear counts, Health before rest and recovered HP. Scrub the first sample's floors to review targeting and guardian warnings.",
-    "Practice spends no stamina, grants no rewards, moves no gear and leaves real dungeon crews and cargo alone. Locked previews never unlock routes.",
-    "Rehearse companions on Sanctuary Missions without recalling them. Reports remind you that they must return before a real dungeon run.",
-    "Training reports refresh when formation order or mission assignments change. Campaign and Prime Trial practice remain available beside dungeon practice."
+    "Dungeon entry costs are halved, rounded up: the original six now cost 3, 4, 5, 6, 8 and 9 stamina.",
+    "Later dungeon routes now cost 9–13 stamina. All 30 routes remain grouped by campaign tier, with their existing unlock stages and full-clear rewards.",
+    "Entry is still paid once per five-floor run. Existing dungeon saves, pending cargo and earned clears are preserved."
   ],
-  "gameplay_manifest_sha256": "9ca0afc1bd9c57cdf89da03187882868dfb3df16344c11fee9a5ea0ab0ea2be2"
+  "gameplay_manifest_sha256": "036ad78fe9d4e36c9d9d1a613841b7311569ddd6413cb11eb1d9ecaf61ad6c55"
 }

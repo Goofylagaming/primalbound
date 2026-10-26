@@ -54,10 +54,10 @@ test("mutation percentage bonuses translate into actual party combat power",()=>
  assert.ok(after>before);
  assert.equal(Math.round(mutationBonus(s.dinos.find(d=>d.id==="rex")).attack*100),113);
 });
-test("dungeon stamina costs are reduced and stay at or below 25",()=>{
- assert.deepEqual(DUNGEONS.slice(0,6).map(d=>d.stamina),[5,8,10,12,15,18]);
- assert.equal(Math.max(...DUNGEONS.map(d=>d.stamina)),25);
- assert.ok(DUNGEONS.every(d=>d.stamina>=5&&d.stamina<=25));
+test("dungeon stamina costs are reduced and stay at or below 13",()=>{
+ assert.deepEqual(DUNGEONS.slice(0,6).map(d=>d.stamina),[3,4,5,6,8,9]);
+ assert.equal(Math.max(...DUNGEONS.map(d=>d.stamina)),13);
+ assert.ok(DUNGEONS.every(d=>d.stamina>=3&&d.stamina<=13));
  assert.ok(DUNGEONS.slice(6).every((d,i,all)=>i===0||d.stamina>=all[i-1].stamina));
 });
 test("the dungeon catalog expands to thirty unique, campaign-gated routes",()=>{

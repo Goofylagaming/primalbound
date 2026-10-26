@@ -2,7 +2,6 @@ import React,{useEffect,useRef} from "react";
 import {Layers,Swords,Flame,Crown,Coins,Zap,Dna,ChevronRight,CheckCircle2,Trophy,Heart} from "lucide-react";
 import {EXPEDITION_TIERS,money,speciesForDino} from "./game.js";
 import {DUNGEONS,dungeonFloors} from "./dungeonCatalog.js";
-import {STAMINA_REGEN_MS} from "./progression.js";
 import {missionAwayIds} from "./sanctuaryMissions.js";
 import {gearDefinition} from "./equipmentCatalog.js";
 import "./dungeons.css";
@@ -21,8 +20,8 @@ export default function DungeonsPage({save,packPower,stamina,onEnter,onStartFloo
   <button className="dungeon-practice-link" onClick={()=>onPractice(d.id)}>PRACTISE FREE · COMPARE PACKS<ChevronRight size={16}/></button>
  </article>};
  return <div className="endgame">
-  <div className="page-title"><span>ANCIENT DUNGEONS · W33.0</span><h1>FIVE FLOORS. ONE EXPEDITION.</h1><p>Fight each floor with a frozen crew and loadout. Surviving companions recover 20% maximum Health between floors; downed companions stay down until the run ends.</p></div>
-  <div className="dungeon-overview"><div><Layers size={23}/><strong>30 DUNGEONS</strong><small>5 actual battles each</small></div><div><Swords size={23}/><strong>{money(packPower)} POWER</strong><small>Current active party</small></div><div><Flame size={23}/><strong>{stamina.value}/100 STAMINA</strong><small>1 / {STAMINA_REGEN_MS/60000} min · entry paid once</small></div><div><Crown size={23}/><strong>{money(save.shards||0)} SHARDS</strong><small>Full-clear reward</small></div></div>
+  <div className="page-title"><span>ANCIENT DUNGEONS · W34.1</span><h1>FIVE FLOORS. ONE EXPEDITION.</h1><p>Fight each floor with a frozen crew and loadout. Surviving companions recover 20% maximum Health between floors; downed companions stay down until the run ends.</p></div>
+  <div className="dungeon-overview"><div><Layers size={23}/><strong>30 DUNGEONS</strong><small>5 actual battles each</small></div><div><Swords size={23}/><strong>{money(packPower)} POWER</strong><small>Current active party</small></div><div><Flame size={23}/><strong>{stamina.value}/100 STAMINA</strong><small>3–13 per run · entry paid once</small></div><div><Crown size={23}/><strong>{money(save.shards||0)} SHARDS</strong><small>Full-clear reward</small></div></div>
   {active&&<section className="panel dungeon-run" ref={runRef} aria-label="Current dungeon run">
    <div className="dungeon-run-heading"><div><small>{active.status.toUpperCase()} · {active.cleared}/5 FLOORS CLEARED</small><h2>{active.dungeonName}</h2><p>{crewAway?"A crew member is away on a Sanctuary Mission. Collect or recall the mission before continuing this dungeon.":active.status==="ready"?"The guardian has fallen. Collect your full rewards and frozen gear.":active.status==="failed"?"The crew withdrew. You can collect consolation Bones for cleared floors.":active.status==="interrupted"?"The last fight was interrupted by a reload. Retreat to collect Bones from cleared floors.":"Continue when ready. Changing your active party or equipment does not change this expedition crew."}</p></div><span><Flame size={16}/> ENTRY ALREADY PAID</span></div>
    <div className="dungeon-run-floors">{active.encounters.map((e,i)=><div key={i} className={i<active.cleared?"done":i===active.cleared?"current":""}><small>FLOOR {i+1}</small><strong>{e.enemy}</strong><span>{i<active.cleared?"CLEARED":i===4?"ANCIENT GUARDIAN":i===2?"ELITE SENTINEL":"ENCOUNTER"}</span></div>)}</div>

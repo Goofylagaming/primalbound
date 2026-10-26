@@ -4,7 +4,7 @@ import {growthPercent,growthBonuses,effectiveGrowthStats} from './growth.js';
 import {geneBonuses} from './breeding.js';
 import {hatchlingAttackBonus} from './geneBonuses.js';
 import {mutationBonus} from './endgame.js';
-import {equipmentStats} from './equipment.js';
+import {equipmentStats} from './equipmentCatalog.js';
 export const SANCTUARY_PAGE_SIZE=24;
 export const SANCTUARY_FILTERS=['All','Owned','On mission','Reserve','Active pack','Recruitable','Expanded roster','Hybrids','Dinosaurs','Fliers','Oceans','Mammals','Deepwilds','Carnivore','Herbivore','Omnivore'];
 export const SANCTUARY_SORTS=['Unlock order','Name','Growth','Rarity'];

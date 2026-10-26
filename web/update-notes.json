@@ -1,10 +1,8 @@
 {
-  "title": "Hatchlings grow into stronger fighters — W26.25",
+  "title": "Faster first load — W26.26",
   "notes": [
-    "Hatched dinosaurs gain +2% Attack at each 10% Growth milestone, up to +20% at 100% Growth.",
-    "The hatchling bonus applies in battles and Sanctuary attack stats, and stacks with inherited genes.",
-    "Hatchery and Growth show each hatchling's current Attack bonus.",
-    "Existing hatchlings earn the bonus automatically from their saved Growth level; no save migration or progress reset is needed."
+    "Workshop and gear tools now load when you first use them, making the initial game download smaller.",
+    "Campaign progress, equipment, workshop orders, and existing saves continue to work as before."
   ],
-  "gameplay_manifest_sha256": "e568d9d156d5ed7f6caa864ac1cf0075396b1781d2a08578f042d2e4b9e99e33"
+  "gameplay_manifest_sha256": "024cb8fbc3a41585f04435b25af04cc250933085ce4ac5cd41b5c88d180cb645"
 }

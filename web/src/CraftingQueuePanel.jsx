@@ -1,6 +1,6 @@
 import React,{useState} from "react";
 import {Clock3,Check,X} from "lucide-react";
-import {workshopQueueView} from "./crafting.js";
+import {workshopQueueView} from "./craftingState.js";
 import {formatWait} from "./outpostView.js";
 import "./craftingQueue.css";
 export default function CraftingQueuePanel({save,now,onClaim,onCancel}){

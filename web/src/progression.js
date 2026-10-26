@@ -1,5 +1,5 @@
 import {missionAwayIds,missionPartyConflict} from "./sanctuaryMissions.js";
-import {hasMutantLootCapacity} from "./equipment.js";
+import {hasMutantLootCapacity} from "./equipmentCatalog.js";
 /** Client-side progression for the browser prototype. The eventual multiplayer backend must revalidate rewards. */
 export const STAMINA_CAP=100;
 export const STAMINA_REGEN_MS=2*60*1000;

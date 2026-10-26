@@ -5,7 +5,6 @@ import {storePackPreset,renamePackPreset,deletePackPreset,applyPackPreset,toggle
 import {observeJourney,claimJourney,pinJourney} from "./journey.js";
 import {creditWeekly,creditGatheringContracts,claimWeekly,claimAllWeekly} from "./weeklyContracts.js";
 import {collectGathering,selectGatheringActivity} from "./campSkills.js";
-import {startCrafting,collectCrafting,cancelCrafting,useCraftedTonic,setCraftingGoal} from "./crafting.js";
 import React,{lazy,useCallback,useEffect,useRef,useState} from "react";
 import {Swords,Map,Users,Pickaxe,Flame,Trophy,Menu,X,Shield,Zap,Heart,Coins,Gift,ChevronRight,ChevronLeft,Lock,CheckCircle2,Search,Download,Upload,Play,Pause,RotateCcw,Crown,Star,ArrowUpCircle,Leaf,Dna,Castle} from "lucide-react";
 import {species,art,biomes,encounters,EXPEDITION_TIERS,STAGES_PER_TIER,STAGES_PER_BIOME,campaignPosition,expeditionAscension,money,recruitCost,newSave,idleYield,speciesForDino} from "./game.js";
@@ -15,7 +14,7 @@ import {takeCampRest,brewStamina,brewReadyIn,REST_AMOUNT,BREW_AMOUNT,BREW_HERBS,
 import {forgeHybrid,recoverPastDNA,grantMutantDNA,dnaAmount} from "./genetics.js";
 import {acquireMutation,enterDungeon,mutationBonus,combatPower} from "./endgame.js";
 import {EncounterSetLoot} from "./EncounterSetLoot.jsx";
-import {equipGear,unequipGear,upgradeGear,salvageGear,awardGear,rollEncounterLoot,rollDungeonLoot,firstClearGuardianGear,hasMutantLootCapacity,equipmentStats,gearDefinition,autoEquipBest,setGearLocked} from "./equipment.js";
+import {hasMutantLootCapacity} from "./equipmentCatalog.js";
 import {growthBonuses,growthPercent,isPrimeActive,trainGrowth,trainGrowthBulk,awakenPrime,growthCost,MAX_GROWTH,PRIME_GROWTH,nextGrowthReward,effectiveGrowthStats} from "./growth.js";
 import {assignTalent,talentBonuses,talentRegen,recordMastery,claimMastery,challengeTitan,titanPowerBonus} from "./legacySystems.js";
 import {useCloudAccount} from "./cloudAccounts.js";
@@ -70,9 +69,25 @@ export default function App(){
  const [importNotice,setImportNotice]=useState(null);
  const [migrationHidden,setMigrationHidden]=useState(()=>{try{return localStorage.getItem("primalbound-migration-hint-dismissed")==="yes";}catch{return false;}});
  const fileRef=useRef(null);
+ const actionModules=useRef({equipment:null,crafting:null});
  // Guest and signed-in account backups are managed separately by useCloudAccount.
  useEffect(()=>{const timer=setInterval(()=>setTick(Date.now()),tab==="camp"?1000:5000);return()=>clearInterval(timer);},[tab]);
  const showMessage=(s)=>{setMessage(s);window.setTimeout(()=>setMessage(""),3300)};
+ const loadActionModule=async kind=>{
+  if(actionModules.current[kind])return actionModules.current[kind];
+  try{
+   const module=kind==="equipment"?await import("./equipment.js"):await import("./crafting.js");
+   actionModules.current[kind]=module;
+   return module;
+  }catch{
+   showMessage(kind==="equipment"?"Gear tools could not load. Please try again.":"Workshop tools could not load. Please try again.");
+   return null;
+  }
+ };
+ useEffect(()=>{
+  if(tab==="camp")void loadActionModule("crafting");
+  if(tab==="world"||tab==="dungeons"||tab==="equipment")void loadActionModule("equipment");
+ },[tab]);
  const party=save.dinos.filter(d=>d.owned&&save.active.includes(d.id));
  const packPower=combatPower(party,save.idle,save.inventory,save.titans)*expeditionAscension(save.stage);
  const owned=save.dinos.filter(d=>d.owned).length;
@@ -186,50 +201,59 @@ export default function App(){
   setSave(previous=>{const result=awakenPrime(previous,id);return result.ok?result.save:previous;});
   showMessage("PRIME AWAKENED! Permanent evolution unlocked.");
  }
- function sweepStage(runs){
-  const now=Date.now(),result=repeatStage(save,current,runs,now);
-  const drops=result.ok?rollEncounterLoot(current,runs):[];
+ async function sweepStage(runs){
+  const now=Date.now();
+  const gear=await loadActionModule("equipment");
+  if(!gear)return;
+  const result=repeatStage(save,current,runs,now);
+  const drops=result.ok?gear.rollEncounterLoot(current,runs):[];
   if(!result.ok){showMessage(result.reason);return;}
   setSave(previous=>{
     const applied=repeatStage(previous,current,runs,now);
-    return applied.ok?creditWeekly({...recordMastery(awardGear(applied.save,drops),biomes[current.biome].id,runs),daily:creditDaily(previous.daily,{wins:runs,sweeps:runs})},{type:"battle",count:runs,biome:current.biome,mutant:!!current.mutation},now):previous;
+    return applied.ok?creditWeekly({...recordMastery(gear.awardGear(applied.save,drops),biomes[current.biome].id,runs),daily:creditDaily(previous.daily,{wins:runs,sweeps:runs})},{type:"battle",count:runs,biome:current.biome,mutant:!!current.mutation},now):previous;
   });
   showMessage(runs+"× CLEARED! +"+money(result.reward.bones)+" Bones"+(drops.length?" · "+drops.length+" gear drop"+(drops.length===1?"":"s"):""));
  }
- function equipToDino(dinoId,uid){
-  const outcome=equipGear(save,dinoId,uid);
+ async function equipToDino(dinoId,uid){
+  const gear=await loadActionModule("equipment");if(!gear)return;
+  const outcome=gear.equipGear(save,dinoId,uid);
   if(!outcome.ok){showMessage(outcome.reason);return;}
-  setSave(previous=>{const latest=equipGear(previous,dinoId,uid);return latest.ok?latest.save:previous;});
+  setSave(previous=>{const latest=gear.equipGear(previous,dinoId,uid);return latest.ok?latest.save:previous;});
   showMessage("Equipment successfully fitted!");
  }
- function autoEquip(dinoIds){
-  const result=autoEquipBest(save,dinoIds);
+ async function autoEquip(dinoIds){
+  const gear=await loadActionModule("equipment");if(!gear)return;
+  const result=gear.autoEquipBest(save,dinoIds);
   if(!result.ok){showMessage(result.reason);return;}
-  setSave(prev=>{const latest=autoEquipBest(prev,dinoIds);return latest.ok?latest.save:prev;});
+  setSave(prev=>{const latest=gear.autoEquipBest(prev,dinoIds);return latest.ok?latest.save:prev;});
   showMessage("AUTO EQUIP: "+result.equipped+" equipment slot"+(result.equipped===1?"":"s")+" improved!");
  }
- function removeFromDino(dinoId,slot){
-  const outcome=unequipGear(save,dinoId,slot);
+ async function removeFromDino(dinoId,slot){
+  const gear=await loadActionModule("equipment");if(!gear)return;
+  const outcome=gear.unequipGear(save,dinoId,slot);
   if(!outcome.ok){showMessage(outcome.reason);return;}
-  setSave(previous=>{const latest=unequipGear(previous,dinoId,slot);return latest.ok?latest.save:previous;});
+  setSave(previous=>{const latest=gear.unequipGear(previous,dinoId,slot);return latest.ok?latest.save:previous;});
   showMessage("Item returned to inventory.");
  }
- function upgradeItem(uid){
-  const outcome=upgradeGear(save,uid);
+ async function upgradeItem(uid){
+  const gear=await loadActionModule("equipment");if(!gear)return;
+  const outcome=gear.upgradeGear(save,uid);
   if(!outcome.ok){showMessage(outcome.reason);return;}
-  setSave(previous=>{const latest=upgradeGear(previous,uid);return latest.ok?latest.save:previous;});
+  setSave(previous=>{const latest=gear.upgradeGear(previous,uid);return latest.ok?latest.save:previous;});
   showMessage("Item upgraded! +18% to base equipment stats per additional level.");
  }
- function lockItem(uid,locked){
-  const outcome=setGearLocked(save,uid,locked);
+ async function lockItem(uid,locked){
+  const gear=await loadActionModule("equipment");if(!gear)return;
+  const outcome=gear.setGearLocked(save,uid,locked);
   if(!outcome.ok){showMessage(outcome.reason);return;}
-  setSave(previous=>{const next=setGearLocked(previous,uid,locked);return next.ok?next.save:previous;});
+  setSave(previous=>{const next=gear.setGearLocked(previous,uid,locked);return next.ok?next.save:previous;});
   showMessage(locked?"Item locked — protected from breakdown.":"Item unlocked.");
  }
- function salvageItem(uid){
-  const outcome=salvageGear(save,uid);
+ async function salvageItem(uid){
+  const gear=await loadActionModule("equipment");if(!gear)return;
+  const outcome=gear.salvageGear(save,uid);
   if(!outcome.ok){showMessage(outcome.reason);return;}
-  setSave(previous=>{const latest=salvageGear(previous,uid);return latest.ok?latest.save:previous;});
+  setSave(previous=>{const latest=gear.salvageGear(previous,uid);return latest.ok?latest.save:previous;});
   showMessage("Salvaged: +"+outcome.reward.stones+" Stone, +"+outcome.reward.bones+" Bones.");
  }
  function investTalent(dinoId,branchId){
@@ -308,7 +332,8 @@ export default function App(){
   showMessage(outcome.hybrid.species+" evolved!");
  }
  function recoverEnergy(kind){
-  const operation=kind==="rest"?takeCampRest:save.workshop?.tonics>0?useCraftedTonic:brewStamina;
+  if(kind==="brew"&&save.workshop?.tonics>0){drinkStoredTonic();return;}
+  const operation=kind==="rest"?takeCampRest:brewStamina;
   const result=operation(save,Date.now());
   if(!result.ok){showMessage(result.reason);return;}
   setSave(prev=>{const next=operation(prev,Date.now());return next.ok?next.save:prev;});
@@ -334,18 +359,21 @@ export default function App(){
    setSave(current=>{const latest=acquireMutation(current,dinoId,traitId,species);return latest.ok?latest.save:current;});
    showMessage(outcome.mutation.name+" successfully evolved!");
  }
- function enterChallenge(dungeonId){
-   const outcome=enterDungeon(save,dungeonId,packPower,Date.now());
-    const loot=outcome.ok?rollDungeonLoot(outcome.challenge,outcome.victory,Math.random,Date.now(),Math.max(0,save.stage-1)):[];
+ async function enterChallenge(dungeonId){
+   const now=Date.now();
+   const gear=await loadActionModule("equipment");if(!gear)return;
+   const outcome=enterDungeon(save,dungeonId,packPower,now);
+    const loot=outcome.ok?gear.rollDungeonLoot(outcome.challenge,outcome.victory,Math.random,now,Math.max(0,save.stage-1)):[];
    if(!outcome.ok){showMessage(outcome.reason);return outcome;}
-   setSave(current=>{const latest=enterDungeon(current,dungeonId,packPower,Date.now());return latest.ok?awardGear(latest.save,loot):current;});
+   setSave(current=>{const latest=enterDungeon(current,dungeonId,packPower,now);return latest.ok?gear.awardGear(latest.save,loot):current;});
    showMessage(outcome.victory?"Ancient guardian defeated!"+(loot.length?" Gear found!":""):"Your pack reached floor "+outcome.floorsCleared+"/5.");
     outcome.loot=loot;
    return outcome;
  }
- function startBattle(index,autoFromVictory=false){
+ async function startBattle(index,autoFromVictory=false){
   if(!Number.isInteger(index)||index<1||index>encounters.length||(index>save.stage&&!autoFromVictory)){showMessage("Clear the previous stage first");return;}
   if(!hasMutantLootCapacity(save,encounters[index-1])){showMessage("Free gear space before this mutant fight: two slots for a first clear, one for a replay. Your set drops need room.");return;}
+  if(!await loadActionModule("equipment"))return;
   try{setCombat(createBattle(encounters[index-1],party,save));setPaused(false);}
   catch(error){showMessage(error.message||"Unable to start battle");}
  }
@@ -356,20 +384,22 @@ export default function App(){
    const progressed=advanceBattle(combat,e);
    const won=progressed.ended&&progressed.victory,lost=progressed.ended&&!progressed.victory;
    if(won){
+    const gear=actionModules.current.equipment;
+    if(!gear){showMessage("Gear rewards are not ready. Please restart this fight.");setCombat({...progressed,autoNext:null});return;}
     const completedAt=Date.now();
     const next=encounters[combat.index];
     const nextAuto=autoJourneyNext(combat.index,save.stage,next,packPower,save.autoAdvance,save.autoMode);
     const firstClear=e.global>=save.stage;
-    const drops=[...rollEncounterLoot(e,1),...(firstClear?firstClearGuardianGear(e):[])];
+    const drops=[...gear.rollEncounterLoot(e,1),...(firstClear?gear.firstClearGuardianGear(e):[])];
     const reward=firstClear?e.firstClear:{bones:0,essence:0,shards:0};
     const lines=[...progressed.feed];
     if(firstClear&&e.mutation)lines.push("DNA RESEARCH: +"+dnaAmount(e)+" fragments (first clear only)");
     if(firstClear&&e.boss)lines.push("FIRST CLEAR BONUS: +"+money(reward.bones)+" Bones, +"+reward.essence+" Prime, +"+reward.shards+" Shards");
-    if(drops.length)lines.push("Found "+drops.map(x=>gearDefinition(x.baseId)?.name).join(", ")+"!");
+    if(drops.length)lines.push("Found "+drops.map(x=>gear.gearDefinition(x.baseId)?.name).join(", ")+"!");
     if(nextAuto)lines.push("Auto-advance: next stage ready!");
     setSave(prev=>{
      const first=e.global>=prev.stage,bonus=first?e.firstClear:{bones:0,essence:0,shards:0};
-     const rewardSave=awardGear({...prev,wins:prev.wins+1,stage:Math.max(prev.stage,e.global+1),
+     const rewardSave=gear.awardGear({...prev,wins:prev.wins+1,stage:Math.max(prev.stage,e.global+1),
       bones:prev.bones+e.reward+bonus.bones,essence:prev.essence+e.essence+bonus.essence,
       shards:(prev.shards||0)+e.shards+bonus.shards,daily:creditDaily(prev.daily,{wins:1})},drops);
      const dna=first?grantMutantDNA(rewardSave,e):{ok:false};
@@ -398,11 +428,29 @@ export default function App(){
  function buildFacility(operation){if(combat){showMessage("Close the battle before building.");return;}applyCampOperation(operation,r=>r.facility.name+" upgraded to tier "+r.level+".");}
  function claimIdle(){const now=Date.now();applyCampOperation(s=>creditGatheringContracts(s,collectGathering(s,now),now),r=>"Collected "+r.preview.cycles+" cycles · +"+r.preview.xp+" skill XP.");}
  function chooseActivity(id){const now=Date.now();applyCampOperation(s=>creditGatheringContracts(s,selectGatheringActivity(s,id,now),now),()=>"Gathering assigned. Earned supplies and partial progress kept.");}
- function queueCraft(id,quantity,review=null){const now=Date.now(),serial=save.workshop?.serial??0;applyCampOperation(s=>startCrafting(s,id,quantity,now,serial,review),r=>"Queued "+r.job.quantity+" × "+r.quote.recipe.name+". Materials reserved now.");}
- function trackCraft(id,quantity){applyCampOperation(s=>setCraftingGoal(s,id,quantity),()=>id?"Crafting goal tracked. No materials reserved.":"Crafting goal cleared.");}
- function claimCraft(id){const now=Date.now();applyCampOperation(s=>{const result=collectCrafting(s,id,now);return result.ok?{...result,save:creditWeekly(result.save,{type:"craft",count:result.quantity,completedAt:result.completedAt},now)}:result;},r=>"Collected "+r.quantity+" × "+r.recipe.name+" · +"+r.xp+" Crafting XP.");}
- function cancelCraft(id){applyCampOperation(s=>cancelCrafting(s,id),()=>"Order cancelled. All reserved materials returned; no XP granted.");}
- function drinkStoredTonic(){const now=Date.now();applyCampOperation(s=>useCraftedTonic(s,now),r=>"Stored tonic used: +"+r.gained+" stamina.");}
+ async function queueCraft(id,quantity,review=null){
+  const now=Date.now(),serial=save.workshop?.serial??0;
+  const crafting=await loadActionModule("crafting");if(!crafting)return;
+  applyCampOperation(s=>crafting.startCrafting(s,id,quantity,now,serial,review),r=>"Queued "+r.job.quantity+" × "+r.quote.recipe.name+". Materials reserved now.");
+ }
+ async function trackCraft(id,quantity){
+  const crafting=await loadActionModule("crafting");if(!crafting)return;
+  applyCampOperation(s=>crafting.setCraftingGoal(s,id,quantity),()=>id?"Crafting goal tracked. No materials reserved.":"Crafting goal cleared.");
+ }
+ async function claimCraft(id){
+  const now=Date.now();
+  const crafting=await loadActionModule("crafting");if(!crafting)return;
+  applyCampOperation(s=>{const result=crafting.collectCrafting(s,id,now);return result.ok?{...result,save:creditWeekly(result.save,{type:"craft",count:result.quantity,completedAt:result.completedAt},now)}:result;},r=>"Collected "+r.quantity+" × "+r.recipe.name+" · +"+r.xp+" Crafting XP.");
+ }
+ async function cancelCraft(id){
+  const crafting=await loadActionModule("crafting");if(!crafting)return;
+  applyCampOperation(s=>crafting.cancelCrafting(s,id),()=>"Order cancelled. All reserved materials returned; no XP granted.");
+ }
+ async function drinkStoredTonic(){
+  const now=Date.now();
+  const crafting=await loadActionModule("crafting");if(!crafting)return;
+  applyCampOperation(s=>crafting.useCraftedTonic(s,now),r=>"Stored tonic used: +"+r.gained+" stamina.");
+ }
   function exportSave(){const filename="primalbound-device-save.json",contents=JSON.stringify({...save,exportedAt:new Date().toISOString()},null,2);const blob=new Blob([contents],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);return filename;}
  function downloadRecoveryCopy(raw,filename){
   if(typeof raw!=="string")return false;

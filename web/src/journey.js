@@ -3,7 +3,7 @@
  */
 import {growthPercent,isPrimeActive} from './growth.js';
 import {SKILLS,skillProgress} from './campSkills.js';
-import {equipmentSetBonuses,gearDefinition} from './equipment.js';
+import {equipmentSetBonuses,gearDefinition} from './equipmentCatalog.js';
 
 export const JOURNEY_CHAPTERS=[
  {id:'frontier',name:'Into the Wilds',icon:'Compass',description:'Make your mark across all ten expeditions.'},

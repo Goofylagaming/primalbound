@@ -3,7 +3,7 @@ import {gatheringPreview,skillProgress,masteryProgress} from './campSkills.js';
 import {biomes, campaignPosition, encounters, idleYield, STAGES_PER_TIER} from './game.js';
 import {DAILY_MISSIONS, dailyForNow, settleStamina, staminaNextIn, STAMINA_CAP} from './progression.js';
 import {BREW_BONES, BREW_HERBS, brewReadyIn} from './staminaRecovery.js';
-import {inventoryCapacity} from './equipment.js';
+import {inventoryCapacity} from './equipmentCatalog.js';
 
 export const OUTPOST_NAV = [
  {label:'Fieldwork', items:[['overview','Outpost','LayoutDashboard'],['world','Expedition','Compass'],['training','Training Grounds','Target'],['camp','Homestead','Pickaxe'],['contracts','Field Contracts','CalendarDays'],['resources','Resource Guide','BookOpen'],['dungeons','Dungeons','Castle'],['hunts','Titan Hunts','Swords']]},

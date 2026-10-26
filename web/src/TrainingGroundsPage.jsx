@@ -4,6 +4,7 @@ import {biomes,encounters,money} from './game.js';
 import Portrait from './CreaturePortrait.jsx';
 import {setsForBoss} from './equipmentSets.js';
 import {TRAINING_TRIALS,TRAINING_ROUND_CAP,trainingEncounter,trainingPacks,trainingStateKey,trainingShortcuts,prepareTraining,runTraining,trainingMechanics} from './trainingGrounds.js';
+import {PRIME_TRIALS,primeTrialBoard,primeTrialEncounter} from './primeTrials.js';
 import './trainingGrounds.css';
 const percent=n=>`${Math.max(0,Math.min(100,n)).toFixed(1)}%`;
 function Meter({value,label,enemy=false}){
@@ -13,24 +14,26 @@ function PackPreview({pack}){
  if(!pack)return <p className="tg-note">Select a recruited pack to see its battle statistics.</p>;
  return <><div className="tg-pack-grid">{pack.initial.units.map(u=><article className="tg-unit" key={u.id}><Portrait id={u.speciesId} name={u.name} prime={u.prime}/><div><small>{u.role}</small><h3>{u.name}</h3><span><Swords size={12}/>{money(u.attack)} ATK <Heart size={12}/>{money(u.max)} HP</span></div>{u.setBonus.sets.some(s=>s.count>=2)&&<p><Layers size={12}/>{u.setBonus.sets.filter(s=>s.count>=2).map(s=>s.name+' '+s.count+'/3').join(' · ')}</p>}</article>)}</div><div className="tg-synergies">{pack.initial.synergies.length?pack.initial.synergies.map(s=><span key={s.id} title={s.description}><Check size={13}/>{s.name}</span>):<span>No team synergy active</span>}</div><p className="tg-note">These are combat stats, not Sanctuary stats. Current equipment, growth, talents, camp upgrades and expedition ascension are included. No gear is moved.</p></>;
 }
-export default function TrainingGroundsPage({save,initialStage,onInspect,onNavigate}){
- const [stage,setStage]=useState(()=>trainingEncounter(initialStage)?initialStage:trainingShortcuts(save).frontier);
+export default function TrainingGroundsPage({save,initialStage,initialTrialId,onInspect,onNavigate}){
+ const initialTrial=PRIME_TRIALS.find(trial=>trial.id===initialTrialId)||null;
+ const [trialId,setTrialId]=useState(initialTrial?.id||null);
+ const [stage,setStage]=useState(()=>initialTrial?.sourceStage||(trainingEncounter(initialStage)?initialStage:trainingShortcuts(save).frontier));
  const [draft,setDraft]=useState(String(stage)),[packId,setPackId]=useState('current');
  const [result,setResult]=useState(null),[progress,setProgress]=useState(null),[error,setError]=useState('');
  const [reportId,setReportId]=useState('current'),[round,setRound]=useState(0),[playing,setPlaying]=useState(false);
  const request=useRef(null);
  const fingerprint=useMemo(()=>trainingStateKey(save),[save]);
  const packs=useMemo(()=>trainingPacks(save),[save]),shortcuts=trainingShortcuts(save);
- const preview=useMemo(()=>prepareTraining(save,stage,packId),[save,stage,packId]);
- const encounter=trainingEncounter(stage),tier=Math.floor((stage-1)/1000),biome=Math.floor((stage-1)%1000/50);
+ const preview=useMemo(()=>prepareTraining(save,stage,packId,trialId),[save,stage,packId,trialId]);
+ const encounter=trialId?primeTrialEncounter(trialId,encounters):trainingEncounter(stage),tier=Math.floor((stage-1)/1000),biome=Math.floor((stage-1)%1000/50);
  const chapter=useMemo(()=>encounters.slice(tier*1000+biome*50,tier*1000+biome*50+50),[tier,biome]);
  const report=result?.reports.find(r=>r.id===reportId)||result?.reports[0],replay=report?.example.replay||[];
  const currentFrame=replay[Math.min(round,Math.max(0,replay.length-1))];
- const locked=stage>save.stage,loot=setsForBoss(encounter.mutation?.id);
+ const locked=trialId?!primeTrialBoard(save).find(item=>item.id===trialId)?.unlocked:stage>save.stage,loot=setsForBoss(encounter.mutation?.id);
  useEffect(()=>{
   request.current?.abort();setResult(null);setProgress(null);setPlaying(false);setRound(0);setError('');
   return()=>request.current?.abort();
- },[fingerprint,stage,packId]);
+ },[fingerprint,stage,packId,trialId]);
  useEffect(()=>{
   if(!playing)return;
   const timer=setInterval(()=>setRound(r=>Math.min(r+1,replay.length-1)),600);
@@ -39,11 +42,17 @@ export default function TrainingGroundsPage({save,initialStage,onInspect,onNavig
  useEffect(()=>{if(round>=replay.length-1)setPlaying(false);},[round,replay.length]);
  function selectStage(value){
   if(!trainingEncounter(value)){setError('Enter a whole stage number from 1 to 10,000.');return;}
-  setStage(value);setDraft(String(value));setError('');
+  setTrialId(null);setStage(value);setDraft(String(value));setError('');
+ }
+ function selectTrial(value){
+  const trial=PRIME_TRIALS.find(item=>item.id===value);
+  setTrialId(trial?.id||null);
+  if(trial){setStage(trial.sourceStage);setDraft(String(trial.sourceStage));}
+  setError('');
  }
  async function start(compare=false){
   request.current?.abort();const controller=new AbortController();request.current=controller;
-  const plan=prepareTraining(save,stage,compare?'all':packId);
+  const plan=prepareTraining(save,stage,compare?'all':packId,trialId);
   if(!plan.ok){setError(plan.reason);return;}
   setResult(null);setError('');setPlaying(false);setRound(0);setProgress({done:0,total:plan.packs.length*TRAINING_TRIALS,pack:plan.packs[0].name});
   try{
@@ -59,12 +68,13 @@ export default function TrainingGroundsPage({save,initialStage,onInspect,onNavig
   <div className="tg-layout"><section className="tg-panel tg-setup" aria-label="Practice setup">
    <div className="tg-panel-heading"><h2><Compass size={18}/>Choose an encounter</h2><span>{locked?'LOCKED · PRACTICE ONLY':stage<save.stage?'CLEARED ENCOUNTER':'CURRENT FRONTIER'}</span></div>
    <div className="tg-shortcuts"><button onClick={()=>selectStage(shortcuts.frontier)}>Current frontier</button><button disabled={!shortcuts.guardian} onClick={()=>selectStage(shortcuts.guardian)}>Next guardian</button><button disabled={!shortcuts.mutant} onClick={()=>selectStage(shortcuts.mutant)}>Next mutant</button></div>
-   <form className="tg-stage-form" onSubmit={e=>{e.preventDefault();selectStage(Number(draft));}}><label>Global stage<input aria-label="Practice stage" type="number" min="1" max="10000" step="1" value={draft} onChange={e=>setDraft(e.target.value)}/></label><button className="tg-button" type="submit">View stage<ChevronRight size={14}/></button></form>
-   <div className="tg-selectors"><label>Expedition<select aria-label="Practice expedition" value={tier} onChange={e=>selectStage(Number(e.target.value)*1000+biome*50+encounter.level)}>{Array.from({length:10},(_,i)=><option key={i} value={i}>Tier {i+1}</option>)}</select></label><label>Biome<select aria-label="Practice biome" value={biome} onChange={e=>selectStage(tier*1000+Number(e.target.value)*50+encounter.level)}>{biomes.map((b,i)=><option key={b.id} value={i}>{b.name}</option>)}</select></label><label className="tg-encounter-select">Encounter<select aria-label="Practice encounter" value={stage} onChange={e=>selectStage(Number(e.target.value))}>{chapter.map(e=><option key={e.global} value={e.global}>{e.global} · {e.enemy}{e.mutation?' · MUTANT':e.boss?' · GUARDIAN':''}</option>)}</select></label></div>
-   <section className="tg-opponent"><div><small>STAGE {money(stage)} · {encounter.mutation?'GENETIC ANOMALY':encounter.boss?'GUARDIAN':'WILD ENCOUNTER'}</small><h3>{encounter.enemy.replace(/^THE /,'')}</h3><p>{biomes[biome].name} · Tier {tier+1} · {money(encounter.power)} threat</p></div>{locked?<Lock size={23}/>:<Swords size={23}/>}</section>
+   <label className="tg-pack-select">Practice target<select aria-label="Practice target" value={trialId||'campaign'} onChange={e=>e.target.value==='campaign'?selectTrial(''):selectTrial(e.target.value)}><option value="campaign">Campaign encounter</option>{PRIME_TRIALS.map(trial=><option key={trial.id} value={trial.id}>Prime Trial {trial.rank} · {trial.name}</option>)}</select></label>
+   {!trialId&&<form className="tg-stage-form" onSubmit={e=>{e.preventDefault();selectStage(Number(draft));}}><label>Global stage<input aria-label="Practice stage" type="number" min="1" max="10000" step="1" value={draft} onChange={e=>setDraft(e.target.value)}/></label><button className="tg-button" type="submit">View stage<ChevronRight size={14}/></button></form>}
+   {!trialId&&<div className="tg-selectors"><label>Expedition<select aria-label="Practice expedition" value={tier} onChange={e=>selectStage(Number(e.target.value)*1000+biome*50+encounter.level)}>{Array.from({length:10},(_,i)=><option key={i} value={i}>Tier {i+1}</option>)}</select></label><label>Biome<select aria-label="Practice biome" value={biome} onChange={e=>selectStage(tier*1000+Number(e.target.value)*50+encounter.level)}>{biomes.map((b,i)=><option key={b.id} value={i}>{b.name}</option>)}</select></label><label className="tg-encounter-select">Encounter<select aria-label="Practice encounter" value={stage} onChange={e=>selectStage(Number(e.target.value))}>{chapter.map(e=><option key={e.global} value={e.global}>{e.global} · {e.enemy}{e.mutation?' · MUTANT':e.boss?' · GUARDIAN':''}</option>)}</select></label></div>}
+   <section className="tg-opponent"><div><small>{trialId?'PRIME TRIAL RANK '+encounter.primeTrial.rank:'STAGE '+money(stage)+' · '+(encounter.mutation?'GENETIC ANOMALY':encounter.boss?'GUARDIAN':'WILD ENCOUNTER')}</small><h3>{encounter.enemy.replace(/^THE /,'')}</h3><p>{biomes[biome].name} · Tier {tier+1} · {money(encounter.power)} base threat</p></div>{locked?<Lock size={23}/>:<Swords size={23}/>}</section>
    <div className="tg-mechanics"><h3><Info size={15}/>Know the threat</h3>{trainingMechanics(encounter).map(text=><p key={text}>{text}</p>)}</div>
    {loot.length>0&&<p className="tg-loot"><Layers size={14}/><span><b>Real campaign loot:</b> Tier {tier+1} {loot.map(s=>s.name).join(' or ')} set pieces. Practice awards none.</span></p>}
-   <button className="tg-button wide" onClick={()=>onInspect(stage)}>{locked?'Preview in Expedition':'Open in Expedition'}<ArrowUpRight size={15}/></button>
+   <button className="tg-button wide" onClick={()=>trialId?onNavigate('forge'):onInspect(stage)}>{trialId?'View Prime Forge board':locked?'Preview in Expedition':'Open in Expedition'}<ArrowUpRight size={15}/></button>
   </section>
   <section className="tg-panel tg-formation" aria-label="Pack selection"><div className="tg-panel-heading"><h2><Users size={18}/>Choose your formation</h2><button className="tg-link" onClick={()=>onNavigate('roster')}>Saved packs<ArrowUpRight size={14}/></button></div>
    <label className="tg-pack-select">Practice pack<select aria-label="Practice pack" value={packs.some(p=>p.id===packId)?packId:''} onChange={e=>setPackId(e.target.value)}>{!packs.some(p=>p.id===packId)&&<option value="">Saved pack removed</option>}{packs.map(p=><option value={p.id} key={p.id}>{p.name}{p.available?'':' · unavailable'}</option>)}</select></label>

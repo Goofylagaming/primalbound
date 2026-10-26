@@ -21,4 +21,6 @@ for(const screen of ['AccountPanel','SanctuaryPage','CampPage','EquipmentPage','
  const item=Object.entries(manifest).find(([key])=>key.endsWith('/'+screen+'.jsx'));
  if(!item||startup.has(item[0]))throw new Error(screen+' is no longer an on-demand activity.');
 }
+const combat=Object.entries(manifest).find(([key])=>key.endsWith('/combatV2.js'));
+if(!combat||!combat[1].isDynamicEntry||startup.has(combat[0]))throw new Error('Combat calculations are no longer loaded on demand.');
 console.log('BUNDLE BUDGET PASS',JSON.stringify(report));

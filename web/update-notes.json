@@ -5,5 +5,5 @@
     "Cloud sync status stays separate, and the account panel points to a downloadable save backup when local recovery storage is unavailable.",
     "Each save now writes its local account copy once before cloud autosync; current cloud and device saves are unchanged."
   ],
-  "gameplay_manifest_sha256": "3baec249492803087c3a791bb188c6d4b6142457c4ea06bfdcb27df0dc3f51b6"
+  "gameplay_manifest_sha256": "b9814a7b32f6eec4c35ea247d0a8d2adb700a96576adad6e685e8e69110ebf46"
 }

@@ -21,7 +21,7 @@ export function AccountButton({cloud}){
    <a href={CLOUD_PREVIEW_URL} target="_blank" rel="noopener noreferrer">Open cloud game <ExternalLink size={13}/></a>
   </div>
  </details>;
- return <button className="account-launch" title={cloud.localBackupWarning||(cloud.user?status.detail:undefined)} aria-label={cloud.localBackupWarning?"Player account. "+cloud.localBackupWarning:undefined} onClick={()=>cloud.setOpen(true)}>
-  {cloud.user?<>{cloud.localBackupWarning?<AlertTriangle size={15}/>:<UserRound size={15}/>} {cloud.user.username} <small className={cloud.localBackupWarning?"account-backup-warning":undefined}>{cloud.localBackupWarning?"BACKUP ISSUE":status.badge}</small></>:<><Cloud size={16}/> PLAYER ACCOUNT</>}
+ return <button className="account-launch" title={cloud.localBackupWarning?status.detail+". "+cloud.localBackupWarning:(cloud.user?status.detail:undefined)} aria-label={cloud.localBackupWarning?"Player account. "+status.detail+". "+cloud.localBackupWarning:undefined} onClick={()=>cloud.setOpen(true)}>
+  {cloud.user?<><UserRound size={15}/> {cloud.user.username} <small>{status.badge}</small>{cloud.localBackupWarning&&<><AlertTriangle size={14}/><small className="account-backup-warning">BACKUP</small></>}</>:<><Cloud size={16}/> PLAYER ACCOUNT</>}
  </button>;
 }

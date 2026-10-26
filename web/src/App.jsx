@@ -8,7 +8,7 @@ import {collectGathering,selectGatheringActivity} from "./campSkills.js";
 import {startCrafting,collectCrafting,cancelCrafting,useCraftedTonic,setCraftingGoal} from "./crafting.js";
 import React,{lazy,useCallback,useEffect,useRef,useState} from "react";
 import {Swords,Map,Users,Pickaxe,Flame,Trophy,Menu,X,Shield,Zap,Heart,Coins,Gift,ChevronRight,ChevronLeft,Lock,CheckCircle2,Search,Download,Upload,Play,Pause,RotateCcw,Crown,Star,ArrowUpCircle,Leaf,Dna,Castle} from "lucide-react";
-import {species,art,biomes,encounters,EXPEDITION_TIERS,STAGES_PER_TIER,STAGES_PER_BIOME,campaignPosition,expeditionAscension,money,recruitCost,newSave,restore,idleYield,speciesForDino} from "./game.js";
+import {species,art,biomes,encounters,EXPEDITION_TIERS,STAGES_PER_TIER,STAGES_PER_BIOME,campaignPosition,expeditionAscension,money,recruitCost,newSave,idleYield,speciesForDino} from "./game.js";
 import {settleStamina,staminaNextIn,repeatStage,canAutoAdvance,autoJourneyNext,DAILY_MISSIONS,dailyForNow,creditDaily,claimDaily,claimAllDaily,STAMINA_REGEN_MS,SWEEP_COUNTS} from "./progression.js";
 import {expeditionCacheForTier,expeditionCacheProgress,claimReadyExpeditionCaches,claimExpeditionCache} from "./expeditionRewards.js";
 import {takeCampRest,brewStamina,brewReadyIn,REST_AMOUNT,BREW_AMOUNT,BREW_HERBS,BREW_BONES} from "./staminaRecovery.js";
@@ -25,6 +25,7 @@ import {createBattle,advanceBattle} from "./combatV2.js";
 import {bossDifficultyFor} from "./encounterMilestones.js";
 import "./expeditionTiers.css";
 import {createDeviceBackup,inspectSaveImport,commitGuestImport} from "./saveTransfer.js";
+import {loadDeviceSave,safeLocalStorage} from "./deviceSaveRecovery.js";
 
 const BattlePresentation=lazy(()=>import("./BattlePresentation.jsx"));
 const AccountPanel=lazy(()=>import("./AccountPanel.jsx"));
@@ -45,12 +46,13 @@ const CreatureCodex=lazy(()=>import("./CreatureCodex.jsx"));
 const ResourceGuidePage=lazy(()=>import("./ResourceGuidePage.jsx"));
 
 const SAVE_KEY="primalbound-independent-v2";
-function loadSave(){try{return restore(JSON.parse(localStorage.getItem(SAVE_KEY)||"null"));}catch{return newSave();}}
 export default function App(){
- const [save,updateSave]=useState(()=>observeJourney(loadSave()));
+ const [startupSave]=useState(()=>loadDeviceSave(safeLocalStorage(),SAVE_KEY));
+ const [deviceSaveRecovery,setDeviceSaveRecovery]=useState(startupSave.recovery);
+ const [save,updateSave]=useState(()=>observeJourney(startupSave.save));
  // Record earned milestones in the same state transition as the triggering action.
  const setSave=useCallback(action=>updateSave(previous=>observeJourney(typeof action==="function"?action(previous):action)),[]);
- const cloud=useCloudAccount(save,setSave,SAVE_KEY);
+ const cloud=useCloudAccount(save,setSave,SAVE_KEY,deviceSaveRecovery);
  const [tab,setTab]=useState("overview");
  const [trainingStage,setTrainingStage]=useState(Math.min(encounters.length,save.stage));
  const [menuOpen,setMenuOpen]=useState(false);
@@ -401,6 +403,14 @@ export default function App(){
  function cancelCraft(id){applyCampOperation(s=>cancelCrafting(s,id),()=>"Order cancelled. All reserved materials returned; no XP granted.");}
  function drinkStoredTonic(){const now=Date.now();applyCampOperation(s=>useCraftedTonic(s,now),r=>"Stored tonic used: +"+r.gained+" stamina.");}
  function exportSave(){const backup=createDeviceBackup(save);const blob=new Blob([backup.contents],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=backup.filename;a.click();URL.revokeObjectURL(url);return backup.filename;}
+ function exportUnreadableSave(){
+  if(!deviceSaveRecovery||typeof deviceSaveRecovery.raw!=="string")return false;
+  const blob=new Blob([deviceSaveRecovery.raw],{type:"text/plain;charset=utf-8"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="primalbound-unreadable-save.txt";a.click();URL.revokeObjectURL(url);
+  setDeviceSaveRecovery(value=>value?{...value,downloaded:true}:null);
+  return true;
+ }
   async function importSave(event){
     const file=event.target.files?.[0];
     if(!file)return;
@@ -438,6 +448,10 @@ export default function App(){
   <OutpostSidebar tab={tab} save={save} now={tick} open={menuOpen} onClose={closeMenu} onNavigate={changeTab}/>
   <main className="main" id="outpost-content" tabIndex={-1}>
    <OutpostHeader tab={tab} save={save} now={tick} cloud={cloud} open={menuOpen} onMenu={()=>setMenuOpen(v=>!v)} onNavigate={changeTab}/>
+   {deviceSaveRecovery&&<section className="device-save-recovery" role="alert" aria-labelledby="device-save-recovery-title">
+    <div><Shield size={21}/><div><strong id="device-save-recovery-title">{typeof deviceSaveRecovery.raw==="string"?"PREVIOUS DEVICE SAVE NEEDS RECOVERY":"DEVICE SAVE STORAGE IS UNAVAILABLE"}</strong><p>{typeof deviceSaveRecovery.raw!=="string"?"The browser could not read the current save. Autosaving is paused; restore browser storage access and reload before continuing.":deviceSaveRecovery.archived?"A separate browser copy of the unreadable save was confirmed.":"A separate browser copy could not be confirmed; the original save is still untouched."} {typeof deviceSaveRecovery.raw==="string"&&"Autosaving is paused so this campaign cannot overwrite it. Download the original bytes, then you can continue with the current campaign."}</p></div></div>
+    {typeof deviceSaveRecovery.raw==="string"&&<><button type="button" onClick={exportUnreadableSave}><Download size={15}/> DOWNLOAD ORIGINAL SAVE</button><button type="button" disabled={!deviceSaveRecovery.downloaded} onClick={()=>setDeviceSaveRecovery(null)}>CONTINUE WITH CURRENT CAMPAIGN</button></>}
+   </section>}
    <ActivityBoundary key={tab} label={tab==="training"?"Training Grounds":tab==="roster"?"Sanctuary":tab==="equipment"?"Armoury":tab==="camp"?"Homestead":tab==="journal"?"Journey Journal":tab==="contracts"?"Field Contracts":tab} onHome={()=>changeTab("overview")} onExport={exportSave}>
    {tab==="overview"&&<OutpostOverview save={save} now={tick} cloud={cloud} party={party} packPower={packPower} onNavigate={changeTab} onContinue={()=>{chooseStage(Math.min(encounters.length,save.stage));changeTab("world");}} onCollect={claimIdle} onRecover={recoverEnergy} onClaimMission={claimMission} onClaimLogin={claimDailyLogin}/>}
    {tab==="resources"&&<ResourceGuidePage save={save} onNavigate={changeTab}/>}

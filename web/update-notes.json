@@ -7,5 +7,5 @@
     "Download the original Floot save from Legacy. Unsupported saves stop safely, and cloud-connected imports require signing out first.",
     "Game artwork now ships with Web instead of loading from Floot. Your existing Web progress and Prime Growth remain intact."
   ],
-  "gameplay_manifest_sha256": "5db262858fe2f3b644de7424a71775f94d2ed18de7e830a2ec6ca82d3dd49021"
+  "gameplay_manifest_sha256": "d9160d773554b4b6cfebb4d7d6bba0f7cd16cae3534af3c444d44ccd5d3e9213"
 }

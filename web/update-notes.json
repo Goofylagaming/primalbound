@@ -1,9 +1,9 @@
 {
-  "title": "Preserve older cloud recovery points — W26.11",
+  "title": "Warn when local recovery copies cannot be saved — W26.12",
   "notes": [
-    "Ordinary cloud saves now add a recovery point at most every six hours, so rapid syncs do not fill the ten history slots with near-identical saves.",
-    "Restores still preserve the save they replace, and Account History explains the new spacing.",
-    "The change leaves current saves and the existing Legacy & Saves download/restore flow intact."
+    "The account button and account panel now warn if this browser cannot confirm its separate local recovery copy.",
+    "Cloud sync status stays separate, and the account panel points to a downloadable save backup when local recovery storage is unavailable.",
+    "Each save now writes its local account copy once before cloud autosync; current cloud and device saves are unchanged."
   ],
-  "gameplay_manifest_sha256": "2326a96035675e7e071193613e68b06368b1ac5f50187e7bc1787f9a52edc22e"
+  "gameplay_manifest_sha256": "3baec249492803087c3a791bb188c6d4b6142457c4ea06bfdcb27df0dc3f51b6"
 }

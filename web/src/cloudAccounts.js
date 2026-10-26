@@ -20,17 +20,6 @@ const ACCOUNT_BACKUP=id=>"primalbound-cloud-local-"+id;
 const LOCAL_ACCOUNT_BACKUP_WARNING="This browser could not confirm a separate local recovery copy. Cloud sync may still work; download the current device save here or from Legacy & Saves for another copy.";
 const DEVICE_SAVE_WARNING="This browser could not confirm saving your current device progress. Export a copy from Legacy & Saves before closing or reloading.";
 function browserStorage(){try{return globalThis.localStorage}catch{return null}}
-async function downloadSaveBackup(data,revision){
- const {createCloudBackup}=await import("./cloudBackup.js");
- const backup=createCloudBackup(data,revision);
- const blob=new Blob([backup.contents],{type:"application/json"});
- const url=URL.createObjectURL(blob);
- const link=document.createElement("a");
- link.href=url;link.download=backup.filename;link.hidden=true;
- document.body.appendChild(link);link.click();link.remove();
- window.setTimeout(()=>URL.revokeObjectURL(url),1000);
- return backup;
-}
 export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=null){
  const latestSave=useRef(save);latestSave.current=save;
  const [availability,setAvailability]=useState("checking");
@@ -52,6 +41,9 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
  const lastPayload=useRef("");
  const queue=useRef(null);
  const sending=useRef(false);
+ const flushTask=useRef(null);
+ const autosaveTimer=useRef(null);
+ const restorePhase=useRef("idle");
  const connectedRef=useRef(false);
  const currentUser=useRef(null);
  const loading=useRef(false);
@@ -64,33 +56,12 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
  }
 
  async function downloadCloudBackup(){
-  if(!user){setError("Sign in before downloading a cloud backup.");return false;}
-  try{
-   const record=await request("/api/cloud-save");
-   if(!record?.data)throw new Error("This account does not have a saved cloud copy yet.");
-   const backup=await downloadSaveBackup(record.data,record.revision);
-   setError("");
-   return {revision:backup.revision,updatedAt:record.updatedAt||null};
-  }catch(err){
-   if(err.status===401){connectedRef.current=false;setConnected(false);setUser(null);currentUser.current=null;setCloudRecord(null);}
-   setError(err.message||"The saved cloud copy could not be downloaded.");
-   return false;
-  }
+  const {downloadCloudSave}=await import("./cloudRevisionDownload.js");
+  return downloadCloudSave({user,request,onUnauthorized:()=>{connectedRef.current=false;setConnected(false);setUser(null);currentUser.current=null;setCloudRecord(null);},setError});
  }
  async function downloadRevisionBackup(backupRevision){
-  if(!user||!connected){setError("Sign in and connect your progress before downloading a cloud backup.");return false;}
-  if(!Number.isSafeInteger(backupRevision)||backupRevision<1){setError("That cloud backup revision is invalid.");return false;}
-  try{
-   const record=await request("/api/cloud-save/history/"+backupRevision);
-   if(!record?.data||record.revision!==backupRevision)throw new Error("That cloud backup is no longer available.");
-   const backup=await downloadSaveBackup(record.data,record.revision);
-   setError("");
-   return {revision:backup.revision};
-  }catch(err){
-   if(err.status===401){connectedRef.current=false;setConnected(false);setUser(null);currentUser.current=null;setCloudRecord(null);}
-   setError(err.message||"The cloud backup could not be downloaded.");
-   return false;
-  }
+  const {downloadCloudRevision}=await import("./cloudRevisionDownload.js");
+  return downloadCloudRevision(backupRevision,{user,connected,request,onUnauthorized:()=>{connectedRef.current=false;setConnected(false);setUser(null);currentUser.current=null;setCloudRecord(null);},setError});
  }
  async function refreshRecord(){
   const result=await request("/api/cloud-save");
@@ -161,6 +132,7 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
  async function loadDeviceBackup(){if(!user)return false;return restoreLocalBackup(ACCOUNT_BACKUP(user.id));}
  async function restoreOfflineAccountCopy(){if(!offlineAccountCopy)return false;return restoreLocalBackup(offlineAccountCopy.key,offlineAccountCopy.raw,true);}
  async function submit(mode,username,password){
+   if(restorePhase.current!=="idle")return false;
   setError("");loading.current=true;
   try{
    const result=await request(mode==="register"?"/api/auth/register":"/api/auth/login",{method:"POST",body:{username,password}});
@@ -176,6 +148,7 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
   finally{loading.current=false;}
  }
  async function loadRemote(){
+  if(restorePhase.current!=="idle")return false;
   if(deviceSaveRecovery){setError("Download the unreadable device save and continue before switching to cloud progress.");return false;}
   if(!cloudRecord?.data){setError("No cloud save exists yet. Upload this device's save instead.");return false;}
   const loaded=restore(cloudRecord.data);
@@ -191,6 +164,7 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
   return true;
  }
  async function uploadDevice(){
+  if(restorePhase.current!=="idle")return false;
   if(deviceSaveRecovery){setError("Download the unreadable device save and continue before uploading this campaign.");return false;}
   if(!user)return false;
   if(cloudRecord?.data&&!window.confirm("Replace this account's existing cloud progress with the current device's save? Export a backup first if unsure."))return false;
@@ -207,49 +181,43 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
    return true;
   }catch(err){setSync("error");setError(err.message);if(err.status===409)await refreshRecord().catch(()=>{});return false;}
  }
- async function flush(){
-  if(sending.current||!connectedRef.current||!currentUser.current)return;
-  sending.current=true;
-  try{
-   while(queue.current&&connectedRef.current){
-    const entry=queue.current;queue.current=null;
-    if(entry.payload===lastPayload.current)continue;
-    setSync("saving");
-    try{
-     const response=await request("/api/cloud-save",{method:"PUT",body:{revision:revision.current,data:entry.data}});
-     revision.current=response.revision;
-     lastPayload.current=entry.payload;
-     setLastSynced(response.updatedAt||new Date().toISOString());
-     setSync("saved");setError("");
-    }catch(err){
-     setSync("error");setError(err.message);
-     if(err.status===409||err.status===401){
-      connectedRef.current=false;setConnected(false);setOpen(true);
-      if(err.status===409)await refreshRecord().catch(()=>{});
-      if(err.status===401){setUser(null);currentUser.current=null;}
-     }else{
-      if(!queue.current)queue.current=entry;
-     }
-     break;
-    }
-   }
-  }finally{sending.current=false;}
+ function flush(){
+  if(flushTask.current)return flushTask.current;
+  if(restorePhase.current==="restoring"||!connectedRef.current||!currentUser.current)return Promise.resolve(false);
+  const task=import("./cloudSyncQueue.js").then(({flushCloudQueue})=>flushCloudQueue({
+   queue,sending,connected:connectedRef,revision,lastPayload,currentUser,
+   request:(entry,version)=>request("/api/cloud-save",{method:"PUT",body:{revision:version,data:entry.data}}),
+   setSync,setError,setLastSynced,setCloudRecord,setOpen,setConnected,setUser,refreshRecord
+  }));
+  const pending=task.finally(()=>{flushTask.current=null;});
+  flushTask.current=pending;
+  return pending;
  }
  useEffect(()=>{
-  const timer=setInterval(()=>{if(queue.current&&connectedRef.current&&!sending.current)void flush()},15000);
+  const timer=setInterval(()=>{if(queue.current&&connectedRef.current&&restorePhase.current==="idle")void flush()},15000);
   return ()=>clearInterval(timer);
  },[]);
  async function recoverRevision(restoreRevision){
-  if(!user||!connected)return false;
+  if(!user||!connected||restorePhase.current!=="idle")return false;
   const found=history.find(h=>h.revision===restoreRevision);
   if(!found){setError("That cloud backup is no longer available.");return false;}
   if(!window.confirm("Restore this revision? Device campaign is copied first; cloud history stays intact."))return false;
-  setError("");setSync("saving");
+  setError("");setSync("saving");restorePhase.current="preparing";
   try{
-   const {backupCloudCampaignBeforeRevisionRestore:backup}=await import("./cloudRestoreCopies.js");
-   const {result}=await backup(browserStorage(),user.id,latestSave.current,
-    ()=>request("/api/cloud-save/restore",{method:"POST",body:{revision:revision.current,restoreRevision}}));
-   const restored=restore(result.data);
+   const {performCloudRevisionRestore}=await import("./cloudRestoreCoordinator.js");
+   const outcome=await performCloudRevisionRestore({
+     phase:restorePhase,
+     clearAutosave:()=>{if(autosaveTimer.current){clearTimeout(autosaveTimer.current);autosaveTimer.current=null;}},
+     getLatestSave:()=>latestSave.current,lastPayload,queue,flush,
+     storage:browserStorage(),userId:user.id,
+     restoreCloud:()=>request("/api/cloud-save/restore",{method:"POST",body:{revision:revision.current,restoreRevision}})
+   });
+   if(!outcome.ok){
+     if(outcome.value){const current=outcome.value;revision.current=current.revision;setCloudRecord({data:current.data,revision:current.revision,updatedAt:current.updatedAt});setLastSynced(current.updatedAt);await refreshHistory().catch(()=>{});}
+    if(outcome.message){setError(outcome.message);setSync("error");}
+    return false;
+   }
+   const result=outcome.value,restored=restore(result.data);
    lastPayload.current=JSON.stringify(restored);
    revision.current=result.revision;
    queue.current=null;
@@ -259,6 +227,7 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
    await refreshHistory().catch(()=>{});
    return true;
   }catch(err){
+   restorePhase.current="idle";
    setError(err.message);setSync("error");
    if(err.status===409){connectedRef.current=false;setConnected(false);await refreshRecord().catch(()=>{});}
    return false;
@@ -269,16 +238,20 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
   const payload=JSON.stringify(save);
   if(payload===lastPayload.current)return;
   const timer=setTimeout(()=>{
+   if(restorePhase.current!=="idle")return;
+   autosaveTimer.current=null;
    queue.current={payload,data:save};void flush();
   },2200);
-  return ()=>clearTimeout(timer);
+  autosaveTimer.current=timer;
+  return ()=>{clearTimeout(timer);if(autosaveTimer.current===timer)autosaveTimer.current=null;};
  },[save,connected,user]);
  async function syncNow(){
-  if(!connected)return;
+  if(!connected||restorePhase.current!=="idle")return false;
   queue.current={payload:JSON.stringify(save),data:save};
   await flush();
  }
  async function logout(){
+  if(restorePhase.current!=="idle")return false;
   setError("");
   if(connected){
    await syncNow();

@@ -2,7 +2,8 @@ import React from "react";
 import {Dna,Crown,Coins,Lock,CheckCircle2,Shield,Zap} from "lucide-react";
 import {HYBRID_SPECIES,hybridCost,normalizeGenetics,eligibleDNAStages} from "./genetics.js";
 import {MUTANT_BOSSES} from "./mutantBosses.js";
-import {art,money,encounters} from "./game.js";
+import {money,encounters} from "./game.js";
+import SpeciesArtwork from "./SpeciesArtwork.jsx";
 import "./geneticLab.css";
 export default function GeneticLab({save,onRecover,onForge}){
  const dna=normalizeGenetics(save.genetics).dna,pending=eligibleDNAStages(save,encounters);
@@ -13,8 +14,8 @@ export default function GeneticLab({save,onRecover,onForge}){
    const cost=hybridCost(h),count=dna[h.bossId]||0,owned=save.dinos.find(x=>x.id===h.id)?.owned;
    const enabled=!owned&&save.stage>=h.unlock&&count>=cost.dna&&save.shards>=cost.shards&&save.bones>=cost.bones;
    return <article className="panel gene-hybrid" key={h.id}>
-    <div className="gene-hybrid-title"><Dna size={20}/><span><small>GENETIC BLUEPRINT</small><h3>{h.species}</h3></span>{owned?<CheckCircle2 size={20}/>:<Lock size={18}/>}</div>
-    <div className="gene-portrait">{monster.parts.map((part,i)=>art.creature[part]?<img key={i} loading="lazy" src={art.creature[part]} alt={i===0?"Hybrid creature portrait":""}/>:<span key={i}>🦖</span>)}</div>
+    <div className="gene-hybrid-title"><Dna size={20}/><span><small>GENETIC BLUEPRINT · {h.species}</small><h3>{h.name}</h3></span>{owned?<CheckCircle2 size={20}/>:<Lock size={18}/>}</div>
+    <div className="gene-portrait"><SpeciesArtwork id={h.id} name={h.name+" · "+h.species}/></div>
     <p>{monster.description}</p><div className="gene-ability"><Zap size={15}/> {h.ability} · {h.role}</div>
     <div className="gene-costs"><span><Dna size={14}/> {count}/{cost.dna} DNA</span><span><Coins size={14}/> {money(cost.bones)} Bones</span><span><Shield size={14}/> {cost.shards} Shards</span></div>
     <button disabled={!enabled} onClick={()=>onForge(h.id)}>{owned?"✓ EVOLVED":save.stage<h.unlock?"REACH STAGE "+money(h.unlock):enabled?"EVOLVE HYBRID":"COLLECT GENETIC MATERIALS"}</button>

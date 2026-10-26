@@ -1,8 +1,10 @@
 {
-  "title": "Faster first load — W26.26",
+  "title": "Clearer hybrid creatures — W26.27",
   "notes": [
-    "Workshop and gear tools now load when you first use them, making the initial game download smaller.",
-    "Campaign progress, equipment, workshop orders, and existing saves continue to work as before."
+    "The Genetic Lab now shows each hybrid’s in-game name, including Veilstalker.",
+    "Hybrid portraits use their correct component species across the Codex, Sanctuary, battles, gear, growth, breeding, and Outpost.",
+    "Corrected the Void Stalker’s Troodon and the Frosthowl’s Yutyrannus artwork.",
+    "Existing saves and progression are unchanged."
   ],
-  "gameplay_manifest_sha256": "024cb8fbc3a41585f04435b25af04cc250933085ce4ac5cd41b5c88d180cb645"
+  "gameplay_manifest_sha256": "4b4420d7001074863be41068e5774a20b02dea70597e16454b55d214a115a2db"
 }

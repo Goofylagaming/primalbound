@@ -7,11 +7,13 @@ import {growthPercent} from "./growth.js";
 import {hatchlingAttackBonus} from "./geneBonuses.js";
 import {breedingPlan} from "./breeding.js";
 import BreedingPreview from "./BreedingPreview.jsx";
+import SpeciesArtwork from "./SpeciesArtwork.jsx";
+import {creatureArtworkSources} from "./creatureArtwork.js";
 
 function DinoThumbnail({dino}){
  const [failed,setFailed]=useState(false);
- const img=art.creature[dino.speciesId||dino.id];
- return <div className="nursery-thumb">{img&&!failed?<img src={img} alt={speciesForDino(dino)?.species||"Dinosaur"} onError={()=>setFailed(true)}/>:<span>🦖</span>}</div>;
+ const id=dino.speciesId||dino.id,name=speciesForDino(dino)?.species||"Dinosaur";
+ return <div className="nursery-thumb">{creatureArtworkSources(id,art)&&!failed?<SpeciesArtwork id={id} name={name} onError={()=>setFailed(true)}/>:<span>🦖</span>}</div>;
 }
 function remaining(until,now){const seconds=Math.max(0,Math.ceil((until-now)/1000));return seconds<=0?"Ready":Math.floor(seconds/3600)>0?Math.floor(seconds/3600)+"h "+Math.floor(seconds%3600/60)+"m":Math.floor(seconds/60)+"m "+seconds%60+"s";}
 export default function HatcheryPage({save,onBreed,onHatch,onActivate,onRename,onFavorite,now}){

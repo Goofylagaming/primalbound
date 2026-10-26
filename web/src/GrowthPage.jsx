@@ -4,10 +4,12 @@ import {Dna,ArrowUpCircle,Lock,CheckCircle2,Crown,Coins,Zap,Heart,Swords,Users} 
 import {art,money,speciesForDino} from "./game.js";
 import {GROWTH_BOOSTS,growthBonuses,growthPercent,isPrimeActive,nextGrowthReward,PRIME_GROWTH,MAX_GROWTH,quoteGrowth} from "./growth.js";
 import {hatchlingAttackBonus} from "./geneBonuses.js";
+import SpeciesArtwork from "./SpeciesArtwork.jsx";
+import {creatureArtworkSources} from "./creatureArtwork.js";
 
 function GrowthPortrait({id,name,prime}){
  const [failed,setFailed]=useState(false);
- return <div className="growth-portrait">{art.creature[id]&&!failed?<img loading="lazy" src={art.creature[id]} alt={name} onError={()=>setFailed(true)}/>:<span>🦖</span>}{prime&&<b>✦ PRIME</b>}</div>;
+ return <div className="growth-portrait">{creatureArtworkSources(id,art)&&!failed?<SpeciesArtwork id={id} name={name} onError={()=>setFailed(true)}/>:<span>🦖</span>}{prime&&<b>✦ PRIME</b>}</div>;
 }
 // Repeated upgrades are dispatched through a functional save updater in App.
 // Holding starts after 350ms; releasing/cancelling immediately stops the timer.

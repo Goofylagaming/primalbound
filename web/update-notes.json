@@ -1,9 +1,9 @@
 {
-  "title": "Rehearse downloaded cloud backup recovery — W26.9",
+  "title": "Download earlier cloud saves — W26.10",
   "notes": [
-    "Cloud backup checks now take a downloaded save through the Legacy importer and reload it from browser storage.",
-    "They verify saved progress survives and the previous device save stays backed up before restore.",
-    "This reliability update adds no gameplay or save format changes."
+    "Download any available earlier cloud revision from Account History as a Legacy & Saves JSON backup.",
+    "Downloading leaves current cloud and device progress unchanged; restoring remains a separate action.",
+    "Cloud history downloads require sign-in and are limited to your own saved revisions."
   ],
-  "gameplay_manifest_sha256": "e14325f0611b117c5ff44f0924dd2ec1c32872371fd43dd311cec6e44ab20e01"
+  "gameplay_manifest_sha256": "8937071da07886516293ae7292a3ca69b38b106bcd1cf1be4097f82ab1041c84"
 }

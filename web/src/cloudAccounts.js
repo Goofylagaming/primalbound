@@ -17,6 +17,17 @@ async function request(path,{method="GET",body}={}){
  return json;
 }
 const ACCOUNT_BACKUP=id=>"primalbound-cloud-local-"+id;
+async function downloadSaveBackup(data,revision){
+ const {createCloudBackup}=await import("./cloudBackup.js");
+ const backup=createCloudBackup(data,revision);
+ const blob=new Blob([backup.contents],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement("a");
+ link.href=url;link.download=backup.filename;link.hidden=true;
+ document.body.appendChild(link);link.click();link.remove();
+ window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+ return backup;
+}
 export function useCloudAccount(save,setSave,guestSaveKey){
  const [availability,setAvailability]=useState("checking");
  const [temporary,setTemporary]=useState(false);
@@ -44,19 +55,27 @@ export function useCloudAccount(save,setSave,guestSaveKey){
   try{
    const record=await request("/api/cloud-save");
    if(!record?.data)throw new Error("This account does not have a saved cloud copy yet.");
-   const {createCloudBackup}=await import("./cloudBackup.js");
-   const backup=createCloudBackup(record.data,record.revision);
-   const blob=new Blob([backup.contents],{type:"application/json"});
-   const url=URL.createObjectURL(blob);
-   const link=document.createElement("a");
-   link.href=url;link.download=backup.filename;link.hidden=true;
-   document.body.appendChild(link);link.click();link.remove();
-   window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+   const backup=await downloadSaveBackup(record.data,record.revision);
    setError("");
    return {revision:backup.revision,updatedAt:record.updatedAt||null};
   }catch(err){
    if(err.status===401){connectedRef.current=false;setConnected(false);setUser(null);currentUser.current=null;setCloudRecord(null);}
    setError(err.message||"The saved cloud copy could not be downloaded.");
+   return false;
+  }
+ }
+ async function downloadRevisionBackup(backupRevision){
+  if(!user||!connected){setError("Sign in and connect your progress before downloading a cloud backup.");return false;}
+  if(!Number.isSafeInteger(backupRevision)||backupRevision<1){setError("That cloud backup revision is invalid.");return false;}
+  try{
+   const record=await request("/api/cloud-save/history/"+backupRevision);
+   if(!record?.data||record.revision!==backupRevision)throw new Error("That cloud backup is no longer available.");
+   const backup=await downloadSaveBackup(record.data,record.revision);
+   setError("");
+   return {revision:backup.revision};
+  }catch(err){
+   if(err.status===401){connectedRef.current=false;setConnected(false);setUser(null);currentUser.current=null;setCloudRecord(null);}
+   setError(err.message||"The cloud backup could not be downloaded.");
    return false;
   }
  }
@@ -256,5 +275,5 @@ export function useCloudAccount(save,setSave,guestSaveKey){
   setSave(restored);setSync("idle");setOpen(false);
  }
  return {availability,temporary,recoveryWindowDays,user,open,setOpen,cloudRecord,connected,sync,error,setError,lastSynced,history,offlineAccountCopy,offlineCopyRestored,
-  submit,loadRemote,loadDeviceBackup,hasLocalAccountBackup,restoreOfflineAccountCopy,uploadDevice,syncNow,logout,refreshHistory,recoverRevision,downloadCloudBackup};
+  submit,loadRemote,loadDeviceBackup,hasLocalAccountBackup,restoreOfflineAccountCopy,uploadDevice,syncNow,logout,refreshHistory,recoverRevision,downloadCloudBackup,downloadRevisionBackup};
 }

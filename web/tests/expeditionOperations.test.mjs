@@ -10,7 +10,7 @@ function review(save,overrides={}){return operationReview(save,{typeId:"survey",
 test("schema 10 migration adds formation order without changing campaign progress",()=>{
  const old={...newSave(),version:9,stage:82,bones:731};delete old.operations;delete old.researchArchive;
  const loaded=restore(old,1000);
- assert.equal(loaded.version,12);assert.equal(loaded.stage,82);assert.equal(loaded.bones,731);
+ assert.equal(loaded.version,13);assert.equal(loaded.stage,82);assert.equal(loaded.bones,731);
  assert.deepEqual(loaded.formation,loaded.active);
  assert.equal(loaded.operations.active,null);assert.equal(loaded.researchArchive.insight||0,0);
 });
@@ -47,6 +47,28 @@ test("cleared operation cargo is atomic and credited only on extraction",()=>{
  assert.equal(extracted.save.researchArchive.fossilCount,1);
  assert.ok(extracted.save.researchArchive.insight>=2);
  assert.equal(extractOperation(extracted.save,id).ok,false);
+});
+
+test("Prime Territory route mastery records only a fully cleared five-node Ancient Trail",()=>{
+ const save=newSave(1000);save.stage=encounters.length+1;save.idle.herbs=1;save.idle.stones=1;
+ save.researchArchive=freshResearchArchive();save.researchArchive.projects["ancient-studies"]=2;
+ const config={typeId:"ancient-trail",biomeId:biomes[0].id,modifierId:"prime-territory",supply:"none",crew:["rex","tri","raptor"]};
+ const planned=operationReview(save,config,context);assert.equal(planned.ok,true);
+ const sent=dispatchOperation(save,planned,2000);assert.equal(sent.ok,true);
+ let partial=sent.save;
+ for(let index=0;index<2;index++){
+  const started=startOperationNode(partial,partial.operations.active.id);partial=resolveOperationNode(started.save,partial.operations.active.id,true).save;
+ }
+ const recalled=extractOperation(partial,partial.operations.active.id);assert.equal(recalled.ok,true);
+ assert.equal(recalled.save.operations.primeTerritoryAncientTrailClears,0);
+
+ const fullDispatch=dispatchOperation(save,planned,3000);let full=fullDispatch.save;
+ for(let index=0;index<5;index++){
+  const started=startOperationNode(full,full.operations.active.id);full=resolveOperationNode(started.save,full.operations.active.id,true).save;
+ }
+ const extracted=extractOperation(full,full.operations.active.id);
+ assert.equal(extracted.save.operations.primeTerritoryAncientTrailClears,1);
+ assert.equal(extracted.save.operations.history.at(-1).modifierId,"prime-territory");
 });
 
 test("reloading during a node turns it into an extract-only interruption",()=>{

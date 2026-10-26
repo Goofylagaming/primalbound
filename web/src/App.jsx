@@ -18,7 +18,6 @@ import {growthBonuses,growthPercent,isPrimeActive,trainGrowth,trainGrowthBulk,aw
 import {assignTalent,talentBonuses,talentRegen,recordMastery,claimMastery,challengeTitan,titanPowerBonus} from "./legacySystems.js";
 import {useCloudAccount} from "./cloudAccounts.js";
 import {claimLoginReward} from "./dailyLogin.js";
-import {beginPrimeTrial,completePrimeTrial,selectPrimeMastery,PRIME_TRIAL_REPEAT_REWARD_LIMIT} from "./primeTrials.js";
 import {OutpostSidebar,OutpostHeader,OutpostOverview} from "./OutpostUI.jsx";
 import {bossDifficultyFor} from "./encounterMilestones.js";
 import "./expeditionTiers.css";
@@ -235,10 +234,10 @@ export default function App(){
   setSave(previous=>{const result=awakenPrime(previous,id);return result.ok?result.save:previous;});
   showMessage("PRIME AWAKENED! Permanent evolution unlocked.");
  }
- function choosePrimeMastery(id){
-  const now=Date.now(),result=selectPrimeMastery(save,id,now);
+ async function choosePrimeMastery(id){
+  const api=await import("./primeTrials.js"),now=Date.now(),result=api.selectPrimeMastery(save,id,now);
   if(!result.ok){showMessage(result.reason);return;}
-  setSave(previous=>{const latest=selectPrimeMastery(previous,id,now);return latest.ok?latest.save:previous;});
+  setSave(previous=>{const latest=api.selectPrimeMastery(previous,id,now);return latest.ok?latest.save:previous;});
   showMessage(id?"Prime Mastery equipped for Prime Trials.":"Prime Mastery unequipped.");
  }
  async function sweepStage(runs){
@@ -427,37 +426,45 @@ export default function App(){
   finally{battleStartLock.current=false;setBattlePreparing(false);}
  }
  async function startPrimeTrial(id){
-  const now=Date.now(),prepared=beginPrimeTrial(save,id,encounters,now);
-  if(!prepared.ok){showMessage(prepared.reason);return;}
   if(battleStartLock.current)return;
   battleStartLock.current=true;setBattlePreparing(true);
   try{
+   const api=await import("./primeTrials.js"),now=Date.now(),prepared=api.beginPrimeTrial(save,id,encounters,now);
+   if(!prepared.ok){showMessage(prepared.reason);return;}
    const engine=await loadCombatEngine();
    const initial=engine.createBattle(prepared.encounter,party,save);
-   setSave(previous=>{const latest=beginPrimeTrial(previous,id,encounters,now);return latest.ok?latest.save:previous;});
+   setSave(previous=>{const latest=api.beginPrimeTrial(previous,id,encounters,now);return latest.ok?latest.save:previous;});
    setCombat({...initial,primeTrialId:id,primeTrialEncounter:prepared.encounter,autoNext:null});setPaused(false);
   }catch(error){showMessage(error.message||"Unable to start Prime Trial");}
   finally{battleStartLock.current=false;setBattlePreparing(false);}
  }
+ async function startPrimeFrontierHunt(id){
+  try{const api=await import("./primeFrontier.js");await api.launchPrimeFrontierHunt({id,save,encounters,party,lock:battleStartLock,setBattlePreparing,setSave,setCombat,setPaused,showMessage});}
+  catch(error){showMessage(error.message||"Unable to start Prime Frontier Hunt");}
+ }
  useEffect(()=>{
   if(!combat||combat.ended||paused)return;
   const timer=setTimeout(async()=>{
-   const e=combat.primeTrialEncounter||combat.operationEncounter||encounters[combat.index-1];
+   const e=combat.primeTrialEncounter||combat.primeFrontierEncounter||combat.operationEncounter||encounters[combat.index-1];
    const progressed=combatEngineModule.advanceBattle(combat,e);
    const won=progressed.ended&&progressed.victory,lost=progressed.ended&&!progressed.victory;
    if(combat.operationId&&progressed.ended){
     const api=await loadOperationsController();api.finishOperationBattle(save,combat,progressed,won,setSave,setCombat,showMessage);return;
    }
    if(won&&combat.primeTrialId){
-    const completedAt=Date.now(),result=completePrimeTrial(save,combat.primeTrialId,completedAt);
+    const api=await import("./primeTrials.js"),completedAt=Date.now(),result=api.completePrimeTrial(save,combat.primeTrialId,completedAt);
     if(!result.ok){showMessage(result.reason);setCombat({...progressed,autoNext:null});return;}
-    setSave(previous=>{const latest=completePrimeTrial(previous,combat.primeTrialId,completedAt);return latest.ok?latest.save:previous;});
+    setSave(previous=>{const latest=api.completePrimeTrial(previous,combat.primeTrialId,completedAt);return latest.ok?latest.save:previous;});
     const reward=result.reward,award=result.firstClear?"FIRST CLEAR":"REPEAT CLEAR";
-    const remaining=Math.max(0,PRIME_TRIAL_REPEAT_REWARD_LIMIT-(result.save.primeTrials?.repeatClaims?.[combat.primeTrialId]||0));
+    const remaining=Math.max(0,api.PRIME_TRIAL_REPEAT_REWARD_LIMIT-(result.save.primeTrials?.repeatClaims?.[combat.primeTrialId]||0));
     const line=award+" · +"+money(reward.bones)+" Bones · +"+reward.essence+" Prime · +"+reward.shards+" Shards"+(result.repeatRewardEligible?" · "+remaining+" weekly repeat rewards left":"");
     setCombat({...progressed,feed:[...progressed.feed,line].slice(-8),autoNext:null,lootDrops:[],trialReward:reward,trialFirstClear:result.firstClear});
     showMessage("Prime Trial cleared! "+line);return;
    }
+   if(won&&combat.primeFrontierId){
+    const api=await import("./primeFrontier.js");api.finishPrimeFrontierBattle({save,combat,progressed,encounters,setSave,setCombat,showMessage});return;
+   }
+
    if(won){
     const gear=actionModules.current.equipment;
     if(!gear){showMessage("Gear rewards are not ready. Please restart this fight.");setCombat({...progressed,autoNext:null});return;}
@@ -665,11 +672,11 @@ export default function App(){
     {tab==="mutations"&&<MutationsPage save={save} onMutate={applyTrait}/>}
     {tab==="genetics"&&<GeneticLab save={save} onRecover={claimPastDNA} onForge={evolveHybrid}/>}
     {tab==="dungeons"&&<DungeonsPage save={save} stamina={stamina} packPower={packPower} onEnter={enterChallenge}/>}
-    {tab==="forge"&&<><div className="page-title"><span>ANCIENT ASCENSION</span><h1>PRIME FORGE</h1><p>Prime evolution requires at least 75% dinosaur growth and 10 Prime Essence. Permanent passives unlock automatically at 25%, 50% and 75%.</p></div><div className="forge-banner"><span>✦</span><div><h2>AWAKEN PRIME POWER</h2><p>Your mightiest creatures are waiting to ascend beyond the ancient world.</p></div><strong>{save.essence} ✦</strong></div><div className="roster">{save.dinos.filter(d=>d.owned).map(d=>{const s=speciesForDino(d);return <article className="dino-card" key={d.id}><div className="dino-art"><Portrait id={d.speciesId||d.id} name={s.species} prime={isPrimeActive(d)}/></div><div className="dino-head"><small>PRIME ASCENSION</small><h3>{d.name||s.name}</h3><p>{growthPercent(d)}% GROWTH · {s.species}{d.prime&&!isPrimeActive(d)?" · PRIME DORMANT":""}</p></div><button className="small-action" disabled={d.prime||growthPercent(d)<PRIME_GROWTH||save.essence<10} onClick={()=>awaken(d.id)}>{isPrimeActive(d)?"✦ AWAKENED":d.prime?"PRIME DORMANT UNTIL 75%":growthPercent(d)<PRIME_GROWTH?"LOCKED · "+(PRIME_GROWTH-growthPercent(d))+"% REMAINING":"ASCEND · 10 ESSENCE"}</button></article>})}</div><PrimeTrialsBoard save={save} stamina={stamina} now={tick} onStart={startPrimeTrial} onPractice={openPrimeTrialPractice} onSelectMastery={choosePrimeMastery} battleActive={Boolean(combat)||battlePreparing}/></>}
+    {tab==="forge"&&<><div className="page-title"><span>ANCIENT ASCENSION</span><h1>PRIME FORGE</h1><p>Prime evolution requires at least 75% dinosaur growth and 10 Prime Essence. Permanent passives unlock automatically at 25%, 50% and 75%.</p></div><div className="forge-banner"><span>✦</span><div><h2>AWAKEN PRIME POWER</h2><p>Your mightiest creatures are waiting to ascend beyond the ancient world.</p></div><strong>{save.essence} ✦</strong></div><div className="roster">{save.dinos.filter(d=>d.owned).map(d=>{const s=speciesForDino(d);return <article className="dino-card" key={d.id}><div className="dino-art"><Portrait id={d.speciesId||d.id} name={s.species} prime={isPrimeActive(d)}/></div><div className="dino-head"><small>PRIME ASCENSION</small><h3>{d.name||s.name}</h3><p>{growthPercent(d)}% GROWTH · {s.species}{d.prime&&!isPrimeActive(d)?" · PRIME DORMANT":""}</p></div><button className="small-action" disabled={d.prime||growthPercent(d)<PRIME_GROWTH||save.essence<10} onClick={()=>awaken(d.id)}>{isPrimeActive(d)?"✦ AWAKENED":d.prime?"PRIME DORMANT UNTIL 75%":growthPercent(d)<PRIME_GROWTH?"LOCKED · "+(PRIME_GROWTH-growthPercent(d))+"% REMAINING":"ASCEND · 10 ESSENCE"}</button></article>})}</div><PrimeTrialsBoard save={save} stamina={stamina} now={tick} onStart={startPrimeTrial} onStartFrontier={startPrimeFrontierHunt} onPractice={openPrimeTrialPractice} onSelectMastery={choosePrimeMastery} battleActive={Boolean(combat)||battlePreparing}/></>}
    {tab==="legacy"&&<><div className="page-title"><span>JOURNAL OF THE ANCIENTS</span><h1>YOUR LEGACY</h1><p>Write your story across {encounters.length} encounters and the entire dinosaur collection.</p></div><div className="stats"><div><b>{money(save.wins)}</b><small>BATTLES WON</small></div><div><b>{Math.min(encounters.length,save.stage-1)}</b><small>STAGES CLEARED</small></div><div><b>{save.dinos.filter(isPrimeActive).length}</b><small>PRIME CREATURES</small></div></div><div className="milestones panel">{items.map(it=><div key={it.label}><Trophy size={22}/><b>{it.label}</b><span>{Math.min(it.target,it.value)} / {it.target} {it.value>=it.target?"✓":""}</span></div>)}</div><div className="daily-missions panel"><div className="daily-head"><h3>DAILY HUNTING CONTRACTS</h3><button type="button" className="daily-claim-all" disabled={!readyDaily} aria-label={"Claim "+readyDaily+" ready daily rewards"} onClick={claimReadyDaily}><Gift size={15}/>CLAIM READY ({readyDaily})</button><small>Resets at 00:00 AEST</small></div>{DAILY_MISSIONS.map(m=>{const value=Math.min(daily[m.key]||0,m.target),claimed=daily.claimed.includes(m.id);return <div className="daily-row" key={m.id}><Trophy size={22}/><div><strong>{m.name}</strong><small>{m.description}</small><div className="daily-meter"><div style={{width:(value/m.target*100)+"%"}}/></div></div><span>{value}/{m.target}</span><button disabled={claimed||value<m.target} onClick={()=>claimMission(m.id)}>{claimed?"✓ CLAIMED":"CLAIM"}</button></div>})}</div><div className="vip panel"><Crown size={28}/><div><h3>VIP AND SUPPORTER PACKAGES — PLANNED</h3><p>No purchases are enabled yet. We'll design fair cosmetics and supporter rewards later.</p></div></div><div className="save-tools panel"><h3>SAVE DATA TOOLS</h3><p><a href="./migration.html">Move your save from Floot</a> · <a href={window.location.hostname==="primalbound-web-route-staging.onrender.com"?"./wiki/":"https://primalboundgame.com/web/wiki/"}>Web player guide</a></p>{save.flootMigration&&<p>Original Floot save retained. <button onClick={()=>downloadRecoveryCopy(save.flootMigration.original,"primalbound-original-floot-save.json")}>DOWNLOAD ORIGINAL FLOOT SAVE</button></p>}<p>Download a backup or import an existing Primalbound JSON save. Keep a personal backup alongside your local or cloud save.</p><button onClick={exportSave}><Download size={16}/> EXPORT SAVE</button><button onClick={()=>fileRef.current?.click()}><Upload size={16}/> IMPORT SAVE</button><input ref={fileRef} hidden type="file" accept=".json,application/json" onChange={importSave}/><button className="restart" onClick={()=>{if(confirm("Permanently reset progress on this browser?")){setSave(newSave());chooseStage(1);setCombat(null);}}}><RotateCcw size={16}/> RESET CAMPAIGN</button></div></>}
    </ActivityBoundary>
   </main>
-   {combat&&<React.Suspense fallback={<div role="status" className="toast">Preparing battle…</div>}><BattlePresentation combat={combat} encounter={combat.primeTrialEncounter||combat.operationEncounter||encounters[combat.index-1]} party={combat.operationParty||party} paused={paused} speed={speed} onSpeed={()=>setSpeed(v=>v===1?2:v===2?4:1)} onPause={()=>setPaused(v=>!v)} onClose={()=>combat.ended?setCombat(null):showMessage("Finish the fight first")} onContinue={()=>{if(combat.victory&&!combat.primeTrialId&&!combat.operationId)chooseStage(Math.min(encounters.length,combat.index+1));setCombat(null);}} onStopAuto={()=>setCombat(x=>({...x,autoNext:null}))}/></React.Suspense>}
+   {combat&&<React.Suspense fallback={<div role="status" className="toast">Preparing battle…</div>}><BattlePresentation combat={combat} encounter={combat.primeTrialEncounter||combat.primeFrontierEncounter||combat.operationEncounter||encounters[combat.index-1]} party={combat.operationParty||party} paused={paused} speed={speed} onSpeed={()=>setSpeed(v=>v===1?2:v===2?4:1)} onPause={()=>setPaused(v=>!v)} onClose={()=>combat.ended?setCombat(null):showMessage("Finish the fight first")} onContinue={()=>{if(combat.victory&&!combat.primeTrialId&&!combat.primeFrontierId&&!combat.operationId)chooseStage(Math.min(encounters.length,combat.index+1));setCombat(null);}} onStopAuto={()=>setCombat(x=>({...x,autoNext:null}))}/></React.Suspense>}
   {cloud.open&&<React.Suspense fallback={<div role="status" className="toast">Opening account…</div>}><AccountPanel cloud={cloud} save={save} onExportDevice={exportSave}/></React.Suspense>}
   {importNotice&&<div role={importNotice.ok?"status":"alert"} className={"save-import-notice "+(importNotice.ok?"success":"failure")}>
     <strong>{importNotice.ok?"SAVE IMPORT COMPLETE":"SAVE IMPORT NOT COMPLETED"}</strong>

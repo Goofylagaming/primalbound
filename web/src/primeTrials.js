@@ -1,8 +1,7 @@
 import {settleStamina,spendStamina} from './progression.js';
-import {weekStart} from './weeklyContracts.js';
-import {MAX_PRIME_GROWTH,PRIME_GROWTH_TIER_STEP} from './growth.js';
+import {freshPrimeTrials,normalizePrimeTrials,unlockedPrimeGrowthCap,PRIME_TRIAL_REPEAT_REWARD_LIMIT} from './primeTrialState.js';
 
-export const PRIME_TRIAL_REPEAT_REWARD_LIMIT=3;
+export {freshPrimeTrials,normalizePrimeTrials,unlockedPrimeGrowthCap,PRIME_TRIAL_REPEAT_REWARD_LIMIT} from './primeTrialState.js';
 const MAX_CLEAR_COUNT=1_000_000;
 
 export const PRIME_MASTERY=Object.freeze([
@@ -41,36 +40,7 @@ export const PRIME_TRIALS=Object.freeze([
   firstReward:Object.freeze({bones:250000,essence:300,shards:225}),repeatReward:Object.freeze({bones:50000,essence:50,shards:20}),mastery:'triple-guard'})
 ]);
 
-const validCount=value=>Number.isSafeInteger(value)?Math.max(0,Math.min(MAX_CLEAR_COUNT,value)):0;
 const masteryById=id=>PRIME_MASTERY.find(item=>item.id===id)||null;
-const emptyRepeatClaims=()=>Object.fromEntries(PRIME_TRIALS.map(trial=>[trial.id,0]));
-
-export function freshPrimeTrials(now=Date.now()){
- return {version:1,clears:Object.fromEntries(PRIME_TRIALS.map(trial=>[trial.id,0])),activeMastery:null,repeatWeek:weekStart(now),repeatClaims:emptyRepeatClaims()};
-}
-
-export function normalizePrimeTrials(raw,now=Date.now()){
- const fresh=freshPrimeTrials(now);
- if(!raw||typeof raw!=='object'||Array.isArray(raw))return fresh;
- const clears=Object.fromEntries(PRIME_TRIALS.map(trial=>[trial.id,validCount(raw.clears?.[trial.id])]));
- const unlockedMastery=new Set(PRIME_MASTERY.filter(item=>clears[PRIME_TRIALS[item.rank-1]?.id]>0).map(item=>item.id));
- const currentWeek=weekStart(now),validStoredWeek=Number.isSafeInteger(raw.repeatWeek)&&raw.repeatWeek>=0&&raw.repeatWeek<8_000_000_000_000_000&&weekStart(raw.repeatWeek)===raw.repeatWeek;
- const repeatWeek=validStoredWeek&&raw.repeatWeek>currentWeek?raw.repeatWeek:currentWeek,sameWeek=validStoredWeek&&raw.repeatWeek===repeatWeek;
- const repeatClaims=Object.fromEntries(PRIME_TRIALS.map(trial=>[trial.id,sameWeek?Math.max(0,Math.min(PRIME_TRIAL_REPEAT_REWARD_LIMIT,Math.floor(Number(raw.repeatClaims?.[trial.id])||0))):0]));
- return {version:1,clears,activeMastery:unlockedMastery.has(raw.activeMastery)?raw.activeMastery:null,repeatWeek,repeatClaims};
-}
-
-/** Each of the first four Prime Trial clears unlocks one 25% Prime Growth tier. */
-export function unlockedPrimeGrowthCap(save,now=Date.now()){
- if(!Number.isSafeInteger(save?.stage)||save.stage<=10000)return 0;
- const state=normalizePrimeTrials(save?.primeTrials,now);
- let cap=0;
- for(const trial of PRIME_TRIALS.slice(0,Math.ceil(MAX_PRIME_GROWTH/PRIME_GROWTH_TIER_STEP))){
-  if((state.clears[trial.id]||0)<1)break;
-  cap+=PRIME_GROWTH_TIER_STEP;
- }
- return Math.min(MAX_PRIME_GROWTH,cap);
-}
 
 export function primeTrialBoard(save,now=Date.now(),campaignLength=10000){
  const state=normalizePrimeTrials(save?.primeTrials,now);

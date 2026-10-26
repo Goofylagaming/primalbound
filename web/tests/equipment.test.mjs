@@ -19,7 +19,7 @@ test("gear catalogue has standard items plus tier-exclusive legendary artifacts"
 });
 test("new save contains starter gear with three unique equipped slots",()=>{
  const save=fresh();
- assert.equal(save.version,12);
+ assert.equal(save.version,13);
  assert.equal(save.inventory.items.length,3);
  assert.equal(equippedItems("rex",save.inventory).length,1);
  assert.equal(equippedItems("tri",save.inventory).length,1);

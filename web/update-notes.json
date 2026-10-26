@@ -1,11 +1,10 @@
 {
-  "title": "Floot save migration and independent artwork",
+  "title": "Prime Frontier Hunts — W31",
   "notes": [
-    "Bring original Floot browser saves into Web, keeping your creatures, campaign, currencies and an original recovery copy.",
-    "Prime awakenings earned in Floot remain active after migration, even below the new game's usual growth requirement.",
-    "Carry old camp yields, XP, partial work and earned daily rewards forward. Repeated imports cannot rewind the same device campaign.",
-    "Download the original Floot save from Legacy. Unsupported saves stop safely, and cloud-connected imports require signing out first.",
-    "Game artwork now ships with Web instead of loading from Floot. Your existing Web progress and Prime Growth remain intact."
+    "Prime Frontier opens after stage 10,000 and all five Prime Trial ranks, adding five finite advanced Guardian Hunts.",
+    "Entry proofs cover Prime team roles, 125% Prime Growth, a complete three-piece set, any hybrid, and a cleared Prime Territory Ancient Trail.",
+    "First clears award fixed Bones, Prime Essence and Mutation Shards. Replays cost stamina and cannot award repeat rewards, set gear or DNA.",
+    "Save format 13 records Frontier trophies and Prime Territory mastery. Format 12 campaign and Prime Trial progress carries forward."
   ],
-  "gameplay_manifest_sha256": "d9160d773554b4b6cfebb4d7d6bba0f7cd16cae3534af3c444d44ccd5d3e9213"
+  "gameplay_manifest_sha256": "a3b83f038d05b304d720d142ba9380a83d3b2f00fe2f1406f8bd572d5df8e3f1"
 }

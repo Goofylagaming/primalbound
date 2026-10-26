@@ -1,4 +1,4 @@
-export const SAVE_FORMAT_VERSION=13;
+export const SAVE_FORMAT_VERSION=14;
 
 export function getSaveFormatVersion(save){
  if(!save||typeof save!=="object"||Array.isArray(save))return null;

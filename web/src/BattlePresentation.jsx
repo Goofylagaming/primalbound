@@ -131,9 +131,9 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
         <div className="pb-battle-status">
           {combat.ended?<>
             <small>{combat.victory?"ENCOUNTER CLEARED":"ENCOUNTER FAILED"}</small>
-            <strong>{combat.victory?"REWARDS EARNED":"REBUILD YOUR PACK"}</strong>
-            <p>{combat.victory?<>{money(encounter.reward+(combat.firstClearReward?.bones||0))} Bones · {encounter.essence+(combat.firstClearReward?.essence||0)} Prime Essence{encounter.boss?" · "+(encounter.shards+(combat.firstClearReward?.shards||0))+" Shards":""}{combat.lootDrops?.length?" · "+combat.lootDrops.map(x=>gearDefinition(x.baseId)?.name).join(", "):""}</>:"Train, evolve or upgrade your dinosaurs and try again."}</p>
-            <button className="pb-continue" onClick={onContinue}>{combat.autoNext?"AUTO-ADVANCE STARTING…":"CONTINUE JOURNEY"} <ChevronRight size={16}/></button>
+            <strong>{combat.victory?(combat.operationId?"FIELD CARGO SECURED":"REWARDS EARNED"):"REBUILD YOUR PACK"}</strong>
+            <p>{combat.victory?(combat.operationId?<>{money(combat.operationCargo?.bones||0)} Bones · 1 fossil find. Extract from Operations to collect.</>:<>{money(encounter.reward+(combat.firstClearReward?.bones||0))} Bones · {encounter.essence+(combat.firstClearReward?.essence||0)} Prime Essence{encounter.boss?" · "+(encounter.shards+(combat.firstClearReward?.shards||0))+" Shards":""}{combat.lootDrops?.length?" · "+combat.lootDrops.map(x=>gearDefinition(x.baseId)?.name).join(", "):""}</>):"Train, evolve or upgrade your dinosaurs and try again."}</p>
+            <button className="pb-continue" onClick={onContinue}>{combat.operationId?"RETURN TO OPERATION":combat.autoNext?"AUTO-ADVANCE STARTING…":"CONTINUE JOURNEY"} <ChevronRight size={16}/></button>
             {combat.autoNext&&<button className="pb-stop-auto" onClick={onStopAuto}>STOP AUTO-ADVANCE</button>}
           </>:<>
             <div className="pb-status-orb"><Swords size={26}/></div>

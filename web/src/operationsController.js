@@ -22,7 +22,7 @@ export async function startOperationEncounter({id,save,combat,battleStartLock,se
 export function extractFieldOperation(save,id,setSave,showMessage){
  const result=extractOperation(save,id);if(!result.ok){showMessage(result.reason);return;}
  setSave(previous=>{const latest=extractOperation(previous,id);return latest.ok?latest.save:previous;});
- showMessage(`Cargo extracted: +${new Intl.NumberFormat().format(result.rewards.bones)} Bones · ${result.rewards.fossils} fossils · ${result.rewards.insight} Research Insight.`);
+ showMessage(`Cargo extracted: +${new Intl.NumberFormat().format(result.rewards.bones)} Bones · ${result.rewards.fossils} fossils · ${result.rewards.insight} Research Insight.${result.rewards.challenge?.cleared?" "+result.rewards.challenge.medal+" earned!":""}`);
 }
 export function investResearch(save,id,setSave,showMessage){
  const result=researchProject(save,id);if(!result.ok){showMessage(result.reason);return;}
@@ -34,5 +34,7 @@ export function finishOperationBattle(save,combat,progressed,won,setSave,setComb
  if(!result.ok){showMessage(result.reason);setCombat({...progressed,autoNext:null});return;}
  setSave(previous=>{const latest=resolveOperationNode(previous,combat.operationId,won);return latest.ok?latest.save:previous;});
  const line=won?(result.save.operations.active.status==="ready"?"FINAL NODE CLEARED · Extract your field cargo.":"NODE CLEARED · Continue or extract your cargo."):"CREW WITHDREW · Cleared cargo remains safe to extract.";
- setCombat({...progressed,feed:[...progressed.feed,line].slice(-8),autoNext:null,lootDrops:[],operationResult:won?"cleared":"withdrawn"});showMessage(line);
+ const feed=progressed.feed.map(entry=>entry==="VICTORY — rewards collected!"?"VICTORY — field cargo secured for extraction.":entry);
+ const cargo=won?result.save.operations.active.cargo.at(-1):null;
+ setCombat({...progressed,feed:[...feed,line].slice(-8),autoNext:null,lootDrops:[],operationCargo:cargo,operationResult:won?"cleared":"withdrawn"});showMessage(line);
 }

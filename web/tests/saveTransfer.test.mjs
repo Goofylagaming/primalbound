@@ -5,7 +5,7 @@ import {createDeviceBackup,inspectSaveImport,commitGuestImport} from "../src/sav
 
 class MemoryStorage {
  constructor(){this.data=new Map();}
- getItem(key){return this.data.get(key)||null;}
+ getItem(key){return this.data.has(key)?this.data.get(key):null;}
  setItem(key,val){this.data.set(key,String(val));}
 }
 test("old independent web save restores campaign, bones and growth correctly",()=>{
@@ -32,6 +32,26 @@ test("import backs up previous device save and persists restored data across rel
  assert.equal(storage.getItem(backup),JSON.stringify(current));
  assert.equal(restore(JSON.parse(storage.getItem(key))).stage,181);
  assert.equal(restore(JSON.parse(storage.getItem(key))).bones,88321);
+});
+
+test("import stops before replacing progress when the previous-save backup is not confirmed",()=>{
+ const storage=new MemoryStorage(),key="primalbound-independent-v2";
+ const original=JSON.stringify(newSave()),beforeKey=key+"-backup-before-import";
+ storage.setItem(key,original);
+ const restored=inspectSaveImport({...newSave(),stage:21}).restored;
+ const setItem=storage.setItem.bind(storage);
+ storage.setItem=(target,value)=>{if(target!==beforeKey)setItem(target,value);};
+ assert.throws(()=>commitGuestImport(storage,key,restored),/did not confirm a backup/i);
+ assert.equal(storage.getItem(key),original);
+});
+
+test("empty stored saves are backed up before import replaces them",()=>{
+ const storage=new MemoryStorage(),key="primalbound-independent-v2";
+ storage.setItem(key,"");
+ const restored=inspectSaveImport({...newSave(),stage:21}).restored;
+ const beforeKey=commitGuestImport(storage,key,restored);
+ assert.equal(storage.getItem(beforeKey),"");
+ assert.equal(restore(JSON.parse(storage.getItem(key))).stage,21);
 });
 test("missing or unrelated JSON is rejected without overwriting stored progress",()=>{
  const storage=new MemoryStorage(),key="primalbound-independent-v2";

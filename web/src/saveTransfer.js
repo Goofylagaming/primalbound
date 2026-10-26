@@ -36,9 +36,12 @@ export function inspectSaveImport(source){
  };
 }
 export function commitGuestImport(storage,saveKey,restored){
- const current=storage.getItem(saveKey);
+ const current=storage.getItem(saveKey)??null;
  const beforeKey=saveKey+"-backup-before-import";
- if(current)storage.setItem(beforeKey,current);
+ if(current!==null){
+  storage.setItem(beforeKey,current);
+  if(storage.getItem(beforeKey)!==current)throw new Error("Browser storage did not confirm a backup of the current save.");
+ }
  const serialized=JSON.stringify(restored);
  storage.setItem(saveKey,serialized);
  if(storage.getItem(saveKey)!==serialized)throw new Error("Browser storage did not confirm the imported save.");

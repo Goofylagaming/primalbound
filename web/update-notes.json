@@ -1,8 +1,8 @@
 {
-  "title": "Manage saved device recovery copies — W26.17",
+  "title": "Verify device backups before save imports — W26.18",
   "notes": [
-    "After downloading a saved recovery copy, Legacy & Saves lets you remove that copy from this browser with a confirmation.",
-    "Removing a recovery copy does not change the active campaign or other saved copies."
+    "Save imports now confirm the current device save was copied before replacing it, including when the saved data is empty.",
+    "If the browser cannot confirm that copy, the import stops and leaves the current save in place."
   ],
-  "gameplay_manifest_sha256": "295da98c8d23d8edfa196b32c3cf1ff6ef567aac4b616152101dad6e69b682f5"
+  "gameplay_manifest_sha256": "f05f9c835b6aaf3ec06cdd3818ae1f7214264478fab606a3ca43e5f48d95ac54"
 }

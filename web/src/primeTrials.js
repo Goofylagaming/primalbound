@@ -13,28 +13,30 @@ export const PRIME_MASTERY=Object.freeze([
 ]);
 
 const mechanic=(id,name,description,warning,pattern,period)=>Object.freeze({id,name,description,warning,pattern,period});
+// Trial source encounters already carry Tier 10 scaling. Multipliers below tune
+// only the challenge layer; see primeEndgameBalance.test.mjs for progression runs.
 export const PRIME_TRIALS=Object.freeze([
  Object.freeze({id:'prime-trial-1',rank:1,name:'The Broken Crown',subtitle:'Face a guardian that tears through pack defenses.',sourceStage:9200,enemy:'FROSTFANG COLOSSUS · RIFTBOUND',icon:'♜',stamina:30,
-  healthMultiplier:32,attackMultiplier:1.04,
+  healthMultiplier:.75,attackMultiplier:.01,
   mechanic:mechanic('prime-sunder','Rift Sunder','A warned strike pierces pack defenses and weakens guard mitigation.','RIFT SUNDER','sunder',4),
   firstReward:Object.freeze({bones:25000,essence:25,shards:20}),repeatReward:Object.freeze({bones:5000,essence:5,shards:3}),mastery:'ward'}),
  Object.freeze({id:'prime-trial-2',rank:2,name:'The Venom Echo',subtitle:'Survive a guardian and its repeating mutation pulse.',sourceStage:9500,enemy:'THE TWILIGHT PREDATOR · VENOM ECHO',icon:'☣',stamina:40,
-  healthMultiplier:32,attackMultiplier:1.07,
+  healthMultiplier:.45,attackMultiplier:.01,
   mechanic:mechanic('prime-faultline','Shifting Faultline','A warned arena fracture strikes the whole pack and leaves unstable ground for two turns.','FAULTLINE PULSE','faultline',5),
   mutation:Object.freeze({id:'prime-venom-echo',kind:'PRIME ANOMALY',name:'Venom Echo',special:'venom-flood',attackName:'Echoing Venom Tide'}),
   firstReward:Object.freeze({bones:50000,essence:60,shards:45}),repeatReward:Object.freeze({bones:10000,essence:10,shards:5}),mastery:'mender'}),
  Object.freeze({id:'prime-trial-3',rank:3,name:'The Convergent Apex',subtitle:'Endure an apex cycle while twin jaws punish the whole warpack.',sourceStage:10000,enemy:'THE PRIMALBOUND EMPEROR · CONVERGENT APEX',icon:'✦',stamina:50,
-  healthMultiplier:22,attackMultiplier:1.1,
+  healthMultiplier:.4,attackMultiplier:.008,
   mechanic:mechanic('prime-apex-verdict','Convergent Verdict','The apex ascends below 60% Health, enrages below 25%, and telegraphs a pack-wide verdict.','CONVERGENT VERDICT','apex',4),
   mutation:Object.freeze({id:'prime-twin-jaws',kind:'PRIME ANOMALY',name:'Twin-Jawed Echo',special:'twin-jaws',attackName:'Twin Fang Barrage'}),
   firstReward:Object.freeze({bones:100000,essence:125,shards:90}),repeatReward:Object.freeze({bones:20000,essence:20,shards:10}),mastery:'disruptor'}),
  Object.freeze({id:'prime-trial-4',rank:4,name:'The Umbral Hunt',subtitle:'Break the Veilstalker’s shifting veil before its shadowed lunge finds the pack.',sourceStage:10000,creature:'apex-chimera',enemy:'VEILSTALKER · VEILBOUND PRIME',icon:'◈',stamina:55,
-  healthMultiplier:26,attackMultiplier:1.12,
+  healthMultiplier:.5,attackMultiplier:.008,
   mechanic:mechanic('prime-veil-lunge','Shadow Spear','A warned lunge hunts one companion through the Veilstalker’s fading veil.','SHADOW SPEAR','lunge',5),
   mutation:Object.freeze({id:'prime-veilstalker',kind:'PRIME ANOMALY',name:'Veilbound Stalker',special:'camouflage',attackName:'Phantom Pounce'}),
   firstReward:Object.freeze({bones:150000,essence:180,shards:135}),repeatReward:Object.freeze({bones:30000,essence:30,shards:12}),mastery:'riposte'}),
  Object.freeze({id:'prime-trial-5',rank:5,name:'The Firstlight Crown',subtitle:'Withstand the Frosthowl’s glacial chorus and its crownfall sweep.',sourceStage:10000,creature:'frosthowl',enemy:'FROSTHOWL LEVIATHAN · FIRSTLIGHT PRIME',icon:'✹',stamina:60,
-  healthMultiplier:23,attackMultiplier:1.08,
+  healthMultiplier:.4,attackMultiplier:.004,
   mechanic:mechanic('prime-firstlight-cleave','Crownfall Chorus','A warned sweep strikes two companions while the Frosthowl’s roar batters the entire pack.','GLACIAL CHORUS','cleave',4),
   mutation:Object.freeze({id:'prime-firstlight',kind:'PRIME ANOMALY',name:'Firstlight Howl',special:'frost-howl',attackName:'Crownbreaking Howl'}),
   firstReward:Object.freeze({bones:250000,essence:300,shards:225}),repeatReward:Object.freeze({bones:50000,essence:50,shards:20}),mastery:'triple-guard'})
@@ -107,3 +109,4 @@ export function selectPrimeMastery(save,id,now=Date.now()){
  if(!required||(state.clears[required.id]||0)<1)return {ok:false,reason:'Clear Prime Trial '+mastery.rank+' to unlock this mastery.'};
  return {ok:true,mastery,save:{...save,primeTrials:{...state,activeMastery:id}}};
 }
+

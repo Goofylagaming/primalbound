@@ -9,29 +9,31 @@ const mechanic=(id,name,description,warning,pattern,period)=>Object.freeze({id,n
 const reward=(bones,essence,shards)=>Object.freeze({bones,essence,shards});
 const mutation=(id,name,special,attackName)=>Object.freeze({id,kind:"PRIME FRONTIER ANOMALY",name,special,attackName});
 const PRIME_FRONTIER_HUNT_IDS=["frontier-crown-of-ash","frontier-prime-growth","frontier-setbound","frontier-hybrid-echo","frontier-prime-territory"];
+// Frontier source encounters already carry Tier 10 scaling; these values add
+// the Hunt's challenge on top of that baseline rather than scaling it twice.
 export const PRIME_FRONTIER_HUNTS=Object.freeze([
  Object.freeze({id:PRIME_FRONTIER_HUNT_IDS[0],rank:1,name:"Crown of Ash",subtitle:"Prove your Prime warpack can hold a frontier line.",sourceStage:9200,enemy:"RIFTGLASS SENTINEL · PRIME FRONTIER",icon:"♜",stamina:45,
-  healthMultiplier:20,attackMultiplier:1.10,proof:"prime-team",proofLabel:"Three active roles and one awakened Prime.",
+  healthMultiplier:.8,attackMultiplier:.015,proof:"prime-team",proofLabel:"Three active roles and one awakened Prime.",
   mutation:mutation("frontier-riftglass","Riftglass Shell","iron-carapace","Glassback Counter"),
   mechanic:mechanic("frontier-rift-sunder","Riftglass Sunder","A warned strike pierces pack defenses and weakens guard mitigation.","RIFTGLASS SUNDER","sunder",3),
   firstReward:reward(180000,90,45)}),
  Object.freeze({id:PRIME_FRONTIER_HUNT_IDS[1],rank:2,name:"The Prime-Grown Maw",subtitle:"Meet the frontier with growth beyond the natural limit.",sourceStage:9500,enemy:"VENOM ECHO · PRIME FRONTIER",icon:"☣",stamina:50,
-  healthMultiplier:22,attackMultiplier:1.12,proof:"prime-growth",proofLabel:"An active awakened Prime at 125% total Growth or higher.",
+  healthMultiplier:.35,attackMultiplier:.008,proof:"prime-growth",proofLabel:"An active awakened Prime at 125% total Growth or higher.",
   mutation:mutation("frontier-venom-echo","Venom Echo","venom-flood","Echoing Venom Tide"),
   mechanic:mechanic("frontier-maw-faultline","Echoing Faultline","A warned arena fracture hits the pack and leaves unstable ground behind.","ECHOING FAULTLINE","faultline",4),
   firstReward:reward(240000,120,60)}),
  Object.freeze({id:PRIME_FRONTIER_HUNT_IDS[2],rank:3,name:"The Setbound Colossus",subtitle:"Bring a complete set and withstand an advanced guardian.",sourceStage:10000,enemy:"CONVERGENT COLOSSUS · PRIME FRONTIER",icon:"✦",stamina:55,
-  healthMultiplier:24,attackMultiplier:1.13,proof:"set",proofLabel:"Any active companion wearing a complete three-piece equipment set.",
+  healthMultiplier:.5,attackMultiplier:.008,proof:"set",proofLabel:"Any active companion wearing a complete three-piece equipment set.",
   mutation:mutation("frontier-convergent-apex","Convergent Apex","twin-jaws","Twin Fang Barrage"),
   mechanic:mechanic("frontier-colossus-verdict","Colossus Verdict","The guardian ascends below 60% Health, enrages below 25%, and telegraphs a pack-wide verdict.","COLOSSUS VERDICT","apex",3),
   firstReward:reward(320000,160,80)}),
  Object.freeze({id:PRIME_FRONTIER_HUNT_IDS[3],rank:4,name:"The Hybrid Echo",subtitle:"Hunt the anomaly with any hybrid in your active team.",sourceStage:10000,creature:"hybrid-apex-chimera",enemy:"VEILSTALKER · PRIME FRONTIER",icon:"◈",stamina:60,
-  healthMultiplier:26,attackMultiplier:1.14,proof:"hybrid",proofLabel:"Any owned hybrid selected in the active team.",
+  healthMultiplier:.5,attackMultiplier:.008,proof:"hybrid",proofLabel:"Any owned hybrid selected in the active team.",
   mutation:mutation("frontier-veilstalker","Veilstalker","camouflage","Phantom Pounce"),
   mechanic:mechanic("frontier-veil-lunge","Shattered Veil","A warned lunge hunts one companion through a fading veil.","SHATTERED VEIL","lunge",4),
   firstReward:reward(420000,210,105)}),
  Object.freeze({id:PRIME_FRONTIER_HUNT_IDS[4],rank:5,name:"Prime Territory: Firstlight",subtitle:"Close the frontier after mastering the Ancient Trail under Prime pressure.",sourceStage:10000,creature:"frosthowl",enemy:"FROSTHOWL LEVIATHAN · FIRSTLIGHT FRONTIER",icon:"✹",stamina:65,
-  healthMultiplier:28,attackMultiplier:1.15,proof:"route",proofLabel:"Extract one fully cleared five-node Ancient Trail with Prime Territory.",
+  healthMultiplier:.3,attackMultiplier:.003,proof:"route",proofLabel:"Extract one fully cleared five-node Ancient Trail with Prime Territory.",
   mutation:mutation("frontier-firstlight","Firstlight Howl","frost-howl","Crownbreaking Howl"),
   mechanic:mechanic("frontier-firstlight-cleave","Firstlight Chorus","A warned crownfall sweep strikes two companions while the roar batters the whole pack.","FIRSTLIGHT CHORUS","cleave",3),
   firstReward:reward(550000,275,135)})
@@ -137,3 +139,4 @@ export function finishPrimeFrontierBattle({save,combat,progressed,encounters,set
  setCombat({...progressed,feed:[...progressed.feed,line].slice(-8),autoNext:null,lootDrops:[],frontierReward:reward,frontierFirstClear:result.firstClear});
  showMessage("Prime Frontier Hunt cleared! "+line);return true;
 }
+

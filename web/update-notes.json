@@ -1,10 +1,9 @@
 {
-  "title": "Prime Frontier Hunts — W31",
+  "title": "Endgame boss balance — W31.1",
   "notes": [
-    "Prime Frontier opens after stage 10,000 and all five Prime Trial ranks, adding five finite advanced Guardian Hunts.",
-    "Entry proofs cover Prime team roles, 125% Prime Growth, a complete three-piece set, any hybrid, and a cleared Prime Territory Ancient Trail.",
-    "First clears award fixed Bones, Prime Essence and Mutation Shards. Replays cost stamina and cannot award repeat rewards, set gear or DNA.",
-    "Save format 13 records Frontier trophies and Prime Territory mastery. Format 12 campaign and Prime Trial progress carries forward."
+    "Prime Trial and Frontier Guardians are rebalanced for their already-scaled Tier 10 encounters, so the Trial ladder is beatable as Prime Growth unlocks.",
+    "The five Frontier Hunts remain clearable with the existing 200% total Growth cap; no extra Growth tier is needed."
   ],
-  "gameplay_manifest_sha256": "a3b83f038d05b304d720d142ba9380a83d3b2f00fe2f1406f8bd572d5df8e3f1"
+  "gameplay_manifest_sha256": "ce8abae89e53747c68575efbac62a34729595357269ef7b812e5279f0eb8f58d"
 }
+

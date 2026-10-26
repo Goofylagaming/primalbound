@@ -66,7 +66,7 @@ test("cloud saves are bounded, minimally structured and use optimistic integer r
  assert.ok(validateCloudSave({...validSave,dinos:Array.from({length:BASE_DINOSAUR_COUNT+21},(_,i)=>({id:"creature-"+i}))}));
  assert.equal(validateCloudSave({...validSave,version:7}),null);
  assert.equal(validateCloudSave({...validSave,version:9}),null);
- assert.ok(validateCloudSave({...validSave,version:10}));
+ assert.ok(validateCloudSave({...validSave,version:11}));
  assert.ok(validateCloudSave({...validSave,active:[]}));
  assert.ok(validateCloudSave({...validSave,bones:-1}));
  assert.ok(validateCloudSave({...validSave,dinos:[]}));
@@ -85,7 +85,7 @@ test("cloud save version transitions reject downgrades while allowing current or
  assert.match(validateCloudSaveVersionTransition({...validSave,version:9},{...validSave,version:6}),/newer game version/);
  assert.match(validateCloudSaveVersionTransition({...validSave,version:9},{...validSave,version:8}),/newer game version/);
  assert.match(validateCloudSaveVersionTransition({...validSave,version:null},{...validSave,version:9}),/could not be verified/);
- assert.match(validateCloudSaveVersionTransition(validSave,{...validSave,version:10}),/newer format/);
+ assert.match(validateCloudSaveVersionTransition(validSave,{...validSave,version:11}),/newer format/);
 });
 test("server-side rate limits throttle excessive requests by key",()=>{
  const block=rateLimit(2,1000);

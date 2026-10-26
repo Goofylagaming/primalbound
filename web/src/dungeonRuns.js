@@ -11,7 +11,7 @@ export const DUNGEON_RECOVERY=.2;
 const clone=value=>JSON.parse(JSON.stringify(value));
 const hash=value=>{let h=2166136261;for(const c of value){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0).toString(36);};
 
-function crewSnapshot(save){
+export function dungeonCrewSnapshot(save){
  const crew=save.formation||save.active||[],party=crew.map(id=>save.dinos?.find(d=>d.id===id&&d.owned));
  if(crew.length<1||crew.length>3||new Set(crew).size!==crew.length||party.some(d=>!d))return null;
  const equipped=Object.fromEntries(crew.map(id=>[id,save.inventory?.equipped?.[id]||{}]));
@@ -43,7 +43,7 @@ export function reviewDungeonRun(save,id,now=Date.now(),random=Math.random){
  if(save.dungeons?.active)return {ok:false,reason:"Finish or retreat from your current dungeon first."};
  if(save.stage<dungeon.minStage)return {ok:false,reason:"Reach campaign stage "+dungeon.minStage+" to unlock."};
  if(missionPartyConflict(save))return {ok:false,reason:"An active companion must return from its Sanctuary Mission first."};
- const snapshot=crewSnapshot(save);if(!snapshot)return {ok:false,reason:"Choose one to three owned companions in formation order."};
+ const snapshot=dungeonCrewSnapshot(save);if(!snapshot)return {ok:false,reason:"Choose one to three owned companions in formation order."};
  if(snapshot.crew.some(id=>missionAwayIds(save).has(id)))return {ok:false,reason:"A selected companion must return from its Sanctuary Mission first."};
  if(settleStamina(save.stamina,now).value<dungeon.stamina)return {ok:false,reason:"Not enough stamina (requires "+dungeon.stamina+")."};
  const reward={bones:dungeon.bones,essence:dungeon.essence,shards:dungeon.shards+((save.dungeons?.clears?.[id]||0)>0?0:dungeon.firstClearShards)};
@@ -54,7 +54,7 @@ export function reviewDungeonRun(save,id,now=Date.now(),random=Math.random){
 /** Review is revalidated after loading actions; all random gear is already frozen. */
 export function beginDungeonRun(save,planned,now=Date.now()){
  if(!planned?.ok||!planned.review)return {ok:false,reason:"Review the dungeon before entering."};
- const r=planned.review,dungeon=dungeonOf(r.dungeonId),snapshot=crewSnapshot(save);
+ const r=planned.review,dungeon=dungeonOf(r.dungeonId),snapshot=dungeonCrewSnapshot(save);
  if(!dungeon||!snapshot||r.token!==reviewToken(save,r.dungeonId,snapshot))return {ok:false,reason:"Your crew or save changed. Review the dungeon again."};
  if(save.dungeons?.active)return {ok:false,reason:"Finish or retreat from your current dungeon first."};
  if(missionPartyConflict(save)||snapshot.crew.some(id=>missionAwayIds(save).has(id)))return {ok:false,reason:"A selected companion must return from its Sanctuary Mission first."};

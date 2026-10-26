@@ -1,14 +1,14 @@
 {
-  "title": "Playable Dungeon Expeditions — W33.0",
+  "title": "Dungeon Practice & Pack Comparisons — W34.0",
   "notes": [
-    "All 30 dungeons now contain five playable battles, including an elite sentinel and a final Guardian, instead of an instant power check.",
-    "Pay the existing 5–25 stamina entry cost once. Your party, equipment, route and reward roll are fixed when the expedition begins.",
-    "Health carries between floors. Survivors recover 20% maximum Health after a clear; downed companions remain down for the run.",
-    "Pause between floors and resume after loading. Reloading during a fight ends the attempt safely, keeping cleared-floor consolation Bones.",
-    "Full clears award the existing Bones, Prime Essence and Shards, plus gear. Tier 2–10 routes now give one Legendary item from their tier.",
-    "Rewards collect atomically; full storage keeps cargo pending. Retreat grants cleared-floor Bones only, with no stamina refund.",
-    "Previous dungeon clears and best-floor records are preserved. The dungeon catalog now loads on demand to keep the Outpost quick.",
-    "Companions on Sanctuary Missions must return before entering or continuing a dungeon."
+    "Practise all 30 dungeons for free from Training Grounds or each dungeon card, including previews of locked routes.",
+    "Compare your current formation and up to five saved packs across 20 repeatable full-run samples each, using their existing gear and combat stats.",
+    "Rehearsals use real five-floor battles, carried Health, 20% survivor recovery and downed-companion rules. Each sample starts fresh from floor 1.",
+    "Reports show full clears, defeats, round limits, average floors cleared and the most common stopping floor to help you prepare before spending stamina.",
+    "Inspect floor reach and clear counts, Health before rest and recovered HP. Scrub the first sample's floors to review targeting and guardian warnings.",
+    "Practice spends no stamina, grants no rewards, moves no gear and leaves real dungeon crews and cargo alone. Locked previews never unlock routes.",
+    "Rehearse companions on Sanctuary Missions without recalling them. Reports remind you that they must return before a real dungeon run.",
+    "Training reports refresh when formation order or mission assignments change. Campaign and Prime Trial practice remain available beside dungeon practice."
   ],
-  "gameplay_manifest_sha256": "753a901a87177402b92fb095c4e8cb9b1583e897ff0099cb0d95b02283c24630"
+  "gameplay_manifest_sha256": "9ca0afc1bd9c57cdf89da03187882868dfb3df16344c11fee9a5ea0ab0ea2be2"
 }

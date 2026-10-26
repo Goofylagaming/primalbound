@@ -43,18 +43,24 @@ const HuntsPage=lazy(()=>import("./LegacyPages.jsx").then(module=>({default:modu
 const SanctuaryPage=lazy(()=>import("./SanctuaryPage.jsx"));
 const CreatureCodex=lazy(()=>import("./CreatureCodex.jsx"));
 const ResourceGuidePage=lazy(()=>import("./ResourceGuidePage.jsx"));
+const OperationsPage=lazy(()=>import("./OperationsPage.jsx"));
 const DeviceRecoveryCopies=lazy(()=>import("./DeviceRecoveryCopies.jsx"));
 const PrimeTrialsBoard=lazy(()=>import("./PrimeTrialsBoard.jsx"));
 
 const SAVE_KEY="primalbound-independent-v2";
 let combatEnginePromise=null;
 let combatEngineModule=null;
+let operationsControllerPromise=null;
 function loadCombatEngine(){
  if(combatEngineModule)return Promise.resolve(combatEngineModule);
  if(!combatEnginePromise)combatEnginePromise=import("./combatV2.js").then(module=>{
   combatEngineModule=module;return module;
  }).catch(error=>{combatEnginePromise=null;throw error;});
  return combatEnginePromise;
+}
+function loadOperationsController(){
+ if(!operationsControllerPromise)operationsControllerPromise=import("./operationsController.js").catch(error=>{operationsControllerPromise=null;throw error;});
+ return operationsControllerPromise;
 }
 export default function App(){
  const [startupSave]=useState(()=>loadDeviceSave(safeLocalStorage(),SAVE_KEY));
@@ -390,6 +396,10 @@ export default function App(){
     outcome.loot=loot;
    return outcome;
  }
+ async function dispatchFieldOperation(review){try{const api=await loadOperationsController();await api.dispatchFieldOperation(save,review,setSave,showMessage);}catch(error){showMessage(error.message||"Could not prepare this operation.");}}
+ async function startOperationEncounter(id){try{const api=await loadOperationsController();await api.startOperationEncounter({id,save,combat,battleStartLock,setBattlePreparing,setSave,setCombat,setPaused,loadCombatEngine,showMessage});}catch(error){showMessage(error.message||"Unable to start operation encounter");}}
+ async function extractFieldOperation(id){try{const api=await loadOperationsController();api.extractFieldOperation(save,id,setSave,showMessage);}catch(error){showMessage(error.message||"Could not extract operation cargo.");}}
+ async function investResearch(id){try{const api=await loadOperationsController();api.investResearch(save,id,setSave,showMessage);}catch(error){showMessage(error.message||"Could not complete research.");}}
  async function startBattle(index,autoFromVictory=false){
   if(!Number.isInteger(index)||index<1||index>encounters.length||(index>save.stage&&!autoFromVictory)){showMessage("Clear the previous stage first");return;}
   if(!hasMutantLootCapacity(save,encounters[index-1])){showMessage("Free gear space before this mutant fight: two slots for a first clear, one for a replay. Your set drops need room.");return;}
@@ -417,10 +427,13 @@ export default function App(){
  }
  useEffect(()=>{
   if(!combat||combat.ended||paused)return;
-  const timer=setTimeout(()=>{
-   const e=combat.primeTrialEncounter||encounters[combat.index-1];
+  const timer=setTimeout(async()=>{
+   const e=combat.primeTrialEncounter||combat.operationEncounter||encounters[combat.index-1];
    const progressed=combatEngineModule.advanceBattle(combat,e);
    const won=progressed.ended&&progressed.victory,lost=progressed.ended&&!progressed.victory;
+   if(combat.operationId&&progressed.ended){
+    const api=await loadOperationsController();api.finishOperationBattle(save,combat,progressed,won,setSave,setCombat,showMessage);return;
+   }
    if(won&&combat.primeTrialId){
     const completedAt=Date.now(),result=completePrimeTrial(save,combat.primeTrialId,completedAt);
     if(!result.ok){showMessage(result.reason);setCombat({...progressed,autoNext:null});return;}
@@ -553,9 +566,10 @@ export default function App(){
   <OutpostHeader tab={tab} save={save} now={tick} cloud={cloud} open={menuOpen} onMenu={()=>setMenuOpen(v=>!v)} onNavigate={changeTab} onExport={exportSave}/>
     {deviceSaveRecovery&&<React.Suspense fallback={<div className="device-save-recovery" role="alert">Protecting saved progress…</div>}><DeviceSaveRecoveryNotice recovery={deviceSaveRecovery} onDownload={exportUnreadableSave} onContinue={()=>setDeviceSaveRecovery(null)}/></React.Suspense>}
    {tab==="legacy"&&<React.Suspense fallback={null}><DeviceRecoveryCopies saveKey={SAVE_KEY} currentSave={save} cloud={cloud}/></React.Suspense>}
-   <ActivityBoundary key={tab} label={tab==="training"?"Training Grounds":tab==="roster"?"Sanctuary":tab==="equipment"?"Armoury":tab==="camp"?"Homestead":tab==="journal"?"Journey Journal":tab==="contracts"?"Field Contracts":tab} onHome={()=>changeTab("overview")} onExport={exportSave}>
+   <ActivityBoundary key={tab} label={tab==="training"?"Training Grounds":tab==="roster"?"Sanctuary":tab==="equipment"?"Armoury":tab==="camp"?"Homestead":tab==="journal"?"Journey Journal":tab==="contracts"?"Field Contracts":tab==="operations"?"Expedition Operations":tab} onHome={()=>changeTab("overview")} onExport={exportSave}>
    {tab==="overview"&&<OutpostOverview save={save} now={tick} cloud={cloud} party={party} packPower={packPower} onNavigate={changeTab} onContinue={()=>{chooseStage(Math.min(encounters.length,save.stage));changeTab("world");}} onCollect={claimIdle} onRecover={recoverEnergy} onClaimMission={claimMission} onClaimLogin={claimDailyLogin}/>}
    {tab==="resources"&&<ResourceGuidePage save={save} onNavigate={changeTab}/>}
+   {tab==="operations"&&<React.Suspense fallback={<div role="status" className="toast">Opening expedition operations…</div>}><OperationsPage save={save} onDispatch={dispatchFieldOperation} onStartNode={startOperationEncounter} onExtract={extractFieldOperation} onResearch={investResearch} onRecover={operations=>setSave(previous=>previous.operations?.active?.nodeStarted?{...previous,operations}:previous)} battleActive={Boolean(combat)||battlePreparing}/></React.Suspense>}
    {typeof window!=="undefined"&&window.location.pathname.startsWith("/primalbound")&&save.stage<=1&&!migrationHidden&&<div className="migration-banner">
     <div><strong>Played Primalbound on the old Render website?</strong><p>Progress is stored per website address. Export your save from the old site, then import it here under Legacy. Your progress has not automatically transferred.</p>
     <div className="migration-actions"><a href="https://primalbound-web-preview.onrender.com/" target="_blank" rel="noopener noreferrer">OPEN OLD GAME ↗</a><button onClick={()=>changeTab("legacy")}>GO TO SAVE IMPORT</button></div></div>
@@ -639,7 +653,7 @@ export default function App(){
    {tab==="legacy"&&<><div className="page-title"><span>JOURNAL OF THE ANCIENTS</span><h1>YOUR LEGACY</h1><p>Write your story across {encounters.length} encounters and the entire dinosaur collection.</p></div><div className="stats"><div><b>{money(save.wins)}</b><small>BATTLES WON</small></div><div><b>{Math.min(encounters.length,save.stage-1)}</b><small>STAGES CLEARED</small></div><div><b>{save.dinos.filter(isPrimeActive).length}</b><small>PRIME CREATURES</small></div></div><div className="milestones panel">{items.map(it=><div key={it.label}><Trophy size={22}/><b>{it.label}</b><span>{Math.min(it.target,it.value)} / {it.target} {it.value>=it.target?"✓":""}</span></div>)}</div><div className="daily-missions panel"><div className="daily-head"><h3>DAILY HUNTING CONTRACTS</h3><button type="button" className="daily-claim-all" disabled={!readyDaily} aria-label={"Claim "+readyDaily+" ready daily rewards"} onClick={claimReadyDaily}><Gift size={15}/>CLAIM READY ({readyDaily})</button><small>Resets at 00:00 AEST</small></div>{DAILY_MISSIONS.map(m=>{const value=Math.min(daily[m.key]||0,m.target),claimed=daily.claimed.includes(m.id);return <div className="daily-row" key={m.id}><Trophy size={22}/><div><strong>{m.name}</strong><small>{m.description}</small><div className="daily-meter"><div style={{width:(value/m.target*100)+"%"}}/></div></div><span>{value}/{m.target}</span><button disabled={claimed||value<m.target} onClick={()=>claimMission(m.id)}>{claimed?"✓ CLAIMED":"CLAIM"}</button></div>})}</div><div className="vip panel"><Crown size={28}/><div><h3>VIP AND SUPPORTER PACKAGES — PLANNED</h3><p>No purchases are enabled yet. We'll design fair cosmetics and supporter rewards later.</p></div></div><div className="save-tools panel"><h3>SAVE DATA TOOLS</h3><p>Download a backup or import an existing Primalbound JSON save. Keep a personal backup alongside your local or cloud save.</p><button onClick={exportSave}><Download size={16}/> EXPORT SAVE</button><button onClick={()=>fileRef.current?.click()}><Upload size={16}/> IMPORT SAVE</button><input ref={fileRef} hidden type="file" accept=".json,application/json" onChange={importSave}/><button className="restart" onClick={()=>{if(confirm("Permanently reset progress on this browser?")){setSave(newSave());chooseStage(1);setCombat(null);}}}><RotateCcw size={16}/> RESET CAMPAIGN</button></div></>}
    </ActivityBoundary>
   </main>
-   {combat&&<React.Suspense fallback={<div role="status" className="toast">Preparing battle…</div>}><BattlePresentation combat={combat} encounter={combat.primeTrialEncounter||encounters[combat.index-1]} party={party} paused={paused} speed={speed} onSpeed={()=>setSpeed(v=>v===1?2:v===2?4:1)} onPause={()=>setPaused(v=>!v)} onClose={()=>combat.ended?setCombat(null):showMessage("Finish the fight first")} onContinue={()=>{if(combat.victory&&!combat.primeTrialId)chooseStage(Math.min(encounters.length,combat.index+1));setCombat(null);}} onStopAuto={()=>setCombat(x=>({...x,autoNext:null}))}/></React.Suspense>}
+   {combat&&<React.Suspense fallback={<div role="status" className="toast">Preparing battle…</div>}><BattlePresentation combat={combat} encounter={combat.primeTrialEncounter||combat.operationEncounter||encounters[combat.index-1]} party={combat.operationParty||party} paused={paused} speed={speed} onSpeed={()=>setSpeed(v=>v===1?2:v===2?4:1)} onPause={()=>setPaused(v=>!v)} onClose={()=>combat.ended?setCombat(null):showMessage("Finish the fight first")} onContinue={()=>{if(combat.victory&&!combat.primeTrialId&&!combat.operationId)chooseStage(Math.min(encounters.length,combat.index+1));setCombat(null);}} onStopAuto={()=>setCombat(x=>({...x,autoNext:null}))}/></React.Suspense>}
   {cloud.open&&<React.Suspense fallback={<div role="status" className="toast">Opening account…</div>}><AccountPanel cloud={cloud} save={save} onExportDevice={exportSave}/></React.Suspense>}
   {importNotice&&<div role={importNotice.ok?"status":"alert"} className={"save-import-notice "+(importNotice.ok?"success":"failure")}>
     <strong>{importNotice.ok?"SAVE IMPORT COMPLETE":"SAVE IMPORT NOT COMPLETED"}</strong>

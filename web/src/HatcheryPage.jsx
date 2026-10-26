@@ -4,6 +4,7 @@ import {Dna,Clock,Heart,Zap,Coins,ChevronRight,CheckCircle2,Shield,Users,Lock,Ar
 import {species,art,money,speciesForDino} from "./game.js";
 import {geneBonuses,heritableGeneDetails,GENES,BREED_GROWTH,BREED_COST_BONES,BREED_COST_HERBS,BREED_COOLDOWN_MS,HATCHERY_EGG_CAP,HATCHERY_OFFSPRING_CAP,lineageRecord} from "./breeding.js";
 import {growthPercent} from "./growth.js";
+import {hatchlingAttackBonus} from "./geneBonuses.js";
 import {breedingPlan} from "./breeding.js";
 import BreedingPreview from "./BreedingPreview.jsx";
 
@@ -47,11 +48,12 @@ export default function HatcheryPage({save,onBreed,onHatch,onActivate,onRename,o
    <div className="nursery-gene-guide"><h3>INHERITABLE GENES</h3>{GENES.map(g=><div key={g.id}><Dna size={14}/><b>{g.name}</b><small>{g.description}</small></div>)}<p>Inherited gene effects stack with growth passives, talents, mutations and equipped gear.</p></div>
   </section></div>
   <section className="nursery-family"><div><span>THE ANCIENT BLOODLINES</span><h2>Hatchling Sanctuary</h2></div><small>{offspring.length} offspring collected · {hatchery.totalHatched} eggs hatched · {favorites.size} favorite breeders</small></section>
+  <p className="nursery-note">Each 10% Growth milestone grants hatchlings +2% Attack, up to +20% at full growth. This bonus stacks with inherited genes.</p>
   {lineageId&&(()=>{const record=lineageRecord(save,lineageId);if(!record)return null;const name=d=>d?.name||speciesForDino(d)?.name||"Unknown";return <section className="lineage-panel"><div className="lineage-heading"><div><span>FAMILY RECORD</span><h3>{name(record.dino)} · Generation {record.generation||"Founder"}</h3></div><button type="button" onClick={()=>setLineageId(null)}>Close</button></div><div className="lineage-grid"><div><small>PARENTS</small><strong>{record.parents.length?record.parents.map(name).join(" + "):"Founder / no recorded parents"}</strong></div><div><small>GRANDPARENTS</small><strong>{record.grandparents.length?record.grandparents.map(name).join(" · "):"No recorded grandparents"}</strong></div><div><small>SIBLINGS</small><strong>{record.siblings.length?record.siblings.map(name).join(" · "):"No recorded siblings"}</strong></div><div><small>OFFSPRING</small><strong>{record.children.length?record.children.map(name).join(" · "):"No offspring recorded"}</strong></div><div className="lineage-wide"><small>CLOSE RELATIVES · BREEDING BLOCKED</small><strong>{record.closeRelatives.length?record.closeRelatives.map(name).join(" · "):"No recorded close relatives"}</strong></div></div><p>Lineage is reconstructed from saved parent identities. Renaming a dinosaur does not break its family record.</p></section>})()}
   {offspring.length===0&&<div className="nursery-empty nursery-wide"><span>🦖</span><b>Your breeding legacy begins here</b><small>Hatched dinosaurs join the Sanctuary, Growth, Talent, Gene Lab and Armoury systems.</small></div>}
   <div className="nursery-collection">{offspring.map(d=>{
-    const s=speciesForDino(d),bonus=geneBonuses(d);
-    return <article key={d.id} className="nursery-child"><DinoThumbnail dino={d}/><div><span>GEN {d.generation} · {s?.diet.toUpperCase()}</span><h3>{d.name}</h3><p>{s?.species} · {growthPercent(d)}% Growth</p><small>Inherited: +{Math.round((bonus.attack-1)*100)}% Attack · +{Math.round((bonus.hp-1)*100)}% Health</small><div className="nursery-genes">{d.genes?.map((id,i)=><span key={i}>{GENES.find(g=>g.id===id)?.name}</span>)}</div>
+    const s=speciesForDino(d),bonus=geneBonuses(d),hatchlingBonus=hatchlingAttackBonus(d);
+    return <article key={d.id} className="nursery-child"><DinoThumbnail dino={d}/><div><span>GEN {d.generation} · {s?.diet.toUpperCase()}</span><h3>{d.name}</h3><p>{s?.species} · {growthPercent(d)}% Growth · +{Math.round(hatchlingBonus*100)}% Hatchling ATK</p><small>Inherited: +{Math.round((bonus.attack-1)*100)}% Attack · +{Math.round((bonus.hp-1)*100)}% Health</small><div className="nursery-genes">{d.genes?.map((id,i)=><span key={i}>{GENES.find(g=>g.id===id)?.name}</span>)}</div>
  <div className="nursery-rename">
  {renaming===d.id?<><input aria-label="New hatchling name" maxLength={24} value={newName} onChange={e=>setNewName(e.target.value)}/><button onClick={async()=>{if(await onRename(d.id,newName))setRenaming(null)}}>SAVE NAME</button><button onClick={()=>setRenaming(null)}>CANCEL</button></>:<button onClick={()=>{setRenaming(d.id);setNewName(d.name)}}>✎ RENAME</button>}
  </div>

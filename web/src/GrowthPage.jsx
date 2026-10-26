@@ -3,6 +3,7 @@ import React,{useEffect,useRef,useState} from "react";
 import {Dna,ArrowUpCircle,Lock,CheckCircle2,Crown,Coins,Zap,Heart,Swords,Users} from "lucide-react";
 import {art,money,speciesForDino} from "./game.js";
 import {GROWTH_BOOSTS,growthBonuses,growthPercent,isPrimeActive,nextGrowthReward,PRIME_GROWTH,MAX_GROWTH,quoteGrowth} from "./growth.js";
+import {hatchlingAttackBonus} from "./geneBonuses.js";
 
 function GrowthPortrait({id,name,prime}){
  const [failed,setFailed]=useState(false);
@@ -67,7 +68,7 @@ export default function GrowthPage({save,onTrain,onPrime,onGrow}){
   <div className="growth-layout">
    <section className="growth-selector panel"><h2>CHOOSE YOUR DINOSAUR</h2><div className="growth-dino-options">{owned.map(d=>{const s=speciesForDino(d);return <button key={d.id} className={chosen?.id===d.id?"chosen":""} onClick={()=>setId(d.id)}><span>🦖</span><div><strong>{d.name||s.name}</strong><small>{s.species}</small><small>{growthPercent(d)}% growth {isPrimeActive(d)?"· PRIME":""}</small></div></button>})}</div></section>
    <section className="growth-detail panel">{chosen&&detail?<><div className="growth-head"><GrowthPortrait id={chosen.speciesId||chosen.id} name={detail.species} prime={isPrimeActive(chosen)}/><div><small>{detail.species} · {detail.diet}</small><h2>{chosen.name||detail.name}</h2><strong>{growth}% GROWTH</strong><div className="growth-progress"><div style={{width:growth+"%"}}/></div><small>{growth===MAX_GROWTH?"Fully grown":MAX_GROWTH-growth+"% remaining until maturity"}</small></div></div>
-    <div className="growth-current"><span><Swords size={16}/> +{Math.round((buffs.attack-1)*100)}% PERMANENT ATK</span><span><Heart size={16}/> +{Math.round((buffs.hp-1)*100)}% PERMANENT HP</span></div>
+    <div className="growth-current"><span><Swords size={16}/> +{Math.round((buffs.attack-1)*100)}% PERMANENT ATK</span>{chosen.id.startsWith("bred-")&&<span><Dna size={16}/> +{Math.round(hatchlingAttackBonus(chosen)*100)}% HATCHLING ATK</span>}<span><Heart size={16}/> +{Math.round((buffs.hp-1)*100)}% PERMANENT HP</span></div>
     <div className="growth-next"><div><small>NEXT LIFECYCLE BOOST</small><b>{next?next.at+"% — "+next.name:"100% — Fully grown"}</b><p>{next?next.description:"All natural growth boosts unlocked."}</p></div></div>
     <div className="growth-selected-upgrades"><div className="growth-selected-title"><small>UPGRADE SELECTED DINOSAUR</small><strong>Choose increments or hold +1%</strong></div>
       <div className="growth-selected-options">

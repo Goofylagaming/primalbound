@@ -8,7 +8,7 @@ import {speciesForDino,abilityEffect,expeditionAscension} from "./game.js";
 import {bossDifficultyFor,bossMechanicFor} from "./encounterMilestones.js";
 import {growthBonuses,effectiveGrowthStats,isPrimeActive} from "./growth.js";
 import {mutationBonus} from "./endgame.js";
-import {geneBonuses} from "./geneBonuses.js";
+import {geneBonuses,hatchlingAttackBonus} from "./geneBonuses.js";
 import {talentBonuses,talentRegen,titanPowerBonus} from "./legacySystems.js";
 import {equipmentStats,equipmentSetBonuses} from "./equipment.js";
 
@@ -32,7 +32,7 @@ export function createBattle(encounter,party,save){
  const units=party.filter(d=>d.owned).slice(0,3).map(d=>{
   const species=speciesForDino(d),growth=growthBonuses(d),mutations=mutationBonus(d),genes=geneBonuses(d),talents=talentBonuses(d),base=effectiveGrowthStats(d),equipment=equipmentStats(d.id,save.inventory);
   const max=Math.max(1,integer((base.hp*growth.hp*mutations.hp*genes.hp*talents.hp+equipment.hp)*.55*(1+(save.idle?.guard||0)*.12)*ascension));
-  const attack=Math.max(1,integer((base.atk*growth.attack*mutations.attack*genes.attack*talents.attack*titanPowerBonus(save.titans)+equipment.attack)*(isPrimeActive(d)?1.35:1)*(1+(save.idle?.claws||0)*.1)*ascension));
+  const attack=Math.max(1,integer((base.atk*growth.attack*mutations.attack*genes.attack*talents.attack*titanPowerBonus(save.titans)*(1+hatchlingAttackBonus(d))+equipment.attack)*(isPrimeActive(d)?1.35:1)*(1+(save.idle?.claws||0)*.1)*ascension));
   return {id:d.id,name:d.name||species?.name||d.id,speciesId:d.speciesId||d.id,role:species?.role||"Fighter",diet:species?.diet||"Unknown",
    skill:species?.skill||"",ability:species?.ability||"Basic Attack",hp:max,max,attack,prime:isPrimeActive(d),talentRegen:talents.regen||0,setBonus:equipmentSetBonuses(d.id,save.inventory)};
  });

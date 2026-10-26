@@ -2,6 +2,7 @@ import {missionAwayIds} from "./sanctuaryMissions.js";
 import {speciesForDino,recruitCost} from './game.js';
 import {growthPercent,growthBonuses,effectiveGrowthStats} from './growth.js';
 import {geneBonuses} from './breeding.js';
+import {hatchlingAttackBonus} from './geneBonuses.js';
 import {mutationBonus} from './endgame.js';
 import {equipmentStats} from './equipment.js';
 export const SANCTUARY_PAGE_SIZE=24;
@@ -10,7 +11,8 @@ export const SANCTUARY_SORTS=['Unlock order','Name','Growth','Rarity'];
 const ranks={Common:0,Rare:1,Epic:2,Legendary:3};
 export function companionCardStats(dino,inventory){
  const base=effectiveGrowthStats(dino),growth=growthBonuses(dino),genes=geneBonuses(dino),mutations=mutationBonus(dino),gear=equipmentStats(dino.id,inventory);
- return {attack:Math.round(base.atk*growth.attack*genes.attack*mutations.attack)+gear.attack,
+ const hatchlingBonus=hatchlingAttackBonus(dino);
+ return {attack:Math.round(base.atk*growth.attack*genes.attack*mutations.attack*(1+hatchlingBonus))+gear.attack,
   hp:Math.round(base.hp*growth.hp*genes.hp*mutations.hp)+gear.hp};
 }
 /** Bound rendering to 24 cards. Search includes player-named hatchlings. */

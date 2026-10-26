@@ -1,8 +1,8 @@
 {
-  "title": "Restore the save from before your last import — W26.19",
+  "title": "Verify local account recovery copies — W26.20",
   "notes": [
-    "Legacy & Saves can restore the save from before your last import. Your current campaign is kept as the new pre-import backup.",
-    "Recovery verifies the backup and browser writes. Cloud progress stays unchanged unless you later upload the recovered campaign from Account."
+    "Account recovery copies now verify both the saved campaign and its timestamp after writing.",
+    "If the browser drops either write, the previous confirmed copy is restored where possible and the existing Account warning stays on."
   ],
-  "gameplay_manifest_sha256": "63f2e2a254763f02d2b5e5362d49fabb41fcc8e8e64f51379427d1c471aea60d"
+  "gameplay_manifest_sha256": "900d16394ef3a2d2d73ef33907d855e464764e39ef9a613c16caa3ab594763f7"
 }

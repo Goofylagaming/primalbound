@@ -31,7 +31,7 @@ test("local account backup failures are reported without throwing",()=>{
 
 test("an older client cannot replace its newer local cloud recovery copy",()=>{
  const storage=new MemoryStorage(),id="account-123",backupKey="primalbound-cloud-local-"+id;
- const future={...newSave(),version:8,stage:10001,bones:987654},older={...newSave(),version:7,stage:22,bones:600};
+ const future={...newSave(),version:9,stage:10001,bones:987654},older={...newSave(),version:7,stage:22,bones:600};
  const original=JSON.stringify(future);
  storage.setItem(backupKey,original);storage.setItem(backupKey+"-saved-at","1700000000000");
  assert.equal(saveLocalAccountCopy(storage,id,older,1_800_000_000_000),false);

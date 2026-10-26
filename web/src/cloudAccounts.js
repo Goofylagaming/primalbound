@@ -311,6 +311,16 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
   if(!saveGuard.acceptRaw(JSON.stringify(restored)))throw new Error("The save was imported, but another tab changed it immediately afterward. Reload the latest campaign before continuing.");
   setDeviceSaveConflict(false);return true;
  }
+ async function restorePreviousDeviceSave(expectedBackupRaw){
+  if(deviceSaveRecovery)throw new Error("Download or recover the unreadable device save before restoring another campaign.");
+  const {restoreGuestImportBackup}=await import("./guestImportRecovery.js");
+  await restoreGuestImportBackup(browserStorage(),guestSaveKey,expectedBackupRaw,{expectedCurrentRaw:saveGuard.expectedRaw()});
+  if(!saveGuard.acceptRaw(expectedBackupRaw)){
+   setDeviceSaveConflict(true);
+   throw new Error("The backup was restored, but a newer device save appeared in another tab. Reload Legacy & Saves and review the latest campaign.");
+  }
+  setDeviceSaveConflict(false);return true;
+ }
  return {availability,temporary,recoveryWindowDays,user,open,setOpen,cloudRecord,connected,sync,error,setError,lastSynced,history,localBackupWarning,deviceSaveWarning,deviceSaveConflict,offlineAccountCopy,offlineCopyRestored,
-  submit,loadRemote,loadDeviceBackup,hasLocalAccountBackup,restoreOfflineAccountCopy,uploadDevice,syncNow,logout,refreshHistory,recoverRevision,downloadCloudBackup,downloadRevisionBackup,commitDeviceSaveImport};
+  submit,loadRemote,loadDeviceBackup,hasLocalAccountBackup,restoreOfflineAccountCopy,uploadDevice,syncNow,logout,refreshHistory,recoverRevision,downloadCloudBackup,downloadRevisionBackup,commitDeviceSaveImport,restorePreviousDeviceSave};
 }

@@ -3,6 +3,7 @@ import {encounters,speciesForDino} from './game.js';
 import {createBattle,advanceBattle} from './combatV2.js';
 import {bossDifficultyFor,bossMechanicFor} from './encounterMilestones.js';
 import {normalizePackPresets} from './packPresets.js';
+import {PRIME_TRIALS,primeTrialBoard,primeTrialEncounter} from './primeTrials.js';
 
 export const TRAINING_TRIALS=20;
 export const TRAINING_ROUND_CAP=120;
@@ -29,7 +30,7 @@ export function trainingPacks(save){
 export function trainingStateKey(save){
  return JSON.stringify({stage:save?.stage,active:save?.active,dinos:(save?.dinos||[]).filter(d=>d?.owned),
   inventory:save?.inventory,claws:save?.idle?.claws,guard:save?.idle?.guard,titans:save?.titans,
-  presets:normalizePackPresets(save?.packPresets)});
+  presets:normalizePackPresets(save?.packPresets),primeMastery:save?.primeTrials?.activeMastery||null});
 }
 export function trainingShortcuts(save){
  const frontier=Math.max(1,Math.min(encounters.length,Number.isSafeInteger(save?.stage)?save.stage:1));
@@ -40,10 +41,11 @@ function validInitial(initial){
  return initial?.turn===0&&initial.ended===false&&initial.units?.length>0&&initial.units.length<=3&&initial.units.every(u=>Number.isFinite(u.attack)&&u.attack>=1&&Number.isFinite(u.max)&&u.max>=1)&&
   Number.isFinite(initial.enemyHP)&&initial.enemyHP>0&&Number.isFinite(initial.heroHP)&&initial.heroHP>0;
 }
-export function prepareTraining(save,stage,selection='current'){
- const encounter=trainingEncounter(stage);
+export function prepareTraining(save,stage,selection='current',trialId=null){
+ const encounter=trialId?primeTrialEncounter(trialId,encounters):trainingEncounter(stage);
  if(!encounter)return {ok:false,reason:'Choose a campaign stage from 1 to 10,000.'};
  if(!Number.isSafeInteger(save?.stage)||save.stage<1||save.stage>encounters.length+1)return {ok:false,reason:'Campaign progress is unavailable. Reload your saved game first.'};
+ if(trialId&&!PRIME_TRIALS.some(trial=>trial.id===trialId))return {ok:false,reason:'Choose an available Prime Trial.'};
  const all=trainingPacks(save),chosen=selection==='all'?all:all.filter(p=>p.id===selection);
  if(!chosen.length)return {ok:false,reason:'That saved pack no longer exists.'};
  const skipped=chosen.filter(p=>!p.available).map(({id,name,reason})=>({id,name,reason})),packs=[];
@@ -55,7 +57,8 @@ export function prepareTraining(save,stage,selection='current'){
   }catch{skipped.push({id:p.id,name:p.name,reason:'This pack has invalid battle statistics. No progress was changed.'});}
  }
  if(!packs.length)return {ok:false,reason:skipped[0]?.reason||'Recruit a companion before practising.'};
- return {ok:true,stage,encounter:copy(encounter),locked:stage>save.stage,fingerprint:trainingStateKey(save),packs,skipped,
+ const trialLocked=trialId?!primeTrialBoard(save,Date.now(),encounters.length).find(item=>item.id===trialId)?.unlocked:false;
+ return {ok:true,stage,trialId:trialId||null,encounter:copy(encounter),locked:trialId?trialLocked:stage>save.stage,fingerprint:trainingStateKey(save),packs,skipped,
   trials:TRAINING_TRIALS,maxRounds:TRAINING_ROUND_CAP};
 }
 /** Repeatable samples use the same seed schedule for every pack, not live battle RNG. */
@@ -99,7 +102,8 @@ export function summarizeTraining(pack,trials){
 function abortIfNeeded(signal){if(signal?.aborted){const error=new Error('Practice cancelled.');error.name='AbortError';throw error;}}
 /** Yield between trials so mobile navigation and Cancel remain responsive. */
 export async function runTraining(plan,{signal,onProgress,yieldControl=()=>new Promise(resolve=>setTimeout(resolve,0))}={}){
- if(!plan?.ok||!trainingEncounter(plan.stage)||plan.encounter.global!==plan.stage||!Array.isArray(plan.packs)||!plan.packs.length||plan.packs.length>6)throw Error('Prepare a valid practice session first.');
+ const selectedEncounter=plan?.trialId?primeTrialEncounter(plan.trialId,encounters):trainingEncounter(plan?.stage);
+ if(!plan?.ok||!selectedEncounter||plan.encounter.global!==plan.stage||plan.encounter.primeTrial?.id!==selectedEncounter.primeTrial?.id||!Array.isArray(plan.packs)||!plan.packs.length||plan.packs.length>6)throw Error('Prepare a valid practice session first.');
  const reports=[],total=plan.packs.length*TRAINING_TRIALS;let done=0;
  for(const pack of plan.packs){
   const trials=[];
@@ -115,9 +119,10 @@ export async function runTraining(plan,{signal,onProgress,yieldControl=()=>new P
 export function trainingMechanics(encounter){
  const hints=[];
  if(encounter?.boss){
-  const mechanic=bossMechanicFor(encounter),difficulty=bossDifficultyFor(encounter);
-  if(mechanic)hints.push('Boss rank mechanic — '+mechanic.name+': '+mechanic.description+' Warning: '+mechanic.warning+'.');
-  hints.push('Rank pressure: enemy Health ×'+difficulty.healthMultiplier.toFixed(2)+' and attack ×'+difficulty.attackMultiplier.toFixed(2)+(difficulty.rewardMultiplier>1?' · boss rewards ×'+difficulty.rewardMultiplier.toFixed(2):'')+'.');
+  const mechanic=encounter?.primeTrial?.mechanic||bossMechanicFor(encounter),difficulty=bossDifficultyFor(encounter);
+  if(encounter?.primeTrial)hints.push('PRIME TRIAL RANK '+encounter.primeTrial.rank+' · '+encounter.name+'. Practice is free and does not award trial rewards.');
+  if(mechanic)hints.push((encounter?.primeTrial?'Prime Trial mechanic — ':'Boss rank mechanic — ')+mechanic.name+': '+mechanic.description+' Warning: '+mechanic.warning+'.');
+  hints.push('Rank pressure: enemy Health ×'+(difficulty.healthMultiplier*(encounter?.primeTrial?.healthMultiplier||1)).toFixed(2)+' and attack ×'+(difficulty.attackMultiplier*(encounter?.primeTrial?.attackMultiplier||1)).toFixed(2)+(difficulty.rewardMultiplier>1&&!encounter?.primeTrial?' · boss rewards ×'+difficulty.rewardMultiplier.toFixed(2):'')+'.');
   hints.push(encounter.milestone?.id==='tier-apex'?'Apex phases: Ascended below 60% enemy Health; Enraged below 25%. Stuns can cancel a signature strike.':'Enrage: boss attacks strengthen at 40% enemy Health or below. Stuns can cancel a signature strike.');
  }
  const mutant={

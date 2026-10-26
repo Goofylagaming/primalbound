@@ -24,13 +24,13 @@ test("old independent web save restores campaign, bones and growth correctly",()
  assert.equal(restored.dinos.find(x=>x.id==="rex").prime,true);
 });
 test("a save from a newer game is rejected before restore or clamping",()=>{
- const future={...newSave(),version:8,stage:10001,bones:987654};
+ const future={...newSave(),version:9,stage:10001,bones:987654};
  assert.throws(()=>inspectSaveImport(future),error=>error.code==="UNSUPPORTED_SAVE_VERSION"&&/newer save/.test(error.message));
 });
 test("malformed save format versions are rejected while versionless legacy saves remain readable",()=>{
  for(const version of [null,"7",-1,1.5])assert.throws(()=>inspectSaveImport({...newSave(),version}),error=>error.code==="INVALID_SAVE_VERSION");
  const legacy=newSave();delete legacy.version;
- assert.equal(inspectSaveImport(legacy).restored.version,7);
+ assert.equal(inspectSaveImport(legacy).restored.version,8);
 });
 test("import backs up previous device save and persists restored data across reload",async()=>{
  const storage=new MemoryStorage(),key="primalbound-independent-v2";
@@ -83,7 +83,7 @@ test("Legacy can restore the save from before the last replacement and retain th
  const beforeKey=key+"-backup-before-import",shown=inspectGuestImportBackup(storage,key);
  assert.equal(shown.valid,true);
  assert.equal(shown.summary.stage,18);
- const restored=restoreGuestImportBackup(storage,key,shown.raw);
+ const restored=await restoreGuestImportBackup(storage,key,shown.raw);
  assert.equal(restored.summary.stage,18);
  assert.equal(restore(JSON.parse(storage.getItem(key))).stage,18);
  assert.equal(restore(JSON.parse(storage.getItem(key))).bones,340);
@@ -91,40 +91,64 @@ test("Legacy can restore the save from before the last replacement and retain th
  assert.equal(restore(JSON.parse(storage.getItem(beforeKey))).bones,98231);
 });
 
-test("previous-save restore rejects invalid or stale backups without changing the campaign",()=>{
+test("restoring the previous device save uses the exclusive save lock",async()=>{
+ const storage=new MemoryStorage(),key="primalbound-independent-v2",backupKey=key+"-backup-before-import",seen=[];
+ const current=JSON.stringify({...newSave(),stage:741,bones:90});
+ const previous=JSON.stringify({...newSave(),stage:18,bones:340});
+ storage.setItem(key,current);storage.setItem(backupKey,previous);
+ const locks={request(name,options,operation){seen.push([name,options.mode]);return operation();}};
+ await restoreGuestImportBackup(storage,key,previous,{expectedCurrentRaw:current,locks});
+ assert.equal(seen.length,1);
+ assert.deepEqual(seen[0],["primalbound-device-save:"+key,"exclusive"]);
+ assert.equal(storage.getItem(key),previous);
+ assert.equal(storage.getItem(backupKey),current);
+});
+
+test("previous-save restore rejects invalid or stale backups without changing the campaign",async()=>{
  const storage=new MemoryStorage(),key="primalbound-independent-v2",backupKey=key+"-backup-before-import";
  const current=JSON.stringify({...newSave(),stage:741,bones:90});
  storage.setItem(key,current);
  storage.setItem(backupKey,"not-json");
  const invalid=inspectGuestImportBackup(storage,key);
  assert.equal(invalid.valid,false);
- assert.throws(()=>restoreGuestImportBackup(storage,key,invalid.raw),/valid JSON/i);
+ await assert.rejects(()=>restoreGuestImportBackup(storage,key,invalid.raw),/valid JSON/i);
  assert.equal(storage.getItem(key),current);
  storage.setItem(backupKey,JSON.stringify({...newSave(),stage:18}));
- assert.throws(()=>restoreGuestImportBackup(storage,key,invalid.raw),/changed/i);
+ await assert.rejects(()=>restoreGuestImportBackup(storage,key,invalid.raw),/changed/i);
  assert.equal(storage.getItem(key),current);
 });
 
-test("previous-save restore leaves both saves intact when storage refuses to stage the current campaign",()=>{
+test("previous-save restore stops when another tab changes the active save during review",async()=>{
+ const storage=new MemoryStorage(),key="primalbound-independent-v2",backupKey=key+"-backup-before-import";
+ const reviewed=JSON.stringify({...newSave(),stage:741,bones:90});
+ const newer=JSON.stringify({...newSave(),stage:812,bones:140});
+ const previous=JSON.stringify({...newSave(),stage:18,bones:340});
+ storage.setItem(key,newer);storage.setItem(backupKey,previous);
+ await assert.rejects(()=>restoreGuestImportBackup(storage,key,previous,{expectedCurrentRaw:reviewed}),/device save changed/i);
+ assert.equal(storage.getItem(key),newer);
+ assert.equal(storage.getItem(backupKey),previous);
+});
+
+test("previous-save restore leaves both saves intact when storage refuses to stage the current campaign",async()=>{
  const storage=new MemoryStorage(),key="primalbound-independent-v2",backupKey=key+"-backup-before-import";
  const current=JSON.stringify({...newSave(),stage:741,bones:90});
  const previous=JSON.stringify({...newSave(),stage:18,bones:340});
  storage.setItem(key,current);storage.setItem(backupKey,previous);
  const setItem=storage.setItem.bind(storage);
  storage.setItem=(target,value)=>{if(target===backupKey&&value===current)return;setItem(target,value);};
- assert.throws(()=>restoreGuestImportBackup(storage,key,previous),/could not confirm a backup/i);
+ await assert.rejects(()=>restoreGuestImportBackup(storage,key,previous),/could not confirm a backup/i);
  assert.equal(storage.getItem(key),current);
  assert.equal(storage.getItem(backupKey),previous);
 });
 
-test("previous-save restore rolls back if the browser refuses the save write",()=>{
+test("previous-save restore rolls back if the browser refuses the save write",async()=>{
  const storage=new MemoryStorage(),key="primalbound-independent-v2",backupKey=key+"-backup-before-import";
  const current=JSON.stringify({...newSave(),stage:741,bones:90});
  const previous=JSON.stringify({...newSave(),stage:18,bones:340});
  storage.setItem(key,current);storage.setItem(backupKey,previous);
  const setItem=storage.setItem.bind(storage);let refused=false;
  storage.setItem=(target,value)=>{if(target===key&&value===previous&&!refused){refused=true;return;}setItem(target,value);};
- assert.throws(()=>restoreGuestImportBackup(storage,key,previous),/could not be confirmed as restored/i);
+ await assert.rejects(()=>restoreGuestImportBackup(storage,key,previous),/could not be confirmed as restored/i);
  assert.equal(storage.getItem(key),current);
  assert.equal(storage.getItem(backupKey),previous);
 });

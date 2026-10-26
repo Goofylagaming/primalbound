@@ -37,13 +37,16 @@ export function createBattle(encounter,party,save){
    skill:species?.skill||"",ability:species?.ability||"Basic Attack",hp:max,max,attack,prime:isPrimeActive(d),talentRegen:talents.regen||0,setBonus:equipmentSetBonuses(d.id,save.inventory)};
  });
  if(!units.length)throw Error("Battle requires at least one recruited dinosaur.");
- const difficulty=bossDifficultyFor(encounter),mechanic=bossMechanicFor(encounter);
+ const baseDifficulty=bossDifficultyFor(encounter),trial=encounter?.primeTrial;
+ const difficulty=trial?{...baseDifficulty,healthMultiplier:baseDifficulty.healthMultiplier*trial.healthMultiplier,attackMultiplier:baseDifficulty.attackMultiplier*trial.attackMultiplier}:baseDifficulty;
+ const mechanic=trial?.mechanic||bossMechanicFor(encounter);
  const enemyPower=Math.max(1,integer(encounter.power*difficulty.attackMultiplier));
  const enemyMax=integer((140+encounter.power*3.2)*difficulty.healthMultiplier);
  const heroMax=units.reduce((n,u)=>n+u.max,0);
  const synergies=packSynergies(units);
  return {index:encounter.global,units,heroHP:heroMax,heroMax,enemyHP:enemyMax,enemyMax,enemyPower,turn:0,
   mechanic,mechanicName:mechanic?.name||null,difficulty,groundHazardTurns:0,
+  primeTrialId:encounter?.primeTrial?.id||null,primeMastery:encounter?.primeTrial?save?.primeTrials?.activeMastery||null:null,
   synergies,feed:["Your pack enters "+encounter.name,"Enemy approaches: "+encounter.enemy,...synergies.map(x=>"TEAM SYNERGY: "+x.name),...units.flatMap(u=>u.setBonus.sets.filter(s=>s.count>=2).map(s=>u.name+" · "+s.name+" "+s.count+"-piece set active"))],
   ended:false,victory:false,last:null,bossPhase:"NORMAL",bossPhaseLabel:encounter.milestone?.id==="tier-apex"?"APEX NORMAL":"NORMAL",
   mutationPhase:encounter.mutation?"GUARDING":null,telegraph:false,telegraphLabel:null,autoNext:null,lootDrops:[]};
@@ -57,7 +60,7 @@ export function advanceBattle(combat,encounter,random=Math.random){
  const attackBonus=(combat.synergies||[]).reduce((n,x)=>n+(x.attack||0),0);
  const defence=Math.min(.65,(combat.synergies||[]).reduce((n,x)=>n+(x.defence||0),0));
  const turn=combat.turn;
- const mechanic=bossMechanicFor(encounter)||combat.mechanic||null;
+ const mechanic=encounter?.primeTrial?.mechanic||bossMechanicFor(encounter)||combat.mechanic||null;
  const enemyPower=Math.max(1,integer(combat.enemyPower??encounter.power));
  const mutation=encounter.mutation||null;
  const camouflage=mutation?.special==="camouflage"&&turn%4===0;
@@ -75,7 +78,8 @@ export function advanceBattle(combat,encounter,random=Math.random){
   attacks.push({id:u.id,name:u.name,damage:dealt,ability:useAbility?u.ability:null});
   log.push(u.name+(useAbility?" used "+u.ability:" strikes")+" · "+dealt+" damage"+(setEffect.bonus?" · TWINFANG BARRAGE":setEffect.venom?" · VENOMHEART":""));
   if(effect.stun&&enemyHP>0)stunned=true;
-  const healing=setEffect.heal+(effect.heal||0)+(turn%4===3?(u.talentRegen||0):0);
+  const baseHealing=setEffect.heal+(effect.heal||0)+(turn%4===3?(u.talentRegen||0):0);
+  const healing=integer(baseHealing*(encounter?.primeTrial&&combat.primeMastery==='mender'?1.2:1));
   if(healing>0){
    const targets=units.filter(v=>v.hp>0&&v.hp<v.max).sort((a,b)=>a.hp/a.max-b.hp/b.max);
    const target=targets[0];
@@ -108,7 +112,8 @@ export function advanceBattle(combat,encounter,random=Math.random){
    if(!target||target.hp<=0)return 0;
    const effect=abilityEffect(target.skill,turn,hpRatio);
    const role=roleMultiplier??(["Tank","Defender","Guardian"].includes(target.role)?.84:1);
-   const dealt=Math.max(1,integer(requested*(1-defence*(1-defencePierce))*(1-Math.min(.45,(effect.guard||0)*(1-guardPierce)))*role*setIncomingMultiplier(target.setBonus?.proc)));
+   const masteryMitigation=encounter?.primeTrial?(combat.primeMastery==='ward' ? .92 : combat.primeMastery==='disruptor'&&signatureStrike ? .82 : 1):1;
+   const dealt=Math.max(1,integer(requested*(1-defence*(1-defencePierce))*(1-Math.min(.45,(effect.guard||0)*(1-guardPierce)))*role*setIncomingMultiplier(target.setBonus?.proc)*masteryMitigation));
    const hit=Math.min(target.hp,dealt);target.hp-=hit;reply+=hit;
    return hit;
   };
@@ -151,7 +156,8 @@ export function advanceBattle(combat,encounter,random=Math.random){
   if(mutation&& !stunned){
    const targets=living();
    const hurt=(u,requested)=>{
-    const applied=Math.min(u.hp,Math.max(1,integer(requested*setIncomingMultiplier(u.setBonus?.proc)*(mutationPhase==="ENRAGED"?1.32:mutationPhase==="FRACTURED"?1.12:1))));
+    const trialWard=encounter?.primeTrial&&combat.primeMastery==='ward' ? .92 : 1;
+    const applied=Math.min(u.hp,Math.max(1,integer(requested*setIncomingMultiplier(u.setBonus?.proc)*(mutationPhase==="ENRAGED"?1.32:mutationPhase==="FRACTURED"?1.12:1)*trialWard)));
     u.hp-=applied;reply+=applied;
     return applied;
    };
@@ -179,7 +185,8 @@ export function advanceBattle(combat,encounter,random=Math.random){
   if(enemyHP>0&&groundHazardTurns>0){
    let hazardDamage=0;
    for(const target of living()){
-    const hit=Math.min(target.hp,Math.max(1,integer(target.max*.035*setIncomingMultiplier(target.setBonus?.proc))));
+    const trialWard=encounter?.primeTrial&&combat.primeMastery==='ward' ? .92 : 1;
+    const hit=Math.min(target.hp,Math.max(1,integer(target.max*.035*setIncomingMultiplier(target.setBonus?.proc)*trialWard)));
     target.hp-=hit;reply+=hit;hazardDamage+=hit;
    }
    groundHazardTurns--;

@@ -42,7 +42,7 @@ test("unrecognized JSON is preserved instead of silently becoming a new save",()
 });
 
 test("a newer device save is archived without changing its original bytes",()=>{
- const storage=new MemoryStorage(),raw=JSON.stringify({...newSave(),version:8,stage:10001,bones:987654});
+ const storage=new MemoryStorage(),raw=JSON.stringify({...newSave(),version:9,stage:10001,bones:987654});
  storage.setItem("save",raw);
  const loaded=loadDeviceSave(storage,"save",1_800_000_000_000);
  assert.equal(loaded.save.stage,1);

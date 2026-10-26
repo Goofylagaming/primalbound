@@ -1,11 +1,11 @@
 import React,{useEffect,useState} from "react";
 import {Download,RotateCcw} from "lucide-react";
 import {listDeviceSaveRecoveryCopies,removeDeviceSaveRecoveryCopy} from "./deviceSaveArchives.js";
-import {inspectGuestImportBackup,restoreGuestImportBackup} from "./guestImportRecovery.js";
+import {inspectGuestImportBackup} from "./guestImportRecovery.js";
 import {listCloudRestoreCopies,removeCloudRestoreCopy} from "./cloudRestoreCopies.js";
 import {restoreLocalAccountBackup} from "./localAccountRestore.js";
 
-export default function DeviceRecoveryCopies({saveKey,currentSave}){
+export default function DeviceRecoveryCopies({saveKey,currentSave,cloud}){
  const [copies,setCopies]=useState(()=>listDeviceSaveRecoveryCopies(browserStorage(),saveKey));
  const [previousImport,setPreviousImport]=useState(()=>inspectGuestImportBackup(browserStorage(),saveKey));
  const [cloudCopies,setCloudCopies]=useState(()=>listCloudRestoreCopies(browserStorage()));
@@ -27,11 +27,11 @@ export default function DeviceRecoveryCopies({saveKey,currentSave}){
   anchor.href=url;anchor.download="primalbound-before-last-replacement.json";anchor.click();URL.revokeObjectURL(url);
   setPreviousStatus("Previous-save backup downloaded.");
  }
- function restorePreviousImport(){
+ async function restorePreviousImport(){
   if(!previousImport?.valid)return;
   if(!window.confirm("Restore this device to the valid save kept before the last replacement? Your current campaign will be kept as the new recovery copy. This recovery will not change your cloud save. If you want the recovered campaign in the cloud, upload it from Account after reloading."))return;
   try{
-   restoreGuestImportBackup(browserStorage(),saveKey,previousImport.raw);
+   await cloud.restorePreviousDeviceSave(previousImport.raw);
    window.location.reload();
   }catch(error){setPreviousStatus(error.message||"The previous save could not be restored.");}
  }

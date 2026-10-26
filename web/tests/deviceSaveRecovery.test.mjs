@@ -71,6 +71,8 @@ test("saved recovery copies are listed in order without including unrelated stor
  const storage=new MemoryStorage();
  storage.setItem("save-unreadable-backup-3","third copy");
  storage.setItem("save-unreadable-backup","first copy");
+ storage.setItem("save-unreadable-backup-1","not an app archive");
+ storage.setItem("save-unreadable-backup-101","outside the archive range");
  storage.setItem("save-unreadable-backup-before-import","unrelated backup");
  storage.setItem("other","unrelated data");
  const copies=listDeviceSaveRecoveryCopies(storage,"save");

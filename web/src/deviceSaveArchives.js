@@ -6,7 +6,8 @@ export function listDeviceSaveRecoveryCopies(storage,saveKey){
   for(let index=0;index<storage.length;index++){
    const key=storage.key(index);
    const suffix=key===prefix?"":typeof key==="string"&&key.startsWith(prefix+"-")?key.slice(prefix.length+1):null;
-   if(suffix===null||(suffix!==""&&!/^\d+$/.test(suffix)))continue;
+   const copyNumber=Number(suffix);
+   if(suffix===null||(suffix!==""&&(!/^\d+$/.test(suffix)||copyNumber<2||copyNumber>100||String(copyNumber)!==suffix)))continue;
    const raw=storage.getItem(key);
    if(raw!==null)copies.push({key,raw});
   }

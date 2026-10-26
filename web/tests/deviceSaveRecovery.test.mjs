@@ -37,6 +37,16 @@ test("unrecognized JSON is preserved instead of silently becoming a new save",()
  assert.equal(storage.getItem("save"),raw);
 });
 
+test("valid JSON null is preserved instead of treated as an empty save",()=>{
+ const storage=new MemoryStorage(),raw="null";
+ storage.setItem("save",raw);
+ const loaded=loadDeviceSave(storage,"save");
+ assert.equal(loaded.save.stage,1);
+ assert.equal(loaded.recovery.archived,true);
+ assert.equal(loaded.recovery.raw,raw);
+ assert.equal(storage.getItem("save"),raw);
+});
+
 test("archive quota failures leave the original save in place",()=>{
  const raw="{broken save bytes";
  const storage={getItem(key){return key==="save"?raw:null;},setItem(){throw new Error("quota exceeded");}};

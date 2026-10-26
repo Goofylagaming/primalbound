@@ -26,7 +26,6 @@ export function loadDeviceSave(storage,saveKey,now=Date.now()){
  if(raw===null)return {save:newSave(now),recovery:null};
  try{
   const parsed=JSON.parse(raw);
-  if(parsed===null)return {save:newSave(now),recovery:null};
   return {save:inspectSaveImport(parsed).restored,recovery:null};
  }catch{
   const backupKey=archiveUnreadableSave(storage,saveKey,raw);

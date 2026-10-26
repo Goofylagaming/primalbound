@@ -4,13 +4,15 @@ import {art,biomes,encounters,money,speciesForDino} from "./game.js";
 import {isPrimeActive} from "./growth.js";
 import {gearDefinition} from "./equipmentCatalog.js";
 import {battleAppearance,battleHeadline,healthPercent} from "./battleView.js";
+import SpeciesArtwork from "./SpeciesArtwork.jsx";
+import {creatureArtworkSources} from "./creatureArtwork.js";
 import "./battlePresentation.css";
 import "./combatV2.css";
 
 const fallback={rex:"🦖",tri:"🦕",stego:"🦕",deino:"🐊",ptera:"🪽",anky:"🦕",giga:"🦖"};
 function DinoActor({id,name,prime=false,enemy=false,index=0,lead=false,hp,max,mutation=null}){
   const [failed,setFailed]=useState(false);
-  const image=art.creature[id];
+  const image=creatureArtworkSources(id,art);
   return <div className={["pb-actor",enemy?"pb-actor-enemy":"pb-actor-hero",prime?"is-prime":"",lead?"is-lead":"",hp===0?"is-fallen":""].filter(Boolean).join(" ")}
     style={{"--actor-index":index}} aria-label={name} title={name}>
     <div className="pb-actor-glow" aria-hidden="true"/>
@@ -19,7 +21,7 @@ function DinoActor({id,name,prime=false,enemy=false,index=0,lead=false,hp,max,mu
       {mutation?.parts?.length&&enemy?<div className={"pb-mutant-portrait "+mutation.id} aria-label={mutation.kind}>
         {mutation.parts.map((part,i)=>art.creature[part]?<img key={part+"-"+i} src={art.creature[part]} alt="" draggable="false"/>:<span key={part+"-"+i} aria-hidden="true">🦖</span>)}
         <b className="pb-mutant-symbol" aria-hidden="true">☣</b>
-       </div>:image&&!failed?<img src={image} alt={name} onError={()=>setFailed(true)} draggable="false"/>:<span role="img" aria-label={name}>{fallback[id]||({"Oceans":"🐋","Fliers":"🦅","Mammals":"🐾","Deepwilds":"👾","Mythic Beasts":"🐉"}[speciesForDino({id})?.group])||"🦖"}</span>}
+       </div>:image&&!failed?<SpeciesArtwork id={id} name={name} draggable="false" onError={()=>setFailed(true)}/>:<span role="img" aria-label={name}>{fallback[id]||({"Oceans":"🐋","Fliers":"🦅","Mammals":"🐾","Deepwilds":"👾","Mythic Beasts":"🐉"}[speciesForDino({id})?.group])||"🦖"}</span>}
     </div>
     <div className="pb-actor-plinth" aria-hidden="true"/>
     {!enemy&&<><div className="pb-actor-name">{prime&&<span>✦ </span>}{name}</div><div className="pb-unit-health" title={name+" "+hp+" / "+max+" HP"}><div style={{width:healthPercent(hp,max)+"%"}}/></div></>}

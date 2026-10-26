@@ -4,10 +4,12 @@ import {species,biomes,encounters,art,money,speciesForDino} from "./game.js";
 import {growthPercent} from "./growth.js";
 import {todayKey} from "./progression.js";
 import {TALENT_BRANCHES,MASTERY_TIERS,earnedTalentPoints,spentTalentPoints,availableTalentPoints,talentBonuses,titanThreat,titanPowerBonus,titanStaminaCost} from "./legacySystems.js";
+import SpeciesArtwork from "./SpeciesArtwork.jsx";
+import {creatureArtworkSources} from "./creatureArtwork.js";
 
 function DinosaurThumbnail({id,name}){
  const [fallback,setFallback]=useState(false);
- return <span className="legacy-portrait">{art.creature[id]&&!fallback?<img src={art.creature[id]} alt={name} loading="lazy" onError={()=>setFallback(true)}/>:<span>🦖</span>}</span>;
+ return <span className="legacy-portrait">{creatureArtworkSources(id,art)&&!fallback?<SpeciesArtwork id={id} name={name} onError={()=>setFallback(true)}/>:<span>🦖</span>}</span>;
 }
 export function TalentPage({save,onTalent}){
  const owned=save.dinos.filter(d=>d.owned);

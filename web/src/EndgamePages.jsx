@@ -3,10 +3,11 @@ import {Dna,Shield,Heart,Zap,Swords,Flame,Crown,ChevronRight,Lock,CheckCircle2,C
 import {species,art,money,speciesForDino} from "./game.js";
 import {MUTATIONS,MUTATION_LIMIT,mutationBonus,mutationEligibility,DUNGEONS,dungeonFloors} from "./endgame.js";
 import {STAMINA_REGEN_MS} from "./progression.js";
+import SpeciesArtwork from "./SpeciesArtwork.jsx";
 
 function MiniPortrait({id,name}){
  const [missing,setMissing]=useState(false);
- return <div className="mutation-portrait">{art.creature[id]&&!missing?<img src={art.creature[id]} alt={name} loading="lazy" onError={()=>setMissing(true)}/>:<span aria-label={name}>🦖</span>}</div>;
+ return <div className="mutation-portrait">{(art.creature[id]||id.startsWith("hybrid-"))&&!missing?<SpeciesArtwork id={id} name={name} onError={()=>setMissing(true)}/>:<span aria-label={name}>🦖</span>}</div>;
 }
 
 export function MutationsPage({save,onMutate}){

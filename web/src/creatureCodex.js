@@ -2,6 +2,7 @@ import {species,art,recruitCost} from "./game.js";
 import {growthPercent,isPrimeActive} from "./growth.js";
 import {GENES,heritableGenePool} from "./breeding.js";
 import {MUTATIONS} from "./mutationCatalog.js";
+import {hasCreatureArtwork} from "./creatureArtwork.js";
 const sid=d=>d?.speciesId||d?.id;
 export const CODEX_FILTERS=["All","Owned","Missing","Recruitable","Prime","Needs portrait"];
 export function codexView(save,{search="",filter="All",diet="All",group="All",gene="All",mutation="All"}={}){
@@ -22,7 +23,7 @@ export function codexView(save,{search="",filter="All",diet="All",group="All",ge
   }
   const mutations=MUTATIONS.filter(m=>mutationCarriers.get(m.id)>0).map(({id,name,description})=>({id,name,description,carriers:mutationCarriers.get(id)}));
   return {species:s,ownedCount:owned.length,best,maxGrowth:best?growthPercent(best):0,maxLevel:owned.reduce((m,d)=>Math.max(m,d.level||1),0),
-   primeCount:owned.filter(isPrimeActive).length,generations:owned.reduce((m,d)=>Math.max(m,d.generation||0),0),hasPortrait:!!art.creature[s.id],recruitCost:recruitCost(s),genes,mutations,
+   primeCount:owned.filter(isPrimeActive).length,generations:owned.reduce((m,d)=>Math.max(m,d.generation||0),0),hasPortrait:hasCreatureArtwork(s.id,art),recruitCost:recruitCost(s),genes,mutations,
    recruitable:save.stage>=s.unlock&&s.group!=="Hybrids"};
  });
  const filtered=rows.filter(r=>(!needle||(r.species.species+" "+r.species.name+" "+r.species.role).toLowerCase().includes(needle))&&

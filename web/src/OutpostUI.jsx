@@ -14,6 +14,8 @@ import {OUTPOST_NAV, outpostView, formatWait} from './outpostView.js';
 import {weeklyView} from "./weeklyContracts.js";
 import {WeeklySummary} from "./OutpostSummaries.jsx";
 import {loginRewardView} from "./dailyLogin.js";
+import SpeciesArtwork from './SpeciesArtwork.jsx';
+import {creatureArtworkSources} from './creatureArtwork.js';
 const icons={Target,Trophy,CalendarDays,LayoutDashboard,Compass,Pickaxe,Castle,Swords,PawPrint,Sprout,Shield,Egg,Star,Dna,FlaskConical,Flame,BookOpen};
 
 function Meter({value,label}) {
@@ -23,7 +25,7 @@ function Meter({value,label}) {
 function CreatureImage({dino}) {
  const id=dino.speciesId||dino.id, s=speciesForDino(dino);
  const [failed,setFailed]=useState(false);
- return <div className="op-creature-image">{art.creature[id]&&!failed?<img src={art.creature[id]} alt={s?.species||'Dinosaur'} onError={()=>setFailed(true)}/>:<PawPrint size={38} aria-label={s?.species||'Dinosaur'}/>}</div>;
+ return <div className="op-creature-image">{creatureArtworkSources(id,art)&&!failed?<SpeciesArtwork id={id} name={s?.species||'Dinosaur'} onError={()=>setFailed(true)}/>:<PawPrint size={38} aria-label={s?.species||'Dinosaur'}/>}</div>;
 }
 export function OutpostSidebar({tab,save,now,open,onClose,onNavigate}) {
  const panel=useRef(null),view=outpostView(save,now);

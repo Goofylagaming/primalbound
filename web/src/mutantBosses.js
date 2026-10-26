@@ -12,9 +12,9 @@ export const MUTANT_BOSSES=[
   special:"venom-flood",attackName:"Venom Tide",description:"Caustic aquatic attacks damage the entire pack.",threat:1.46,bonus:1.5},
  {id:"ironjaw",name:"THE IRONJAW ABOMINATION",kind:"Ankylosaurus + Tyrannosaurus",parts:["anky","rex"],portrait:"anky",
   special:"iron-carapace",attackName:"Iron Carapace",description:"Armoured mutant resists attacks and deals crushing blows.",threat:1.55,bonus:1.63},
- {id:"void-stalker",name:"THE VOID STALKER",kind:"Giganotosaurus + Troodon",parts:["giga","raptor"],portrait:"giga",
+ {id:"void-stalker",name:"THE VOID STALKER",kind:"Giganotosaurus + Troodon",parts:["giga","troodon"],portrait:"giga",
   special:"predator-frenzy",attackName:"Rift Frenzy",description:"Rapid savage strikes grow stronger in the final phase.",threat:1.48,bonus:1.51},
- {id:"frosthowl",name:"THE FROSTHOWL LEVIATHAN",kind:"Yutyrannus + Tyrannosaurus",parts:["rex","tri"],portrait:"rex",
+ {id:"frosthowl",name:"THE FROSTHOWL LEVIATHAN",kind:"Yutyrannus + Tyrannosaurus",parts:["ark-yutyrannus","rex"],portrait:"ark-yutyrannus",
   special:"frost-howl",attackName:"Shattering Howl",description:"A deafening cry fractures the pack's defences.",threat:1.52,bonus:1.57}
 ];
 export function mutantForStage(tierIndex,biomeIndex,level){

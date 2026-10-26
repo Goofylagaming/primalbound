@@ -11,8 +11,10 @@ import {growthPercent} from "./growth.js";
 import {armouryLoadoutView} from "./armouryLoadout.js";
 import {GEAR_QUICK_GUIDE} from "./gearQuickGuide.js";
 import "./gearQuickGuide.css";
+import SpeciesArtwork from "./SpeciesArtwork.jsx";
+import {creatureArtworkSources} from "./creatureArtwork.js";
 
-function DinoArt({id,name}){const [broken,setBroken]=useState(false);const img=art.creature[id];return <div className="gear-dino-portrait">{img&&!broken?<img loading="lazy" src={img} alt={name} onError={()=>setBroken(true)}/>:<span>🦖</span>}</div>}
+function DinoArt({id,name}){const [broken,setBroken]=useState(false);const image=creatureArtworkSources(id,art);return <div className="gear-dino-portrait">{image&&!broken?<SpeciesArtwork id={id} name={name} onError={()=>setBroken(true)}/>:<span>🦖</span>}</div>}
 export default function EquipmentPage({save,onEquip,onAutoEquip,onUnequip,onUpgrade,onSalvage,onSetLock,onFindBoss,onNavigate}){
  const [dinoId,setDinoId]=useState(save.active?.[0]||"rex");
  const [loadoutId,setLoadoutId]=useState("active");

@@ -3,6 +3,7 @@ import {encounters,speciesForDino} from './game.js';
 import {createBattle,advanceBattle} from './combatV2.js';
 import {bossDifficultyFor,bossMechanicFor} from './encounterMilestones.js';
 import {formationOrder,normalizePackPresets} from './packPresets.js';
+import {missionAwayIds} from './sanctuaryMissions.js';
 import {PRIME_TRIALS,primeTrialBoard,primeTrialEncounter} from './primeTrials.js';
 
 export const TRAINING_TRIALS=20;
@@ -28,7 +29,7 @@ export function trainingPacks(save){
 }
 /** Ignore resource accrual and timestamps; invalidate reports for combat-relevant changes. */
 export function trainingStateKey(save){
- return JSON.stringify({stage:save?.stage,active:save?.active,dinos:(save?.dinos||[]).filter(d=>d?.owned),
+ return JSON.stringify({stage:save?.stage,active:save?.active,formation:formationOrder(save),away:[...missionAwayIds(save)].sort(),dinos:(save?.dinos||[]).filter(d=>d?.owned),
   inventory:save?.inventory,claws:save?.idle?.claws,guard:save?.idle?.guard,titans:save?.titans,
   presets:normalizePackPresets(save?.packPresets),primeMastery:save?.primeTrials?.activeMastery||null});
 }
@@ -122,7 +123,7 @@ export function trainingMechanics(encounter){
   const mechanic=encounter?.primeTrial?.mechanic||bossMechanicFor(encounter),difficulty=bossDifficultyFor(encounter);
   if(encounter?.primeTrial)hints.push('PRIME TRIAL RANK '+encounter.primeTrial.rank+' · '+encounter.name+'. Practice is free and does not award trial rewards.');
   if(mechanic)hints.push((encounter?.primeTrial?'Prime Trial mechanic — ':'Boss rank mechanic — ')+mechanic.name+': '+mechanic.description+' Warning: '+mechanic.warning+'.');
-  hints.push('Rank pressure: enemy Health ×'+(difficulty.healthMultiplier*(encounter?.primeTrial?.healthMultiplier||1)).toFixed(2)+' and attack ×'+(difficulty.attackMultiplier*(encounter?.primeTrial?.attackMultiplier||1)).toFixed(2)+(difficulty.rewardMultiplier>1&&!encounter?.primeTrial?' · boss rewards ×'+difficulty.rewardMultiplier.toFixed(2):'')+'.');
+  hints.push('Rank pressure: enemy Health ×'+(difficulty.healthMultiplier*(encounter?.primeTrial?.healthMultiplier||1)).toFixed(2)+' and attack ×'+(difficulty.attackMultiplier*(encounter?.primeTrial?.attackMultiplier||1)).toFixed(2)+(difficulty.rewardMultiplier>1&&!encounter?.primeTrial&&!encounter?.dungeon?' · boss rewards ×'+difficulty.rewardMultiplier.toFixed(2):'')+'.');
   hints.push(encounter.milestone?.id==='tier-apex'?'Apex phases: Ascended below 60% enemy Health; Enraged below 25%. Stuns can cancel a signature strike.':'Enrage: boss attacks strengthen at 40% enemy Health or below. Stuns can cancel a signature strike.');
  }
  const mutant={

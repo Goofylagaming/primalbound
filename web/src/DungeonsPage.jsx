@@ -7,7 +7,7 @@ import {missionAwayIds} from "./sanctuaryMissions.js";
 import {gearDefinition} from "./equipmentCatalog.js";
 import "./dungeons.css";
 
-export default function DungeonsPage({save,packPower,stamina,onEnter,onStartFloor,onCollect,battleActive}){
+export default function DungeonsPage({save,packPower,stamina,onEnter,onStartFloor,onCollect,battleActive,onPractice}){
  const active=save.dungeons?.active,report=save.dungeons?.lastResult,runRef=useRef(null);
  useEffect(()=>{runRef.current?.scrollIntoView({block:"start",behavior:"smooth"});},[active?.id,report?.runId]);
  const crewAway=active?.crew.some(id=>missionAwayIds(save).has(id))||false;
@@ -18,6 +18,7 @@ export default function DungeonsPage({save,packPower,stamina,onEnter,onStartFloo
   <div className="dungeon-floors">{floors.map(f=><div key={f.floor} className={f.boss?"floor-boss":""}><span>{f.boss?<Crown size={15}/>:<Swords size={15}/>} FLOOR {f.floor}</span><b>{money(f.threat)} THREAT</b></div>)}</div>
   <div className="dungeon-rewards"><b>FULL CLEAR REWARDS</b><span><Coins size={15}/>{money(d.bones)} Bones</span><span><Zap size={15}/>{d.essence} Prime</span><span><Dna size={15}/>{d.shards} Shards {clears===0?"+ first-clear bonus":""}</span><small>{d.tier>=2?`One Tier ${d.tier} Legendary gear item`:"One gear item from cleared stages"}</small></div>
   <button className="primary" disabled={!unlocked||stamina.value<d.stamina||!packPower||Boolean(active)||battleActive} onClick={()=>onEnter(d.id)}>{active?"FINISH CURRENT DUNGEON":!unlocked?"UNLOCK AT STAGE "+d.minStage:stamina.value<d.stamina?"NOT ENOUGH STAMINA":"PREPARE DUNGEON · "+d.stamina+" STAMINA"}<ChevronRight size={16}/></button>
+  <button className="dungeon-practice-link" onClick={()=>onPractice(d.id)}>PRACTISE FREE · COMPARE PACKS<ChevronRight size={16}/></button>
  </article>};
  return <div className="endgame">
   <div className="page-title"><span>ANCIENT DUNGEONS · W33.0</span><h1>FIVE FLOORS. ONE EXPEDITION.</h1><p>Fight each floor with a frozen crew and loadout. Surviving companions recover 20% maximum Health between floors; downed companions stay down until the run ends.</p></div>

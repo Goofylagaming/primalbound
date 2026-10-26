@@ -609,7 +609,9 @@ nav button:hover,nav button.active{background:#28472e;color:#d9f1c4}
 .cloud-history>small{font-size:11px;color:#acc4a6}
 .cloud-history-row{border:1px solid #45694d;border-radius:7px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;margin:7px 0;background:#1c3928}
 .cloud-history-row>span{display:flex;flex-direction:column;gap:5px}
+.cloud-history-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
 .cloud-history-row b{font-size:11px}
 .cloud-history-row small{font-size:10px;color:#bfd6b9}
-.cloud-history-row button{font-size:10px;font-weight:800;background:#456e49;border:1px solid #8eb980;border-radius:6px;color:#e5f1d5;padding:10px}
+.cloud-history-row button{display:flex;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:800;background:#456e49;border:1px solid #8eb980;border-radius:6px;color:#e5f1d5;padding:10px}
 .cloud-history-row button:disabled{opacity:.5}
+@media(max-width:520px){.cloud-history-row{align-items:flex-start;flex-wrap:wrap}.cloud-history-row>span{flex:1;min-width:0}.cloud-history-actions{width:100%}.cloud-history-actions button{flex:1}}

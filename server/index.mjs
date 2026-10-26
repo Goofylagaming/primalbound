@@ -210,6 +210,18 @@ async function handleApi(req,res,pathname){
   const rows=await pool.query("SELECT revision,saved_at,save_data->>'stage' AS stage,save_data->>'bones' AS bones,save_data->>'wins' AS wins FROM pb_save_history WHERE user_id=$1 ORDER BY revision DESC LIMIT 10",[user.id]);
   return json(res,200,{history:rows.rows.map(r=>({revision:r.revision,savedAt:r.saved_at,stage:Number(r.stage)||1,bones:Number(r.bones)||0,wins:Number(r.wins)||0}))});
  }
+ const historyBackup=pathname.match(/^\/api\/cloud-save\/history\/(\d+)$/);
+ if(historyBackup&&req.method==="GET"){
+  const user=await getAuthenticated(req);
+  if(!user)return fail(res,401,"Sign in before downloading a cloud backup.");
+  const backupRevision=Number(historyBackup[1]);
+  if(!checkSaveRevision(backupRevision)||backupRevision===0)return fail(res,400,"Invalid cloud backup revision.");
+  const found=await pool.query("SELECT save_data FROM pb_save_history WHERE user_id=$1 AND revision=$2",[user.id,backupRevision]);
+  if(!found.rowCount)return fail(res,404,"That cloud backup was not found.");
+  const saved=found.rows[0].save_data;
+  if(validateCloudSave(saved))return fail(res,409,"That backup is not compatible with this game version.");
+  return json(res,200,{data:saved,revision:backupRevision});
+ }
  if(pathname==="/api/cloud-save/restore"&&req.method==="POST"){
   const user=await getAuthenticated(req);
   if(!user)return fail(res,401,"Sign in before restoring a cloud backup.");

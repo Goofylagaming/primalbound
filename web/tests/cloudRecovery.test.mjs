@@ -20,6 +20,11 @@ test("last local account copy is found and validated after a service outage",()=
  assert.equal(copy.savedAt,1_800_000_000_000);
 });
 
+test("local account backup failures are reported without throwing",()=>{
+ const storage={setItem(){throw new Error("storage quota exceeded");}};
+ assert.equal(saveLocalAccountCopy(storage,"account-123",newSave(),1_800_000_000_000),false);
+});
+
 test("offline recovery preserves the current device save and leaves the cloud copy alone",()=>{
  const storage=new MemoryStorage(),saveKey="primalbound-independent-v2",accountId="account-123";
  const current={...newSave(),stage:24,bones:250};

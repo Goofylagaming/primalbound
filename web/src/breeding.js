@@ -99,7 +99,7 @@ export function normalizeHatchery(raw,validDinoIds){
  const favorites=[...new Set((Array.isArray(raw.favorites)?raw.favorites:[]).filter(id=>validDinoIds.has(id)))].slice(0,12);
  return {eggs,cooldowns,totalHatched:clamp(raw.totalHatched,100000),favorites};
 }
-export function normalizeOffspring(rawDinos,speciesCatalog,allowedMutationIds=[]){
+export function normalizeOffspring(rawDinos,speciesCatalog,allowedMutationIds=[],primeGrowthCap=0){
  const catalog=new Map(speciesCatalog.map(s=>[s.id,s])),seen=new Set();
  return (Array.isArray(rawDinos)?rawDinos:[]).filter(d=>d&&isUid(d.id)&&!seen.has(d.id)&&catalog.has(d.speciesId)&&(seen.add(d.id),true))
   .slice(0,HATCHERY_OFFSPRING_CAP).map(d=>{
@@ -107,7 +107,7 @@ export function normalizeOffspring(rawDinos,speciesCatalog,allowedMutationIds=[]
    const rawLevel=Math.min(100,Math.max(1,clamp(d.level,100)));
    const genes=Array.isArray(d.genes)?d.genes.filter(g=>ids.has(g)).slice(0,2):[];
    const inheritedMutation=Array.isArray(d.mutations)?[...new Set(d.mutations.filter(id=>allowedMutationIds.includes(id)))].slice(0,3):[];
-   return {id:d.id,speciesId:s.id,name:typeof d.name==="string"&&d.name.trim()?d.name.slice(0,40):s.name+" Hatchling",level:rawLevel,
+   return {id:d.id,speciesId:s.id,name:typeof d.name==="string"&&d.name.trim()?d.name.slice(0,40):s.name+" Hatchling",level:rawLevel,primeGrowth:!!d.prime&&rawLevel===100?clamp(d.primeGrowth,primeGrowthCap):0,
     atk:Math.max(s.atk,Math.min(50000,clamp(d.atk,50000))),hp:Math.max(s.hp,Math.min(500000,clamp(d.hp,500000))),
     owned:true,prime:!!d.prime,mutations:inheritedMutation,
     talents:typeof d.talents==="object"&&d.talents?d.talents:{},genes,
@@ -188,7 +188,7 @@ export function hatchEgg(save,eggId,speciesCatalog,now=Date.now()){
  if(save.dinos.filter(d=>isUid(d.id)).length>=HATCHERY_OFFSPRING_CAP)return {ok:false,reason:"Nursery is full."};
  const bonus=geneBonuses(egg);
  const child={id:newId("bred-"),speciesId:s.id,name:s.name+" Gen "+egg.generation,
-  level:1,atk:s.atk,hp:s.hp,owned:true,prime:false,
+  level:1,primeGrowth:0,atk:s.atk,hp:s.hp,owned:true,prime:false,
   genes:egg.genes,generation:egg.generation,parents:[egg.parentA,egg.parentB],hatchedAt:now,
   mutations:egg.inheritedMutation?[egg.inheritedMutation]:[],talents:{ferocity:0,fortitude:0,instinct:0}};
  const next={...save,dinos:[...save.dinos,child],hatchery:{...hatchery,

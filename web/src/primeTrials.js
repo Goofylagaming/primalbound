@@ -1,5 +1,6 @@
 import {settleStamina,spendStamina} from './progression.js';
 import {weekStart} from './weeklyContracts.js';
+import {MAX_PRIME_GROWTH,PRIME_GROWTH_TIER_STEP} from './growth.js';
 
 export const PRIME_TRIAL_REPEAT_REWARD_LIMIT=3;
 const MAX_CLEAR_COUNT=1_000_000;
@@ -57,6 +58,18 @@ export function normalizePrimeTrials(raw,now=Date.now()){
  const repeatWeek=validStoredWeek&&raw.repeatWeek>currentWeek?raw.repeatWeek:currentWeek,sameWeek=validStoredWeek&&raw.repeatWeek===repeatWeek;
  const repeatClaims=Object.fromEntries(PRIME_TRIALS.map(trial=>[trial.id,sameWeek?Math.max(0,Math.min(PRIME_TRIAL_REPEAT_REWARD_LIMIT,Math.floor(Number(raw.repeatClaims?.[trial.id])||0))):0]));
  return {version:1,clears,activeMastery:unlockedMastery.has(raw.activeMastery)?raw.activeMastery:null,repeatWeek,repeatClaims};
+}
+
+/** Each of the first four Prime Trial clears unlocks one 25% Prime Growth tier. */
+export function unlockedPrimeGrowthCap(save,now=Date.now()){
+ if(!Number.isSafeInteger(save?.stage)||save.stage<=10000)return 0;
+ const state=normalizePrimeTrials(save?.primeTrials,now);
+ let cap=0;
+ for(const trial of PRIME_TRIALS.slice(0,Math.ceil(MAX_PRIME_GROWTH/PRIME_GROWTH_TIER_STEP))){
+  if((state.clears[trial.id]||0)<1)break;
+  cap+=PRIME_GROWTH_TIER_STEP;
+ }
+ return Math.min(MAX_PRIME_GROWTH,cap);
 }
 
 export function primeTrialBoard(save,now=Date.now(),campaignLength=10000){

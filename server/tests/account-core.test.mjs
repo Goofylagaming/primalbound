@@ -4,7 +4,7 @@ import {
  validUsername,validPassword,normaliseUsername,hashPassword,checkPassword,
  newSessionToken,hashSession,setSessionCookie,clearSessionCookie,tokenFromCookie,
  safeOrigin,validateCloudSave,validateCloudSaveVersionTransition,checkSaveRevision,rateLimit,MAX_CAMPAIGN_STAGE,BASE_DINOSAUR_COUNT,MAX_DINOSAUR_COUNT,
- CLOUD_HISTORY_INTERVAL_MS,shouldCreateCloudHistoryCheckpoint
+ ALLOWED_SAVE_VERSION,CLOUD_HISTORY_INTERVAL_MS,shouldCreateCloudHistoryCheckpoint
 } from "../account-core.mjs";
 const validSave={version:8,stage:75,dinos:Array.from({length:49},(_,i)=>({id:"creature-"+i,owned:true,level:1})),active:["creature-0"],bones:250,inventory:{items:[],equipped:{}},hatchery:{eggs:[]}};
 test("restrict account usernames and strong non-common passwords",()=>{
@@ -66,7 +66,8 @@ test("cloud saves are bounded, minimally structured and use optimistic integer r
  assert.ok(validateCloudSave({...validSave,dinos:Array.from({length:BASE_DINOSAUR_COUNT+21},(_,i)=>({id:"creature-"+i}))}));
  assert.equal(validateCloudSave({...validSave,version:7}),null);
  assert.equal(validateCloudSave({...validSave,version:9}),null);
- assert.ok(validateCloudSave({...validSave,version:12}));
+ assert.equal(validateCloudSave({...validSave,version:ALLOWED_SAVE_VERSION}),null);
+ assert.ok(validateCloudSave({...validSave,version:ALLOWED_SAVE_VERSION+1}));
  assert.ok(validateCloudSave({...validSave,active:[]}));
  assert.ok(validateCloudSave({...validSave,bones:-1}));
  assert.ok(validateCloudSave({...validSave,dinos:[]}));
@@ -85,7 +86,8 @@ test("cloud save version transitions reject downgrades while allowing current or
  assert.match(validateCloudSaveVersionTransition({...validSave,version:9},{...validSave,version:6}),/newer game version/);
  assert.match(validateCloudSaveVersionTransition({...validSave,version:9},{...validSave,version:8}),/newer game version/);
  assert.match(validateCloudSaveVersionTransition({...validSave,version:null},{...validSave,version:9}),/could not be verified/);
- assert.match(validateCloudSaveVersionTransition(validSave,{...validSave,version:12}),/newer format/);
+ assert.equal(validateCloudSaveVersionTransition(validSave,{...validSave,version:ALLOWED_SAVE_VERSION}),null);
+ assert.match(validateCloudSaveVersionTransition(validSave,{...validSave,version:ALLOWED_SAVE_VERSION+1}),/newer format/);
 });
 test("server-side rate limits throttle excessive requests by key",()=>{
  const block=rateLimit(2,1000);

@@ -5,7 +5,7 @@
     "Prime awakenings earned in Floot remain active after migration, even below the new game's usual growth requirement.",
     "Carry old camp yields, XP, partial work and earned daily rewards forward. Repeated imports cannot rewind the same device campaign.",
     "Download the original Floot save from Legacy. Unsupported saves stop safely, and cloud-connected imports require signing out first.",
-    "Game artwork now ships with Web instead of loading from Floot. The staging game runs under /web with its own wiki links."
+    "Game artwork now ships with Web instead of loading from Floot. Your existing Web progress and Prime Growth remain intact."
   ],
-  "gameplay_manifest_sha256": "775e01d662bd362f177f1506cb0bb5d0e2e199ec811f3af0ffed38c18926434c"
+  "gameplay_manifest_sha256": "5db262858fe2f3b644de7424a71775f94d2ed18de7e830a2ec6ca82d3dd49021"
 }

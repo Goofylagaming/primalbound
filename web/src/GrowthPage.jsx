@@ -1,11 +1,13 @@
 import "./bulkControls.css";
-import React,{useEffect,useRef,useState} from "react";
+import React,{Suspense,lazy,useEffect,useRef,useState} from "react";
 import {Dna,ArrowUpCircle,Lock,CheckCircle2,Crown,Coins,Zap,Heart,Swords,Users} from "lucide-react";
 import {art,money,speciesForDino} from "./game.js";
 import {GROWTH_BOOSTS,growthBonuses,growthPercent,isPrimeActive,nextGrowthReward,PRIME_GROWTH,MAX_GROWTH,quoteGrowth} from "./growth.js";
 import {hatchlingAttackBonus} from "./geneBonuses.js";
 import SpeciesArtwork from "./SpeciesArtwork.jsx";
 import {creatureArtworkSources} from "./creatureArtwork.js";
+
+const PrimeGrowthPanel=lazy(()=>import("./PrimeGrowthPanel.jsx"));
 
 function GrowthPortrait({id,name,prime}){
  const [failed,setFailed]=useState(false);
@@ -44,7 +46,7 @@ function HoldGrowthButton({disabled,onStep,cost}){
  </button>;
 }
 
-export default function GrowthPage({save,onTrain,onPrime,onGrow}){
+export default function GrowthPage({save,onTrain,onPrime,onGrow,onPrimeGrow}){
  const [id,setId]=useState(save.active?.[0]||"rex");
  const owned=save.dinos.filter(d=>d.owned);
  const chosen=owned.find(d=>d.id===id)||owned[0];
@@ -80,6 +82,7 @@ export default function GrowthPage({save,onTrain,onPrime,onGrow}){
       <p className="growth-control-hint">Hold the +1% button to keep growing. The cost adjusts after every level and automatically stops spending at 100% or when Bones run out.</p>
     </div>
     <div className="growth-prime"><Crown size={27}/><div><b>{isPrimeActive(chosen)?"PRIME ACTIVE":dormant?"PRIME DORMANT · REQUIRES 75%":"PRIME AWAKENING AT 75%"}</b><small>{dormant?"Legacy Prime unlock preserved; power activates once growth reaches 75%.":isPrimeActive(chosen)?"This dinosaur has awakened Prime power.":"Reach at least 75% growth and spend 10 Prime Essence."}</small></div><button disabled={chosen.prime||growth<PRIME_GROWTH||save.essence<10} onClick={()=>onPrime(chosen.id)}>{isPrimeActive(chosen)?"AWAKENED":dormant?"DORMANT":growth<PRIME_GROWTH?"LOCKED · "+(PRIME_GROWTH-growth)+"% TO GO":"ASCEND · 10 PRIME"}</button></div>
+    <Suspense fallback={<div className="pg-panel" role="status">Loading Prime Growth…</div>}><PrimeGrowthPanel save={save} dino={chosen} onGrow={onPrimeGrow}/></Suspense>
    </>:<p>Recruit a dinosaur to start growing your collection.</p>}</section>
   </div>
   <div className="growth-milestone-title"><small>PERMANENT PROGRESSION TREE</small><h2>Life cycle milestones</h2></div>

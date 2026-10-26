@@ -4,6 +4,8 @@
  * Web Prime unlocks are inactive below 75% growth; imported Floot awakenings remain active.
  */
 export const MAX_GROWTH=100;
+export const MAX_PRIME_GROWTH=100;
+export const PRIME_GROWTH_TIER_STEP=25;
 export const PRIME_GROWTH=75;
 export const PRIME_ESSENCE_COST=10;
 export const GROWTH_BOOSTS=[
@@ -23,6 +25,13 @@ export const GROWTH_BOOSTS=[
 export function growthPercent(dino){
  return Math.max(1,Math.min(MAX_GROWTH,Math.floor(Number(dino?.level)||1)));
 }
+export function primeGrowthPercent(dino){
+ if(!isPrimeActive(dino)||growthPercent(dino)<MAX_GROWTH)return 0;
+ return Math.max(0,Math.min(MAX_PRIME_GROWTH,Math.floor(Number(dino?.primeGrowth)||0)));
+}
+export function totalGrowthPercent(dino){
+ return growthPercent(dino)+primeGrowthPercent(dino);
+}
 export function isPrimeActive(dino){
  return Boolean(dino?.prime)&&(dino?.legacyPrime===true||growthPercent(dino)>=PRIME_GROWTH);
 }
@@ -33,10 +42,13 @@ export function effectiveGrowthStats(dino){
 }
 export function growthBonuses(dino){
  const growth=growthPercent(dino);
- return GROWTH_BOOSTS.reduce((tot,boost)=>{
+ const bonuses=GROWTH_BOOSTS.reduce((tot,boost)=>{
    if(growth>=boost.at){tot.attack+=boost.attack;tot.hp+=boost.hp;}
    return tot;
  },{attack:1,hp:1});
+ const primeTiers=Math.floor(primeGrowthPercent(dino)/PRIME_GROWTH_TIER_STEP);
+ const primeBonus=primeTiers*.05;
+ return {attack:bonuses.attack+primeBonus,hp:bonuses.hp+primeBonus};
 }
 export function nextGrowthReward(dino){
  return GROWTH_BOOSTS.find(boost=>boost.at>growthPercent(dino))||null;

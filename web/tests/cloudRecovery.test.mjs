@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {newSave,restore} from "../src/game.js";
-import {cloudLoadNeedsConfirmation,commitOfflineAccountRecovery,preserveDeviceSave,readOfflineAccountCopy,rememberCloudAccount,saveLocalAccountCopy,trySaveDeviceProgress} from "../src/cloudRecovery.js";
+import {cloudLoadNeedsConfirmation,preserveDeviceSave,readOfflineAccountCopy,rememberCloudAccount,saveLocalAccountCopy,trySaveDeviceProgress} from "../src/cloudRecovery.js";
+import {inspectGuestImportBackup} from "../src/guestImportRecovery.js";
+import {commitLocalAccountBackupRestore} from "../src/localAccountRestore.js";
 
 class MemoryStorage{
  constructor(){this.data=new Map();}
@@ -60,18 +62,54 @@ test("an unconfirmed first local account backup removes its partial data",()=>{
  assert.equal(storage.getItem(backupKey+"-saved-at"),null);
 });
 
-test("offline recovery preserves the current device save and leaves the cloud copy alone",()=>{
- const storage=new MemoryStorage(),saveKey="primalbound-independent-v2",accountId="account-123";
- const current={...newSave(),stage:24,bones:250};
- const accountCopy={...newSave(),stage:90,bones:2400};
- storage.setItem(saveKey,JSON.stringify(current));
- rememberCloudAccount(storage,accountId);
- saveLocalAccountCopy(storage,accountId,accountCopy,1_800_000_000_000);
- const cloudCopy=storage.getItem("primalbound-cloud-local-"+accountId);
- const backupKey=commitOfflineAccountRecovery(storage,saveKey,restore(accountCopy),1_800_000_000_001);
+test("local account recovery preserves the current device campaign before replacing it",async()=>{
+ const storage=new MemoryStorage(),saveKey="primalbound-independent-v2",accountBackupKey="primalbound-cloud-local-account-123";
+ const current={...newSave(),stage:24,bones:250},accountCopy={...newSave(),stage:90,bones:2400};
+ const currentRaw=JSON.stringify(current),accountRaw=JSON.stringify(accountCopy);
+ storage.setItem(saveKey,currentRaw);storage.setItem(accountBackupKey,accountRaw);
+ const backupKey=await commitLocalAccountBackupRestore(storage,saveKey,restore(accountCopy),current,{accountBackupKey,expectedAccountRaw:accountRaw,expectedDeviceRaw:currentRaw});
  assert.equal(restore(JSON.parse(storage.getItem(saveKey))).stage,90);
- assert.equal(JSON.parse(storage.getItem(backupKey)).stage,24);
- assert.equal(storage.getItem("primalbound-cloud-local-"+accountId),cloudCopy);
+ assert.equal(restore(JSON.parse(storage.getItem(saveKey))).bones,2400);
+ assert.equal(restore(JSON.parse(storage.getItem(backupKey))).stage,24);
+ assert.equal(restore(JSON.parse(storage.getItem(backupKey))).bones,250);
+ assert.equal(storage.getItem(accountBackupKey),accountRaw);
+ const previous=inspectGuestImportBackup(storage,saveKey);
+ assert.equal(previous.valid,true);
+ assert.equal(previous.summary.stage,24);
+ assert.equal(previous.summary.bones,250);
+});
+
+test("local account recovery refuses stale copies without replacing either campaign",async()=>{
+ const storage=new MemoryStorage(),saveKey="primalbound-independent-v2",accountBackupKey="primalbound-cloud-local-account-123";
+ const expectedCurrent=JSON.stringify({...newSave(),stage:24,bones:250});
+ const current=JSON.stringify({...newSave(),stage:25,bones:275});
+ const accountRaw=JSON.stringify({...newSave(),stage:90,bones:2400});
+ storage.setItem(saveKey,current);storage.setItem(accountBackupKey,accountRaw);
+ await assert.rejects(()=>commitLocalAccountBackupRestore(storage,saveKey,restore(JSON.parse(accountRaw)),restore(JSON.parse(expectedCurrent)),{accountBackupKey,expectedAccountRaw:accountRaw,expectedDeviceRaw:expectedCurrent}),/device save changed/i);
+ assert.equal(storage.getItem(saveKey),current);
+ assert.equal(storage.getItem(accountBackupKey),accountRaw);
+});
+
+test("local account recovery refuses a backup that changed after review",async()=>{
+ const storage=new MemoryStorage(),saveKey="primalbound-independent-v2",accountBackupKey="primalbound-cloud-local-account-123";
+ const current={...newSave(),stage:24,bones:250},reviewed={...newSave(),stage:90,bones:2400},latest={...newSave(),stage:91,bones:2450};
+ const currentRaw=JSON.stringify(current),reviewedRaw=JSON.stringify(reviewed),latestRaw=JSON.stringify(latest);
+ storage.setItem(saveKey,currentRaw);storage.setItem(accountBackupKey,latestRaw);
+ await assert.rejects(()=>commitLocalAccountBackupRestore(storage,saveKey,restore(reviewed),current,{accountBackupKey,expectedAccountRaw:reviewedRaw,expectedDeviceRaw:currentRaw}),/account backup changed/i);
+ assert.equal(storage.getItem(saveKey),currentRaw);
+ assert.equal(storage.getItem(accountBackupKey),latestRaw);
+});
+
+test("local account recovery verifies the current-save backup before replacement",async()=>{
+ const storage=new MemoryStorage(),saveKey="primalbound-independent-v2",accountBackupKey="primalbound-cloud-local-account-123";
+ const current={...newSave(),stage:24,bones:250},accountCopy={...newSave(),stage:90,bones:2400};
+ const currentRaw=JSON.stringify(current),accountRaw=JSON.stringify(accountCopy),beforeKey=saveKey+"-backup-before-import";
+ storage.setItem(saveKey,currentRaw);storage.setItem(accountBackupKey,accountRaw);
+ const setItem=storage.setItem.bind(storage);
+ storage.setItem=(key,value)=>{if(key===beforeKey)return;setItem(key,value);};
+ await assert.rejects(()=>commitLocalAccountBackupRestore(storage,saveKey,restore(accountCopy),current,{accountBackupKey,expectedAccountRaw:accountRaw,expectedDeviceRaw:currentRaw}),/did not confirm a backup/i);
+ assert.equal(storage.getItem(saveKey),currentRaw);
+ assert.equal(storage.getItem(accountBackupKey),accountRaw);
 });
 
 test("missing, corrupt, or unrecognized local account copies are not offered",()=>{

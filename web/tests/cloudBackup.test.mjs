@@ -10,7 +10,7 @@ class MemoryStorage {
   setItem(key, value) { this.data.set(key, String(value)); }
 }
 
-test("cloud backup survives Legacy import and browser reload while preserving the prior device save", () => {
+test("cloud backup survives Legacy import and browser reload while preserving the prior device save", async () => {
   const save = newSave(Date.UTC(2026, 9, 26));
   save.stage = 741;
   save.bones = 98231;
@@ -26,7 +26,7 @@ test("cloud backup survives Legacy import and browser reload while preserving th
   const backup = createCloudBackup(save, 18, "2026-10-26T02:00:00.000Z");
   const parsed = JSON.parse(backup.contents);
   const { restored, summary } = inspectSaveImport(parsed);
-  const previousSaveKey = commitGuestImport(storage, key, restored);
+  const previousSaveKey = await commitGuestImport(storage, key, restored);
   const reloaded = restore(JSON.parse(storage.getItem(key)), Date.UTC(2026, 9, 26, 3));
 
   assert.equal(backup.filename, "primalbound-cloud-save-r18.json");

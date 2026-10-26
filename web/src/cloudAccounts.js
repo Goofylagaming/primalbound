@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from "react";
 import {restore} from "./game.js";
-import {cloudLoadNeedsConfirmation,commitOfflineAccountRecovery,preserveDeviceSave,readOfflineAccountCopy,rememberCloudAccount,saveLocalAccountCopy,trySaveDeviceProgress} from "./cloudRecovery.js";
+import {cloudLoadNeedsConfirmation,preserveDeviceSave,readOfflineAccountCopy,rememberCloudAccount,saveLocalAccountCopy,trySaveDeviceProgress} from "./cloudRecovery.js";
 export const CLOUD_PREVIEW_URL="https://primalbound-cloud-preview.onrender.com";
 async function request(path,{method="GET",body}={}){
  const apiPath=typeof window!=="undefined"&&window.location.pathname.startsWith("/primalbound")?"/primalbound"+path:path;
@@ -32,6 +32,7 @@ async function downloadSaveBackup(data,revision){
  return backup;
 }
 export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=null){
+ const latestSave=useRef(save);latestSave.current=save;
  const [availability,setAvailability]=useState("checking");
  const [temporary,setTemporary]=useState(false);
  const [recoveryWindowDays,setRecoveryWindowDays]=useState(null);
@@ -143,24 +144,22 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
  function hasLocalAccountBackup(){
   try{return Boolean(user&&browserStorage()?.getItem(ACCOUNT_BACKUP(user.id)))}catch{return false;}
  }
- function loadDeviceBackup(){
-  if(!user)return false;
-  let raw;
-  try{raw=browserStorage()?.getItem(ACCOUNT_BACKUP(user.id))}catch{setError("Browser storage could not be read.");return false;}
-  if(!raw){setError("No local account backup was found.");return false;}
-  try{setSave(restore(JSON.parse(raw)));setError("");return true;}
-  catch{setError("The local account backup is unreadable.");return false;}
- }
- function restoreOfflineAccountCopy(){
-  if(!offlineAccountCopy)return false;
-  if(!window.confirm("Load the saved account copy into this browser? This replaces current device progress, which will be backed up on this device first. The cloud save will not be changed or uploaded."))return false;
+ async function restoreLocalBackup(accountBackupKey,expectedAccountRaw=null,markOffline=false){
+  if(deviceSaveRecovery){setError("Download or recover the unreadable device save before restoring a local account backup.");return false;}
+  const storage=browserStorage();
+  if(!storage){setError("Browser storage is unavailable.");return false;}
   try{
-   commitOfflineAccountRecovery(browserStorage(),guestSaveKey,offlineAccountCopy.restored);
-   setSave(offlineAccountCopy.restored);setConnected(false);connectedRef.current=false;
-   setSync("idle");setError("");setOfflineCopyRestored(true);
+   const {restoreLocalAccountBackup}=await import("./localAccountRestore.js");
+   const result=await restoreLocalAccountBackup(storage,{saveKey:guestSaveKey,accountBackupKey,savedAtKey:accountBackupKey+"-saved-at",currentSave:latestSave.current,expectedAccountRaw});
+   if(!result)return false;
+   setSave(result.restored);setConnected(false);connectedRef.current=false;
+   setSync("idle");setError("");if(markOffline)setOfflineCopyRestored(true);
+   queue.current=null;lastPayload.current="";
    return true;
-  }catch(err){setError(err.message||"The local account copy could not be loaded.");return false;}
+  }catch(err){setError(err.message||"The local account backup could not be restored safely.");return false;}
  }
+ async function loadDeviceBackup(){if(!user)return false;return restoreLocalBackup(ACCOUNT_BACKUP(user.id));}
+ async function restoreOfflineAccountCopy(){if(!offlineAccountCopy)return false;return restoreLocalBackup(offlineAccountCopy.key,offlineAccountCopy.raw,true);}
  async function submit(mode,username,password){
   setError("");loading.current=true;
   try{

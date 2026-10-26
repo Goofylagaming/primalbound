@@ -39,26 +39,12 @@ export function readOfflineAccountCopy(storage){
  try{
   const id=storage.getItem(LAST_ACCOUNT_KEY);
   if(typeof id!=="string"||!SAFE_ACCOUNT_ID.test(id))return null;
-  const raw=storage.getItem(ACCOUNT_BACKUP(id));
+  const key=ACCOUNT_BACKUP(id),raw=storage.getItem(key);
   if(!raw)return null;
   const {restored,summary,warning}=inspectSaveImport(JSON.parse(raw));
-  const parsedSavedAt=Number(storage.getItem(ACCOUNT_BACKUP_SAVED_AT(id)));
-  return {restored,summary,warning,savedAt:Number.isFinite(parsedSavedAt)&&parsedSavedAt>0?parsedSavedAt:null};
+  const savedAtRaw=storage.getItem(ACCOUNT_BACKUP_SAVED_AT(id)),parsedSavedAt=Number(savedAtRaw);
+  return {key,raw,restored,summary,warning,savedAt:Number.isFinite(parsedSavedAt)&&parsedSavedAt>0?parsedSavedAt:null,savedAtRaw};
  }catch{return null;}
-}
-
-export function commitOfflineAccountRecovery(storage,saveKey,restored,now=Date.now()){
- const current=storage.getItem(saveKey);
- let backupKey=null;
- if(current!==null){
-  backupKey=saveKey+"-before-account-recovery-"+Math.max(0,Math.trunc(now));
-  while(storage.getItem(backupKey)!==null)backupKey+="-copy";
-  storage.setItem(backupKey,current);
- }
- const serialized=JSON.stringify(restored);
- storage.setItem(saveKey,serialized);
- if(storage.getItem(saveKey)!==serialized)throw new Error("Browser storage did not confirm the recovered save.");
- return backupKey;
 }
 
 export function cloudLoadNeedsConfirmation(deviceSave,cloudSave){

@@ -23,44 +23,44 @@ test("old independent web save restores campaign, bones and growth correctly",()
  assert.equal(restored.dinos.find(x=>x.id==="rex").level,75);
  assert.equal(restored.dinos.find(x=>x.id==="rex").prime,true);
 });
-test("import backs up previous device save and persists restored data across reload",()=>{
+test("import backs up previous device save and persists restored data across reload",async()=>{
  const storage=new MemoryStorage(),key="primalbound-independent-v2";
  const current=newSave(1_700_000_000_000);
  const old={...current,stage:181,bones:88321,essence:52};
  storage.setItem(key,JSON.stringify(current));
  const {restored}=inspectSaveImport(old);
- const backup=commitGuestImport(storage,key,restored);
+ const backup=await commitGuestImport(storage,key,restored);
  assert.equal(storage.getItem(backup),JSON.stringify(current));
  assert.equal(restore(JSON.parse(storage.getItem(key))).stage,181);
  assert.equal(restore(JSON.parse(storage.getItem(key))).bones,88321);
 });
 
-test("import stops before replacing progress when the previous-save backup is not confirmed",()=>{
+test("import stops before replacing progress when the previous-save backup is not confirmed",async()=>{
  const storage=new MemoryStorage(),key="primalbound-independent-v2";
  const original=JSON.stringify(newSave()),beforeKey=key+"-backup-before-import";
  storage.setItem(key,original);
  const restored=inspectSaveImport({...newSave(),stage:21}).restored;
  const setItem=storage.setItem.bind(storage);
  storage.setItem=(target,value)=>{if(target!==beforeKey)setItem(target,value);};
- assert.throws(()=>commitGuestImport(storage,key,restored),/did not confirm a backup/i);
+ await assert.rejects(()=>commitGuestImport(storage,key,restored),/did not confirm a backup/i);
  assert.equal(storage.getItem(key),original);
 });
 
-test("empty stored saves are backed up before import replaces them",()=>{
+test("empty stored saves are backed up before import replaces them",async()=>{
  const storage=new MemoryStorage(),key="primalbound-independent-v2";
  storage.setItem(key,"");
  const restored=inspectSaveImport({...newSave(),stage:21}).restored;
- const beforeKey=commitGuestImport(storage,key,restored);
+ const beforeKey=await commitGuestImport(storage,key,restored);
  assert.equal(storage.getItem(beforeKey),"");
  assert.equal(restore(JSON.parse(storage.getItem(key))).stage,21);
 });
 
-test("Legacy can restore the save from before the last import and retain the imported campaign",()=>{
+test("Legacy can restore the save from before the last replacement and retain the newer campaign",async()=>{
  const storage=new MemoryStorage(),key="primalbound-independent-v2";
  const previous={...newSave(1_700_000_000_000),stage:18,bones:340};
  const imported={...newSave(1_700_000_000_000),stage:741,bones:98231,essence:77};
  storage.setItem(key,JSON.stringify(previous));
- commitGuestImport(storage,key,inspectSaveImport(imported).restored);
+ await commitGuestImport(storage,key,inspectSaveImport(imported).restored);
  const beforeKey=key+"-backup-before-import",shown=inspectGuestImportBackup(storage,key);
  assert.equal(shown.valid,true);
  assert.equal(shown.summary.stage,18);
@@ -72,7 +72,7 @@ test("Legacy can restore the save from before the last import and retain the imp
  assert.equal(restore(JSON.parse(storage.getItem(beforeKey))).bones,98231);
 });
 
-test("pre-import restore rejects invalid or stale backups without changing the campaign",()=>{
+test("previous-save restore rejects invalid or stale backups without changing the campaign",()=>{
  const storage=new MemoryStorage(),key="primalbound-independent-v2",backupKey=key+"-backup-before-import";
  const current=JSON.stringify({...newSave(),stage:741,bones:90});
  storage.setItem(key,current);
@@ -86,7 +86,7 @@ test("pre-import restore rejects invalid or stale backups without changing the c
  assert.equal(storage.getItem(key),current);
 });
 
-test("pre-import restore leaves both saves intact when browser storage refuses to stage the current campaign",()=>{
+test("previous-save restore leaves both saves intact when storage refuses to stage the current campaign",()=>{
  const storage=new MemoryStorage(),key="primalbound-independent-v2",backupKey=key+"-backup-before-import";
  const current=JSON.stringify({...newSave(),stage:741,bones:90});
  const previous=JSON.stringify({...newSave(),stage:18,bones:340});
@@ -98,7 +98,7 @@ test("pre-import restore leaves both saves intact when browser storage refuses t
  assert.equal(storage.getItem(backupKey),previous);
 });
 
-test("pre-import restore rolls back if the browser refuses the save write",()=>{
+test("previous-save restore rolls back if the browser refuses the save write",()=>{
  const storage=new MemoryStorage(),key="primalbound-independent-v2",backupKey=key+"-backup-before-import";
  const current=JSON.stringify({...newSave(),stage:741,bones:90});
  const previous=JSON.stringify({...newSave(),stage:18,bones:340});
@@ -108,6 +108,17 @@ test("pre-import restore rolls back if the browser refuses the save write",()=>{
  assert.throws(()=>restoreGuestImportBackup(storage,key,previous),/could not be confirmed as restored/i);
  assert.equal(storage.getItem(key),current);
  assert.equal(storage.getItem(backupKey),previous);
+});
+
+test("replacement rolls back the active campaign when storage refuses the new save",async()=>{
+ const storage=new MemoryStorage(),key="primalbound-independent-v2",beforeKey=key+"-backup-before-import";
+ const current=JSON.stringify({...newSave(),stage:24,bones:250}),olderBackup=JSON.stringify({...newSave(),stage:18,bones:90});
+ storage.setItem(key,current);storage.setItem(beforeKey,olderBackup);
+ const setItem=storage.setItem.bind(storage);let refused=false;
+ storage.setItem=(target,value)=>{if(target===key&&JSON.parse(value).stage===90&&!refused){refused=true;return;}setItem(target,value);};
+ await assert.rejects(()=>commitGuestImport(storage,key,{...newSave(),stage:90,bones:2400}),/could not confirm the replacement save/i);
+ assert.equal(storage.getItem(key),current);
+ assert.equal(storage.getItem(beforeKey),olderBackup);
 });
 test("missing or unrelated JSON is rejected without overwriting stored progress",()=>{
  const storage=new MemoryStorage(),key="primalbound-independent-v2";
@@ -144,7 +155,7 @@ test("device backup rejects invalid saves and timestamps",()=>{
  assert.throws(()=>createDeviceBackup(newSave(1),"not-a-date"),/timestamp/i);
 });
 
-test("device backup survives a full Legacy import round-trip and preserves the prior browser save",()=>{
+test("device backup survives a full Legacy import round-trip and preserves the prior browser save",async()=>{
  const storage=new MemoryStorage(),key="primalbound-independent-v2";
  const current={...newSave(1_700_000_000_000),stage:18,bones:340};
  const device={...newSave(1_700_000_000_000),stage:741,bones:98231,essence:77,wins:123};
@@ -152,7 +163,7 @@ test("device backup survives a full Legacy import round-trip and preserves the p
  storage.setItem(key,JSON.stringify(current));
  const backup=createDeviceBackup(device,"2026-10-26T02:00:00.000Z");
  const {restored,summary}=inspectSaveImport(JSON.parse(backup.contents));
- const previousKey=commitGuestImport(storage,key,restored);
+ const previousKey=await commitGuestImport(storage,key,restored);
  const reloaded=restore(JSON.parse(storage.getItem(key)),1_800_000_000_000);
  assert.equal(summary.stage,741);
  assert.equal(summary.bones,98231);

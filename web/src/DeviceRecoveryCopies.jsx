@@ -14,12 +14,12 @@ export default function DeviceRecoveryCopies({saveKey}){
   if(typeof previousImport?.raw!=="string")return;
   const blob=new Blob([previousImport.raw],{type:"application/json;charset=utf-8"});
   const url=URL.createObjectURL(blob),anchor=document.createElement("a");
-  anchor.href=url;anchor.download="primalbound-before-last-import.json";anchor.click();URL.revokeObjectURL(url);
+  anchor.href=url;anchor.download="primalbound-before-last-replacement.json";anchor.click();URL.revokeObjectURL(url);
   setPreviousStatus("Previous-save backup downloaded.");
  }
  function restorePreviousImport(){
   if(!previousImport?.valid)return;
-  if(!window.confirm("Restore this device to the valid save kept before the last import? Your current campaign will be kept as the new pre-import backup. This recovery will not change your cloud save. If you want the recovered campaign in the cloud, upload it from Account after reloading."))return;
+  if(!window.confirm("Restore this device to the valid save kept before the last replacement? Your current campaign will be kept as the new recovery copy. This recovery will not change your cloud save. If you want the recovered campaign in the cloud, upload it from Account after reloading."))return;
   try{
    restoreGuestImportBackup(browserStorage(),saveKey,previousImport.raw);
    window.location.reload();
@@ -44,8 +44,8 @@ export default function DeviceRecoveryCopies({saveKey}){
  }
  return <>
   {previousImport&&<section className="save-tools panel" aria-labelledby="previous-import-save-title">
-   <h3 id="previous-import-save-title">PREVIOUS SAVE BEFORE LAST IMPORT</h3>
-   {previousImport.valid?<><p>Stage {previousImport.summary.stage} · {previousImport.summary.dinosaurs} dinosaurs · {Number(previousImport.summary.bones).toLocaleString()} Bones. Restore this save to undo the last import. Your current campaign will be kept as the latest pre-import backup.</p>
+   <h3 id="previous-import-save-title">PREVIOUS SAVE BEFORE LAST REPLACEMENT</h3>
+   {previousImport.valid?<><p>Stage {previousImport.summary.stage} · {previousImport.summary.dinosaurs} dinosaurs · {Number(previousImport.summary.bones).toLocaleString()} Bones. Restore this save to undo the last import or local account recovery. Your current campaign will be kept as the latest recovery copy.</p>
     <button type="button" onClick={restorePreviousImport}><RotateCcw size={16}/> RESTORE PREVIOUS SAVE</button>
    </>:<p role="status">A previous-save copy exists, but it cannot be recognized as a game save and will not be restored. {previousImport.error}</p>}
    {typeof previousImport.raw==="string"&&<button type="button" onClick={downloadPreviousImport}><Download size={16}/> DOWNLOAD PREVIOUS-SAVE COPY</button>}

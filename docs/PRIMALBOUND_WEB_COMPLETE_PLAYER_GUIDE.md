@@ -1,10 +1,24 @@
 # Primalbound Web — Complete Player Guide
 
-**Latest verified Web Preview: W33.0 (`13ac62b3f70f9e28bc0a42e336935c2b0cdad0f8`, Render LIVE on 26 October 2026 UTC / 27 October AEST).** The foundational gameplay chapters were originally audited through W22.3C; verified release-specific instructions and save migrations below extend coverage through W33.0. This is not a separate production game deploy or cross-platform save migration.
+**Latest verified Web Preview: W34.0 (`f9af13a2c7851a8554009761d3cf4a2ea71b84e2`, Render LIVE on 26 October 2026 UTC / 27 October AEST).** The foundational gameplay chapters were originally audited through W22.3C; verified release-specific instructions and save migrations below extend coverage through W34.0. This is not a separate production game deploy or cross-platform save migration.
 
-## Newer Web Preview features: W27.1–W33.0
+## Newer Web Preview features: W27.1–W34.0
 
-**Verified Web Preview W33.0** is LIVE on Render at deployed commit `13ac62b3f70f9e28bc0a42e336935c2b0cdad0f8` (26 October 2026 UTC). Its successful `npm run build` verified the gameplay manifest in `web/update-notes.json`. These **Web-only** mechanics and save rules are separate from World/Desktop. This section documents W27.1–W33.0 gameplay and saves, not merely the patch-note feed.
+**Verified Web Preview W34.0** is LIVE on Render at deployed commit `f9af13a2c7851a8554009761d3cf4a2ea71b84e2` (26 October 2026 UTC). Render confirmed the build and deployment succeeded, and its `npm run build` requires the built gameplay manifest to match `web/update-notes.json` before publishing `release-info.json`. These **Web-only** mechanics and save rules are separate from World/Desktop. This section documents W27.1–W34.0 gameplay and saves, not merely the patch-note feed.
+
+### W34.0 — Dungeon Practice & Pack Comparisons
+
+**Dungeon Practice rehearses all 30 five-floor Ancient Dungeon routes without paying stamina or starting a real run.** Open **Training Grounds → Dungeon Runs**, or use **Practice** on any dungeon card. A locked route can be previewed here, but practising it **does not unlock** the route or bypass its real campaign gate.
+
+1. Select a dungeon, then compare the **current Frontline / Centre / Rear formation** with **up to five saved pack presets** (six packs total). Each uses its own current members, equipped gear, Growth, genes, talents, Prime and other live combat bonuses. Fix any missing, unowned, duplicate or invalid-stat companion before rerunning a rejected pack.
+2. Press **Run Practice**. The simulator performs **20 deterministic complete-route samples per pack**, with identical route/sample/floor seed schedules for fair comparisons. Each starts fresh at floor 1 with full Health and its present loadout; it is **not** a resume of an active paid dungeon run. The ordinary **120-round cap per battle** also applies here; hitting it produces an *unresolved* sample, not a victory.
+3. Compare **full clears, defeats, unresolved round limits, average floors cleared, most common stopping floor**, and per-floor reach/clear counts. For any floor, Health-before-rest and recovered HP averages include only samples that reached it. Full-clear totals are **practice samples, not a calibrated prediction of your win probability**.
+4. Inspect the **first sample's replay** to review its floor progression, individual Health, targeting and Guardian/mutant warnings. Try a different party order, gear or companion loadout and rerun; changes to formation or Sanctuary Mission assignments invalidate old reports so stale results do not appear current.
+5. Companions away on **Sanctuary Missions may be rehearsed without recalling them**. Their practice report will warn you that they must **return before a real dungeon entry**. You may also rehearse while a real dungeon run is frozen; the simulation never resumes, spends resources from or changes that run.
+
+**Practice isolation and saves:** This is **free, rewardless simulation**. It consumes **no stamina**, awards **no Bones, Essence, Shards, gear, XP, DNA, contracts, Journey progress or dungeon records**, and does not move equipment or affect pending real-run cargo. Real five-floor carryover rules apply *inside each simulated sample*: survivor Health carries forward and recovers 20% of maximum after non-final clears; downed companions stay down. **W34.0 keeps Web save format 15**; existing campaigns, dungeon checkpoints, cloud/device history and previously earned rewards remain unchanged. Export a current Device Save and confirmed Cloud History revision before changing game versions, and **never downgrade a format-15 Web save to an older Web client**. World/Desktop saves and Training systems are separate.
+
+Verified: [W34.0 notes from the exact successfully LIVE Web build](https://github.com/Goofylagaming/primalbound/blob/f9af13a2c7851a8554009761d3cf4a2ea71b84e2/web/update-notes.json) · [W34.0 practice behaviour and verification contract](https://github.com/Goofylagaming/primalbound/blob/f9af13a2c7851a8554009761d3cf4a2ea71b84e2/docs/DUNGEON_PRACTICE_RELEASE.md). Gameplay manifest SHA-256: `9ca0afc1bd9c57cdf89da03187882868dfb3df16344c11fee9a5ea0ab0ea2be2`.
 
 ### W33.0 — Playable Dungeon Expeditions
 
@@ -126,7 +140,7 @@ Verified notes:
 - If another tab saves first, this tab pauses saving and offers download or reload. Previous-save recovery rechecks that the reviewed copy is still current.
 - Battle calculations now load when you enter a fight instead of during the opening page load.
 
-### Save compatibility and recovery — W27.1–W33.0
+### Save compatibility and recovery — W27.1–W34.0
 
 - **W27.1** introduced protected Prime Trial records in save format **8**, as evidenced by W27.2's migration from 8. Existing campaigns retain their prior stage and roster. A tab that falls behind another writer pauses saving.
 - **W27.2:** **8 → 9**; campaign progress, Trial clears/masteries and weekly claims carry forward.
@@ -137,6 +151,7 @@ Verified notes:
 - **W31.1 and W31.2:** verified release notes do **not announce another save-format change** beyond format 13.
 - **W32.0:** **13 → 14**; older eligible campaigns gain empty Challenge Expedition records while keeping the existing roster, packs, research, Operations, Prime and Frontier progress. A format-14 save must not be loaded by an older build. Cloud and device saves do not merge automatically.
 - **W33.0:** **14 → 15**; existing dungeon clear counts, attempts and best floors are preserved, with no retroactive awards. A new run serial, active five-floor checkpoint and last report are saved. A reload during battle marks that run interrupted and allows retreat only; a full-clear cargo claim stays pending if inventory or wallet checks fail. Never downgrade a format-15 save.
+- **W34.0:** **format 15 unchanged**. Dungeon Practice runs in disposable simulation state: no new campaign-save schema, claims, stamina spending, active-run mutation or change to previously stored saves. Older Web versions still cannot read format-15 campaigns.
 - **Before updates/imports:** export your Device Save and any confirmed Cloud revision. Never force a newer-format Web save into an old build; if a stale tab or save mismatch warning appears, preserve the current copy and reload the newest valid save. **World/Desktop local profiles are incompatible with Web saves**.
 
 ## Newer Web Preview features: W23–W26.28
@@ -915,7 +930,9 @@ They are not the method for farming repeat boss Shards.
 
 # 20. Ancient Dungeons
 
-**W33.0 changes how Ancient Dungeons play:** the full 30-route catalog still includes the original six routes (Fangwood Depths, Sunken Catacombs, Obsidian Trials, Crystal Labyrinth, Stormscar Gauntlet and Eternal Prime Trial) plus 24 tier-scaled routes. The six original entries cost **5–18 stamina** and the added routes **18–25 stamina**; inspect the live card for your exact route and stage gate. **Dungeons are now five actual battles**, not a one-click comparison of party power.
+**W33.0 introduced playable dungeons; W34.0 adds free rehearsals without changing the paid dungeon balance:** the full 30-route catalog still includes the original six routes (Fangwood Depths, Sunken Catacombs, Obsidian Trials, Crystal Labyrinth, Stormscar Gauntlet and Eternal Prime Trial) plus 24 tier-scaled routes. The six original entries cost **5–18 stamina** and the added routes **18–25 stamina**; inspect the live card for your exact route and stage gate. **Dungeons are now five actual battles**, not a one-click comparison of party power.
+
+**Try before entering (W34.0):** From a dungeon card, choose **Practice** even for a locked route, or open **Training Grounds → Dungeon Runs**. Run 20 full-route samples for your current formation and up to five presets, inspect floor reach and survivor recovery, then return to Ancient Dungeons. Rehearsal grants no rewards and never alters an in-progress paid run; it does not unlock locked dungeons. Sanctuary Mission companions can be practised, but must return before real entry.
 
 1. Open **Ancient Dungeons** after clearing the route's campaign stage. Review stamina, reward/gear tier and your **ordered battle pack**. Companions currently on Sanctuary Missions must return before entry.
 2. Enter to **spend the route's stamina once** and lock the current team, equipment, combat bonuses, five floors and reward roll. You can change your outside party later without changing the frozen expedition.
@@ -1553,47 +1570,31 @@ Once evolved, hybrids:
 
 # 36. Training Grounds
 
-**W27.1 Tactical Grounds** includes previews of campaign encounters **and Prime Trials** at no stamina cost and with no rewards or save changes. Use the Trial preview to learn warnings before a ranked attempt.
+**W34.0 divides Training Grounds into Campaign & Prime Trials and Dungeon Runs.** All practice is free: **no stamina, currency, XP, loot, DNA, contracts, dungeon records or campaign progression** is earned, and real encounters, saved equipment and saved dungeon runs are untouched.
 
-Training Grounds are free practice simulations.
+## Campaign & Prime Trials
 
-They:
-- cost no stamina;
-- award no Bones;
-- award no loot;
-- award no DNA;
-- do not alter campaign progression.
+Use **Campaign & Prime Trials** to test a current or saved battle pack against stages 1–10,000, ordinary fights, Guardians and Mutants, plus optional Prime Trial previews (introduced with W27.1). Each report runs **20 deterministic samples** and summarises wins/losses, damage, healing, survivor Health, winning rounds and a replay. Practising a Prime Trial does not claim rank rewards or unlock a mastery.
 
-You can test:
-- current active pack;
-- saved pack presets;
-- stages from 1–10,000;
-- normal fights;
-- Guardians;
-- Mutants.
+## Dungeon Runs — W34.0
 
-Each report runs **20 deterministic samples**.
+1. In **Training Grounds**, switch to **Dungeon Runs**; alternatively select **Practice** on a dungeon card. **All 30 routes** are available for preview, even when the real route is locked. Routes are grouped by Expedition Tier.
+2. Select the current **Frontline / Centre / Rear** formation and as many as **five saved presets**. The simulation uses each pack's **currently equipped gear, Growth, genes, talents, Prime and global combat bonuses**; it does not strip or move items.
+3. Start the run. For each pack, **20 seeded full-route samples** attempt floors 1–5. Each starts fresh at full Health. Floor 3 remains elite; floor 5 remains Guardian. Survivor Health carries over and recovers 20% maximum between non-final floors; downed members stay down. A **120-round cap per fight** marks a stalled sample unresolved rather than a win.
+4. Compare **full clears, defeats, unresolved samples, average floors and stopping floor**, floor-by-floor reach and clear counts, Health before rest and actual recovered HP. The **first sample** has a floor-by-floor round replay, including targeting and warnings. These samples compare loadouts; do not mistake them for calibrated real-world win odds.
+5. Changing formation or Sanctuary Mission assignments invalidates affected reports; run practice again after modifying your team. Away companions **may be rehearsed without recall**, but are **ineligible for actual paid dungeon entry** until home. A real saved dungeon checkpoint stays untouched.
 
-It shows:
-- wins/losses;
-- average damage;
-- damage received;
-- healing;
-- survivor Health;
-- average winning rounds;
-- a replay of one sample.
-
-Training is one of the best ways to decide whether a new pack or gear setup is actually stronger before spending resources.
+**Compatibility:** Dungeon Practice requires no new save fields. **W34.0 remains Web format 15**, with no reset or migration from W33.0. This practice simulator is unrelated to the World/Desktop 3D Training Yard.
 
 ---
 
-# 37. Saves, cloud accounts and recovery (W33.0)
+# 37. Saves, cloud accounts and recovery (W34.0)
 
 Primalbound Web can keep a **Device Save** in this browser and, where account services are available, a separate **Cloud Save**. Cloud account login uses a username/password separate from Hollow Valley or Steam accounts. **These saves do not merge automatically.** Desktop/World has a separate save system and does not automatically share these characters or resources.
 
-## Protected W27–W33.0 format migrations
+## Protected W27–W34.0 format migrations
 
-Web milestones progress through **8 → 9 → 10 → 11 → 12 → 13 → 14 → 15**: W27.1 to W31 established formats 8–13; W31.1/W31.2 kept 13; W32.0 added Challenge Expedition records in format 14; **W33.0 adds persistent five-floor dungeon runs in format 15**. Existing dungeon clears, attempts and best floors migrate intact, without back-paying earlier rewards. Completed reward cargo may remain pending until it can be collected safely, and reloading during an active dungeon fight permits retreat rather than replaying that floor. **Never downgrade** a format-15 save into an older Web client: export the Device Save and confirmed Cloud History revisions first, follow stale-tab warnings and keep recovery copies. World/Desktop has unrelated local profile files and no automatic Web account conversion.
+Web milestones progress through **8 → 9 → 10 → 11 → 12 → 13 → 14 → 15**: W27.1 to W31 established formats 8–13; W31.1/W31.2 kept 13; W32.0 added Challenge Expedition records in format 14; **W33.0 adds persistent five-floor dungeon runs in format 15**, while **W34.0 Dungeon Practice is simulation-only and retains format 15 with no migration**. Existing dungeon clears, attempts and best floors migrate intact, without back-paying earlier rewards. Completed reward cargo may remain pending until it can be collected safely, and reloading during an active dungeon fight permits retreat rather than replaying that floor. **Never downgrade** a format-15 save into an older Web client: export the Device Save and confirmed Cloud History revisions first, follow stale-tab warnings and keep recovery copies. World/Desktop has unrelated local profile files and no automatic Web account conversion.
 
 ## Starting or reconnecting a cloud account
 

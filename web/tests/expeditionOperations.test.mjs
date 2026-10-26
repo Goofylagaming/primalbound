@@ -10,7 +10,7 @@ function review(save,overrides={}){return operationReview(save,{typeId:"survey",
 test("schema 10 migration adds formation order without changing campaign progress",()=>{
  const old={...newSave(),version:9,stage:82,bones:731};delete old.operations;delete old.researchArchive;
  const loaded=restore(old,1000);
- assert.equal(loaded.version,13);assert.equal(loaded.stage,82);assert.equal(loaded.bones,731);
+ assert.equal(loaded.version,14);assert.equal(loaded.stage,82);assert.equal(loaded.bones,731);
  assert.deepEqual(loaded.formation,loaded.active);
  assert.equal(loaded.operations.active,null);assert.equal(loaded.researchArchive.insight||0,0);
 });
@@ -73,7 +73,8 @@ test("Prime Territory route mastery records only a fully cleared five-node Ancie
 
 test("reloading during a node turns it into an extract-only interruption",()=>{
  const save=newSave(1000),sent=dispatchOperation(save,review(save),2000),started=startOperationNode(sent.save,sent.save.operations.active.id);
- const recovered=normalizeOperations(started.save.operations);
+ const recovered=restore(JSON.parse(JSON.stringify(started.save)),3000).operations;
+ assert.equal(started.save.operations.active.nodeStarted,true);
  assert.equal(recovered.active.status,"interrupted");assert.equal(recovered.active.nodeStarted,false);
  assert.equal(recovered.active.cleared,0);
 });

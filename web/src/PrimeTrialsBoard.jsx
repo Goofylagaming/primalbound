@@ -12,7 +12,7 @@ export default function PrimeTrialsBoard({save,stamina,now=Date.now(),onStart,on
  const board=primeTrialBoard(save,now),state=normalizePrimeTrials(save.primeTrials,now);
  const cleared=board.filter(trial=>trial.firstCleared).length;
  return <section className="pt-board panel" aria-labelledby="pt-board-title">
-  <header className="pt-heading"><div><span className="pt-kicker"><Crown size={15}/> POST-CAMPAIGN CHALLENGE</span><h2 id="pt-board-title">PRIME TRIALS</h2><p>Three optional guardian fights unlock after Tier 10, stage 10,000. Campaign rewards and Growth stay unchanged.</p></div><div className="pt-progress"><strong>{cleared}<small> / {PRIME_TRIALS.length}</small></strong><span>RANKS CLEARED</span></div></header>
+  <header className="pt-heading"><div><span className="pt-kicker"><Crown size={15}/> POST-CAMPAIGN CHALLENGE</span><h2 id="pt-board-title">PRIME TRIALS</h2><p>Five optional guardian ranks open after stage 10,000. Clear each rank to reach the next; campaign rewards and Growth stay unchanged.</p></div><div className="pt-progress"><strong>{cleared}<small> / {PRIME_TRIALS.length}</small></strong><span>RANKS CLEARED</span></div></header>
   <div className="pt-gate"><Shield size={16}/><span>{save.stage>10000?'Campaign clear recorded · Prime Trials are available.':'Clear campaign stage 10,000 to open the board.'}</span><span><Flame size={14}/>{stamina.value}/100 stamina</span></div>
   <div className="pt-trial-grid">{board.map(trial=>{
    const canStart=trial.unlocked&&stamina.value>=trial.stamina&&!battleActive;
@@ -29,7 +29,7 @@ export default function PrimeTrialsBoard({save,stamina,now=Date.now(),onStart,on
   })}</div>
   <section className="pt-mastery" aria-labelledby="pt-mastery-title"><div><span className="pt-kicker"><Shield size={14}/> TRIAL-ONLY SIDEGRADES</span><h3 id="pt-mastery-title">Choose one active Prime Mastery</h3><p>Unlocked masteries help in Prime Trials only. They do not raise campaign attack or change existing encounters.</p></div><div className="pt-mastery-options">{PRIME_MASTERY.map(item=>{
    const unlocked=(state.clears[PRIME_TRIALS[item.rank-1]?.id]||0)>0,active=state.activeMastery===item.id;
-   const Icon=item.id==='ward'?Shield:item.id==='mender'?Heart:Zap;
+   const Icon=item.id==='ward'||item.id==='triple-guard'?Shield:item.id==='mender'?Heart:item.id==='riposte'?Swords:Zap;
    return <button type="button" key={item.id} className={'pt-mastery-option'+(active?' is-active':'')} disabled={!unlocked||battleActive} aria-pressed={active} onClick={()=>onSelectMastery(active?null:item.id)}><Icon size={17}/><span><strong>{item.name}</strong><small>{unlocked?item.description:'Clear Prime Trial '+item.rank+' to unlock.'}</small></span>{active&&<CheckCircle2 size={16}/>}</button>;
   })}</div></section>
   <p className="pt-footnote">Prime Trial first clears award fixed Bones, Prime Essence and Mutation Shards. Repeat rewards are capped per rank each week and reset Monday at 00:00 AEST. No new currency or gear storage is used.</p>

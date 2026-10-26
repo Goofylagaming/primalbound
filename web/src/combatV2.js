@@ -51,6 +51,13 @@ export function createBattle(encounter,party,save){
   ended:false,victory:false,last:null,bossPhase:"NORMAL",bossPhaseLabel:encounter.milestone?.id==="tier-apex"?"APEX NORMAL":"NORMAL",
   mutationPhase:encounter.mutation?"GUARDING":null,telegraph:false,telegraphLabel:null,autoNext:null,lootDrops:[]};
 }
+function primeMasteryMitigation(combat,encounter,units,signatureStrike=false){
+ if(!encounter?.primeTrial)return 1;
+ if(combat.primeMastery==='ward')return .92;
+ if(combat.primeMastery==='disruptor'&&signatureStrike)return .82;
+ if(combat.primeMastery==='triple-guard'&&units.length===3&&units.every(unit=>unit.hp>0))return .9;
+ return 1;
+}
 export function advanceBattle(combat,encounter,random=Math.random){
  if(!combat||combat.ended)return combat;
  if(!Array.isArray(combat.units)||!combat.units.length)throw Error("Invalid combat units");
@@ -58,6 +65,7 @@ export function advanceBattle(combat,encounter,random=Math.random){
  let enemyHP=combat.enemyHP,damage=0,heal=0,stunned=false;
  const log=[],attacks=[];
  const attackBonus=(combat.synergies||[]).reduce((n,x)=>n+(x.attack||0),0);
+ const riposteBonus=encounter?.primeTrial&&combat.primeMastery==='riposte'&&combat.telegraph?0.15:0;
  const defence=Math.min(.65,(combat.synergies||[]).reduce((n,x)=>n+(x.defence||0),0));
  const turn=combat.turn;
  const mechanic=encounter?.primeTrial?.mechanic||bossMechanicFor(encounter)||combat.mechanic||null;
@@ -71,7 +79,7 @@ export function advanceBattle(combat,encounter,random=Math.random){
   const effect=abilityEffect(u.skill,turn,enemyHP/combat.enemyMax);
   const setEffect=setTurnEffect(u.setBonus?.proc,turn,u.attack,u.max);
   const roll=.78+boundedChance(random)*.42;
-  const dealt=Math.max(1,integer((u.attack*(1+(effect.bonus||0)+attackBonus+setEffect.bonus)*roll+(effect.dot||0)+setEffect.venom)*(camouflage?.64:carapace?.8:1)));
+  const dealt=Math.max(1,integer((u.attack*(1+(effect.bonus||0)+attackBonus+setEffect.bonus+riposteBonus)*roll+(effect.dot||0)+setEffect.venom)*(camouflage?.64:carapace?.8:1)));
   enemyHP=Math.max(0,enemyHP-dealt);
   damage+=dealt;
   const useAbility=Boolean(effect.stun||effect.heal||(effect.bonus||0)>.19||(effect.dot||0)>0||(turn%3===0&&["guard","rally","thorns","dodge","regen"].includes(u.skill)));
@@ -112,7 +120,7 @@ export function advanceBattle(combat,encounter,random=Math.random){
    if(!target||target.hp<=0)return 0;
    const effect=abilityEffect(target.skill,turn,hpRatio);
    const role=roleMultiplier??(["Tank","Defender","Guardian"].includes(target.role)?.84:1);
-   const masteryMitigation=encounter?.primeTrial?(combat.primeMastery==='ward' ? .92 : combat.primeMastery==='disruptor'&&signatureStrike ? .82 : 1):1;
+   const masteryMitigation=primeMasteryMitigation(combat,encounter,units,signatureStrike);
    const dealt=Math.max(1,integer(requested*(1-defence*(1-defencePierce))*(1-Math.min(.45,(effect.guard||0)*(1-guardPierce)))*role*setIncomingMultiplier(target.setBonus?.proc)*masteryMitigation));
    const hit=Math.min(target.hp,dealt);target.hp-=hit;reply+=hit;
    return hit;
@@ -156,8 +164,8 @@ export function advanceBattle(combat,encounter,random=Math.random){
   if(mutation&& !stunned){
    const targets=living();
    const hurt=(u,requested)=>{
-    const trialWard=encounter?.primeTrial&&combat.primeMastery==='ward' ? .92 : 1;
-    const applied=Math.min(u.hp,Math.max(1,integer(requested*setIncomingMultiplier(u.setBonus?.proc)*(mutationPhase==="ENRAGED"?1.32:mutationPhase==="FRACTURED"?1.12:1)*trialWard)));
+    const masteryMitigation=primeMasteryMitigation(combat,encounter,units,false);
+    const applied=Math.min(u.hp,Math.max(1,integer(requested*setIncomingMultiplier(u.setBonus?.proc)*(mutationPhase==="ENRAGED"?1.32:mutationPhase==="FRACTURED"?1.12:1)*masteryMitigation)));
     u.hp-=applied;reply+=applied;
     return applied;
    };
@@ -185,8 +193,8 @@ export function advanceBattle(combat,encounter,random=Math.random){
   if(enemyHP>0&&groundHazardTurns>0){
    let hazardDamage=0;
    for(const target of living()){
-    const trialWard=encounter?.primeTrial&&combat.primeMastery==='ward' ? .92 : 1;
-    const hit=Math.min(target.hp,Math.max(1,integer(target.max*.035*setIncomingMultiplier(target.setBonus?.proc)*trialWard)));
+    const masteryMitigation=primeMasteryMitigation(combat,encounter,units,false);
+    const hit=Math.min(target.hp,Math.max(1,integer(target.max*.035*setIncomingMultiplier(target.setBonus?.proc)*masteryMitigation)));
     target.hp-=hit;reply+=hit;hazardDamage+=hit;
    }
    groundHazardTurns--;

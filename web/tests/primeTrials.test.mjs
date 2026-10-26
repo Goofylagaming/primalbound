@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newSave,restore,encounters,species} from '../src/game.js';
 import {beginPrimeTrial,completePrimeTrial,freshPrimeTrials,normalizePrimeTrials,primeTrialBoard,primeTrialEncounter,selectPrimeMastery,PRIME_MASTERY,PRIME_TRIALS,PRIME_TRIAL_REPEAT_REWARD_LIMIT} from '../src/primeTrials.js';
-import {createBattle} from '../src/combatV2.js';
+import {createBattle,advanceBattle} from '../src/combatV2.js';
 import {prepareTraining,runTraining} from '../src/trainingGrounds.js';
 
 const now=Date.UTC(2026,9,22,1),week=7*24*60*60*1000;
@@ -14,8 +14,18 @@ test('new and legacy saves get isolated Prime Trial progression without losing c
  assert.equal(current.primeTrials.clears[PRIME_TRIALS[0].id],0);
  const legacy={...current,version:7,stage:4321,bones:9876};delete legacy.primeTrials;
  const migrated=restore(legacy,now);
- assert.equal(migrated.version,8);assert.equal(migrated.stage,4321);assert.equal(migrated.bones,9876);
+ assert.equal(migrated.version,9);assert.equal(migrated.stage,4321);assert.equal(migrated.bones,9876);
  assert.deepEqual(migrated.primeTrials,freshPrimeTrials(now));
+});
+
+test('format 8 saves keep their campaign and first three Prime clears while new ranks start locked',()=>{
+ const old={...clearCampaign(fresh()),version:8,stage:10001,bones:987654,primeTrials:{version:1,clears:{'prime-trial-1':1,'prime-trial-2':1,'prime-trial-3':1},activeMastery:'disruptor',repeatWeek:freshPrimeTrials(now).repeatWeek,repeatClaims:{'prime-trial-1':2}}};
+ const migrated=restore(old,now),board=primeTrialBoard(migrated,now);
+ assert.equal(migrated.version,9);assert.equal(migrated.stage,10001);assert.equal(migrated.bones,987654);
+ assert.equal(migrated.primeTrials.clears['prime-trial-3'],1);
+ assert.equal(migrated.primeTrials.clears['prime-trial-4'],0);assert.equal(migrated.primeTrials.clears['prime-trial-5'],0);
+ assert.equal(migrated.primeTrials.activeMastery,'disruptor');assert.equal(migrated.primeTrials.repeatClaims['prime-trial-1'],2);
+ assert.equal(board[3].unlocked,true);assert.equal(board[4].unlocked,false);
 });
 
 test('Prime Trials stay locked until the campaign is cleared and ranks unlock in order',()=>{
@@ -64,15 +74,16 @@ test('trial clears unlock one selectable mastery and invalid save entries are di
  const corrupt=normalizePrimeTrials({clears:{[PRIME_TRIALS[0].id]:-4,[PRIME_TRIALS[1].id]:Infinity},activeMastery:'forged',repeatWeek:NaN,repeatClaims:{[PRIME_TRIALS[0].id]:999}},now);
  assert.equal(corrupt.clears[PRIME_TRIALS[0].id],0);assert.equal(corrupt.clears[PRIME_TRIALS[1].id],0);
  assert.equal(corrupt.activeMastery,null);assert.equal(corrupt.repeatClaims[PRIME_TRIALS[0].id],0);
- assert.equal(PRIME_MASTERY.length,3);
+ assert.equal(PRIME_MASTERY.length,5);
 });
 
 test('trial encounters have distinct telegraphs, mutations and isolated combat scaling',()=>{
  const endgame=clearCampaign(fresh()),ordinary=createBattle(encounters[PRIME_TRIALS[0].sourceStage-1],endgame.dinos.filter(d=>d.owned),endgame);
  const trialEncounters=PRIME_TRIALS.map(item=>primeTrialEncounter(item.id,encounters));
  assert.ok(trialEncounters.every(Boolean));
- assert.deepEqual(trialEncounters.map(item=>item.primeTrial.mechanic.pattern),['sunder','faultline','apex']);
- assert.deepEqual(trialEncounters.map(item=>item.mutation?.special||null),[null,'venom-flood','twin-jaws']);
+ assert.deepEqual(trialEncounters.map(item=>item.primeTrial.mechanic.pattern),['sunder','faultline','apex','lunge','cleave']);
+ assert.deepEqual(trialEncounters.map(item=>item.mutation?.special||null),[null,'venom-flood','twin-jaws','camouflage','frost-howl']);
+ assert.equal(trialEncounters[3].creature,'apex-chimera');assert.equal(trialEncounters[4].creature,'frosthowl');
  const trial=createBattle(trialEncounters[0],endgame.dinos.filter(d=>d.owned),endgame);
  assert.equal(ordinary.primeTrialId,null);assert.equal(trial.primeTrialId,PRIME_TRIALS[0].id);
  assert.equal(trial.enemyMax,Math.round((140+encounters[PRIME_TRIALS[0].sourceStage-1].power*3.2)*trial.difficulty.healthMultiplier));
@@ -81,6 +92,29 @@ test('trial encounters have distinct telegraphs, mutations and isolated combat s
  const campaignWithMastery=createBattle(encounters[PRIME_TRIALS[0].sourceStage-1],mastered.dinos.filter(d=>d.owned),mastered);
  assert.equal(campaignWithMastery.primeMastery,null);assert.equal(campaignWithMastery.enemyMax,ordinary.enemyMax);
  assert.equal(campaignWithMastery.enemyPower,ordinary.enemyPower);assert.deepEqual(campaignWithMastery.units,ordinary.units);
+});
+
+test('Rank 4 Riposte and Rank 5 full-pack guard apply only in Prime Trials',()=>{
+ const save=clearCampaign(fresh()),party=save.dinos.filter(d=>d.owned).map(d=>({...d,hp:100000,atk:1})),trial4={...primeTrialEncounter('prime-trial-4',encounters),mutation:null};
+ const run=(mastery,encounter=trial4)=>{
+  const equipped={...save,primeTrials:{...save.primeTrials,activeMastery:mastery}},initial=createBattle(encounter,party,equipped);
+  let combat=initial;
+  for(let i=0;i<5;i++)combat=advanceBattle(combat,encounter,()=>.5);
+  return {initial,combat};
+ };
+ const noMastery=run(null),riposte=run('riposte');
+ assert.equal(noMastery.combat.telegraph,false);assert.ok(riposte.combat.last.damage>noMastery.combat.last.damage);
+ const ordinary={...trial4,primeTrial:null},ordinaryBase=run(null,ordinary),ordinaryRiposte=run('riposte',ordinary);
+ assert.equal(ordinaryRiposte.combat.last.damage,ordinaryBase.combat.last.damage);
+
+ const firstTurn=(mastery)=>{
+  const encounter={...trial4,mutation:null,primeTrial:{...trial4.primeTrial,mechanic:{...trial4.primeTrial.mechanic,period:5}}};
+  let combat=createBattle(encounter,party,{...save,primeTrials:{...save.primeTrials,activeMastery:mastery}});
+  return advanceBattle(combat,encounter,()=>.5);
+ };
+ const exposed=firstTurn(null),guarded=firstTurn('triple-guard');
+ assert.ok(guarded.last.reply<exposed.last.reply);
+ assert.ok(guarded.last.reply>=Math.floor(exposed.last.reply*.89));
 });
 
 test('locked trial training is free, deterministic and leaves the save unchanged',async()=>{
@@ -97,10 +131,11 @@ test('trial practice brackets starter, mid-tier and prepared endgame packs',asyn
   assert.equal(plan.ok,true);
   return {plan,result:await runTraining(plan,{yieldControl:()=>Promise.resolve()})};
  }
- function profile(stage,level,tier,prime){
-  const save=newSave(now);save.stage=stage;save.inventory={items:[],equipped:{}};
+ function profile(stage,level,tier,prime,party=['rex','tri','raptor']){
+  const save=newSave(now);save.stage=stage;save.active=party;save.inventory={items:[],equipped:{}};
   for(const dino of save.dinos){
-   if(!dino.owned)continue;
+   if(!party.includes(dino.id))continue;
+   dino.owned=true;
    const base=species.find(item=>item.id===dino.id);
    dino.level=level;dino.atk=base.atk+6*(level-1);dino.hp=base.hp+35*(level-1);dino.prime=prime;
    if(tier>1)for(const [slot,baseId] of Object.entries({fang:`tier-${tier}-fang`,hide:`tier-${tier}-hide`,relic:`tier-${tier}-relic`})){
@@ -126,4 +161,14 @@ test('trial practice brackets starter, mid-tier and prepared endgame packs',asyn
  endgame=completePrimeTrial(endgame,PRIME_TRIALS[1].id,now).save;
  const trial3=await practice(endgame,PRIME_TRIALS[2]);
  assert.ok(trial3.result.reports[0].wins>=15,'a fully prepared endgame pack should have a viable Rank 3 strategy');
+ endgame=completePrimeTrial(endgame,PRIME_TRIALS[2].id,now).save;
+ endgame=selectPrimeMastery(endgame,'disruptor',now).save;
+ const trial4=await practice(endgame,PRIME_TRIALS[3]);
+ assert.ok(trial4.result.reports[0].wins>=12,'a fully prepared endgame pack should have a viable Rank 4 strategy');
+ endgame=completePrimeTrial(endgame,PRIME_TRIALS[3].id,now).save;
+ endgame=selectPrimeMastery(endgame,'riposte',now).save;
+ const progress=endgame.primeTrials;
+ endgame=profile(10001,100,10,true,['giga','spino','anky']);endgame.primeTrials=progress;
+ const trial5=await practice(endgame,PRIME_TRIALS[4]);
+ assert.ok(trial5.result.reports[0].wins>=10,'a fully prepared endgame pack should have a viable Rank 5 strategy');
 });

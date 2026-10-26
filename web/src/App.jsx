@@ -44,6 +44,7 @@ const HuntsPage=lazy(()=>import("./LegacyPages.jsx").then(module=>({default:modu
 const SanctuaryPage=lazy(()=>import("./SanctuaryPage.jsx"));
 const CreatureCodex=lazy(()=>import("./CreatureCodex.jsx"));
 const ResourceGuidePage=lazy(()=>import("./ResourceGuidePage.jsx"));
+const DeviceRecoveryCopies=lazy(()=>import("./DeviceRecoveryCopies.jsx"));
 
 const SAVE_KEY="primalbound-independent-v2";
 export default function App(){
@@ -403,11 +404,16 @@ export default function App(){
  function cancelCraft(id){applyCampOperation(s=>cancelCrafting(s,id),()=>"Order cancelled. All reserved materials returned; no XP granted.");}
  function drinkStoredTonic(){const now=Date.now();applyCampOperation(s=>useCraftedTonic(s,now),r=>"Stored tonic used: +"+r.gained+" stamina.");}
  function exportSave(){const backup=createDeviceBackup(save);const blob=new Blob([backup.contents],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=backup.filename;a.click();URL.revokeObjectURL(url);return backup.filename;}
+ function downloadRecoveryCopy(raw,filename){
+  if(typeof raw!=="string")return false;
+  const blob=new Blob([raw],{type:"text/plain;charset=utf-8"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);
+  return true;
+ }
  function exportUnreadableSave(){
   if(!deviceSaveRecovery||typeof deviceSaveRecovery.raw!=="string")return false;
-  const blob=new Blob([deviceSaveRecovery.raw],{type:"text/plain;charset=utf-8"});
-  const url=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=url;a.download="primalbound-unreadable-save.txt";a.click();URL.revokeObjectURL(url);
+  downloadRecoveryCopy(deviceSaveRecovery.raw,"primalbound-unreadable-save.txt");
   setDeviceSaveRecovery(value=>value?{...value,downloaded:true}:null);
   return true;
  }
@@ -452,6 +458,7 @@ export default function App(){
     <div><Shield size={21}/><div><strong id="device-save-recovery-title">{typeof deviceSaveRecovery.raw==="string"?"PREVIOUS DEVICE SAVE NEEDS RECOVERY":"DEVICE SAVE STORAGE IS UNAVAILABLE"}</strong><p>{typeof deviceSaveRecovery.raw!=="string"?"The browser could not read the current save. Autosaving is paused; restore browser storage access and reload before continuing.":deviceSaveRecovery.archived?"A separate browser copy of the unreadable save was confirmed.":"A separate browser copy could not be confirmed; the original save is still untouched."} {typeof deviceSaveRecovery.raw==="string"&&"Autosaving is paused so this campaign cannot overwrite it. Download the original bytes, then you can continue with the current campaign."}</p></div></div>
     {typeof deviceSaveRecovery.raw==="string"&&<><button type="button" onClick={exportUnreadableSave}><Download size={15}/> DOWNLOAD ORIGINAL SAVE</button><button type="button" disabled={!deviceSaveRecovery.downloaded} onClick={()=>setDeviceSaveRecovery(null)}>CONTINUE WITH CURRENT CAMPAIGN</button></>}
    </section>}
+   {tab==="legacy"&&<React.Suspense fallback={null}><DeviceRecoveryCopies saveKey={SAVE_KEY}/></React.Suspense>}
    <ActivityBoundary key={tab} label={tab==="training"?"Training Grounds":tab==="roster"?"Sanctuary":tab==="equipment"?"Armoury":tab==="camp"?"Homestead":tab==="journal"?"Journey Journal":tab==="contracts"?"Field Contracts":tab} onHome={()=>changeTab("overview")} onExport={exportSave}>
    {tab==="overview"&&<OutpostOverview save={save} now={tick} cloud={cloud} party={party} packPower={packPower} onNavigate={changeTab} onContinue={()=>{chooseStage(Math.min(encounters.length,save.stage));changeTab("world");}} onCollect={claimIdle} onRecover={recoverEnergy} onClaimMission={claimMission} onClaimLogin={claimDailyLogin}/>}
    {tab==="resources"&&<ResourceGuidePage save={save} onNavigate={changeTab}/>}

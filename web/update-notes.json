@@ -1,8 +1,8 @@
 {
-  "title": "Recover device saves with missing game data — W26.15",
+  "title": "Download saved device recovery copies — W26.16",
   "notes": [
-    "A browser save with valid JSON but no game data is now kept for recovery instead of being treated as a fresh campaign.",
-    "The original stays protected until you download it and choose to continue."
+    "Legacy & Saves now lists browser recovery copies after you continue, so you can download the preserved originals later.",
+    "Viewing and downloading the copies does not change campaign progress or remove the browser copies."
   ],
-  "gameplay_manifest_sha256": "75c8ac69e8a291b89b2a9c6f91f891db1aec8b57fdce783a0afd507e94be7b26"
+  "gameplay_manifest_sha256": "6077512df8f447b777224ca07be550cb59245fba6c700fd93c414401bd8d7b28"
 }

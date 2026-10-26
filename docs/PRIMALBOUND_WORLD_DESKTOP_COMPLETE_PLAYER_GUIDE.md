@@ -199,20 +199,20 @@ World features six special Mutant Guardian identities: **Two-Headed Tyrant, Rex�
 Open the Explorer Field Guide through **J** or its full menu. This tracks owned/missing creatures, sighting evidence, tracks, nests, battles, companion level/Growth and species background. World uses a stable mapped subset of species IDs compatible with Web where implemented, **not automatic access to all Web creatures**.
 
 - Living Bestiary specimens roam on outdoor maps. Seeing, fighting and defeating one can add research without advancing a campaign encounter.
-- At marked fossil sites, Fossil Excavation adds Ancient Fragments and corresponding species specimens.
+- **M33 fossils:** At named fossil sites, Fossil Excavation adds Ancient Fragments and species-linked specimens. Collection and research records persist when starting a new campaign.
 - Build the **Fossil Archive** in Mosswatch and study a species when you hold at least three matching specimens. Research consumes two duplicates, leaving one specimen for display; it does not directly grant combat power.
 - Open the **Palaeontology Index** anywhere to track samples, research, regions and trophies. Performing new studies requires returning to the physical Archive.
-- 3D creature inspection uses species-specific models where available, with safe registered fallback models.
+- **M33 3D inspection:** The Field Guide roster, six hybrids and six Mutant Guardians have species-specific models where available. Optional assets may use safe registered fallback models; the saved creature's species ID stays unchanged.
 - **M36.1:** owned-companion Field Guide records expose current Growth, the **next milestone**, Prime eligibility/awakening and training progress. Lodge Rank I/II/III trophy crests appear only once the corresponding mastery is earned.
 
 ## 16. Regional events and active Expedition Operations
 
-The physical World map supports optional regional events: migrating herds, predator threats, caravan trouble, rare material blooms, fossil finds, nest/track chains, storms, rift anomalies, settlement warnings and rare Bestiary sightings. In **M36.4**, all ten event families are represented in the event catalog.
+The physical World map supports optional regional events: migrating herds, predator threats, caravan trouble, rare material blooms, fossil finds, nest/track chains, storms, rift anomalies, settlement warnings and rare Bestiary sightings. **M32 introduced these regional events and active Expedition Operations.** In **M36.4**, all ten event families are represented in the event catalog.
 
 - Review the event marker and its reward before resolving it. Events are **deterministic, non-expiring and one-time per map**, not a daily FOMO timer.
 - Wildlife-related events add appropriate sighting/track evidence to the Living Bestiary. Rewards use the existing Bones/material economy, **not new event tokens, DNA or Prime Essence**.
 - **M36.4:** Rare Nest / Track Chain, Severe Storm and Rare Bestiary Sighting complete the ten event families. Resolved event IDs persist through JSON reload; an already completed event is not a new claim after restart.
-- At Mosswatch's **Expedition Board**, choose a visited destination, operation type, pack, and optional Field Kit. Review supplies and potential rewards before dispatch.
+- **M32 active operations:** At Mosswatch's **Expedition Board**, choose a visited destination, operation type, saved companion pack, and optional Field Kit. Review supplies and base/deep rewards before dispatch. The operation's seed, costs and reward snapshot are fixed at dispatch.
 - Travel to the marked location and complete three objectives. **Extract** for the base reward, **Continue** for two more objectives and the reviewed deeper reward, or **Retreat** for no reward.
 - Optional five-step **Trailblazer** challenge routes save a permanent record but do not directly pay currency.
 - The Journal's **Field Events & Readiness** index shows optional events, returned missions, finished orders, eggs, contract claims and Journey rewards without auto-claiming them.
@@ -224,11 +224,15 @@ At Mosswatch, use the **physical Field Contract Board** for weekly activities sp
 - Review completed rewards and use **Claim** or **Claim All** at the board, where capacity rules apply. Earlier claims cannot be repeated.
 - Weekly timers use the game's protected clock, rather than letting a changed system clock repeat past rewards.
 - **Journey Journal** achievements span several chapters and remain earned once completed. You can pin a goal for easy reference.
-- The **Explorer Journal** now organises Creatures, Regions, Guardians, Fossils, Expeditions, Lineages, Research and Trophies. Opening the Journal checks status; it does not automatically claim or spend resources.
+- **M35 Explorer Journal:** Open Creatures, Regions, Guardians, Fossils, Expeditions, Lineages, Research and Trophies from one index. Optional ready returns produce a review notice; opening the Journal never automatically claims or spends resources.
 
 ## 18. Settings, sound and performance
 
 Open **Esc → Graphics & Accessibility** for Low, Balanced or High graphics, frame cap, window mode, resolution, shadow/effect/model quality, HUD/text size, captions, camera shake and effect intensity. **Esc → Music & Sound Settings** separates Master, Music, Ambience, Effects and Interface volume/mute.
+
+**M34 audio and ambience:** Eight additional offline ambience loops cover settlements and biome families (forest, wetland, coast, volcanic, ice/crystal, ruins/bones and rift). Adjust Master, Music, Ambience, Effects and Interface volume/mute independently. Existing M24 music/SFX preferences migrate without changing campaign progress. Visual Guardian telegraphs remain available when muted.
+
+**M35 graphics and performance:** Use Low, Balanced or High with independent frame, resolution, shadow, model, effects and accessibility controls. These preferences are kept in a separate local settings file, not the campaign save. Raptor/tyrannosaur models can load in the background with fallbacks; large management screens and unvisited maps are deferred. Low effects trims optional visuals, not game rules.
 
 **M36.3:** Melee, Ranged and Magic impacts have distinct cues, alongside shield-raise, ranged-release and spell-cast sounds. All follow the existing **Effects** volume/mute options. Combat sound captions can explain attack/guard/cast cues even when Effects sound is muted. Visual warning indicators remain available without sound. Preferences are saved separately from campaign progression. If the game runs slowly, try **Low** or **Balanced**, lower effects, and reduce model/shadow quality. **M36.2** applies the actual Low graphics preset before loading Mosswatch, rather than only displaying Low on the settings screen.
 
@@ -245,6 +249,26 @@ Open **Esc → Graphics & Accessibility** for Low, Balanced or High graphics, fr
 - Older milestone imports are **copies** into the newer profile/save format, not an invitation to rename files between versions. Keep the original checkpoint and export a JSON before upgrading.
 
 Local profile data is stored under the Primalbound World application-data area on Windows (typically **%APPDATA%\\PrimalboundWorldPrototype**), separate from the installed game folder. Updating a ZIP/launcher should not require deleting this data.
+
+### Published World milestone save compatibility (M30–M36.4)
+
+These entries apply only to the **World/Desktop Windows playtest**, not Web save formats or cloud accounts. Back up the current profile as JSON before updating. Let the newer game import a *copy* of an older verified save; do not rename `user://` files or overwrite the originals manually.
+
+- **M30 — schema 300** (`user://m30_progress.json`): imports validated M29 progress into a new file; the M29 source remains unchanged. Journey records and facility progress carry forward.
+- **M30.1 — schema 301** (`user://m30_1_progress.json`): imports valid M30 progress without editing that source file; adds plant research and tonic stock.
+- **M31 — schema 310** (`user://m31_progress.json`): migrates valid M30.1 progress, retaining its source save; stores explorer appearance and class loadouts.
+- **M32 — schema 320** (`user://m32_progress.json`): imports valid M31 progress without overwriting M31. Regional event claims, active Expedition Operations and Trailblazer records persist through reloads and new campaigns.
+- **M33 — schema 330** (`user://m33_progress.json`): imports verified M32 progress, leaves M32 intact and retains palaeontology specimens and research when starting a new campaign.
+- **M34 — schema 330 unchanged**: adds separate audio preferences and migrates prior M24 music/SFX settings; does not introduce a new campaign save format.
+- **M35 — schema 330 unchanged**: Graphics & Accessibility preferences are kept separately from campaign progress. Earlier M34 audio and M33 fossil/model content remain available.
+- **M36 — schema 330 in verified profile envelopes**: no new campaign gameplay schema. Supports eight local profiles, import-as-new-profile from earlier valid progress, and up to ten recovery points without overwriting the source save.
+- **M36.1 — schema 330 unchanged**: Field Guide and Lodge presentation additions do not migrate or reset the campaign, profiles or recovery points.
+- **M36.2 — schema 330 unchanged**: Low graphics startup behavior changes without changing saved campaign progress, preferences or recovery data.
+- **M36.3 — schema 330 unchanged**: expanded combat audio keeps M35 preferences, existing profiles and recovery points; no save migration or reset.
+- **M36.4 — no new campaign schema**: event-claim persistence and pause-menu refinements preserve existing campaign saves and claims.
+
+The [published Windows release archive](https://github.com/Goofylagaming/primalbound-downloads/releases) supplies the corresponding versioned ZIP, notes and checksums. None of these milestones establishes Web–World cloud or save sharing.
+
 
 ## 20. Common problems
 

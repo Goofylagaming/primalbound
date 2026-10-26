@@ -6,7 +6,7 @@ function setup(){
  const state={queue:{current:null},sending:{current:false},connected:{current:true},revision:{current:4},lastPayload:{current:"old"},currentUser:{current:{id:"player-1"}},events:[],calls:[]};
  const options={...state,request:async(entry,revision)=>{state.calls.push({entry,revision});return {revision:revision+1,updatedAt:"now"};},
   setSync:value=>state.events.push(["sync",value]),setError:value=>state.events.push(["error",value]),setLastSynced:value=>state.events.push(["last",value]),
-  setOpen:value=>state.events.push(["open",value]),setConnected:value=>state.events.push(["connected",value]),setUser:value=>state.events.push(["user",value]),refreshRecord:async()=>state.events.push(["refresh"])};
+  setCloudRecord:value=>state.events.push(["record",value]),setOpen:value=>state.events.push(["open",value]),setConnected:value=>state.events.push(["connected",value]),setUser:value=>state.events.push(["user",value]),refreshRecord:async()=>state.events.push(["refresh"])};
  return {state,options};
 }
 
@@ -18,6 +18,7 @@ test("cloud sync flushes queued saves in order and confirms the newest payload",
  assert.deepEqual(state.calls.map(call=>[call.entry.payload,call.revision]),[["first",4],["latest",5]]);
  assert.equal(state.lastPayload.current,"latest");
  assert.equal(state.revision.current,6);
+ assert.deepEqual(state.events.filter(event=>event[0]==="record").at(-1),["record",{data:{stage:2},revision:6,updatedAt:"now"}]);
  assert.equal(state.sending.current,false);
 });
 

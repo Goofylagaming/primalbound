@@ -4,7 +4,8 @@
     "A cloud history restore waits until the latest device campaign is confirmed; if sync fails, the selected older revision is left alone.",
     "Autosaves and account changes pause during restore so a delayed save cannot overwrite the revision you selected.",
     "Progress made during a restore gets a verified Legacy & Saves recovery copy before this device applies the selected campaign.",
-    "If that additional copy cannot be confirmed, this device keeps its current campaign and shows an error."
+    "If that additional copy cannot be confirmed, this device keeps its current campaign and shows an error.",
+    "The account panel follows the latest confirmed cloud revision after background saves, so later actions use the current revision."
   ],
-  "gameplay_manifest_sha256": "a8b51a2d12b6413823fca370a3c3bb15ea38f5e771f3ceeb370ffb263fd77038"
+  "gameplay_manifest_sha256": "7656bdfe626ef021fe3e32dc38477406fe1cd987b1e0050488aa5e65ed377402"
 }

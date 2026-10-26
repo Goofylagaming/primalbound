@@ -1,4 +1,4 @@
-export async function flushCloudQueue({queue,sending,connected,revision,lastPayload,request,setSync,setError,setLastSynced,setOpen,setConnected,setUser,currentUser,refreshRecord}){
+export async function flushCloudQueue({queue,sending,connected,revision,lastPayload,request,setSync,setError,setLastSynced,setCloudRecord,setOpen,setConnected,setUser,currentUser,refreshRecord}){
  sending.current=true;
  try{
   while(queue.current&&connected.current){
@@ -9,6 +9,7 @@ export async function flushCloudQueue({queue,sending,connected,revision,lastPayl
     const response=await request(entry,revision.current);
     revision.current=response.revision;
     lastPayload.current=entry.payload;
+    setCloudRecord({data:entry.data,revision:response.revision,updatedAt:response.updatedAt});
     setLastSynced(response.updatedAt||new Date().toISOString());
     setSync("saved");setError("");
    }catch(err){

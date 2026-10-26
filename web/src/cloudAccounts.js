@@ -187,7 +187,7 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
   const task=import("./cloudSyncQueue.js").then(({flushCloudQueue})=>flushCloudQueue({
    queue,sending,connected:connectedRef,revision,lastPayload,currentUser,
    request:(entry,version)=>request("/api/cloud-save",{method:"PUT",body:{revision:version,data:entry.data}}),
-   setSync,setError,setLastSynced,setOpen,setConnected,setUser,refreshRecord
+   setSync,setError,setLastSynced,setCloudRecord,setOpen,setConnected,setUser,refreshRecord
   }));
   const pending=task.finally(()=>{flushTask.current=null;});
   flushTask.current=pending;

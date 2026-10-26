@@ -1,6 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {createHash} from 'node:crypto';
 import {inspectSaveImport,commitGuestImport} from '../src/saveTransfer.js';import {restore,newSave,art} from '../src/game.js';import {SPECIES_PORTRAITS} from '../src/speciesPortraits.js';
+import {isPrimeActive,effectiveGrowthStats} from '../src/growth.js';
 const now=1793012400000;
 export const legacy=()=>({stage:7,bones:3456,essence:22,wins:18,sound:false,claimed:[1,2],active:['rex','tri','raptor'],dinos:[['rex',23,160],['tri',14,225],['raptor',19,118],['stego',17,250],['spino',28,180]].map(([id,atk,hp],i)=>({id,atk,hp,level:4,owned:i<3,prime:i===0}))});
 class Storage {data=new Map();getItem(k){return this.data.get(k)??null}setItem(k,v){this.data.set(k,String(v))}removeItem(k){this.data.delete(k)}}
@@ -8,6 +9,7 @@ test('published five-creature Floot save preserves original bytes and progress a
  const raw='\n'+JSON.stringify(legacy(),null,2)+'\n',a=inspectSaveImport(JSON.parse(raw),raw,now).restored,b=restore(a,now);
  for(const k of ['stage','bones','essence','wins','sound','claimed','active'])assert.deepEqual(b[k],legacy()[k]);
  assert.equal(b.flootMigration.original,raw);assert.equal(b.dinos.find(x=>x.id==='rex').prime,true);assert.equal(b.dinos.find(x=>x.id==='rex').level,4);
+ assert.equal(isPrimeActive(b.dinos.find(x=>x.id==='rex')),true);assert.equal(effectiveGrowthStats(b.dinos.find(x=>x.id==='rex')).atk,23);
 });
 test('editor camp conversion settles old yields and earned quests once, preserves XP and fractional work',()=>{
  const source=legacy();source.dinos.push({id:'ovir',atk:26,hp:177,level:4,owned:true,prime:false});source.active=['rex','tri','ovir'];

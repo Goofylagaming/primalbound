@@ -11,7 +11,7 @@ export function convertFlootSave(source,rawText,now=Date.now()){
  for(const k of ['stage','bones','essence','wins'])integer(copy[k],k);
  if(copy.stage<1||copy.stage>251)throw Error('Unexpected legacy campaign stage');
  if(!Array.isArray(copy.dinos)||!copy.dinos.length)throw Error('Missing legacy dinosaurs');
- copy.dinos=copy.dinos.map(d=>{const id=aliases[d.id]||d.id;if(typeof id!=='string'||ids.has(id))throw Error('Duplicate or invalid legacy dinosaur');ids.add(id);for(const k of ['level','atk','hp'])integer(d[k],k);if(d.level<1||d.level>100)throw Error('Legacy dinosaur level requires manual recovery; original save was kept');if(typeof d.owned!=='boolean'||typeof d.prime!=='boolean')throw Error('Invalid legacy ownership');return {...d,id};});
+ copy.dinos=copy.dinos.map(d=>{const id=aliases[d.id]||d.id;if(typeof id!=='string'||ids.has(id))throw Error('Duplicate or invalid legacy dinosaur');ids.add(id);for(const k of ['level','atk','hp'])integer(d[k],k);if(d.level<1||d.level>100)throw Error('Legacy dinosaur level requires manual recovery; original save was kept');if(typeof d.owned!=='boolean'||typeof d.prime!=='boolean')throw Error('Invalid legacy ownership');return {...d,id,...(d.prime?{legacyPrime:true}:{})};});
  if(!Array.isArray(copy.active)||copy.active.length<1||copy.active.length>3)throw Error('Invalid legacy party');
  copy.active=copy.active.map(id=>aliases[id]||id);
  if(new Set(copy.active).size!==copy.active.length||copy.active.some(id=>!copy.dinos.some(d=>d.id===id&&d.owned)))throw Error('Legacy party contains an unowned dinosaur');

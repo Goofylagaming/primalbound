@@ -1,7 +1,7 @@
 /**
  * Dinosaur lifecycle, independent of campaign stage progression.
  * One purchased level = one percentage point of growth, up to 100%.
- * Legacy Prime unlocks are remembered, but inactive below 75% growth.
+ * Web Prime unlocks are inactive below 75% growth; imported Floot awakenings remain active.
  */
 export const MAX_GROWTH=100;
 export const PRIME_GROWTH=75;
@@ -24,7 +24,7 @@ export function growthPercent(dino){
  return Math.max(1,Math.min(MAX_GROWTH,Math.floor(Number(dino?.level)||1)));
 }
 export function isPrimeActive(dino){
- return Boolean(dino?.prime)&&growthPercent(dino)>=PRIME_GROWTH;
+ return Boolean(dino?.prime)&&(dino?.legacyPrime===true||growthPercent(dino)>=PRIME_GROWTH);
 }
 export function effectiveGrowthStats(dino){
  const dormant=Boolean(dino?.prime)&&!isPrimeActive(dino);

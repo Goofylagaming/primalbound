@@ -1,10 +1,25 @@
 # Primalbound Web — Complete Player Guide
 
-**Latest verified Web Preview: W32.0 (`7308a0e27f4d4d4651fe7d40b5815bdf28e04704`, Render LIVE on 26 October 2026 UTC / 27 October AEST).** The foundational gameplay chapters were originally audited through W22.3C; verified release-specific instructions and save migrations below extend coverage through W32.0. This is not a separate production game deploy or cross-platform save migration.
+**Latest verified Web Preview: W33.0 (`13ac62b3f70f9e28bc0a42e336935c2b0cdad0f8`, Render LIVE on 26 October 2026 UTC / 27 October AEST).** The foundational gameplay chapters were originally audited through W22.3C; verified release-specific instructions and save migrations below extend coverage through W33.0. This is not a separate production game deploy or cross-platform save migration.
 
-## Newer Web Preview features: W27.1–W32.0
+## Newer Web Preview features: W27.1–W33.0
 
-**Verified Web Preview W32.0** is LIVE on Render at deployed commit `7308a0e27f4d4d4651fe7d40b5815bdf28e04704` (26 October 2026 UTC). These **Web-only** mechanics and save rules are separate from World/Desktop. This section documents W27.1–W32.0 gameplay and saves, not merely the patch-note feed.
+**Verified Web Preview W33.0** is LIVE on Render at deployed commit `13ac62b3f70f9e28bc0a42e336935c2b0cdad0f8` (26 October 2026 UTC). Its successful `npm run build` verified the gameplay manifest in `web/update-notes.json`. These **Web-only** mechanics and save rules are separate from World/Desktop. This section documents W27.1–W33.0 gameplay and saves, not merely the patch-note feed.
+
+### W33.0 — Playable Dungeon Expeditions
+
+**Ancient Dungeons are now playable five-floor battles, not instant pack-power checks.** All **30 existing routes** retain their stage gates, route IDs and **5–25 stamina** entry costs. Open **Ancient Dungeons**, select an unlocked route, then review your ordered **Frontline / Centre / Rear** crew, equipment, reward preview and available stamina. Companions away on Sanctuary Missions cannot enter the run.
+
+1. Press the route's **Enter/Begin** action to pay the displayed stamina **once**. Entry freezes your crew, equipment, camp combat bonuses, current ascension, enemy floors, currencies and one possible gear reward. Changing your live pack afterward does not change this run.
+2. Start **Floor 1**, fight in the normal turn-based combat screen, and complete each floor in sequence. Regular abilities, role/formation synergies, equipped set effects and Guardian warnings now matter. **Floor 3 is an elite sentinel**; **Floor 5 is the final Guardian**. The Veilstalker Warrens finale uses Veilstalker's camouflage behaviour.
+3. **Health persists between floors.** After clearing a non-final floor, surviving companions regain **20% of their maximum Health**, rounded up and capped at full; **downed companions do not revive**. Review the survivors and choose when to start the next floor. A companion assigned to a Sanctuary Mission while the run is pending must return before you can continue.
+4. Between cleared floors, you can leave the screen or browser and **resume the stored checkpoint**. If the browser reloads **during an active battle**, the fight becomes **interrupted**: you cannot retry that same floor within that run, and must retreat for consolation Bones. No timer silently advances a floor.
+5. After a full clear, **collect** your fixed rewards once: the route's existing Bones, Prime Essence, Mutation Shards, any eligible first-clear Shards, and a gear roll. **Tier 2–10 dungeons award one non-set Legendary item from their own tier**, subject to your *cleared* campaign stage at entry; Tier 1 uses its existing gear pool. Collection is **atomic**: if inventory space, a duplicate item ID or an unsafe wallet would prevent all rewards, cargo stays **pending** until collection can safely succeed.
+6. **Retreat or defeat** pays only consolation Bones: **half the run's full Bones reward × cleared floors / 5, rounded down**. You get **no Essence, Shards, gear or stamina refund**. Clearing a floor is not the same as clearing the dungeon; do not leave an uncollected finished run behind.
+
+**Save compatibility:** W33.0 advances Web saves from **format 14 → 15**, adding a persistent dungeon run, run serial and last result to existing dungeon history. Previous clear counts, attempts, best-floor records, packs and progression migrate without resets **or retroactive rewards**. Checkpoint recovery is for between-floor progress; unfinished in-battle runs become retreat-only after reload. Export your current **Device Save** and any confirmed **Cloud History** revision before changing builds; **older Web clients must not open format-15 saves**. World/Desktop local save files still cannot be imported into Web.
+
+Verified: [W33.0 release notes at the exact LIVE commit](https://github.com/Goofylagaming/primalbound/blob/13ac62b3f70f9e28bc0a42e336935c2b0cdad0f8/web/update-notes.json) · [W33.0 dungeon run contract and testing](https://github.com/Goofylagaming/primalbound/blob/13ac62b3f70f9e28bc0a42e336935c2b0cdad0f8/docs/DUNGEON_RUNS_RELEASE.md). The gameplay manifest SHA-256 recorded by the successful build is `753a901a87177402b92fb095c4e8cb9b1583e897ff0099cb0d95b02283c24630`.
 
 ### W32.0 — Challenge Expeditions and reliable operation battles
 
@@ -111,7 +126,7 @@ Verified notes:
 - If another tab saves first, this tab pauses saving and offers download or reload. Previous-save recovery rechecks that the reviewed copy is still current.
 - Battle calculations now load when you enter a fight instead of during the opening page load.
 
-### Save compatibility and recovery — W27.1–W32.0
+### Save compatibility and recovery — W27.1–W33.0
 
 - **W27.1** introduced protected Prime Trial records in save format **8**, as evidenced by W27.2's migration from 8. Existing campaigns retain their prior stage and roster. A tab that falls behind another writer pauses saving.
 - **W27.2:** **8 → 9**; campaign progress, Trial clears/masteries and weekly claims carry forward.
@@ -121,6 +136,7 @@ Verified notes:
 - **W31:** **12 → 13**; saves Frontier trophies and Prime Territory mastery while retaining campaign and Trial data.
 - **W31.1 and W31.2:** verified release notes do **not announce another save-format change** beyond format 13.
 - **W32.0:** **13 → 14**; older eligible campaigns gain empty Challenge Expedition records while keeping the existing roster, packs, research, Operations, Prime and Frontier progress. A format-14 save must not be loaded by an older build. Cloud and device saves do not merge automatically.
+- **W33.0:** **14 → 15**; existing dungeon clear counts, attempts and best floors are preserved, with no retroactive awards. A new run serial, active five-floor checkpoint and last report are saved. A reload during battle marks that run interrupted and allows retreat only; a full-clear cargo claim stays pending if inventory or wallet checks fail. Never downgrade a format-15 save.
 - **Before updates/imports:** export your Device Save and any confirmed Cloud revision. Never force a newer-format Web save into an old build; if a stale tab or save mismatch warning appears, preserve the current copy and reload the newest valid save. **World/Desktop local profiles are incompatible with Web saves**.
 
 ## Newer Web Preview features: W23–W26.28
@@ -163,7 +179,7 @@ Verified notes:
 
 ### Which guide sections are current?
 
-The detailed chapters began from a **W22.3C audit** and now contain targeted verified changes through **W32.0**. This is not an exhaustive re-audit of every subsequent screen. Prefer the currently deployed Web client's cost previews and labels for any older examples that differ.
+The detailed chapters began from a **W22.3C audit** and now contain targeted verified changes through **W33.0**. This is not an exhaustive re-audit of every subsequent screen. Prefer the currently deployed Web client's cost previews and labels for any older examples that differ.
 
 ---
 
@@ -899,13 +915,16 @@ They are not the method for farming repeat boss Shards.
 
 # 20. Ancient Dungeons
 
-**W31.2 expands Ancient Dungeons to 30 five-floor routes.** The six original routes are Fangwood Depths, Sunken Catacombs, Obsidian Trials, Crystal Labyrinth, Stormscar Gauntlet and Eternal Prime Trial. Their **current stamina costs fall in the 5–18 range**. The 24 additional tier-scaled routes unlock between **stage 800 and the Tier 10 finale at stage 10,000**, and cost **18–25 stamina**. The verified patch notes do not give exact individual route prices or payouts. **Check each live route card** rather than using older six-dungeon cost/reward tables.
+**W33.0 changes how Ancient Dungeons play:** the full 30-route catalog still includes the original six routes (Fangwood Depths, Sunken Catacombs, Obsidian Trials, Crystal Labyrinth, Stormscar Gauntlet and Eternal Prime Trial) plus 24 tier-scaled routes. The six original entries cost **5–18 stamina** and the added routes **18–25 stamina**; inspect the live card for your exact route and stage gate. **Dungeons are now five actual battles**, not a one-click comparison of party power.
 
-1. Reach and **clear** the required campaign stage for the route; open the Dungeon list and review its stamina cost, enemy strength and reward preview.
-2. Bring an ordered three-member pack suited to the five escalating floors. An incomplete attempt still spends its stamina; older dungeon rules allow partial Bones, while Shards require a full clear.
-3. On a complete run, inspect the current gear and material reward. Earlier fixed Bones/Prime/Shards figures should not be assumed unchanged for the 24 new routes.
-4. For the exact balance/release sequence, see [Web patch notes](/web/patch-notes/).
+1. Open **Ancient Dungeons** after clearing the route's campaign stage. Review stamina, reward/gear tier and your **ordered battle pack**. Companions currently on Sanctuary Missions must return before entry.
+2. Enter to **spend the route's stamina once** and lock the current team, equipment, combat bonuses, five floors and reward roll. You can change your outside party later without changing the frozen expedition.
+3. Start and win each floor in the **normal combat engine**. Floors 3 and 5 are elite and Guardian fights. Health persists, surviving team members heal **20% of max Health** after each non-final win, and downed companions remain unavailable. Existing weapon/set effects and Guardian telegraphs apply.
+4. Continue from a **between-floor checkpoint** after a reload; however, reloading **during** an active battle interrupts the attempt and only lets you retreat. If someone in the saved crew is sent on a Sanctuary Mission, they must return before another floor can start.
+5. On full clear, claim Bones, Prime Essence, Mutation Shards and gear **once**. Tier 2–10 routes award one **non-set tier-appropriate Legendary**, gated by the campaign stage cleared at entry. First-clear Shards remain once-only; Tier 1 keeps its established gear pool.
+6. If inventory space, duplicate gear identity or wallet validation prevents collection, **the whole claim remains pending**; resolve the problem and collect later. On defeat or retreat, only **floor-proportional consolation Bones** are awarded: `floor((full Bones / 2) × cleared floors / 5)`. You receive no Essence, Shards, gear or stamina refund.
 
+**Persistence and compatibility:** W33.0 uses **Web save format 15**; existing dungeon records and earlier campaign progress carry forward from format 14 without retroactive payouts. Runs are saved between floors, and pending completed-run rewards survive loading. Do not import this save into older Web builds or into World/Desktop. For the exact route balance, see [Web patch notes](/web/patch-notes/) and the [verified W33.0 guide above](#w330--playable-dungeon-expeditions).
 ---
 
 # 21. Titan Hunts
@@ -1568,13 +1587,13 @@ Training is one of the best ways to decide whether a new pack or gear setup is a
 
 ---
 
-# 37. Saves, cloud accounts and recovery (W32.0)
+# 37. Saves, cloud accounts and recovery (W33.0)
 
 Primalbound Web can keep a **Device Save** in this browser and, where account services are available, a separate **Cloud Save**. Cloud account login uses a username/password separate from Hollow Valley or Steam accounts. **These saves do not merge automatically.** Desktop/World has a separate save system and does not automatically share these characters or resources.
 
-## Protected W27–W31.2 format migrations
+## Protected W27–W33.0 format migrations
 
-Web milestones migrate through **8 → 9 → 10 → 11 → 12 → 13**, corresponding to W27.1, W27.2, W28, W29, W30 and W31. Format 13 records Frontier trophies and Prime Territory mastery. W31.1/W31.2 notes do not announce a newer schema. **Never downgrade** a format 13 save into an older Web client: export Device Save and confirmed Cloud History revisions first, follow stale-tab warnings and keep local recovery copies. World/Desktop has unrelated local profile files and no automatic Web account conversion.
+Web milestones progress through **8 → 9 → 10 → 11 → 12 → 13 → 14 → 15**: W27.1 to W31 established formats 8–13; W31.1/W31.2 kept 13; W32.0 added Challenge Expedition records in format 14; **W33.0 adds persistent five-floor dungeon runs in format 15**. Existing dungeon clears, attempts and best floors migrate intact, without back-paying earlier rewards. Completed reward cargo may remain pending until it can be collected safely, and reloading during an active dungeon fight permits retreat rather than replaying that floor. **Never downgrade** a format-15 save into an older Web client: export the Device Save and confirmed Cloud History revisions first, follow stale-tab warnings and keep recovery copies. World/Desktop has unrelated local profile files and no automatic Web account conversion.
 
 ## Starting or reconnecting a cloud account
 

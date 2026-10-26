@@ -6,7 +6,7 @@ import {
  safeOrigin,validateCloudSave,validateCloudSaveVersionTransition,checkSaveRevision,rateLimit,MAX_CAMPAIGN_STAGE,BASE_DINOSAUR_COUNT,MAX_DINOSAUR_COUNT,
  CLOUD_HISTORY_INTERVAL_MS,shouldCreateCloudHistoryCheckpoint
 } from "../account-core.mjs";
-const validSave={version:7,stage:75,dinos:Array.from({length:49},(_,i)=>({id:"creature-"+i,owned:true,level:1})),active:["creature-0"],bones:250,inventory:{items:[],equipped:{}},hatchery:{eggs:[]}};
+const validSave={version:8,stage:75,dinos:Array.from({length:49},(_,i)=>({id:"creature-"+i,owned:true,level:1})),active:["creature-0"],bones:250,inventory:{items:[],equipped:{}},hatchery:{eggs:[]}};
 test("restrict account usernames and strong non-common passwords",()=>{
  assert.equal(validUsername("Raptor_200"),true);
  assert.equal(validUsername("2raptor"),false);
@@ -64,7 +64,8 @@ test("cloud saves are bounded, minimally structured and use optimistic integer r
  assert.equal(MAX_DINOSAUR_COUNT,BASE_DINOSAUR_COUNT+20);
  assert.equal(validateCloudSave({...validSave,stage:10001,dinos:Array.from({length:BASE_DINOSAUR_COUNT+20},(_,i)=>({id:"creature-"+i,owned:true,level:1}))}),null);
  assert.ok(validateCloudSave({...validSave,dinos:Array.from({length:BASE_DINOSAUR_COUNT+21},(_,i)=>({id:"creature-"+i}))}));
- assert.ok(validateCloudSave({...validSave,version:8}));
+ assert.equal(validateCloudSave({...validSave,version:7}),null);
+ assert.ok(validateCloudSave({...validSave,version:9}));
  assert.ok(validateCloudSave({...validSave,active:[]}));
  assert.ok(validateCloudSave({...validSave,bones:-1}));
  assert.ok(validateCloudSave({...validSave,dinos:[]}));
@@ -78,10 +79,11 @@ test("cloud saves are bounded, minimally structured and use optimistic integer r
 test("cloud save version transitions reject downgrades while allowing current or upgraded saves",()=>{
  assert.equal(validateCloudSaveVersionTransition(validSave,{...validSave,bones:300}),null);
  assert.equal(validateCloudSaveVersionTransition({...validSave,version:6},{...validSave,version:7}),null);
- assert.match(validateCloudSaveVersionTransition({...validSave,version:7},{...validSave,version:6}),/newer game version/);
+ assert.equal(validateCloudSaveVersionTransition({...validSave,version:7},{...validSave,version:8}),null);
+ assert.match(validateCloudSaveVersionTransition({...validSave,version:8},{...validSave,version:6}),/newer game version/);
  assert.match(validateCloudSaveVersionTransition({...validSave,version:8},{...validSave,version:7}),/newer game version/);
- assert.match(validateCloudSaveVersionTransition({...validSave,version:null},{...validSave,version:7}),/could not be verified/);
- assert.match(validateCloudSaveVersionTransition(validSave,{...validSave,version:8}),/newer format/);
+ assert.match(validateCloudSaveVersionTransition({...validSave,version:null},{...validSave,version:8}),/could not be verified/);
+ assert.match(validateCloudSaveVersionTransition(validSave,{...validSave,version:9}),/newer format/);
 });
 test("server-side rate limits throttle excessive requests by key",()=>{
  const block=rateLimit(2,1000);

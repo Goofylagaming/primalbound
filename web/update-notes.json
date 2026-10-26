@@ -1,9 +1,9 @@
 {
-  "title": "Download earlier cloud saves — W26.10",
+  "title": "Preserve older cloud recovery points — W26.11",
   "notes": [
-    "Download any available earlier cloud revision from Account History as a Legacy & Saves JSON backup.",
-    "Downloading leaves current cloud and device progress unchanged; restoring remains a separate action.",
-    "Cloud history downloads require sign-in and are limited to your own saved revisions."
+    "Ordinary cloud saves now add a recovery point at most every six hours, so rapid syncs do not fill the ten history slots with near-identical saves.",
+    "Restores still preserve the save they replace, and Account History explains the new spacing.",
+    "The change leaves current saves and the existing Legacy & Saves download/restore flow intact."
   ],
-  "gameplay_manifest_sha256": "8937071da07886516293ae7292a3ca69b38b106bcd1cf1be4097f82ab1041c84"
+  "gameplay_manifest_sha256": "2326a96035675e7e071193613e68b06368b1ac5f50187e7bc1787f9a52edc22e"
 }

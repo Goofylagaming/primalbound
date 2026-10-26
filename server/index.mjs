@@ -10,7 +10,7 @@ import {cloudStorageCapabilities} from "./cloud-recovery.mjs";
 import {
  validUsername,validPassword,normaliseUsername,newUserId,hashPassword,checkPassword,
  newSessionToken,hashSession,setSessionCookie,clearSessionCookie,tokenFromCookie,
- safeOrigin,validateCloudSave,parseJsonPayload,checkSaveRevision,rateLimit,SESSION_SECONDS
+ safeOrigin,validateCloudSave,parseJsonPayload,checkSaveRevision,rateLimit,SESSION_SECONDS,shouldCreateCloudHistoryCheckpoint
 } from "./account-core.mjs";
 
 const __dirname=path.dirname(fileURLToPath(import.meta.url));
@@ -100,7 +100,7 @@ async function getAuthenticated(req){
 }
 const publicUser=u=>({id:u.id,username:u.username});
 
-async function persistCloudSave(userId,revision,data){
+async function persistCloudSave(userId,revision,data,{alwaysArchiveHistory=false}={}){
  const client=await pool.connect();
  try{
   await client.query("BEGIN");
@@ -112,8 +112,11 @@ async function persistCloudSave(userId,revision,data){
    if(!before.rowCount||before.rows[0].revision!==revision){await client.query("ROLLBACK");return null;}
    saved=await client.query("UPDATE pb_saves SET save_data=$3::jsonb,revision=revision+1,updated_at=now() WHERE user_id=$1 AND revision=$2 RETURNING revision,updated_at",[userId,revision,JSON.stringify(data)]);
    if(saved.rowCount){
-    await client.query("INSERT INTO pb_save_history(user_id,revision,save_data) VALUES($1,$2,$3::jsonb) ON CONFLICT DO NOTHING",[userId,revision,JSON.stringify(before.rows[0].save_data)]);
-    await client.query("DELETE FROM pb_save_history WHERE user_id=$1 AND revision NOT IN (SELECT revision FROM pb_save_history WHERE user_id=$1 ORDER BY revision DESC LIMIT 10)",[userId]);
+    const latestHistory=alwaysArchiveHistory?null:await client.query("SELECT saved_at FROM pb_save_history WHERE user_id=$1 ORDER BY revision DESC LIMIT 1",[userId]);
+    if(alwaysArchiveHistory||shouldCreateCloudHistoryCheckpoint(latestHistory.rows[0]?.saved_at)){
+     await client.query("INSERT INTO pb_save_history(user_id,revision,save_data) VALUES($1,$2,$3::jsonb) ON CONFLICT DO NOTHING",[userId,revision,JSON.stringify(before.rows[0].save_data)]);
+     await client.query("DELETE FROM pb_save_history WHERE user_id=$1 AND revision NOT IN (SELECT revision FROM pb_save_history WHERE user_id=$1 ORDER BY revision DESC LIMIT 10)",[userId]);
+    }
    }
   }
   await client.query("COMMIT");return saved.rows[0]||null;
@@ -232,7 +235,7 @@ async function handleApi(req,res,pathname){
   const saved=found.rows[0].save_data;
   const problem=validateCloudSave(saved);
   if(problem)return fail(res,409,"That backup is not compatible with this game version.");
-  const restored=await persistCloudSave(user.id,body.revision,saved);
+  const restored=await persistCloudSave(user.id,body.revision,saved,{alwaysArchiveHistory:true});
   if(!restored)return fail(res,409,"Cloud progress changed on another device. Reload before recovering.");
   return json(res,200,{data:saved,revision:restored.revision,updatedAt:restored.updated_at});
  }

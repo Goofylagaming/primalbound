@@ -86,7 +86,7 @@ export default function AccountPanel({cloud,save,onExportDevice}){
     {backupNotice&&<p className="account-footnote" role="status">{backupNotice}</p>}
     <section className="cloud-history">
       <div><h3>RECOVER AN EARLIER SAVE</h3><button disabled={busy} onClick={()=>action(cloud.refreshHistory)}><RefreshCw size={14}/> REFRESH</button></div>
-      <p>Up to ten previous revisions are kept. Download saves one as Legacy &amp; Saves JSON without changing your current cloud or device progress. Restore replaces current cloud progress.</p>
+      <p>Up to ten earlier recovery points are kept. Ordinary saves add a point at most every six hours, so frequent syncs do not crowd older points out. Restores always keep the save they replace. Download saves a point as Legacy &amp; Saves JSON without changing current cloud or device progress.</p>
       {cloud.history.length===0?<small>No earlier cloud revisions have been recorded.</small>:cloud.history.map(h=><div className="cloud-history-row" key={h.revision}>
         <span><b>Revision {h.revision} · Stage {h.stage}</b><small>{money(h.bones)} Bones · {new Date(h.savedAt).toLocaleString("en-AU")}</small></span>
         <div className="cloud-history-actions"><button disabled={busy} aria-label={"Download revision "+h.revision} onClick={()=>downloadHistoryBackup(h.revision)}><Download size={13}/> DOWNLOAD</button><button disabled={busy} onClick={()=>action(()=>cloud.recoverRevision(h.revision))}>RESTORE</button></div>

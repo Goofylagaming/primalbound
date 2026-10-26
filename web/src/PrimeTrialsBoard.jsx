@@ -2,13 +2,14 @@ import React from 'react';
 import {CheckCircle2,ChevronRight,Coins,Crown,Dna,Flame,Heart,Lock,Shield,Swords,Target,Zap} from 'lucide-react';
 import {money} from './game.js';
 import {PRIME_MASTERY,PRIME_TRIALS,PRIME_TRIAL_REPEAT_REWARD_LIMIT,primeTrialBoard,normalizePrimeTrials} from './primeTrials.js';
+import PrimeFrontierBoard from './PrimeFrontierBoard.jsx';
 import './primeTrials.css';
 
 function Reward({reward}){
  return <div className="pt-rewards"><span><Coins size={14}/>{money(reward.bones)} Bones</span><span><Zap size={14}/>{reward.essence} Prime</span><span><Dna size={14}/>{reward.shards} Shards</span></div>;
 }
 
-export default function PrimeTrialsBoard({save,stamina,now=Date.now(),onStart,onPractice,onSelectMastery,battleActive=false}){
+export default function PrimeTrialsBoard({save,stamina,now=Date.now(),onStart,onStartFrontier,onPractice,onSelectMastery,battleActive=false}){
  const board=primeTrialBoard(save,now),state=normalizePrimeTrials(save.primeTrials,now);
  const cleared=board.filter(trial=>trial.firstCleared).length;
  return <section className="pt-board panel" aria-labelledby="pt-board-title">
@@ -33,6 +34,7 @@ export default function PrimeTrialsBoard({save,stamina,now=Date.now(),onStart,on
    return <button type="button" key={item.id} className={'pt-mastery-option'+(active?' is-active':'')} disabled={!unlocked||battleActive} aria-pressed={active} onClick={()=>onSelectMastery(active?null:item.id)}><Icon size={17}/><span><strong>{item.name}</strong><small>{unlocked?item.description:'Clear Prime Trial '+item.rank+' to unlock.'}</small></span>{active&&<CheckCircle2 size={16}/>}</button>;
   })}</div></section>
   <p className="pt-footnote">Prime Trial first clears award fixed Bones, Prime Essence and Mutation Shards. Ranks I–IV each unlock 25% Prime Growth after natural Growth reaches 100%; Rank V remains the final challenge. Repeat rewards are capped per rank each week and reset Monday at 00:00 AEST.</p>
+  <PrimeFrontierBoard save={save} stamina={stamina} now={now} onStart={onStartFrontier} battleActive={battleActive}/>
  </section>;
 }
 

@@ -1,11 +1,10 @@
 {
-  "title": "Protect newer campaign saves — W26.24",
+  "title": "Hatchlings grow into stronger fighters — W26.25",
   "notes": [
-    "Saves created by a newer game version are protected on this device. The game pauses saving, keeps the original, and asks you to update before loading it.",
-    "Cloud progress from a newer version can still be downloaded as a backup, but older games cannot load it or replace it.",
-    "Cloud history shows each backup's save format and blocks restores the installed game cannot read.",
-    "Cloud saving now rejects version downgrades, and older clients cannot restore a backup from a newer format.",
-    "Older saves without a format number can still be imported and upgraded safely."
+    "Hatched dinosaurs gain +2% Attack at each 10% Growth milestone, up to +20% at 100% Growth.",
+    "The hatchling bonus applies in battles and Sanctuary attack stats, and stacks with inherited genes.",
+    "Hatchery and Growth show each hatchling's current Attack bonus.",
+    "Existing hatchlings earn the bonus automatically from their saved Growth level; no save migration or progress reset is needed."
   ],
-  "gameplay_manifest_sha256": "892b52a826791f00daf5ef29fb635beb5ccbb7bce2a7eaceda1b234595aa5e9f"
+  "gameplay_manifest_sha256": "e568d9d156d5ed7f6caa864ac1cf0075396b1781d2a08578f042d2e4b9e99e33"
 }

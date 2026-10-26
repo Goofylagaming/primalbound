@@ -9,3 +9,9 @@ export function geneBonuses(dino){
  const genes=Array.isArray(dino?.genes)?dino.genes:[];
  return genes.reduce((acc,id)=>{const gene=GENES[id];if(gene){acc.attack+=gene.attack;acc.hp+=gene.hp;}return acc;},{attack:1,hp:1});
 }
+/** Bred hatchlings gain +2% Attack at each 10% growth milestone, up to +20%. */
+export function hatchlingAttackBonus(dino){
+ if(typeof dino?.id!=="string"||!dino.id.startsWith("bred-"))return 0;
+ const growth=Math.max(1,Math.min(100,Math.floor(Number(dino.level)||1)));
+ return Math.min(.20,Math.floor(growth/10)*.02);
+}

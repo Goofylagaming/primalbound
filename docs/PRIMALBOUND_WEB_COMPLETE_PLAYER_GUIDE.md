@@ -1,10 +1,32 @@
 # Primalbound Web — Complete Player Guide
 
-**Latest verified Web Preview: W31.2 (`3a3ca37a91c8f69dfc2b2fb7d3435a9e07b0fdd6`, Render LIVE on 26 October 2026).** The foundational gameplay chapters were originally audited through W22.3C; verified release-specific instructions and save migrations below extend coverage through W31.2. This is not a separate production game deploy or cross-platform save migration.
+**Latest verified Web Preview: W32.0 (`7308a0e27f4d4d4651fe7d40b5815bdf28e04704`, Render LIVE on 26 October 2026 UTC / 27 October AEST).** The foundational gameplay chapters were originally audited through W22.3C; verified release-specific instructions and save migrations below extend coverage through W32.0. This is not a separate production game deploy or cross-platform save migration.
 
-## Newer Web Preview features: W27.1–W31.2
+## Newer Web Preview features: W27.1–W32.0
 
-**Verified Web Preview W31.2** is LIVE on Render at deployed commit `3a3ca37a91c8f69dfc2b2fb7d3435a9e07b0fdd6` (26 October 2026). These **Web-only** mechanics and save rules are separate from World/Desktop. This section backfills the complete documented W27.1–W31.2 release progression, not merely the recent patch-note feed.
+**Verified Web Preview W32.0** is LIVE on Render at deployed commit `7308a0e27f4d4d4651fe7d40b5815bdf28e04704` (26 October 2026 UTC). These **Web-only** mechanics and save rules are separate from World/Desktop. This section documents W27.1–W32.0 gameplay and saves, not merely the patch-note feed.
+
+### W32.0 — Challenge Expeditions and reliable operation battles
+
+Open **Operations → Challenge Board**. The five permanent contracts each restrict the crew and award a **cosmetic medal** after you clear **every operation node and extract**; simply winning the last battle without extracting does not collect the cargo or medal. Contracts do not expire and may be retried. The board records attempts, best nodes cleared and earned medals.
+
+| Contract | Unlock stage | Required crew | Cosmetic medal |
+| --- | ---: | --- | --- |
+| **Lone Tracker** | 1 | Exactly one companion | Lone Tracker |
+| **Herbivore Stand** | 100 | Every selected companion is an herbivore | Greenwall Medal |
+| **Prime-less Pursuit** | 1,000 | No active Prime companions | Uncrowned Medal |
+| **Unarmoured Trail** | 4,000 | No set equipment equipped on the selected crew | Fieldcraft Medal |
+| **Prime Circuit** | 10,000 | Exactly three active Prime companions | Firstlight Medal |
+
+1. Choose an unlocked contract and a region you have reached, then select your **Frontline / Centre / Rear** companions in formation order. Meet the contract's rules and relevant Operations research unlocks.
+2. Review the route, fixed condition, crew, Bones/fossil cargo and Herbs/Stone dispatch cost. The **Challenge Board has no optional supply kit**. Dispatch freezes the chosen crew, formation and equipment; it does not borrow a different pack mid-operation.
+3. Fight through each node. Challenge opponents use the **latest tier unlocked in that region**, and the route is deterministic for the same contract, region and campaign stage. Bring appropriate-tier gear.
+4. The battle result displays secured **Bones and one fossil find**, not an immediately credited campaign reward. Return to **Operations** and **extract** to collect the secured cargo. Completing every node then extracting awards the cosmetic medal. Partial extractions retain progress records but do not earn the medal.
+5. You can retry a contract; the saved record preserves attempts, highest completed node count and medal status. A battle in progress no longer becomes artificially interrupted while playing; after a reload, unfinished battles still use interruption/recovery rules that protect previously cleared cargo.
+
+**Save compatibility:** W32.0 moves Web campaign saves from **format 13 to format 14**, adding empty Challenge Expedition records when an older valid save migrates. Existing campaign, Prime Trials, Frontier trophies, formation and operation progress carry forward. Back up/export a device save and any confirmed cloud revision first; **do not open a format-14 Web save in an older build**. This does not make Web saves compatible with World/Desktop.
+
+Verified build notes: [W32.0 deployed gameplay notes](https://github.com/Goofylagaming/primalbound/blob/7308a0e27f4d4d4651fe7d40b5815bdf28e04704/web/update-notes.json).
 
 ### W31.2 — 30 Ancient Dungeons, Lower Stamina Costs
 
@@ -89,7 +111,7 @@ Verified notes:
 - If another tab saves first, this tab pauses saving and offers download or reload. Previous-save recovery rechecks that the reviewed copy is still current.
 - Battle calculations now load when you enter a fight instead of during the opening page load.
 
-### Save compatibility and recovery — W27.1–W31.2
+### Save compatibility and recovery — W27.1–W32.0
 
 - **W27.1** introduced protected Prime Trial records in save format **8**, as evidenced by W27.2's migration from 8. Existing campaigns retain their prior stage and roster. A tab that falls behind another writer pauses saving.
 - **W27.2:** **8 → 9**; campaign progress, Trial clears/masteries and weekly claims carry forward.
@@ -97,7 +119,8 @@ Verified notes:
 - **W29:** **10 → 11**; existing companion order, equipment, Growth and campaign remain intact.
 - **W30:** **11 → 12**; Trial history and natural Growth carry forward, new Prime Growth begins at 0% and opens with cleared Trial ranks.
 - **W31:** **12 → 13**; saves Frontier trophies and Prime Territory mastery while retaining campaign and Trial data.
-- **W31.1 and W31.2:** verified release notes do **not announce another save-format change**. Do not assume an older game build can read format 13 or that cloud and device saves merge.
+- **W31.1 and W31.2:** verified release notes do **not announce another save-format change** beyond format 13.
+- **W32.0:** **13 → 14**; older eligible campaigns gain empty Challenge Expedition records while keeping the existing roster, packs, research, Operations, Prime and Frontier progress. A format-14 save must not be loaded by an older build. Cloud and device saves do not merge automatically.
 - **Before updates/imports:** export your Device Save and any confirmed Cloud revision. Never force a newer-format Web save into an old build; if a stale tab or save mismatch warning appears, preserve the current copy and reload the newest valid save. **World/Desktop local profiles are incompatible with Web saves**.
 
 ## Newer Web Preview features: W23–W26.28
@@ -140,7 +163,7 @@ Verified notes:
 
 ### Which guide sections are current?
 
-The detailed chapters began from a **W22.3C audit** and now contain targeted verified changes through **W31.2**. This is not an exhaustive re-audit of every subsequent screen. Prefer the currently deployed Web client's cost previews and labels for any older examples that differ.
+The detailed chapters began from a **W22.3C audit** and now contain targeted verified changes through **W32.0**. This is not an exhaustive re-audit of every subsequent screen. Prefer the currently deployed Web client's cost previews and labels for any older examples that differ.
 
 ---
 
@@ -992,6 +1015,12 @@ Switching gathering locations does not throw away completed work. Completed cycl
 
 Research up to **four fossil types per species**. Unique finds count toward milestones; duplicate specimens produce Insight for Biology, Logistics, Craftsmanship, Guardian and Ancient research. This system does not alter the natural 100% Growth cap.
 
+## W32 Challenge Board — detailed Operations walkthrough
+
+The **Challenge Board** is a new tab within the **Web Operations** screen, not a World/Desktop Expedition Lodge mission. Choose one of the five contracts, an eligible region and up to three companions in Frontline/Centre/Rear formation order. The game checks contract restrictions before dispatch: solo, herbivores only, no active Prime, no set equipment on the selected crew, or exactly three active Prime companions. Locked contracts show their stage requirement (1, 100, 1,000, 4,000 or 10,000). The selected party and its equipment are snapshotted when you dispatch, and Challenge contracts have no optional supply kit.
+
+Challenge fights use the latest campaign tier you've reached in that region. The same contract/region/stage gives a repeatable route. After an Operation victory, **FIELD CARGO SECURED** shows the actual Bones/fossil find; it does **not** mean rewards have entered your wallet. Return to Operations and choose **Extract**. Clear all nodes and extract for the permanent cosmetic medal. Earlier extraction can secure cargo without granting the medal; retries, best cleared nodes and medals are recorded in Web save format 14. A live Operation battle no longer switches to interrupted merely because it is being played, while reloading mid-combat preserves previously completed-node cargo for safe extraction.
+
 ---
 
 # 24. Workshop and crafting queue
@@ -1539,7 +1568,7 @@ Training is one of the best ways to decide whether a new pack or gear setup is a
 
 ---
 
-# 37. Saves, cloud accounts and recovery (W31.2)
+# 37. Saves, cloud accounts and recovery (W32.0)
 
 Primalbound Web can keep a **Device Save** in this browser and, where account services are available, a separate **Cloud Save**. Cloud account login uses a username/password separate from Hollow Valley or Steam accounts. **These saves do not merge automatically.** Desktop/World has a separate save system and does not automatically share these characters or resources.
 

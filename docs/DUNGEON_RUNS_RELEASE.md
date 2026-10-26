@@ -1,3 +1,9 @@
+# W34.1 stamina adjustment
+
+All 30 existing routes now charge half their previous entry stamina, rounded up: 3/4/5/6/8/9 for the original six, and 9–13 for later routes. IDs, gates, encounters and rewards are unchanged. Existing frozen runs are not recharged or refunded. New entry remains a single payment for five floors.
+
+## W33.0 original implementation
+
 # Playable Dungeon Expeditions — W33.0
 
 The existing 30 routes retain their IDs, stage gates, 5–25 stamina costs, currency rewards and first-clear shard bonuses. Entry now starts a persistent five-floor expedition. It does not resolve an immediate party-power comparison.

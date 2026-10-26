@@ -41,7 +41,7 @@ test("entry rejects locks, away or duplicate crew, low stamina, stale equipment 
  assert.equal(reviewDungeonRun({...save,missions:{active:[{id:"mission-1",edition:1,missionId:"fernwood-foraging",members:["rex"],startedAt:now,readyAt:now+15*60000,bonus:0}]}},id,now).ok,false);
  const planned=reviewDungeonRun(save,id,now),changed={...save,inventory:{...save.inventory,equipped:{rex:{fang:save.inventory.items[0].uid}}}};
  assert.equal(beginDungeonRun(changed,planned,now).ok,false);
- const sent=beginDungeonRun(save,planned,now);assert.equal(sent.save.stamina.value,95);assert.equal(sent.save.dungeons.runs,1);assert.equal(sent.save.bones,save.bones);assert.equal(beginDungeonRun(sent.save,planned,now).ok,false);
+ const sent=beginDungeonRun(save,planned,now);assert.equal(sent.save.stamina.value,97);assert.equal(sent.save.dungeons.runs,1);assert.equal(sent.save.bones,save.bones);assert.equal(beginDungeonRun(sent.save,planned,now).ok,false);
 });
 
 test("frozen crew, gear, rewards and route survive later roster changes",()=>{
@@ -54,7 +54,7 @@ test("frozen crew, gear, rewards and route survive later roster changes",()=>{
 test("a frozen crew member sent on a mission later cannot fight until returning",()=>{
  const save=enter(trained()),mission={id:"mission-1",edition:1,missionId:"fernwood-foraging",members:["rex"],startedAt:now,readyAt:now+15*60000,bonus:0};
  const away={...save,active:["tri","raptor"],formation:["tri","raptor"],missions:{active:[mission]}};
- const result=startDungeonFloor(away,save.dungeons.active.id);assert.equal(result.ok,false);assert.match(result.reason,/Sanctuary Mission/);assert.equal(away.stamina.value,95);assert.equal(away.dungeons.active.floorStarted,false);
+ const result=startDungeonFloor(away,save.dungeons.active.id);assert.equal(result.ok,false);assert.match(result.reason,/Sanctuary Mission/);assert.equal(away.stamina.value,97);assert.equal(away.dungeons.active.floorStarted,false);
  assert.equal(startDungeonFloor({...away,missions:{active:[]}},save.dungeons.active.id).ok,true);
 });
 
@@ -63,7 +63,7 @@ test("Health carries between floors, survivors rest by 20%, and downed roles sta
  const advanced=clear(entered,[max[0]/2,0,max[2]]),run=advanced.dungeons.active;
  assert.equal(run.health[0].hp,Math.min(max[0],max[0]/2+Math.ceil(max[0]*.2)));assert.equal(run.health[1].hp,0);assert.equal(run.health[2].hp,max[2]);
  const next=createDungeonBattle(run);assert.equal(next.units[0].hp,run.health[0].hp);assert.equal(next.units[1].hp,0);assert.equal(next.synergies.some(s=>s.id==="pack"),false);
- assert.equal(advanced.stamina.value,95);assert.equal(advanced.bones,entered.bones);
+ assert.equal(advanced.stamina.value,97);assert.equal(advanced.bones,entered.bones);
 });
 
 test("duplicate and stale floor results cannot advance a run twice or mint rewards",()=>{
@@ -75,14 +75,14 @@ test("duplicate and stale floor results cannot advance a run twice or mint rewar
 test("retreat and defeat award consolation Bones only and never refund stamina",()=>{
  const save=clear(clear(enter(trained()))),run=save.dungeons.active,started=startDungeonFloor(save,run.id),battle=createDungeonBattle(run);
  const failed=resolveDungeonFloor(started.save,run.id,2,{...battle,units:battle.units.map(u=>({...u,hp:0})),ended:true,victory:false}).save;
- const result=collectDungeonRun(failed,run.id,now);assert.equal(result.report.victory,false);assert.deepEqual(result.report.reward,{bones:150,essence:0,shards:0});assert.deepEqual(result.report.loot,[]);assert.equal(result.save.stamina.value,95);assert.equal(result.save.dungeons.clears[id],0);assert.equal(collectDungeonRun(result.save,run.id,now).ok,false);
+ const result=collectDungeonRun(failed,run.id,now);assert.equal(result.report.victory,false);assert.deepEqual(result.report.reward,{bones:150,essence:0,shards:0});assert.deepEqual(result.report.loot,[]);assert.equal(result.save.stamina.value,97);assert.equal(result.save.dungeons.clears[id],0);assert.equal(collectDungeonRun(result.save,run.id,now).ok,false);
 });
 
 test("complete rewards and frozen gear collect once, with the first-clear shard bonus once",()=>{
  const source=trained(),runSave=ready(source),run=runSave.dungeons.active;
  assert.equal(runSave.bones,source.bones);assert.equal(runSave.shards,source.shards);assert.equal(runSave.dungeons.clears[id]||0,0);
  const result=collectDungeonRun(runSave,run.id,now);assert.equal(result.report.reward.shards,8);assert.equal(result.save.inventory.items.length,source.inventory.items.length+1);assert.equal(result.save.dungeons.clears[id],1);assert.equal(collectDungeonRun(result.save,run.id,now).ok,false);
- const replay=ready(result.save),second=collectDungeonRun(replay,replay.dungeons.active.id,now);assert.equal(second.report.reward.shards,3);assert.equal(second.save.dungeons.clears[id],2);assert.equal(second.save.stamina.value,90);
+ const replay=ready(result.save),second=collectDungeonRun(replay,replay.dungeons.active.id,now);assert.equal(second.report.reward.shards,3);assert.equal(second.save.dungeons.clears[id],2);assert.equal(second.save.stamina.value,94);
 });
 
 test("full storage and overflowing balances keep all cargo pending without a partial payout",()=>{
@@ -124,4 +124,22 @@ test("all thirty five-floor routes can be completed in actual combat within the 
    assert.equal(current.dungeons.active.status,"ready");
   }
  }
+});
+
+// New entry prices never reprice or replay an already-paid frozen expedition.
+test("all 30 dungeon entries cost half the previous stamina, rounded up, without changing pending runs",()=>{
+ const originalClock=Date.now;Date.now=()=>now;try{
+ const previous=[5,8,10,12,15,18,...Array.from({length:24},(_,i)=>18+Math.floor(i*7/23))];
+ assert.equal(DUNGEONS.length,30);
+ for(const [index,dungeon] of DUNGEONS.entries()){
+  assert.equal(dungeon.stamina,Math.ceil(previous[index]/2));
+  const save={...trained(dungeon.minStage),stamina:{value:dungeon.stamina,updatedAt:now}};
+  const planned=reviewDungeonRun(save,dungeon.id,now,()=>.5);assert.equal(planned.ok,true,planned.reason);
+  const sent=beginDungeonRun(save,planned,now);assert.equal(sent.ok,true,sent.reason);assert.equal(sent.save.stamina.value,0);
+  assert.equal(beginDungeonRun(sent.save,planned,now).ok,false);
+  const loaded=restore(JSON.parse(JSON.stringify(sent.save)),now);
+  assert.deepEqual(loaded.dungeons.active,sent.save.dungeons.active);assert.equal(loaded.stamina.value,0);
+  assert.equal(reviewDungeonRun({...save,stamina:{value:dungeon.stamina-1,updatedAt:now}},dungeon.id,now).ok,false);
+ }
+ }finally{Date.now=originalClock;}
 });

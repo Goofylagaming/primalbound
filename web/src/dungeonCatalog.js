@@ -1,10 +1,10 @@
 const LEGACY_DUNGEONS=[
- {id:"fangwood-depths",name:"Fangwood Depths",subtitle:"A forgotten hunting ground beneath the ancient forest.",icon:"🌲",minStage:10,stamina:5,baseThreat:145,bones:750,essence:3,shards:3,firstClearShards:5,gradient:"forest"},
- {id:"sunken-catacombs",name:"Sunken Catacombs",subtitle:"Survive predators lurking in drowned halls.",icon:"🌊",minStage:55,stamina:8,baseThreat:540,bones:2100,essence:8,shards:6,firstClearShards:10,gradient:"delta"},
- {id:"obsidian-trials",name:"Obsidian Trials",subtitle:"Five ruthless trials before the Prime throne.",icon:"👑",minStage:120,stamina:10,baseThreat:1170,bones:5600,essence:20,shards:12,firstClearShards:20},
- {id:"crystal-labyrinth",name:"Crystal Labyrinth",subtitle:"Fight echoes of yourself beneath crystalline caverns.",icon:"💎",minStage:260,stamina:12,baseThreat:2300,bones:10500,essence:30,shards:18,firstClearShards:30},
- {id:"stormscar-gauntlet",name:"Stormscar Gauntlet",subtitle:"Survive five punishing challenges against the lightning.",icon:"⛈️",minStage:420,stamina:15,baseThreat:3900,bones:18000,essence:45,shards:25,firstClearShards:45},
- {id:"eternal-prime-trial",name:"Eternal Prime Trial",subtitle:"Challenge the last five guardian forms of the ancient world.",icon:"🌀",minStage:620,stamina:18,baseThreat:5700,bones:30000,essence:75,shards:40,firstClearShards:70}
+ {id:"fangwood-depths",name:"Fangwood Depths",subtitle:"A forgotten hunting ground beneath the ancient forest.",icon:"🌲",minStage:10,stamina:3,baseThreat:145,bones:750,essence:3,shards:3,firstClearShards:5,gradient:"forest"},
+ {id:"sunken-catacombs",name:"Sunken Catacombs",subtitle:"Survive predators lurking in drowned halls.",icon:"🌊",minStage:55,stamina:4,baseThreat:540,bones:2100,essence:8,shards:6,firstClearShards:10,gradient:"delta"},
+ {id:"obsidian-trials",name:"Obsidian Trials",subtitle:"Five ruthless trials before the Prime throne.",icon:"👑",minStage:120,stamina:5,baseThreat:1170,bones:5600,essence:20,shards:12,firstClearShards:20},
+ {id:"crystal-labyrinth",name:"Crystal Labyrinth",subtitle:"Fight echoes of yourself beneath crystalline caverns.",icon:"💎",minStage:260,stamina:6,baseThreat:2300,bones:10500,essence:30,shards:18,firstClearShards:30},
+ {id:"stormscar-gauntlet",name:"Stormscar Gauntlet",subtitle:"Survive five punishing challenges against the lightning.",icon:"⛈️",minStage:420,stamina:8,baseThreat:3900,bones:18000,essence:45,shards:25,firstClearShards:45},
+ {id:"eternal-prime-trial",name:"Eternal Prime Trial",subtitle:"Challenge the last five guardian forms of the ancient world.",icon:"🌀",minStage:620,stamina:9,baseThreat:5700,bones:30000,essence:75,shards:40,firstClearShards:70}
 ];
 const NEW_DUNGEON_ROUTES=[
  {id:"moonshadow-barrows",name:"Moonshadow Barrows",subtitle:"A buried forest kingdom where silent hunters guard the old roads.",icon:"🌙",minStage:800,gradient:"forest"},
@@ -50,7 +50,7 @@ const EXPANDED_DUNGEONS=NEW_DUNGEON_ROUTES.map((route,index)=>{
  const rawEssence=tier===1?(boss?2+biome*3+Math.floor(level/10):Math.floor(level/9))*Math.sqrt(oldRewardMultiplier):65+tierLevel*.04+(boss?20+tierLevel*.05:0);
  const essence=Math.max(1,Math.round(rawEssence*(tier===1?.8:Math.pow(1.8,tier-2)*.8)));
  const shards=Math.round(40*Math.pow(1.07,progression-1));
- return Object.freeze({...route,tier,stamina:18+Math.floor((progression-1)*7/23),baseThreat:Math.max(1,Math.round(dungeonCampaignPower(route.minStage)*.86)),bones,essence,shards,firstClearShards:Math.round(shards*1.75)});
+ return Object.freeze({...route,tier,stamina:Math.ceil((18+Math.floor((progression-1)*7/23))/2),baseThreat:Math.max(1,Math.round(dungeonCampaignPower(route.minStage)*.86)),bones,essence,shards,firstClearShards:Math.round(shards*1.75)});
 });
 export const DUNGEONS=Object.freeze([
  ...LEGACY_DUNGEONS.map(dungeon=>Object.freeze({...dungeon,tier:1})),

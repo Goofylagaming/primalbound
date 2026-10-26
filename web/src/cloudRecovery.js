@@ -62,3 +62,11 @@ export function preserveDeviceSave(storage,saveKey,save){
  if(storage.getItem(saveKey)!==serialized)throw new Error("Browser storage did not confirm the current device save.");
  return true;
 }
+
+export function trySaveDeviceProgress(storage,saveKey,save){
+ try{
+  const target=typeof storage==="function"?storage():storage;
+  preserveDeviceSave(target,saveKey,save);
+  return true;
+ }catch{return false;}
+}

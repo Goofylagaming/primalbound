@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from "react";
 import {restore} from "./game.js";
-import {cloudLoadNeedsConfirmation,commitOfflineAccountRecovery,preserveDeviceSave,readOfflineAccountCopy,rememberCloudAccount,saveLocalAccountCopy} from "./cloudRecovery.js";
+import {cloudLoadNeedsConfirmation,commitOfflineAccountRecovery,preserveDeviceSave,readOfflineAccountCopy,rememberCloudAccount,saveLocalAccountCopy,trySaveDeviceProgress} from "./cloudRecovery.js";
 export const CLOUD_PREVIEW_URL="https://primalbound-cloud-preview.onrender.com";
 async function request(path,{method="GET",body}={}){
  const apiPath=typeof window!=="undefined"&&window.location.pathname.startsWith("/primalbound")?"/primalbound"+path:path;
@@ -18,6 +18,8 @@ async function request(path,{method="GET",body}={}){
 }
 const ACCOUNT_BACKUP=id=>"primalbound-cloud-local-"+id;
 const LOCAL_ACCOUNT_BACKUP_WARNING="This browser could not confirm a separate local recovery copy. Cloud sync may still work; download the current device save here or from Legacy & Saves for another copy.";
+const DEVICE_SAVE_WARNING="This browser could not confirm saving your current device progress. Export a copy from Legacy & Saves before closing or reloading.";
+function browserStorage(){try{return globalThis.localStorage}catch{return null}}
 async function downloadSaveBackup(data,revision){
  const {createCloudBackup}=await import("./cloudBackup.js");
  const backup=createCloudBackup(data,revision);
@@ -42,6 +44,7 @@ export function useCloudAccount(save,setSave,guestSaveKey){
  const [lastSynced,setLastSynced]=useState(null);
  const [history,setHistory]=useState([]);
  const [localBackupWarning,setLocalBackupWarning]=useState("");
+ const [deviceSaveWarning,setDeviceSaveWarning]=useState("");
  const [offlineAccountCopy,setOfflineAccountCopy]=useState(null);
  const [offlineCopyRestored,setOfflineCopyRestored]=useState(false);
  const revision=useRef(0);
@@ -54,7 +57,7 @@ export function useCloudAccount(save,setSave,guestSaveKey){
 
  function storeLocalAccountCopy(){
   if(!user)return false;
-  const saved=saveLocalAccountCopy(localStorage,user.id,save);
+  const saved=saveLocalAccountCopy(browserStorage(),user.id,save);
   setLocalBackupWarning(saved?"":LOCAL_ACCOUNT_BACKUP_WARNING);
   return saved;
  }
@@ -100,20 +103,20 @@ export function useCloudAccount(save,setSave,guestSaveKey){
    try{
     const capabilities=await request("/api/capabilities");
     if(cancelled)return;
-    if(!capabilities.accounts){setAvailability(capabilities.pendingDatabaseConnection?"setup":"external");setOfflineAccountCopy(readOfflineAccountCopy(localStorage));return;}
+    if(!capabilities.accounts){setAvailability(capabilities.pendingDatabaseConnection?"setup":"external");setOfflineAccountCopy(readOfflineAccountCopy(browserStorage()));return;}
     setTemporary(Boolean(capabilities.temporaryDatabase));
     const recoveryDays=Number(capabilities.recoveryWindowDays);
     setRecoveryWindowDays(Number.isSafeInteger(recoveryDays)&&recoveryDays>=1&&recoveryDays<=30?recoveryDays:null);
     setAvailability("available");
     const me=await request("/api/auth/me");
     if(cancelled)return;
-    if(!me.user){setOfflineAccountCopy(readOfflineAccountCopy(localStorage));return;}
-    rememberCloudAccount(localStorage,me.user.id);
+    if(!me.user){setOfflineAccountCopy(readOfflineAccountCopy(browserStorage()));return;}
+    rememberCloudAccount(browserStorage(),me.user.id);
     setUser(me.user);currentUser.current=me.user;
     await refreshRecord();
     if(!cancelled)setOpen(true);
    }catch{
-    if(!cancelled){setAvailability("external");setOfflineAccountCopy(readOfflineAccountCopy(localStorage));}
+    if(!cancelled){setAvailability("external");setOfflineAccountCopy(readOfflineAccountCopy(browserStorage()));}
    }
   })();
   return ()=>{cancelled=true};
@@ -121,8 +124,9 @@ export function useCloudAccount(save,setSave,guestSaveKey){
  useEffect(()=>{
   if(!connected){
    if(!user)setLocalBackupWarning("");
-   localStorage.setItem(guestSaveKey,JSON.stringify(save));
+   setDeviceSaveWarning(trySaveDeviceProgress(browserStorage,guestSaveKey,save)?"":DEVICE_SAVE_WARNING);
   }else if(user){
+   setDeviceSaveWarning("");
    storeLocalAccountCopy();
   }
  },[save,user,connected,guestSaveKey]);
@@ -133,11 +137,12 @@ export function useCloudAccount(save,setSave,guestSaveKey){
   return result.history||[];
  }
  function hasLocalAccountBackup(){
-  return Boolean(user&&localStorage.getItem(ACCOUNT_BACKUP(user.id)));
+  try{return Boolean(user&&browserStorage()?.getItem(ACCOUNT_BACKUP(user.id)))}catch{return false;}
  }
  function loadDeviceBackup(){
   if(!user)return false;
-  const raw=localStorage.getItem(ACCOUNT_BACKUP(user.id));
+  let raw;
+  try{raw=browserStorage()?.getItem(ACCOUNT_BACKUP(user.id))}catch{setError("Browser storage could not be read.");return false;}
   if(!raw){setError("No local account backup was found.");return false;}
   try{setSave(restore(JSON.parse(raw)));setError("");return true;}
   catch{setError("The local account backup is unreadable.");return false;}
@@ -146,7 +151,7 @@ export function useCloudAccount(save,setSave,guestSaveKey){
   if(!offlineAccountCopy)return false;
   if(!window.confirm("Load the saved account copy into this browser? This replaces current device progress, which will be backed up on this device first. The cloud save will not be changed or uploaded."))return false;
   try{
-   commitOfflineAccountRecovery(localStorage,guestSaveKey,offlineAccountCopy.restored);
+   commitOfflineAccountRecovery(browserStorage(),guestSaveKey,offlineAccountCopy.restored);
    setSave(offlineAccountCopy.restored);setConnected(false);connectedRef.current=false;
    setSync("idle");setError("");setOfflineCopyRestored(true);
    return true;
@@ -156,7 +161,7 @@ export function useCloudAccount(save,setSave,guestSaveKey){
   setError("");loading.current=true;
   try{
    const result=await request(mode==="register"?"/api/auth/register":"/api/auth/login",{method:"POST",body:{username,password}});
-   rememberCloudAccount(localStorage,result.user.id);
+   rememberCloudAccount(browserStorage(),result.user.id);
    setUser(result.user);currentUser.current=result.user;
    setConnected(false);connectedRef.current=false;
    queue.current=null;revision.current=0;lastPayload.current="";
@@ -171,7 +176,7 @@ export function useCloudAccount(save,setSave,guestSaveKey){
   if(!cloudRecord?.data){setError("No cloud save exists yet. Upload this device's save instead.");return false;}
   const loaded=restore(cloudRecord.data);
   if(cloudLoadNeedsConfirmation(save,cloudRecord.data)&&!window.confirm("Load the cloud save on this device? Your current device save will stay saved separately in this browser. The saves will not be merged, and this choice will not upload or change the cloud save. You can return to the device save by signing out. Continue?"))return false;
-  try{preserveDeviceSave(localStorage,guestSaveKey,save)}
+  try{preserveDeviceSave(browserStorage(),guestSaveKey,save)}
   catch(err){setError(err.message||"The current device save could not be kept before switching.");return false;}
   const payload=JSON.stringify(loaded);
   revision.current=cloudRecord.revision;
@@ -276,14 +281,15 @@ export function useCloudAccount(save,setSave,guestSaveKey){
   try{await request("/api/auth/logout",{method:"POST",body:{}});}
   catch(err){setError(err.message);return;}
   setUser(null);currentUser.current=null;connectedRef.current=false;
-  setLocalBackupWarning("");
+  setLocalBackupWarning("");setDeviceSaveWarning("");
   setConnected(false);setCloudRecord(null);setHistory([]);revision.current=0;
   queue.current=null;lastPayload.current="";
-  const raw=localStorage.getItem(guestSaveKey);
+  let raw=null;
+  try{raw=browserStorage()?.getItem(guestSaveKey)??null}catch{}
   let restored=null;
   try{restored=raw?restore(JSON.parse(raw)):restore(null)}catch{restored=restore(null)}
   setSave(restored);setSync("idle");setOpen(false);
  }
- return {availability,temporary,recoveryWindowDays,user,open,setOpen,cloudRecord,connected,sync,error,setError,lastSynced,history,localBackupWarning,offlineAccountCopy,offlineCopyRestored,
+ return {availability,temporary,recoveryWindowDays,user,open,setOpen,cloudRecord,connected,sync,error,setError,lastSynced,history,localBackupWarning,deviceSaveWarning,offlineAccountCopy,offlineCopyRestored,
   submit,loadRemote,loadDeviceBackup,hasLocalAccountBackup,restoreOfflineAccountCopy,uploadDevice,syncNow,logout,refreshHistory,recoverRevision,downloadCloudBackup,downloadRevisionBackup};
 }

@@ -1,13 +1,9 @@
 {
-  "title": "Prime Trials and protected saves — W27.1",
+  "title": "Prime Trial Ascension — W27.2",
   "notes": [
-    "Clear campaign stage 10,000 to unlock three optional Prime Trial ranks with distinct guardian attacks and custom mutation attacks at later ranks.",
-    "First clears grant fixed rewards; each rank pays repeat rewards up to three times per week. Capped ranks remain playable without rewards.",
-    "Clearing ranks unlocks Prime Masteries. Choose one active bonus that applies in Prime Trials only; campaign battles and Growth remain unchanged.",
-    "Preview campaign encounters and Prime Trials in the Tactical Grounds. Practice costs no stamina and never changes your save.",
-    "Existing campaigns gain a separate Prime Trial record when loaded. Older game versions recognize the updated save format and will not overwrite it.",
-    "If another tab saves first, this tab pauses saving and offers download or reload. Previous-save recovery rechecks that the reviewed copy is still current.",
-    "Battle calculations now load when you enter a fight instead of during the opening page load."
+    "Two optional endgame fights add Rank IV’s Veilstalker and Rank V’s Frosthowl, each with a distinct warning and signature mutation attack.",
+    "Ranks IV–V unlock Veilbreaker and The Unbroken Crown, trial-only masteries. Campaign battles and the 100% Growth cap stay unchanged.",
+    "Format 8 saves migrate to 9 while preserving campaign progress, Trial clears, mastery and weekly claims. Older builds cannot overwrite format 9."
   ],
-  "gameplay_manifest_sha256": "303a835453438d0ead9a068952df953dc4722ef85b6d0f3fc893fc5b884c5988"
+  "gameplay_manifest_sha256": "cfe82158fb8acb9a1475edda07067dc4990d2599a0f9251c57333d19adcc4a0d"
 }

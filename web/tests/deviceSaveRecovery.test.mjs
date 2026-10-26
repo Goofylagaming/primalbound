@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {newSave} from "../src/game.js";
+import {SAVE_FORMAT_VERSION} from "../src/saveVersion.js";
 import {loadDeviceSave} from "../src/deviceSaveRecovery.js";
 import {listDeviceSaveRecoveryCopies,removeDeviceSaveRecoveryCopy} from "../src/deviceSaveArchives.js";
 
@@ -42,7 +43,7 @@ test("unrecognized JSON is preserved instead of silently becoming a new save",()
 });
 
 test("a newer device save is archived without changing its original bytes",()=>{
- const storage=new MemoryStorage(),raw=JSON.stringify({...newSave(),version:9,stage:10001,bones:987654});
+ const storage=new MemoryStorage(),raw=JSON.stringify({...newSave(),version:SAVE_FORMAT_VERSION+1,stage:10001,bones:987654});
  storage.setItem("save",raw);
  const loaded=loadDeviceSave(storage,"save",1_800_000_000_000);
  assert.equal(loaded.save.stage,1);

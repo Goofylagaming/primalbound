@@ -7,7 +7,9 @@ const MAX_CLEAR_COUNT=1_000_000;
 export const PRIME_MASTERY=Object.freeze([
  Object.freeze({id:'ward',name:"Warden's Oath",rank:1,description:'Take 8% less damage in Prime Trials.'}),
  Object.freeze({id:'mender',name:'Lifeweaver',rank:2,description:'Healing restores 20% more Health in Prime Trials.'}),
- Object.freeze({id:'disruptor',name:'Sunder Answer',rank:3,description:'Take 18% less damage from telegraphed signature attacks in Prime Trials.'})
+ Object.freeze({id:'disruptor',name:'Sunder Answer',rank:3,description:'Take 18% less damage from telegraphed signature attacks in Prime Trials.'}),
+ Object.freeze({id:'riposte',name:'Veilbreaker',rank:4,description:'Deal 15% more damage on the round after a Prime Trial telegraph.'}),
+ Object.freeze({id:'triple-guard',name:'The Unbroken Crown',rank:5,description:'Take 10% less damage while all three companions are standing.'})
 ]);
 
 const mechanic=(id,name,description,warning,pattern,period)=>Object.freeze({id,name,description,warning,pattern,period});
@@ -25,7 +27,17 @@ export const PRIME_TRIALS=Object.freeze([
   healthMultiplier:22,attackMultiplier:1.1,
   mechanic:mechanic('prime-apex-verdict','Convergent Verdict','The apex ascends below 60% Health, enrages below 25%, and telegraphs a pack-wide verdict.','CONVERGENT VERDICT','apex',4),
   mutation:Object.freeze({id:'prime-twin-jaws',kind:'PRIME ANOMALY',name:'Twin-Jawed Echo',special:'twin-jaws',attackName:'Twin Fang Barrage'}),
-  firstReward:Object.freeze({bones:100000,essence:125,shards:90}),repeatReward:Object.freeze({bones:20000,essence:20,shards:10}),mastery:'disruptor'})
+  firstReward:Object.freeze({bones:100000,essence:125,shards:90}),repeatReward:Object.freeze({bones:20000,essence:20,shards:10}),mastery:'disruptor'}),
+ Object.freeze({id:'prime-trial-4',rank:4,name:'The Umbral Hunt',subtitle:'Break the Veilstalker’s shifting veil before its shadowed lunge finds the pack.',sourceStage:10000,creature:'apex-chimera',enemy:'VEILSTALKER · VEILBOUND PRIME',icon:'◈',stamina:55,
+  healthMultiplier:26,attackMultiplier:1.12,
+  mechanic:mechanic('prime-veil-lunge','Shadow Spear','A warned lunge hunts one companion through the Veilstalker’s fading veil.','SHADOW SPEAR','lunge',5),
+  mutation:Object.freeze({id:'prime-veilstalker',kind:'PRIME ANOMALY',name:'Veilbound Stalker',special:'camouflage',attackName:'Phantom Pounce'}),
+  firstReward:Object.freeze({bones:150000,essence:180,shards:135}),repeatReward:Object.freeze({bones:30000,essence:30,shards:12}),mastery:'riposte'}),
+ Object.freeze({id:'prime-trial-5',rank:5,name:'The Firstlight Crown',subtitle:'Withstand the Frosthowl’s glacial chorus and its crownfall sweep.',sourceStage:10000,creature:'frosthowl',enemy:'FROSTHOWL LEVIATHAN · FIRSTLIGHT PRIME',icon:'✹',stamina:60,
+  healthMultiplier:23,attackMultiplier:1.08,
+  mechanic:mechanic('prime-firstlight-cleave','Crownfall Chorus','A warned sweep strikes two companions while the Frosthowl’s roar batters the entire pack.','GLACIAL CHORUS','cleave',4),
+  mutation:Object.freeze({id:'prime-firstlight',kind:'PRIME ANOMALY',name:'Firstlight Howl',special:'frost-howl',attackName:'Crownbreaking Howl'}),
+  firstReward:Object.freeze({bones:250000,essence:300,shards:225}),repeatReward:Object.freeze({bones:50000,essence:50,shards:20}),mastery:'triple-guard'})
 ]);
 
 const validCount=value=>Number.isSafeInteger(value)?Math.max(0,Math.min(MAX_CLEAR_COUNT,value)):0;
@@ -64,7 +76,7 @@ export function primeTrialEncounter(id,encounters){
  const trial=PRIME_TRIALS.find(item=>item.id===id);
  const source=trial&&Array.isArray(encounters)?encounters[trial.sourceStage-1]:null;
  if(!trial||!source)return null;
- return {...source,name:trial.name,enemy:trial.enemy,boss:true,mutation:trial.mutation,
+ return {...source,name:trial.name,enemy:trial.enemy,creature:trial.creature||source.creature,boss:true,mutation:trial.mutation,
   primeTrial:{id:trial.id,rank:trial.rank,mechanic:trial.mechanic,healthMultiplier:trial.healthMultiplier,attackMultiplier:trial.attackMultiplier}};
 }
 

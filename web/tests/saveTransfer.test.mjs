@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {newSave,restore} from "../src/game.js";
 import {createDeviceBackup,inspectSaveImport,commitGuestImport} from "../src/saveTransfer.js";
 import {inspectGuestImportBackup,restoreGuestImportBackup} from "../src/guestImportRecovery.js";
+import {SAVE_FORMAT_VERSION} from "../src/saveVersion.js";
 
 class MemoryStorage {
  constructor(){this.data=new Map();}
@@ -24,13 +25,13 @@ test("old independent web save restores campaign, bones and growth correctly",()
  assert.equal(restored.dinos.find(x=>x.id==="rex").prime,true);
 });
 test("a save from a newer game is rejected before restore or clamping",()=>{
- const future={...newSave(),version:9,stage:10001,bones:987654};
+ const future={...newSave(),version:SAVE_FORMAT_VERSION+1,stage:10001,bones:987654};
  assert.throws(()=>inspectSaveImport(future),error=>error.code==="UNSUPPORTED_SAVE_VERSION"&&/newer save/.test(error.message));
 });
 test("malformed save format versions are rejected while versionless legacy saves remain readable",()=>{
  for(const version of [null,"7",-1,1.5])assert.throws(()=>inspectSaveImport({...newSave(),version}),error=>error.code==="INVALID_SAVE_VERSION");
  const legacy=newSave();delete legacy.version;
- assert.equal(inspectSaveImport(legacy).restored.version,8);
+ assert.equal(inspectSaveImport(legacy).restored.version,9);
 });
 test("import backs up previous device save and persists restored data across reload",async()=>{
  const storage=new MemoryStorage(),key="primalbound-independent-v2";

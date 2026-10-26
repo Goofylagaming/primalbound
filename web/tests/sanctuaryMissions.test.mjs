@@ -52,6 +52,9 @@ test('growth, preferred role and pair bonuses are exact, capped and rounded down
  const defs=species.map(d=>({...d,role:'Support'}));
  const q=quoteMission(s,'fernwood-foraging',['rex','raptor'],defs,now);
  assert.equal(q.bonus,40);assert.deepEqual(q.breakdown,{growth:20,role:10,team:10,mastery:0});assert.deepEqual(q.reward,{bones:56,herbs:8,stones:0});
+ const primeSave={...s,dinos:s.dinos.map(d=>({...d,prime:true,primeGrowth:100}))};
+ const primeQ=quoteMission(primeSave,'fernwood-foraging',['rex','raptor'],defs,now);
+ assert.equal(primeQ.bonus,40);assert.deepEqual(primeQ.breakdown,{growth:20,role:10,team:10,mastery:0});
  const one=quoteMission(s,'fernwood-foraging',['rex'],defs,now);assert.equal(one.bonus,25);
 });
 test('dispatch confirmation rejects stale crew stats, terms and tokens',()=>{

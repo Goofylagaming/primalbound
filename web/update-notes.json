@@ -1,11 +1,12 @@
 {
-  "title": "Pack Formations & Role Tactics — W29",
+  "title": "Prime Growth & the Five Prime Tiers — W30",
   "notes": [
-    "Set Frontline, Centre and Rear. Saved order shapes campaign battles, Prime Trials, training and operation crews.",
-    "Tanks and Guardians intercept up front; Brawlers open strong, Support heals in Centre, and Hunters or Ambushers strike from Rear.",
-    "Centre Defenders guard adjacent positions. Scouts in Centre or Rear see guardian warnings earlier; one role-based formation synergy can activate.",
-    "Saved packs retain their member order. Switching or rearranging companions never moves gear or changes growth.",
-    "Format 10 saves migrate to format 11 with the existing companion order and campaign progress preserved."
+    "Fully grown, awakened Prime companions can continue from 100% to 200% total growth through four post-campaign tiers.",
+    "Prime Trial Ranks I–IV unlock the next 25% Prime Growth tier in order. Rank V remains the final trial.",
+    "Each Prime Growth tier adds +5% Attack and Health, up to +20% at 200% total growth.",
+    "Prime Growth costs Bones. The +1% and +10% buttons preview the exact price and never make partial purchases.",
+    "Prime Growth requires 100% natural Growth and an awakened Prime. Missions, breeding and hatchling Growth bonuses keep their natural 100% cap.",
+    "Format 11 saves retain campaign, natural Growth and Prime Trial progress; Prime Growth begins at 0% and unlocks from cleared trials."
   ],
-  "gameplay_manifest_sha256": "64e199925afd44369103fe6f2d20adb07bd89d65ac57d8078bff9c177680f226"
+  "gameplay_manifest_sha256": "688acb13ea24d00386945cf3fcdc58913d505ea21199061ff6a2c73c0c1dd6c0"
 }

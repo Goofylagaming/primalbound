@@ -1,0 +1,10 @@
+{
+  "name": "primalbound-wiki",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build-wikis.mjs",
+    "check": "node scripts/build-wikis.mjs --check",
+    "test": "node tests/wiki.test.mjs"
+  }
+}

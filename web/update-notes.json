@@ -1,8 +1,8 @@
 {
-  "title": "Verify device backups before save imports — W26.18",
+  "title": "Restore the save from before your last import — W26.19",
   "notes": [
-    "Save imports now confirm the current device save was copied before replacing it, including when the saved data is empty.",
-    "If the browser cannot confirm that copy, the import stops and leaves the current save in place."
+    "Legacy & Saves can restore the save from before your last import. Your current campaign is kept as the new pre-import backup.",
+    "Recovery verifies the backup and browser writes. Cloud progress stays unchanged unless you later upload the recovered campaign from Account."
   ],
-  "gameplay_manifest_sha256": "f05f9c835b6aaf3ec06cdd3818ae1f7214264478fab606a3ca43e5f48d95ac54"
+  "gameplay_manifest_sha256": "63f2e2a254763f02d2b5e5362d49fabb41fcc8e8e64f51379427d1c471aea60d"
 }

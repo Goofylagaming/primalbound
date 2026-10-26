@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {newSave,restore} from "../src/game.js";
 import {createDeviceBackup,inspectSaveImport,commitGuestImport} from "../src/saveTransfer.js";
+import {inspectGuestImportBackup,restoreGuestImportBackup} from "../src/guestImportRecovery.js";
 
 class MemoryStorage {
  constructor(){this.data=new Map();}
@@ -52,6 +53,61 @@ test("empty stored saves are backed up before import replaces them",()=>{
  const beforeKey=commitGuestImport(storage,key,restored);
  assert.equal(storage.getItem(beforeKey),"");
  assert.equal(restore(JSON.parse(storage.getItem(key))).stage,21);
+});
+
+test("Legacy can restore the save from before the last import and retain the imported campaign",()=>{
+ const storage=new MemoryStorage(),key="primalbound-independent-v2";
+ const previous={...newSave(1_700_000_000_000),stage:18,bones:340};
+ const imported={...newSave(1_700_000_000_000),stage:741,bones:98231,essence:77};
+ storage.setItem(key,JSON.stringify(previous));
+ commitGuestImport(storage,key,inspectSaveImport(imported).restored);
+ const beforeKey=key+"-backup-before-import",shown=inspectGuestImportBackup(storage,key);
+ assert.equal(shown.valid,true);
+ assert.equal(shown.summary.stage,18);
+ const restored=restoreGuestImportBackup(storage,key,shown.raw);
+ assert.equal(restored.summary.stage,18);
+ assert.equal(restore(JSON.parse(storage.getItem(key))).stage,18);
+ assert.equal(restore(JSON.parse(storage.getItem(key))).bones,340);
+ assert.equal(restore(JSON.parse(storage.getItem(beforeKey))).stage,741);
+ assert.equal(restore(JSON.parse(storage.getItem(beforeKey))).bones,98231);
+});
+
+test("pre-import restore rejects invalid or stale backups without changing the campaign",()=>{
+ const storage=new MemoryStorage(),key="primalbound-independent-v2",backupKey=key+"-backup-before-import";
+ const current=JSON.stringify({...newSave(),stage:741,bones:90});
+ storage.setItem(key,current);
+ storage.setItem(backupKey,"not-json");
+ const invalid=inspectGuestImportBackup(storage,key);
+ assert.equal(invalid.valid,false);
+ assert.throws(()=>restoreGuestImportBackup(storage,key,invalid.raw),/valid JSON/i);
+ assert.equal(storage.getItem(key),current);
+ storage.setItem(backupKey,JSON.stringify({...newSave(),stage:18}));
+ assert.throws(()=>restoreGuestImportBackup(storage,key,invalid.raw),/changed/i);
+ assert.equal(storage.getItem(key),current);
+});
+
+test("pre-import restore leaves both saves intact when browser storage refuses to stage the current campaign",()=>{
+ const storage=new MemoryStorage(),key="primalbound-independent-v2",backupKey=key+"-backup-before-import";
+ const current=JSON.stringify({...newSave(),stage:741,bones:90});
+ const previous=JSON.stringify({...newSave(),stage:18,bones:340});
+ storage.setItem(key,current);storage.setItem(backupKey,previous);
+ const setItem=storage.setItem.bind(storage);
+ storage.setItem=(target,value)=>{if(target===backupKey&&value===current)return;setItem(target,value);};
+ assert.throws(()=>restoreGuestImportBackup(storage,key,previous),/could not confirm a backup/i);
+ assert.equal(storage.getItem(key),current);
+ assert.equal(storage.getItem(backupKey),previous);
+});
+
+test("pre-import restore rolls back if the browser refuses the save write",()=>{
+ const storage=new MemoryStorage(),key="primalbound-independent-v2",backupKey=key+"-backup-before-import";
+ const current=JSON.stringify({...newSave(),stage:741,bones:90});
+ const previous=JSON.stringify({...newSave(),stage:18,bones:340});
+ storage.setItem(key,current);storage.setItem(backupKey,previous);
+ const setItem=storage.setItem.bind(storage);let refused=false;
+ storage.setItem=(target,value)=>{if(target===key&&value===previous&&!refused){refused=true;return;}setItem(target,value);};
+ assert.throws(()=>restoreGuestImportBackup(storage,key,previous),/could not be confirmed as restored/i);
+ assert.equal(storage.getItem(key),current);
+ assert.equal(storage.getItem(backupKey),previous);
 });
 test("missing or unrelated JSON is rejected without overwriting stored progress",()=>{
  const storage=new MemoryStorage(),key="primalbound-independent-v2";

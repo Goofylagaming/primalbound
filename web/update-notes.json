@@ -1,9 +1,9 @@
 {
-  "title": "Warn when local recovery copies cannot be saved — W26.12",
+  "title": "Protect guest device saves from browser storage errors — W26.13",
   "notes": [
-    "The account button and account panel now warn if this browser cannot confirm its separate local recovery copy.",
-    "Cloud sync status stays separate, and the account panel points to a downloadable save backup when local recovery storage is unavailable.",
-    "Each save now writes its local account copy once before cloud autosync; current cloud and device saves are unchanged."
+    "Guest and disconnected device saves now verify browser storage writes and show a warning instead of letting storage errors interrupt play.",
+    "The account button signals the issue, and the account panel offers a current device save download.",
+    "Account-backup and cloud-sync warnings remain distinct; the game save format is unchanged."
   ],
-  "gameplay_manifest_sha256": "b9814a7b32f6eec4c35ea247d0a8d2adb700a96576adad6e685e8e69110ebf46"
+  "gameplay_manifest_sha256": "fc3eb5ba8421357f34ec81d4daa3554305058ba7fadde17d725b9bc896129726"
 }

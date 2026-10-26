@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {newSave,restore} from "../src/game.js";
-import {cloudLoadNeedsConfirmation,commitOfflineAccountRecovery,preserveDeviceSave,readOfflineAccountCopy,rememberCloudAccount,saveLocalAccountCopy} from "../src/cloudRecovery.js";
+import {cloudLoadNeedsConfirmation,commitOfflineAccountRecovery,preserveDeviceSave,readOfflineAccountCopy,rememberCloudAccount,saveLocalAccountCopy,trySaveDeviceProgress} from "../src/cloudRecovery.js";
 
 class MemoryStorage{
  constructor(){this.data=new Map();}
@@ -70,4 +70,10 @@ test("device progress is verified in browser storage before a cloud switch",()=>
  const device={...newSave(),stage:24,bones:250};
  assert.equal(preserveDeviceSave(storage,saveKey,device),true);
  assert.deepEqual(JSON.parse(storage.getItem(saveKey)),device);
+});
+
+test("guest device save storage failures are reported without interrupting the save flow",()=>{
+ const storage={setItem(){throw new Error("storage quota exceeded");},getItem(){return null;}};
+ assert.equal(trySaveDeviceProgress(storage,"primalbound-independent-v2",newSave()),false);
+ assert.equal(trySaveDeviceProgress(()=>{throw new Error("storage access blocked");},"primalbound-independent-v2",newSave()),false);
 });

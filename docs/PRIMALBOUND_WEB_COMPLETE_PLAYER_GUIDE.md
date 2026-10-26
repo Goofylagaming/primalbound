@@ -1,6 +1,50 @@
 # Primalbound Web — Complete Player Guide
 
-Current guide baseline: **Web Preview branch `ai/primalbound-independent-web` at `0855d1c2` (25 October 2026 W22.3C Creature Codex mutation profile release).**
+**Current documentation baseline: Web Preview branch `ai/primalbound-independent-web` through W26.28 (merged commit `5467b419`, 26 October 2026).** The core gameplay was originally audited through W22.3C; later player-facing changes are incorporated below. This guide update does not verify a separate production deployment.
+
+## Newer Web Preview features: W23–W26.28
+
+### Homestead gathering plots — W23.1A–C
+
+- In **Homestead**, review the Bones, Herb and Stone plots. All three share **one worker**, not three simultaneous streams of production.
+- A paused plot can remember its own gathering site. Use its **Assign** action to move the shared worker directly to that plot, or **View locations** to select a site.
+- The active plot's **Collect** action collects the worker's ready production cycles. Viewing a plot does not transfer the worker or create extra output.
+- Existing gathering rates and the eight-hour offline accumulation cap still apply. Plot cards do not multiply workers or resources.
+
+### Gear unlocks, sweeps and contracts — W24.1A–W25.1A
+
+- **Workshop gear recipes and dungeon gear drops** now respect the requirement to **clear the relevant campaign stage**, rather than merely reach it. Orders queued before the change remain collectable.
+- On an already-cleared campaign stage, **2×** stamina sweeps are now available alongside **5×** and **10×**. Each replay consumes **one stamina**; check available space before mutant gear sweeps.
+- In the **Journal**, **Claim Ready** claims all completed, unclaimed **Daily Hunting Contract** rewards while skipping uncompleted and previously claimed tasks. Individual claims remain available.
+- Daily contract resets use **00:00 AEST (UTC+10)**.
+
+### Cloud and device saves — W26.1–W26.28
+
+- **Account History** can download the current confirmed cloud revision and earlier retained cloud revisions as JSON backups. The current **Device Save** can be downloaded separately. An unsynced device change is not automatically part of a cloud download.
+- When switching from device progress to a different cloud save, **review the confirmation first**. The existing device save is backed up and kept separate; **device and cloud saves are not merged**.
+- If cloud access is unavailable, the Account panel can offer a verified **local account recovery copy** stored in that browser. Review the save before loading it; recovery does not silently overwrite cloud progress.
+- Cloud revision history retains up to **10** recovery points. Ordinary autosaves create a new recovery point **at most once every six hours** so older recovery points are not displaced by rapid syncs. Explicit restores also preserve the replaced version.
+- **Legacy & Saves** can download preserved device recovery copies, and—after the required confirmation—remove a downloaded copy from the browser without removing the active campaign.
+- Before importing a JSON save, the game first verifies a backup of the existing device save. If it cannot confirm that backup, the import stops **without replacing** progress. The **Previous save before last replacement** panel can recover the device save kept before an import or local account recovery.
+- If a device save is unreadable or unrecognized, **stop and follow the recovery prompt**. Autosaving/replacement is paused where needed. Download the preserved raw copy if offered before choosing to continue; do not repeatedly import or reset over an unresolved warning.
+- Browser storage write checks and Account warnings also protect guest and disconnected saves. If the browser cannot confirm a write, download a backup where offered rather than assuming the displayed progress is safely saved.
+- These recoveries are **Web-only in the current release**; do not assume that the Desktop/World build uses the same cloud account or save format.
+
+### Additional changes in W26.21–W26.28
+
+- **Local account recovery (W26.21):** Before loading a saved local account copy, review its Stage, Bones and save time. The current device campaign is verified and retained in **Legacy & Saves**. If the stored account copy has changed or the browser cannot confirm the replacement, recovery stops without knowingly overwriting newer progress. Cloud progress is not uploaded or replaced by this action.
+- **Cloud-restore safety (W26.22–W26.23):** Restoring cloud history first verifies a device recovery copy. These copies can be reviewed, downloaded, restored to this device, and—after download and confirmation—removed in **Legacy & Saves**. While cloud history recovery runs, autosaves and account changes pause; if sync or backup verification fails, the older revision is not applied. A restore preserves the save it displaces.
+- **Newer save versions (W26.24):** An older game version must not import, overwrite, or restore a campaign created by a newer game. The old client warns and pauses saving; a newer cloud backup can still be **downloaded** for safekeeping, even when it cannot be loaded. Update the game before trying again. Older versionless saves remain importable.
+- **Hatchling Growth bonus (W26.25):** Dinosaurs bred in the Hatchery gain **+2% Attack at each 10% Growth milestone**, up to **+20% at 100% Growth**. This stacks with inherited genes. Growth, Hatchery and Sanctuary show the resulting benefit; existing hatchlings receive it automatically from saved Growth.
+- **Faster opening (W26.26):** Workshop and gear tools now load when first opened to reduce the game's initial download. The gameplay, existing gear, craft orders and saves are unchanged.
+- **Hybrids and artwork (W26.27):** The Genetic Lab now displays the correct in-game hybrid names, including Veilstalker. Hybrid portraits use their component species more consistently across Codex, Sanctuary, battles, equipment, Growth, breeding and Outpost. Void Stalker's Troodon and Frosthowl's Yutyrannus artwork was corrected.
+- **Multiple-tab protection (W26.28):** If another browser tab saves newer progress, the older tab **pauses its own device saving** rather than overwriting it. Use **Download this tab's progress** if you want a copy, then **Reload latest save** to continue from the newer stored campaign. Imports and local account recovery also stop if the device save changes while you review the confirmation. For best results, play in just one active tab.
+
+### Which guide sections are current?
+
+The detailed **campaign, battle, crafting, breeding, set, mutation and progression** sections below retain their **W22.3C verification baseline**. This addendum records the W23–W26.28 Preview player changes; the full handbook has **not yet been exhaustively re-audited against every subsequent screen**. Use the game's live labels for any remaining difference.
+
+---
 
 This guide explains the current browser game from first login to endgame. It covers the campaign, companions, growth, talents, equipment, sets, stamina, gathering, crafting, breeding, Sanctuary Missions, dungeons, Titans, mutations, DNA, hybrids, weekly/daily objectives, the Codex, Training Grounds and save/cloud systems.
 
@@ -691,6 +735,7 @@ Crafting these is a dependable way to fill a missing slot while waiting for bett
 Once a stage has been cleared, you can repeat it using:
 
 - **2× sweep** — 2 stamina
+- **2× sweep** — 2 stamina
 - **5× sweep** — 5 stamina
 - **10× sweep** — 10 stamina
 
@@ -989,6 +1034,10 @@ The offspring has a:
 
 Parents do not need to be the same species.
 
+## Hatchling Growth Attack bonus (W26.25)
+
+Hatched dinosaurs gain an additional **+2% Attack at every 10% Growth milestone**, capped at **+20% Attack at 100% Growth**. This stacks with inherited genes, is reflected in the Hatchery/Growth and Sanctuary stats, and applies to existing hatchlings automatically based on their saved Growth.
+
 ## Genes
 
 Current genes:
@@ -1142,7 +1191,7 @@ Primalbound deliberately uses **AEST (GMT+10 / UTC+10)** as a fixed game clock, 
 
 ---
 
-# 29. Daily Hunting Contracts
+# 30. Daily Hunting Contracts
 
 Reset:
 - **00:00 AEST (UTC+10)**
@@ -1337,6 +1386,8 @@ Hybrids are created in the Genetic Lab, not through normal breeding.
 | Nightfall | Void Stalker | 4,001 | 14 | 80 | 9,720,000 |
 | Frostbane | Frosthowl | 5,001 | 16 | 95 | 29,160,000 |
 
+The Genetic Lab shows hybrids by their correct in-game names, including **Veilstalker**. W26.27 improved hybrid portrait/component-species artwork across game screens without changing owned hybrids or save identities.
+
 Once evolved, hybrids:
 - join the Sanctuary;
 - can grow;
@@ -1379,45 +1430,55 @@ Training is one of the best ways to decide whether a new pack or gear setup is a
 
 ---
 
-# 37. Saves and cloud accounts
+# 37. Saves, cloud accounts and recovery (W26.28)
 
-Primalbound supports device saves and cloud-account progress where the cloud service is available.
+Primalbound Web can keep a **Device Save** in this browser and, where account services are available, a separate **Cloud Save**. Cloud account login uses a username/password separate from Hollow Valley or Steam accounts. **These saves do not merge automatically.** Desktop/World has a separate save system and does not automatically share these characters or resources.
 
-## Cloud account basics
+## Starting or reconnecting a cloud account
 
-Account:
-- username/password;
-- separate from Hollow Valley / Steam login.
+1. Open **Player Account** and sign in or create a Web account where available.
+2. Compare the current Device Save with the Cloud Save. If they differ, choose deliberately whether to **load the Cloud Save** or **upload the Device Save**.
+3. If prompted before loading cloud progress, review the warning. The current device campaign is retained separately and verified before replacement. Signing out returns you to device progress.
+4. Do not assume your cloud copy contains recent unsynced device changes. The Account status shows whether cloud syncing is connected and whether backup warnings need attention.
 
-When first connecting an account, you must choose:
-- load the Cloud save;
-- or upload the current Device save.
+## Download a save before major changes
 
-**They are not merged.**
+- **Legacy & Saves → Export Save:** downloads the current device campaign as JSON.
+- **Player Account → Download Device Save:** also downloads the current device campaign separately from cloud history.
+- **Account History → Download Saved Cloud Backup:** downloads the last **confirmed** cloud revision; unsynced device-only changes are excluded.
+- **Account History → Earlier revisions:** download an older saved cloud version as JSON without restoring it.
 
-## Cloud safety
+Keep these downloaded JSON files somewhere safe before changing browsers, domains, devices or account saves. Import validates the file before replacing progress. Device-local storage belongs to a particular website address and browser; it does not automatically follow a site move.
 
-Cloud saves use revisions.
+## Cloud history and rollback
 
-The account UI can retain up to:
-- **10 previous cloud revisions**
+Cloud history can retain **up to 10 previous revisions**. Routine synchronization creates a new history recovery point no more often than about **once every six hours**, helping older restore points survive frequent autosaves. An explicit restore also preserves the save it displaces.
 
-You can restore an older revision if necessary.
+To restore an older cloud revision, open **Account History**, review the target and confirm. Cloud history restoration waits for the latest device progress and synchronisation checks before proceeding; saves/account changes are paused while it runs. The game verifies a local copy of your existing campaign first. If the copy cannot be confirmed, or a delayed save would conflict, recovery stops rather than replacing progress. Cloud restoring is not the same as simply downloading a backup.
 
-A separate local account backup is also kept on the device.
+## Restore an earlier device campaign
 
-## Exporting your save
+In **Legacy & Saves**, use the appropriate recovery panel:
 
-Under **Legacy & Saves**:
-- Export Save downloads a JSON backup.
-- Import Save validates the file before replacing progress.
+- **Previous Save Before Last Replacement:** review, download or restore the valid device save kept before your latest import **or local account recovery**. The replacement preserves the campaign you are leaving as the newest recovery copy. This action does not upload to or replace the cloud.
+- **Cloud Restore Copies:** review verified device snapshots kept before a cloud-history rollback; download them or restore one to this device. Restoring a device copy leaves cloud progress unchanged. Remove a saved copy only after downloading it, using the confirmation.
+- **Device Recovery Copies:** download preserved raw copies if the game encountered unreadable or unrecognised browser save data. Raw copies are for safekeeping and may not be valid imports.
 
-Always keep an exported backup before:
-- changing domain/site address;
-- switching devices;
-- experimenting with save migration.
+A save import must first verify a copy of the current device save. If that backup fails, importing stops without replacing current progress. **Never use Reset or repeated imports to bypass an unresolved storage/recovery warning.**
 
-Browser local storage belongs to the website address. If Primalbound moves to a new domain, a local-only save will not automatically appear there.
+## Local account backup while offline
+
+If the cloud cannot be reached, the Account panel may offer **Load Local Account Copy** saved in this browser, or **Restore an Unsynced Local Backup** when signed in. Before applying it, the game shows available details such as Stage, Bones and saved time, confirms the current device campaign has a recovery copy, and checks that the source and device saves did not change during review. This loads progress on the **device only**; upload to Cloud later only if you choose to.
+
+## If the browser warns about saving
+
+- A **Device Save** or **Backup** warning means the browser could not confirm a write or local recovery copy. Download the current save if offered; do not assume visible progress was safely persisted.
+- For an **unreadable save**, preserve and download the original raw data before continuing. The game may pause autosaving and cloud replacement until you resolve it.
+- For a **save created by a newer version**, update the Web game before importing or restoring it. Older clients block incompatible saves and cloud downgrades; an incompatible newer cloud backup may still be downloaded for safekeeping.
+- For a **Save Conflict** across tabs, the stale tab pauses device writes. Download that tab's progress if needed, then use **Reload Latest Save**. Avoid playing the same device campaign in multiple active tabs.
+- If a save has moved to another website address, export JSON on the old address and import it on the new address before deliberately uploading it to the correct cloud account.
+
+Cloud, browser recovery and storage services can fail; keeping occasional external JSON backups is still recommended.
 
 ---
 
@@ -1426,8 +1487,9 @@ Browser local storage belongs to the website address. If Primalbound moves to a 
 Legacy currently contains:
 - lifetime milestone summary;
 - Daily Hunting Contracts;
-- save export/import;
-- reset tools.
+- device save export/import;
+- previous-save, cloud-restore and raw recovery copies when available;
+- reset tools. **Export a backup and review warnings before resetting.**
 
 VIP/supporter purchases are **not currently enabled**.
 
@@ -1597,7 +1659,7 @@ It cannot. Hybrids require Mutant DNA and the Genetic Lab.
 Sanctuary Missions use reserve companions.
 
 ## Forgetting Weekly reset
-Weekly rewards must be claimed before Monday 00:00 UTC.
+Weekly rewards must be claimed before Monday 00:00 AEST (UTC+10).
 
 ## Moving websites without a backup
 Export the JSON first.

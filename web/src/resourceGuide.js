@@ -16,11 +16,11 @@ export const RESOURCE_GUIDE=Object.freeze([
   {title:'Contracts and rewards',text:'Claim daily and weekly field contracts, Sanctuary mission returns, login rewards, and one-time tier completion caches.',actions:[['contracts','Open Field Contracts'],['roster','Open Sanctuary']]}
  ],uses:[{text:'Train creatures and increase growth',tab:'growth'},{text:'Recruit creatures and manage your roster',tab:'roster'},{text:'Craft gear and outpost supplies',tab:'camp'},{text:'Buy gene traits and other upgrades',tab:'mutations'}]},
  {id:'essence',label:'Prime Essence',balance:save=>save?.essence||0,summary:'A rare resource used to awaken Prime forms.',sources:[
-  {title:'Expeditions and dungeons',text:'Encounter and dungeon victory rewards show Prime Essence before you commit stamina.',actions:[['world','Open Expedition'],['dungeons','Open Dungeons']]},
+  {title:'Expeditions and dungeons',text:'Dungeon full clears hold Prime Essence until you collect from the route board; retreat grants Bones only. Campaign rewards are shown before battle.',actions:[['world','Open Expedition'],['dungeons','Open Dungeons']]},
   {title:'Contracts and reward caches',text:'Some daily and weekly contracts, login rewards, and one-time tier completion caches grant Prime Essence.',actions:[['contracts','Open Field Contracts'],['overview','View login reward']]}
  ],uses:[{text:`Awaken a creature at ${PRIME_GROWTH}% growth for ${PRIME_ESSENCE_COST} Prime Essence`,tab:'forge'}]},
  {id:'shards',label:'Mutation Shards',balance:save=>save?.shards||0,summary:'A research supply for unlocking gene traits.',sources:[
-  {title:'Guardians and dungeons',text:'Check the victory preview for shard rewards; some first clears include an extra bonus.',actions:[['world','Open Expedition'],['dungeons','Open Dungeons']]},
+  {title:'Guardians and dungeons',text:'Dungeon Shards require all five floors and collection. Guardian victories and some first clears include an extra bonus.',actions:[['world','Open Expedition'],['dungeons','Open Dungeons']]},
   {title:'Reward tracks',text:'Some login rewards, weekly contracts, and one-time tier completion caches award shards.',actions:[['contracts','Open Field Contracts'],['overview','View login reward']]}
  ],uses:[{text:'Unlock creature gene traits; each trait shows its shard and Bone cost.',tab:'mutations'}]},
  {id:'herbs',label:'Herbs',balance:save=>save?.idle?.herbs||0,summary:'Gathering material used for recovery and outpost recipes.',sources:[

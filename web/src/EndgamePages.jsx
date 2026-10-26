@@ -1,7 +1,7 @@
 import React,{useMemo,useState} from "react";
 import {Dna,Shield,Heart,Zap,Swords,Flame,Crown,ChevronRight,Lock,CheckCircle2,Coins,AlertCircle,Layers,Star,Trophy} from "lucide-react";
 import {species,art,money,speciesForDino,EXPEDITION_TIERS} from "./game.js";
-import {MUTATIONS,MUTATION_LIMIT,mutationBonus,mutationEligibility,DUNGEONS,dungeonFloors} from "./endgame.js";
+import {MUTATIONS,MUTATION_LIMIT,mutationBonus,mutationEligibility} from "./endgame.js";
 import {STAMINA_REGEN_MS} from "./progression.js";
 import SpeciesArtwork from "./SpeciesArtwork.jsx";
 
@@ -32,30 +32,5 @@ export function MutationsPage({save,onMutate}){
     <button onClick={()=>onMutate(selected.id,m.id)} disabled={equipped||!!reason} title={reason||"Acquire mutation"}>{equipped?<><CheckCircle2 size={15}/> EQUIPPED</>:reason?<><Lock size={15}/> {reason}</>:<><Dna size={15}/> MUTATE</>}</button>
    </article>})}</div>
    </>:<p>Recruit a dinosaur to begin genetic research.</p>}</section></div>
- </div>;
-}
-
-export function DungeonsPage({save,packPower,stamina,onEnter}){
- const [result,setResult]=useState(null);
- const tiers=[...new Set(DUNGEONS.map(d=>d.tier))].map(id=>({tier:EXPEDITION_TIERS.find(item=>item.id===id),dungeons:DUNGEONS.filter(d=>d.tier===id)}));
- const renderDungeon=d=>{const floors=dungeonFloors(d),unlocked=save.stage>=d.minStage,clears=save.dungeons?.clears?.[d.id]||0,best=save.dungeons?.best?.[d.id]||0;return <article className={"dungeon-card panel "+d.gradient} key={d.id}>
-    <header><div className="dungeon-icon">{d.icon}</div><div><span>{unlocked?"REPEATABLE EXPEDITION":"LOCKED · LEVEL "+d.minStage}</span><h2>{d.name}</h2><p>{d.subtitle}</p></div></header>
-    <div className="dungeon-flags"><span><CheckCircle2 size={14}/> {clears} clears</span><span><Layers size={14}/> Best floor {best}/5</span><span><Flame size={14}/> {d.stamina} stamina</span></div>
-    <div className="dungeon-floors">{floors.map(f=><div key={f.floor} className={f.boss?"floor-boss":""}><span>{f.boss?<Crown size={15}/>:<Shield size={15}/>} FLOOR {f.floor}</span><b>{money(f.threat)} PWR</b></div>)}</div>
-    <div className="dungeon-rewards"><b>FULL CLEAR REWARDS</b><span><Coins size={15}/> {money(d.bones)} Bones</span><span><Zap size={15}/> {d.essence} Prime</span><span><Dna size={15}/> {d.shards} Shards {clears===0?"+ first-clear bonus":""}</span></div>
-    <button className="primary" disabled={!unlocked||stamina.value<d.stamina||!packPower} onClick={()=>{const outcome=onEnter(d.id);if(outcome?.ok)setResult(outcome);}}>{unlocked?(stamina.value<d.stamina?"NOT ENOUGH STAMINA":"ENTER FIVE-FLOOR DUNGEON"):"UNLOCK AT CAMPAIGN LV "+d.minStage}<ChevronRight size={17}/></button>
-   </article>};
- return <div className="endgame">
-  <div className="page-title"><span>REPEATABLE ENDGAME · CHALLENGES</span><h1>ANCIENT DUNGEONS</h1><p>Descend through five increasingly dangerous floors, defeat guardians and earn rare mutation shards. Your pack must have enough power to survive each floor.</p></div>
-  <div className="dungeon-overview"><div><Layers size={23}/><strong>{DUNGEONS.length} DUNGEONS</strong><small>5 floors each</small></div><div><Swords size={23}/><strong>{money(Math.floor(packPower))} POWER</strong><small>Active battle party</small></div><div><Flame size={23}/><strong>{stamina.value}/100 STAMINA</strong><small>Regenerates 1 / {STAMINA_REGEN_MS/60000} min</small></div><div><Crown size={23}/><strong>{money(save.shards||0)} SHARDS</strong><small>Research currency</small></div></div>
-  {result&&<section className={"dungeon-report panel "+(result.victory?"victory":"defeat")}><div><Trophy size={25}/><div><h3>{result.victory?"DUNGEON CLEARED!":"EXPEDITION ENDED"}</h3><p>{result.challenge.name} · {result.floorsCleared}/{result.floors.length} floors survived</p></div><button onClick={()=>setResult(null)} aria-label="Dismiss results">✕</button></div>
-   <div className="floor-results">{result.floors.map(f=><span key={f.floor} className={f.floor<=result.floorsCleared?"cleared":""}>{f.floor<=result.floorsCleared?"✓":"✕"} FLOOR {f.floor}</span>)}</div>
-   <p className="dungeon-prizes">+{money(result.reward.bones)} Bones · +{result.reward.essence} Prime Essence · +{result.reward.shards} Mutation Shards</p>
-  </section>}
-  <div className="dungeon-tier-groups">{tiers.map(({tier,dungeons})=><section className="dungeon-tier-group" key={tier.id}>
-   <div className="dungeon-tier-heading"><div><small>{tier.name}</small><h2>{tier.title}</h2></div><span>{dungeons.filter(d=>save.stage>=d.minStage).length}/{dungeons.length} unlocked</span></div>
-   <div className="dungeon-list">{dungeons.map(renderDungeon)}</div>
-  </section>)}</div>
-  <p className="muted-note">Dungeon battles are simulated from the current party's power in this prototype. Unsuccessful expeditions still consume stamina and may award partial Bones. Competitive and multiplayer rewards will use a verified game server.</p>
  </div>;
 }

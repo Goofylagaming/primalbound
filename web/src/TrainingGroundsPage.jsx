@@ -98,6 +98,6 @@ export default function TrainingGroundsPage({save,initialStage,initialTrialId,on
    </section></>}
   </section>}
   {!result&&!progress&&<div className="tg-empty"><Target size={30}/><div><h2>Find the pack that fits the fight.</h2><p>Try a guardian, compare your saved teams, then adjust growth, gear or companions before the real encounter.</p></div></div>}
-  <footer className="tg-footer">Practice uses your current expedition ascension, even when previewing a higher tier. Reports clear when combat-relevant saved data changes, and are not stored in your cloud save. Dungeon and Titan power checks are not simulated here.</footer>
+  <footer className="tg-footer">Practice uses your current expedition ascension, even when previewing a higher tier. Reports clear when combat-relevant saved data changes, and are not stored in your cloud save. Multi-floor dungeon runs and Titan power checks are not simulated here.</footer>
  </div>;
 }

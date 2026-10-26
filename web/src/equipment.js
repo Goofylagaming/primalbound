@@ -1,6 +1,6 @@
 import {SET_EQUIPMENT,setsForBoss,activeSetBonuses} from "./equipmentSets.js";
 import {salvageGearSelection} from "./gearSalvage.js";
-import {EQUIPMENT,EQUIPMENT_SLOTS,GEAR_MAX_LEVEL,REGULAR_ENCOUNTER_GEAR_CHANCE,gearUpgradeCost,gearDefinition,inventoryFresh,inventoryCapacity,equipmentSetBonuses,equipmentStats} from "./equipmentCatalog.js";
+import {EQUIPMENT,EQUIPMENT_SLOTS,GEAR_MAX_LEVEL,REGULAR_ENCOUNTER_GEAR_CHANCE,gearUpgradeCost,gearDefinition,inventoryFresh,inventoryCapacity,TIER_LEGENDARIES,equipmentSetBonuses,equipmentStats} from "./equipmentCatalog.js";
 export * from "./equipmentCatalog.js";
 
 /** Compare total equipment contribution, including two-piece bonuses, not base creature stats. */
@@ -126,7 +126,7 @@ export function rollDungeonLoot(dungeon,victory,random=Math.random,now=Date.now(
  if(!victory||!dungeon||!Number.isSafeInteger(clearedStage)||clearedStage<0)return [];
  const min=dungeon.minStage||1;
  const rarity=min>=120?"Epic":min>=55?"Rare":"Common";
- const candidates=EQUIPMENT.filter(x=>!x.setId&&x.rarity===rarity&&x.unlock<=min+30&&x.unlock<=clearedStage);
+ const candidates=dungeon.tier>=2?TIER_LEGENDARIES.filter(x=>x.expeditionTier===dungeon.tier&&x.unlock<=clearedStage):EQUIPMENT.filter(x=>!x.setId&&x.rarity===rarity&&x.unlock<=min+30&&x.unlock<=clearedStage);
  if(!candidates.length)return [];
  return [makeGear(candidates[Math.min(candidates.length-1,Math.floor(random()*candidates.length))].id,now)];
 }

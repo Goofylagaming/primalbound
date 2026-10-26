@@ -2,7 +2,7 @@
  * Artwork is hosted with the existing art library; this does not publish the
  * separate Floot app. Existing portraits and stable species/save IDs stay intact.
  */
-const CDN="https://primalbound-game.floot.app/_cdn/static/";
+const CDN="./art/floot/";
 const LOCAL="./portraits/batch4/";
 const LOCAL5="./portraits/batch5/";
 export const SPECIES_PORTRAITS=Object.freeze({

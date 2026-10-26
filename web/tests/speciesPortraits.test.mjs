@@ -5,7 +5,7 @@ import {species,art,newSave,restore} from "../src/game.js";
 test("Baryonyx and five batches of ten have distinct portraits for real roster IDs",()=>{
  const ids=Object.keys(SPECIES_PORTRAITS),roster=new Set(species.map(d=>d.id));
  assert.equal(ids.length,51);assert.equal(new Set(Object.values(SPECIES_PORTRAITS)).size,ids.length);
- for(const id of ids){assert.ok(roster.has(id),"Unknown portrait species: "+id);assert.ok(/^https:\/\/primalbound-game\.floot\.app\/_cdn\/static\/[^/]+\.png$/.test(SPECIES_PORTRAITS[id])||/^\.\/portraits\/batch[45]\/[a-z-]+\.svg$/.test(SPECIES_PORTRAITS[id]));}
+ for(const id of ids){assert.ok(roster.has(id),"Unknown portrait species: "+id);assert.ok(/^\.\/art\/floot\/[^/]+\.png$/.test(SPECIES_PORTRAITS[id])||/^\.\/portraits\/batch[45]\/[a-z-]+\.svg$/.test(SPECIES_PORTRAITS[id]));}
  assert.ok(SPECIES_PORTRAITS.bary);assert.ok(SPECIES_PORTRAITS.troodon);
 });
 test("portrait batches are complete, non-overlapping groups with stable creature IDs",()=>{

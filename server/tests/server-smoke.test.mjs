@@ -8,7 +8,7 @@ test("account server starts safely without database credentials and never create
  const port=24000+Math.floor(Math.random()*20000);
  const child=spawn(process.execPath,["index.mjs"],{
   cwd:fileURLToPath(new URL("../",import.meta.url)),
-  env:{...process.env,PORT:String(port),DATABASE_URL:"",TEMP_DATABASE:"true"},
+  env:{...process.env,PORT:String(port),DATABASE_URL:"",TEMP_DATABASE:"true",STAGING_TEST_ONLY:"false",GAME_BASE_PATH:"",PRIMALBOUND_DB_ENGINE:"postgres"},
   stdio:["ignore","pipe","pipe"]
  });
  t.after(()=>{if(child.exitCode===null)child.kill("SIGTERM")});

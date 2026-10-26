@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {Pool} from "pg";
+import {mountedGamePath,assertStagingDatabase} from "./route-base.mjs";
 import {openSqlitePool} from "./sqlite-pg-compat.mjs";
 import {backupConfig,s3BackingStore,preserveLegacyDisk,snapshotPrimalbound} from "./offsite-backups.mjs";
 import {createBackupMonitor} from "./backup-monitor.mjs";
@@ -16,6 +17,10 @@ import {
 const __dirname=path.dirname(fileURLToPath(import.meta.url));
 const publicDir=path.resolve(__dirname,"../web/dist");
 const port=Number(process.env.PORT||3000);
+const gameBase=process.env.GAME_BASE_PATH||"";
+const stagingOnly=process.env.STAGING_TEST_ONLY==="true";
+mountedGamePath("/",gameBase);
+if(stagingOnly)assertStagingDatabase(process.env.DATABASE_URL);
 // Never fall back to storing passwords or game saves in ephemeral process memory.
 const sqliteMode=process.env.PRIMALBOUND_DB_ENGINE==="sqlite";
 const diskRoot=process.env.PRIMALBOUND_DATA_ROOT||"/app/data";
@@ -264,14 +269,19 @@ function serveStatic(req,res,pathname){
  const type=contentTypes[path.extname(file).toLowerCase()]||"application/octet-stream";
  res.writeHead(200,{"Content-Type":type,"Cache-Control":path.basename(file)==="index.html"?"no-cache":"public, max-age=3600"});
  if(req.method==="HEAD")return res.end();
+ if(stagingOnly&&path.basename(file)==="index.html")return res.end(fs.readFileSync(file,"utf8").replace("<body>","<body><aside>STAGING — TEST ACCOUNTS ONLY. Separate temporary database; do not import real saves.</aside>"));
  fs.createReadStream(file).on("error",()=>res.destroy()).pipe(res);
 }
 const server=http.createServer(async(req,res)=>{
  secure(res);
  try{
   const url=new URL(req.url||"/","https://"+(req.headers.host||"localhost"));
-  if(url.pathname.startsWith("/api/"))return await handleApi(req,res,url.pathname);
-  return serveStatic(req,res,url.pathname);
+  if(stagingOnly)res.setHeader("X-Robots-Tag","noindex, nofollow");
+  const route=mountedGamePath(url.pathname,gameBase,stagingOnly);
+  if(route.redirect){res.writeHead(302,{Location:route.redirect,"Cache-Control":"no-store"});return res.end();}
+  if(route.missing)return fail(res,404,"Not found");
+  if(route.path.startsWith("/api/"))return await handleApi(req,res,route.path);
+  return serveStatic(req,res,route.path);
  }catch(error){
   if(!res.headersSent){
    const status=error.status||500;

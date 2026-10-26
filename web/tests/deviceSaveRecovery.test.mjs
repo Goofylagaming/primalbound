@@ -2,9 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {newSave} from "../src/game.js";
 import {loadDeviceSave} from "../src/deviceSaveRecovery.js";
+import {listDeviceSaveRecoveryCopies} from "../src/deviceSaveArchives.js";
 
 class MemoryStorage{
  constructor(){this.data=new Map();}
+ get length(){return this.data.size;}
+ key(index){return [...this.data.keys()][index]??null;}
  getItem(key){return this.data.has(key)?this.data.get(key):null;}
  setItem(key,value){this.data.set(key,String(value));}
 }
@@ -62,6 +65,21 @@ test("a repeated load reuses the matching recovery archive",()=>{
  const second=loadDeviceSave(storage,"save");
  assert.equal(first.recovery.backupKey,second.recovery.backupKey);
  assert.equal([...storage.data.keys()].filter(key=>key.startsWith("save-unreadable-backup")).length,1);
+});
+
+test("saved recovery copies are listed in order without including unrelated storage",()=>{
+ const storage=new MemoryStorage();
+ storage.setItem("save-unreadable-backup-3","third copy");
+ storage.setItem("save-unreadable-backup","first copy");
+ storage.setItem("save-unreadable-backup-before-import","unrelated backup");
+ storage.setItem("other","unrelated data");
+ const copies=listDeviceSaveRecoveryCopies(storage,"save");
+ assert.deepEqual(copies.map(copy=>copy.raw),["first copy","third copy"]);
+ assert.equal(storage.getItem("save-unreadable-backup-3"),"third copy");
+});
+
+test("recovery-copy listing fails closed when browser storage cannot be read",()=>{
+ assert.deepEqual(listDeviceSaveRecoveryCopies({get length(){throw new Error("storage access blocked");}},"save"),[]);
 });
 
 test("storage read failures pause saving instead of risking an unknown existing save",()=>{

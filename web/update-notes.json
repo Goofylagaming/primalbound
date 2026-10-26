@@ -1,10 +1,9 @@
 {
-  "title": "Hatchlings grow into stronger fighters — W26.25",
+  "title": "Staging test: game at /web",
   "notes": [
-    "Hatched dinosaurs gain +2% Attack at each 10% Growth milestone, up to +20% at 100% Growth.",
-    "The hatchling bonus applies in battles and Sanctuary attack stats, and stacks with inherited genes.",
-    "Hatchery and Growth show each hatchling's current Attack bonus.",
-    "Existing hatchlings earn the bonus automatically from their saved Growth level; no save migration or progress reset is needed."
+    "The staging game supports /web/ for game files, accounts and saves while retaining the existing /primalbound/ route support.",
+    "The staging service uses a separate temporary test database; existing player accounts and saves are unchanged.",
+    "The Web guide remains accessible separately from the game."
   ],
-  "gameplay_manifest_sha256": "e568d9d156d5ed7f6caa864ac1cf0075396b1781d2a08578f042d2e4b9e99e33"
+  "gameplay_manifest_sha256": "18381b0f1aabc30d1636f003c50c659a3400d1c6a34ae8b29079d6c359d87d10"
 }

@@ -1,10 +1,11 @@
 import {useEffect,useRef,useState} from "react";
+import {gameApiPath} from "./gameLocation.js";
 import {restore} from "./game.js";
 import {cloudLoadNeedsConfirmation,preserveDeviceSave,rememberCloudAccount,saveLocalAccountCopy,trySaveDeviceProgress} from "./cloudRecovery.js";
 import {SAVE_FORMAT_VERSION} from "./saveVersion.js";
 export const CLOUD_PREVIEW_URL="https://primalbound-cloud-preview.onrender.com";
 async function request(path,{method="GET",body}={}){
- const apiPath=typeof window!=="undefined"&&window.location.pathname.startsWith("/primalbound")?"/primalbound"+path:path;
+ const apiPath=gameApiPath(typeof window!=="undefined"?window.location.pathname:'/',path);
  const response=await fetch(apiPath,{
   method,credentials:"same-origin",cache:"no-store",
   headers:body===undefined?{}:{"Content-Type":"application/json"},

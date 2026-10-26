@@ -106,9 +106,10 @@ test("Prime mutation is unavailable even to grandfathered Prime below 75%",()=>{
  const later={...dino,level:75};
  assert.equal(mutationEligibility({...base,stage:180,shards:99,bones:99999},later,spec,trait),null);
 });
-test("the expanded campaign adds three new repeatable dungeons",()=>{
- assert.equal(DUNGEONS.length,6);
- assert.deepEqual(DUNGEONS.slice(3).map(x=>x.minStage),[260,420,620]);
+test("the expanded campaign provides thirty repeatable dungeons across its tiers",()=>{
+ assert.equal(DUNGEONS.length,30);
+ assert.deepEqual(DUNGEONS.slice(3,6).map(x=>x.minStage),[260,420,620]);
+ assert.equal(DUNGEONS.at(-1).minStage,10000);
 });
 
 test("bulk growth previews the exact intermediate costs for +1% and +10% across owned dinosaurs",()=>{

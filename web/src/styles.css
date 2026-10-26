@@ -206,11 +206,20 @@ nav button:hover,nav button.active{background:#28472e;color:#d9f1c4}
 .dungeon-overview{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
 .dungeon-overview>div{background:#1c3528;border:1px solid #48664d;border-radius:9px;padding:14px;display:flex;flex-direction:column;gap:8px}
 .dungeon-overview svg{color:#c4dd9a}.dungeon-overview strong{font:700 15px Cinzel,serif}.dungeon-overview small{font-size:10px;color:#bdcbb8}
+.dungeon-tier-groups{display:flex;flex-direction:column;gap:22px}
+.dungeon-tier-group{padding:16px;border:1px solid #344b3d;border-radius:12px;background:#111e19}
+.dungeon-tier-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #344b3d}
+.dungeon-tier-heading small{color:#d5b976;font-size:10px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase}
+.dungeon-tier-heading h2{margin:4px 0 0;color:#e4e5cf;font:700 20px Cinzel,serif}
+.dungeon-tier-heading>span{flex:0 0 auto;color:#b9c9b5;font-size:11px}
 .dungeon-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
 .dungeon-card{padding:16px;position:relative;min-width:0}
 .dungeon-card.forest{background:linear-gradient(135deg,#25442c,#10271d)}
 .dungeon-card.delta{background:linear-gradient(135deg,#244651,#102a2d)}
-.dungeon-card:not(.forest):not(.delta){background:linear-gradient(135deg,#42304c,#172334)}
+.dungeon-card.ember{background:linear-gradient(135deg,#4b3527,#28201c)}
+.dungeon-card.rift{background:linear-gradient(135deg,#35314c,#172334)}
+.dungeon-card.prime{background:linear-gradient(135deg,#3b3b27,#1b2720)}
+.dungeon-card:not(.forest):not(.delta):not(.ember):not(.rift):not(.prime){background:linear-gradient(135deg,#42304c,#172334)}
 .dungeon-card header{display:flex;align-items:flex-start;gap:11px;min-height:123px}
 .dungeon-icon{width:54px;height:54px;flex-shrink:0;display:grid;place-items:center;font-size:30px;background:#b4cb9c1e;border:1px solid #ffffff2b;border-radius:10px}
 .dungeon-card header>div:last-child{min-width:0}
@@ -241,6 +250,7 @@ nav button:hover,nav button.active{background:#28472e;color:#d9f1c4}
 @media(max-width:1250px){.dungeon-list{grid-template-columns:repeat(2,minmax(0,1fr))}.genome-layout{grid-template-columns:228px minmax(0,1fr)}}
 @media(max-width:1000px){.dungeon-list{grid-template-columns:1fr}.genome-layout{grid-template-columns:1fr}.genome-select{max-height:330px}.genome-list{display:grid;grid-template-columns:repeat(3,1fr)}.dungeon-card header{min-height:95px}.dungeon-overview{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:720px){.genome-banner{padding:13px;gap:10px;flex-wrap:wrap}.genome-emblem{width:48px;min-width:48px;height:48px}.genome-emblem svg{width:27px}.genome-banner strong{font-size:13px}.genome-banner p{font-size:10px}.shards-counter{min-width:100%;justify-content:flex-start}.shards-counter small{flex-basis:auto}.genome-list{grid-template-columns:repeat(2,minmax(0,1fr))}.genome-list>button{gap:6px}.genome-list button b{font-size:10px}.genome-detail{padding:12px}.genome-head .mutation-portrait{width:65px;height:65px}.genome-head h2{font-size:19px}.genome-stats{gap:5px}.genome-stats>span{padding:8px;font-size:9px}.genome-stats b{font-size:14px}.mutation-grid{grid-template-columns:1fr}.genome-heading{align-items:flex-start;flex-wrap:wrap}.dungeon-overview{gap:7px}.dungeon-overview>div{padding:9px}.dungeon-overview strong{font-size:12px}.dungeon-card{padding:13px}.dungeon-card h2{font-size:17px}}
+@media(max-width:720px){.dungeon-tier-group{padding:11px}.dungeon-tier-heading{align-items:flex-start}.dungeon-tier-heading h2{font-size:17px}.dungeon-tier-heading>span{font-size:9px}}
 
 
 /* Equipment inventory / three-slot dinosaur loadouts */

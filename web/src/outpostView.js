@@ -8,7 +8,7 @@ import {inventoryCapacity} from './equipmentCatalog.js';
 export const OUTPOST_NAV = [
  {label:'Fieldwork', items:[['overview','Outpost','LayoutDashboard'],['world','Expedition','Compass'],['operations','Expedition Operations','Compass'],['training','Training Grounds','Target'],['camp','Homestead','Pickaxe'],['contracts','Field Contracts','CalendarDays'],['resources','Resource Guide','BookOpen'],['dungeons','Dungeons','Castle'],['hunts','Titan Hunts','Swords']]},
  {label:'Your creatures', items:[['roster','Sanctuary','PawPrint'],['codex','Creature Codex','BookOpen'],['growth','Growth','Sprout'],['equipment','Armoury','Shield'],['hatchery','Hatchery','Egg'],['talents','Talents','Star']]},
- {label:'Research & records', items:[['journal','Journey Journal','Trophy'],['mutations','Gene Traits','Dna'],['genetics','DNA Lab','FlaskConical'],['forge','Prime Forge','Flame'],['legacy','Legacy & Saves','BookOpen']]}
+ {label:'Research & records', items:[['journal','Expedition Journal','BookOpen'],['mutations','Gene Traits','Dna'],['genetics','DNA Lab','FlaskConical'],['forge','Prime Forge','Flame'],['legacy','Legacy & Saves','BookOpen']]}
 ];
 export const CAMP_JOBS = {
  fossils:{name:'Fossil Quarry',resource:'Bones',rate:'10 Bones / min',interval:60000},

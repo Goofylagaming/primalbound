@@ -4,8 +4,8 @@ import CreaturePortrait from "./CreaturePortrait.jsx";
 import {codexView,CODEX_FILTERS} from "./creatureCodex.js";
 import "./creatureCodex.css";
 import "./codexGeneFilter.css";
-export default function CreatureCodex({save,onNavigate}){
- const [search,setSearch]=useState(""),[filter,setFilter]=useState("All"),[diet,setDiet]=useState("All"),[group,setGroup]=useState("All"),[gene,setGene]=useState("All"),[mutation,setMutation]=useState("All");
+export default function CreatureCodex({save,onNavigate,initialSearch=""}){
+ const [search,setSearch]=useState(initialSearch),[filter,setFilter]=useState("All"),[diet,setDiet]=useState("All"),[group,setGroup]=useState("All"),[gene,setGene]=useState("All"),[mutation,setMutation]=useState("All");
  const view=useMemo(()=>codexView(save,{search,filter,diet,group,gene,mutation}),[save,search,filter,diet,group,gene,mutation]);
  const milestones=[25,50,100,view.total];
  return <div className="codex-page"><div className="page-title"><span>THE LIVING ARCHIVE · CREATURE CODEX</span><h1>Know every creature in the wilds.</h1><p>Track what you own, what is still missing, which companions are fully grown, and where the collection still needs dedicated artwork.</p></div>

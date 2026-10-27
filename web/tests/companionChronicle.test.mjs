@@ -77,6 +77,7 @@ test('a fully populated individual ledger fits the unchanged cloud budget and re
  for(const d of s.dinos){for(const kind of ['campaign','sweeps','missions','routes','dungeons','ancients','trials','frontier','titans'])s=recordCompanionDeed(s,{kind,sourceId:d.id+'-'+kind,target:'A'.repeat(100),crew:[d.id],amount:10,at:now});}
  s.companionChronicle.records=Object.fromEntries(s.dinos.map(d=>[d.id,{since:now,campaign:DEED_CAP,guardians:DEED_CAP,sweeps:DEED_CAP,missions:DEED_CAP,routes:DEED_CAP,dungeons:DEED_CAP,ancients:DEED_CAP,trials:DEED_CAP,frontier:DEED_CAP,titans:DEED_CAP,title:'guardian-veteran',builds:Array.from({length:3},(_,slot)=>({slot,name:'龍'.repeat(24),ranks:[5,5,0]}))}]));
  s.regionalConditions={version:1,steps:Object.fromEntries(REGIONAL_IDS.map(id=>[id,REGIONAL_STEP_CAP]))};
+ s.regionalResearch={version:1,records:Object.fromEntries(REGIONAL_IDS.map(id=>[id,{points:1000000,returns:1000000,survey:true,recover:true,outlooks:15,projects:3,lastOperation:999999999}]))};
  s.trophyHall={display:Array.from({length:6},(_,i)=>'unknown:'+String(i)+'x'.repeat(91))};
  const loaded=restore(JSON.parse(JSON.stringify(s)),now);assert.equal(Object.keys(loaded.companionChronicle.records).length,s.dinos.length);assert.equal(loaded.companionChronicle.recent.length,40);assert.ok(Object.values(loaded.companionChronicle.records).every(record=>record.builds.length===3&&record.builds.every(build=>build.name==='龍'.repeat(24))));assert.equal(validateCloudSave(loaded),null);assert.ok(Buffer.byteLength(JSON.stringify(loaded))<MAX_SAVE_BYTES);
 });

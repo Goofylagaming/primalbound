@@ -1,16 +1,17 @@
 {
-  "title": "Living Regions: Regional Outlooks — W38.0",
+  "title": "Regional Field Standing & Research — W39.0",
   "notes": [
-    "Twenty regions now have four named outlooks each, with a three-return forecast that waits while you are offline.",
-    "Choose Regional outlook in Operations to trade encounter threat, Bones and rare specimen chances. Normal route conditions remain available.",
-    "Wet, dry and rough outlooks show their extra Herb or Stone entry costs. Rare specimens keep their existing 42% chance ceiling.",
-    "Extract a regional-weather run after clearing at least one node to move that region’s forecast. Empty retreats and elapsed time do not move it.",
-    "Partial returns move the outlook but earn no full-route honours or survey completion. Weather cannot stack with Challenges or Prime Territory.",
-    "Dispatched crews, conditions, encounters and cargo stay frozen. Active operations show their original outlook and specimen chance.",
-    "Region records in the Journal now link directly to their Regional Outlook board. Locked regions can be inspected before their routes unlock.",
-    "Dispatch rechecks complete current terms and rejects changed quotes. Battle loading rejects changed operations and old node results.",
-    "Invalid or overflowing cargo remains held without partial rewards or forecast changes. Duplicate extraction never advances conditions twice.",
-    "Save format 18 preserves older campaigns and held jobs, and starts regional outlook records without inventing past visits."
+    "Earn permanent standing independently in all twenty regions: full Survey and Recover returns give 2 points; other complete ordinary routes give 1.",
+    "Climb through Unfamiliar, Field Scout, Regional Surveyor and Trailkeeper. Partial, empty and Challenge returns give no standing. Standing never expires.",
+    "The Regional Outlook board now shows rank progress, Survey and Recover evidence, and the four outlooks you have fully returned from.",
+    "Field Supply Permit costs 5 Research Insight and requires 6 standing plus full Survey and Recover evidence in that region.",
+    "The permit removes one extra weather-entry supply, Herbs first, otherwise Stone. Kits keep normal costs; free weather gives no refund.",
+    "Specimen Index costs 8 Insight and requires 12 standing, Survey and Recover evidence, and full returns in all four regional outlooks.",
+    "The Index adds 2 percentage points to regional-weather specimen chance, within the existing 42% cap.",
+    "Projects are optional and region-specific. They add no combat stats or Growth requirements and do not change ordinary routes or Challenge and Ancient unlocks.",
+    "Planner and held-run cards show researched weather costs and specimen chance. Later research never changes an already dispatched job.",
+    "Project reviews recheck costs, funding and evidence. Duplicate, changed, unfunded or locked-region actions spend nothing.",
+    "Save format 19 preserves older campaigns and held jobs. Standing starts from actual collections, without inventing visits from past totals."
   ],
-  "gameplay_manifest_sha256": "3b3a5cd8b470bed5f9aa9e7e4d804607f3b6c3092af76deb27df7f167df9b2bf"
+  "gameplay_manifest_sha256": "adc2280e1c8677b34b718a63b3d1067faef55fbdd73c7871bcd909e0d5cf9b44"
 }

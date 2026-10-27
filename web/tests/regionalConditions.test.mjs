@@ -1,3 +1,4 @@
+import {SAVE_FORMAT_VERSION} from '../src/saveVersion.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,mkdtempSync,unlinkSync,rmdirSync} from 'node:fs';
@@ -67,7 +68,7 @@ test('missing or inconsistent frozen weather holds cargo and prevents node launc
  }
 });
 test('schema 17 migration preserves held standard jobs, does not invent visits and keeps the source intact',()=>{
- const old=enter(prepared(),{modifierId:'none'});old.version=17;delete old.regionalConditions;const before=JSON.stringify(old),loaded=restore(old,now);assert.equal(loaded.version,18);assert.deepEqual(loaded.regionalConditions,{version:1,steps:{}});assert.deepEqual(loaded.operations.active,old.operations.active);assert.deepEqual(loaded.inventory,old.inventory);assert.equal(JSON.stringify(old),before);assert.equal(validateCloudSave(loaded),null);
+ const old=enter(prepared(),{modifierId:'none'});old.version=17;delete old.regionalConditions;const before=JSON.stringify(old),loaded=restore(old,now);assert.equal(loaded.version,SAVE_FORMAT_VERSION);assert.deepEqual(loaded.regionalConditions,{version:1,steps:{}});assert.deepEqual(loaded.operations.active,old.operations.active);assert.deepEqual(loaded.inventory,old.inventory);assert.equal(JSON.stringify(old),before);assert.equal(validateCloudSave(loaded),null);
 });
 test('weather snapshots and forecasts survive separate-process reload under forward and backward clocks',()=>{
  const s=ready(enter()),temp=mkdtempSync(join(tmpdir(),'primalbound-w38-weather-')),file=join(temp,'save.json');writeFileSync(file,JSON.stringify(s));

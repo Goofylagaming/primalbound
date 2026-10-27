@@ -1,3 +1,4 @@
+import {researchRegion} from './regionalResearch.js';
 import {dispatchOperation,startOperationNode,resolveOperationNode,extractOperation,researchProject} from "./expeditionOperations.js";
 
 export async function dispatchFieldOperation(save,review,setSave,showMessage){
@@ -40,4 +41,10 @@ export function finishOperationBattle(save,combat,progressed,won,setSave,setComb
  const feed=progressed.feed.map(entry=>entry==="VICTORY — rewards collected!"?"VICTORY — field cargo secured for extraction.":entry);
  const cargo=won?result.save.operations.active.cargo.at(-1):null;
  setCombat({...progressed,feed:[...feed,line].slice(-8),autoNext:null,lootDrops:[],operationCargo:cargo,operationResult:won?"cleared":"withdrawn"});showMessage(line);
+}
+
+export function researchRegionalOutlook(save,review,setSave,showMessage){
+ const result=researchRegion(save,review);if(!result.ok){showMessage(result.reason);return;}
+ setSave(previous=>{const latest=researchRegion(previous,review);return latest.ok?latest.save:previous;});
+ showMessage(result.project.name+" researched for this region. Held jobs keep their original terms.");
 }

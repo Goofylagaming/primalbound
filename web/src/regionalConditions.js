@@ -1,4 +1,5 @@
 import {REGIONAL_IDS,REGIONAL_STEP_CAP,normalizeRegionalConditions,regionalStep} from './regionalConditionState.js';
+import {validRegionalDispatchResearch} from './regionalResearch.js';
 export const REGIONAL_PROFILES=Object.freeze([
  Object.freeze({id:'fair',name:'Fair conditions',power:1,reward:1,rareBonus:0,herbs:0,stones:0}),
  Object.freeze({id:'wet',name:'Wet conditions',power:1.08,reward:.92,rareBonus:.10,herbs:1,stones:0}),
@@ -35,6 +36,7 @@ export function regionalOutlook(save,biomeId,offset=0){
 export function regionalModifier(save,biomeId){const weather=regionalOutlook(save,biomeId);return weather?{id:'regional-weather',name:weather.name,power:weather.power,reward:weather.reward,rareBonus:weather.rareBonus,herbs:weather.herbs,stones:weather.stones,weather}:null;}
 export function settleRegionalCondition(save,operation){
  const state=normalizeRegionalConditions(save.regionalConditions),weather=operation.weather;
+ if(!validRegionalDispatchResearch(weather,operation.researchBenefits))return {ok:false,reason:'This operation has invalid frozen regional research. Its cargo remains held.'};
  if(!weather)return operation.modifierId==='regional-weather'?{ok:false,reason:'This operation is missing frozen weather. Its cargo remains held.'}:{ok:true,state};
  if(operation.modifierId!=='regional-weather'||weather.version!==1||weather.biomeId!==operation.biomeId||!REGIONAL_IDS.includes(weather.biomeId)||!Number.isSafeInteger(weather.step)||weather.step<0||weather.step>REGIONAL_STEP_CAP||!REGIONAL_PROFILES.some(profile=>profile.id===weather.profileId))return {ok:false,reason:'This operation has invalid frozen weather. Its cargo remains held.'};
  if(weather.step!==regionalStep(save,weather.biomeId)||weather.profileId!==regionalOutlook(save,weather.biomeId).profileId)return {ok:false,reason:'This region’s outlook changed. Your cargo remains held for review.'};

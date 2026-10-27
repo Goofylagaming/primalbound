@@ -1,3 +1,4 @@
+import {recordCompanionDeed} from "./companionChronicle.js";
 import {missionAwayIds,missionPartyConflict} from "./sanctuaryMissions.js";
 /**
  * Single-player endgame progression. No network, Floot or paid-currency dependency.
@@ -6,11 +7,8 @@ import {missionAwayIds,missionPartyConflict} from "./sanctuaryMissions.js";
 import {growthPercent} from "./growth.js";
 import {spendStamina,todayKey} from "./progression.js";
 
-export const TALENT_BRANCHES=[
- {id:"ferocity",name:"Ferocity",icon:"⚔️",perRank:"+6% attack",description:"Train lethal strikes and relentless hunting",maxRank:5},
- {id:"fortitude",name:"Fortitude",icon:"🛡️",perRank:"+8% health",description:"Protect your pack with rugged endurance",maxRank:5},
- {id:"instinct",name:"Survival Instinct",icon:"✨",perRank:"+3% attack & health; periodic recovery",description:"Adapt, outlast and regenerate every four rounds",maxRank:5}
-];
+import {TALENT_BRANCHES,normalizeTalents} from "./talentState.js";
+export {TALENT_BRANCHES,normalizeTalents};
 export const MASTERY_TIERS=[
  {kills:5,bones:650,essence:1,shards:1,label:"Trail Scout"},
  {kills:15,bones:1850,essence:2,shards:3,label:"Wildlands Veteran"},
@@ -20,17 +18,6 @@ export const MASTERY_TIERS=[
 ];
 const LEGACY_MASTERY_THRESHOLDS=[10,25,50,100,250];
 const safeInt=(n,max=1_000_000)=>Math.min(max,Math.max(0,Math.floor(Number(n)||0)));
-export function normalizeTalents(raw,maxPoints=10){
- const entries=raw&&typeof raw==="object"?raw:{};
- let remaining=safeInt(maxPoints,10);
- const result={};
- for(const branch of TALENT_BRANCHES){
-  const rank=Math.min(safeInt(entries[branch.id],branch.maxRank),remaining);
-  result[branch.id]=rank;
-  remaining-=rank;
- }
- return result;
-}
 export function earnedTalentPoints(dino){return Math.floor(growthPercent(dino)/10);}
 export function spentTalentPoints(dino){return Object.values(normalizeTalents(dino?.talents)).reduce((a,b)=>a+b,0);}
 export function availableTalentPoints(dino){return Math.max(0,earnedTalentPoints(dino)-spentTalentPoints(dino));}
@@ -114,5 +101,5 @@ export function challengeTitan(save,biomeIndex,packPower,biomes,encounters,now=D
  const next={...save,stamina,bones:save.bones+bones,essence:save.essence+essence,shards:(save.shards||0)+shards,
   titans:{attempts:state.attempts+1,clears:{...state.clears,[biome.id]:state.clears[biome.id]+(victory?1:0)},
    lastWinDay:victory?{...state.lastWinDay,[biome.id]:todayKey(now)}:state.lastWinDay}};
- return {ok:true,victory,firstClear:victory&&wasFirst,phases,cleared,threat,cost,biome,reward:{bones,essence,shards},save:next};
+ return {ok:true,victory,firstClear:victory&&wasFirst,phases,cleared,threat,cost,biome,reward:{bones,essence,shards},save:recordCompanionDeed(next,{kind:victory?'titans':null,sourceId:biome.id+':'+todayKey(now),target:biome.name,crew:save.formation||save.active,at:now})};
 }

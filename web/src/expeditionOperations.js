@@ -1,8 +1,10 @@
+import {regionalModifier,settleRegionalCondition} from "./regionalConditions.js";
+import {recordCompanionDeed} from "./companionChronicle.js";
 import {ancientEvidenceAfterExtraction} from './ancientEvidence.js';
 import {missionAwayIds} from "./sanctuaryMissions.js";
 import {freshOperations,normalizeOperations,freshResearchArchive,normalizeResearchArchive} from "./operationState.js";
 import {normalizeChallengeExpeditions} from "./challengeExpeditionState.js";
-import {speciesForDino} from "./game.js";
+import {speciesForDino,biomes as defaultBiomes,encounters as defaultEncounters} from "./game.js";
 import {isPrimeActive} from "./growth.js";
 import {setBonusesForItems} from "./equipmentSets.js";
 export {freshOperations,normalizeOperations,freshResearchArchive,normalizeResearchArchive} from "./operationState.js";
@@ -73,6 +75,10 @@ function chooseBiome(config,biomes,encounters,stage){
  const biome=biomes.find(x=>x.id===config.biomeId);if(!biome)return null;
  const candidates=encounters.filter(e=>e.biome===biomes.indexOf(biome)&&e.global<=stage);return candidates.length?{biome,candidates}:null;
 }
+export function operationRareChance(save,{supply="none",typeId="survey",rareBonus=0}={}){
+ const biology=Math.max(0,Math.min(3,Number(save.researchArchive?.projects?.biology)||0));
+ return Math.max(0,Math.min(.42,(supply==="survey"?.28:.08)+biology*.035+(typeId==="recover"?.1:0)+rareBonus));
+}
 export function operationReview(save,config,{biomes,encounters}){
  const challenge=config.challengeId?challengeById(config.challengeId):null;
  if(config.challengeId&&!challenge)return {ok:false,reason:"Choose a valid challenge expedition."};
@@ -80,19 +86,21 @@ export function operationReview(save,config,{biomes,encounters}){
  const crew=eligibleDinos(save,config.crew);if(!crew.ok)return crew;
  const type=OPERATION_TYPES.find(x=>x.id===(challenge?.typeId||config.typeId));if(!type)return {ok:false,reason:"Choose an operation type."};
  if(type.id==="deep-route"&&(save.researchArchive?.projects?.logistics||0)<1)return {ok:false,reason:"Logistics research level 1 unlocks Deep Routes."};
- const modifier=OPERATION_MODIFIERS.find(x=>x.id===(challenge?.modifierId||config.modifierId||"none"));if(!modifier)return {ok:false,reason:"Choose a route condition."};
+ const region=chooseBiome(config,biomes,encounters,save.stage);if(!region)return {ok:false,reason:"This region is beyond your cleared frontier."};
+ if(challenge&&config.modifierId==="regional-weather")return {ok:false,reason:"Regional weather cannot be combined with a Challenge expedition."};
+ const modifier=!challenge&&config.modifierId==="regional-weather"?regionalModifier(save,region.biome.id):OPERATION_MODIFIERS.find(x=>x.id===(challenge?.modifierId||config.modifierId||"none"));if(!modifier)return {ok:false,reason:"Choose a route condition."};
  if(modifier.id==="guardian-presence"&&(save.researchArchive?.projects?.["guardian-studies"]||0)<1)return {ok:false,reason:"Guardian Studies level 1 reveals this route condition."};
  if(modifier.id==="prime-territory"&&(save.researchArchive?.projects?.["ancient-studies"]||0)<2)return {ok:false,reason:"Ancient Studies level 2 reveals Prime Territory."};
- const region=chooseBiome(config,biomes,encounters,save.stage);if(!region)return {ok:false,reason:"This region is beyond your cleared frontier."};
  if(type.id==="ancient-trail"&&(save.researchArchive?.projects?.["ancient-studies"]||0)<1)return {ok:false,reason:"Ancient Studies level 1 unlocks Ancient Trails."};
  const craftsmanship=save.researchArchive?.projects?.craftsmanship||0;
  if(!challenge&&config.supply==="field"&&craftsmanship<1)return {ok:false,reason:"Craftsmanship level 1 unlocks the full field kit."};
  const kitDiscount=craftsmanship>=2?1:0;
  const supply=challenge?"none":config.supply||"none",kitCosts={none:{herbs:0,stones:0},ration:{herbs:Math.max(1,2-kitDiscount),stones:0},survey:{herbs:0,stones:Math.max(1,2-kitDiscount)},field:{herbs:1,stones:1}}[supply];if(!kitCosts)return {ok:false,reason:"Choose a valid supply kit."};
  const costs={herbs:kitCosts.herbs+modifier.herbs,stones:kitCosts.stones+modifier.stones};
- if(costs.herbs>(save.idle?.herbs||0)||costs.stones>(save.idle?.stones||0))return {ok:false,reason:"Collect more Herbs or Stone before preparing that kit."};
+ if(costs.herbs>(save.idle?.herbs||0)||costs.stones>(save.idle?.stones||0))return {ok:false,reason:"Collect the Herbs or Stone required by this route and kit."};
  const digest=loadoutDigest(save,config.crew),ruleError=challengeRuleError(challenge,crew.members,digest.snapshot);if(ruleError)return {ok:false,reason:ruleError};
- const challengeId=challenge?.id||null,token=hash(JSON.stringify({type:type.id,biome:region.biome.id,modifier:modifier.id,supply,crew:config.crew,challengeId,loadout:digest.token,stage:save.stage,herbs:save.idle?.herbs||0,stones:save.idle?.stones||0,nextId:save.operations?.nextId||1})).toString(36);
+ const challengeId=challenge?.id||null,token=hash(JSON.stringify({type:type.id,biome:region.biome.id,modifier:modifier.id,supply,crew:config.crew,challengeId,...(modifier.weather?{weather:modifier.weather}:{}),loadout:digest.token,stage:save.stage,herbs:save.idle?.herbs||0,stones:save.idle?.stones||0,nextId:save.operations?.nextId||1})).toString(36);
+ const rareChance=operationRareChance(save,{supply,typeId:type.id,rareBonus:modifier.rareBonus||0});
  const count=type.nodes,seed=challenge?hash(`primalbound-challenge-v1:${challengeId}:${region.biome.id}:${save.stage}`):hash(token+":"+(save.operations?.nextId||1)),rewards=[];
  const baseMin=Math.round((18+Math.sqrt(save.stage)*2)*type.reward*modifier.reward),baseMax=baseMin+Math.max(5,Math.round(baseMin*.18));
  const latestTier=Math.max(...region.candidates.map(e=>e.tier||1));
@@ -102,43 +110,50 @@ export function operationReview(save,config,{biomes,encounters}){
   if(i===count-1&&count>3){const threats=candidates.filter(x=>x.boss||x.finalGuardian);if(threats.length)pool=threats;}
   const encounter={...pool[Math.floor(randomAt(seed,i+11)*pool.length)]};
   const bones=baseMin+Math.floor(roll*(baseMax-baseMin+1));
-  const biology=save.researchArchive?.projects?.biology||0,rare=randomAt(seed,i+21)<Math.min(.42,(supply==="survey"?.28:.08)+biology*.035+(type.id==="recover"?.1:0));
+  const rare=randomAt(seed,i+21)<rareChance;
   const fossilPiece=rare?"rare-specimen":["skull","vertebra","limb"][Math.floor(randomAt(seed,i+31)*3)];
   const fossilSpecies=encounter.creature;
   encounter.power=Math.max(1,Math.round(encounter.power*type.modifier*modifier.power*(supply==="field"?.94:1)));
   if(type.id==="ancient-trail"&&i===count-1){const specimen=speciesForDino({id:encounter.creature})?.name||"Ancient",name=(encounter.mutation?"Mutant ":"")+specimen+" Trail Warden";encounter.name=name;encounter.enemy=name;encounter.boss=true;encounter.finalGuardian=true;encounter.power=Math.round(encounter.power*1.35);}
   rewards.push({bones,fossil:{speciesId:fossilSpecies,piece:fossilPiece},encounter});
  }
- return {ok:true,review:{token,type,biome:region.biome,modifier,supply,costs,nodes:rewards,baseMin,baseMax,crew:[...config.crew],snapshot:digest.snapshot,stage:save.stage,challengeId,challengeSeed:challenge?seed:null}};
+ return JSON.parse(JSON.stringify({ok:true,review:{token,type,biome:region.biome,modifier,weather:modifier.weather||null,rareChance,supply,costs,nodes:rewards,baseMin,baseMax,crew:[...config.crew],snapshot:digest.snapshot,stage:save.stage,challengeId,challengeSeed:challenge?seed:null}}));
 }
 export function dispatchOperation(save,review,now=Date.now()){
  if(!review?.ok||!review.review)return {ok:false,reason:"Review the operation before dispatch."};
  if(save.operations?.active)return {ok:false,reason:"Finish or extract your current operation first."};
+ if(!Number.isSafeInteger(now)||now<0)return {ok:false,reason:"Invalid operation clock."};
+ const planned=review.review,canonical=operationReview(save,{typeId:planned.type?.id,biomeId:planned.biome?.id,modifierId:planned.modifier?.id,supply:planned.supply,crew:planned.crew,challengeId:planned.challengeId||null},{biomes:defaultBiomes,encounters:defaultEncounters});
+ if(!canonical.ok)return {...canonical,reason:canonical.reason+" Review the operation again."};
+ if(JSON.stringify(canonical.review)!==JSON.stringify(planned))return {ok:false,reason:"Your operation terms changed. Review the operation again."};
+ review=canonical;
+
  const check=loadoutDigest(save,review.review.crew);
  const challengeId=review.review.challengeId||null,challenge=challengeById(challengeId);
  if(challengeId&&!challenge)return {ok:false,reason:"Choose a valid challenge expedition."};
- const expected=hash(JSON.stringify({type:review.review.type.id,biome:review.review.biome.id,modifier:review.review.modifier.id,supply:review.review.supply,crew:review.review.crew,challengeId,loadout:check.token,stage:save.stage,herbs:save.idle?.herbs||0,stones:save.idle?.stones||0,nextId:save.operations?.nextId||1})).toString(36);
- if(expected!==review.review.token)return {ok:false,reason:"Your crew, supplies or frontier changed. Review the operation again."};
  const validated=eligibleDinos(save,review.review.crew);if(!validated.ok)return validated;
  if(challenge&&(save.stage<challenge.minStage||challengeRuleError(challenge,validated.members,check.snapshot)))return {ok:false,reason:"The challenge requirements changed. Review the operation again."};
  const costs=review.review.costs;if(costs.herbs>(save.idle?.herbs||0)||costs.stones>(save.idle?.stones||0))return {ok:false,reason:"The selected supplies are no longer available."};
  const id="operation-"+Math.max(1,Math.floor(Number(save.operations?.nextId)||1));
- const active={id,token:review.review.token,typeId:review.review.type.id,typeName:review.review.type.name,biomeId:review.review.biome.id,biomeName:review.review.biome.name,modifierId:review.review.modifier.id,modifierName:review.review.modifier.name,supply:review.review.supply,crew:[...review.review.crew],snapshot:review.review.snapshot,nodes:review.review.nodes.map((x,i)=>({...x,index:i+1,cleared:false})),cleared:0,cargo:[],status:"active",nodeStarted:false,startedAt:now,...(challenge?{challengeId:challenge.id,challengeSeed:review.review.challengeSeed}:{})};
+ const active=JSON.parse(JSON.stringify({id,token:review.review.token,typeId:review.review.type.id,typeName:review.review.type.name,biomeId:review.review.biome.id,biomeName:review.review.biome.name,modifierId:review.review.modifier.id,modifierName:review.review.modifier.name,supply:review.review.supply,crew:[...review.review.crew],snapshot:review.review.snapshot,nodes:review.review.nodes.map((x,i)=>({...x,index:i+1,cleared:false})),cleared:0,cargo:[],status:"active",nodeStarted:false,startedAt:now,...(review.review.weather?{weather:review.review.weather,rareChance:review.review.rareChance}:{}),...(challenge?{challengeId:challenge.id,challengeSeed:review.review.challengeSeed}:{})}));
  const challengeProgress=normalizeChallengeExpeditions(save.challengeExpeditions);if(challenge)challengeProgress.records[challenge.id].attempts=Math.min(1000000,challengeProgress.records[challenge.id].attempts+1);
  return {ok:true,save:{...save,...(challenge?{challengeExpeditions:challengeProgress}:{}),operations:{...freshOperations(),...(save.operations||{}),nextId:Number(id.split("-").at(-1))+1,active,history:save.operations?.history||[]},idle:{...save.idle,herbs:(save.idle?.herbs||0)-costs.herbs,stones:(save.idle?.stones||0)-costs.stones}}};
 }
-export function startOperationNode(save,id){const op=save.operations?.active;if(!op||op.id!==id||op.status!=="active"||op.nodeStarted||op.cleared>=op.nodes.length)return {ok:false,reason:"This operation node is not ready."};return {ok:true,save:{...save,operations:{...save.operations,active:{...op,nodeStarted:true}}},encounter:op.nodes[op.cleared].encounter,snapshot:op.snapshot};}
-export function resolveOperationNode(save,id,victory){const op=save.operations?.active;if(!op||op.id!==id||!op.nodeStarted)return {ok:false,reason:"Operation state changed. The result was not applied."};const node=op.nodes[op.cleared];if(!node)return {ok:false,reason:"No operation node remains."};const cargo=victory?[...op.cargo,{bones:node.bones,fossil:node.fossil}]:op.cargo,cleared=op.cleared+(victory?1:0),status=victory&&cleared===op.nodes.length?"ready":victory?"active":"interrupted";const updated={...op,cleared,cargo,status,nodeStarted:false};return {ok:true,save:{...save,operations:{...save.operations,active:updated}}};}
+export function startOperationNode(save,id){const op=save.operations?.active;if(!op||op.id!==id||op.status!=="active"||op.nodeStarted||op.cleared>=op.nodes.length)return {ok:false,reason:"This operation node is not ready."};const weather=settleRegionalCondition(save,op);if(!weather.ok)return weather;return {ok:true,save:{...save,operations:{...save.operations,active:{...op,nodeStarted:true}}},encounter:op.nodes[op.cleared].encounter,snapshot:op.snapshot};}
+export function resolveOperationNode(save,id,victory,expectedNodeIndex,expectedToken){const op=save.operations?.active;if(!op||op.id!==id||!op.nodeStarted)return {ok:false,reason:"Operation state changed. The result was not applied."};if((expectedNodeIndex!==undefined&&expectedNodeIndex!==op.cleared)||(expectedToken!==undefined&&expectedToken!==op.token))return {ok:false,reason:"This battle belongs to an earlier operation node."};const node=op.nodes[op.cleared];if(!node)return {ok:false,reason:"No operation node remains."};const cargo=victory?[...op.cargo,{bones:node.bones,fossil:node.fossil}]:op.cargo,cleared=op.cleared+(victory?1:0),status=victory&&cleared===op.nodes.length?"ready":victory?"active":"interrupted";const updated={...op,cleared,cargo,status,nodeStarted:false};return {ok:true,save:{...save,operations:{...save.operations,active:updated}}};}
 export function extractOperation(save,id){
  const op=save.operations?.active;if(!op||op.id!==id||!["ready","active","interrupted"].includes(op.status))return {ok:false,reason:"No operation cargo is ready to extract."};if(op.nodeStarted)return {ok:false,reason:"Finish or abandon the current node before extracting."};
+ if(!Array.isArray(op.nodes)||!Array.isArray(op.cargo)||!Number.isSafeInteger(op.cleared)||op.cleared<0||op.cleared>op.nodes.length||op.cargo.length!==op.cleared||op.cargo.some(entry=>!Number.isSafeInteger(entry?.bones)||entry.bones<0||typeof entry.fossil?.speciesId!=="string"||!entry.fossil.speciesId||!FOSSIL_PIECES.includes(entry.fossil.piece)))return {ok:false,reason:"This operation has invalid frozen cargo. Nothing was collected."};
+ const regional=settleRegionalCondition(save,op);if(!regional.ok)return regional;
  const archive=normalizeResearchArchive(save.researchArchive),fossils={...archive.fossils};let fossilCount=archive.fossilCount,bonusInsight=0;const previousCount=fossilCount;
  for(const entry of op.cargo){const speciesId=entry.fossil.speciesId,record={...(fossils[speciesId]||emptyRecord())};if(!record[entry.fossil.piece]){record[entry.fossil.piece]=1;fossilCount++;if(!fossils[speciesId])bonusInsight+=2;if(FOSSIL_PIECES.every(piece=>record[piece]))bonusInsight+=3;}else{record[entry.fossil.piece]++;bonusInsight++;}fossils[speciesId]=record;}
  for(const [at,reward] of [[5,2],[15,5],[30,10],[60,20]])if(previousCount<at&&fossilCount>=at)bonusInsight+=reward;
  const bones=op.cargo.reduce((n,x)=>n+x.bones,0),challenge=challengeById(op.challengeId),challengeCleared=!!challenge&&op.cleared===op.nodes.length,history=[...(save.operations.history||[]),{id:op.id,typeId:op.typeId,biomeId:op.biomeId,modifierId:op.modifierId,cleared:op.cleared,total:op.nodes.length,bones,...(challenge?{challengeId:challenge.id,challengeCleared}:{}),finishedAt:Date.now()}].slice(-20);
  const challengeProgress=normalizeChallengeExpeditions(save.challengeExpeditions);if(challenge){const record=challengeProgress.records[challenge.id];record.bestCleared=Math.max(record.bestCleared,Math.min(5,op.cleared));record.cleared=record.cleared||challengeCleared;}
+ if(!Number.isSafeInteger(save.bones)||save.bones<0||!Number.isSafeInteger(bones)||!Number.isSafeInteger(save.bones+bones)||!Number.isSafeInteger(archive.insight+bonusInsight)||archive.insight+bonusInsight>999999)return {ok:false,reason:"Your field rewards are still held. Make room in Bones or Research Insight before collecting."};
  const primeRoute=op.typeId==="ancient-trail"&&op.modifierId==="prime-territory"&&op.nodes.length===5&&op.cleared===op.nodes.length;
  const primeTerritoryAncientTrailClears=Math.min(999999,Math.max(0,Math.floor(Number(save.operations?.primeTerritoryAncientTrailClears)||0))+(primeRoute?1:0));
- return {ok:true,rewards:{bones,fossils:op.cargo.length,insight:bonusInsight,...(challenge?{challenge:{id:challenge.id,name:challenge.name,medal:challenge.medal,cleared:challengeCleared}}:{})},save:{...save,ancientHunts:ancientEvidenceAfterExtraction(save,op),...(challenge?{challengeExpeditions:challengeProgress}:{}),bones:(save.bones||0)+bones,researchArchive:{...archive,insight:archive.insight+bonusInsight,fossils,fossilCount},operations:{...save.operations,active:null,history,primeTerritoryAncientTrailClears}}};
+ return {ok:true,rewards:{bones,fossils:op.cargo.length,insight:bonusInsight,...(challenge?{challenge:{id:challenge.id,name:challenge.name,medal:challenge.medal,cleared:challengeCleared}}:{})},save:recordCompanionDeed({...save,regionalConditions:regional.state,ancientHunts:ancientEvidenceAfterExtraction(save,op),...(challenge?{challengeExpeditions:challengeProgress}:{}),bones:(save.bones||0)+bones,researchArchive:{...archive,insight:archive.insight+bonusInsight,fossils,fossilCount},operations:{...save.operations,active:null,history,primeTerritoryAncientTrailClears}},{kind:op.cleared===op.nodes.length?'routes':null,sourceId:op.id,target:(op.typeName||op.typeId)+' · '+(op.biomeName||op.biomeId),crew:op.crew,at:history.at(-1).finishedAt})};
 }
 export function researchProject(save,id){const branch=RESEARCH_BRANCHES.find(x=>x.id===id);if(!branch)return {ok:false,reason:"Unknown research project."};const archive=normalizeResearchArchive(save.researchArchive),level=archive.projects[id]||0;if(level>=branch.costs.length)return {ok:false,reason:"This research project is complete."};const cost=branch.costs[level];if(archive.insight<cost)return {ok:false,reason:"Collect more Research Insight from operations and fossil milestones."};return {ok:true,level:level+1,save:{...save,researchArchive:{...archive,insight:archive.insight-cost,projects:{...archive.projects,[id]:level+1}}}};}
 export const fossilPieces=FOSSIL_PIECES;

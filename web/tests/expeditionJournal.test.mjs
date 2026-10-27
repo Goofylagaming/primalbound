@@ -83,7 +83,7 @@ test('Ancient trophy records require collected clears and route to the exact Hun
  const s=rich(),id=ANCIENT_HUNTS[2].id;s.ancientHunts.records[id].clears=1;
  const target={section:'trophies',id:'ancient:'+id};assert.equal(expeditionJournal(s,now).records.find(r=>r.section===target.section&&r.id===target.id).status,'recorded');
  assert.deepEqual(resolveJournalDestination(s,target,now),{tab:'operations',view:'ancients',huntId:id});
- assert.equal(expeditionJournal({...s,ancientHunts:undefined},now).sections.find(s=>s.id==='trophies').recorded,0);
+ assert.equal(expeditionJournal({...s,ancientHunts:undefined},now).records.filter(r=>r.section==='trophies'&&r.id.startsWith('ancient:')&&r.status==='recorded').length,0);
 });
 test('caller-supplied destinations, stages and unknown IDs cannot change a resolved route',()=>{
  const s=rich();assert.equal(resolveJournalDestination(s,{section:'bad',id:'rex'},now),null);assert.equal(resolveJournalDestination(s,null,now),null);
@@ -106,4 +106,10 @@ test('completed field operations and dungeon runs stay pending until their origi
  for(let floor=0;floor<5;floor++){const run=s.dungeons.active,started=startDungeonFloor(s,runId);assert.equal(started.ok,true,started.reason);const battle=createDungeonBattle(run);const result=resolveDungeonFloor(started.save,runId,floor,{...battle,ended:true,victory:true,enemyHP:0});assert.equal(result.ok,true,result.reason);s=result.save;}
  const held=JSON.stringify(s),cargo=expeditionJournal(s,now).ready.find(r=>r.id==='dungeon:'+runId);assert.equal(cargo.title,DUNGEONS[0].name);assert.equal(cargo.status,'ready');assert.deepEqual(resolveJournalDestination(s,cargo,now),{tab:'dungeons'});assert.equal(JSON.stringify(s),held);
  const claimed=collectDungeonRun(s,runId,now);assert.equal(claimed.ok,true,claimed.reason);assert.equal(resolveJournalDestination(claimed.save,cargo,now),null);
+});
+
+test('individual profile destinations are rechecked against the currently owned species members',()=>{
+ const s=newSave(now),target={section:'creatures',id:'rex',individualId:'rex'};assert.deepEqual(resolveJournalDestination(s,target,now),{tab:'roster',profileId:'rex'});
+ assert.equal(resolveJournalDestination(s,{...target,individualId:'tri'},now),null);assert.equal(resolveJournalDestination(s,{...target,individualId:'ghost'},now),null);
+ s.dinos.find(d=>d.id==='rex').owned=false;assert.equal(resolveJournalDestination(s,target,now),null);assert.equal(s.stage,1);
 });

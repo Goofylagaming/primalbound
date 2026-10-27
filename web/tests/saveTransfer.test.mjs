@@ -31,7 +31,7 @@ test("a save from a newer game is rejected before restore or clamping",()=>{
 test("malformed save format versions are rejected while versionless legacy saves remain readable",()=>{
  for(const version of [null,"7",-1,1.5])assert.throws(()=>inspectSaveImport({...newSave(),version}),error=>error.code==="INVALID_SAVE_VERSION");
  const legacy=newSave();delete legacy.version;
- assert.equal(inspectSaveImport(legacy).restored.version,16);
+ assert.equal(inspectSaveImport(legacy).restored.version,SAVE_FORMAT_VERSION);
 });
 test("import backs up previous device save and persists restored data across reload",async()=>{
  const storage=new MemoryStorage(),key="primalbound-independent-v2";

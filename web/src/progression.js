@@ -1,3 +1,4 @@
+import {recordCompanionDeed} from "./companionChronicle.js";
 import {missionAwayIds,missionPartyConflict} from "./sanctuaryMissions.js";
 import {hasMutantLootCapacity} from "./equipmentCatalog.js";
 /** Client-side progression for the browser prototype. The eventual multiplayer backend must revalidate rewards. */
@@ -38,7 +39,7 @@ export function repeatStage(save,encounter,runs,now=Date.now()){
  if(!hasMutantLootCapacity(save,encounter,runs))return {ok:false,reason:"Free "+runs+" gear slots before sweeping this mutant guardian. No stamina was spent."};
  const stamina=spendStamina(save.stamina,runs,now);
  if(!stamina)return {ok:false,reason:"Not enough stamina. Regenerates 1 every "+STAMINA_REGEN_MS/60000+" minutes."};
- return {ok:true,save:{...save,stamina,wins:save.wins+runs,bones:save.bones+encounter.reward*runs,essence:save.essence+encounter.essence*runs},reward:{runs,bones:encounter.reward*runs,essence:encounter.essence*runs,staminaUsed:runs}};
+ return {ok:true,save:recordCompanionDeed({...save,stamina,wins:save.wins+runs,bones:save.bones+encounter.reward*runs,essence:save.essence+encounter.essence*runs},{kind:'sweeps',sourceId:encounter.global+':'+(save.wins+runs),target:encounter.enemy||encounter.name||'Campaign sweep',crew:save.formation||save.active,amount:runs,at:now}),reward:{runs,bones:encounter.reward*runs,essence:encounter.essence*runs,staminaUsed:runs}};
 }
 export function canAutoAdvance(wonGlobal,next,packPower,enabled){
  return !!enabled&&!!next&&Number.isFinite(packPower)&&Number.isFinite(wonGlobal)&&

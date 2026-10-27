@@ -1,3 +1,4 @@
+import {recordCompanionDeed} from "./companionChronicle.js";
 /** Reserve-companion assignments. Client-side save rules, not multiplayer authority.
  * Edition-one durations/rewards are immutable so an in-flight job keeps its terms.
  */
@@ -117,6 +118,6 @@ export function collectMissions(save,selection,now=Date.now()){
   if(!Number.isFinite(balance)||balance<0||balance+value>Number.MAX_SAFE_INTEGER)return {ok:false,reason:'Invalid resource balance. No rewards or companions were changed.'};
  }
  const routes={...state.routes};for(const job of jobs)routes[job.missionId]=Math.min(1000000,(routes[job.missionId]||0)+1);
- return {ok:true,count:jobs.length,reward,save:{...save,bones:save.bones+reward.bones,idle:{...save.idle,herbs:save.idle.herbs+reward.herbs,stones:save.idle.stones+reward.stones},
-  missions:{...state,routes,completed:Math.min(1000000,state.completed+jobs.length),active:state.active.filter(j=>!ids.includes(j.id))}}};
+ return {ok:true,count:jobs.length,reward,save:jobs.reduce((current,job)=>recordCompanionDeed(current,{kind:'missions',sourceId:job.id,target:catalogue.get(job.missionId).name,crew:job.members,at:now}),{...save,bones:save.bones+reward.bones,idle:{...save.idle,herbs:save.idle.herbs+reward.herbs,stones:save.idle.stones+reward.stones},
+  missions:{...state,routes,completed:Math.min(1000000,state.completed+jobs.length),active:state.active.filter(j=>!ids.includes(j.id))}})};
 }

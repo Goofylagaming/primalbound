@@ -1,4 +1,4 @@
-import React,{useEffect,useMemo,useState} from 'react';
+import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {Hammer,Lock,FlaskConical,Shield,Swords,Star,Search,Pin,Leaf,Coins,Mountain,Clock3,Check,ArrowRight,ArrowUpRight,Info} from 'lucide-react';
 import {RECIPES,CRAFT_QUANTITIES,craftingReviewKey,normalizeWorkshop,workshopQueueSlots} from './craftingState.js';
 import {RECIPE_CATEGORIES,recipeBook,craftingPlan} from './workshopPlanner.js';
@@ -8,7 +8,9 @@ const number=n=>Math.floor(n||0).toLocaleString('en-AU');
 const materialIcons={bones:Coins,herbs:Leaf,stones:Mountain,insight:FlaskConical};
 const kindIcons={fang:Swords,hide:Shield,relic:Star,tonic:FlaskConical,upgrade:Hammer};
 
-export default function WorkshopRecipeBook({save,now,recipeId,quantity,onRecipe,onQuantity,onQueue,onGoal,onSource,onCollect}){
+export default function WorkshopRecipeBook({save,now,recipeId,quantity,onRecipe,onQuantity,onQueue,onGoal,onSource,onCollect,focusRecipe=null}){
+ const detailRef=useRef(null);
+ useEffect(()=>{if(focusRecipe&&focusRecipe===recipeId){detailRef.current?.scrollIntoView({block:'start'});detailRef.current?.focus({preventScroll:true});}},[focusRecipe,recipeId]);
  const [search,setSearch]=useState(''),[category,setCategory]=useState('all'),[status,setStatus]=useState('all'),[review,setReview]=useState(null);
  const plan=useMemo(()=>craftingPlan(save,recipeId,quantity,now),[save,recipeId,quantity,now]);
  const rows=useMemo(()=>recipeBook(save,{search,category,status},now),[save,search,category,status,now]);
@@ -29,7 +31,7 @@ export default function WorkshopRecipeBook({save,now,recipeId,quantity,onRecipe,
    {!rows.length&&<div className="wp-empty"><p>No matching recipes.</p><button type="button" className="op-button" onClick={()=>{setSearch('');setCategory('all');setStatus('all');}}>Reset recipe filters</button></div>}
    {next&&<div className="wp-next"><Star size={15}/><span>Next locked recipe: <b>{next.recipe.name}</b> · Crafting {next.recipe.level}, {next.gear?'Clear stage ':'Stage '}{next.recipe.stage}</span><button type="button" onClick={()=>onRecipe(next.recipe.id)}>Preview</button></div>}
   </section>
-  <section className="cs-panel cs-recipe-detail wp-detail" aria-label="Crafting recipe details">
+  <section ref={detailRef} tabIndex={-1} className="cs-panel cs-recipe-detail wp-detail" aria-label="Crafting recipe details">
    <div className="cs-recipe-title"><div><span className="op-kicker">{gear?`${gear.rarity.toUpperCase()} ${RECIPE_CATEGORIES.find(c=>c.id===gear.slot)?.label.toUpperCase()}`:recipe.output==='tonic'?'CONSUMABLE':'CAMP UPGRADE'}</span><h3>{recipe.name}</h3></div><span>Crafting {recipe.level} · {gear?'Clear stage ':'Stage '}{recipe.stage}</span></div><p>{recipe.description}</p>
    {gear&&<div className="wp-gear-stats"><span><Swords size={16}/><b>{stats.attack}</b> Attack</span><span><Shield size={16}/><b>{stats.hp}</b> Health</span><small>Level 1 output · no equipment is replaced automatically</small></div>}
    <div className="wp-batch"><label>Batch size<select aria-label="Crafting batch size" value={quantity} onChange={e=>{onQuantity(Number(e.target.value));setReview(null);}}>{CRAFT_QUANTITIES.map(n=><option value={n} key={n}>{n} × items</option>)}</select></label><button type="button" className="op-button" disabled={!plan.largest} onClick={()=>{onQuantity(plan.largest);setReview(null);}}>Largest ready batch{plan.largest?` · ${plan.largest}×`:''}</button></div>

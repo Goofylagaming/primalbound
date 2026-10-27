@@ -2,3 +2,5 @@
 @media(max-width:1000px){.ej-overview-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ej-navigation button{flex:1 1 150px;justify-content:space-between}}@media(max-width:650px){.ej-index-grid,.ej-records{grid-template-columns:1fr}.ej-heading h1{font-size:28px}.ej-heading>svg{display:none}.ej-navigation button{flex-basis:130px}.ej-filters>label{width:100%}.ej-filters select{flex:1}.ej-overview-stats>div,.ej-overview-stats>button{padding:15px}}
 
 .journal-focus-target{scroll-margin-top:135px}
+
+.ej-individuals{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.ej-individuals button{padding:8px;border:1px solid #61794d;background:#263f2b;color:#d4e0b9;border-radius:5px;font-size:11px;min-height:40px}

@@ -1,3 +1,4 @@
+import {SAVE_FORMAT_VERSION} from '../src/saveVersion.js';
 import test from "node:test";
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
@@ -31,7 +32,7 @@ test("all thirty routes have five fixed, species-backed fights and guardian mech
 
 test("format 14 migration preserves historical clears, resources and best floors",()=>{
  const old={...trained(5601),version:14,bones:731,shards:89,dungeons:{runs:2000006,clears:{[id]:2000002,unknown:9},best:{[id]:4,unknown:5}}},loaded=restore(old,now);
- assert.equal(loaded.version,16);assert.equal(loaded.stage,5601);assert.equal(loaded.bones,731);assert.equal(loaded.shards,89);assert.equal(loaded.dungeons.runs,2000006);assert.equal(loaded.dungeons.clears[id],2000002);assert.equal(loaded.dungeons.best[id],4);assert.equal(loaded.dungeons.clears.unknown,undefined);assert.equal(loaded.dungeons.active,null);assert.equal(validateCloudSave(loaded),null);
+ assert.equal(loaded.version,SAVE_FORMAT_VERSION);assert.equal(loaded.stage,5601);assert.equal(loaded.bones,731);assert.equal(loaded.shards,89);assert.equal(loaded.dungeons.runs,2000006);assert.equal(loaded.dungeons.clears[id],2000002);assert.equal(loaded.dungeons.best[id],4);assert.equal(loaded.dungeons.clears.unknown,undefined);assert.equal(loaded.dungeons.active,null);assert.equal(validateCloudSave(loaded),null);
 });
 
 test("entry rejects locks, away or duplicate crew, low stamina, stale equipment and duplicate dispatch",()=>{
@@ -117,7 +118,7 @@ test("all thirty five-floor routes can be completed in actual combat within the 
   const save=newSave(now);save.stage=dungeon.minStage;const level=Math.min(100,Math.max(10,Math.ceil(dungeon.minStage/5)));
   save.formation=dungeon.minStage>=120?["tri","rex","spino"]:["tri","rex","raptor"];
   save.dinos=save.dinos.map(d=>({...d,owned:save.formation.includes(d.id)||d.owned,level,atk:d.atk+(level-1)*6,hp:d.hp+(level-1)*35,prime:level===100,primeGrowth:0}));
-  for(const dinoId of save.formation){save.inventory.equipped[dinoId]={};for(const slot of ["fang","hide","relic"]){const eligible=EQUIPMENT.filter(g=>!g.setId&&g.slot===slot&&g.unlock<=save.stage-1),gear=eligible.sort((a,b)=>(b.attack+b.hp*.1)-(a.attack+a.hp*.1))[0];const uid=dinoId+"-"+slot;save.inventory.items.push({uid,baseId:gear.id,level:dungeon.tier>=2?5:3});save.inventory.equipped[dinoId][slot]=uid;}}
+  for(const dinoId of save.formation){save.inventory.equipped[dinoId]={};for(const slot of ["fang","hide","relic"]){const eligible=EQUIPMENT.filter(g=>!g.setId&&!g.ancientId&&g.slot===slot&&g.unlock<=save.stage-1),gear=eligible.sort((a,b)=>(b.attack+b.hp*.1)-(a.attack+a.hp*.1))[0];const uid=dinoId+"-"+slot;save.inventory.items.push({uid,baseId:gear.id,level:dungeon.tier>=2?5:3});save.inventory.equipped[dinoId][slot]=uid;}}
   for(let seed=1;seed<=10;seed++){
    let current=enter(save,dungeon.id),randomSeed=seed;
    for(let floor=0;floor<5;floor++){const run=current.dungeons.active,started=startDungeonFloor(current,run.id);let battle=createDungeonBattle(run);while(!battle.ended&&battle.turn<80)battle=advanceBattle(battle,run.encounters[floor],()=>{randomSeed=(Math.imul(randomSeed,1664525)+1013904223)>>>0;return randomSeed/4294967296;});assert.equal(battle.victory,true,`${dungeon.name}, floor ${floor+1}, seed ${seed} must be beatable with prepared gear and no extra growth`);current=resolveDungeonFloor(started.save,run.id,floor,battle).save;}

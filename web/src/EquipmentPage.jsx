@@ -15,7 +15,7 @@ import SpeciesArtwork from "./SpeciesArtwork.jsx";
 import {creatureArtworkSources} from "./creatureArtwork.js";
 
 function DinoArt({id,name}){const [broken,setBroken]=useState(false);const image=creatureArtworkSources(id,art);return <div className="gear-dino-portrait">{image&&!broken?<SpeciesArtwork id={id} name={name} onError={()=>setBroken(true)}/>:<span>🦖</span>}</div>}
-export default function EquipmentPage({save,onEquip,onAutoEquip,onUnequip,onUpgrade,onSalvage,onSetLock,onFindBoss,onNavigate}){
+export default function EquipmentPage({save,onEquip,onAutoEquip,onUnequip,onUpgrade,onSalvage,onSetLock,onFindBoss,onNavigate,onOpenWorkshop}){
  const [dinoId,setDinoId]=useState(save.active?.[0]||"rex");
  const [loadoutId,setLoadoutId]=useState("active");
  const [reserveQuery,setReserveQuery]=useState("");
@@ -56,7 +56,7 @@ export default function EquipmentPage({save,onEquip,onAutoEquip,onUnequip,onUpgr
  },[save.inventory,slot,sort,setFilter,query]);
  return <div className="equipment-page">
   <div className="page-title"><span>YOUR ARMOURY · COLLECTION</span><h1>EQUIPMENT & INVENTORY</h1><p>Find gear in the wild, repeat cleared stages for loot, upgrade equipment and customise your dinosaurs. Break down unwanted gear to free space and recover Bones and Stone.</p></div>
-  <details className="gear-quick-guide"><summary><BookOpen size={17}/>How to get better gear<small>4 quick steps</small></summary><div className="gear-quick-guide-grid">{GEAR_QUICK_GUIDE.map((step,index)=><article className="gear-quick-guide-step" key={step.id}><span>{index+1}</span><div><strong>{step.title}</strong><p>{step.text}</p></div></article>)}</div><div className="gear-quick-guide-actions"><button type="button" onClick={()=>onFindBoss?.(Math.min(save.stage,encounters.length))}><Swords size={14}/>FIGHT CURRENT STAGE</button><button type="button" onClick={()=>setView('sets')}><BookOpen size={14}/>OPEN SET FIELD GUIDE</button><button type="button" onClick={()=>onNavigate?.('camp')}><Pickaxe size={14}/>OPEN WORKSHOP</button><button type="button" onClick={()=>setView('inventory')}><Backpack size={14}/>VIEW INVENTORY</button></div></details>
+  <details className="gear-quick-guide"><summary><BookOpen size={17}/>How to get better gear<small>{GEAR_QUICK_GUIDE.length} quick steps</small></summary><div className="gear-quick-guide-grid">{GEAR_QUICK_GUIDE.map((step,index)=><article className="gear-quick-guide-step" key={step.id}><span>{index+1}</span><div><strong>{step.title}</strong><p>{step.text}</p></div></article>)}</div><div className="gear-quick-guide-actions"><button type="button" onClick={()=>onFindBoss?.(Math.min(save.stage,encounters.length))}><Swords size={14}/>FIGHT CURRENT STAGE</button><button type="button" onClick={()=>setView('sets')}><BookOpen size={14}/>OPEN SET FIELD GUIDE</button><button type="button" onClick={()=>onOpenWorkshop?.()}><Pickaxe size={14}/>OPEN WORKSHOP</button><button type="button" onClick={()=>setView('inventory')}><Backpack size={14}/>VIEW INVENTORY</button></div></details>
   <section className="gear-dashboard">
    <div><Backpack size={22}/><strong>{save.inventory?.items.length||0}/{inventoryCapacity(save)}</strong><small>ITEM SLOTS</small></div>
    <div><Star size={22}/><strong>{save.inventory?.items.filter(x=>gearDefinition(x.baseId)?.rarity==="Epic"||gearDefinition(x.baseId)?.rarity==="Legendary").length||0}</strong><small>RARE FINDS</small></div>

@@ -47,7 +47,7 @@ export default function CampPage({save,now,view="skills",onView,onBuild,onSelect
     </>:<>
      <section className="cs-panel cs-tonic-stock"><FlaskConical size={25}/><div><strong>{work.tonics} stored field tonic{work.tonics===1?'':'s'}</strong><small>+{BREW_AMOUNT} stamina · shared 30-minute tonic cooldown</small></div><button className="op-button" onClick={onTonic} disabled={tonicDisabled}>{energy.value>=100?'Stamina full':cooldown>0?formatWait(cooldown):'Use tonic'}</button></section>
      <CraftingQueuePanel save={save} now={now} onClaim={onClaim} onCancel={onCancel}/>
-     <WorkshopRecipeBook save={save} now={now} recipeId={recipe.id} quantity={quantity} onRecipe={setRecipeId} onQuantity={setQuantity} onQueue={onQueue} onGoal={onGoal} onCollect={onCollect} onSource={a=>{setSkill(a.skill);setNodeId(a.id);}}/>
+     <WorkshopRecipeBook focusRecipe={deepRecipe} save={save} now={now} recipeId={recipe.id} quantity={quantity} onRecipe={setRecipeId} onQuantity={setQuantity} onQueue={onQueue} onGoal={onGoal} onCollect={onCollect} onSource={a=>{setSkill(a.skill);setNodeId(a.id);}}/>
      <div className="cs-existing-upgrades"><span>Razor Claws <b>Tier {save.idle.claws}</b></span><span>Scale Guard <b>Tier {save.idle.guard}</b></span><small>Your previous camp upgrades remain active.</small></div>
     </>}
    </div>

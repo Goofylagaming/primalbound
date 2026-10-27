@@ -1,3 +1,4 @@
+import {trophyCatalog,TROPHY_CATEGORIES} from "./trophyCatalog.js";
 /** Read-only index over existing records. Opening the Journal never settles jobs or grants rewards. */
 import {species,biomes,encounters,speciesForDino} from './game.js';
 import {growthPercent} from './growth.js';
@@ -18,7 +19,7 @@ export const JOURNAL_SECTIONS=Object.freeze([
  {id:'ancients',name:'Ancient Hunts',description:'Regional evidence, preparation and collected clears.'},
  {id:'lineages',name:'Lineages',description:'Individual offspring and their recorded families.'},
  {id:'research',name:'Research',description:'Existing Outpost projects and Insight costs.'},
- {id:'trophies',name:'Trophies',description:'Collected Ancient crests, Prime records and Challenge medals.'}
+ {id:'trophies',name:'Trophies',description:'Campaign banners, collected victories and companion honours.'}
 ]);
 export const JOURNAL_PAGE_SIZE=24;
 const array=value=>Array.isArray(value)?value:[];
@@ -37,6 +38,7 @@ export function expeditionJournal(save,now=Date.now()){
   const members=owned.filter(d=>(d.speciesId||d.id)===sp.id),growth=Math.max(0,...members.map(growthPercent));
   add('creatures',sp.id,speciesLabel(sp),`${sp.role} · ${sp.diet} · ${sp.group}`,members.length?'recorded':save.stage>=sp.unlock?'available':'locked',
    {tab:'codex',search:speciesLabel(sp)},[sp.name!==speciesLabel(sp)?`Known as ${sp.name}`:null,`${members.length} owned individuals`,members.length?`Companions: ${members.map(dinoName).join(', ')}`:null,members.length?`Best natural growth: ${growth}%`:`Unlock stage ${sp.unlock}`,sp.ability]);
+  records.at(-1).individuals=members.map(d=>({id:d.id,name:dinoName(d)}));
  }
  for(const [index,region] of biomes.entries()){
   const start=(currentTier-1)*1000+index*50+1,end=start+49,done=Math.max(0,Math.min(50,cleared-start+1));
@@ -77,10 +79,7 @@ export function expeditionJournal(save,now=Date.now()){
  }
  for(const branch of RESEARCH_BRANCHES){const level=Math.min(3,integer(save.researchArchive?.projects?.[branch.id])),cost=branch.costs[level];add('research',branch.id,branch.name,`Level ${level}/3`,level===3?'recorded':integer(save.researchArchive?.insight)>=cost?'available':'in progress',
   {tab:'operations',view:'research',branchId:branch.id},[branch.description,level===3?'Research complete':`Next level: ${cost} Research Insight`]);}
- for(const hunt of ANCIENT_HUNTS){const won=integer(save.ancientHunts?.records?.[hunt.id]?.clears)>0;add('trophies','ancient:'+hunt.id,hunt.trophy,'Ancient Hunt crest',won?'recorded':'locked',{tab:'operations',view:'ancients',huntId:hunt.id},[won?'Collected trophy and relic blueprint':'Defeat the Ancient and collect its first victory.']);}
- for(const trial of PRIME_TRIALS)add('trophies','trial:'+trial.id,trial.name,'Prime Trial record',integer(save.primeTrials?.clears?.[trial.id])?'recorded':'locked',{tab:'forge'});
- for(const [index,hunt] of PRIME_FRONTIER_HUNTS.entries())add('trophies','frontier:'+hunt.id,hunt.name,'Prime Frontier trophy',integer(save.primeFrontier)&(1<<index)?'recorded':'locked',{tab:'forge'});
- for(const challenge of CHALLENGE_EXPEDITIONS)add('trophies','challenge:'+challenge.id,challenge.medal,'Challenge expedition medal',save.challengeExpeditions?.records?.[challenge.id]?.cleared===true?'recorded':'locked',{tab:'operations',view:'challenges'},[challenge.name]);
+ for(const trophy of trophyCatalog(save))add('trophies',trophy.id,trophy.title,TROPHY_CATEGORIES.find(c=>c.id===trophy.category).name,trophy.earned?'recorded':'locked',trophy.destination,[trophy.requirement,...trophy.details,trophy.earned?(trophy.category==='companions'?trophy.count+' companions earned this honour':trophy.count+' recorded completions'):null]);
  const milestones=journeyView(save),sections=JOURNAL_SECTIONS.map(section=>({...section,total:records.filter(r=>r.section===section.id).length,recorded:records.filter(r=>r.section===section.id&&r.status==='recorded').length}));
  return {records,sections,currentTier,cleared,milestones,ready:records.filter(r=>(r.section==='expeditions'||r.section==='ancients')&&r.status==='ready')};
 }
@@ -96,5 +95,7 @@ export function journalPage(index,{section='creatures',search='',status='all',ti
 export function resolveJournalDestination(save,target,now=Date.now()){
  if(!target||typeof target.section!=='string'||typeof target.id!=='string')return null;
  const record=expeditionJournal(save,now).records.find(r=>r.section===target.section&&r.id===target.id);
+ if(record&&target.individualId!==undefined)return record.section==='creatures'&&record.individuals.some(d=>d.id===target.individualId)?{tab:'roster',profileId:target.individualId}:null;
+ if(record?.section==='regions'&&target.focus==='outlook')return {tab:'operations',view:'outlooks',biomeId:record.id};
  return record?{...record.destination}:null;
 }

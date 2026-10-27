@@ -1,3 +1,4 @@
+import {recordCompanionDeed} from "./companionChronicle.js";
 import {settleStamina,spendStamina} from "./progression.js";
 import {PRIME_TRIALS} from "./primeTrials.js";
 import {normalizePrimeTrials} from "./primeTrialState.js";
@@ -107,15 +108,15 @@ export function beginPrimeFrontier(save,id,encounters,now=Date.now()){
  return {...ready,save:{...save,stamina}};
 }
 
-export function completePrimeFrontier(save,id,encounters,now=Date.now()){
+export function completePrimeFrontier(save,id,encounters,now=Date.now(),crew=save.formation||save.active){
  const hunt=PRIME_FRONTIER_HUNTS.find(item=>item.id===id);
  if(!hunt)return {ok:false,reason:"Unknown Prime Frontier Hunt."};
  const entry=primeFrontierBoard(save,encounters,now).hunts.find(item=>item.id===id);
  if(!entry?.unlocked)return {ok:false,reason:entry?.reason||"This Frontier Hunt is locked."};
  const frontier=frontierMask(save?.primeFrontier),bit=huntBit(id),firstClear=!(frontier&bit);
  const payout=firstClear?hunt.firstReward:zeroReward;
- return {ok:true,hunt,firstClear,reward:payout,save:{...save,primeFrontier:frontier|bit,
-  bones:(Number(save.bones)||0)+payout.bones,essence:(Number(save.essence)||0)+payout.essence,shards:(Number(save.shards)||0)+payout.shards}};
+ return {ok:true,hunt,firstClear,reward:payout,save:recordCompanionDeed({...save,primeFrontier:frontier|bit,
+  bones:(Number(save.bones)||0)+payout.bones,essence:(Number(save.essence)||0)+payout.essence,shards:(Number(save.shards)||0)+payout.shards},{kind:'frontier',sourceId:id+':'+now,target:hunt.name,crew,at:now})};
 }
 
 export async function launchPrimeFrontierHunt({id,save,encounters,party,lock,setBattlePreparing,setSave,setCombat,setPaused,showMessage}){
@@ -132,9 +133,9 @@ export async function launchPrimeFrontierHunt({id,save,encounters,party,lock,set
 }
 
 export function finishPrimeFrontierBattle({save,combat,progressed,encounters,setSave,setCombat,showMessage}){
- const completedAt=Date.now(),result=completePrimeFrontier(save,combat.primeFrontierId,encounters,completedAt);
+ const completedAt=Date.now(),result=completePrimeFrontier(save,combat.primeFrontierId,encounters,completedAt,progressed.units.map(u=>u.id));
  if(!result.ok){showMessage(result.reason);setCombat({...progressed,autoNext:null});return false;}
- setSave(previous=>{const latest=completePrimeFrontier(previous,combat.primeFrontierId,encounters,completedAt);return latest.ok?latest.save:previous;});
+ setSave(previous=>{const latest=completePrimeFrontier(previous,combat.primeFrontierId,encounters,completedAt,progressed.units.map(u=>u.id));return latest.ok?latest.save:previous;});
  const reward=result.reward,line=(result.firstClear?"FRONTIER TROPHY EARNED":"HUNT REPLAY · NO REWARD")+" · +"+money(reward.bones)+" Bones · +"+reward.essence+" Prime · +"+reward.shards+" Shards";
  setCombat({...progressed,feed:[...progressed.feed,line].slice(-8),autoNext:null,lootDrops:[],frontierReward:reward,frontierFirstClear:result.firstClear});
  showMessage("Prime Frontier Hunt cleared! "+line);return true;

@@ -1,3 +1,4 @@
+import {SAVE_FORMAT_VERSION} from '../src/saveVersion.js';
 import test from "node:test";
 import assert from "node:assert/strict";
 import {newSave,restore,biomes,encounters} from "../src/game.js";
@@ -11,7 +12,7 @@ function clearNodes(save,count){for(let i=0;i<count;i++){const id=save.operation
 
 test("old campaigns gain empty challenge records and completed records survive a save reload",()=>{
  const old={...newSave(1000),version:13,stage:5200,bones:23456};delete old.challengeExpeditions;
- const migrated=restore(old,2000);assert.equal(migrated.version,16);assert.equal(migrated.stage,5200);assert.equal(migrated.bones,23456);
+ const migrated=restore(old,2000);assert.equal(migrated.version,SAVE_FORMAT_VERSION);assert.equal(migrated.stage,5200);assert.equal(migrated.bones,23456);
  assert.equal(Object.values(migrated.challengeExpeditions.records).some(r=>r.attempts||r.cleared),false);
  const normalized=normalizeChallengeExpeditions({records:{"lone-tracker":{attempts:-10,bestCleared:Infinity,cleared:"yes"},unknown:{cleared:true}}});
  assert.equal(normalized.records["lone-tracker"].attempts,0);assert.equal(normalized.records["lone-tracker"].cleared,false);assert.equal(normalized.records.unknown,undefined);

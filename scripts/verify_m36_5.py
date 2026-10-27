@@ -130,6 +130,20 @@ def run_with_windows_memory_sample(command: list[str], cwd: Path, env: dict[str,
 
 
 def is_gdscript_cache_shutdown(name: str, output: str) -> bool:
+    # The full M36 World integration runner may end with Godot 4.7.2's
+    # already-known class-cache shutdown signature. Accept that *exact*
+    # signature only after the real encounter/combat pass marker, never
+    # gameplay script errors or deleted-node callback errors.
+    if name == "mini-rex-world-test" and "[Primalbound World] MINI REX M36 INTEGRATION PASS:" in output:
+        errors = [line.strip() for line in output.splitlines() if line.startswith("ERROR:")]
+        warnings = [line.strip() for line in output.splitlines() if line.startswith("WARNING:")]
+        if (
+            errors == ["ERROR: 59 resources still in use at exit (run with --verbose for details)."]
+            and warnings == ["WARNING: 62 ObjectDB instances were leaked at exit (run with `--verbose` for details)."]
+            and "SCRIPT ERROR:" not in output
+            and "FAIL:" not in output
+        ):
+            return True
     # M36.3 adds six synthesized audio streams to the M35 HUD path. Godot 4.7.2
     # reports the resulting exact class-cache shutdown count only after the
     # M35 UI pass; keep the same strict resource count and clean-error checks.

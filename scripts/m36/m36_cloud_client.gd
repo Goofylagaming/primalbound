@@ -65,7 +65,7 @@ func decode_world_save(data: Dictionary) -> Dictionary:
 		if parse_error != OK or not parsed.data is Dictionary:
 			return {"ok": false, "error": "The cloud account returned unreadable campaign data."}
 		payload = parsed.data
-		if str(data.get("checksum", "")) != M36Save.payload_checksum(payload):
+		if str(data.get("checksum", "")) not in [M36Save.payload_checksum(payload), M36Save.legacy_payload_checksum(payload)]:
 			return {"ok": false, "error": "The cloud campaign checksum did not match; it was not loaded."}
 	else:
 		return {"ok": false, "error": "The cloud account returned an invalid save record."}
@@ -108,7 +108,7 @@ func restore_cloud_save(expected_revision: int, restore_revision: int) -> Dictio
 		return result
 	if not result.data.get("data") is Dictionary or not M33Save.valid(result.data.data):
 		return {"ok": false, "error": "The restored cloud save failed validation and was not applied locally."}
-	if str(result.data.get("checksum", "")) != M36Save.payload_checksum(result.data.data):
+	if str(result.data.get("checksum", "")) not in [M36Save.payload_checksum(result.data.data), M36Save.legacy_payload_checksum(result.data.data)]:
 		return {"ok": false, "error": "The restored cloud save checksum did not match; it was not applied locally."}
 	return {"ok": true, "payload": result.data.data, "revision": int(result.data.get("revision", 0)), "updated_at": str(result.data.get("updatedAt", "")), "checksum": M36Save.payload_checksum(result.data.data)}
 

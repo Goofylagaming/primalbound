@@ -1,8 +1,8 @@
-# Primalbound World/Desktop — Complete How to Play Guide (M36.4)
+# Primalbound World/Desktop — Complete How to Play Guide (M36.5)
 
-> **Player handbook for the published Primalbound World/Desktop M36.4 Windows playtest.** This is the 3D human-explorer RPG, **not** the browser auto-battler. The game, progression rules, currencies and save files differ from Primalbound Web. Last reviewed 26 October 2026 against the M36.4 source and release notes. Screens and exact unlock labels may still change during development.
+> **Player handbook for the published Primalbound World/Desktop M36.5 Windows playtest.** This is the 3D human-explorer RPG, **not** the browser auto-battler. The game, progression rules, currencies and save files differ from Primalbound Web. Last reviewed 28 October 2026 against the published M36.5 Windows package and source/release notes. Screens and exact unlock labels may still change during development.
 
-[Download the M36.4 Windows playtest](https://github.com/Goofylagaming/primalbound-downloads/releases/tag/m36-4-build-40183013083)
+[Download the M36.5 Windows playtest](https://github.com/Goofylagaming/primalbound-downloads/releases/tag/m36-5-build-40506051466)
 
 _Use the numbered section headings below to navigate._
 
@@ -15,7 +15,7 @@ _Use the numbered section headings below to navigate._
 5. If the launcher offers a newer verified Stable build, **UPDATE & PLAY** is optional. The updater stages and verifies releases; it is not supposed to overwrite your local campaign saves.
 6. Read the included **PLAYTEST.txt** for the exact installed build's known limits and any version-specific control changes.
 
-The public M36.4 release is a **development playtest**, not a finished Steam game. Keep the entire extracted folder together and retain an exported JSON backup before testing upgrades or recovery actions.
+The public M36.5 release is a **development playtest**, not a finished Steam game. Keep the entire extracted folder together and retain an exported JSON backup before testing upgrades or recovery actions.
 
 ## 2. Your first session — recommended route
 
@@ -71,6 +71,7 @@ World uses a large **ten-tier, 10,000-encounter** campaign alongside physical 3D
 - **Tab** opens the Atlas for discovered travel destinations and tiers. Town travel changes maps; it is not a seamless open-world continent.
 - **R** opens local route markers; selecting one causes your explorer to walk there. At the marker choose **Begin Encounter**.
 - Normal encounter wins advance the route. Guardians require better positioning, equipment, companion skills and attention to orange/other visible attack warnings.
+- **M36.5 Mini Rex encounters:** The fifth regular, non-Guardian encounter in each ten-stage route (stages **5, 15, 25, ...**) is now a smaller animated Mini Rex. To see one, use **R → route marker → Begin Encounter** and play to Mosswatch stage 5 or the fifth encounter of a later route. The every-tenth-stage Guardian remains its original fight. Mini Rex's collision and nameplate match its reduced size; ordinary damage, health, Coins/Bones rewards, progression and companion stagger/hamstring effects still work normally.
 - Town landmarks, dungeon entrances and special locations reward exploration and feed discoveries into the Journal.
 - After a stage is cleared, you can use **×2, ×5 or ×10 stamina replays** from that stage's route marker when available. Each repeat uses one World stamina; first-clear rewards are not paid again.
 - **World stamina** recovers at **+1 every five minutes** to a maximum of **100**. This is deliberately different from Primalbound Web's stamina speed.
@@ -236,9 +237,11 @@ Open **Esc → Graphics & Accessibility** for Low, Balanced or High graphics, fr
 
 **M36.3:** Melee, Ranged and Magic impacts have distinct cues, alongside shield-raise, ranged-release and spell-cast sounds. All follow the existing **Effects** volume/mute options. Combat sound captions can explain attack/guard/cast cues even when Effects sound is muted. Visual warning indicators remain available without sound. Preferences are saved separately from campaign progression. If the game runs slowly, try **Low** or **Balanced**, lower effects, and reduce model/shadow quality. **M36.2** applies the actual Low graphics preset before loading Mosswatch, rather than only displaying Low on the settings screen.
 
+**M36.5 graphics fix:** Switching stages or clearing a short-lived encounter creature should no longer produce the graphics-quality callback error caused by an already-freed model. You can continue using the existing Low/Balanced/High graphics controls; this is a stability fix, not a change to combat or save data.
+
 ## 19. Local profiles, saves and safe recovery
 
-**M36.4 is offline-playable and does not yet offer verified live World cloud syncing.** The configured preview account service had not advertised the required M36 World-save capability at the audited release. **Do not assume logging into the Web game transfers a World character.**
+**M36.5 is offline-playable and does not yet offer verified live World cloud syncing.** The configured preview account service had not advertised the required M36 World-save capability at the audited release. **Do not assume logging into the Web game transfers a World character.**
 
 - M36 keeps **up to eight local profiles**, each with its own checked campaign-save envelope and existing milestone data.
 - **F5** saves locally outside restricted combat/transition states; use the pause-menu save/quit flow when ending a session.
@@ -250,7 +253,7 @@ Open **Esc → Graphics & Accessibility** for Low, Balanced or High graphics, fr
 
 Local profile data is stored under the Primalbound World application-data area on Windows (typically **%APPDATA%\\PrimalboundWorldPrototype**), separate from the installed game folder. Updating a ZIP/launcher should not require deleting this data.
 
-### Published World milestone save compatibility (M30–M36.4)
+### Published World milestone save compatibility (M30–M36.5)
 
 These entries apply only to the **World/Desktop Windows playtest**, not Web save formats or cloud accounts. Back up the current profile as JSON before updating. Let the newer game import a *copy* of an older verified save; do not rename `user://` files or overwrite the originals manually.
 
@@ -266,6 +269,7 @@ These entries apply only to the **World/Desktop Windows playtest**, not Web save
 - **M36.2 — schema 330 unchanged**: Low graphics startup behavior changes without changing saved campaign progress, preferences or recovery data.
 - **M36.3 — schema 330 unchanged**: expanded combat audio keeps M35 preferences, existing profiles and recovery points; no save migration or reset.
 - **M36.4 — no new campaign schema**: event-claim persistence and pause-menu refinements preserve existing campaign saves and claims.
+- **M36.5 — schema 330 unchanged**: Mini Rex is an ordinary route encounter and graphics cleanup is a runtime fix. Existing M36.4 campaign progress, profiles, local recovery points, world settings, inventory, companions and cloud-sync gate are unchanged. Export a JSON backup before updating; no Web save migration or profile reset is required.
 
 The [published Windows release archive](https://github.com/Goofylagaming/primalbound-downloads/releases) supplies the corresponding versioned ZIP, notes and checksums. None of these milestones establishes Web–World cloud or save sharing.
 
@@ -284,12 +288,14 @@ The [published Windows release archive](https://github.com/Goofylagaming/primalb
 - **Can't equip higher-tier gear:** Verify the exact required campaign-tier final clear and return to the correct physical service.
 - **An update appears but you want to keep playing:** Use **PLAY CURRENT VERSION**. Updating is optional.
 
-## 21. Features not included in M36.4
+## 21. Features not included in M36.5
 
-The following should **not** be advertised as already playable: shared Web–Desktop accounts/progression or automatic cross-save conversion; server-authoritative World multiplayer/co-op; final Steam distribution; and the proposed paid **Auto Rounds / automatic encounter-heal-next routine**. Those belong to later design/implementation work, not the current M36.4 public player guide.
+The following should **not** be advertised as already playable: shared Web–Desktop accounts/progression or automatic cross-save conversion; server-authoritative World multiplayer/co-op; final Steam distribution; and the proposed paid **Auto Rounds / automatic encounter-heal-next routine**. Those belong to later design/implementation work, not the current M36.5 public player guide.
 
 ## 22. Source and guide maintenance
 
+- [M36.5 published Windows release and PLAYTEST ZIP](https://github.com/Goofylagaming/primalbound-downloads/releases/tag/m36-5-build-40506051466)
+- [M36.5 player/verification notes](https://github.com/Goofylagaming/primalbound/blob/08c624f9ea6ae7d42a8f7133d00f74a35b30a5e5/docs/PLAYTEST_M36_5.md)
 - [M36.4 published Windows release and PLAYTEST ZIP](https://github.com/Goofylagaming/primalbound-downloads/releases/tag/m36-4-build-40183013083)
 - [M36.4 player/verification notes](https://github.com/Goofylagaming/primalbound/blob/ai/primalbound-world-m36-4/docs/PLAYTEST_M36_4.md)
 - [M36 profiles and local recovery](https://github.com/Goofylagaming/primalbound/blob/ai/primalbound-world-m36-4/docs/PLAYTEST_M36.md)

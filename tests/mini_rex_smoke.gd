@@ -56,7 +56,7 @@ func _run() -> void:
 	add_child(rex)
 	await get_tree().process_frame
 
-	check(not rex.boss and rex.max_health == 38.0, "Mini Rex has ordinary enemy health and no Alpha boss logic")
+	check(rex is FrontierEnemy and not rex.boss and rex.max_health == 40.0, "Mini Rex has current World enemy health and no Alpha boss logic")
 	check(rex.enemy_id == "mini_rex_direct_smoke" and rex.display_name == "Mini Rex", "Mini Rex has a separate persistent enemy ID")
 	check(is_instance_valid(rex.visual) and rex.visual.kind == "alpha", "Mini Rex reuses the existing T. rex visual role")
 	check(is_equal_approx(rex.visual.scale.x, EXPECTED_SIZE) and is_equal_approx(rex.visual.scale.y, EXPECTED_SIZE), "Mini Rex visual is 40% of the Alpha")

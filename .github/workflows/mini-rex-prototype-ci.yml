@@ -38,6 +38,13 @@ jobs:
           timeout 180s godot --headless --path . --fixed-fps 60 -- --mini-rex-test 2>&1 | tee reports/mini-rex/mini-rex-smoke.log
           grep -F '[Primalbound World] MINI REX PASS:' reports/mini-rex/mini-rex-smoke.log
           ! grep -E 'SCRIPT ERROR:|FAIL:' reports/mini-rex/mini-rex-smoke.log
+      - name: Test Mini Rex in actual M36.4 World combat runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 240s godot --headless --path . --fixed-fps 60 -- --mini-rex-world-test 2>&1 | tee reports/mini-rex/mini-rex-world.log
+          grep -F '[Primalbound World] MINI REX M36 INTEGRATION PASS:' reports/mini-rex/mini-rex-world.log
+          ! grep -E 'SCRIPT ERROR:|FAIL:' reports/mini-rex/mini-rex-world.log
       - name: Run existing World model and Alpha combat regression
         shell: bash
         run: |

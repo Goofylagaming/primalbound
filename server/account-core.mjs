@@ -2,6 +2,7 @@ import {randomBytes,randomUUID,scrypt as cryptoScrypt,timingSafeEqual,createHash
 import {EXPANDED_SPECIES} from "../web/src/prehistoricRoster.js";
 import {HYBRID_SPECIES} from "../web/src/genetics.js";
 import {SAVE_FORMAT_VERSION,getSaveFormatVersion} from "../web/src/saveVersion.js";
+import {decodeSave} from "../web/src/saveEncoding.js";
 import {promisify} from "node:util";
 const scrypt=promisify(cryptoScrypt);
 export const USERNAME_PATTERN=/^[A-Za-z][A-Za-z0-9_]{2,23}$/;
@@ -74,6 +75,7 @@ export function validateCloudSave(save,expectedVersion=ALLOWED_SAVE_VERSION){
  if(typeof save.bones!=="number"||!Number.isFinite(save.bones)||save.bones<0)return "Invalid Bones balance.";
  const serialized=JSON.stringify(save);
  if(Buffer.byteLength(serialized,"utf8")>MAX_SAVE_BYTES)return "Cloud save exceeds 250 KB.";
+ try{decodeSave(save);}catch{return "Save has invalid compact data. The current cloud save was not changed.";}
  return null;
 }
 export function validateCloudSaveVersionTransition(currentSave,nextSave){

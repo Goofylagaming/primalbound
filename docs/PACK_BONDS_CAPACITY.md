@@ -1,6 +1,6 @@
 # W40.4 capacity investigation
 
-Private work from verified W40.3 `c2326b0523dc152dfb21fcc2a5ed695f0a0d492e`. Production save format remains 22. Neither Pack Bonds nor a production codec is implemented by this investigation.
+Historical research checkpoint `d055069b7e690f39700ad1575828ae5deb880277`, from verified W40.3 `c2326b0523dc152dfb21fcc2a5ed695f0a0d492e`. At that checkpoint production save format remained 22 and neither Bonds nor a production codec was implemented. The subsequent schema-23 integration is documented in [SAVE_ENCODING_CONTRACT.md](SAVE_ENCODING_CONTRACT.md); the measurements below describe the earlier script-only prototype.
 
 Run `node scripts/pack-bonds-capacity.mjs` from `web/`. The original W40.3 fixture has been extracted into a shared test helper without changing its 232834-byte result or its preservation assertions. New codec tests additionally cover 1000 diverse counter/clock/title round trips, zero versus missing fragments, Unicode builds, malformed data, ambiguous metadata and source immutability.
 

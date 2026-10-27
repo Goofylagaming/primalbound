@@ -1,3 +1,4 @@
+import {serializeSave} from "./saveEncoding.js";
 import {withDeviceSaveLock} from "./deviceSaveGuard.js";
 
 export async function commitGuestImportTransaction(storage,saveKey,restored,options={}){
@@ -23,7 +24,7 @@ export async function commitGuestImportTransaction(storage,saveKey,restored,opti
     throw new Error("Browser storage did not confirm a backup of the current save. The current campaign was not replaced.");
    }
   }
-  const serialized=JSON.stringify(restored);
+  const serialized=serializeSave(restored);
   try{
    storage.setItem(saveKey,serialized);
    if(storage.getItem(saveKey)!==serialized)throw new Error("Replacement write was not confirmed.");

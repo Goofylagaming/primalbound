@@ -1,5 +1,5 @@
 {
-  "title": "Fossil Fieldwork & Pack Loadouts — W40.3",
+  "title": "Fieldwork, Loadouts & Save Reliability — W40.4",
   "notes": [
     "Earn permanent regional standing: full Survey and Recover returns give 2 points; other complete ordinary routes give 1. Partial and Challenge returns give none.",
     "Regions now track Field Scout, Regional Surveyor and Trailkeeper ranks, full Survey/Recover evidence, and full returns in all four weather outlooks.",
@@ -23,12 +23,15 @@
     "Review item, Attack, Health and set-effect changes before applying a loadout. Empty saved slots remove worn gear; all listed changes apply together.",
     "Loadouts can transfer items within their recorded crew. Missing items, unavailable companions or gear worn outside that crew block the whole change.",
     "Equipment loadouts keep your active party and formation unchanged. Saving, replacing and forgetting a loadout do not move or destroy gear.",
-    "Save format 22 keeps existing progress, worn gear, held jobs and saved loadouts intact. Equipment loadouts also travel with save backups.",
+    "Save format 23 keeps existing progress, worn gear, held jobs and saved loadouts intact. Equipment loadouts also travel with save backups.",
     "The Outpost loads detailed crafting-goal checks only when needed, reducing its initial download while keeping held-order status available.",
     "Plan targeted Recover expeditions for 166 natural species in the Fossil Archive. Search, species groups and pages keep the catalog manageable.",
     "Biology I and the species’ cleared discovery stage unlock its dig. Reserve 1 Stone plus your kit; recover three finds with 10% fewer Bones.",
     "Pale Thunderer and Riftback Sovereign now have earnable fossil requirements. Their 45/60-fragment gates and other preparations remain unchanged.",
-    "Targeted finds stay frozen at dispatch. Extract only cleared cargo; duplicates remain possible. Hybrids, DNA and exclusive gear are not dig rewards."
+    "Targeted finds stay frozen at dispatch. Extract only cleared cargo; duplicates remain possible. Hybrids, DNA and exclusive gear are not dig rewards.",
+    "Large companion histories and Fossil Archives now store more compactly, leaving room for names and held expeditions within the existing cloud limit.",
+    "The update keeps an original device recovery copy before upgrading its save. Cloud upgrades also preserve the exact previous revision.",
+    "Compact saves work with device imports, account recovery and cloud history. Stale tabs and invalid saves remain blocked from replacing newer progress."
   ],
-  "gameplay_manifest_sha256": "f4301bdcda98d3cda9bf1aaee5582f831dfb64f8ba84ee0e4d6edd4565fc82fe"
+  "gameplay_manifest_sha256": "e87818bf0da5c6fa7ccef495dc09149ac09ee9a11d0004552fb4885356b45550"
 }

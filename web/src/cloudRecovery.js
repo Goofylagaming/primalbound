@@ -1,3 +1,5 @@
+import {serializeSave,decodeSave} from "./saveEncoding.js";
+import {archivePreviousFormat} from "./saveFormatArchive.js";
 import {getSaveFormatVersion} from "./saveVersion.js";
 
 const LAST_ACCOUNT_KEY="primalbound-cloud-last-account";
@@ -15,7 +17,7 @@ export function saveLocalAccountCopy(storage,id,save,savedAt=Date.now()){
  const backupKey=ACCOUNT_BACKUP(id),savedAtKey=ACCOUNT_BACKUP_SAVED_AT(id);
  let serialized,previousBackup,previousSavedAt,timestamp;
  try{
-  serialized=JSON.stringify(save);
+  serialized=serializeSave(save);
   if(typeof serialized!=="string")return false;
   timestamp=String(Math.trunc(savedAt));
   previousBackup=storage.getItem(backupKey);
@@ -45,13 +47,15 @@ export function cloudLoadNeedsConfirmation(deviceSave,cloudSave){
  try{
   if(![deviceSave,cloudSave].every(save=>save&&typeof save==="object"&&!Array.isArray(save)&&Array.isArray(save.dinos)&&save.dinos.length>0))return true;
   const stable=value=>JSON.stringify(value,(_,item)=>item&&typeof item==="object"&&!Array.isArray(item)?Object.fromEntries(Object.keys(item).sort().map(key=>[key,item[key]])):item);
-  return stable(deviceSave)!==stable(cloudSave);
+  return stable(decodeSave(deviceSave))!==stable(decodeSave(cloudSave));
  }catch{return true;}
 }
 
 export function preserveDeviceSave(storage,saveKey,save){
- const serialized=JSON.stringify(save);
+ const serialized=serializeSave(save);
  if(typeof serialized!=="string")throw new Error("The current device save could not be serialized.");
+ const previous=storage.getItem(saveKey)??null;archivePreviousFormat(storage,saveKey,previous,save);
+ if((storage.getItem(saveKey)??null)!==previous)throw new Error("The device save changed while its original was being kept.");
  storage.setItem(saveKey,serialized);
  if(storage.getItem(saveKey)!==serialized)throw new Error("Browser storage did not confirm the current device save.");
  return true;

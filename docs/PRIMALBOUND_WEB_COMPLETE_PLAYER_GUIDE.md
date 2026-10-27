@@ -1,10 +1,21 @@
 # Primalbound Web — Complete Player Guide
 
-**Latest verified Web Preview: W34.0 (`f9af13a2c7851a8554009761d3cf4a2ea71b84e2`, Render LIVE on 26 October 2026 UTC / 27 October AEST).** The foundational gameplay chapters were originally audited through W22.3C; verified release-specific instructions and save migrations below extend coverage through W34.0. This is not a separate production game deploy or cross-platform save migration.
+**Latest verified Web Preview: W34.1 (`484f8984eaa870483493b1516111b5cabac27173`, Render LIVE on 26 October 2026 UTC / 27 October AEST).** The foundational gameplay chapters were originally audited through W22.3C; verified release-specific instructions and save migrations below extend coverage through W34.1. This is not a separate production game deploy or cross-platform save migration.
 
-## Newer Web Preview features: W27.1–W34.0
+## Newer Web Preview features: W27.1–W34.1
 
-**Verified Web Preview W34.0** is LIVE on Render at deployed commit `f9af13a2c7851a8554009761d3cf4a2ea71b84e2` (26 October 2026 UTC). Render confirmed the build and deployment succeeded, and its `npm run build` requires the built gameplay manifest to match `web/update-notes.json` before publishing `release-info.json`. These **Web-only** mechanics and save rules are separate from World/Desktop. This section documents W27.1–W34.0 gameplay and saves, not merely the patch-note feed.
+**Verified Web Preview W34.1** is LIVE on Render at deployed commit `484f8984eaa870483493b1516111b5cabac27173` (26 October 2026 UTC / 27 October AEST). Render finished the build successfully: all 622 automated tests passed, Vite produced `build-manifest.json`, and `release-info.mjs` matched its SHA-256 against the committed `web/update-notes.json`. These **Web-only** rules remain independent of World/Desktop. This section documents W27.1–W34.1 gameplay and save compatibility, not just patch notes.
+
+### W34.1 — More Dungeon Runs, Less Stamina
+
+**Dungeon entry costs are halved, rounded up, across all 30 five-floor routes.** Open **Ancient Dungeons** and inspect the stamina price displayed on the selected route card before you press **Enter/Begin**; stage gates and full-clear rewards are unchanged.
+
+1. **Original six dungeons:** Fangwood Depths, Sunken Catacombs, Obsidian Trials, Crystal Labyrinth, Stormscar Gauntlet and Eternal Prime Trial now cost **3, 4, 5, 6, 8 and 9 stamina respectively**.
+2. **The 24 later routes:** tier-grouped entry prices now range from **9 to 13 stamina**. The existing stage requirements still apply, so paying less does **not** unlock a route early.
+3. **Run normally:** stamina is deducted **once per five-floor entry**, not once per floor. W33.0's fights, survivor Health carryover, between-floor pauses and rewards still apply. **Training Grounds → Dungeon Runs** practice remains free and rewardless (W34.0).
+4. **Keep existing progress:** existing dungeon checkpoints, pending reward cargo and previously earned clears remain intact. W34.1 **does not introduce a new save schema: Web save format 15 is unchanged.** Export your Device Save and confirmed Cloud History revision before changing game versions, and do not open format-15 saves in older Web builds. **World/Desktop save files and dungeon systems are separate.**
+
+Verified release notes: [W34.1 notes from the exact LIVE gameplay commit](https://github.com/Goofylagaming/primalbound/blob/484f8984eaa870483493b1516111b5cabac27173/web/update-notes.json). Matched gameplay manifest SHA-256: `036ad78fe9d4e36c9d9d1a613841b7311569ddd6413cb11eb1d9ecaf61ad6c55`.
 
 ### W34.0 — Dungeon Practice & Pack Comparisons
 
@@ -22,7 +33,7 @@ Verified: [W34.0 notes from the exact successfully LIVE Web build](https://githu
 
 ### W33.0 — Playable Dungeon Expeditions
 
-**Ancient Dungeons are now playable five-floor battles, not instant pack-power checks.** All **30 existing routes** retain their stage gates, route IDs and **5–25 stamina** entry costs. Open **Ancient Dungeons**, select an unlocked route, then review your ordered **Frontline / Centre / Rear** crew, equipment, reward preview and available stamina. Companions away on Sanctuary Missions cannot enter the run.
+**Ancient Dungeons are now playable five-floor battles, not instant pack-power checks.** All **30 existing routes** retain their stage gates and route IDs. At W33.0 launch their entry costs were **5–25 stamina**; **W34.1 has superseded those prices with 3–9 stamina for the original six and 9–13 for later routes**. Use the live route-card price. Open **Ancient Dungeons**, select an unlocked route, then review your ordered **Frontline / Centre / Rear** crew, equipment, reward preview and available stamina. Companions away on Sanctuary Missions cannot enter the run.
 
 1. Press the route's **Enter/Begin** action to pay the displayed stamina **once**. Entry freezes your crew, equipment, camp combat bonuses, current ascension, enemy floors, currencies and one possible gear reward. Changing your live pack afterward does not change this run.
 2. Start **Floor 1**, fight in the normal turn-based combat screen, and complete each floor in sequence. Regular abilities, role/formation synergies, equipped set effects and Guardian warnings now matter. **Floor 3 is an elite sentinel**; **Floor 5 is the final Guardian**. The Veilstalker Warrens finale uses Veilstalker's camouflage behaviour.
@@ -59,7 +70,7 @@ Verified build notes: [W32.0 deployed gameplay notes](https://github.com/Goofyla
 
 ### W31.2 — 30 Ancient Dungeons, Lower Stamina Costs
 
-Enter the **Ancient Dungeons** screen and inspect the exact route card before spending stamina: **30 five-floor routes** exist now. The six original routes cost **5–18** stamina, while 24 added tier-scaled routes cost **18–25**. Later ones unlock between campaign **stage 800** and **stage 10,000**. Old per-route stamina tables are obsolete; the release notes do not supply individual prices.
+At the time of **W31.2**, **30 five-floor routes** were available: the original six cost **5–18** stamina and the 24 new tier-scaled routes **18–25**, unlocking from campaign **stage 800** through **stage 10,000**. **These are historical W31.2 rates, not the current prices; W34.1 halves and rounds up all dungeon entry costs.** Check the current route card before spending stamina.
 
 Verified notes:
 - Dungeon stamina costs are lower: the six original routes now cost 5–18 stamina, and the 24 new routes cost 18–25.
@@ -140,7 +151,7 @@ Verified notes:
 - If another tab saves first, this tab pauses saving and offers download or reload. Previous-save recovery rechecks that the reviewed copy is still current.
 - Battle calculations now load when you enter a fight instead of during the opening page load.
 
-### Save compatibility and recovery — W27.1–W34.0
+### Save compatibility and recovery — W27.1–W34.1
 
 - **W27.1** introduced protected Prime Trial records in save format **8**, as evidenced by W27.2's migration from 8. Existing campaigns retain their prior stage and roster. A tab that falls behind another writer pauses saving.
 - **W27.2:** **8 → 9**; campaign progress, Trial clears/masteries and weekly claims carry forward.
@@ -152,6 +163,7 @@ Verified notes:
 - **W32.0:** **13 → 14**; older eligible campaigns gain empty Challenge Expedition records while keeping the existing roster, packs, research, Operations, Prime and Frontier progress. A format-14 save must not be loaded by an older build. Cloud and device saves do not merge automatically.
 - **W33.0:** **14 → 15**; existing dungeon clear counts, attempts and best floors are preserved, with no retroactive awards. A new run serial, active five-floor checkpoint and last report are saved. A reload during battle marks that run interrupted and allows retreat only; a full-clear cargo claim stays pending if inventory or wallet checks fail. Never downgrade a format-15 save.
 - **W34.0:** **format 15 unchanged**. Dungeon Practice runs in disposable simulation state: no new campaign-save schema, claims, stamina spending, active-run mutation or change to previously stored saves. Older Web versions still cannot read format-15 campaigns.
+- **W34.1:** **format 15 unchanged**. Lower dungeon entry prices affect future entry costs only; saved active five-floor runs, pending cargo, earned clear records, accounts and cloud/device recovery history are preserved. Entry remains a single charge per run; the game does not promise retroactive stamina refunds.
 - **Before updates/imports:** export your Device Save and any confirmed Cloud revision. Never force a newer-format Web save into an old build; if a stale tab or save mismatch warning appears, preserve the current copy and reload the newest valid save. **World/Desktop local profiles are incompatible with Web saves**.
 
 ## Newer Web Preview features: W23–W26.28
@@ -930,7 +942,7 @@ They are not the method for farming repeat boss Shards.
 
 # 20. Ancient Dungeons
 
-**W33.0 introduced playable dungeons; W34.0 adds free rehearsals without changing the paid dungeon balance:** the full 30-route catalog still includes the original six routes (Fangwood Depths, Sunken Catacombs, Obsidian Trials, Crystal Labyrinth, Stormscar Gauntlet and Eternal Prime Trial) plus 24 tier-scaled routes. The six original entries cost **5–18 stamina** and the added routes **18–25 stamina**; inspect the live card for your exact route and stage gate. **Dungeons are now five actual battles**, not a one-click comparison of party power.
+**W33.0 introduced playable five-floor dungeons, W34.0 added free practice, and W34.1 reduced paid entry prices:** all 30 routes retain their stage gates and rewards. The original six (Fangwood Depths, Sunken Catacombs, Obsidian Trials, Crystal Labyrinth, Stormscar Gauntlet and Eternal Prime Trial) cost **3 / 4 / 5 / 6 / 8 / 9 stamina in that order**; the 24 later tier-scaled routes cost **9–13 stamina**. Entry costs were halved and rounded up from earlier releases, with stamina charged **once per entire five-floor run**. Check the live route card for the exact stage gate and price. Real dungeons are five battles, not a one-click party-power comparison.
 
 **Try before entering (W34.0):** From a dungeon card, choose **Practice** even for a locked route, or open **Training Grounds → Dungeon Runs**. Run 20 full-route samples for your current formation and up to five presets, inspect floor reach and survivor recovery, then return to Ancient Dungeons. Rehearsal grants no rewards and never alters an in-progress paid run; it does not unlock locked dungeons. Sanctuary Mission companions can be practised, but must return before real entry.
 
@@ -1588,13 +1600,13 @@ Use **Campaign & Prime Trials** to test a current or saved battle pack against s
 
 ---
 
-# 37. Saves, cloud accounts and recovery (W34.0)
+# 37. Saves, cloud accounts and recovery (W34.1)
 
 Primalbound Web can keep a **Device Save** in this browser and, where account services are available, a separate **Cloud Save**. Cloud account login uses a username/password separate from Hollow Valley or Steam accounts. **These saves do not merge automatically.** Desktop/World has a separate save system and does not automatically share these characters or resources.
 
-## Protected W27–W34.0 format migrations
+## Protected W27–W34.1 format migrations
 
-Web milestones progress through **8 → 9 → 10 → 11 → 12 → 13 → 14 → 15**: W27.1 to W31 established formats 8–13; W31.1/W31.2 kept 13; W32.0 added Challenge Expedition records in format 14; **W33.0 adds persistent five-floor dungeon runs in format 15**, while **W34.0 Dungeon Practice is simulation-only and retains format 15 with no migration**. Existing dungeon clears, attempts and best floors migrate intact, without back-paying earlier rewards. Completed reward cargo may remain pending until it can be collected safely, and reloading during an active dungeon fight permits retreat rather than replaying that floor. **Never downgrade** a format-15 save into an older Web client: export the Device Save and confirmed Cloud History revisions first, follow stale-tab warnings and keep recovery copies. World/Desktop has unrelated local profile files and no automatic Web account conversion.
+Web milestones progress through **8 → 9 → 10 → 11 → 12 → 13 → 14 → 15**: W27.1 to W31 established formats 8–13; W31.1/W31.2 kept 13; W32.0 added Challenge Expedition records in format 14; **W33.0 adds persistent five-floor dungeon runs in format 15**, while **W34.0 Dungeon Practice is simulation-only and retains format 15 with no migration; W34.1 changes only paid dungeon entry stamina and retains format 15, checkpoints, pending cargo and earned clears**. Existing dungeon clears, attempts and best floors migrate intact, without back-paying earlier rewards. Completed reward cargo may remain pending until it can be collected safely, and reloading during an active dungeon fight permits retreat rather than replaying that floor. **Never downgrade** a format-15 save into an older Web client: export the Device Save and confirmed Cloud History revisions first, follow stale-tab warnings and keep recovery copies. World/Desktop has unrelated local profile files and no automatic Web account conversion.
 
 ## Starting or reconnecting a cloud account
 

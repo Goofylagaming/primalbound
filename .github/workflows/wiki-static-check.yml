@@ -1,0 +1,18 @@
+name: Wiki static verification
+on:
+  pull_request:
+    paths:
+      - "site/**"
+      - "docs/PRIMALBOUND_WEB_COMPLETE_PLAYER_GUIDE.md"
+      - "docs/PRIMALBOUND_WORLD_DESKTOP_COMPLETE_PLAYER_GUIDE.md"
+  workflow_dispatch:
+jobs:
+  wiki:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node site/scripts/build-wikis.mjs --check
+      - run: node site/tests/wiki.test.mjs

@@ -12,9 +12,9 @@ export async function startOperationEncounter({id,save,readSave=()=>save,combat,
  battleStartLock.current=true;setBattlePreparing(true);
  try{
   const prepared=startOperationNode(readSave(),id);if(!prepared.ok){showMessage(prepared.reason);return;}
-  const original=readSave().operations.active,identity=JSON.stringify({node:original.cleared,token:original.token,encounter:prepared.encounter,snapshot:prepared.snapshot,weather:original.weather,fieldOpportunity:original.fieldOpportunity});
+  const original=readSave().operations.active,identity=JSON.stringify({node:original.cleared,token:original.token,encounter:prepared.encounter,snapshot:prepared.snapshot,weather:original.weather,rareChance:original.rareChance,fossilRecovery:original.fossilRecovery,fieldOpportunity:original.fieldOpportunity});
   const engine=await loadCombatEngine(),current=readSave(),latest=startOperationNode(current,id),run=current.operations?.active;
-  if(readCombat()||!latest.ok||JSON.stringify({node:run?.cleared,token:run?.token,encounter:latest.encounter,snapshot:latest.snapshot,weather:run?.weather,fieldOpportunity:run?.fieldOpportunity})!==identity){showMessage("This operation changed while combat loaded. Review its current node.");return;}
+  if(readCombat()||!latest.ok||JSON.stringify({node:run?.cleared,token:run?.token,encounter:latest.encounter,snapshot:latest.snapshot,weather:run?.weather,rareChance:run?.rareChance,fossilRecovery:run?.fossilRecovery,fieldOpportunity:run?.fieldOpportunity})!==identity){showMessage("This operation changed while combat loaded. Review its current node.");return;}
   const initial=engine.createBattle(latest.encounter,latest.snapshot.party,latest.snapshot.save);
   setSave(previous=>{const ready=startOperationNode(previous,id);return ready.ok&&previous.operations.active.cleared===run.cleared&&previous.operations.active.token===run.token?ready.save:previous;});
   setCombat({...initial,operationId:id,operationToken:run.token,operationNodeIndex:run.cleared,operationEncounter:latest.encounter,operationParty:latest.snapshot.party,autoNext:null});setPaused(false);

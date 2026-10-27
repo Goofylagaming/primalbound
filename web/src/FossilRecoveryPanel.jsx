@@ -1,0 +1,15 @@
+import React,{useEffect,useMemo,useState} from 'react';
+import {FOSSIL_RECOVERY_SPECIES} from './fossilRecovery.js';
+import './fossilRecovery.css';
+const pieces=['skull','vertebra','limb','rare-specimen'];
+export default function FossilRecoveryPanel({save,onPlan,blocked=false,initialSpeciesId}){
+ const [query,setQuery]=useState(()=>FOSSIL_RECOVERY_SPECIES.find(s=>s.id===initialSpeciesId)?.name||''),[group,setGroup]=useState('All'),[page,setPage]=useState(0);
+ const groups=[...new Set(FOSSIL_RECOVERY_SPECIES.map(s=>s.group))];
+ const rows=useMemo(()=>FOSSIL_RECOVERY_SPECIES.filter(s=>(group==='All'||s.group===group)&&(!query.trim()||(s.name+' '+s.id).toLowerCase().includes(query.trim().toLowerCase()))),[query,group]);
+ useEffect(()=>setPage(0),[query,group]);
+ const pages=Math.max(1,Math.ceil(rows.length/12)),current=Math.min(page,pages-1),biology=(save.researchArchive?.projects?.biology||0)>=1;
+ return <section className="fr-panel" aria-label="Targeted fossil recovery"><h2>Targeted fossil recovery</h2><p>Choose a natural species to excavate. Each three-node Recover route reserves 1 Stone, gives 10% fewer Bones than a normal Recover route, and holds three fossil finds for your chosen species. Duplicate pieces are possible. Defend the dig against local wildlife; the defenders do not determine the recovered species.</p><p>Biology I and a clear of the species’ discovery stage are required. Hybrids and individual offspring are not dig targets. Supply kits keep their normal costs and rare-specimen effects, capped at 42%. This route replaces weather, opportunities and other conditions.</p>
+ {!biology&&<p role="status">Research Biology I in Outpost Research to plan targeted digs.</p>}
+ <div className="fr-filters"><label>Find a fossil species<input aria-label="Search fossil recovery species" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Species name…"/></label><label>Species group<select aria-label="Fossil recovery species group" value={group} onChange={e=>setGroup(e.target.value)}><option>All</option>{groups.map(g=><option key={g}>{g}</option>)}</select></label></div>
+ <p>{rows.length} species match · page {current+1}/{pages} · {FOSSIL_RECOVERY_SPECIES.length} natural species supported</p><div className="fr-grid">{rows.slice(current*12,current*12+12).map(s=>{const record=save.researchArchive?.fossils?.[s.id]||{},found=pieces.filter(p=>record[p]>0).length,unlocked=Number.isSafeInteger(save.stage)&&save.stage>s.unlock;return <article key={s.id}><h3>{s.name}</h3><p>{s.group} · {found}/4 fossil fragments</p><small>{unlocked?'Discovery stage cleared':'Clear campaign stage '+s.unlock.toLocaleString('en-AU')}</small><button type="button" disabled={blocked||!biology||!unlocked} onClick={()=>onPlan(s.id)}>Plan {s.name} recovery</button></article>;})}</div>{!rows.length&&<p>No natural species match this search.</p>}<div className="fr-pages"><button type="button" disabled={current===0} onClick={()=>setPage(current-1)}>Previous fossil species</button><button type="button" disabled={current+1>=pages} onClick={()=>setPage(current+1)}>Next fossil species</button></div></section>;
+}

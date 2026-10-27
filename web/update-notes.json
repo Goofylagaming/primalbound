@@ -1,5 +1,5 @@
 {
-  "title": "Fieldwork & Pack Loadouts — W40.2",
+  "title": "Fossil Fieldwork & Pack Loadouts — W40.3",
   "notes": [
     "Earn permanent regional standing: full Survey and Recover returns give 2 points; other complete ordinary routes give 1. Partial and Challenge returns give none.",
     "Regions now track Field Scout, Regional Surveyor and Trailkeeper ranks, full Survey/Recover evidence, and full returns in all four weather outlooks.",
@@ -23,8 +23,12 @@
     "Review item, Attack, Health and set-effect changes before applying a loadout. Empty saved slots remove worn gear; all listed changes apply together.",
     "Loadouts can transfer items within their recorded crew. Missing items, unavailable companions or gear worn outside that crew block the whole change.",
     "Equipment loadouts keep your active party and formation unchanged. Saving, replacing and forgetting a loadout do not move or destroy gear.",
-    "Save format 21 preserves existing campaigns, worn gear and held jobs. Old saves begin with no equipment loadouts; save backups retain new loadouts.",
-    "The Outpost loads detailed crafting-goal checks only when needed, reducing its initial download while keeping held-order status available."
+    "Save format 22 keeps existing progress, worn gear, held jobs and saved loadouts intact. Equipment loadouts also travel with save backups.",
+    "The Outpost loads detailed crafting-goal checks only when needed, reducing its initial download while keeping held-order status available.",
+    "Plan targeted Recover expeditions for 166 natural species in the Fossil Archive. Search, species groups and pages keep the catalog manageable.",
+    "Biology I and the species’ cleared discovery stage unlock its dig. Reserve 1 Stone plus your kit; recover three finds with 10% fewer Bones.",
+    "Pale Thunderer and Riftback Sovereign now have earnable fossil requirements. Their 45/60-fragment gates and other preparations remain unchanged.",
+    "Targeted finds stay frozen at dispatch. Extract only cleared cargo; duplicates remain possible. Hybrids, DNA and exclusive gear are not dig rewards."
   ],
-  "gameplay_manifest_sha256": "c8c1e875a22d60be98c3ce8e0775f7018217f76aadebbe633ebe48adf670806c"
+  "gameplay_manifest_sha256": "f4301bdcda98d3cda9bf1aaee5582f831dfb64f8ba84ee0e4d6edd4565fc82fe"
 }

@@ -1,6 +1,12 @@
 extends Node
 
 func _ready() -> void:
+	if OS.get_cmdline_user_args().has("--mini-rex-test"):
+		add_child(load("res://tests/mini_rex_smoke.gd").new())
+		return
+	if OS.get_cmdline_user_args().has("--mini-rex-world-test"):
+		add_child(load("res://tests/mini_rex_world_test.gd").new())
+		return
 	for mode in ["m36-4-test", "m36-4-prepare", "m36-4-reload", "m36-4-ui", "m36-3-audio", "m36-2-performance", "m36-1-test", "m36-1-ui", "m36-test", "m36-prepare", "m36-reload", "m36-ui", "m35-test", "m35-preferences-prepare", "m35-preferences-reload", "m35-ui", "m34-test", "m34-prepare", "m34-reload", "m34-reload-check", "m34-ui", "m33-test", "m33-prepare", "m33-reload", "m33-clock", "m33-ui", "m32-test", "m32-prepare", "m32-reload", "m32-clock", "m32-ui", "m31-test", "m31-reload", "m31-clock", "m31-controls-prepare", "m31-controls-reload", "m31-ui", "m30-test", "m30-reload", "m30-clock", "m30-ui", "m30-1-test", "m30-1-reload", "m30-1-clock", "m30-1-ui", "contracts-test", "contracts-reload", "contracts-clock", "contracts-ui", "profession-test", "profession-reload", "profession-clock", "profession-ui", "training-test", "training-reload", "training-ui", "growth-test", "growth-reload", "growth-ui", "mutants-test", "mutants-reload", "mutants-clock", "mutants-ui", "genetics-test", "genetics-reload", "genetics-clock", "genetics-ui", "hybrid-abilities-test"]:
 		if OS.get_cmdline_user_args().has("--"+mode):
 			var path: String = "res://tests/" + mode.replace("-", "_") + ".gd"

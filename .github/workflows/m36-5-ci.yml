@@ -1,0 +1,80 @@
+name: Primalbound World M36.5
+on:
+  push:
+    branches: [ai/primalbound-world-m36-5]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: world-m36-5-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify-and-package:
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build native launcher
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force build | Out-Null
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $install = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $install) { throw 'MSVC toolchain not found' }
+          $devcmd = Join-Path $install 'Common7\Tools\VsDevCmd.bat'
+          $obj = Join-Path $env:RUNNER_TEMP 'primalbound_launcher.obj'
+          $compile = '"' + $devcmd + '" -arch=x64 -host_arch=x64 && cl /nologo /O2 /MT /Fo:"' + $obj + '" launcher\primalbound_launcher.c /link /SUBSYSTEM:WINDOWS user32.lib /OUT:build\PrimalboundLauncher.exe'
+          cmd.exe /c $compile
+          if ($LASTEXITCODE -ne 0) { throw 'Launcher compilation failed' }
+          $bytes = [IO.File]::ReadAllBytes("$PWD\build\PrimalboundLauncher.exe")
+          if ($bytes.Length -lt 4096 -or $bytes[0] -ne 0x4d -or $bytes[1] -ne 0x5a) { throw 'Invalid launcher executable' }
+      - name: Install pinned Godot and export templates
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Invoke-WebRequest https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_win64.exe.zip -OutFile "$env:RUNNER_TEMP/godot.zip"
+          if ((Get-FileHash "$env:RUNNER_TEMP/godot.zip" -Algorithm SHA256).Hash.ToLowerInvariant() -ne '731980f9608d61333e5baf54a2ef17210acc7a538446c0cb9969f002aca1e953') { throw 'Engine hash mismatch' }
+          Expand-Archive "$env:RUNNER_TEMP/godot.zip" "$env:RUNNER_TEMP/godot"
+          Invoke-WebRequest https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz -OutFile "$env:RUNNER_TEMP/templates.zip"
+          if ((Get-FileHash "$env:RUNNER_TEMP/templates.zip" -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011') { throw 'Templates hash mismatch' }
+          Expand-Archive "$env:RUNNER_TEMP/templates.zip" "$env:RUNNER_TEMP/export"
+      - name: Verify source and every inherited suite
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $engine = "$env:RUNNER_TEMP/godot/Godot_v4.7.2-stable_win64_console.exe"
+          python scripts/verify_m36_5.py --godot $engine
+          if ($LASTEXITCODE -ne 0) { throw 'Source verification failed' }
+      - name: Export and verify the packaged Windows build
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $engine = "$env:RUNNER_TEMP/godot/Godot_v4.7.2-stable_win64_console.exe"
+          python scripts/package_m36_5.py --godot $engine --templates "$env:RUNNER_TEMP/export/templates"
+          if ($LASTEXITCODE -ne 0) { throw 'Windows export failed' }
+          python scripts/verify_m36_5.py --packaged --godot "$PWD/build/PrimalboundWorld.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'Packaged Windows verification failed' }
+          python scripts/package_m36_5.py --finalize
+          if ($LASTEXITCODE -ne 0) { throw 'Final packaging failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PrimalboundWorld-Windows-M36-5
+          path: build/PrimalboundWorld-Windows-M36-5.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PrimalboundWorld-M36-5-Verification
+          path: build/PrimalboundWorld-M36-5-Verification.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: PrimalboundWorld-M36-5-Test-Logs
+          path: reports/m36-5/
+          if-no-files-found: warn

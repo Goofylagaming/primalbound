@@ -35,7 +35,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          timeout 180s godot --headless --path . --script res://tests/mini_rex_smoke.gd 2>&1 | tee reports/mini-rex/mini-rex-smoke.log
+          timeout 180s godot --headless --path . --fixed-fps 60 -- --mini-rex-test 2>&1 | tee reports/mini-rex/mini-rex-smoke.log
           grep -F '[Primalbound World] MINI REX PASS:' reports/mini-rex/mini-rex-smoke.log
           ! grep -E 'SCRIPT ERROR:|FAIL:' reports/mini-rex/mini-rex-smoke.log
       - name: Run existing World model and Alpha combat regression

@@ -1,12 +1,12 @@
-extends SceneTree
+extends Node
 ## Standalone, save-free Godot smoke test for the unplaced Mini Rex prototype.
-## Run: godot --headless --path . --script res://tests/mini_rex_smoke.gd
+## Run: godot --headless --path . -- --mini-rex-test
 
 const EXPECTED_SIZE := 0.4
 var checks := 0
 var failures: Array[String] = []
 
-func _initialize() -> void:
+func _ready() -> void:
 	call_deferred("_run")
 
 func check(condition: bool, title: String) -> void:
@@ -32,7 +32,7 @@ func has_combat_clips(visual: ActorVisual) -> bool:
 	return true
 
 func _run() -> void:
-	await process_frame
+	await get_tree().process_frame
 	var original_streaming: bool = M35AssetStreamer.enabled
 	M35AssetStreamer.enabled = false
 	var packed := load("res://scenes/mini_rex_enemy.tscn") as PackedScene
@@ -40,21 +40,21 @@ func _run() -> void:
 	check(ResourceLoader.exists("res://assets/models/Trex.fbx"), "licensed Quaternius T. rex asset exists")
 	if packed == null:
 		M35AssetStreamer.enabled = original_streaming
-		quit(1)
+		get_tree().quit(1)
 		return
 
 	var alpha := WildEnemy.new()
 	alpha.boss = true
-	root.add_child(alpha)
+	add_child(alpha)
 	var rex := packed.instantiate() as MiniRexEnemy
 	check(rex != null, "Mini Rex instantiates as the expected enemy class")
 	if rex == null:
 		M35AssetStreamer.enabled = original_streaming
-		quit(1)
+		get_tree().quit(1)
 		return
 	rex.instance_enemy_id = "mini_rex_direct_smoke"
-	root.add_child(rex)
-	await process_frame
+	add_child(rex)
+	await get_tree().process_frame
 
 	check(not rex.boss and rex.max_health == 38.0, "Mini Rex has ordinary enemy health and no Alpha boss logic")
 	check(rex.enemy_id == "mini_rex_direct_smoke" and rex.display_name == "Mini Rex", "Mini Rex has a separate persistent enemy ID")
@@ -91,11 +91,11 @@ func _run() -> void:
 	M35AssetStreamer.enabled = true
 	var streamed := packed.instantiate() as MiniRexEnemy
 	streamed.instance_enemy_id = "mini_rex_streamed_smoke"
-	root.add_child(streamed)
+	add_child(streamed)
 	for _i in range(360):
 		if is_instance_valid(streamed.visual) and is_instance_valid(streamed.visual.animator):
 			break
-		await process_frame
+		await get_tree().process_frame
 	check(is_instance_valid(streamed.visual) and is_equal_approx(streamed.visual.scale.x, EXPECTED_SIZE), "Streamed Mini Rex keeps its 40% size")
 	check(has_combat_clips(streamed.visual), "Streamed Mini Rex swaps its fallback for the animated T. rex model")
 	check(streamed.enemy_id != rex.enemy_id, "Separate Mini Rex placements can have distinct defeat IDs")
@@ -104,10 +104,10 @@ func _run() -> void:
 	alpha.queue_free()
 	rex.queue_free()
 	streamed.queue_free()
-	await process_frame
+	await get_tree().process_frame
 	if failures.is_empty():
 		print("[Primalbound World] MINI REX PASS: %d checks / direct and streamed rig, combat clips, collision, Alpha regression" % checks)
-		quit(0)
+		get_tree().quit(0)
 	else:
 		printerr("[Primalbound World] MINI REX FAIL: %d of %d checks" % [failures.size(), checks])
-		quit(1)
+		get_tree().quit(1)

@@ -13,7 +13,8 @@ export const RECIPE_CATEGORIES=[
 export const MATERIALS=[
  {id:'bones',name:'Bones',skill:'fossils'},
  {id:'herbs',name:'Herbs',skill:'forage'},
- {id:'stones',name:'Stone',skill:'stone'}
+ {id:'stones',name:'Stone',skill:'stone'},
+ {id:'insight',name:'Research Insight',skill:null}
 ];
 export function recipeCategory(recipe){
  return recipe?.gear?gearDefinition(recipe.gear)?.slot:recipe?.output==='tonic'?'tonic':'upgrade';
@@ -24,7 +25,7 @@ export function recipeBook(save,{search='',category='all',status='all'}={},now=D
  return RECIPES.map((recipe,index)=>{
   const gear=recipe.gear?gearDefinition(recipe.gear):null,kind=recipeCategory(recipe);
   const stageUnlocked=gear?hasClearedCampaignStage(save.stage,recipe.stage):Number.isSafeInteger(save.stage)&&save.stage>=recipe.stage;
-  const unlocked=stageUnlocked&&level>=recipe.level;
+  const unlocked=stageUnlocked&&level>=recipe.level&&(!recipe.ancientId||save.ancientHunts?.records?.[recipe.ancientId]?.clears>0)&&(!recipe.researchRecipe||save.researchArchive?.projects?.biology>=1);
   return {recipe,gear,kind,unlocked,craftable:work.queue.length===0&&craftingQuote(save,recipe.id,1,now).ok,index};
  }).filter(row=>(category==='all'||row.kind===category)&&
   (status==='all'||status==='unlocked'&&row.unlocked||status==='ready'&&row.craftable)&&
@@ -57,7 +58,7 @@ export function craftingPlan(save,recipeId,quantity,now=Date.now()){
  let pending={bones:0,herbs:0,stones:0};
  if(Number.isSafeInteger(now)&&now>=0)pending=gatheringPreview(save,now).reward;
  const materials=MATERIALS.filter(m=>quote.cost[m.id]>0).map(m=>{
-  const held=m.id==='bones'?save.bones:save.idle?.[m.id];
+  const held=m.id==='bones'?save.bones:m.id==='insight'?(save.researchArchive?.insight??0):save.idle?.[m.id];
   const validBalance=Number.isFinite(held)&&held>=0&&held<=Number.MAX_SAFE_INTEGER;
   const needed=quote.cost[m.id],missing=validBalance?Math.max(0,Math.ceil(needed-held)):needed;
   const sources=ACTIVITIES.filter(a=>a.skill===m.skill).map(a=>estimateGathering(a,skills.skills[m.skill],missing))

@@ -127,7 +127,7 @@ test('new crafting durations combine mastery and the bench multiplicatively, not
 });
 test('every recipe and batch keeps a valid normalized order at all bench and mastery levels',()=>{
  for(let level=0;level<=3;level++)for(const actions of [0,50,250,1000])for(const recipe of RECIPES)for(const quantity of [1,5,10]){
-  const s=atLevel(rich(),'workbench',level);s.campSkills.skills.crafting.actions=actions;
+  const s=atLevel(rich(),'workbench',level);s.campSkills.skills.crafting.actions=actions;s.stage=10001;s.researchArchive={insight:100000,projects:{biology:1}};for(const record of Object.values(s.ancientHunts.records))record.clears=1;
   const r=startCrafting(s,recipe.id,quantity,now);assert.equal(r.ok,true,recipe.id);assert.deepEqual(normalizeWorkshop(r.save.workshop).job,r.job);
   assert.ok(Number.isSafeInteger(r.job.readyAt));assert.ok(r.job.unitMs>0);
  }

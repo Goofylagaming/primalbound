@@ -19,7 +19,8 @@ function SkillDetails({skill,state}){
 }
 export default function CampPage({save,now,view="skills",onView,onBuild,onSelect,onCollect,onQueue,onGoal,onClaim,onCancel,onTonic}){
  const state=normalizeCampSkills(save.campSkills),gather=gatheringPreview(save,now),work=normalizeWorkshop(save.workshop);
- const [skill,setSkill]=useState(work.goal||work.job?"crafting":save.idle.job),[nodeId,setNodeId]=useState(null),[recipeId,setRecipeId]=useState(work.goal?.recipeId||'field-tonic'),[quantity,setQuantity]=useState(work.goal?.quantity||1),[cancelId,setCancelId]=useState(null);
+ const deepRecipe=view.startsWith("crafting:")?view.slice(9):null;
+ const [skill,setSkill]=useState(deepRecipe?"crafting":work.goal||work.job?"crafting":save.idle.job),[nodeId,setNodeId]=useState(null),[recipeId,setRecipeId]=useState(deepRecipe||work.goal?.recipeId||'field-tonic'),[quantity,setQuantity]=useState(work.goal?.quantity||1),[cancelId,setCancelId]=useState(null);
  const selectedSkill=SKILLS.find(s=>s.id===skill)||SKILLS[0],Icon=icons[selectedSkill.id];
  const levels=SKILLS.reduce((n,s)=>n+skillProgress(state.skills[s.id]).level,0);
  const choices=ACTIVITIES.filter(a=>a.skill===selectedSkill.id),activity=choices.find(a=>a.id===nodeId)||choices.find(a=>a.id===state.nodes[selectedSkill.id])||choices[0];

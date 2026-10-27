@@ -6,6 +6,7 @@ const CDN="./art/floot/";
 const LOCAL="./portraits/batch4/";
 const LOCAL5="./portraits/batch5/";
 export const SPECIES_PORTRAITS=Object.freeze({
+ "ark-mammoth":"./art/ancients/pale-thunderer-v1.png",
  bary:CDN+"2b10b56b-bfbf-43b2-a9fc-d492daa03b41-portrait-baryonyx.png",
  "ark-amargasaurus":CDN+"2d1a5c08-49e6-4f3e-8112-a78a1c350550-portrait-amargasaurus.png",
  "ark-brontosaurus":CDN+"2733d576-69de-4d9a-bf4b-367fa8182ef5-portrait-brontosaurus.png",
@@ -42,6 +43,7 @@ export const SPECIES_PORTRAITS=Object.freeze({
 });
 /** Keep an explicit generation ledger so later batches do not duplicate art. */
 export const PORTRAIT_BATCHES=Object.freeze({
+ ancientHunts:Object.freeze(["ark-mammoth"]),
  example:Object.freeze(["bary"]),
  batch1:Object.freeze(["ark-amargasaurus","ark-brontosaurus","ark-carcharodontosaurus","ark-diplodocus","ark-megalosaurus","ark-microraptor","ark-yutyrannus","ark-titanosaur","ark-lystrosaurus","ark-dimetrodon"]),
  batch2:Object.freeze(["cerato","herra","troodon","austro","utah","achillo","acro","dryo","hypsi","tenonto"]),

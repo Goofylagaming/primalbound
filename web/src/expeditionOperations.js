@@ -1,3 +1,4 @@
+import {ancientEvidenceAfterExtraction} from './ancientEvidence.js';
 import {missionAwayIds} from "./sanctuaryMissions.js";
 import {freshOperations,normalizeOperations,freshResearchArchive,normalizeResearchArchive} from "./operationState.js";
 import {normalizeChallengeExpeditions} from "./challengeExpeditionState.js";
@@ -13,7 +14,7 @@ export const OPERATION_TYPES=[
  {id:"escort",name:"Escort",nodes:3,modifier:1.04,reward:1.08,description:"Protect a field team through hostile ground."},
  {id:"explore",name:"Explore",nodes:3,modifier:1,reward:1.02,description:"Follow signs of unfamiliar species."},
  {id:"deep-route",name:"Deep Route",nodes:5,modifier:1.18,reward:1.28,description:"Push farther with a prepared crew."},
- {id:"ancient-trail",name:"Ancient Trail",nodes:5,modifier:1.28,reward:1.42,description:"Follow a fossil trail to a named Ancient Guardian."}
+ {id:"ancient-trail",name:"Ancient Trail",nodes:5,modifier:1.28,reward:1.42,description:"Follow a fossil trail to a regional Trail Warden."}
 ];
 export const OPERATION_MODIFIERS=[
  {id:"none",name:"Clear weather",power:1,reward:1,herbs:0,stones:0},
@@ -105,7 +106,7 @@ export function operationReview(save,config,{biomes,encounters}){
   const fossilPiece=rare?"rare-specimen":["skull","vertebra","limb"][Math.floor(randomAt(seed,i+31)*3)];
   const fossilSpecies=encounter.creature;
   encounter.power=Math.max(1,Math.round(encounter.power*type.modifier*modifier.power*(supply==="field"?.94:1)));
-  if(type.id==="ancient-trail"&&i===count-1){const guardians=["Moss-Crowned Colossus","Ashmaw","Drowned Monarch","Riftback Sovereign","Pale Thunderer"],name=guardians[Math.floor(randomAt(seed,71)*guardians.length)];encounter.name=name;encounter.enemy=name;encounter.boss=true;encounter.finalGuardian=true;encounter.power=Math.round(encounter.power*1.35);}
+  if(type.id==="ancient-trail"&&i===count-1){const specimen=speciesForDino({id:encounter.creature})?.name||"Ancient",name=(encounter.mutation?"Mutant ":"")+specimen+" Trail Warden";encounter.name=name;encounter.enemy=name;encounter.boss=true;encounter.finalGuardian=true;encounter.power=Math.round(encounter.power*1.35);}
   rewards.push({bones,fossil:{speciesId:fossilSpecies,piece:fossilPiece},encounter});
  }
  return {ok:true,review:{token,type,biome:region.biome,modifier,supply,costs,nodes:rewards,baseMin,baseMax,crew:[...config.crew],snapshot:digest.snapshot,stage:save.stage,challengeId,challengeSeed:challenge?seed:null}};
@@ -137,7 +138,7 @@ export function extractOperation(save,id){
  const challengeProgress=normalizeChallengeExpeditions(save.challengeExpeditions);if(challenge){const record=challengeProgress.records[challenge.id];record.bestCleared=Math.max(record.bestCleared,Math.min(5,op.cleared));record.cleared=record.cleared||challengeCleared;}
  const primeRoute=op.typeId==="ancient-trail"&&op.modifierId==="prime-territory"&&op.nodes.length===5&&op.cleared===op.nodes.length;
  const primeTerritoryAncientTrailClears=Math.min(999999,Math.max(0,Math.floor(Number(save.operations?.primeTerritoryAncientTrailClears)||0))+(primeRoute?1:0));
- return {ok:true,rewards:{bones,fossils:op.cargo.length,insight:bonusInsight,...(challenge?{challenge:{id:challenge.id,name:challenge.name,medal:challenge.medal,cleared:challengeCleared}}:{})},save:{...save,...(challenge?{challengeExpeditions:challengeProgress}:{}),bones:(save.bones||0)+bones,researchArchive:{...archive,insight:archive.insight+bonusInsight,fossils,fossilCount},operations:{...save.operations,active:null,history,primeTerritoryAncientTrailClears}}};
+ return {ok:true,rewards:{bones,fossils:op.cargo.length,insight:bonusInsight,...(challenge?{challenge:{id:challenge.id,name:challenge.name,medal:challenge.medal,cleared:challengeCleared}}:{})},save:{...save,ancientHunts:ancientEvidenceAfterExtraction(save,op),...(challenge?{challengeExpeditions:challengeProgress}:{}),bones:(save.bones||0)+bones,researchArchive:{...archive,insight:archive.insight+bonusInsight,fossils,fossilCount},operations:{...save.operations,active:null,history,primeTerritoryAncientTrailClears}}};
 }
 export function researchProject(save,id){const branch=RESEARCH_BRANCHES.find(x=>x.id===id);if(!branch)return {ok:false,reason:"Unknown research project."};const archive=normalizeResearchArchive(save.researchArchive),level=archive.projects[id]||0;if(level>=branch.costs.length)return {ok:false,reason:"This research project is complete."};const cost=branch.costs[level];if(archive.insight<cost)return {ok:false,reason:"Collect more Research Insight from operations and fossil milestones."};return {ok:true,level:level+1,save:{...save,researchArchive:{...archive,insight:archive.insight-cost,projects:{...archive.projects,[id]:level+1}}}};}
 export const fossilPieces=FOSSIL_PIECES;

@@ -1,9 +1,17 @@
 {
-  "title": "More Dungeon Runs, Less Stamina — W34.1",
+  "title": "Ancient Hunts & Relic Blueprints — W35.0",
   "notes": [
-    "Dungeon entry costs are halved, rounded up: the original six now cost 3, 4, 5, 6, 8 and 9 stamina.",
-    "Later dungeon routes now cost 9–13 stamina. All 30 routes remain grouped by campaign tier, with their existing unlock stages and full-clear rewards.",
-    "Entry is still paid once per five-floor run. Existing dungeon saves, pending cargo and earned clears are preserved."
+    "Regional Survey or Recover evidence, Ancient Trails, fossils and Ancient Studies now unlock dedicated Hunts through one-time weakness analysis.",
+    "Face five natural Ancients: Moss-Crowned Colossus, Ashmaw, Drowned Monarch, Pale Thunderer and Riftback Sovereign.",
+    "Study roots, eruptions, water cycles, charges and Rift pulses, then choose companions and formation for each weakness.",
+    "Collect first-clear Bones, Prime Essence and Insight, plus a permanent trophy crest, Ancient Codex record and relic blueprint.",
+    "Craft five Legendary relics from earned blueprints. Their equipped effects add healing, warning bonuses, wounded protection or Rift anchoring.",
+    "Spend spare Research Insight on Archive Field Tonics in Workshop. Existing tonic storage and recovery cooldowns apply.",
+    "Hunts freeze crew, gear, enemy and rewards at entry. Prepared hunts resume after loading; reloading during combat ends the attempt safely.",
+    "Victory rewards wait for collection. Unsafe wallet totals or a full Insight bank hold all cargo; repeats never duplicate first-clear trophies.",
+    "Crafting order reviews now stay open as time passes. Confirmation still rechecks funds, duration, costs and the existing queue.",
+    "New Ancient Trails face species-named Wardens. Previously dispatched trails retain their saved encounters and rewards.",
+    "Pale Thunderer and the Mammoth species gain a dedicated portrait. Existing campaigns, companions, dungeon runs and work orders are preserved."
   ],
-  "gameplay_manifest_sha256": "036ad78fe9d4e36c9d9d1a613841b7311569ddd6413cb11eb1d9ecaf61ad6c55"
+  "gameplay_manifest_sha256": "b1c23982b2fa3e2839f06df1b37cd3905ece1e1a2fcbbd9463af725a35c6d258"
 }

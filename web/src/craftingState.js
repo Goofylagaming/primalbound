@@ -1,3 +1,4 @@
+import {ANCIENT_RELIC_RECIPES} from './ancientRelics.js';
 import {facilityLevel,craftingDuration} from "./facilityState.js";
 import {normalizeCampSkills,skillProgress,masteryProgress,xpForLevel,SKILL_CAP} from "./campSkills.js";
 import {inventoryCapacity} from "./equipmentCatalog.js";
@@ -25,7 +26,9 @@ export const RECIPES=[
  {id:'winter-kit',name:'Winter Sigil',level:40,stage:155,seconds:420,xp:320,cost:{bones:4200,herbs:70,stones:80},gear:'winter-sigil',description:'Craft an advanced epic relic with a strong Attack contribution.'},
  {id:'sovereign-kit',name:'Prime Sovereign Fang',level:45,stage:190,seconds:540,xp:450,cost:{bones:8000,herbs:60,stones:160},gear:'prime-fang',description:'A standard legendary weapon. Does not replace tier-exclusive artifacts.'},
  {id:'carapace-kit',name:'Primordial Carapace',level:45,stage:190,seconds:540,xp:450,cost:{bones:8000,herbs:70,stones:200},gear:'primordial-carapace',description:'A standard legendary armour piece for a durable companion.'},
- {id:'crown-kit',name:'Prime Crown',level:50,stage:220,seconds:600,xp:500,cost:{bones:10000,herbs:120,stones:180},gear:'prime-crown',description:'The master workshop’s standard legendary relic. Crafting at level 50 still earns mastery actions.'}
+ {id:'crown-kit',name:'Prime Crown',level:50,stage:220,seconds:600,xp:500,cost:{bones:10000,herbs:120,stones:180},gear:'prime-crown',description:'The master workshop’s standard legendary relic. Crafting at level 50 still earns mastery actions.'},
+ ...ANCIENT_RELIC_RECIPES,
+ {id:'archive-tonic',name:'Archive Field Tonic',researchRecipe:true,level:5,stage:1,seconds:45,xp:25,cost:{bones:250,herbs:4,stones:0,insight:2},output:'tonic',description:'Use Research Insight to halve the usual Herb cost of a stored Field Tonic. Requires Biology I.'}
 ];
 const int=(value,max)=>Number.isSafeInteger(value)&&value>=0?Math.min(max,value):0;
 export const CRAFTING_QUEUE_MAX=3;
@@ -97,6 +100,9 @@ export function craftingQuote(save,recipeId,quantity,now=Date.now()){
  const benchLevel=facilityLevel(save,'workbench'),slots=workshopQueueSlots(save),reserved=reservedOutputs(work);
  const unitMs=craftingDuration(r.seconds*1000,mastery.craftPercent,benchLevel),missing=[];
  if(work.queue.length>=slots)missing.push('Crafting queue full ('+slots+'/'+slots+'). Collect or cancel an order first.');
+ if(r.ancientId&&!(save.ancientHunts?.records?.[r.ancientId]?.clears>0))missing.push('Requires the '+r.ancientId.replace(/-/g,' ')+' blueprint from Ancient Hunts.');
+ if(r.researchRecipe&&!(save.researchArchive?.projects?.biology>=1))missing.push('Biology I unlocks the Archive Field Tonic.');
+ if(cost.insight&&(!Number.isSafeInteger(save.researchArchive?.insight)||save.researchArchive.insight<cost.insight))missing.push('Not enough Research Insight.');
  if(level<r.level)missing.push('Requires Crafting level '+r.level+'.');
  if(!Number.isSafeInteger(save.stage)||save.stage<1||save.stage>10001)missing.push('Invalid campaign progress.');
  if(r.gear&&!hasClearedCampaignStage(save.stage,r.stage))missing.push('Clear campaign stage '+r.stage+' to unlock this gear recipe.');
@@ -108,9 +114,9 @@ export function craftingQuote(save,recipeId,quantity,now=Date.now()){
  if(!Number.isSafeInteger(now)||now<0||work.serial>=1000000000)missing.push('Invalid crafting state.');
  const last=work.queue.at(-1),startedAt=last?Math.max(now,last.readyAt):now,durationMs=unitMs*quantity,readyAt=startedAt+durationMs;
  if(!Number.isSafeInteger(startedAt)||!Number.isSafeInteger(readyAt))missing.push('Invalid crafting schedule.');
- return {ok:missing.length===0,reason:missing.join(' '),recipe:r,cost,quantity,unitMs,benchLevel,masteryPercent:mastery.craftPercent,facilityPercent:5*benchLevel,durationMs,startedAt,readyAt,queueLength:work.queue.length,queueSlots:slots,xp:Math.min(r.xp*quantity,xpForLevel(SKILL_CAP)-state.skills.crafting.xp)};
+ return {ok:missing.length===0,reason:missing.join(' '),recipe:r,cost,quantity,unitMs,benchLevel,masteryPercent:mastery.craftPercent,facilityPercent:5*benchLevel,durationMs,startedAt,readyAt,queueLength:work.queue.length,queueSchedule:work.queue.map(job=>[job.id,job.readyAt]),queueSlots:slots,xp:Math.min(r.xp*quantity,xpForLevel(SKILL_CAP)-state.skills.crafting.xp)};
 }
 export function craftingReviewKey(quote,serial){
  if(!quote?.recipe)return null;
- return JSON.stringify([serial,quote.queueLength,quote.queueSlots,quote.recipe.id,quote.quantity,quote.cost,quote.unitMs,quote.durationMs,quote.startedAt,quote.readyAt,quote.xp]);
+ return JSON.stringify([serial,quote.queueLength,quote.queueSlots,quote.recipe.id,quote.quantity,quote.cost,quote.unitMs,quote.durationMs,quote.queueSchedule||[],quote.xp]);
 }

@@ -1,15 +1,16 @@
-import React,{useMemo,useState} from "react";
-import {Compass,FlaskConical,Footprints,MapPinned,Pickaxe,Shield,Skull,PackageCheck,BookOpen,ArrowUp,ArrowDown,Trophy} from "lucide-react";
+import React,{useMemo,useState,lazy,Suspense} from "react";
+import {Compass,FlaskConical,Footprints,MapPinned,Pickaxe,Shield,Skull,PackageCheck,BookOpen,ArrowUp,ArrowDown,Trophy,Crown} from "lucide-react";
 import {biomes,encounters,money,speciesForDino} from "./game.js";
 import {FORMATION_POSITIONS,formationOrder} from "./packPresets.js";
 import {OPERATION_TYPES,OPERATION_MODIFIERS,RESEARCH_BRANCHES,operationReview,normalizeOperations,fossilPieces} from "./expeditionOperations.js";
 import "./operations.css";
 import ChallengeExpeditionsPanel from "./ChallengeExpeditionsPanel.jsx";
 
-const tabs=[["operations","Operations",Compass],["challenges","Challenge Board",Trophy],["archive","Fossil Archive",Pickaxe],["research","Outpost Research",FlaskConical]];
+const AncientHuntsPanel=lazy(()=>import('./AncientHuntsPanel.jsx'));
+const tabs=[['ancients','Ancient Hunts',Crown],["operations","Operations",Compass],["challenges","Challenge Board",Trophy],["archive","Fossil Archive",Pickaxe],["research","Outpost Research",FlaskConical]];
 const pieceName={skull:"Skull fragment",vertebra:"Vertebra",limb:"Limb fragment","rare-specimen":"Rare specimen"};
-export default function OperationsPage({save,onDispatch,onStartNode,onExtract,onResearch,onRecover,battleActive}){
- const [tab,setTab]=useState("operations"),[typeId,setType]=useState("survey"),[modifierId,setModifier]=useState("none"),[supply,setSupply]=useState("none"),[biomeId,setBiome]=useState(biomes[0]?.id),[crew,setCrew]=useState(()=>formationOrder(save).slice(0,3));
+export default function OperationsPage({save,onDispatch,onStartNode,onExtract,onResearch,onRecover,battleActive,onAncientAction}){
+ const [tab,setTab]=useState(save.ancientHunts?.active?"ancients":"operations"),[typeId,setType]=useState("survey"),[modifierId,setModifier]=useState("none"),[supply,setSupply]=useState("none"),[biomeId,setBiome]=useState(biomes[0]?.id),[crew,setCrew]=useState(()=>formationOrder(save).slice(0,3));
  const normalizedOperations=save.operations||normalizeOperations(null),active=normalizedOperations.active,archive=save.researchArchive||{},crewOptions=save.dinos.filter(d=>d.owned),regions=biomes.filter((b,i)=>encounters.some(e=>e.biome===i&&e.global<=save.stage));
  const config={typeId,modifierId,supply,biomeId,crew};
  const review=useMemo(()=>operationReview(save,config,{biomes,encounters}),[save,typeId,modifierId,supply,biomeId,crew]);
@@ -35,6 +36,7 @@ export default function OperationsPage({save,onDispatch,onStartNode,onExtract,on
    </section>}
    <section className="ops-types">{OPERATION_TYPES.filter(x=>x.id!=="deep-route").map(x=><article className="panel" key={x.id}><h3>{x.name}</h3><p>{x.description}</p><small>{x.nodes} nodes · rewards held until extraction</small></article>)}</section>
   </>}
+  {tab==="ancients"&&<Suspense fallback={<p role="status">Preparing Ancient Hunts...</p>}><AncientHuntsPanel save={save} onAction={onAncientAction} battleActive={battleActive}/></Suspense>}
   {tab==="challenges"&&<ChallengeExpeditionsPanel save={save} active={active} battleActive={battleActive} onDispatch={onDispatch} onViewOperation={()=>setTab("operations")}/>}
   {tab==="archive"&&<section className="panel archive-panel"><div className="section-heading"><Pickaxe size={19}/><div><h2>Fossil Archive</h2><p>Each species has four evidence slots. Unique fragments unlock 5, 15, 30 and 60-piece milestones; duplicates become Research Insight.</p></div></div><div className="archive-milestones">{[[5,2],[15,5],[30,10],[60,20]].map(([at,reward])=><div key={at} className={(archive.fossilCount||0)>=at?"reached":""}><b>{at}</b><small>UNIQUE FRAGMENTS</small><span>+{reward} Insight</span></div>)}</div><div className="fossil-grid">{Object.entries(archive.fossils||{}).filter(([,parts])=>Object.values(parts).some(Boolean)).map(([id,parts])=>{const sp=speciesForDino({id});return <article className="fossil-card" key={id}><h3>{sp?.name||id}</h3><div>{fossilPieces.map(piece=><span className={parts[piece]?"found":""} key={piece}>{parts[piece]?"✓":"○"} {pieceName[piece]}{parts[piece]>1?` ×${parts[piece]}`:""}</span>)}</div><small>{fossilPieces.every(piece=>parts[piece])?"SPECIES SET COMPLETE":"SPECIMEN RECORD"}</small></article>})}{!Object.keys(archive.fossils||{}).length&&<p className="empty-state">No fossils yet. Dispatch a Recover or Survey operation to start the archive.</p>}</div></section>}
   {tab==="research"&&<section className="panel research-panel"><div className="section-heading"><FlaskConical size={19}/><div><h2>Outpost Research</h2><p>Research Insight comes from specimen discovery, duplicates, completed fossil sets and archive milestones. It cannot be purchased.</p></div><b className="insight-balance">{money(archive.insight||0)} INSIGHT</b></div><div className="research-grid">{RESEARCH_BRANCHES.map(branch=>{const level=archive.projects?.[branch.id]||0,cost=branch.costs[level];return <article className="research-card" key={branch.id}><div className="research-card-head"><BookOpen size={18}/><div><h3>{branch.name}</h3><small>LEVEL {level} / 3</small></div></div><p>{branch.description}</p><div className="research-levels">{branch.costs.map((_,i)=><span className={i<level?"complete":""} key={i}>{i<level?"✓":"◇"} {i+1}</span>)}</div><button disabled={!cost||archive.insight<cost} onClick={()=>onResearch(branch.id)}>{cost?`RESEARCH LEVEL ${level+1} · ${cost} INSIGHT`:"PROJECT COMPLETE"}</button></article>})}</div></section>}

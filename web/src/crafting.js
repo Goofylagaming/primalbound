@@ -13,7 +13,7 @@ export function startCrafting(save,recipeId,quantity,now=Date.now(),expectedSeri
  if(expectedReview!==null&&expectedReview!==craftingReviewKey(quote,work.serial))return {ok:false,reason:'Crafting terms changed. Review the order again.'};
  const serial=work.serial+1,job={id:'order-'+serial+'-'+quote.startedAt.toString(36),serial,recipeId,quantity,startedAt:quote.startedAt,unitMs:quote.unitMs,readyAt:quote.readyAt,...(quote.benchLevel?{benchLevel:quote.benchLevel}:{})};
  const queue=[...work.queue,job];
- return {ok:true,quote,job,save:{...save,bones:save.bones-quote.cost.bones,idle:{...save.idle,herbs:save.idle.herbs-quote.cost.herbs,stones:save.idle.stones-quote.cost.stones},workshop:{...work,serial,queue,job:queue[0]||null}}};
+ return {ok:true,quote,job,save:{...save,...(quote.cost.insight?{researchArchive:{...save.researchArchive,insight:save.researchArchive.insight-quote.cost.insight}}:{}),bones:save.bones-quote.cost.bones,idle:{...save.idle,herbs:save.idle.herbs-quote.cost.herbs,stones:save.idle.stones-quote.cost.stones},workshop:{...work,serial,queue,job:queue[0]||null}}};
 }
 export function collectCrafting(save,expectedId,now=Date.now()){
  const work=normalizeWorkshop(save.workshop),index=work.queue.findIndex(j=>j.id===expectedId),j=work.queue[index];
@@ -41,9 +41,9 @@ export function cancelCrafting(save,expectedId,now=Date.now()){
  const work=normalizeWorkshop(save.workshop),index=work.queue.findIndex(j=>j.id===expectedId),j=work.queue[index];
  if(!j)return {ok:false,reason:'This order no longer exists.'};
  const recipe=RECIPES.find(x=>x.id===j.recipeId),refund=Object.fromEntries(Object.entries(recipe.cost).map(([k,v])=>[k,v*j.quantity]));
- if(!finiteBalances(save)||save.bones+refund.bones>Number.MAX_SAFE_INTEGER||save.idle.herbs+refund.herbs>Number.MAX_SAFE_INTEGER||save.idle.stones+refund.stones>Number.MAX_SAFE_INTEGER)return {ok:false,reason:'Invalid resource balances. Order preserved.'};
+ if((refund.insight&&(!Number.isSafeInteger(save.researchArchive?.insight)||save.researchArchive.insight+refund.insight>999999))||!finiteBalances(save)||save.bones+refund.bones>Number.MAX_SAFE_INTEGER||save.idle.herbs+refund.herbs>Number.MAX_SAFE_INTEGER||save.idle.stones+refund.stones>Number.MAX_SAFE_INTEGER)return {ok:false,reason:'Invalid resource balances. Order preserved.'};
  const queue=work.queue.filter((_,i)=>i!==index);
- return {ok:true,refund,save:{...save,bones:save.bones+refund.bones,idle:{...save.idle,herbs:save.idle.herbs+refund.herbs,stones:save.idle.stones+refund.stones},workshop:{...work,queue,job:queue[0]||null}}};
+ return {ok:true,refund,save:{...save,...(refund.insight?{researchArchive:{...save.researchArchive,insight:save.researchArchive.insight+refund.insight}}:{}),bones:save.bones+refund.bones,idle:{...save.idle,herbs:save.idle.herbs+refund.herbs,stones:save.idle.stones+refund.stones},workshop:{...work,queue,job:queue[0]||null}}};
 }
 export function useCraftedTonic(save,now=Date.now()){
  const work=normalizeWorkshop(save.workshop),recovery=normalizeRecovery(save.recovery),stamina=settleStamina(save.stamina,now);

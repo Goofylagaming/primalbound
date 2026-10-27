@@ -1,9 +1,11 @@
 class_name M36World
 extends M35World
 ## M36 stores the M33 campaign in per-profile, checksummed local envelopes.
-## M36.5 adds a Mini Rex variant to every route without changing stage rewards or save schema.
+## M36.6 adds 19 original creature silhouettes to existing World stage slots.
+## M36.5 Mini Rex remains the fifth encounter, with identical stage rewards and saves.
 
 var mini_rex_spawn_stage := -1
+var world_species_spawn_id := ""
 
 func mini_rex_encounter(stage: int) -> bool:
 	var info := ExpeditionCatalog.encounter(stage)
@@ -11,6 +13,7 @@ func mini_rex_encounter(stage: int) -> bool:
 
 func _spawn_stage(stage: int, serial: int) -> void:
 	mini_rex_spawn_stage = stage if serial == zone_serial and mini_rex_encounter(stage) else -1
+	world_species_spawn_id = WorldSpeciesRoster.species_for_stage(stage) if serial == zone_serial else ""
 	super._spawn_stage(stage, serial)
 	if mini_rex_spawn_stage == stage and not enemies.is_empty():
 		var current: WildEnemy = enemies[0]
@@ -18,11 +21,22 @@ func _spawn_stage(stage: int, serial: int) -> void:
 			current.display_name = "%d / Mini Rex" % stage
 			if is_instance_valid(player):
 				player.emit_status("Stage %d: Mini Rex. Click the creature to attack." % stage)
+	if not world_species_spawn_id.is_empty() and not enemies.is_empty():
+		var wild: WildEnemy = enemies[0]
+		if is_instance_valid(wild) and wild is WorldSpeciesEnemy:
+			wild.display_name = "%d / %s" % [stage, WorldSpeciesRoster.display_name(world_species_spawn_id)]
+			if is_instance_valid(player):
+				player.emit_status("Stage %d: %s. Click the creature to attack." % [stage, WorldSpeciesRoster.display_name(world_species_spawn_id)])
 	mini_rex_spawn_stage = -1
+	world_species_spawn_id = ""
 
 func _make_enemy() -> FrontierEnemy:
 	if mini_rex_spawn_stage > 0:
 		return MiniRexEnemy.new()
+	if not world_species_spawn_id.is_empty():
+		var animal := WorldSpeciesEnemy.new()
+		animal.species_id = world_species_spawn_id
+		return animal
 	return super._make_enemy()
 
 
@@ -31,10 +45,10 @@ func _ready() -> void:
 	name = "PrimalboundWorldM36"
 	if is_instance_valid(hud):
 		for label in hud.root_control.find_children("*", "Label", true, false):
-			if label.text in ["PRIMALBOUND / M36", "PRIMALBOUND / M36.1", "PRIMALBOUND / M36.2", "PRIMALBOUND / M36.3", "PRIMALBOUND / M36.4"]:
-				label.text = "PRIMALBOUND / M36.5"
+			if label.text in ["PRIMALBOUND / M36", "PRIMALBOUND / M36.1", "PRIMALBOUND / M36.2", "PRIMALBOUND / M36.3", "PRIMALBOUND / M36.4", "PRIMALBOUND / M36.5"]:
+				label.text = "PRIMALBOUND / M36.6"
 		if hud.has_method("set_status"):
-			hud.call("set_status", "M36.5 / Mini Rex now appears in expedition routes.")
+			hud.call("set_status", "M36.6 / diverse smaller wildlife in expedition routes.")
 
 func _make_mission_save() -> MissionLodgeSave:
 	return M36Save.new()

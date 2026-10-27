@@ -1,10 +1,33 @@
 # Primalbound Web — Complete Player Guide
 
-**Latest verified Web Preview: W36.0 (`eaceb4689e372b7078c9124219aeb3e152998897`, Render LIVE on 27 October 2026 UTC/AEST).** The foundational gameplay chapters were originally audited through W22.3C; verified release-specific instructions and save migrations below extend coverage through W36.0. This is not a separate production game deploy or cross-platform save migration.
+**Latest verified Web Preview: W38.0 (`cd879109f7be66d6d600a16d5ed01cecf16b1974`, Render LIVE on 27 October 2026, 19:09 AEST).** The foundational gameplay chapters were originally audited through W22.3C; verified release-specific instructions and save migrations below extend coverage through W38.0. This is not a separate production game deploy or cross-platform save migration.
 
-## Newer Web Preview features: W27.1–W36.0
+## Newer Web Preview features: W27.1–W38.0
 
-**Verified Web Preview W36.0** is LIVE on Render at deployed commit `eaceb4689e372b7078c9124219aeb3e152998897` (27 October 2026 UTC/AEST). Its successful build included `build-manifest.json`, and `release-info.mjs` attached the exact-commit `web/update-notes.json` gameplay notes (manifest SHA-256 `7a58dbb570fa5416ef703acb517b40d03b4ca616528439ce8c1785f3a5b916bf`). Source release validation recorded **663 gameplay tests and 33 cloud tests**. These **Web-only** rules remain independent of World/Desktop. This section documents W27.1–W36.0 gameplay and save compatibility, not just patch notes.
+**Verified Web Preview W38.0** is LIVE on Render at deployed commit `cd879109f7be66d6d600a16d5ed01cecf16b1974` (27 October 2026, 19:09 AEST). The successful Render build ran **728 gameplay tests**, wrote `build-manifest.json` and attached exact-commit `web/update-notes.json` through the required `release-info.mjs` matching gameplay manifest SHA-256 `3b3a5cd8b470bed5f9aa9e7e4d804607f3b6c3092af76deb27df7f167df9b2bf`; source candidate notes also record 33 cloud tests. The merged batch included W37 companion features but **no separate LIVE W37 release**. These **Web-only** rules remain independent of World/Desktop. This section documents W27.1–W38.0 gameplay and save compatibility, not just patch notes.
+
+### W38.0 — Living Regions: Regional Outlooks
+
+**Open Operations → Regional outlook** to review conditions for any of the **20 Web regions**. This is an optional kind of Expedition Operation: the old standard conditions and Challenge routes still exist. The outlook board shows the active named forecast plus the **next three regional returns**. A locked region's forecast may be inspected, but you must meet its stage gate before dispatch.
+
+1. **Choose the region and its current forecast.** Pick **Regional outlook** while planning an Operation rather than the normal route modifier. Regional outlooks do not stack with **Challenge Expeditions or Prime Territory**; their planner options remain separate.
+2. **Review the exact trade-offs before dispatch.** Fair: normal threat/Bones, no extra supplies. Wet: **+8% threat, −8% Bones, +10 percentage points rare specimens, 1 Herb**. Dry: **+10% threat, +8% Bones, −4 rare points, 1 Stone**. Rough: **+18% threat, +12% Bones, +4 rare points, 1 Herb and 1 Stone**. The final rare chance still caps at **42%**; route, kit and research effects are included in the actual preview. Trust the current quoted cost and capacity checks.
+3. **Dispatch only after reviewing the crew and supplies.** The app rechecks the current quote and crew. Confirming locks the chosen **region, outlook, encounter threat, supplies, crew, enemies and cargo** into the Operation. A changed quote or stale battle result must be reviewed again; editing the normal pack cannot alter an already-dispatched run.
+4. **Clear at least one node and extract to advance that region's forecast by one step.** A full route can award its usual completed-route honours. A **partial, non-empty** extraction advances weather but **does not** count as a full Survey/route honour; an **empty retreat** does not advance it. Only that region moves. Normal Operations, elapsed time, being offline and logging back in do not move any outlook.
+5. **Collect held returns normally.** Rewards and weather advancement use the saved extraction record together. If currency, cargo or validation blocks collection, the entire return stays held; duplicate extraction does not grant rewards or advance a forecast twice. Active operations show their **frozen** outlook even if the board has moved afterward.
+
+**Save compatibility:** W38.0 uses **Web save format 18**. Previous format-16 campaigns pass through the new format-17 companion/talent metadata without fabricating individual achievements, then initialise format-18 regional outlook counters **without inventing past regional visits**. Existing companions, inventory, currencies, active frozen Operations, missions, Ancient Hunts, dungeons, rewards and timers remain intact. Back up a Device Save and a verified Cloud History revision before updating. **Do not open a format-18 save in an older Web client**; World/Desktop local saves cannot be imported. Exact LIVE-source notes: [W38.0 gameplay notes](https://github.com/Goofylagaming/primalbound/blob/cd879109f7be66d6d600a16d5ed01cecf16b1974/web/update-notes.json); [regional rules](https://github.com/Goofylagaming/primalbound/blob/cd879109f7be66d6d600a16d5ed01cecf16b1974/docs/LIVING_REGIONS_CONTRACT.md). Gameplay manifest SHA-256: `3b3a5cd8b470bed5f9aa9e7e4d804607f3b6c3092af76deb27df7f167df9b2bf`.
+
+### Companion identities, talent builds and Trophy Hall — included in the W38.0 LIVE build
+
+**These additions were developed under a W37 candidate, but there is no separately verified LIVE W37 release/manifest.** They are present in the verified W38.0 source and are documented as part of that single deployed build, not as an invented separate W37 release.
+
+1. **Manage a specific companion in Sanctuary.** Open its individual profile; set its personal name, inspect its species, Growth/Prime state, family and favourite-breeder link, choose an **earned** cosmetic title and browse credited field records. Two companions of the same species remain different individuals. Earlier campaign wins and global trophies **do not** create fake individual deeds. The eleven honours record eligible **new** actions from their actual crew, even when members were downed. A mission, Hunt, dungeon or operation held for collection credits a deed only after successful collection; practice, failed or partial outcomes do not.
+2. **Review and apply Talent Builds from that individual profile or talent panel.** Natural Growth awards **one point per 10%**, up to **ten points** total; Prime Growth awards no extra talent points. Ferocity/Fortitude/Survival ranks are unchanged, up to five per branch. Pick **Striker**, **Bulwark** or **Balanced** for a suggested distribution, or allocate a custom build. **Review before applying**, then save up to **three named exact builds per companion**. Saving/removing preset names does not spend anything. Reallocation and resetting are free but **blocked** while that individual is committed to a live/pending fight or frozen Mission, Operation, Dungeon or Ancient crew (including returns still awaiting collection). Reopen review if the earned budget, ranks, individual or preset changes.
+3. **Open the Expedition Journal's Trophy Hall.** Browse/search **91 possible exhibits** across eight categories, including campaign banners, dungeons, Titans, Ancient Hunts, Prime Trials, Frontier, Challenges and companion honours. Filter by earned status (12 exhibits per page), then choose and arrange **up to six actually earned trophies** for a cosmetic showcase. Held rewards do not unlock an exhibit before collection; older dates and individual participation are never guessed. Saved showcase IDs give **no bonus stats, items, currency or XP**. Exhibit links lead to the corresponding existing activity or owned companion record.
+4. **Use clearer existing power preparation.** The Web pack/Workshop guidance now links to **Razor Claws** and **Scale Guard** upgrades; opening a recipe detail is only navigation, not an order. Growth remains capped at **100% natural + 100% Prime**; the published build does not raise the 200% combined cap. Current recipe and equipment upgrade costs, requirements and explicit collection still apply.
+
+**Compatibility of bundled features:** Web format **17** introduced bounded names, 40 recent credited deeds, eleven cosmetic accolades, up to three saved talent builds per individual and six cosmetic showcase slots; the LIVE format **18** retains these records. Existing names, roster IDs, Growth, equipment, reward records and cloud/device saves are preserved. These are Web-only cosmetics/build allocations, not a Web-to-World save migration. Sources: [Companion identity/talent contract](https://github.com/Goofylagaming/primalbound/blob/cd879109f7be66d6d600a16d5ed01cecf16b1974/docs/COMPANION_IDENTITY_BATCH.md), [Trophy Hall contract](https://github.com/Goofylagaming/primalbound/blob/cd879109f7be66d6d600a16d5ed01cecf16b1974/docs/TROPHY_HALL_BATCH.md) and [save-version source](https://github.com/Goofylagaming/primalbound/blob/cd879109f7be66d6d600a16d5ed01cecf16b1974/web/src/saveVersion.js).
 
 ### W36.0 — Unified Expedition Journal
 
@@ -193,7 +216,7 @@ Verified notes:
 - If another tab saves first, this tab pauses saving and offers download or reload. Previous-save recovery rechecks that the reviewed copy is still current.
 - Battle calculations now load when you enter a fight instead of during the opening page load.
 
-### Save compatibility and recovery — W27.1–W36.0
+### Save compatibility and recovery — W27.1–W38.0
 
 - **W27.1** introduced protected Prime Trial records in save format **8**, as evidenced by W27.2's migration from 8. Existing campaigns retain their prior stage and roster. A tab that falls behind another writer pauses saving.
 - **W27.2:** **8 → 9**; campaign progress, Trial clears/masteries and weekly claims carry forward.
@@ -208,6 +231,8 @@ Verified notes:
 - **W34.1:** **format 15 unchanged**. Lower dungeon entry prices affect future entry costs only; saved active five-floor runs, pending cargo, earned clear records, accounts and cloud/device recovery history are preserved. Entry remains a single charge per run; the game does not promise retroactive stamina refunds.
 - **W35.0:** **15 → 16**; Ancient Hunt proofs, held active attempt, earned collected trophies and last report are persisted. Older operations, dungeons and queued Workshop orders are preserved; there are no retroactive first-clear rewards.
 - **W36.0:** **format 16 unchanged**. Expedition Journal search, filtering, page selection and activity links only read indexed existing records; opening records never claims rewards or advances locked Guardians. Existing saves, milestone claims, eggs, orders and cargo remain intact.
+- **Bundled schema 17 (W37 candidate, not separately LIVE):** adds per-individual names, cosmetic deeds/titles, bounded history, three saved talent builds and a six-item cosmetic trophy showcase. Migration does not invent historic individual victories or change old economy/saves.
+- **W38.0:** **17 → 18** (or older supported saves migrated forward). Adds bounded per-region outlook counters without inventing past visits. All existing frozen Operations, active jobs, pending cargo, companions, currencies and time gates are preserved. No automatic weather advance on login or elapsed time.
 - **Before updates/imports:** export your Device Save and any confirmed Cloud revision. Never force a newer-format Web save into an old build; if a stale tab or save mismatch warning appears, preserve the current copy and reload the newest valid save. **World/Desktop local profiles are incompatible with Web saves**.
 
 ## Newer Web Preview features: W23–W26.28
@@ -544,6 +569,8 @@ Mutants change behaviour at roughly 70% and 40% Health.
 
 # 8. Sanctuary and recruiting dinosaurs
 
+**W38.0 live companion profiles:** Each owned creature has a stable individual identity even when species match. Open its Sanctuary profile to rename it, inspect its family/favourite-breeder flag, check new credited field deeds and choose only earned cosmetic titles. Historical global wins do not backfill individual records. For the full step-by-step process, see *Companion identities, talent builds and Trophy Hall* above.
+
 The Sanctuary contains the full current roster: **175 species**, including normal prehistoric creatures, expanded groups and six hybrids.
 
 You can filter by:
@@ -660,6 +687,8 @@ If an old save contains a Prime dinosaur below 75% Growth, the Prime state is pr
 ---
 
 # 12. Talent Trees
+
+**W38.0 live Talent Builds:** Select the specific companion, review a suggested Striker/Bulwark/Balanced allocation or custom ranks, apply the reviewed distribution and save up to three individual presets. Reset/reallocate freely when that companion is not involved in an active or frozen/pending crew assignment; saved metadata itself spends no Bones. Natural Growth still earns at most ten points; Prime Growth never adds talent points. See the W38.0 bundled-feature instructions above.
 
 A dinosaur earns **1 Talent Point every 10% Growth**.
 
@@ -1504,7 +1533,9 @@ Unclaimed weekly rewards expire when the board resets. Primalbound uses a fixed 
 
 ---
 
-# 32. Expedition Journal (W36.0)
+# 32. Expedition Journal (W36.0; W38.0 Trophy Hall and Region links)
+
+**W38.0 adds a cosmetic Trophy Hall (up to six earned exhibits) and direct Regional Outlook board links from Region records.** Hall exhibits do not unlock or pay out activities, and region links cannot bypass stage gates. See the W38.0 section for full usage.
 
 **The Expedition Journal is a searchable directory of nine sections:** Creatures, Regions, Guardians, Fossils, Expeditions, Ancient Hunts, Lineages, Research and Trophies. Open it from the Outpost. Use search, status filtering and 24-item pages to locate existing records; Guardians additionally support a tier filter. Click a record to open its existing Codex, Archive, Family, research or Hunt screen, or preview an eligible Guardian. **Locked Guardians stay locked**; visiting an entry never progresses the campaign or collects ready rewards. Journal search and filters remain selected when returning from a linked activity during the same visit.
 

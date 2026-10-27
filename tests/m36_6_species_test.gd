@@ -84,6 +84,21 @@ func run() -> void:
 	check(M33Save.valid(payload), "Wildlife visuals leave the schema-330 campaign valid")
 	var ok := save.write_profile(id, payload, save_path)
 	check(ok, "Schema-330 gameplay snapshot verifies before disk promotion: " + save.last_error)
+	if not ok:
+		var attempted_file := FileAccess.open(save_path + ".tmp", FileAccess.READ)
+		if attempted_file == null:
+			print("M366 SAVE DIAGNOSTICS: temp missing; file-open error=" + str(FileAccess.get_open_error()))
+		else:
+			var size_bytes := attempted_file.get_length()
+			var raw := attempted_file.get_as_text()
+			attempted_file.close()
+			var parsed := JSON.parse_string(raw)
+			if parsed is Dictionary and parsed.get("payload") is Dictionary:
+				var post_payload: Dictionary = parsed.payload
+				print("M366 SAVE DIAGNOSTICS bytes=%d, schema=%s, M33 valid=%s, hash equal=%s, prehash=%s, posthash=%s" % [size_bytes, str(parsed.get("schema_version")), str(M33Save.valid(post_payload)), str(M36Save.payload_checksum(payload) == M36Save.payload_checksum(post_payload)), M36Save.payload_checksum(payload), M36Save.payload_checksum(post_payload)])
+			else:
+				print("M366 SAVE DIAGNOSTICS bytes=%d, JSON parsed=%s" % [size_bytes, str(parsed != null)])
+
 	if ok:
 		check(M36Save.valid_envelope(save.read_envelope(save_path, id), id), "Saved profile envelope and checksum verify after JSON reload")
 		check(save.write_profile(id, payload, save_path), "Next profile save works and retains the backup: " + save.last_error)

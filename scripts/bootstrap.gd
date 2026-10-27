@@ -1,6 +1,9 @@
 extends Node
 
 func _ready() -> void:
+	if OS.get_cmdline_user_args().has("--m36-6-species-test"):
+		add_child(load("res://tests/m36_6_species_test.gd").new())
+		return
 	if OS.get_cmdline_user_args().has("--mini-rex-test"):
 		add_child(load("res://tests/mini_rex_smoke.gd").new())
 		return

@@ -51,11 +51,14 @@ func _process(delta: float) -> void:
 	_update_readiness_notice()
 
 func _on_node_added(node: Node) -> void:
-	if node == self:
+	if not is_instance_valid(node) or node == self:
 		return
-	call_deferred("_apply_new_node_quality", node)
+	# A short-lived encounter node can be freed before deferred quality work runs.
+	# Pass a WeakRef to avoid Godot attempting to decode a deleted typed Object.
+	call_deferred("_apply_new_node_quality", weakref(node))
 
-func _apply_new_node_quality(node: Node) -> void:
+func _apply_new_node_quality(reference: WeakRef) -> void:
+	var node := reference.get_ref() as Node
 	if not is_instance_valid(node) or not is_ancestor_of(node):
 		return
 	M35Preferences.apply_node(node)

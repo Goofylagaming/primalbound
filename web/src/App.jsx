@@ -182,6 +182,10 @@ export default function App(){
   setSave(previous=>{const changed=apply(previous);return changed.ok?changed.save:previous;});return {ok:true};
  }
  function openCompanionFamily(id){if(!dungeonSaveRef.current.dinos.some(d=>d.id===id&&d.owned))return;changeTab("hatchery");setJournalTarget({lineageId:id});}
+ async function manageTrophyDisplay(ids,expected){
+  try{const api=await import("./trophyHall.js");return api.trophyDisplayAction({ids,expected,readSave:()=>dungeonSaveRef.current,setSave});}
+  catch{return {ok:false,reason:"Unable to load the Trophy Hall. Please try again."};}
+ }
  async function manageTalentBuild(action){
   try{const api=await import("./talentBuilds.js");return api.talentBuildAction({action,readSave:()=>dungeonSaveRef.current,readContext:()=>({battleActive:talentBattleRef.current||battleStartLock.current}),setSave});}
   catch{return {ok:false,reason:"Unable to load talent builds. Please try again."};}
@@ -633,7 +637,7 @@ export default function App(){
    {tab==="codex"&&<CreatureCodex initialSearch={journalTarget?.search} save={save} onNavigate={changeTab}/>}
    {tab==="roster"&&<SanctuaryPage onTalents={openCompanionTalents} initialProfileId={journalTarget?.profileId} onCompanionAction={updateCompanionRecord} onFamily={openCompanionFamily} onFavorite={favoriteBreeder} save={save} packPower={packPower} onTrain={train} onToggle={toggle} onRecruit={recruit} onPresetAction={managePreset} battleActive={Boolean(combat)} now={tick} onMissionAction={manageMission}/>}
    {tab==="training"&&<TrainingGroundsPage save={save} initialStage={trainingStage} initialTrialId={trainingTrialId} initialDungeonId={trainingDungeonId} onInspect={n=>{chooseStage(n);changeTab("world");}} onNavigate={changeTab}/>}
-   {tab==="journal"&&<ExpeditionJournal save={save} now={tick} onClaim={claimJourneyRewards} onPin={trackJourney} onNavigate={changeTab} view={journalView} onView={setJournalView} filters={journalFilters} onFilters={setJournalFilters} onOpenRecord={openJournalRecord}/>}
+   {tab==="journal"&&<ExpeditionJournal onTrophyDisplay={manageTrophyDisplay} save={save} now={tick} onClaim={claimJourneyRewards} onPin={trackJourney} onNavigate={changeTab} view={journalView} onView={setJournalView} filters={journalFilters} onFilters={setJournalFilters} onOpenRecord={openJournalRecord}/>}
    {tab==="contracts"&&<FieldContractsPage save={save} now={tick} onClaim={claimContract} onClaimAll={claimContracts} onNavigate={changeTab} onSurvey={n=>{chooseStage(n);changeTab("world");}}/>}
    {tab==="camp"&&<CampPage save={save} now={tick} view={campView} onView={setCampView} onBuild={buildFacility} onSelect={chooseActivity} onCollect={claimIdle} onQueue={queueCraft} onGoal={trackCraft} onClaim={claimCraft} onCancel={cancelCraft} onTonic={drinkStoredTonic}/>}
    {tab==="equipment"&&<EquipmentPage save={save} onEquip={equipToDino} onAutoEquip={autoEquip} onUnequip={removeFromDino} onUpgrade={upgradeItem} onSalvage={salvageItem} onSetLock={lockItem} onNavigate={changeTab} onFindBoss={n=>{chooseStage(n);changeTab("world");}}/>}

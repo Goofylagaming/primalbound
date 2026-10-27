@@ -83,7 +83,7 @@ test('Ancient trophy records require collected clears and route to the exact Hun
  const s=rich(),id=ANCIENT_HUNTS[2].id;s.ancientHunts.records[id].clears=1;
  const target={section:'trophies',id:'ancient:'+id};assert.equal(expeditionJournal(s,now).records.find(r=>r.section===target.section&&r.id===target.id).status,'recorded');
  assert.deepEqual(resolveJournalDestination(s,target,now),{tab:'operations',view:'ancients',huntId:id});
- assert.equal(expeditionJournal({...s,ancientHunts:undefined},now).sections.find(s=>s.id==='trophies').recorded,0);
+ assert.equal(expeditionJournal({...s,ancientHunts:undefined},now).records.filter(r=>r.section==='trophies'&&r.id.startsWith('ancient:')&&r.status==='recorded').length,0);
 });
 test('caller-supplied destinations, stages and unknown IDs cannot change a resolved route',()=>{
  const s=rich();assert.equal(resolveJournalDestination(s,{section:'bad',id:'rex'},now),null);assert.equal(resolveJournalDestination(s,null,now),null);

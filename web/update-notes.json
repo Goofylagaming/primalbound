@@ -1,5 +1,5 @@
 {
-  "title": "Companion Records & Talent Builds — W37.0",
+  "title": "Companion Legacy & Trophy Hall — W37.0",
   "notes": [
     "Give any owned companion a personal name, including original recruits. Individual IDs, species, stats and family links stay intact.",
     "Open individual companion profiles from Sanctuary or the Journal’s owned-creature links, even when several share a species or name.",
@@ -9,13 +9,17 @@
     "Reallocation waits until battles and that companion’s frozen assignments are closed. Saved builds remain exact as Growth increases.",
     "Talent reviews show before-and-after bonuses and unused points. Changed allocations or saved builds require a fresh review.",
     "Sanctuary cards and individual profiles now include existing talent bonuses in their displayed Attack and Health.",
+    "Visit the Trophy Hall from your Expedition Journal: 91 exhibits cover campaign tiers, all 30 dungeons, Titans, Ancients, Prime victories and companion honours.",
+    "Choose and arrange up to six earned exhibits in a saved cosmetic showcase. Existing clears and collected victories determine what you can display.",
+    "Browse eight trophy categories with search, earned filters and 12 exhibits per page. Earned exhibits appear first, with links to their original activities.",
+    "Dungeon and Ancient exhibits wait for successful collection. Browsing and arranging trophies grants no rewards or combat bonuses.",
     "Eleven cosmetic accolades recognise campaign battles, fought Guardians, sweeps, collected assignments and endgame victories. They add no stat bonuses.",
     "Completed missions, full routes, dungeons and Ancient Hunts credit their dispatched crews only when collection succeeds, including downed participants.",
     "Campaign, Prime Trial and Frontier records use the actual battle participants. Practice, recalls and unfinished returns earn no completion accolades.",
     "Individual records begin with new actions after this update. Old campaign totals and trophies never invent a companion’s past participation.",
     "The shared field journal keeps the latest 40 deeds; individual totals and earned titles remain when older entries leave recent history.",
     "The expedition screen now loads when opened, keeping the initial Outpost download smaller while preserving its controls and rewards.",
-    "Save format 17 preserves older campaigns, work orders, eggs and frozen crews, and retains personal records and talent builds on reload."
+    "Save format 17 preserves older campaigns, work orders, eggs and frozen crews, and retains personal records, talent builds and your showcase."
   ],
-  "gameplay_manifest_sha256": "7d9bd3e6a93a48f3c2217e93a9d6aa7cada36f9d79e5e796ce930eae1abf1800"
+  "gameplay_manifest_sha256": "e6fd224f29ba93e9397d111c979a1b20bc2ec380190eb39f3b4d18c0218657b8"
 }

@@ -186,6 +186,10 @@ export default function App(){
   try{const api=await import("./trophyHall.js");return api.trophyDisplayAction({ids,expected,readSave:()=>dungeonSaveRef.current,setSave});}
   catch{return {ok:false,reason:"Unable to load the Trophy Hall. Please try again."};}
  }
+ async function manageEquipmentBuild(planned){
+  try{const api=await import("./equipmentBuilds.js");return api.equipmentBuildAction({planned,readSave:()=>dungeonSaveRef.current,readContext:()=>({battleActive:talentBattleRef.current||battleStartLock.current}),setSave});}
+  catch{return {ok:false,reason:"Unable to load equipment loadouts. Please try again."};}
+ }
  async function manageTalentBuild(action){
   try{const api=await import("./talentBuilds.js");return api.talentBuildAction({action,readSave:()=>dungeonSaveRef.current,readContext:()=>({battleActive:talentBattleRef.current||battleStartLock.current}),setSave});}
   catch{return {ok:false,reason:"Unable to load talent builds. Please try again."};}
@@ -641,7 +645,7 @@ export default function App(){
    {tab==="journal"&&<ExpeditionJournal onTrophyDisplay={manageTrophyDisplay} save={save} now={tick} onClaim={claimJourneyRewards} onPin={trackJourney} onNavigate={changeTab} view={journalView} onView={setJournalView} filters={journalFilters} onFilters={setJournalFilters} onOpenRecord={openJournalRecord}/>}
    {tab==="contracts"&&<FieldContractsPage save={save} now={tick} onClaim={claimContract} onClaimAll={claimContracts} onNavigate={changeTab} onSurvey={n=>{chooseStage(n);changeTab("world");}}/>}
    {tab==="camp"&&<CampPage save={save} now={tick} view={campView} onView={setCampView} onBuild={buildFacility} onSelect={chooseActivity} onCollect={claimIdle} onQueue={queueCraft} onGoal={trackCraft} onClaim={claimCraft} onCancel={cancelCraft} onTonic={drinkStoredTonic}/>}
-   {tab==="equipment"&&<EquipmentPage onOpenWorkshop={()=>{changeTab("camp");setCampView("crafting:razor-claws");}} save={save} onEquip={equipToDino} onAutoEquip={autoEquip} onUnequip={removeFromDino} onUpgrade={upgradeItem} onSalvage={salvageItem} onSetLock={lockItem} onNavigate={changeTab} onFindBoss={n=>{chooseStage(n);changeTab("world");}}/>}
+   {tab==="equipment"&&<EquipmentPage onBuildAction={manageEquipmentBuild} battleActive={!!combat||battlePreparing} onOpenWorkshop={()=>{changeTab("camp");setCampView("crafting:razor-claws");}} save={save} onEquip={equipToDino} onAutoEquip={autoEquip} onUnequip={removeFromDino} onUpgrade={upgradeItem} onSalvage={salvageItem} onSetLock={lockItem} onNavigate={changeTab} onFindBoss={n=>{chooseStage(n);changeTab("world");}}/>}
     {tab==="mutations"&&<MutationsPage save={save} onMutate={applyTrait}/>}
     {tab==="genetics"&&<GeneticLab save={save} onRecover={claimPastDNA} onForge={evolveHybrid}/>}
     {tab==="dungeons"&&<DungeonsPage onPractice={openDungeonPractice} save={save} stamina={stamina} packPower={packPower} onEnter={enterChallenge} onStartFloor={startDungeonEncounter} onCollect={collectDungeonExpedition} battleActive={Boolean(combat)||battlePreparing}/>}

@@ -1,5 +1,5 @@
 {
-  "title": "Living Regions: Research & Field Opportunities — W40.0",
+  "title": "Field Opportunities & Saved Equipment Loadouts — W40.1",
   "notes": [
     "Earn permanent regional standing: full Survey and Recover returns give 2 points; other complete ordinary routes give 1. Partial and Challenge returns give none.",
     "Regions now track Field Scout, Regional Surveyor and Trailkeeper ranks, full Survey/Recover evidence, and full returns in all four weather outlooks.",
@@ -16,9 +16,14 @@
     "Planners and held-run cards distinguish cleared cargo from full-route-only materials, with targets and final specimen chance shown before dispatch.",
     "Malformed, stale or overflowing collection holds all rewards together, including materials, standing and opportunity progress.",
     "Regional Outlooks now has separate Weather, Field opportunities and Regional research categories to keep its controls easier to browse.",
-    "Save format 20 preserves older campaigns and held jobs. Standing and opportunity records start from actual new collections, without guessing past visits.",
+    "Older campaigns and held jobs keep their original terms. Regional standing and opportunity records start from actual new collections.",
     "Returning from a locked-region Journal preview now selects an available region in the planner, so its displayed region and dispatch review agree.",
-    "Original standard, weather and Challenge route generation stays intact. Existing Growth caps, combat stats and Ancient requirements are unchanged."
+    "Original standard, weather and Challenge route generation stays intact. Existing Growth caps, combat stats and Ancient requirements are unchanged.",
+    "Save five named equipment loadouts for one to three companions, using the exact items you own, including their current upgrades.",
+    "Review item, Attack, Health and set-effect changes before applying a loadout. Empty saved slots remove worn gear; all listed changes apply together.",
+    "Loadouts can transfer items within their recorded crew. Missing items, unavailable companions or gear worn outside that crew block the whole change.",
+    "Equipment loadouts keep your active party and formation unchanged. Saving, replacing and forgetting a loadout do not move or destroy gear.",
+    "Save format 21 preserves existing campaigns, worn gear and held jobs. Old saves begin with no equipment loadouts; save backups retain new loadouts."
   ],
-  "gameplay_manifest_sha256": "ce17aef7a27bb0895cbba1b1fb132549cd8c66d41bf0e6a4a1bfa82b915411d2"
+  "gameplay_manifest_sha256": "7d3a751281147d7b499b31bf3695a19c42c551c22db2ffbbff19b40ed81cf398"
 }

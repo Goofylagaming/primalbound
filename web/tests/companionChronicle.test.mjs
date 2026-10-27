@@ -80,7 +80,8 @@ test('a fully populated individual ledger fits the unchanged cloud budget and re
  s.regionalResearch={version:1,records:Object.fromEntries(REGIONAL_IDS.map(id=>[id,{points:1000000,returns:1000000,survey:true,recover:true,outlooks:15,projects:3,lastOperation:999999999}]))};
  s.fieldOpportunities={version:1,steps:Object.fromEntries(REGIONAL_IDS.map(id=>[id,1000000]))};
  s.trophyHall={display:Array.from({length:6},(_,i)=>'unknown:'+String(i)+'x'.repeat(91))};
- const loaded=restore(JSON.parse(JSON.stringify(s)),now);assert.equal(Object.keys(loaded.companionChronicle.records).length,s.dinos.length);assert.equal(loaded.companionChronicle.recent.length,40);assert.ok(Object.values(loaded.companionChronicle.records).every(record=>record.builds.length===3&&record.builds.every(build=>build.name==='龍'.repeat(24))));assert.equal(validateCloudSave(loaded),null);assert.ok(Buffer.byteLength(JSON.stringify(loaded))<MAX_SAVE_BYTES);
+ s.equipmentBuilds={version:1,builds:Array.from({length:5},(_,slot)=>({slot,name:'龍'.repeat(24),crew:['rex','tri','raptor'],gear:Array.from({length:3},(_,i)=>Object.fromEntries(['fang','hide','relic'].map((key,j)=>[key,'龍'.repeat(98)+String(i*3+j).padStart(2,'0')])))}))};
+ const loaded=restore(JSON.parse(JSON.stringify(s)),now);assert.equal(Object.keys(loaded.companionChronicle.records).length,s.dinos.length);assert.equal(loaded.equipmentBuilds.builds.length,5);assert.deepEqual(loaded.equipmentBuilds,s.equipmentBuilds);assert.equal(loaded.companionChronicle.recent.length,40);assert.ok(Object.values(loaded.companionChronicle.records).every(record=>record.builds.length===3&&record.builds.every(build=>build.name==='龍'.repeat(24))));assert.equal(validateCloudSave(loaded),null);assert.ok(Buffer.byteLength(JSON.stringify(loaded))<MAX_SAVE_BYTES);
 });
 
 test('the Frontier controller credits its battle crew after the selected pack changes',()=>{

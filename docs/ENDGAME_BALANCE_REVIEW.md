@@ -31,7 +31,7 @@ Campaign preparation uses the existing ordinary gear cap of level 10, ten natura
 
 The report retains a separate campaign comparison with ordinary level 5 gear, unspent talents and zero Workshop pack upgrades. That stripped pack fails several early/middle Tier Apex fights even at natural 100%, while later tiers are more forgiving. These losses are preserved in the JSON; they are not hidden or counted as prepared passes.
 
-This is a preparation and discoverability issue, not evidence that players need Growth above 200%. The gear guide now explains the pack-wide Razor Claws (+10% Attack per tier) and Scale Guard (+12% Health per tier), earned talent investment and free practice. Its Workshop button opens the actual Crafting view with Razor Claws selected, without starting an order or spending resources.
+This is a preparation and discoverability issue, not evidence that players need Growth above 200%. The gear guide now explains the pack-wide Razor Claws (+10% Attack per tier) and Scale Guard (+12% Health per tier), earned talent investment and free practice. Its Workshop button opens the actual Crafting view with Razor Claws selected, without starting an order or spending resources. Deep-linked recipe details receive keyboard focus and scroll below the fixed HUD.
 
 ## Limits and remaining work
 

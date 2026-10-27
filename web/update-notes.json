@@ -22,5 +22,5 @@
     "The expedition screen now loads when opened, keeping the initial Outpost download smaller while preserving its controls and rewards.",
     "Save format 17 preserves older campaigns, work orders, eggs and frozen crews, and retains personal records, talent builds and your showcase."
   ],
-  "gameplay_manifest_sha256": "efbcb095b730738586633b75c510934a015206bc6d1a87d2aa3dae36cea2d005"
+  "gameplay_manifest_sha256": "cf3f8a074f164c15018960a0167581da99b1fff33768fd10da9d95633cd8506b"
 }

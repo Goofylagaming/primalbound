@@ -5,7 +5,7 @@ import {RECIPE_CATEGORIES,recipeBook,craftingPlan} from './workshopPlanner.js';
 import {formatWait} from './outpostView.js';
 import './workshopPlanner.css';
 const number=n=>Math.floor(n||0).toLocaleString('en-AU');
-const materialIcons={bones:Coins,herbs:Leaf,stones:Mountain};
+const materialIcons={bones:Coins,herbs:Leaf,stones:Mountain,insight:FlaskConical};
 const kindIcons={fang:Swords,hide:Shield,relic:Star,tonic:FlaskConical,upgrade:Hammer};
 
 export default function WorkshopRecipeBook({save,now,recipeId,quantity,onRecipe,onQuantity,onQueue,onGoal,onSource,onCollect}){
@@ -36,6 +36,7 @@ export default function WorkshopRecipeBook({save,now,recipeId,quantity,onRecipe,
    <section className="wp-materials" aria-label="Materials planner"><div className="wp-materials-title"><h4>Materials planner</h4><span>{plan.materialReady?'Supplies covered':'Build up your supplies'}</span></div>
     <div className="wp-material-head" aria-hidden="true"><span>Material</span><span>Have</span><span>Need</span><span>Short</span></div>
     {materials.map(m=>{const Icon=materialIcons[m.id];return <div className="wp-material" key={m.id}><div className="wp-material-row"><strong><Icon size={15}/>{m.name}</strong><span>{m.validBalance?number(m.held):'Check save'}</span><span>{number(m.needed)}</span><b className={m.missing?'is-short':''}>{m.validBalance?m.missing?number(m.missing):'✓':'—'}</b></div>
+     {m.id==='insight'&&m.missing>0&&<p className="wp-pending">Earn Research Insight from fossil discoveries, duplicates, archive milestones and Ancient Hunts. It cannot be idle-gathered.</p>}
      {m.pending>0&&<p className="wp-pending">{number(m.pending)} pending from gathering — not spendable until collected.{m.afterCollection===0&&m.missing>0?' Collection covers this material.':''}</p>}
      {m.missing>0&&m.validBalance&&m.source&&<div className="wp-source"><div><strong>{m.source.activity.name}</strong><small>{number(m.source.cycles)} complete actions · {formatWait(m.source.durationMs)} gathering{m.source.collectionWindows>1?` · ${m.source.collectionWindows} collection windows`:''}</small></div><button type="button" onClick={()=>onSource(m.source.activity)} aria-label={'View '+m.source.activity.name}>View source<ArrowUpRight size={14}/></button></div>}
     </div>;})}

@@ -1,3 +1,4 @@
+import {ANCIENT_RELICS} from './ancientRelics.js';
 import {BASE_GEAR_CAPACITY,MAX_GEAR_CAPACITY,inventoryCapacity} from "./facilityState.js";
 export {inventoryCapacity} from "./facilityState.js";
 import {SET_EQUIPMENT,setsForBoss,setBonusesForItems,activeSetBonuses} from "./equipmentSets.js";
@@ -45,7 +46,7 @@ export const EQUIPMENT=[
  {id:"sunken-heart",name:"Sunken Heart",slot:"relic",rarity:"Epic",attack:38,hp:110,unlock:80,icon:"💠",description:"A pulsing jewel from flooded ruins."},
  {id:"winter-sigil",name:"Winter Sigil",slot:"relic",rarity:"Epic",attack:51,hp:155,unlock:155,icon:"❄",description:"A sigil that defies the cold."},
  {id:"prime-crown",name:"Prime Crown",slot:"relic",rarity:"Legendary",attack:90,hp:225,unlock:220,icon:"✦",description:"A symbol of absolute dominion."}
-].concat(TIER_LEGENDARIES,SET_EQUIPMENT);
+].concat(TIER_LEGENDARIES,SET_EQUIPMENT,ANCIENT_RELICS);
 export const RARITY_COLOUR={Common:"#b9cbb3",Rare:"#8fcae6",Epic:"#ca9cf6",Legendary:"#eac477"};
 const GEAR_BY_ID=new Map(EQUIPMENT.map(item=>[item.id,item]));
 export const gearDefinition=id=>GEAR_BY_ID.get(id);
@@ -100,7 +101,8 @@ export function equipmentSetBonuses(dinoId,inventory){
 export function equipmentStats(dinoId,inventory){
  const items=equippedItems(dinoId,inventory),bonus=setBonusesForItems(items);
  const raw=items.reduce((acc,item)=>{const s=itemNumbers(item);return {attack:acc.attack+s.attack,hp:acc.hp+s.hp};},{attack:0,hp:0});
- return {attack:Math.round(raw.attack*(1+bonus.attack)),hp:Math.round(raw.hp*(1+bonus.hp))};
+ const relic=items.map(item=>gearDefinition(item.baseId)).find(gear=>gear.ancientEffect);
+ return {attack:Math.round(raw.attack*(1+bonus.attack)),hp:Math.round(raw.hp*(1+bonus.hp)),...(relic?{ancientRelic:relic.ancientEffect}:{})};
 }
 
 /** Reserve inventory room for a guardian's normal and exclusive drops. */

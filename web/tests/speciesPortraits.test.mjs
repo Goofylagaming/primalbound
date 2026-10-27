@@ -2,10 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {SPECIES_PORTRAITS,PORTRAIT_BATCHES,applySpeciesPortraits} from "../src/speciesPortraits.js";
 import {species,art,newSave,restore} from "../src/game.js";
-test("Baryonyx and five batches of ten have distinct portraits for real roster IDs",()=>{
+test("Baryonyx, five batches and the Ancient Mammoth have distinct portraits for real roster IDs",()=>{
  const ids=Object.keys(SPECIES_PORTRAITS),roster=new Set(species.map(d=>d.id));
- assert.equal(ids.length,51);assert.equal(new Set(Object.values(SPECIES_PORTRAITS)).size,ids.length);
- for(const id of ids){assert.ok(roster.has(id),"Unknown portrait species: "+id);assert.ok(/^\.\/art\/floot\/[^/]+\.png$/.test(SPECIES_PORTRAITS[id])||/^\.\/portraits\/batch[45]\/[a-z-]+\.svg$/.test(SPECIES_PORTRAITS[id]));}
+ assert.equal(ids.length,52);assert.equal(new Set(Object.values(SPECIES_PORTRAITS)).size,ids.length);
+ for(const id of ids){assert.ok(roster.has(id),"Unknown portrait species: "+id);assert.ok(/^\.\/art\/floot\/[^/]+\.png$/.test(SPECIES_PORTRAITS[id])||/^\.\/portraits\/batch[45]\/[a-z-]+\.svg$/.test(SPECIES_PORTRAITS[id])||SPECIES_PORTRAITS[id]==="./art/ancients/pale-thunderer-v1.png");}
  assert.ok(SPECIES_PORTRAITS.bary);assert.ok(SPECIES_PORTRAITS.troodon);
 });
 test("portrait batches are complete, non-overlapping groups with stable creature IDs",()=>{

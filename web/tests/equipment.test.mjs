@@ -10,7 +10,7 @@ const now=1_000_000_000;
 const fresh=()=>newSave(now);
 test("gear catalogue has standard items plus tier-exclusive legendary artifacts",()=>{
  assert.deepEqual(EQUIPMENT_SLOTS.map(x=>x.id),["fang","hide","relic"]);
- assert.equal(EQUIPMENT.length,18+27+108);
+ assert.equal(EQUIPMENT.length,18+27+108+5);
  for(const item of EQUIPMENT){
   assert.ok(EQUIPMENT_SLOTS.some(x=>x.id===item.slot));
   assert.ok(item.unlock>=1);
@@ -19,7 +19,7 @@ test("gear catalogue has standard items plus tier-exclusive legendary artifacts"
 });
 test("new save contains starter gear with three unique equipped slots",()=>{
  const save=fresh();
- assert.equal(save.version,15);
+ assert.equal(save.version,16);
  assert.equal(save.inventory.items.length,3);
  assert.equal(equippedItems("rex",save.inventory).length,1);
  assert.equal(equippedItems("tri",save.inventory).length,1);

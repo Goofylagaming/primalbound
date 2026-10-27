@@ -1,3 +1,4 @@
+import {ancientCombatContext,ancientSignature} from './ancientCombat.js';
 import {missionAwayIds,missionPartyConflict} from "./sanctuaryMissions.js";
 /**
  * Primalbound Combat V2: individual dinosaur health, ability turns, team synergy,
@@ -54,10 +55,10 @@ export function createBattle(encounter,party,save){
   const attack=Math.max(1,integer((base.atk*growth.attack*mutations.attack*genes.attack*talents.attack*titanPowerBonus(save.titans)*(1+hatchlingAttackBonus(d))+equipment.attack)*(isPrimeActive(d)?1.35:1)*(1+(save.idle?.claws||0)*.1)*ascension));
   const role=species?.role||"Fighter",position=positions[index];
   return {id:d.id,name:d.name||species?.name||d.id,speciesId:d.speciesId||d.id,role,diet:species?.diet||"Unknown",position,
-   positionBonus:formationPositionBonus(role,position),skill:species?.skill||"",ability:species?.ability||"Basic Attack",hp:max,max,attack,prime:isPrimeActive(d),talentRegen:talents.regen||0,setBonus:equipmentSetBonuses(d.id,save.inventory)};
+   ...(equipment.ancientRelic?{ancientRelic:equipment.ancientRelic}:{}),positionBonus:formationPositionBonus(role,position),skill:species?.skill||"",ability:species?.ability||"Basic Attack",hp:max,max,attack,prime:isPrimeActive(d),talentRegen:talents.regen||0,setBonus:equipmentSetBonuses(d.id,save.inventory)};
  });
  if(!units.length)throw Error("Battle requires at least one recruited dinosaur.");
- const baseDifficulty=bossDifficultyFor(encounter),trial=encounter?.primeTrial,frontier=encounter?.primeFrontier,challenge=trial||frontier;
+ const baseDifficulty=bossDifficultyFor(encounter),trial=encounter?.primeTrial,frontier=encounter?.primeFrontier,challenge=trial||frontier||encounter.ancient;
  const difficulty=challenge?{...baseDifficulty,healthMultiplier:baseDifficulty.healthMultiplier*challenge.healthMultiplier,attackMultiplier:baseDifficulty.attackMultiplier*challenge.attackMultiplier}:baseDifficulty;
  const mechanic=challenge?.mechanic||bossMechanicFor(encounter);
  const enemyPower=Math.max(1,integer(encounter.power*difficulty.attackMultiplier));
@@ -88,7 +89,8 @@ export function advanceBattle(combat,encounter,random=Math.random){
  const formationAttackBonus=combat.formationSynergy?.attack||0;
  const riposteBonus=encounter?.primeTrial&&combat.primeMastery==='riposte'&&combat.telegraph?0.15:0;
  const defence=Math.min(.65,(combat.synergies||[]).reduce((n,x)=>n+(x.defence||0),0));
- const turn=combat.turn;
+ const turn=combat.turn,ancientContext=ancientCombatContext(encounter,combat,units);
+ if(ancientContext.label&&ancientContext.label!==combat.ancientPhase)log.push(encounter.enemy+" · "+ancientContext.label);
  const mechanic=encounter?.primeTrial?.mechanic||encounter?.primeFrontier?.mechanic||bossMechanicFor(encounter)||combat.mechanic||null;
  const enemyPower=Math.max(1,integer(combat.enemyPower??encounter.power));
  const mutation=encounter.mutation||null;
@@ -103,14 +105,14 @@ export function advanceBattle(combat,encounter,random=Math.random){
   const openingAttack=turn===0?(u.positionBonus?.openingAttack||0):0;
   const weakenedAttack=u.positionBonus?.woundedAttack&&enemyHP/combat.enemyMax<=.5?u.positionBonus.woundedAttack:0;
   const rallyBuff=units.some(support=>support.hp>0&&support.position==="centre"&&support.role==="Support"&&support.skill==="rally"&&(abilityEffect(support.skill,turn,enemyHP/combat.enemyMax).bonus||0)>0)?.04:0;
-  const dealt=Math.max(1,integer((u.attack*(1+(effect.bonus||0)+attackBonus+formationAttackBonus+rallyBuff+openingAttack+weakenedAttack+setEffect.bonus+riposteBonus)*roll+(effect.dot||0)+setEffect.venom)*(camouflage?.64:carapace?.8:1)));
+  const dealt=Math.max(1,integer((u.attack*(1+(effect.bonus||0)+attackBonus+formationAttackBonus+rallyBuff+openingAttack+weakenedAttack+setEffect.bonus+riposteBonus+(u.ancientRelic==='ash'&&combat.telegraph?.08:0)+(u.ancientRelic==='rift'&&combat.bossPhase==='ENRAGED'?.06:0))*roll+(effect.dot||0)+setEffect.venom)*(camouflage?.64:carapace?.8:1)*ancientContext.outgoing));
   enemyHP=Math.max(0,enemyHP-dealt);
   damage+=dealt;
   const useAbility=Boolean(effect.stun||effect.heal||(effect.bonus||0)>.19||(effect.dot||0)>0||(turn%3===0&&["guard","rally","thorns","dodge","regen"].includes(u.skill)));
   attacks.push({id:u.id,name:u.name,damage:dealt,ability:useAbility?u.ability:null});
   log.push(u.name+(useAbility?" used "+u.ability:" strikes")+" · "+dealt+" damage"+(setEffect.bonus?" · TWINFANG BARRAGE":setEffect.venom?" · VENOMHEART":""));
   if(effect.stun&&enemyHP>0)stunned=true;
-  const baseHealing=setEffect.heal+(effect.heal||0)+(turn%4===3?(u.talentRegen||0):0);
+  const baseHealing=(u.ancientRelic==='moss'&&turn%4===3?u.max*.025:0)+setEffect.heal+(effect.heal||0)+(turn%4===3?(u.talentRegen||0):0);
   const healing=integer(baseHealing*(1+(u.positionBonus?.healing||0))*(encounter?.primeTrial&&combat.primeMastery==='mender'?1.2:1));
   if(healing>0){
    const targets=units.filter(v=>v.hp>0&&v.hp<v.max).sort((a,b)=>a.hp/a.max-b.hp/b.max);
@@ -127,11 +129,12 @@ export function advanceBattle(combat,encounter,random=Math.random){
  if(mutationPhase&&combat.mutationPhase!==mutationPhase)log.push(encounter.enemy+" mutation phase: "+mutationPhase+"!");
  if(phase!=="NORMAL"&&combat.bossPhase!==phase)log.push(encounter.enemy+(phase==="ASCENDED"?" entered ASCENDED phase!":" became ENRAGED!"));
  let telegraph=false,telegraphLead=0,telegraphLabel=null,reply=0,targetId=null,aoe=false,mutationAbility=null,mechanicAbility=null;
+ let ancientDisorientation=Math.max(0,(combat.ancientDisorientation||0)-1);
  let groundHazardTurns=Math.max(0,Number(combat.groundHazardTurns)||0),newGroundHazardTurns=0;
  if(enemyHP>0){
   const round=turn+1;
   const period=Math.max(2,Number(mechanic?.period)||4);
-  const scoutWarning=units.some(u=>u.hp>0&&u.positionBonus?.earlyWarning);telegraphLead=scoutWarning?Math.min(2,period-1):1;
+  const scoutWarning=units.some(u=>u.hp>0&&(u.positionBonus?.earlyWarning||u.ancientRelic==='storm'));telegraphLead=scoutWarning?Math.min(2,period-1):1;
   telegraph=Boolean(encounter.boss&&mechanic&&round%period===period-telegraphLead&&!stunned);
   if(!telegraph)telegraphLead=0;
   telegraphLabel=telegraph?mechanic.warning:null;
@@ -151,14 +154,17 @@ export function advanceBattle(combat,encounter,random=Math.random){
    const masteryMitigation=primeMasteryMitigation(combat,encounter,units,signatureStrike);
    const defender=units.find(u=>u.hp>0&&u.position==="centre"&&u.role==="Defender"),adjacentGuard=defender&&target.position!=="centre"?(defender.positionBonus?.adjacentDefence||0):0;
    const formationGuard=Math.min(.2,(target.positionBonus?.incoming||0)+adjacentGuard);
-   const dealt=Math.max(1,integer(requested*(1-defence*(1-defencePierce))*(1-Math.min(.45,(effect.guard||0)*(1-guardPierce)))*(1-formationGuard)*role*setIncomingMultiplier(target.setBonus?.proc)*masteryMitigation));
+   const dealt=Math.max(1,integer(requested*ancientContext.incoming*(target.ancientRelic==='tidal'&&target.hp/target.max<.4?.9:1)*(1-defence*(1-defencePierce))*(1-Math.min(.45,(effect.guard||0)*(1-guardPierce)))*(1-formationGuard)*role*setIncomingMultiplier(target.setBonus?.proc)*masteryMitigation));
    const hit=Math.min(target.hp,dealt);target.hp-=hit;reply+=hit;
    return hit;
   };
   if(stunned){log.push(encounter.enemy+" was stunned!");}
   else if(signatureStrike){
    mechanicAbility=mechanic.name;
-   if(mechanic.pattern==="lunge"){
+   if(encounter.ancient){
+    const special=ancientSignature({encounter,units,power:enemyPower,phaseDamage,hitTarget,pickTarget});targetId=special.targetId;aoe=special.aoe;newGroundHazardTurns=special.hazard;ancientDisorientation=special.disorientation;
+    log.push(encounter.enemy+" used "+mechanic.name+" · "+reply+" damage"+(special.disorientation?" · pack disoriented":encounter.ancient.id==="riftback-sovereign"?" · central anchor held firm":""));
+   }else if(mechanic.pattern==="lunge"){
     const target=pickTarget();targetId=target?.id||null;
     hitTarget(target,enemyPower*(.52+.10*boundedChance(random))*phaseDamage);
     log.push(encounter.enemy+" used "+mechanic.name+(target?" on "+target.name:"")+" · "+reply+" damage");
@@ -195,7 +201,7 @@ export function advanceBattle(combat,encounter,random=Math.random){
    const targets=living();
    const hurt=(u,requested)=>{
     const masteryMitigation=primeMasteryMitigation(combat,encounter,units,false);
-    const applied=Math.min(u.hp,Math.max(1,integer(requested*setIncomingMultiplier(u.setBonus?.proc)*(mutationPhase==="ENRAGED"?1.32:mutationPhase==="FRACTURED"?1.12:1)*masteryMitigation)));
+    const applied=Math.min(u.hp,Math.max(1,integer(requested*(u.ancientRelic==='tidal'&&u.hp/u.max<.4?.9:1)*setIncomingMultiplier(u.setBonus?.proc)*(mutationPhase==="ENRAGED"?1.32:mutationPhase==="FRACTURED"?1.12:1)*masteryMitigation)));
     u.hp-=applied;reply+=applied;
     return applied;
    };
@@ -224,7 +230,7 @@ export function advanceBattle(combat,encounter,random=Math.random){
    let hazardDamage=0;
    for(const target of living()){
     const masteryMitigation=primeMasteryMitigation(combat,encounter,units,false);
-    const hit=Math.min(target.hp,Math.max(1,integer(target.max*.035*setIncomingMultiplier(target.setBonus?.proc)*masteryMitigation)));
+    const hit=Math.min(target.hp,Math.max(1,integer(target.max*.035*(target.ancientRelic==='tidal'&&target.hp/target.max<.4?.9:1)*setIncomingMultiplier(target.setBonus?.proc)*masteryMitigation)));
     target.hp-=hit;reply+=hit;hazardDamage+=hit;
    }
    groundHazardTurns--;
@@ -238,7 +244,7 @@ export function advanceBattle(combat,encounter,random=Math.random){
  if(lost)log.push("DEFEAT — upgrade your party");
  const bossPhaseLabel=apex?(phase==="ASCENDED"?"APEX ASCENDED":phase==="ENRAGED"?"ENRAGED APEX":"APEX NORMAL"):
   phase==="ENRAGED"?"ENRAGED BOSS":"NORMAL";
- return {...combat,turn:turn+1,units,heroHP,enemyHP,ended:won||lost,victory:won,bossPhase:phase,bossPhaseLabel,mutationPhase,telegraph,telegraphLead,telegraphLabel,groundHazardTurns,
+ return {...combat,turn:turn+1,units,heroHP,enemyHP,ended:won||lost,victory:won,bossPhase:phase,bossPhaseLabel:ancientContext.label?(phase==='ENRAGED'?'ENRAGED · ':'')+ancientContext.label:bossPhaseLabel,...(encounter.ancient?{ancientPhase:ancientContext.label,ancientDisorientation}:{}),mutationPhase,telegraph,telegraphLead,telegraphLabel,groundHazardTurns,
    feed:[...combat.feed,...log].slice(-8),
    last:{damage,reply,heal,stunned,lead:attacks.at(-1)?.id||null,targetId,aoe,attacks,telegraph,telegraphLabel,phase,mutationAbility,mechanicAbility,groundHazardTurns}};
 }

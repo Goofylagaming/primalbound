@@ -9,20 +9,21 @@ import {salvageValue} from '../src/gearSalvage.js';
 import {validateCloudSave} from '../../server/account-core.mjs';
 const now=Date.UTC(2026,9,22,5);
 const oldIds=['field-tonic','razor-claws','scale-guard','flint-kit','bone-kit','stone-kit','iron-kit','emblem-kit'];
-const extras=()=>RECIPES.filter(r=>!oldIds.includes(r.id));
+const standardRecipes=RECIPES.filter(r=>!r.ancientId&&!r.researchRecipe);
+const extras=()=>standardRecipes.filter(r=>!oldIds.includes(r.id));
 function rich(){const s=newSave(now);s.bones=1000000;s.stage=1001;s.idle.herbs=10000;s.idle.stones=10000;s.campSkills.skills.crafting.xp=xpForLevel(50);return s;}
 const copy=s=>JSON.parse(JSON.stringify(s));
 function freeze(x){if(x&&typeof x==='object'){Object.freeze(x);Object.values(x).forEach(freeze);}return x;}
 
 test('workshop expands from eight to twenty-one recipes with unique supported IDs',()=>{
- assert.equal(RECIPES.length,21);assert.equal(extras().length,13);assert.equal(new Set(RECIPES.map(r=>r.id)).size,21);
- for(const r of RECIPES){assert.ok(r.level>=1&&r.level<=50);assert.ok(r.stage>=1);assert.ok(r.seconds>0);assert.ok(r.xp>0);assert.equal(Object.keys(r.cost).sort().join(','),'bones,herbs,stones');}
+ assert.equal(standardRecipes.length,21);assert.equal(extras().length,13);assert.equal(new Set(standardRecipes.map(r=>r.id)).size,21);
+ for(const r of standardRecipes){assert.ok(r.level>=1&&r.level<=50);assert.ok(r.stage>=1);assert.ok(r.seconds>0);assert.ok(r.xp>0);assert.equal(Object.keys(r.cost).sort().join(','),'bones,herbs,stones');}
 });
 test('all eighteen standard gear pieces are craftable, but no mutant set or tier artifact is',()=>{
- const gear=RECIPES.filter(r=>r.gear).map(r=>r.gear);assert.equal(gear.length,18);assert.equal(new Set(gear).size,18);
- const normal=EQUIPMENT.filter(i=>!i.id.startsWith('tier-')&&!i.id.startsWith('set-')).map(i=>i.id);
+ const gear=standardRecipes.filter(r=>r.gear).map(r=>r.gear);assert.equal(gear.length,18);assert.equal(new Set(gear).size,18);
+ const normal=EQUIPMENT.filter(i=>!i.id.startsWith('tier-')&&!i.id.startsWith('set-')&&!i.ancientId).map(i=>i.id);
  assert.deepEqual([...gear].sort(),normal.sort());
- for(const r of RECIPES.filter(r=>r.gear)){assert.ok(r.stage>=gearDefinition(r.gear).unlock);assert.ok(!gearDefinition(r.gear).expeditionTier);}
+ for(const r of standardRecipes.filter(r=>r.gear)){assert.ok(r.stage>=gearDefinition(r.gear).unlock);assert.ok(!gearDefinition(r.gear).expeditionTier);}
 });
 test('original eight recipes keep prices, durations, XP, output and unlocks exactly',()=>{
  const before=[
@@ -48,7 +49,7 @@ test('every new recipe respects its own level and campaign gates without spendin
  }
 });
 test('gear unlocks only after its campaign stage is cleared, while queued orders remain collectable',()=>{
- for(const r of RECIPES.filter(x=>x.gear)){
+ for(const r of standardRecipes.filter(x=>x.gear)){
   const before=rich();before.stage=r.stage;before.campSkills.skills.crafting.xp=xpForLevel(r.level);
   assert.equal(recipeBook(before).find(row=>row.recipe.id===r.id).unlocked,false,r.id);
   const after={...before,stage:r.stage+1};assert.equal(recipeBook(after).find(row=>row.recipe.id===r.id).unlocked,true,r.id);
@@ -115,7 +116,7 @@ test('invalid goals never turn into queued orders or change the active receipt',
 test('new campaigns do not inherit tracked goals or active orders',()=>{const s=rich();assert.equal(s.workshop.goal,null);assert.equal(s.workshop.job,null);});
 test('recipe search, categories and filtering are read-only and include locked previews',()=>{
  const s=freeze(newSave(now)),before=JSON.stringify(s);
- assert.equal(recipeBook(s).length,21);assert.equal(recipeBook(s,{search:'  TIDAL RIPPER  '},now)[0].recipe.id,'tidal-kit');
+ assert.equal(recipeBook(s).length,27);assert.equal(recipeBook(s,{search:'  TIDAL RIPPER  '},now)[0].recipe.id,'tidal-kit');
  assert.equal(recipeBook(s,{search:'no matching recipe'},now).length,0);
  for(const c of RECIPE_CATEGORIES.slice(1))assert.ok(recipeBook(s,{category:c.id},now).every(row=>recipeCategory(row.recipe)===c.id));
  assert.ok(recipeBook(s,{status:'unlocked'},now).every(row=>row.unlocked));assert.ok(recipeBook(s,{status:'ready'},now).every(row=>craftingQuote(s,row.recipe.id,1,now).ok));
@@ -189,4 +190,15 @@ test('malformed stages and overflowing end times cannot start crafting',()=>{
 test('tracking remains separate from inventory, weekly credit and all mission reservations',()=>{
  const s=rich(),before=copy(s),after=setCraftingGoal(s,'crown-kit',10).save;
  assert.deepEqual(after.missions,before.missions);assert.deepEqual(after.active,before.active);assert.deepEqual(after.weekly,before.weekly);assert.deepEqual(after.journey,before.journey);assert.deepEqual(after.inventory,before.inventory);
+});
+
+test('crafting review survives reading time and schedules from actual confirmation, while changed queues are rejected',()=>{
+ const save=rich(),quote=craftingQuote(save,'field-tonic',1,now),key=craftingReviewKey(quote,save.workshop.serial);
+ assert.equal(craftingReviewKey(craftingQuote(save,'field-tonic',1,now+12345),save.workshop.serial),key);
+ const confirmed=startCrafting(save,'field-tonic',1,now+12345,save.workshop.serial,key);assert.equal(confirmed.ok,true,confirmed.reason);
+ assert.equal(confirmed.job.startedAt,now+12345);assert.equal(confirmed.job.readyAt,now+12345+quote.durationMs);
+ const queued=confirmed.save,queuedQuote=craftingQuote(queued,'field-tonic',1,now+12345),queuedKey=craftingReviewKey(queuedQuote,queued.workshop.serial);
+ assert.equal(craftingReviewKey(craftingQuote(queued,'field-tonic',1,now+13000),queued.workshop.serial),queuedKey);
+ const altered=structuredClone(queued);altered.workshop.queue[0].readyAt+=1000;altered.workshop.job.readyAt=altered.workshop.queue[0].readyAt;
+ assert.equal(startCrafting(altered,'field-tonic',1,now+13000,altered.workshop.serial,queuedKey).ok,false);
 });

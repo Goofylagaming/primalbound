@@ -55,7 +55,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
         <div className="pb-battle-identity">
           <div className="pb-battle-mark"><Swords size={23}/></div>
           <div>
-            <small>{combat.dungeonRunId?`DUNGEON FLOOR ${combat.dungeonFloor+1}/5 · TIER ${encounter.tier}`:<>{biome?.name?.toUpperCase()||"WILDERNESS"} <span> / </span> TIER {encounter.tier} · LV {encounter.tierLevel}/1,000 · STAGE {encounter.global}/{encounters.length}</>}</small>
+            <small>{combat.ancientRunId?"ANCIENT HUNT · NATURAL SPECIMEN":combat.dungeonRunId?`DUNGEON FLOOR ${combat.dungeonFloor+1}/5 · TIER ${encounter.tier}`:<>{biome?.name?.toUpperCase()||"WILDERNESS"} <span> / </span> TIER {encounter.tier} · LV {encounter.tierLevel}/1,000 · STAGE {encounter.global}/{encounters.length}</>}</small>
             <h2 id="pb-battle-heading">{encounter.milestone.label.toUpperCase()} <span>· ROUND {combat.turn+1}</span></h2>
           </div>
         </div>
@@ -131,9 +131,9 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
         <div className="pb-battle-status">
           {combat.ended?<>
             <small>{combat.victory?"ENCOUNTER CLEARED":"ENCOUNTER FAILED"}</small>
-            <strong>{combat.victory?(combat.dungeonRunId?"DUNGEON FLOOR CLEARED":combat.operationId?"FIELD CARGO SECURED":"REWARDS EARNED"):"REBUILD YOUR PACK"}</strong>
-            <p>{combat.dungeonRunId?(combat.victory?(combat.dungeonStatus==="ready"?"Guardian defeated. Collect your full dungeon rewards from the route board.":"Surviving companions recovered 20% maximum Health. Continue from the route board."):"Retreat from the route board to collect Bones from cleared floors."):combat.victory?(combat.operationId?<>{money(combat.operationCargo?.bones||0)} Bones · 1 fossil find. Extract from Operations to collect.</>:<>{money(encounter.reward+(combat.firstClearReward?.bones||0))} Bones · {encounter.essence+(combat.firstClearReward?.essence||0)} Prime Essence{encounter.boss?" · "+(encounter.shards+(combat.firstClearReward?.shards||0))+" Shards":""}{combat.lootDrops?.length?" · "+combat.lootDrops.map(x=>gearDefinition(x.baseId)?.name).join(", "):""}</>):"Train, evolve or upgrade your dinosaurs and try again."}</p>
-            <button className="pb-continue" onClick={onContinue}>{combat.dungeonRunId?"RETURN TO DUNGEON":combat.operationId?"RETURN TO OPERATION":combat.autoNext?"AUTO-ADVANCE STARTING…":"CONTINUE JOURNEY"} <ChevronRight size={16}/></button>
+            <strong>{combat.victory?(combat.ancientRunId?"ANCIENT REWARDS HELD":combat.dungeonRunId?"DUNGEON FLOOR CLEARED":combat.operationId?"FIELD CARGO SECURED":"REWARDS EARNED"):"REBUILD YOUR PACK"}</strong>
+            <p>{combat.ancientRunId?(combat.victory?"Return to Ancient Hunts to collect the complete reward and record this clear.":"Your crew and equipment are safe. Entry stamina is not refunded."):combat.dungeonRunId?(combat.victory?(combat.dungeonStatus==="ready"?"Guardian defeated. Collect your full dungeon rewards from the route board.":"Surviving companions recovered 20% maximum Health. Continue from the route board."):"Retreat from the route board to collect Bones from cleared floors."):combat.victory?(combat.operationId?<>{money(combat.operationCargo?.bones||0)} Bones · 1 fossil find. Extract from Operations to collect.</>:<>{money(encounter.reward+(combat.firstClearReward?.bones||0))} Bones · {encounter.essence+(combat.firstClearReward?.essence||0)} Prime Essence{encounter.boss?" · "+(encounter.shards+(combat.firstClearReward?.shards||0))+" Shards":""}{combat.lootDrops?.length?" · "+combat.lootDrops.map(x=>gearDefinition(x.baseId)?.name).join(", "):""}</>):"Train, evolve or upgrade your dinosaurs and try again."}</p>
+            <button className="pb-continue" onClick={onContinue}>{combat.ancientRunId?"RETURN TO ANCIENT HUNTS":combat.dungeonRunId?"RETURN TO DUNGEON":combat.operationId?"RETURN TO OPERATION":combat.autoNext?"AUTO-ADVANCE STARTING…":"CONTINUE JOURNEY"} <ChevronRight size={16}/></button>
             {combat.autoNext&&<button className="pb-stop-auto" onClick={onStopAuto}>STOP AUTO-ADVANCE</button>}
           </>:<>
             <div className="pb-status-orb"><Swords size={26}/></div>

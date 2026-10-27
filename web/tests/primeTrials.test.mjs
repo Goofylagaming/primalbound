@@ -14,14 +14,14 @@ test('new and legacy saves get isolated Prime Trial progression without losing c
  assert.equal(current.primeTrials.clears[PRIME_TRIALS[0].id],0);
  const legacy={...current,version:7,stage:4321,bones:9876};delete legacy.primeTrials;
  const migrated=restore(legacy,now);
- assert.equal(migrated.version,15);assert.equal(migrated.stage,4321);assert.equal(migrated.bones,9876);
+ assert.equal(migrated.version,16);assert.equal(migrated.stage,4321);assert.equal(migrated.bones,9876);
  assert.deepEqual(migrated.primeTrials,freshPrimeTrials(now));
 });
 
 test('format 8 saves keep their campaign and first three Prime clears while new ranks start locked',()=>{
  const old={...clearCampaign(fresh()),version:8,stage:10001,bones:987654,primeTrials:{version:1,clears:{'prime-trial-1':1,'prime-trial-2':1,'prime-trial-3':1},activeMastery:'disruptor',repeatWeek:freshPrimeTrials(now).repeatWeek,repeatClaims:{'prime-trial-1':2}}};
  const migrated=restore(old,now),board=primeTrialBoard(migrated,now);
- assert.equal(migrated.version,15);assert.equal(migrated.stage,10001);assert.equal(migrated.bones,987654);
+ assert.equal(migrated.version,16);assert.equal(migrated.stage,10001);assert.equal(migrated.bones,987654);
  assert.equal(migrated.primeTrials.clears['prime-trial-3'],1);
  assert.equal(migrated.primeTrials.clears['prime-trial-4'],0);assert.equal(migrated.primeTrials.clears['prime-trial-5'],0);
  assert.equal(migrated.primeTrials.activeMastery,'disruptor');assert.equal(migrated.primeTrials.repeatClaims['prime-trial-1'],2);

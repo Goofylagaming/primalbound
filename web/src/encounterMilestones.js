@@ -45,7 +45,7 @@ export function bossDifficultyFor(encounter){
 /** Describe the rank's signature attack. Legacy boss records use the elite pattern. */
 export function bossMechanicFor(encounter){
  const rankId=encounter?.milestone?.id||(encounter?.boss?"elite":"regular");
- return encounter?.boss?rankById.get(rankId)?.mechanic||EXPEDITION_MILESTONES.at(-1).mechanic:null;
+ return encounter?.boss?encounter.ancient?.mechanic||rankById.get(rankId)?.mechanic||EXPEDITION_MILESTONES.at(-1).mechanic:null;
 }
 
 /** Tier-relative 1..1000. Never classify by global stage (tier boundaries matter). */

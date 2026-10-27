@@ -1,14 +1,14 @@
 class_name MiniRexEnemy
-extends "res://scripts/enemy.gd"
+extends "res://scripts/frontier/frontier_enemy.gd"
 
 ## Optional, separately placeable World creature.
 ## Uses the existing CC0 Quaternius T. rex instead of third-party game assets.
-## Does not change WildEnemy, campaign saves, or the Alpha boss.
+## Does not change FrontierEnemy, campaign saves, or the Alpha boss.
 @export_range(0.2, 0.8, 0.05) var relative_alpha_size: float = 0.4
 @export var instance_enemy_id: String = "mini_rex_prototype"
 
 func _ready() -> void:
-	boss = false # Standard roaming enemy, without the Alpha's quest gate or stomp.
+	boss = false # Current World roaming-enemy combat; never the Alpha guardian.
 	enemy_id = instance_enemy_id
 	display_name = "Mini Rex"
 	super._ready()

@@ -12,9 +12,9 @@ export async function startOperationEncounter({id,save,readSave=()=>save,combat,
  battleStartLock.current=true;setBattlePreparing(true);
  try{
   const prepared=startOperationNode(readSave(),id);if(!prepared.ok){showMessage(prepared.reason);return;}
-  const original=readSave().operations.active,identity=JSON.stringify({node:original.cleared,token:original.token,encounter:prepared.encounter,snapshot:prepared.snapshot,weather:original.weather});
+  const original=readSave().operations.active,identity=JSON.stringify({node:original.cleared,token:original.token,encounter:prepared.encounter,snapshot:prepared.snapshot,weather:original.weather,fieldOpportunity:original.fieldOpportunity});
   const engine=await loadCombatEngine(),current=readSave(),latest=startOperationNode(current,id),run=current.operations?.active;
-  if(readCombat()||!latest.ok||JSON.stringify({node:run?.cleared,token:run?.token,encounter:latest.encounter,snapshot:latest.snapshot,weather:run?.weather})!==identity){showMessage("This operation changed while combat loaded. Review its current node.");return;}
+  if(readCombat()||!latest.ok||JSON.stringify({node:run?.cleared,token:run?.token,encounter:latest.encounter,snapshot:latest.snapshot,weather:run?.weather,fieldOpportunity:run?.fieldOpportunity})!==identity){showMessage("This operation changed while combat loaded. Review its current node.");return;}
   const initial=engine.createBattle(latest.encounter,latest.snapshot.party,latest.snapshot.save);
   setSave(previous=>{const ready=startOperationNode(previous,id);return ready.ok&&previous.operations.active.cleared===run.cleared&&previous.operations.active.token===run.token?ready.save:previous;});
   setCombat({...initial,operationId:id,operationToken:run.token,operationNodeIndex:run.cleared,operationEncounter:latest.encounter,operationParty:latest.snapshot.party,autoNext:null});setPaused(false);
@@ -26,7 +26,7 @@ export async function startOperationEncounter({id,save,readSave=()=>save,combat,
 export function extractFieldOperation(save,id,setSave,showMessage){
  const result=extractOperation(save,id);if(!result.ok){showMessage(result.reason);return;}
  setSave(previous=>{const latest=extractOperation(previous,id);return latest.ok?latest.save:previous;});
- showMessage(`Cargo extracted: +${new Intl.NumberFormat().format(result.rewards.bones)} Bones · ${result.rewards.fossils} fossils · ${result.rewards.insight} Research Insight.${result.rewards.challenge?.cleared?" "+result.rewards.challenge.medal+" earned!":""}`);
+ showMessage(`Cargo extracted: +${new Intl.NumberFormat().format(result.rewards.bones)} Bones · ${result.rewards.fossils} fossils · ${result.rewards.insight} Research Insight.${result.rewards.opportunityCompleted?(result.rewards.materials.herbs+result.rewards.materials.stones>0?" Regional opportunity completed: +"+result.rewards.materials.herbs+" Herbs / +"+result.rewards.materials.stones+" Stone.":" Regional opportunity completed."):""}${result.rewards.challenge?.cleared?" "+result.rewards.challenge.medal+" earned!":""}`);
 }
 export function investResearch(save,id,setSave,showMessage){
  const result=researchProject(save,id);if(!result.ok){showMessage(result.reason);return;}

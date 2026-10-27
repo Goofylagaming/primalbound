@@ -1,6 +1,6 @@
 # W40 implementation contract — persistent regional field opportunities
 
-Status: designed; runtime implementation and UI remain open. Keep W39 frozen, use its verified source parent, and preserve the daily release cadence. This contract extends the Living Regions roadmap's events, migration, resource surges and danger states without timed login windows or new power caps.
+Status: state/save and interface implementation exists; final source/cloud/browser verification is in progress. Keep W39 frozen, use its verified source parent, and preserve the daily release cadence. This contract extends the Living Regions roadmap's events, migration, resource surges and danger states without timed login windows or new power caps.
 
 ## Catalog and availability
 
@@ -15,7 +15,7 @@ Every region has one current opportunity and previews its next three. The cycle 
 
 These replace the manual route condition and cannot stack with regional weather, Prime Territory or a Challenge. Original kit/type rules still apply. W39's Permit/Index explicitly apply only to weather, so they do not silently discount or boost opportunities. Rare chance keeps the original 42% cap. The new threat envelope stays below existing maximum manual conditions; verify actual combat rather than assuming the campaign audit proves event fights.
 
-Migration selects a deterministic target creature from this region's actual encounters at or below the reviewed frontier, then restricts its three nodes to that eligible creature. Predator Pressure's last node selects the strongest already-available regional threat; it does not invent an uncleared Guardian, new boss clear or Ancient evidence. Freeze original enemy identities and metadata. Other opportunities use existing eligible region encounters.
+Migration selects a deterministic target creature from this region's actual encounters at or below the reviewed frontier, then restricts its three nodes to that eligible creature. Predator Pressure's last node selects the strongest already-available regional threat; it does not invent an uncleared Guardian, new boss clear or Ancient evidence. Preserve source stage, name, power and boss metadata. New opportunity routes resolve the known Wild Compys alias to the existing Compsognathus identity for portraits and fossil finds; the legacy campaign catalog itself is unchanged. Other opportunities use existing eligible region encounters. Ordinary encounters at the current frontier remain eligible; Guardian encounters require an already-cleared stage.
 
 ## State, quotes and settlement
 
@@ -35,3 +35,15 @@ Required before readiness: all twenty regions × four opportunities; real genera
 If the next public batch includes an unpublished W39 parent, its combined notes must describe both standing/research and the completed W40 work. Do not silently replace unpublished parent features with W40-only notes or claim a separate W39 release without publication evidence. The current audit-only notes are a development checkpoint and must be rewritten around the actual finished batch before any release.
 
 The all-stage campaign audit is one completed preparation step. It does not complete this contract, the broader Living Regions arc or the overall development goal.
+
+## Candidate implementation and local verification
+
+The implementation now includes schema 20 state/save, canonical opportunity quotes, counter-derived seeds, forced routes, frozen targets/bonuses and atomic material collection. Normal, researched-weather and Challenge quotes are compared in full against fixtures generated from exact W39 parent 7d0bd3f914ecd30a4415ea260181e3028f9e843d. The original W37 goldens remain in regression. Twenty regions × four opportunities × three spread combat seeds complete actual three-node routes and collection using the existing prepared late-game formation; no new Growth cap was added.
+
+All 762 gameplay tests and 33 cloud tests pass locally. Focused cases cover full/partial/empty/failure collection, stale and malformed jobs, all resource overflows, loading races, immutable snapshots, no research/weather stacking, interrupted reload, year-forward/backward clocks and conservative old-save migration. Maximum populated opportunity counters fit the unchanged cloud cap alongside Unicode builds and regional research records.
+
+Fresh localhost:4183 browser play used only the starting pack at 1% Growth, normal gathering and normal battles. One Survey earned 2 Field Scout standing. A normally gathered Stone funded Exposed Fossil Bed: entry spent 1, full collection paid 2. A one-node Herb Bloom extraction paid no Herb, granted no standing and left the same opportunity. Full Herb Bloom then paid 1 Herb; migration showed Compsognathus and completed; Predator Pressure spent the Herb and paid 1 Stone. Sixteen real node battles were won: five full routes (one normal plus four opportunities) and one partial return. Final observed resources were 816 Bones, 0 Herbs and 3 Stone, with 8 standing, five full returns and 19 Insight. Weather remained Clear Canopy and no full-weather research proofs were invented. Reopening the browser retained the campaign. Browser errors were empty.
+
+The board now separates Weather, Field opportunities and Regional research. Candidate readiness still requires final exact-commit build/CI and final reload/screenshot checks. No W40 deployment or announcement is claimed. Public baseline remains W38 at the last check; release notes combine the unpublished W39 parent with W40 and must be reconciled again before release.
+
+Final pre-commit browser reload retained four regional opportunity completions, 8 standing, five full returns and 19 Insight, with 816 Bones, 0 Herbs and 3 Stone. All three board categories remained accessible and the current opportunity returned to Exposed Fossil Bed. Current-build console errors were empty. Screenshot proof is stored locally in .release-evidence/w40-field-opportunities.png.

@@ -1,3 +1,4 @@
+import {SAVE_FORMAT_VERSION} from '../src/saveVersion.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
@@ -56,7 +57,7 @@ test('research affects only new weather quotes, keeps rare chance capped and is 
  const ordinary=plan({...researched,operations:{...researched.operations,nextId:earned.operations.nextId},idle:earned.idle},{modifierId:'none'});assert.equal(ordinary.review.rareChance,plain.review.rareChance);assert.deepEqual(ordinary.review.costs,plain.review.costs);
 });
 test('schema 18 migration invents no standing and preserves old held jobs and source records',()=>{
- const old=ready(enter(prepared()));old.version=18;delete old.regionalResearch;old.operations.history=Array.from({length:20},(_,i)=>({id:'operation-'+i,cleared:3,total:3}));const before=JSON.stringify(old),loaded=restore(old,now);assert.equal(loaded.version,19);assert.deepEqual(loaded.regionalResearch,{version:1,records:{}});assert.deepEqual(loaded.operations.active,old.operations.active);assert.equal(JSON.stringify(old),before);assert.equal(regionalRecord(collect(loaded),id).points,2);
+ const old=ready(enter(prepared()));old.version=18;delete old.regionalResearch;old.operations.history=Array.from({length:20},(_,i)=>({id:'operation-'+i,cleared:3,total:3}));const before=JSON.stringify(old),loaded=restore(old,now);assert.equal(loaded.version,SAVE_FORMAT_VERSION);assert.deepEqual(loaded.regionalResearch,{version:1,records:{}});assert.deepEqual(loaded.operations.active,old.operations.active);assert.equal(JSON.stringify(old),before);assert.equal(regionalRecord(collect(loaded),id).points,2);
 });
 test('new research snapshots cannot alias live records or accept inconsistent held discounts',()=>{
  const s=buy(buy(accomplished(),'field-supplies'),'specimen-index'),p=plan(s),sent=dispatchOperation(s,p,now);assert.equal(sent.ok,true);const frozen=JSON.stringify(sent.save.operations.active);p.review.researchBenefits.discount.herbs=99;s.regionalResearch.records[id].projects=0;assert.equal(JSON.stringify(sent.save.operations.active),frozen);

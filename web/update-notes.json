@@ -1,9 +1,23 @@
 {
-  "title": "W40 development — full campaign balance audit",
+  "title": "Living Regions: Research & Field Opportunities — W40.0",
   "notes": [
-    "Private development tooling now checks all 10,000 campaign encounters with reproducible prepared and deliberately stripped loadouts.",
-    "The audit retains losses, exact seed values and equipment unlock checks. It does not change combat stats, rewards, saves or Growth caps.",
-    "Regional field opportunities are still in development and are not included in this audit-only checkpoint."
+    "Earn permanent regional standing: full Survey and Recover returns give 2 points; other complete ordinary routes give 1. Partial and Challenge returns give none.",
+    "Regions now track Field Scout, Regional Surveyor and Trailkeeper ranks, full Survey/Recover evidence, and full returns in all four weather outlooks.",
+    "Field Supply Permit costs 5 Insight after 6 standing plus Survey and Recover evidence. It removes one extra weather supply, Herbs first, otherwise Stone.",
+    "Specimen Index costs 8 Insight after 12 standing, Survey/Recover and all four full outlook returns. It adds 2 rare points within the existing 42% cap.",
+    "Regional research is optional and applies to future weather jobs only. Kits retain their costs; already dispatched jobs keep their original terms.",
+    "Twenty regions now offer persistent field opportunities: Exposed Fossil Beds, Herb Blooms, Migrating Herds and Predator Pressure.",
+    "Earn Field Scout standing in a region to plan its opportunity. Three future opportunities are visible, and there are no expiry timers or login windows.",
+    "Each opportunity uses a fixed route type and clear threat, Bones and supply tradeoffs. It replaces other conditions and cannot stack with weather or Challenges.",
+    "Migrating Herds follow one known regional creature across all three encounters and fossil finds. Predator Pressure ends with an already-available threat.",
+    "Compy encounters in new opportunities now use the Compsognathus portrait and fossil identity. Existing standard-route records stay intact.",
+    "Clear all three nodes and extract to earn completion Herbs or Stone and advance the opportunity. Partial returns keep only cleared base cargo.",
+    "Retreating, failing or changing the clock does not reroll an opportunity. Normal campaign progress may reveal more eligible encounters.",
+    "Planners and held-run cards distinguish cleared cargo from full-route-only materials, with targets and final specimen chance shown before dispatch.",
+    "Malformed, stale or overflowing collection holds all rewards together, including materials, standing and opportunity progress.",
+    "Regional Outlooks now has separate Weather, Field opportunities and Regional research categories to keep its controls easier to browse.",
+    "Save format 20 preserves older campaigns and held jobs. Standing and opportunity records start from actual new collections, without guessing past visits.",
+    "Original standard, weather and Challenge route generation stays intact. Existing Growth caps, combat stats and Ancient requirements are unchanged."
   ],
-  "gameplay_manifest_sha256": "adc2280e1c8677b34b718a63b3d1067faef55fbdd73c7871bcd909e0d5cf9b44"
+  "gameplay_manifest_sha256": "6ea37e1b9b54da8e1e99687d38e5d6326774ad96efa05b09b8eb0beef4f78fa2"
 }

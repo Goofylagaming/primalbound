@@ -1,0 +1,1359 @@
+{
+  "parent": "7d0bd3f914ecd30a4415ea260181e3028f9e843d",
+  "now": 1793073600000,
+  "overrides": {
+    "stage": 4501,
+    "idle": {
+      "job": "fossils",
+      "last": 1793073600000,
+      "herbs": 100,
+      "stones": 100,
+      "claws": 0,
+      "guard": 0
+    },
+    "researchArchive": {
+      "insight": 100,
+      "projects": {
+        "biology": 3,
+        "logistics": 3,
+        "craftsmanship": 3,
+        "guardian-studies": 3,
+        "ancient-studies": 3
+      }
+    },
+    "regionalConditions": {
+      "version": 1,
+      "steps": {
+        "verdant-expanse": 1
+      }
+    },
+    "regionalResearch": {
+      "version": 1,
+      "records": {
+        "verdant-expanse": {
+          "points": 12,
+          "returns": 6,
+          "survey": true,
+          "recover": true,
+          "outlooks": 15,
+          "projects": 3,
+          "lastOperation": 0
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "config": {
+        "typeId": "survey",
+        "biomeId": "verdant-expanse",
+        "modifierId": "none",
+        "supply": "none",
+        "crew": [
+          "rex",
+          "tri",
+          "raptor"
+        ]
+      },
+      "review": {
+        "token": "1r8ho0t",
+        "type": {
+          "id": "survey",
+          "name": "Survey",
+          "nodes": 3,
+          "modifier": 1,
+          "reward": 1,
+          "description": "Map a region and recover evidence."
+        },
+        "biome": {
+          "id": "verdant-expanse",
+          "name": "Verdant Expanse",
+          "subtitle": "Where the first giants wake",
+          "icon": "🌿",
+          "mobs": [
+            "Wild Compys",
+            "Raptor Pack",
+            "Thicket Stalkers",
+            "Armoured Stego"
+          ],
+          "elites": [
+            "Alpha Carnotaurus",
+            "Grove Guardian",
+            "Ancient Triceratops",
+            "Elder Allosaurus",
+            "PRIME GIGANOTOSAURUS"
+          ]
+        },
+        "modifier": {
+          "id": "none",
+          "name": "Clear weather",
+          "power": 1,
+          "reward": 1,
+          "herbs": 0,
+          "stones": 0
+        },
+        "weather": null,
+        "researchBenefits": null,
+        "rareChance": 0.185,
+        "supply": "none",
+        "costs": {
+          "herbs": 0,
+          "stones": 0
+        },
+        "nodes": [
+          {
+            "bones": 163,
+            "fossil": {
+              "speciesId": "raptor",
+              "piece": "rare-specimen"
+            },
+            "encounter": {
+              "id": "verdant-expanse-tier-5-37",
+              "biome": 0,
+              "global": 4037,
+              "level": 37,
+              "tierLevel": 37,
+              "boss": false,
+              "finalGuardian": false,
+              "milestone": {
+                "id": "regular",
+                "label": "Wilderness Encounter",
+                "icon": "🦖",
+                "every": 1
+              },
+              "tier": 5,
+              "name": "Verdant Basin 2",
+              "enemy": "Wild Compys",
+              "creature": "raptor",
+              "power": 65959,
+              "reward": 941164,
+              "essence": 388,
+              "shards": 0,
+              "firstClear": {
+                "bones": 0,
+                "essence": 0,
+                "shards": 0
+              }
+            }
+          },
+          {
+            "bones": 157,
+            "fossil": {
+              "speciesId": "raptor",
+              "piece": "skull"
+            },
+            "encounter": {
+              "id": "verdant-expanse-tier-3-14",
+              "biome": 0,
+              "global": 2014,
+              "level": 14,
+              "tierLevel": 14,
+              "boss": false,
+              "finalGuardian": false,
+              "milestone": {
+                "id": "regular",
+                "label": "Wilderness Encounter",
+                "icon": "🦖",
+                "every": 1
+              },
+              "tier": 3,
+              "name": "Verdant Hollow 4",
+              "enemy": "Raptor Pack",
+              "creature": "raptor",
+              "power": 18954,
+              "reward": 198660,
+              "essence": 118,
+              "shards": 0,
+              "firstClear": {
+                "bones": 0,
+                "essence": 0,
+                "shards": 0
+              }
+            }
+          },
+          {
+            "bones": 166,
+            "fossil": {
+              "speciesId": "raptor",
+              "piece": "limb"
+            },
+            "encounter": {
+              "id": "verdant-expanse-tier-3-15",
+              "biome": 0,
+              "global": 2015,
+              "level": 15,
+              "tierLevel": 15,
+              "boss": false,
+              "finalGuardian": false,
+              "milestone": {
+                "id": "regular",
+                "label": "Wilderness Encounter",
+                "icon": "🦖",
+                "every": 1
+              },
+              "tier": 3,
+              "name": "Verdant Hollow 5",
+              "enemy": "Thicket Stalkers",
+              "creature": "raptor",
+              "power": 18967,
+              "reward": 198875,
+              "essence": 118,
+              "shards": 0,
+              "firstClear": {
+                "bones": 0,
+                "essence": 0,
+                "shards": 0
+              }
+            }
+          }
+        ],
+        "baseMin": 152,
+        "baseMax": 179,
+        "crew": [
+          "rex",
+          "tri",
+          "raptor"
+        ],
+        "snapshot": {
+          "crew": [
+            "rex",
+            "tri",
+            "raptor"
+          ],
+          "party": [
+            {
+              "id": "rex",
+              "level": 1,
+              "primeGrowth": 0,
+              "atk": 23,
+              "hp": 160,
+              "prime": false,
+              "mutations": [],
+              "talents": {
+                "ferocity": 0,
+                "fortitude": 0,
+                "instinct": 0
+              },
+              "owned": true
+            },
+            {
+              "id": "tri",
+              "level": 1,
+              "primeGrowth": 0,
+              "atk": 14,
+              "hp": 225,
+              "prime": false,
+              "mutations": [],
+              "talents": {
+                "ferocity": 0,
+                "fortitude": 0,
+                "instinct": 0
+              },
+              "owned": true
+            },
+            {
+              "id": "raptor",
+              "level": 1,
+              "primeGrowth": 0,
+              "atk": 19,
+              "hp": 118,
+              "prime": false,
+              "mutations": [],
+              "talents": {
+                "ferocity": 0,
+                "fortitude": 0,
+                "instinct": 0
+              },
+              "owned": true
+            }
+          ],
+          "save": {
+            "stage": 4501,
+            "active": [
+              "rex",
+              "tri",
+              "raptor"
+            ],
+            "formation": [
+              "rex",
+              "tri",
+              "raptor"
+            ],
+            "missions": {
+              "assignments": []
+            },
+            "inventory": {
+              "items": [
+                {
+                  "uid": "starter-armor",
+                  "baseId": "bark-plating",
+                  "level": 1,
+                  "obtainedAt": 0
+                },
+                {
+                  "uid": "starter-relic",
+                  "baseId": "old-amber",
+                  "level": 1,
+                  "obtainedAt": 0
+                },
+                {
+                  "uid": "starter-weapon",
+                  "baseId": "flint-fangs",
+                  "level": 1,
+                  "obtainedAt": 0
+                }
+              ],
+              "equipped": {
+                "raptor": {
+                  "relic": "starter-relic"
+                },
+                "rex": {
+                  "fang": "starter-weapon"
+                },
+                "tri": {
+                  "hide": "starter-armor"
+                }
+              }
+            },
+            "titans": {
+              "attempts": 0,
+              "clears": {
+                "verdant-expanse": 0,
+                "ashen-badlands": 0,
+                "drowned-delta": 0,
+                "frostfang-reach": 0,
+                "obsidian-crown": 0,
+                "crystalline-caverns": 0,
+                "sunfire-savanna": 0,
+                "shattered-coast": 0,
+                "thunderhead-highlands": 0,
+                "twilight-mangroves": 0,
+                "bonegrave-wastes": 0,
+                "celestial-plateau": 0,
+                "verdigris-abyss": 0,
+                "stormscar-archipelago": 0,
+                "eternal-prime-rift": 0,
+                "amber-temple": 0,
+                "ironroot-jungle": 0,
+                "sulfur-maw": 0,
+                "lunar-basin": 0,
+                "primordial-throne": 0
+              },
+              "lastWinDay": {}
+            },
+            "idle": {
+              "claws": 0,
+              "guard": 0
+            },
+            "primeTrials": {
+              "version": 1,
+              "clears": {
+                "prime-trial-1": 0,
+                "prime-trial-2": 0,
+                "prime-trial-3": 0,
+                "prime-trial-4": 0,
+                "prime-trial-5": 0
+              },
+              "activeMastery": null,
+              "repeatWeek": 1792936800000,
+              "repeatClaims": {
+                "prime-trial-1": 0,
+                "prime-trial-2": 0,
+                "prime-trial-3": 0,
+                "prime-trial-4": 0,
+                "prime-trial-5": 0
+              }
+            }
+          }
+        },
+        "stage": 4501,
+        "challengeId": null,
+        "challengeSeed": null
+      }
+    },
+    {
+      "config": {
+        "typeId": "survey",
+        "biomeId": "verdant-expanse",
+        "modifierId": "regional-weather",
+        "supply": "none",
+        "crew": [
+          "rex",
+          "tri",
+          "raptor"
+        ]
+      },
+      "review": {
+        "token": "1o5v424",
+        "type": {
+          "id": "survey",
+          "name": "Survey",
+          "nodes": 3,
+          "modifier": 1,
+          "reward": 1,
+          "description": "Map a region and recover evidence."
+        },
+        "biome": {
+          "id": "verdant-expanse",
+          "name": "Verdant Expanse",
+          "subtitle": "Where the first giants wake",
+          "icon": "🌿",
+          "mobs": [
+            "Wild Compys",
+            "Raptor Pack",
+            "Thicket Stalkers",
+            "Armoured Stego"
+          ],
+          "elites": [
+            "Alpha Carnotaurus",
+            "Grove Guardian",
+            "Ancient Triceratops",
+            "Elder Allosaurus",
+            "PRIME GIGANOTOSAURUS"
+          ]
+        },
+        "modifier": {
+          "id": "regional-weather",
+          "name": "Rainwater Tracks",
+          "power": 1.08,
+          "reward": 0.92,
+          "rareBonus": 0.1,
+          "herbs": 1,
+          "stones": 0,
+          "weather": {
+            "version": 1,
+            "biomeId": "verdant-expanse",
+            "step": 1,
+            "profileId": "wet",
+            "name": "Rainwater Tracks",
+            "power": 1.08,
+            "reward": 0.92,
+            "rareBonus": 0.1,
+            "herbs": 1,
+            "stones": 0
+          }
+        },
+        "weather": {
+          "version": 1,
+          "biomeId": "verdant-expanse",
+          "step": 1,
+          "profileId": "wet",
+          "name": "Rainwater Tracks",
+          "power": 1.08,
+          "reward": 0.92,
+          "rareBonus": 0.1,
+          "herbs": 1,
+          "stones": 0
+        },
+        "researchBenefits": {
+          "version": 1,
+          "biomeId": "verdant-expanse",
+          "projects": 3,
+          "discount": {
+            "herbs": 1,
+            "stones": 0
+          },
+          "rareBonus": 0.02
+        },
+        "rareChance": 0.305,
+        "supply": "none",
+        "costs": {
+          "herbs": 0,
+          "stones": 0
+        },
+        "nodes": [
+          {
+            "bones": 165,
+            "fossil": {
+              "speciesId": "raptor",
+              "piece": "limb"
+            },
+            "encounter": {
+              "id": "verdant-expanse-tier-2-49",
+              "biome": 0,
+              "global": 1049,
+              "level": 49,
+              "tierLevel": 49,
+              "boss": false,
+              "finalGuardian": false,
+              "milestone": {
+                "id": "regular",
+                "label": "Wilderness Encounter",
+                "icon": "🦖",
+                "every": 1
+              },
+              "tier": 2,
+              "name": "Verdant Sanctum 4",
+              "enemy": "Wild Compys",
+              "creature": "raptor",
+              "power": 11351,
+              "reward": 95900,
+              "essence": 67,
+              "shards": 0,
+              "firstClear": {
+                "bones": 0,
+                "essence": 0,
+                "shards": 0
+              }
+            }
+          },
+          {
+            "bones": 164,
+            "fossil": {
+              "speciesId": "raptor",
+              "piece": "vertebra"
+            },
+            "encounter": {
+              "id": "verdant-expanse-tier-5-22",
+              "biome": 0,
+              "global": 4022,
+              "level": 22,
+              "tierLevel": 22,
+              "boss": false,
+              "finalGuardian": false,
+              "milestone": {
+                "id": "regular",
+                "label": "Wilderness Encounter",
+                "icon": "🦖",
+                "every": 1
+              },
+              "tier": 5,
+              "name": "Verdant Glen 2",
+              "enemy": "Raptor Pack",
+              "creature": "raptor",
+              "power": 70461,
+              "reward": 926257,
+              "essence": 384,
+              "shards": 0,
+              "firstClear": {
+                "bones": 0,
+                "essence": 0,
+                "shards": 0
+              }
+            }
+          },
+          {
+            "bones": 143,
+            "fossil": {
+              "speciesId": "stego",
+              "piece": "limb"
+            },
+            "encounter": {
+              "id": "verdant-expanse-tier-3-36",
+              "biome": 0,
+              "global": 2036,
+              "level": 36,
+              "tierLevel": 36,
+              "boss": false,
+              "finalGuardian": false,
+              "milestone": {
+                "id": "regular",
+                "label": "Wilderness Encounter",
+                "icon": "🦖",
+                "every": 1
+              },
+              "tier": 3,
+              "name": "Verdant Basin 1",
+              "enemy": "Armoured Stego",
+              "creature": "stego",
+              "power": 20799,
+              "reward": 203390,
+              "essence": 120,
+              "shards": 0,
+              "firstClear": {
+                "bones": 0,
+                "essence": 0,
+                "shards": 0
+              }
+            }
+          }
+        ],
+        "baseMin": 140,
+        "baseMax": 165,
+        "crew": [
+          "rex",
+          "tri",
+          "raptor"
+        ],
+        "snapshot": {
+          "crew": [
+            "rex",
+            "tri",
+            "raptor"
+          ],
+          "party": [
+            {
+              "id": "rex",
+              "level": 1,
+              "primeGrowth": 0,
+              "atk": 23,
+              "hp": 160,
+              "prime": false,
+              "mutations": [],
+              "talents": {
+                "ferocity": 0,
+                "fortitude": 0,
+                "instinct": 0
+              },
+              "owned": true
+            },
+            {
+              "id": "tri",
+              "level": 1,
+              "primeGrowth": 0,
+              "atk": 14,
+              "hp": 225,
+              "prime": false,
+              "mutations": [],
+              "talents": {
+                "ferocity": 0,
+                "fortitude": 0,
+                "instinct": 0
+              },
+              "owned": true
+            },
+            {
+              "id": "raptor",
+              "level": 1,
+              "primeGrowth": 0,
+              "atk": 19,
+              "hp": 118,
+              "prime": false,
+              "mutations": [],
+              "talents": {
+                "ferocity": 0,
+                "fortitude": 0,
+                "instinct": 0
+              },
+              "owned": true
+            }
+          ],
+          "save": {
+            "stage": 4501,
+            "active": [
+              "rex",
+              "tri",
+              "raptor"
+            ],
+            "formation": [
+              "rex",
+              "tri",
+              "raptor"
+            ],
+            "missions": {
+              "assignments": []
+            },
+            "inventory": {
+              "items": [
+                {
+                  "uid": "starter-armor",
+                  "baseId": "bark-plating",
+                  "level": 1,
+                  "obtainedAt": 0
+                },
+                {
+                  "uid": "starter-relic",
+                  "baseId": "old-amber",
+                  "level": 1,
+                  "obtainedAt": 0
+                },
+                {
+                  "uid": "starter-weapon",
+                  "baseId": "flint-fangs",
+                  "level": 1,
+                  "obtainedAt": 0
+                }
+              ],
+              "equipped": {
+                "raptor": {
+                  "relic": "starter-relic"
+                },
+                "rex": {
+                  "fang": "starter-weapon"
+                },
+                "tri": {
+                  "hide": "starter-armor"
+                }
+              }
+            },
+            "titans": {
+              "attempts": 0,
+              "clears": {
+                "verdant-expanse": 0,
+                "ashen-badlands": 0,
+                "drowned-delta": 0,
+                "frostfang-reach": 0,
+                "obsidian-crown": 0,
+                "crystalline-caverns": 0,
+                "sunfire-savanna": 0,
+                "shattered-coast": 0,
+                "thunderhead-highlands": 0,
+                "twilight-mangroves": 0,
+                "bonegrave-wastes": 0,
+                "celestial-plateau": 0,
+                "verdigris-abyss": 0,
+                "stormscar-archipelago": 0,
+                "eternal-prime-rift": 0,
+                "amber-temple": 0,
+                "ironroot-jungle": 0,
+                "sulfur-maw": 0,
+                "lunar-basin": 0,
+                "primordial-throne": 0
+              },
+              "lastWinDay": {}
+            },
+            "idle": {
+              "claws": 0,
+              "guard": 0
+            },
+            "primeTrials": {
+              "version": 1,
+              "clears": {
+                "prime-trial-1": 0,
+                "prime-trial-2": 0,
+                "prime-trial-3": 0,
+                "prime-trial-4": 0,
+                "prime-trial-5": 0
+              },
+              "activeMastery": null,
+              "repeatWeek": 1792936800000,
+              "repeatClaims": {
+                "prime-trial-1": 0,
+                "prime-trial-2": 0,
+                "prime-trial-3": 0,
+                "prime-trial-4": 0,
+                "prime-trial-5": 0
+              }
+            }
+          }
+        },
+        "stage": 4501,
+        "challengeId": null,
+        "challengeSeed": null
+      }
+    },
+    {
+      "config": {
+        "typeId": "recover",
+        "biomeId": "drowned-delta",
+        "modifierId": "regional-weather",
+        "supply": "survey",
+        "crew": [
+          "rex",
+          "tri",
+          "raptor"
+        ]
+      },
+      "review": {
+        "token": "jlzvqf",
+        "type": {
+          "id": "recover",
+          "name": "Recover",
+          "nodes": 3,
+          "modifier": 0.94,
+          "reward": 0.96,
+          "description": "Search old sites for fossils and lost supplies."
+        },
+        "biome": {
+          "id": "drowned-delta",
+          "name": "Drowned Delta",
+          "subtitle": "Where predators rule the flood",
+          "icon": "🌊",
+          "mobs": [
+            "Marsh Troodon",
+            "Beipiaosaurus Flock",
+            "Baryonyx Hunter",
+            "River Stalkers"
+          ],
+          "elites": [
+            "Sunken Suchomimus",
+            "Deepwater Spinosaurus",
+            "Ancient Deinosuchus",
+            "Tidebreaker Giganotosaurus",
+            "ABYSSAL DEINOSUCHUS"
+          ]
+        },
+        "modifier": {
+          "id": "regional-weather",
+          "name": "Exposed Banks",
+          "power": 1.1,
+          "reward": 1.08,
+          "rareBonus": -0.04,
+          "herbs": 0,
+          "stones": 1,
+          "weather": {
+            "version": 1,
+            "biomeId": "drowned-delta",
+            "step": 0,
+            "profileId": "dry",
+            "name": "Exposed Banks",
+            "power": 1.1,
+            "reward": 1.08,
+            "rareBonus": -0.04,
+            "herbs": 0,
+            "stones": 1
+          }
+        },
+        "weather": {
+          "version": 1,
+          "biomeId": "drowned-delta",
+          "step": 0,
+          "profileId": "dry",
+          "name": "Exposed Banks",
+          "power": 1.1,
+          "reward": 1.08,
+          "rareBonus": -0.04,
+          "herbs": 0,
+          "stones": 1
+        },
+        "researchBenefits": null,
+        "rareChance": 0.42,
+        "supply": "survey",
+        "costs": {
+          "herbs": 0,
+          "stones": 2
+        },
+        "nodes": [
+          {
+            "bones": 165,
+            "fossil": {
+              "speciesId": "raptor",
+              "piece": "rare-specimen"
+            },
+            "encounter": {
+              "id": "drowned-delta-tier-3-18",
+              "biome": 2,
+              "global": 2118,
+              "level": 18,
+              "tierLevel": 118,
+              "boss": false,
+              "finalGuardian": false,
+              "milestone": {
+                "id": "regular",
+                "label": "Wilderness Encounter",
+                "icon": "🦖",
+                "every": 1
+              },
+              "tier": 3,
+              "name": "Drowned Ridge 3",
+              "enemy": "River Stalkers",
+              "creature": "raptor",
+              "power": 21141,
+              "reward": 221020,
+              "essence": 125,
+              "shards": 0,
+              "firstClear": {
+                "bones": 0,
+                "essence": 0,
+                "shards": 0
+              }
+            }
+          },
+          {
+            "bones": 179,
+            "fossil": {
+              "speciesId": "raptor",
+              "piece": "limb"
+            },
+            "encounter": {
+              "id": "drowned-delta-tier-5-15",
+              "biome": 2,
+              "global": 4115,
+              "level": 15,
+              "tierLevel": 115,
+              "boss": false,
+              "finalGuardian": false,
+              "milestone": {
+                "id": "regular",
+                "label": "Wilderness Encounter",
+                "icon": "🦖",
+                "every": 1
+              },
+              "tier": 5,
+              "name": "Drowned Hollow 5",
+              "enemy": "Marsh Troodon",
+              "creature": "raptor",
+              "power": 72195,
+              "reward": 1018683,
+              "essence": 406,
+              "shards": 0,
+              "firstClear": {
+                "bones": 0,
+                "essence": 0,
+                "shards": 0
+              }
+            }
+          },
+          {
+            "bones": 175,
+            "fossil": {
+              "speciesId": "raptor",
+              "piece": "rare-specimen"
+            },
+            "encounter": {
+              "id": "drowned-delta-tier-4-26",
+              "biome": 2,
+              "global": 3126,
+              "level": 26,
+              "tierLevel": 126,
+              "boss": false,
+              "finalGuardian": false,
+              "milestone": {
+                "id": "regular",
+                "label": "Wilderness Encounter",
+                "icon": "🦖",
+                "every": 1
+              },
+              "tier": 4,
+              "name": "Drowned Outpost 1",
+              "enemy": "River Stalkers",
+              "creature": "raptor",
+              "power": 39333,
+              "reward": 478891,
+              "essence": 227,
+              "shards": 0,
+              "firstClear": {
+                "bones": 0,
+                "essence": 0,
+                "shards": 0
+              }
+            }
+          }
+        ],
+        "baseMin": 158,
+        "baseMax": 186,
+        "crew": [
+          "rex",
+          "tri",
+          "raptor"
+        ],
+        "snapshot": {
+          "crew": [
+            "rex",
+            "tri",
+            "raptor"
+          ],
+          "party": [
+            {
+              "id": "rex",
+              "level": 1,
+              "primeGrowth": 0,
+              "atk": 23,
+              "hp": 160,
+              "prime": false,
+              "mutations": [],
+              "talents": {
+                "ferocity": 0,
+                "fortitude": 0,
+                "instinct": 0
+              },
+              "owned": true
+            },
+            {
+              "id": "tri",
+              "level": 1,
+              "primeGrowth": 0,
+              "atk": 14,
+              "hp": 225,
+              "prime": false,
+              "mutations": [],
+              "talents": {
+                "ferocity": 0,
+                "fortitude": 0,
+                "instinct": 0
+              },
+              "owned": true
+            },
+            {
+              "id": "raptor",
+              "level": 1,
+              "primeGrowth": 0,
+              "atk": 19,
+              "hp": 118,
+              "prime": false,
+              "mutations": [],
+              "talents": {
+                "ferocity": 0,
+                "fortitude": 0,
+                "instinct": 0
+              },
+              "owned": true
+            }
+          ],
+          "save": {
+            "stage": 4501,
+            "active": [
+              "rex",
+              "tri",
+              "raptor"
+            ],
+            "formation": [
+              "rex",
+              "tri",
+              "raptor"
+            ],
+            "missions": {
+              "assignments": []
+            },
+            "inventory": {
+              "items": [
+                {
+                  "uid": "starter-armor",
+                  "baseId": "bark-plating",
+                  "level": 1,
+                  "obtainedAt": 0
+                },
+                {
+                  "uid": "starter-relic",
+                  "baseId": "old-amber",
+                  "level": 1,
+                  "obtainedAt": 0
+                },
+                {
+                  "uid": "starter-weapon",
+                  "baseId": "flint-fangs",
+                  "level": 1,
+                  "obtainedAt": 0
+                }
+              ],
+              "equipped": {
+                "raptor": {
+                  "relic": "starter-relic"
+                },
+                "rex": {
+                  "fang": "starter-weapon"
+                },
+                "tri": {
+                  "hide": "starter-armor"
+                }
+              }
+            },
+            "titans": {
+              "attempts": 0,
+              "clears": {
+                "verdant-expanse": 0,
+                "ashen-badlands": 0,
+                "drowned-delta": 0,
+                "frostfang-reach": 0,
+                "obsidian-crown": 0,
+                "crystalline-caverns": 0,
+                "sunfire-savanna": 0,
+                "shattered-coast": 0,
+                "thunderhead-highlands": 0,
+                "twilight-mangroves": 0,
+                "bonegrave-wastes": 0,
+                "celestial-plateau": 0,
+                "verdigris-abyss": 0,
+                "stormscar-archipelago": 0,
+                "eternal-prime-rift": 0,
+                "amber-temple": 0,
+                "ironroot-jungle": 0,
+                "sulfur-maw": 0,
+                "lunar-basin": 0,
+                "primordial-throne": 0
+              },
+              "lastWinDay": {}
+            },
+            "idle": {
+              "claws": 0,
+              "guard": 0
+            },
+            "primeTrials": {
+              "version": 1,
+              "clears": {
+                "prime-trial-1": 0,
+                "prime-trial-2": 0,
+                "prime-trial-3": 0,
+                "prime-trial-4": 0,
+                "prime-trial-5": 0
+              },
+              "activeMastery": null,
+              "repeatWeek": 1792936800000,
+              "repeatClaims": {
+                "prime-trial-1": 0,
+                "prime-trial-2": 0,
+                "prime-trial-3": 0,
+                "prime-trial-4": 0,
+                "prime-trial-5": 0
+              }
+            }
+          }
+        },
+        "stage": 4501,
+        "challengeId": null,
+        "challengeSeed": null
+      }
+    },
+    {
+      "config": {
+        "challengeId": "lone-tracker",
+        "typeId": "hunt",
+        "biomeId": "verdant-expanse",
+        "modifierId": "predator-density",
+        "supply": "none",
+        "crew": [
+          "rex"
+        ]
+      },
+      "review": {
+        "token": "aqq7mv",
+        "type": {
+          "id": "hunt",
+          "name": "Hunt",
+          "nodes": 3,
+          "modifier": 1.08,
+          "reward": 1.12,
+          "description": "Track dangerous wildlife for a richer haul."
+        },
+        "biome": {
+          "id": "verdant-expanse",
+          "name": "Verdant Expanse",
+          "subtitle": "Where the first giants wake",
+          "icon": "🌿",
+          "mobs": [
+            "Wild Compys",
+            "Raptor Pack",
+            "Thicket Stalkers",
+            "Armoured Stego"
+          ],
+          "elites": [
+            "Alpha Carnotaurus",
+            "Grove Guardian",
+            "Ancient Triceratops",
+            "Elder Allosaurus",
+            "PRIME GIGANOTOSAURUS"
+          ]
+        },
+        "modifier": {
+          "id": "predator-density",
+          "name": "Predator Density",
+          "power": 1.12,
+          "reward": 1.1,
+          "herbs": 0,
+          "stones": 0
+        },
+        "weather": null,
+        "researchBenefits": null,
+        "rareChance": 0.185,
+        "supply": "none",
+        "costs": {
+          "herbs": 0,
+          "stones": 0
+        },
+        "nodes": [
+          {
+            "bones": 194,
+            "fossil": {
+              "speciesId": "raptor",
+              "piece": "rare-specimen"
+            },
+            "encounter": {
+              "id": "verdant-expanse-tier-5-14",
+              "biome": 0,
+              "global": 4014,
+              "level": 14,
+              "tierLevel": 14,
+              "boss": false,
+              "finalGuardian": false,
+              "milestone": {
+                "id": "regular",
+                "label": "Wilderness Encounter",
+                "icon": "🦖",
+                "every": 1
+              },
+              "tier": 5,
+              "name": "Verdant Hollow 4",
+              "enemy": "Raptor Pack",
+              "creature": "raptor",
+              "power": 78464,
+              "reward": 918306,
+              "essence": 382,
+              "shards": 0,
+              "firstClear": {
+                "bones": 0,
+                "essence": 0,
+                "shards": 0
+              }
+            }
+          },
+          {
+            "bones": 209,
+            "fossil": {
+              "speciesId": "raptor",
+              "piece": "vertebra"
+            },
+            "encounter": {
+              "id": "verdant-expanse-tier-5-06",
+              "biome": 0,
+              "global": 4006,
+              "level": 6,
+              "tierLevel": 6,
+              "boss": false,
+              "finalGuardian": false,
+              "milestone": {
+                "id": "regular",
+                "label": "Wilderness Encounter",
+                "icon": "🦖",
+                "every": 1
+              },
+              "tier": 5,
+              "name": "Verdant Crossing 1",
+              "enemy": "Raptor Pack",
+              "creature": "raptor",
+              "power": 78013,
+              "reward": 910355,
+              "essence": 380,
+              "shards": 0,
+              "firstClear": {
+                "bones": 0,
+                "essence": 0,
+                "shards": 0
+              }
+            }
+          },
+          {
+            "bones": 207,
+            "fossil": {
+              "speciesId": "raptor",
+              "piece": "vertebra"
+            },
+            "encounter": {
+              "id": "verdant-expanse-tier-5-23",
+              "biome": 0,
+              "global": 4023,
+              "level": 23,
+              "tierLevel": 23,
+              "boss": false,
+              "finalGuardian": false,
+              "milestone": {
+                "id": "regular",
+                "label": "Wilderness Encounter",
+                "icon": "🦖",
+                "every": 1
+              },
+              "tier": 5,
+              "name": "Verdant Glen 3",
+              "enemy": "Thicket Stalkers",
+              "creature": "raptor",
+              "power": 78974,
+              "reward": 927250,
+              "essence": 384,
+              "shards": 0,
+              "firstClear": {
+                "bones": 0,
+                "essence": 0,
+                "shards": 0
+              }
+            }
+          }
+        ],
+        "baseMin": 187,
+        "baseMax": 221,
+        "crew": [
+          "rex"
+        ],
+        "snapshot": {
+          "crew": [
+            "rex"
+          ],
+          "party": [
+            {
+              "id": "rex",
+              "level": 1,
+              "primeGrowth": 0,
+              "atk": 23,
+              "hp": 160,
+              "prime": false,
+              "mutations": [],
+              "talents": {
+                "ferocity": 0,
+                "fortitude": 0,
+                "instinct": 0
+              },
+              "owned": true
+            }
+          ],
+          "save": {
+            "stage": 4501,
+            "active": [
+              "rex"
+            ],
+            "formation": [
+              "rex"
+            ],
+            "missions": {
+              "assignments": []
+            },
+            "inventory": {
+              "items": [
+                {
+                  "uid": "starter-weapon",
+                  "baseId": "flint-fangs",
+                  "level": 1,
+                  "obtainedAt": 0
+                }
+              ],
+              "equipped": {
+                "rex": {
+                  "fang": "starter-weapon"
+                }
+              }
+            },
+            "titans": {
+              "attempts": 0,
+              "clears": {
+                "verdant-expanse": 0,
+                "ashen-badlands": 0,
+                "drowned-delta": 0,
+                "frostfang-reach": 0,
+                "obsidian-crown": 0,
+                "crystalline-caverns": 0,
+                "sunfire-savanna": 0,
+                "shattered-coast": 0,
+                "thunderhead-highlands": 0,
+                "twilight-mangroves": 0,
+                "bonegrave-wastes": 0,
+                "celestial-plateau": 0,
+                "verdigris-abyss": 0,
+                "stormscar-archipelago": 0,
+                "eternal-prime-rift": 0,
+                "amber-temple": 0,
+                "ironroot-jungle": 0,
+                "sulfur-maw": 0,
+                "lunar-basin": 0,
+                "primordial-throne": 0
+              },
+              "lastWinDay": {}
+            },
+            "idle": {
+              "claws": 0,
+              "guard": 0
+            },
+            "primeTrials": {
+              "version": 1,
+              "clears": {
+                "prime-trial-1": 0,
+                "prime-trial-2": 0,
+                "prime-trial-3": 0,
+                "prime-trial-4": 0,
+                "prime-trial-5": 0
+              },
+              "activeMastery": null,
+              "repeatWeek": 1792936800000,
+              "repeatClaims": {
+                "prime-trial-1": 0,
+                "prime-trial-2": 0,
+                "prime-trial-3": 0,
+                "prime-trial-4": 0,
+                "prime-trial-5": 0
+              }
+            }
+          }
+        },
+        "stage": 4501,
+        "challengeId": "lone-tracker",
+        "challengeSeed": 2780181932
+      }
+    }
+  ]
+}

@@ -96,5 +96,6 @@ export function resolveJournalDestination(save,target,now=Date.now()){
  if(!target||typeof target.section!=='string'||typeof target.id!=='string')return null;
  const record=expeditionJournal(save,now).records.find(r=>r.section===target.section&&r.id===target.id);
  if(record&&target.individualId!==undefined)return record.section==='creatures'&&record.individuals.some(d=>d.id===target.individualId)?{tab:'roster',profileId:target.individualId}:null;
+ if(record?.section==='regions'&&target.focus==='outlook')return {tab:'operations',view:'outlooks',biomeId:record.id};
  return record?{...record.destination}:null;
 }

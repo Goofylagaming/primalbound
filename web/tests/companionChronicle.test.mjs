@@ -1,3 +1,5 @@
+import {REGIONAL_IDS,REGIONAL_STEP_CAP} from '../src/regionalConditionState.js';
+import {SAVE_FORMAT_VERSION} from '../src/saveVersion.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newSave,restore,species,biomes,encounters} from '../src/game.js';
@@ -21,7 +23,7 @@ const economic=s=>JSON.stringify({...s,companionChronicle:undefined});
 const freeze=x=>{if(x&&typeof x==='object'&&!Object.isFrozen(x)){Object.freeze(x);Object.values(x).forEach(freeze);}return x;};
 test('legacy campaigns gain no invented individual history, even with completed endgame trophies',()=>{
  const old=trained();delete old.companionChronicle;old.version=16;old.wins=100000;old.primeFrontier=31;const before=JSON.stringify(old),loaded=restore(old,now);
- assert.equal(loaded.version,17);assert.deepEqual(loaded.companionChronicle,freshChronicle());assert.equal(loaded.stage,10001);assert.equal(loaded.wins,100000);assert.equal(JSON.stringify(old),before);assert.equal(validateCloudSave(loaded),null);
+ assert.equal(loaded.version,SAVE_FORMAT_VERSION);assert.deepEqual(loaded.companionChronicle,freshChronicle());assert.equal(loaded.stage,10001);assert.equal(loaded.wins,100000);assert.equal(JSON.stringify(old),before);assert.equal(validateCloudSave(loaded),null);
 });
 test('deeds are pure, bounded, deduplicated and cosmetic, with explicit participating identities',()=>{
  const s=freeze(newSave(now)),next=deed(s);assert.equal(economic(next),economic(s));assert.equal(next.companionChronicle.records.rex.campaign,1);assert.equal(next.companionChronicle.records.tri.guardians,1);assert.equal(next.companionChronicle.records.raptor,undefined);assert.equal(deed(next),next);
@@ -74,6 +76,7 @@ test('a fully populated individual ledger fits the unchanged cloud budget and re
  for(let i=0;i<20;i++)s.dinos.push({...template,id:'bred-'+i.toString(16).padStart(32,'0'),name:'Distinct Companion '+i});
  for(const d of s.dinos){for(const kind of ['campaign','sweeps','missions','routes','dungeons','ancients','trials','frontier','titans'])s=recordCompanionDeed(s,{kind,sourceId:d.id+'-'+kind,target:'A'.repeat(100),crew:[d.id],amount:10,at:now});}
  s.companionChronicle.records=Object.fromEntries(s.dinos.map(d=>[d.id,{since:now,campaign:DEED_CAP,guardians:DEED_CAP,sweeps:DEED_CAP,missions:DEED_CAP,routes:DEED_CAP,dungeons:DEED_CAP,ancients:DEED_CAP,trials:DEED_CAP,frontier:DEED_CAP,titans:DEED_CAP,title:'guardian-veteran',builds:Array.from({length:3},(_,slot)=>({slot,name:'龍'.repeat(24),ranks:[5,5,0]}))}]));
+ s.regionalConditions={version:1,steps:Object.fromEntries(REGIONAL_IDS.map(id=>[id,REGIONAL_STEP_CAP]))};
  s.trophyHall={display:Array.from({length:6},(_,i)=>'unknown:'+String(i)+'x'.repeat(91))};
  const loaded=restore(JSON.parse(JSON.stringify(s)),now);assert.equal(Object.keys(loaded.companionChronicle.records).length,s.dinos.length);assert.equal(loaded.companionChronicle.recent.length,40);assert.ok(Object.values(loaded.companionChronicle.records).every(record=>record.builds.length===3&&record.builds.every(build=>build.name==='龍'.repeat(24))));assert.equal(validateCloudSave(loaded),null);assert.ok(Buffer.byteLength(JSON.stringify(loaded))<MAX_SAVE_BYTES);
 });

@@ -1,0 +1,261 @@
+{
+  "parent": "3a8871087bddc368c5953e996181fed2580d0be8",
+  "now": 1793073600000,
+  "rows": [
+    {
+      "config": {
+        "typeId": "survey",
+        "biomeId": "verdant-expanse",
+        "modifierId": "none",
+        "supply": "none",
+        "crew": [
+          "rex",
+          "tri",
+          "raptor"
+        ]
+      },
+      "token": "1r8ho0t",
+      "costs": {
+        "herbs": 0,
+        "stones": 0
+      },
+      "nodes": [
+        {
+          "bones": 163,
+          "fossil": {
+            "speciesId": "raptor",
+            "piece": "rare-specimen"
+          },
+          "global": 4037,
+          "power": 65959,
+          "creature": "raptor",
+          "enemy": "Wild Compys"
+        },
+        {
+          "bones": 157,
+          "fossil": {
+            "speciesId": "raptor",
+            "piece": "skull"
+          },
+          "global": 2014,
+          "power": 18954,
+          "creature": "raptor",
+          "enemy": "Raptor Pack"
+        },
+        {
+          "bones": 166,
+          "fossil": {
+            "speciesId": "raptor",
+            "piece": "limb"
+          },
+          "global": 2015,
+          "power": 18967,
+          "creature": "raptor",
+          "enemy": "Thicket Stalkers"
+        }
+      ]
+    },
+    {
+      "config": {
+        "typeId": "deep-route",
+        "biomeId": "frostfang-reach",
+        "modifierId": "harsh-weather",
+        "supply": "survey",
+        "crew": [
+          "rex",
+          "tri",
+          "raptor"
+        ]
+      },
+      "token": "1r6efv7",
+      "costs": {
+        "herbs": 1,
+        "stones": 1
+      },
+      "nodes": [
+        {
+          "bones": 229,
+          "fossil": {
+            "speciesId": "raptor",
+            "piece": "vertebra"
+          },
+          "global": 1179,
+          "power": 14983,
+          "creature": "raptor",
+          "enemy": "Glacial Pachyrhinosaurus"
+        },
+        {
+          "bones": 225,
+          "fossil": {
+            "speciesId": "raptor",
+            "piece": "limb"
+          },
+          "global": 3177,
+          "power": 51201,
+          "creature": "raptor",
+          "enemy": "Snowfang Raptor"
+        },
+        {
+          "bones": 212,
+          "fossil": {
+            "speciesId": "raptor",
+            "piece": "rare-specimen"
+          },
+          "global": 198,
+          "power": 1685,
+          "creature": "raptor",
+          "enemy": "Tundra Styracosaurus"
+        },
+        {
+          "bones": 226,
+          "fossil": {
+            "speciesId": "raptor",
+            "piece": "skull"
+          },
+          "global": 1176,
+          "power": 14950,
+          "creature": "raptor",
+          "enemy": "Frostfoot Gallimimus"
+        },
+        {
+          "bones": 236,
+          "fossil": {
+            "speciesId": "raptor",
+            "piece": "vertebra"
+          },
+          "global": 3160,
+          "power": 61656,
+          "creature": "raptor",
+          "enemy": "Frostclaw Therizinosaurus"
+        }
+      ]
+    },
+    {
+      "config": {
+        "typeId": "ancient-trail",
+        "biomeId": "eternal-prime-rift",
+        "modifierId": "prime-territory",
+        "supply": "field",
+        "crew": [
+          "rex",
+          "tri",
+          "raptor"
+        ]
+      },
+      "token": "gqstuy",
+      "costs": {
+        "herbs": 2,
+        "stones": 2
+      },
+      "nodes": [
+        {
+          "bones": 313,
+          "fossil": {
+            "speciesId": "spino",
+            "piece": "skull"
+          },
+          "global": 2746,
+          "power": 44360,
+          "creature": "spino",
+          "enemy": "Voidfang Spinosaurus"
+        },
+        {
+          "bones": 291,
+          "fossil": {
+            "speciesId": "tri",
+            "piece": "skull"
+          },
+          "global": 2741,
+          "power": 44243,
+          "creature": "tri",
+          "enemy": "Riftguard Triceratops"
+        },
+        {
+          "bones": 294,
+          "fossil": {
+            "speciesId": "raptor",
+            "piece": "rare-specimen"
+          },
+          "global": 1715,
+          "power": 23585,
+          "creature": "raptor",
+          "enemy": "Riftbound Raptor"
+        },
+        {
+          "bones": 295,
+          "fossil": {
+            "speciesId": "raptor",
+            "piece": "rare-specimen"
+          },
+          "global": 3711,
+          "power": 80545,
+          "creature": "raptor",
+          "enemy": "Riftbound Raptor"
+        },
+        {
+          "bones": 300,
+          "fossil": {
+            "speciesId": "raptor",
+            "piece": "skull"
+          },
+          "global": 750,
+          "power": 16030,
+          "creature": "raptor",
+          "enemy": "Swift Trail Warden"
+        }
+      ]
+    },
+    {
+      "config": {
+        "typeId": "hunt",
+        "biomeId": "verdant-expanse",
+        "modifierId": "predator-density",
+        "supply": "none",
+        "crew": [
+          "rex"
+        ],
+        "challengeId": "lone-tracker"
+      },
+      "token": "aqq7mv",
+      "costs": {
+        "herbs": 0,
+        "stones": 0
+      },
+      "nodes": [
+        {
+          "bones": 194,
+          "fossil": {
+            "speciesId": "raptor",
+            "piece": "rare-specimen"
+          },
+          "global": 4014,
+          "power": 78464,
+          "creature": "raptor",
+          "enemy": "Raptor Pack"
+        },
+        {
+          "bones": 209,
+          "fossil": {
+            "speciesId": "raptor",
+            "piece": "vertebra"
+          },
+          "global": 4006,
+          "power": 78013,
+          "creature": "raptor",
+          "enemy": "Raptor Pack"
+        },
+        {
+          "bones": 207,
+          "fossil": {
+            "speciesId": "raptor",
+            "piece": "vertebra"
+          },
+          "global": 4023,
+          "power": 78974,
+          "creature": "raptor",
+          "enemy": "Thicket Stalkers"
+        }
+      ]
+    }
+  ]
+}

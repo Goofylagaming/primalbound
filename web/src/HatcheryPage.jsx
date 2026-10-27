@@ -1,5 +1,5 @@
 import {nurseryReduction} from "./facilityState.js";
-import React,{useState} from "react";
+import React,{useState,useEffect} from "react";
 import {Dna,Clock,Heart,Zap,Coins,ChevronRight,CheckCircle2,Shield,Users,Lock,ArrowUpCircle,Leaf} from "lucide-react";
 import {species,art,money,speciesForDino} from "./game.js";
 import {geneBonuses,heritableGeneDetails,GENES,BREED_GROWTH,BREED_COST_BONES,BREED_COST_HERBS,BREED_COOLDOWN_MS,HATCHERY_EGG_CAP,HATCHERY_OFFSPRING_CAP,lineageRecord} from "./breeding.js";
@@ -16,10 +16,11 @@ function DinoThumbnail({dino}){
  return <div className="nursery-thumb">{creatureArtworkSources(id,art)&&!failed?<SpeciesArtwork id={id} name={name} onError={()=>setFailed(true)}/>:<span>🦖</span>}</div>;
 }
 function remaining(until,now){const seconds=Math.max(0,Math.ceil((until-now)/1000));return seconds<=0?"Ready":Math.floor(seconds/3600)>0?Math.floor(seconds/3600)+"h "+Math.floor(seconds%3600/60)+"m":Math.floor(seconds/60)+"m "+seconds%60+"s";}
-export default function HatcheryPage({save,onBreed,onHatch,onActivate,onRename,onFavorite,now}){
+export default function HatcheryPage({save,onBreed,onHatch,onActivate,onRename,onFavorite,now,initialLineageId=null}){
  const available=save.dinos.filter(d=>d.owned),hatchery=save.hatchery||{eggs:[],cooldowns:{},totalHatched:0};
  const [first,setFirst]=useState("rex"),[second,setSecond]=useState("raptor");
- const [renaming,setRenaming]=useState(null),[newName,setNewName]=useState(""),[lineageId,setLineageId]=useState(null);
+ const [renaming,setRenaming]=useState(null),[newName,setNewName]=useState(""),[lineageId,setLineageId]=useState(initialLineageId);
+ useEffect(()=>{if(lineageId){const node=document.getElementById("hatchery-lineage-record");node?.scrollIntoView({block:"start"});node?.focus({preventScroll:true});}},[lineageId]);
  const favorites=new Set(hatchery.favorites||[]),parentOptions=[...available].sort((x,y)=>Number(favorites.has(y.id))-Number(favorites.has(x.id))||growthPercent(y)-growthPercent(x)||(x.name||speciesForDino(x)?.name||"").localeCompare(y.name||speciesForDino(y)?.name||""));
  const a=available.find(d=>d.id===first)||available[0],b=available.find(d=>d.id===second)||available.find(x=>x.id!==a?.id);
  const [reviewPair,setReviewPair]=useState(null);
@@ -51,7 +52,7 @@ export default function HatcheryPage({save,onBreed,onHatch,onActivate,onRename,o
   </section></div>
   <section className="nursery-family"><div><span>THE ANCIENT BLOODLINES</span><h2>Hatchling Sanctuary</h2></div><small>{offspring.length} offspring collected · {hatchery.totalHatched} eggs hatched · {favorites.size} favorite breeders</small></section>
   <p className="nursery-note">Each 10% Growth milestone grants hatchlings +2% Attack, up to +20% at full growth. This bonus stacks with inherited genes.</p>
-  {lineageId&&(()=>{const record=lineageRecord(save,lineageId);if(!record)return null;const name=d=>d?.name||speciesForDino(d)?.name||"Unknown";return <section className="lineage-panel"><div className="lineage-heading"><div><span>FAMILY RECORD</span><h3>{name(record.dino)} · Generation {record.generation||"Founder"}</h3></div><button type="button" onClick={()=>setLineageId(null)}>Close</button></div><div className="lineage-grid"><div><small>PARENTS</small><strong>{record.parents.length?record.parents.map(name).join(" + "):"Founder / no recorded parents"}</strong></div><div><small>GRANDPARENTS</small><strong>{record.grandparents.length?record.grandparents.map(name).join(" · "):"No recorded grandparents"}</strong></div><div><small>SIBLINGS</small><strong>{record.siblings.length?record.siblings.map(name).join(" · "):"No recorded siblings"}</strong></div><div><small>OFFSPRING</small><strong>{record.children.length?record.children.map(name).join(" · "):"No offspring recorded"}</strong></div><div className="lineage-wide"><small>CLOSE RELATIVES · BREEDING BLOCKED</small><strong>{record.closeRelatives.length?record.closeRelatives.map(name).join(" · "):"No recorded close relatives"}</strong></div></div><p>Lineage is reconstructed from saved parent identities. Renaming a dinosaur does not break its family record.</p></section>})()}
+  {lineageId&&(()=>{const record=lineageRecord(save,lineageId);if(!record)return null;const name=d=>d?.name||speciesForDino(d)?.name||"Unknown";return <section id="hatchery-lineage-record" tabIndex={-1} className="lineage-panel journal-focus-target"><div className="lineage-heading"><div><span>FAMILY RECORD</span><h3>{name(record.dino)} · Generation {record.generation||"Founder"}</h3></div><button type="button" onClick={()=>setLineageId(null)}>Close</button></div><div className="lineage-grid"><div><small>PARENTS</small><strong>{record.parents.length?record.parents.map(name).join(" + "):"Founder / no recorded parents"}</strong></div><div><small>GRANDPARENTS</small><strong>{record.grandparents.length?record.grandparents.map(name).join(" · "):"No recorded grandparents"}</strong></div><div><small>SIBLINGS</small><strong>{record.siblings.length?record.siblings.map(name).join(" · "):"No recorded siblings"}</strong></div><div><small>OFFSPRING</small><strong>{record.children.length?record.children.map(name).join(" · "):"No offspring recorded"}</strong></div><div className="lineage-wide"><small>CLOSE RELATIVES · BREEDING BLOCKED</small><strong>{record.closeRelatives.length?record.closeRelatives.map(name).join(" · "):"No recorded close relatives"}</strong></div></div><p>Lineage is reconstructed from saved parent identities. Renaming a dinosaur does not break its family record.</p></section>})()}
   {offspring.length===0&&<div className="nursery-empty nursery-wide"><span>🦖</span><b>Your breeding legacy begins here</b><small>Hatched dinosaurs join the Sanctuary, Growth, Talent, Gene Lab and Armoury systems.</small></div>}
   <div className="nursery-collection">{offspring.map(d=>{
     const s=speciesForDino(d),bonus=geneBonuses(d),hatchlingBonus=hatchlingAttackBonus(d);

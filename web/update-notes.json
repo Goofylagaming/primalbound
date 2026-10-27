@@ -1,17 +1,15 @@
 {
-  "title": "Ancient Hunts & Relic Blueprints — W35.0",
+  "title": "Unified Expedition Journal — W36.0",
   "notes": [
-    "Regional Survey or Recover evidence, Ancient Trails, fossils and Ancient Studies now unlock dedicated Hunts through one-time weakness analysis.",
-    "Face five natural Ancients: Moss-Crowned Colossus, Ashmaw, Drowned Monarch, Pale Thunderer and Riftback Sovereign.",
-    "Study roots, eruptions, water cycles, charges and Rift pulses, then choose companions and formation for each weakness.",
-    "Collect first-clear Bones, Prime Essence and Insight, plus a permanent trophy crest, Ancient Codex record and relic blueprint.",
-    "Craft five Legendary relics from earned blueprints. Their equipped effects add healing, warning bonuses, wounded protection or Rift anchoring.",
-    "Spend spare Research Insight on Archive Field Tonics in Workshop. Existing tonic storage and recovery cooldowns apply.",
-    "Hunts freeze crew, gear, enemy and rewards at entry. Prepared hunts resume after loading; reloading during combat ends the attempt safely.",
-    "Victory rewards wait for collection. Unsafe wallet totals or a full Insight bank hold all cargo; repeats never duplicate first-clear trophies.",
-    "Crafting order reviews now stay open as time passes. Confirmation still rechecks funds, duration, costs and the existing queue.",
-    "New Ancient Trails face species-named Wardens. Previously dispatched trails retain their saved encounters and rewards.",
-    "Pale Thunderer and the Mammoth species gain a dedicated portrait. Existing campaigns, companions, dungeon runs and work orders are preserved."
+    "The Expedition Journal connects creatures, regions, Guardians, fossils, expeditions, Ancient Hunts, lineages, research and trophies.",
+    "Search records, filter by status and browse 24 per page. Guardian records also have campaign-tier filters.",
+    "Searches and filters in the nine record sections stay selected when you open an activity and return during the same visit.",
+    "See returned teams, hatch-ready eggs, finished orders and held expedition or Hunt rewards together. Collection stays manual.",
+    "Record links open the relevant Codex entry, fossil set, family record, research project or Hunt.",
+    "Search species and companion names. Fossil records show species names alongside their familiar names.",
+    "Guardian links preview the encounter while keeping its locks, entry rules and your campaign frontier intact.",
+    "Journey milestones keep their chapters, pins and claim controls inside the Journal. The Outpost shortcut opens them directly.",
+    "Existing saves, companions, orders, eggs, cargo and rewards are preserved. Viewing the Journal grants no rewards or progress."
   ],
-  "gameplay_manifest_sha256": "b1c23982b2fa3e2839f06df1b37cd3905ece1e1a2fcbbd9463af725a35c6d258"
+  "gameplay_manifest_sha256": "7a58dbb570fa5416ef703acb517b40d03b4ca616528439ce8c1785f3a5b916bf"
 }

@@ -17,7 +17,8 @@
     "Malformed, stale or overflowing collection holds all rewards together, including materials, standing and opportunity progress.",
     "Regional Outlooks now has separate Weather, Field opportunities and Regional research categories to keep its controls easier to browse.",
     "Save format 20 preserves older campaigns and held jobs. Standing and opportunity records start from actual new collections, without guessing past visits.",
+    "Returning from a locked-region Journal preview now selects an available region in the planner, so its displayed region and dispatch review agree.",
     "Original standard, weather and Challenge route generation stays intact. Existing Growth caps, combat stats and Ancient requirements are unchanged."
   ],
-  "gameplay_manifest_sha256": "6ea37e1b9b54da8e1e99687d38e5d6326774ad96efa05b09b8eb0beef4f78fa2"
+  "gameplay_manifest_sha256": "ce17aef7a27bb0895cbba1b1fb132549cd8c66d41bf0e6a4a1bfa82b915411d2"
 }

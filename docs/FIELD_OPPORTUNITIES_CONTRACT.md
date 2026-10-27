@@ -47,3 +47,7 @@ Fresh localhost:4183 browser play used only the starting pack at 1% Growth, norm
 The board now separates Weather, Field opportunities and Regional research. Candidate readiness still requires final exact-commit build/CI and final reload/screenshot checks. No W40 deployment or announcement is claimed. Public baseline remains W38 at the last check; release notes combine the unpublished W39 parent with W40 and must be reconciled again before release.
 
 Final pre-commit browser reload retained four regional opportunity completions, 8 standing, five full returns and 19 Insight, with 816 Bones, 0 Herbs and 3 Stone. All three board categories remained accessible and the current opportunity returned to Exposed Fossil Bed. Current-build console errors were empty. Screenshot proof is stored locally in .release-evidence/w40-field-opportunities.png.
+
+Navigation follow-up: the real Journal Frostfang link correctly opened its locked regional preview, but switching to Operations exposed a pre-existing selection mismatch (visible Verdant, review still Frostfang). The new navigation handler resets staging to an actually available region while keeping locked-region inspection intact. This fix requires a fresh built/browser verification and exact-head CI.
+
+Verified the navigation fix in the rebuilt browser: Journal → Regions → Frostfang → Field opportunities retained the locked Frostfang preview; switching to Operations then displayed and reviewed Verdant consistently, with a valid 20–25 Bones preview and enabled dispatch. No resources were spent.

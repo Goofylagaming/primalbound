@@ -1,4 +1,4 @@
-# W37 candidate — Individual Companion Records
+# W37 candidate — Companion Records and Talent Builds
 
 Private development batch based on verified W36 merge eaceb4689e372b7078c9124219aeb3e152998897. Not released. Follow the workspace daily/six-hour release cadence; do not merge into the automatic deployment branch while developing.
 
@@ -13,14 +13,23 @@ Private development batch based on verified W36 merge eaceb4689e372b7078c9124219
 - Show relevant recent history, use earned titles only, and preserve settings/records through local export/import, cloud validation and reload. Schema migration must not change economic values, timers or active snapshots.
 - Load the campaign screen and the profile interface on demand; keep existing startup and cloud-save limits unchanged.
 
+## Talent build contracts
+
+- Reallocate or reset existing talents freely. Natural Growth still earns one point per 10%, at most ten, with five ranks per branch; Prime Growth grants no additional talent points.
+- Three named saved builds per individual preserve exact allocations. Saving and removing presets changes metadata only. Striker, Bulwark and Balanced templates distribute only earned points; custom allocations may leave points unspent.
+- Review before applying. Canonical review tokens bind the individual, current ranks, earned-point budget, proposed allocation and saved-preset revision. Clock ticks and unrelated wallet changes do not expire a valid review. Changed relevant terms require a fresh review.
+- Reallocation waits for battles, battle preparation and this individual’s frozen Mission, Operation, Dungeon or Ancient crew assignment to close, including ready returns. The action bridge reads the latest save after loading and rechecks inside the state update. Existing one-point talent investment remains unchanged.
+- Keep plans bounded and strictly normalized through schema 17, deeds, restore and device backup/import. A maximum roster with three 24-character Unicode build names each must fit the existing 250 KB cloud cap.
+- Sanctuary cards and profiles include existing talent multipliers before equipment bonuses. Combat power formulas, Growth, inventory, resources and earned-point caps stay unchanged.
+
 ## Required verification before this can ship
 
 Domain and controller tests must prove exact original-crew attribution, successful-claim boundaries, duplicate/stale rejection, absence of fabricated legacy history, separate individuals, bounded storage, valid names/titles, no stat/reward changes and save round trips. Browser verification must exercise profiles, keyboard focus, naming, title selection, family/favourite links, history and campaign loading. Complete all inherited web/cloud suites and the normal release fingerprint flow. Public deployment and HerbyBot evidence are release gates, not claims for this candidate.
 
 ## Private candidate verification
 
-- Implemented schema 17, all eleven cosmetic accolades, bounded individual counters and a shared 40-entry journal. Domain hooks cover campaign, sweeps, missions, full routes, dungeons, Ancients, Prime Trials, Frontier and Titans. Profile naming, earned title choice, existing favourite breeders, family links and individual Journal destinations are connected.
-- 677 gameplay tests pass, including 13 focused Chronicle tests and the new individual-destination test; all 33 cloud tests pass. Tests cover original crews, downed participants, claim gates, stale collection, no legacy invention, bounded history, backwards clocks, names/titles, full roster/offspring storage and device backup/import.
-- Current local browser build: fresh records are empty; renamed original companion and favourite persist; one actual campaign battle credits all participants; Trail Companion is selectable; Attack/Health remain 31/160; an invalid name is rejected; family and Journal links select the same identity; reload retains the title and the Wild Compys history entry. Current-build console errors are empty.
-- Expedition markup was moved unchanged to an on-demand screen. Initial extraction saved 12,948 startup JavaScript bytes. With the new systems included, startup is 440,375 bytes / 145,029 gzip, below the unchanged 450,000/148,000 guards; startup CSS stays 122,414 bytes. There are 49 lazy activity chunks.
-- Reviewed ten-bullet candidate notes are bound to the built assets. Source CI and review are next. This is not a published release; W36 remains live. Preserve the daily release target and six-hour minimum.
+- Schema 17 retains individual names, eleven cosmetic accolades, bounded counters, 40 recent deeds and three exact talent builds per owned individual. Original source-crew and claim-gate tests cover all supported deed types. Old global achievements never invent individual history.
+- All 689 gameplay tests pass, including 13 Chronicle tests, twelve talent-build tests and the individual Journal destination test. All 33 cloud-save tests pass. Maximum roster/offspring records with three 24-character Unicode build names each fit the unchanged 250 KB cloud cap.
+- Browser checks retain the earlier naming, family/favourite, earned title and actual campaign-victory proof. In the expanded build, the same local campaign earned normal sweep rewards, bought ten natural Growth levels (6,050 Bones), and gained exactly one talent point at 11% Growth. Striker review showed +6% Attack, applied one Ferocity rank, saved the current build, refunded the point on free reset and restored the exact saved allocation. Bones stayed at 548 during reallocation. Reload retained both saved plans and active ranks. A custom unearned point was rejected. Review focus and keyboard cancellation worked. The profile-to-talents link selected the same individual and current browser console errors were empty.
+- Startup remains below unchanged guards: 441,716 raw / 145,614 gzip JavaScript bytes, 122,414 CSS bytes and 50 lazy activity chunks. The campaign screen stays on demand. Reviewed fifteen-bullet candidate notes describe the combined private batch and are bound to these assets.
+- The original records candidate commit 02b8858f0ac3df23c7bf495cd5db2fe45e0df157 passed source CI on draft PR 88. The expanded talent-build changes require fresh CI before review. This remains an unmerged private candidate, with no W37 deployment or announcement. Follow the daily release target and six-hour minimum.

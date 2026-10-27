@@ -11,7 +11,7 @@ import PackPresetsPanel from './PackPresetsPanel.jsx';
 import CreaturePortrait from './CreaturePortrait.jsx';
 import './packPresets.css';
 import CompanionProfile from "./CompanionProfile.jsx";
-export default function SanctuaryPage({save,packPower,onTrain,onToggle,onRecruit,onPresetAction,battleActive=false,now=Date.now(),onMissionAction,initialProfileId=null,onCompanionAction,onFamily,onFavorite}){
+export default function SanctuaryPage({save,packPower,onTrain,onToggle,onRecruit,onPresetAction,battleActive=false,now=Date.now(),onMissionAction,initialProfileId=null,onCompanionAction,onFamily,onFavorite,onTalents}){
  const [profileId,setProfileId]=useState(initialProfileId);
  const [filter,setFilter]=useState('All'),[query,setQuery]=useState(''),[sort,setSort]=useState('Unlock order'),[page,setPage]=useState(1);
  const listRef=useRef(null),away=missionAwayIds(save);
@@ -19,7 +19,7 @@ export default function SanctuaryPage({save,packPower,onTrain,onToggle,onRecruit
  function move(next){setPage(next);listRef.current?.scrollIntoView({block:'start'});listRef.current?.focus({preventScroll:true});}
  return <div className="sanctuary-page"><div className="page-title"><span>THE SANCTUARY · YOUR COMPANIONS</span><h1>Build the pack you need.</h1><p>Find a companion, prepare a team and return to the wilds. Your saved packs travel with your game save.</p></div>
   <div className="stats"><div><b>{view.owned}</b><small>CREATURES OWNED · {species.length} SPECIES</small></div><div><b>{save.active.length}/3</b><small>ACTIVE PARTY</small></div><div><b>{money(packPower)}</b><small>PACK POWER</small></div></div>
-  {profileId&&<CompanionProfile key={profileId} id={profileId} save={save} onAction={onCompanionAction} onClose={()=>setProfileId(null)} onFamily={onFamily} onFavorite={onFavorite}/> }
+  {profileId&&<CompanionProfile key={profileId} id={profileId} save={save} onAction={onCompanionAction} onClose={()=>setProfileId(null)} onFamily={onFamily} onFavorite={onFavorite} onTalents={onTalents}/> }
   <SanctuaryMissionsPanel save={save} now={now} onAction={onMissionAction} disabled={battleActive}/>
   <PackPresetsPanel save={save} onAction={onPresetAction} onToggle={onToggle} disabled={battleActive}/>
   <section ref={listRef} className="sanctuary-collection" tabIndex={-1} aria-label="Dinosaur collection"><div className="sc-list-heading"><div><span className="op-kicker">THE LIVING BESTIARY</span><h2>Find your next companion.</h2></div><span><SlidersHorizontal size={16}/>24 creatures per page</span></div>

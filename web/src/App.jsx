@@ -90,6 +90,8 @@ export default function App(){
  const [combat,setCombat]=useState(null);
  const [battlePreparing,setBattlePreparing]=useState(false);
  const battleStartLock=useRef(false);
+ const talentBattleRef=useRef(false);
+ useEffect(()=>{talentBattleRef.current=!!combat||battlePreparing;},[combat,battlePreparing]);
  const [paused,setPaused]=useState(false);
  const [speed,setSpeed]=useState(1);
  const [tick,setTick]=useState(Date.now());
@@ -180,6 +182,11 @@ export default function App(){
   setSave(previous=>{const changed=apply(previous);return changed.ok?changed.save:previous;});return {ok:true};
  }
  function openCompanionFamily(id){if(!dungeonSaveRef.current.dinos.some(d=>d.id===id&&d.owned))return;changeTab("hatchery");setJournalTarget({lineageId:id});}
+ async function manageTalentBuild(action){
+  try{const api=await import("./talentBuilds.js");return api.talentBuildAction({action,readSave:()=>dungeonSaveRef.current,readContext:()=>({battleActive:talentBattleRef.current||battleStartLock.current}),setSave});}
+  catch{return {ok:false,reason:"Unable to load talent builds. Please try again."};}
+ }
+ function openCompanionTalents(id){if(!dungeonSaveRef.current.dinos.some(d=>d.id===id&&d.owned))return;changeTab("talents");setJournalTarget({talentId:id});}
  async function favoriteBreeder(id){const {toggleBreedingFavorite}=await import("./breeding.js");const result=toggleBreedingFavorite(save,id);if(!result.ok){showMessage(result.reason);return false;}setSave(prev=>{const next=toggleBreedingFavorite(prev,id);return next.ok?next.save:prev;});showMessage(result.favorite?"Added to favorite breeding stock.":"Removed from favorite breeding stock.");return true;}
  function deployHatchling(id){
   if(save.active.includes(id))return;
@@ -621,10 +628,10 @@ export default function App(){
    {tab==="world"&&<WorldExpeditionPage battlePreparing={battlePreparing} biome={biome} changeBiome={changeBiome} changeTier={changeTier} claimReadyTierRewards={claimReadyTierRewards} claimTierReward={claimTierReward} current={current} currentBossDifficulty={currentBossDifficulty} expeditionTierIndex={expeditionTierIndex} group={group} openTraining={openTraining} packPower={packPower} readyTierCacheCount={readyTierCacheCount} recoverEnergy={recoverEnergy} save={save} setGroup={setGroup} setSave={setSave} setStage={setStage} stage={stage} stamina={stamina} staminaNext={staminaNext} startBattle={startBattle} sweepStage={sweepStage} tick={tick} tierCache={tierCache} tierCacheClaimed={tierCacheClaimed} tierCacheProgress={tierCacheProgress} tierCacheReady={tierCacheReady}/>}
    {tab==="growth"&&<GrowthPage save={save} onTrain={train} onGrow={grow} onPrime={awaken} onPrimeGrow={growPrime}/>}
    {tab==="hatchery"&&<HatcheryPage initialLineageId={journalTarget?.lineageId} save={save} onBreed={breedParents} onHatch={hatchBaby} onActivate={deployHatchling} onRename={renameBaby} onFavorite={favoriteBreeder} now={tick}/>}
-   {tab==="talents"&&<TalentPage save={save} onTalent={investTalent}/>}
+   {tab==="talents"&&<TalentPage initialId={journalTarget?.talentId} save={save} onTalent={investTalent} onBuildAction={manageTalentBuild} battleActive={Boolean(combat)||battlePreparing}/>}
    {tab==="hunts"&&<HuntsPage save={save} stamina={stamina} packPower={packPower} onHunt={fightTitan} onClaim={claimBiomeMastery}/>}
    {tab==="codex"&&<CreatureCodex initialSearch={journalTarget?.search} save={save} onNavigate={changeTab}/>}
-   {tab==="roster"&&<SanctuaryPage initialProfileId={journalTarget?.profileId} onCompanionAction={updateCompanionRecord} onFamily={openCompanionFamily} onFavorite={favoriteBreeder} save={save} packPower={packPower} onTrain={train} onToggle={toggle} onRecruit={recruit} onPresetAction={managePreset} battleActive={Boolean(combat)} now={tick} onMissionAction={manageMission}/>}
+   {tab==="roster"&&<SanctuaryPage onTalents={openCompanionTalents} initialProfileId={journalTarget?.profileId} onCompanionAction={updateCompanionRecord} onFamily={openCompanionFamily} onFavorite={favoriteBreeder} save={save} packPower={packPower} onTrain={train} onToggle={toggle} onRecruit={recruit} onPresetAction={managePreset} battleActive={Boolean(combat)} now={tick} onMissionAction={manageMission}/>}
    {tab==="training"&&<TrainingGroundsPage save={save} initialStage={trainingStage} initialTrialId={trainingTrialId} initialDungeonId={trainingDungeonId} onInspect={n=>{chooseStage(n);changeTab("world");}} onNavigate={changeTab}/>}
    {tab==="journal"&&<ExpeditionJournal save={save} now={tick} onClaim={claimJourneyRewards} onPin={trackJourney} onNavigate={changeTab} view={journalView} onView={setJournalView} filters={journalFilters} onFilters={setJournalFilters} onOpenRecord={openJournalRecord}/>}
    {tab==="contracts"&&<FieldContractsPage save={save} now={tick} onClaim={claimContract} onClaimAll={claimContracts} onNavigate={changeTab} onSurvey={n=>{chooseStage(n);changeTab("world");}}/>}

@@ -1,3 +1,6 @@
+import {normalizeTalentBuilds} from "./talentState.js";
+import {validCompanionName} from "./companionName.js";
+export {validCompanionName};
 /** Cosmetic individual records. Only successful domain transactions credit deeds. */
 export const DEED_KINDS=Object.freeze(['campaign','guardians','sweeps','missions','routes','dungeons','ancients','trials','frontier','titans']);
 export const CHRONICLE_LIMIT=40;
@@ -20,7 +23,7 @@ const validId=id=>typeof id==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9-]{0,99}$/.test(i
 const count=x=>Number.isSafeInteger(x)&&x>=0?Math.min(DEED_CAP,x):0;
 const validTime=x=>Number.isSafeInteger(x)&&x>=0&&x<=253402300799999;
 const text=x=>typeof x==='string'&&x.length>0&&x.length<=100&&!/[<>\u0000-\u001f\u007f]/.test(x);
-export const validCompanionName=name=>typeof name==='string'&&name.length>=2&&name.length<=24&&!/[<>\u0000-\u001f\u007f]/.test(name);
+
 export const earnedAccolades=record=>ACCOLADES.filter(a=>count(record?.[a.kind])>=a.at);
 export const freshChronicle=()=>({records:{},recent:[]});
 export function normalizeChronicle(raw,roster=[]){
@@ -30,6 +33,7 @@ export function normalizeChronicle(raw,roster=[]){
   const record=Object.fromEntries(DEED_KINDS.filter(k=>count(value[k])).map(k=>[k,count(value[k])]));
   if(validTime(value.since))record.since=value.since;
   if(typeof value.title==='string'&&earnedAccolades(record).some(a=>a.id===value.title))record.title=value.title;
+  const builds=normalizeTalentBuilds(value.builds);if(builds.length)record.builds=builds;
   records[id]=record;
  }
  const seen=new Set(),recent=[];

@@ -1,16 +1,21 @@
 {
-  "title": "Companion Field Records & Accolades — W37.0",
+  "title": "Companion Records & Talent Builds — W37.0",
   "notes": [
     "Give any owned companion a personal name, including original recruits. Individual IDs, species, stats and family links stay intact.",
     "Open individual companion profiles from Sanctuary or the Journal’s owned-creature links, even when several share a species or name.",
     "Profiles show Growth, equipped stats, family records, your existing favourite breeders, earned titles and field history.",
+    "Save three named talent builds per companion, with Striker, Bulwark, Balanced and custom allocation reviews.",
+    "Reallocate or reset talents for free using only points already earned from natural Growth. Builds add no extra points or power caps.",
+    "Reallocation waits until battles and that companion’s frozen assignments are closed. Saved builds remain exact as Growth increases.",
+    "Talent reviews show before-and-after bonuses and unused points. Changed allocations or saved builds require a fresh review.",
+    "Sanctuary cards and individual profiles now include existing talent bonuses in their displayed Attack and Health.",
     "Eleven cosmetic accolades recognise campaign battles, fought Guardians, sweeps, collected assignments and endgame victories. They add no stat bonuses.",
     "Completed missions, full routes, dungeons and Ancient Hunts credit their dispatched crews only when collection succeeds, including downed participants.",
     "Campaign, Prime Trial and Frontier records use the actual battle participants. Practice, recalls and unfinished returns earn no completion accolades.",
     "Individual records begin with new actions after this update. Old campaign totals and trophies never invent a companion’s past participation.",
     "The shared field journal keeps the latest 40 deeds; individual totals and earned titles remain when older entries leave recent history.",
     "The expedition screen now loads when opened, keeping the initial Outpost download smaller while preserving its controls and rewards.",
-    "Save format 17 preserves older campaigns, work orders, eggs and frozen crews, and keeps personal names and records through save reloads."
+    "Save format 17 preserves older campaigns, work orders, eggs and frozen crews, and retains personal records and talent builds on reload."
   ],
-  "gameplay_manifest_sha256": "d567104d4248c0c9e1170f8f3e87fc159f61fe78035b6df0f134bbbec56b6e4c"
+  "gameplay_manifest_sha256": "7d9bd3e6a93a48f3c2217e93a9d6aa7cada36f9d79e5e796ce930eae1abf1800"
 }

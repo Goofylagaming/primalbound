@@ -76,6 +76,26 @@ func _run() -> void:
 	check(int(world.fstate.frontier) == previous_stage + 1, "Current World's stage-completion callback handles Mini Rex defeat")
 	check(world.testing and int(world.snapshot().get("version", -1)) == before_version, "Test preserves M36 campaign schema and disables save writes")
 
+
+	# Exercise the actual current-release expedition spawn path, not only a
+	# synthetic scene placement. The new creature must preserve stage IDs,
+	# reward scaling and the original SquadEnemy combat abilities.
+	check(world.mini_rex_encounter(5) and world.mini_rex_encounter(15), "Every route's fifth non-boss stage selects Mini Rex")
+	check(not world.mini_rex_encounter(4) and not world.mini_rex_encounter(10), "Other encounters and bosses retain their previous identity")
+	world._spawn_stage(5, world.zone_serial)
+	check(world.enemies.size() == 1 and world.enemies[0] is MiniRexEnemy, "Actual stage five summons an animated Mini Rex")
+	if world.enemies.size() == 1 and world.enemies[0] is MiniRexEnemy:
+		var stage_rex := world.enemies[0] as MiniRexEnemy
+		var stage_info := ExpeditionCatalog.encounter(5)
+		check(stage_rex is SquadEnemy and stage_rex.has_method("stagger") and stage_rex.has_method("hamstring"), "Stage Mini Rex retains companion combat effects")
+		check(stage_rex.enemy_id == "stage_5" and stage_rex.display_name == "5 / Mini Rex", "Stage Mini Rex has the right label and progression ID")
+		check(is_equal_approx(stage_rex.max_health, float(stage_info.hp)) and is_equal_approx(stage_rex.hit_damage, float(stage_info.damage)), "Mini Rex uses normal difficulty and damage")
+	world._spawn_stage(4, world.zone_serial)
+	check(world.enemies.size() == 1 and world.enemies[0] is SquadEnemy and not world.enemies[0] is MiniRexEnemy, "Unchanged regular stage keeps the SquadEnemy creature")
+	world._spawn_stage(10, world.zone_serial)
+	check(world.enemies.size() == 1 and world.enemies[0] is SquadEnemy and not world.enemies[0] is MiniRexEnemy and world.enemies[0].boss, "Guardian boss stage keeps its existing combat and visual")
+	check(int(world.snapshot().get("version", -1)) == before_version and world.testing, "The new stage visual does not migrate or write player progress")
+
 	M24Music.stop_for_exit()
 	world.queue_free()
 	await get_tree().process_frame

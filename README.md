@@ -3,6 +3,7 @@
 - Mini Rex now appears as the fifth non-boss encounter in each ten-stage expedition route, beginning at stage 5 in Mosswatch. It uses an animated, smaller licensed T. rex model.
 - The Mini Rex keeps normal encounter health, damage, stage rewards, progression and companion combat effects. The original Alpha/guardian encounters and all other stages remain unchanged.
 - Mini Rex collision and nameplate match its reduced size. Existing schema-330 campaign progress, local profiles, recovery points, settings and cloud-sync gates are unchanged.
+- Fixed a graphics-quality callback error when short-lived encounter creatures are removed during combat or stage changes.
 
 Read docs/PLAYTEST_M36_5.md for Mini Rex encounters, combat, save compatibility and source/packaged Windows verification.
 

@@ -9,6 +9,7 @@
     "Reallocation waits until battles and that companion’s frozen assignments are closed. Saved builds remain exact as Growth increases.",
     "Talent reviews show before-and-after bonuses and unused points. Changed allocations or saved builds require a fresh review.",
     "Sanctuary cards and individual profiles now include existing talent bonuses in their displayed Attack and Health.",
+    "The gear guide now explains pack-wide workshop upgrades and earned talent points for Apex preparation. Open Workshop goes straight to Razor Claws.",
     "Visit the Trophy Hall from your Expedition Journal: 91 exhibits cover campaign tiers, all 30 dungeons, Titans, Ancients, Prime victories and companion honours.",
     "Choose and arrange up to six earned exhibits in a saved cosmetic showcase. Existing clears and collected victories determine what you can display.",
     "Browse eight trophy categories with search, earned filters and 12 exhibits per page. Earned exhibits appear first, with links to their original activities.",
@@ -21,5 +22,5 @@
     "The expedition screen now loads when opened, keeping the initial Outpost download smaller while preserving its controls and rewards.",
     "Save format 17 preserves older campaigns, work orders, eggs and frozen crews, and retains personal records, talent builds and your showcase."
   ],
-  "gameplay_manifest_sha256": "e6fd224f29ba93e9397d111c979a1b20bc2ec380190eb39f3b4d18c0218657b8"
+  "gameplay_manifest_sha256": "efbcb095b730738586633b75c510934a015206bc6d1a87d2aa3dae36cea2d005"
 }

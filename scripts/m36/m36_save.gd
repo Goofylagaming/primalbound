@@ -19,8 +19,19 @@ static func profile_id_valid(profile_id: String) -> bool:
 static func payload_checksum(payload: Dictionary) -> String:
 	return payload_json(payload).sha256_text()
 
+static func legacy_payload_checksum(payload: Dictionary) -> String:
+	# M36.0-M36.5 envelopes used this pre-roundtrip canonical hash.
+	# Read compatibility must retain it for existing verified player backups.
+	return JSON.stringify(_canonical_value(payload), "", true, true).sha256_text()
+
 static func payload_json(payload: Dictionary) -> String:
-	return JSON.stringify(_canonical_value(payload), "", true, true)
+	# JSON converts all dictionary keys to strings and may normalize numeric
+	# representations. Hash the *serialized* payload that will be reloaded,
+	# not an in-memory variant that can stringify differently on disk.
+	var parsed: Variant = JSON.parse_string(JSON.stringify(payload, "", true, true))
+	if not parsed is Dictionary:
+		return ""
+	return JSON.stringify(_canonical_value(parsed), "", true, true)
 
 static func _canonical_value(value: Variant) -> Variant:
 	if value is Dictionary:
@@ -58,7 +69,8 @@ static func valid_envelope(value: Variant, expected_profile_id: String = "") -> 
 	var payload: Dictionary = value.payload
 	if not M33Save.valid(payload):
 		return false
-	return str(value.get("payload_sha256", "")) == payload_checksum(payload)
+	var expected := str(value.get("payload_sha256", ""))
+	return expected == payload_checksum(payload) or expected == legacy_payload_checksum(payload)
 
 static func payload_from_envelope(value: Dictionary, expected_profile_id: String = "") -> Dictionary:
 	return value.payload.duplicate(true) if valid_envelope(value, expected_profile_id) else {}

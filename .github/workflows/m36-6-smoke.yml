@@ -1,0 +1,77 @@
+name: Primalbound World M36.6 Species smoke
+on:
+  push:
+    branches: [ai/primalbound-world-m36-6]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: species-m36-6-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  headless-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install verified Godot 4.7.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -Lf --retry 3 -o /tmp/godot.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          echo 'cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  /tmp/godot.zip' | sha256sum -c -
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot*linux.x86_64
+          sudo mv /tmp/godot/Godot*linux.x86_64 /usr/local/bin/godot
+          godot --version
+      - name: Import project and Mini Rex scene
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p reports/mini-rex
+          timeout 240s godot --headless --path . --editor --quit 2>&1 | tee reports/mini-rex/import.log
+          ! grep -E 'SCRIPT ERROR:|ERROR:|FAIL:' reports/mini-rex/import.log
+      - name: Test direct and streamed Mini Rex, animations, collider and Alpha boss
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 180s godot --headless --path . --fixed-fps 60 -- --mini-rex-test 2>&1 | tee reports/mini-rex/mini-rex-smoke.log
+          grep -F '[Primalbound World] MINI REX PASS:' reports/mini-rex/mini-rex-smoke.log
+          ! grep -E 'SCRIPT ERROR:|FAIL:' reports/mini-rex/mini-rex-smoke.log
+      - name: Test Mini Rex in actual M36.4 World combat runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 240s godot --headless --path . --fixed-fps 60 -- --mini-rex-world-test 2>&1 | tee reports/mini-rex/mini-rex-world.log
+          grep -F '[Primalbound World] MINI REX M36 INTEGRATION PASS:' reports/mini-rex/mini-rex-world.log
+          ! grep -E 'SCRIPT ERROR:|FAIL:' reports/mini-rex/mini-rex-world.log
+      - name: Verify 19 original species in active World, bosses and profile save
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 300s godot --headless --path . --fixed-fps 60 -- --m36-6-species-test 2>&1 | tee reports/mini-rex/m36-6-species.log
+          grep -F '[Primalbound World] M36.6 SPECIES PASS:' reports/mini-rex/m36-6-species.log
+          ! grep -E 'SCRIPT ERROR:|FAIL:' reports/mini-rex/m36-6-species.log
+      - name: Run existing World model and Alpha combat regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 240s godot --headless --path . --fixed-fps 60 -- --presentation-test 2>&1 | tee reports/mini-rex/presentation.log
+          grep -F '[Primalbound World] PRESENTATION PASS:' reports/mini-rex/presentation.log
+          ! grep -E 'SCRIPT ERROR:|FAIL:' reports/mini-rex/presentation.log
+      - name: Run existing M36.4 event regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 180s godot --headless --path . --fixed-fps 60 -- --m36-4-test 2>&1 | tee reports/mini-rex/m36-4.log
+          grep -F '[Primalbound World] M36.4 EVENTS PASS:' reports/mini-rex/m36-4.log
+          ! grep -E 'SCRIPT ERROR:|FAIL:' reports/mini-rex/m36-4.log
+      - name: Preserve prototype test logs only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: species-m36-6-test-logs
+          path: reports/mini-rex/
+          if-no-files-found: warn
+          retention-days: 14
+# Intentionally no packaging, releases, webhooks, credentials, or production deploy.

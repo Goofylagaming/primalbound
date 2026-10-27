@@ -87,10 +87,16 @@ function layout({title,description,mode,body}){
 
 function buildWiki(mode,markdown){
  const web=mode==="web",rendered=renderMd(markdown),title=web?"Primalbound Web — Player Wiki":"Primalbound World — Player Wiki";
- const version=web?"Preview W26.28":"Windows Playtest M36.5",headline=web?"The complete guide to your dinosaur expedition RPG.": "The complete guide to your 3D dinosaur adventure.";
+ const verified=web
+  ? markdown.match(/Latest verified Web Preview:\s*(W\d+(?:\.\d+)?)/)?.[1]
+  : markdown.match(/published Primalbound World\/Desktop (M\d+(?:\.\d+)?)/i)?.[1];
+ if(!verified)throw Error("Cannot identify the verified "+mode+" player-guide version");
+ const version=web?"Preview "+verified:"Windows Playtest "+verified,headline=web?"The complete guide to your dinosaur expedition RPG.": "The complete guide to your 3D dinosaur adventure.";
  const subtitle=web?"Find campaign tips, gear, breeding, mutations, crafting, account recovery and every major Web system.":"Learn explorer controls, companion summoning, combat, missions, homesteads and local save recovery.";
- const destination=web?"https://primalbound-game.floot.app":"https://github.com/Goofylagaming/primalbound-downloads/releases/tag/m36-5-build-40506051466",cta=web?"Play Primalbound Web":"Download World";
- const warning=web?"This guide documents Web Preview through W26.28. The game you open may have a different release, and saves do not transfer automatically to World.":"M36.5 is a Windows development playtest. World saves are local; Web accounts and cloud progress do not transfer automatically.";
+ const worldDownload=web?null:markdown.match(/\[Download the M\d+(?:\.\d+)? Windows playtest\]\((https:\/\/github\.com\/Goofylagaming\/primalbound-downloads\/releases\/tag\/[^)]+)\)/)?.[1];
+ if(!web&&!worldDownload)throw Error("Missing verified World Windows release link in the player guide");
+ const destination=web?"https://primalboundgame.com/web/":worldDownload,cta=web?"Play Primalbound Web":"Download World";
+ const warning=web?"This guide documents the verified Web Preview through "+verified+". The game you open may have a different release, and saves do not transfer automatically to World.":verified+" is a Windows development playtest. World saves are local; Web accounts and cloud progress do not transfer automatically.";
  const aside='<aside class="wiki-sidebar" id="wiki-sidebar"><p class="sidebar-title">'+(web?"WEB":"WORLD")+' • HANDBOOK</p><div class="search-wrap"><label for="wiki-search">Search this guide</label><input class="search-input" id="wiki-search" type="search" autocomplete="off" placeholder="Search all sections…" aria-controls="search-results"><p class="shortcut">Press / or Ctrl+K to search</p></div><nav aria-label="Guide chapters">'+sidebarLinks(mode,rendered.sections)+'</nav></aside><button class="sidebar-scrim" type="button" data-sidebar-scrim aria-label="Close chapters" aria-hidden="true"></button>';
  const main='<main class="wiki-main" id="main-content"><div class="crumbs"><a href="/">Home</a><span>›</span><a href="/'+mode+'/">'+(web?"Web":"World")+'</a><span>›</span>Wiki</div><div class="hero"><p class="eyebrow">Player Wiki</p><h1>'+esc(headline)+'</h1><span class="version-chip">'+esc(version)+'</span><p>'+esc(subtitle)+'</p><div class="hero-actions"><a class="btn" href="'+destination+'">'+cta+'</a><a class="btn secondary" href="/'+(web?"world":"web")+'/wiki/">Open '+(web?"World":"Web")+' Wiki</a></div><p class="notice">'+esc(warning)+'</p></div><div class="search-results" id="search-results" role="region" aria-label="Search results" aria-live="polite" hidden></div><article class="wiki-article">'+rendered.html+'</article><p class="wiki-end"><a href="#main-content">Back to top ↑</a></p></main>';
  return {html:layout({title,description:subtitle,mode,body:'<div class="wiki-shell">'+aside+main+"</div>"}),sections:rendered.sections};

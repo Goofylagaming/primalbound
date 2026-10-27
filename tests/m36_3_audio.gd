@@ -47,7 +47,8 @@ func run()->void:
 		world.hud._on_audio_cue(cue)
 		check(world.hud.status_text.text=="CAPTION / "+str(expected_captions[cue]),"caption identifies the cue: "+cue)
 	M35Preferences.settings["captions"]=previous_captions
-	check(world.hud.root_control.find_children("*","Label",true,false).any(func(label:Label)->bool:return label.text=="PRIMALBOUND / M36.4"),"HUD shows the current M36.4 patch version")
+	var active_release := str(ProjectSettings.get_setting("application/config/version")).trim_prefix("0.")
+	check(world.hud.root_control.find_children("*","Label",true,false).any(func(label:Label)->bool:return label.text=="PRIMALBOUND / M"+active_release),"HUD shows the current configured World patch version")
 	M24Music.stop_for_exit();world.queue_free();await frames(3)
 	print("[Primalbound World] M36.3 AUDIO %s: %d checks"%["PASS" if failures.is_empty() else "FAIL",checks])
 	get_tree().quit(1 if not failures.is_empty() else 0)

@@ -19,7 +19,7 @@ The earned-source all-stage audit found 200000/200000 prepared campaign wins wit
 
 An unbounded pair-object map is unsuitable for the fixed cloud cap. Prototype a versioned member-ID table and one ASCII character per unordered pair, using a strict 64-character alphabet for 0–63 shared ventures. Index `(higher * (higher - 1) / 2 + lower)` preserves existing rows when new members append. Reject malformed alphabet, dimensions or duplicate member IDs as a whole; never reinterpret a reordered roster as different partners. Validate IDs against the current real roster. Normalization must be pure and preserve valid old relationships when roster ordering changes.
 
-The current maximum individual-ledger/Unicode-loadout fixture has 192 owned members and 182599 JSON bytes. A fully populated triangular table contains 18336 pairs and raises this fixture to 204441 bytes, inside the unchanged 250000-byte envelope. This is a measured footprint prototype only, not implemented save behavior, a migration proof or exhaustive all-feature capacity coverage. Before readiness, extend the worst-case test to full inventory, queues and held assignments as well as the ledger.
+The earlier individual-ledger/Unicode-loadout prototype had 192 owned members and 182599 JSON bytes; adding a complete pair table measured 204441 bytes. That limited fixture is superseded by the broader W40.4 capacity probe in [PACK_BONDS_CAPACITY.md](PACK_BONDS_CAPACITY.md). Full inventory, fossil records, names and held jobs exceed the unchanged cloud cap with the original proposal. Do not treat the earlier measurement as readiness evidence. Save encoding and full persistence verification must precede production Bonds.
 
 ## Implementation and acceptance sequence
 

@@ -1,15 +1,16 @@
 {
-  "title": "Unified Expedition Journal — W36.0",
+  "title": "Companion Field Records & Accolades — W37.0",
   "notes": [
-    "The Expedition Journal connects creatures, regions, Guardians, fossils, expeditions, Ancient Hunts, lineages, research and trophies.",
-    "Search records, filter by status and browse 24 per page. Guardian records also have campaign-tier filters.",
-    "Searches and filters in the nine record sections stay selected when you open an activity and return during the same visit.",
-    "See returned teams, hatch-ready eggs, finished orders and held expedition or Hunt rewards together. Collection stays manual.",
-    "Record links open the relevant Codex entry, fossil set, family record, research project or Hunt.",
-    "Search species and companion names. Fossil records show species names alongside their familiar names.",
-    "Guardian links preview the encounter while keeping its locks, entry rules and your campaign frontier intact.",
-    "Journey milestones keep their chapters, pins and claim controls inside the Journal. The Outpost shortcut opens them directly.",
-    "Existing saves, companions, orders, eggs, cargo and rewards are preserved. Viewing the Journal grants no rewards or progress."
+    "Give any owned companion a personal name, including original recruits. Individual IDs, species, stats and family links stay intact.",
+    "Open individual companion profiles from Sanctuary or the Journal’s owned-creature links, even when several share a species or name.",
+    "Profiles show Growth, equipped stats, family records, your existing favourite breeders, earned titles and field history.",
+    "Eleven cosmetic accolades recognise campaign battles, fought Guardians, sweeps, collected assignments and endgame victories. They add no stat bonuses.",
+    "Completed missions, full routes, dungeons and Ancient Hunts credit their dispatched crews only when collection succeeds, including downed participants.",
+    "Campaign, Prime Trial and Frontier records use the actual battle participants. Practice, recalls and unfinished returns earn no completion accolades.",
+    "Individual records begin with new actions after this update. Old campaign totals and trophies never invent a companion’s past participation.",
+    "The shared field journal keeps the latest 40 deeds; individual totals and earned titles remain when older entries leave recent history.",
+    "The expedition screen now loads when opened, keeping the initial Outpost download smaller while preserving its controls and rewards.",
+    "Save format 17 preserves older campaigns, work orders, eggs and frozen crews, and keeps personal names and records through save reloads."
   ],
-  "gameplay_manifest_sha256": "7a58dbb570fa5416ef703acb517b40d03b4ca616528439ce8c1785f3a5b916bf"
+  "gameplay_manifest_sha256": "d567104d4248c0c9e1170f8f3e87fc159f61fe78035b6df0f134bbbec56b6e4c"
 }

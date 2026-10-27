@@ -1,3 +1,4 @@
+import {recordCompanionDeed,renameCompanion,chooseCompanionTitle} from "./companionChronicle.js";
 import {dispatchMission,collectMissions,recallMission} from "./sanctuaryMissions.js";
 import ActivityBoundary from "./ActivityBoundary.jsx";
 import Portrait from "./CreaturePortrait.jsx";
@@ -23,6 +24,7 @@ import {bossDifficultyFor} from "./encounterMilestones.js";
 import "./expeditionTiers.css";
 import {loadDeviceSave,safeLocalStorage} from "./deviceSaveRecovery.js";
 
+const WorldExpeditionPage=lazy(()=>import("./WorldExpeditionPage.jsx"));
 const BattlePresentation=lazy(()=>import("./BattlePresentation.jsx"));
 const DeviceSaveRecoveryNotice=lazy(()=>import("./DeviceSaveRecoveryNotice.jsx"));
 const AccountPanel=lazy(()=>import("./AccountPanel.jsx"));
@@ -172,6 +174,12 @@ export default function App(){
   showMessage("Hatchling renamed successfully.");
   return true;
  }
+ async function updateCompanionRecord(action){
+  const apply=current=>action.type==="rename"?renameCompanion(current,action.id,action.name):action.type==="title"?chooseCompanionTitle(current,action.id,action.title):{ok:false,reason:"Unknown companion action."};
+  const result=apply(dungeonSaveRef.current);if(!result.ok)return result;
+  setSave(previous=>{const changed=apply(previous);return changed.ok?changed.save:previous;});return {ok:true};
+ }
+ function openCompanionFamily(id){if(!dungeonSaveRef.current.dinos.some(d=>d.id===id&&d.owned))return;changeTab("hatchery");setJournalTarget({lineageId:id});}
  async function favoriteBreeder(id){const {toggleBreedingFavorite}=await import("./breeding.js");const result=toggleBreedingFavorite(save,id);if(!result.ok){showMessage(result.reason);return false;}setSave(prev=>{const next=toggleBreedingFavorite(prev,id);return next.ok?next.save:prev;});showMessage(result.favorite?"Added to favorite breeding stock.":"Removed from favorite breeding stock.");return true;}
  function deployHatchling(id){
   if(save.active.includes(id))return;
@@ -464,9 +472,9 @@ export default function App(){
     const api=await loadOperationsController();api.finishOperationBattle(save,combat,progressed,won,setSave,setCombat,showMessage);return;
    }
    if(won&&combat.primeTrialId){
-    const api=await import("./primeTrials.js"),completedAt=Date.now(),result=api.completePrimeTrial(save,combat.primeTrialId,completedAt);
+    const api=await import("./primeTrials.js"),completedAt=Date.now(),result=api.completePrimeTrial(save,combat.primeTrialId,completedAt,progressed.units.map(u=>u.id));
     if(!result.ok){showMessage(result.reason);setCombat({...progressed,autoNext:null});return;}
-    setSave(previous=>{const latest=api.completePrimeTrial(previous,combat.primeTrialId,completedAt);return latest.ok?latest.save:previous;});
+    setSave(previous=>{const latest=api.completePrimeTrial(previous,combat.primeTrialId,completedAt,progressed.units.map(u=>u.id));return latest.ok?latest.save:previous;});
     const reward=result.reward,award=result.firstClear?"FIRST CLEAR":"REPEAT CLEAR";
     const remaining=Math.max(0,api.PRIME_TRIAL_REPEAT_REWARD_LIMIT-(result.save.primeTrials?.repeatClaims?.[combat.primeTrialId]||0));
     const line=award+" · +"+money(reward.bones)+" Bones · +"+reward.essence+" Prime · +"+reward.shards+" Shards"+(result.repeatRewardEligible?" · "+remaining+" weekly repeat rewards left":"");
@@ -497,7 +505,7 @@ export default function App(){
       bones:prev.bones+e.reward+bonus.bones,essence:prev.essence+e.essence+bonus.essence,
       shards:(prev.shards||0)+e.shards+bonus.shards,daily:creditDaily(prev.daily,{wins:1})},drops);
      const dna=first?grantMutantDNA(rewardSave,e):{ok:false};
-     return creditWeekly(recordMastery(dna.ok?dna.save:rewardSave,biomes[e.biome].id,1),{type:"battle",count:1,biome:e.biome,mutant:!!e.mutation},completedAt);
+     return recordCompanionDeed(creditWeekly(recordMastery(dna.ok?dna.save:rewardSave,biomes[e.biome].id,1),{type:"battle",count:1,biome:e.biome,mutant:!!e.mutation},completedAt),{kind:"campaign",sourceId:e.global+":"+(prev.wins+1),target:e.enemy,crew:progressed.units.map(u=>u.id),guardian:!!e.boss,at:completedAt});
     });
     setCombat({...progressed,feed:lines.slice(-8),autoNext:nextAuto,lootDrops:drops,firstClearReward:reward});
    }else{setCombat(progressed);}
@@ -610,72 +618,13 @@ export default function App(){
     <div className="migration-actions"><a href="https://primalbound-web-preview.onrender.com/" target="_blank" rel="noopener noreferrer">OPEN OLD GAME ↗</a><button onClick={()=>changeTab("legacy")}>GO TO SAVE IMPORT</button></div></div>
     <button aria-label="Dismiss save migration reminder" className="migration-dismiss" onClick={()=>{setMigrationHidden(true);localStorage.setItem("primalbound-migration-hint-dismissed","yes");}}>✕</button>
    </div>}
-   {tab==="world"&&<>
-    <section className="hero" style={{backgroundImage:biome<art.biome.length?`linear-gradient(90deg,rgba(6,22,14,.97),rgba(9,26,16,.76) 48%,rgba(9,26,16,.07)),url("${art.biome[biome]}")`:`radial-gradient(circle at 80% 30%,hsl(${(biome*44)%360} 35% 30%),transparent 56%),linear-gradient(130deg,#101b17,hsl(${(biome*44)%360} 35% 14%),#08130d)`}}><div><span className="eyebrow">EXPEDITION TIER {expeditionTierIndex+1} · BIOME {biome+1}</span><h1>{biomes[biome].name.toUpperCase()}</h1><p>{biomes[biome].subtitle}. Lead a pack of ancient creatures through 50 encounters and mighty guardians. Each expedition tier contains 1,000 levels across all 20 biomes.</p><div className="hero-tags"><span>🌍 {biomes.length} BIOMES</span><span>⚔ {encounters.length} LEVELS</span><span>🦖 {species.length} SPECIES</span></div></div></section>
-    <section className="panel stamina-recovery" aria-label="Recover stamina"><div className="stamina-recovery-copy"><strong><Flame size={18}/> STAMINA RECOVERY · {stamina.value}/100</strong><small>1 free stamina every {STAMINA_REGEN_MS/60000} minutes · {stamina.value===100?"Full":Math.ceil(staminaNext/60000)+" min to next point"}</small></div>
-      <button disabled={stamina.value>=100||save.recovery?.day===new Date(tick).toISOString().slice(0,10)} onClick={()=>recoverEnergy("rest")}>🌿 DAILY REST +{REST_AMOUNT}</button>
-      <button disabled={stamina.value>=100||brewReadyIn(save,tick)>0||(!(save.workshop?.tonics>0)&&(save.idle.herbs<BREW_HERBS||save.bones<BREW_BONES))} onClick={()=>recoverEnergy("brew")}>🧪 HERB TONIC +{BREW_AMOUNT}<small>{brewReadyIn(save,tick)>0?"Ready in "+Math.ceil(brewReadyIn(save,tick)/60000)+" min":save.workshop?.tonics>0?"Use stored tonic ("+save.workshop.tonics+")":BREW_HERBS+" Herbs + "+BREW_BONES+" Bones"}</small></button>
-     </section>
-    <div className="world-settings"><div><Star size={17}/><span><b>AUTO-ADVANCE</b><small>Continue after a victory when your pack power exceeds the next stage's threat.</small></span></div><button type="button" role="switch" aria-checked={save.autoAdvance} className={save.autoAdvance?"enabled":""} onClick={()=>setSave(s=>({...s,autoAdvance:!s.autoAdvance}))}>{save.autoAdvance?"ON":"OFF"}</button></div>
-    <section className="panel auto-modes"><div><strong>AUTO JOURNEY</strong><small>Continuous mode keeps fighting until your pack is defeated, even if the next stage is stronger. Cautious mode advances only when pack power exceeds the next enemy. Both stop at stage 10,000.</small></div>
-      <div><button className={save.autoMode!=="continuous"?"selected":""} onClick={()=>setSave(s=>({...s,autoMode:"cautious"}))}>CAUTIOUS</button><button className={save.autoMode==="continuous"?"selected":""} onClick={()=>setSave(s=>({...s,autoMode:"continuous"}))}>CONTINUOUS</button></div></section>
-    <div className="section-title"><div><span>THE GREAT EXPEDITIONS · {EXPEDITION_TIERS.length} × 1,000 LEVELS</span><h2>Choose your expedition tier</h2></div><small>{money(Math.min(encounters.length,save.stage-1))}/{money(encounters.length)} cleared</small></div>
-    <div className="expedition-tiers">{EXPEDITION_TIERS.map((tier,i)=>{
-      const cleared=Math.max(0,Math.min(STAGES_PER_TIER,save.stage-tier.min));
-      return <button key={tier.id} className={(expeditionTierIndex===i?"selected ":"")+(save.stage<tier.min?"locked":"unlocked")} onClick={()=>changeTier(i)}>
-       <span className="tier-index">{String(tier.id).padStart(2,"0")}</span><span><strong>{tier.name.toUpperCase()}</strong><small>{tier.title} · LEVELS {money(tier.min)}–{money(tier.max)}</small><small>{cleared}/1,000 cleared · {tier.id===1?"WILDLANDS REWARDS":"BONES ×"+tier.rewardMultiplier.toFixed(2)+" · RANK BONUSES"}</small></span>
-       {save.stage<tier.min?<Lock size={14}/>:cleared===STAGES_PER_TIER?<CheckCircle2 size={15}/>:<ChevronRight size={15}/>}
-      </button>;
-    })}</div>
-    <section className="panel tier-cache" aria-label="Expedition tier completion cache">
-      <div className="tier-cache-copy"><small><Crown size={16}/> EXPEDITION TIER {tierCache.tierId} COMPLETION CACHE</small>
-       <h3>{EXPEDITION_TIERS[expeditionTierIndex].title} · Final Guardian Reward</h3>
-       <p>Clear global stage {money(tierCache.max)} to unlock a one-time reward. Previously completed tiers can still claim theirs.</p></div>
-      <div className="tier-cache-prizes"><span><Coins size={15}/> {money(tierCache.bones)} BONES</span><span><Zap size={15}/> {money(tierCache.essence)} PRIME</span><span><Dna size={15}/> {money(tierCache.shards)} SHARDS</span></div>
-      <button className="tier-cache-claim" disabled={!tierCacheReady||tierCacheClaimed} onClick={()=>claimTierReward(tierCache.tierId)}>{tierCacheClaimed?"✓ CLAIMED":tierCacheReady?"CLAIM TIER CACHE":"LOCKED · CLEAR STAGE "+money(tierCache.max)}</button>
-    </section>
-    <details className="tier-reward-preview">
-      <summary>Compare all 10 tier completion rewards · {readyTierCacheCount} ready</summary>
-      <p>Each cache is a one-time reward for defeating that tier’s final guardian. Earlier completed caches stay available until claimed.</p>
-      <div className="tier-reward-actions"><small>{readyTierCacheCount} completed {readyTierCacheCount===1?"cache is":"caches are"} ready to collect.</small><button disabled={!readyTierCacheCount} onClick={claimReadyTierRewards}>{readyTierCacheCount?"CLAIM ALL READY CACHES":"NO READY CACHES"}</button></div>
-      <div className="tier-reward-list" aria-label="Completion cache rewards by tier">
-       {tierCacheProgress.map(cache=>{
-        const tier=EXPEDITION_TIERS[cache.tierId-1],selected=cache.tierId===tierCache.tierId;
-        const status=cache.status==="claimed"?"CLAIMED":cache.status==="ready"?"READY TO CLAIM":"CLEAR STAGE "+money(cache.max);
-        return <article className={"tier-reward-row"+(selected?" selected":"")} key={cache.tierId} aria-current={selected?"true":undefined}>
-         <div className="tier-reward-name"><strong>TIER {String(cache.tierId).padStart(2,"0")}</strong><small>{tier.title} · {money(cache.max)}</small></div>
-         <span><Coins size={14}/> {money(cache.bones)} Bones</span><span><Zap size={14}/> {money(cache.essence)} Prime</span><span><Dna size={14}/> {money(cache.shards)} Shards</span>
-         <small className={"tier-reward-status "+cache.status}>{status}</small>
-         <button disabled={selected} onClick={()=>changeTier(cache.tierId-1)}>{selected?"VIEWING":"VIEW TIER"}</button>
-        </article>;
-       })}
-      </div>
-    </details>
-    <div className="section-title"><div><span>{EXPEDITION_TIERS[expeditionTierIndex].name.toUpperCase()} · 20 BIOMES × 50 LEVELS</span><h2>Choose your biome</h2></div><small>{Math.max(0,Math.min(STAGES_PER_TIER,save.stage-1-expeditionTierIndex*STAGES_PER_TIER))}/1,000 cleared</small></div>
-    <div className="biomes expedition-biomes">{biomes.map((b,i)=>{
-      const first=expeditionTierIndex*STAGES_PER_TIER+i*STAGES_PER_BIOME+1;
-      return <button key={b.id} className={biome===i?"selected":""} onClick={()=>changeBiome(i)}>
-       <strong>{b.icon}</strong><span><small>BIOME {i+1} / {biomes.length}</small><b>{b.name}</b><small>{Math.max(0,Math.min(50,save.stage-first))}/50 CLEARED</small></span>{save.stage<first?<Lock size={15}/>:<ChevronRight size={15}/>}
-      </button>;
-    })}</div>
-    <div className="section-title"><div><span>{biomes[biome].name.toUpperCase()} · {EXPEDITION_TIERS[expeditionTierIndex].name.toUpperCase()}</span><h2>Expedition trail</h2></div><small>BIOME LV {current.level}/50 · TIER LV {current.tierLevel}/1,000</small></div>
-    <div className="world-grid"><section className="panel"><div className="panel-heading"><span><Map size={17}/> {biomes[biome].name.toUpperCase()}</span><small>BIOME {biome+1} · TIER {expeditionTierIndex+1}</small></div><div className="groups">{[0,1,2,3,4].map(i=><button className={group===i?"active":""} key={i} onClick={()=>{
-      setGroup(i);setStage(expeditionTierIndex*STAGES_PER_TIER+biome*STAGES_PER_BIOME+i*10+1);
-    }}>LV {i*10+1}–{(i+1)*10}</button>)}</div>
-    <div className="stages">{Array.from({length:10},(_,i)=>{
-      const n=expeditionTierIndex*STAGES_PER_TIER+biome*STAGES_PER_BIOME+group*10+i+1,e=encounters[n-1];
-      return <button key={n} onClick={()=>setStage(n)} title={e.milestone.label} className={(stage===n?"picked ":"")+(e.boss?"boss":"")}><span>{n>save.stage?"🔒":e.milestone.icon}</span><b>LV {e.level}</b><small>{n<save.stage?"CLEARED":n===save.stage?"READY":"LOCKED"}</small></button>;
-    })}</div><div className="panel-footer">Each tier has 1,000 stages · Elite every 10 · Mini-boss every 50 · Major Boss every 100 · Biome Guardian at 500 · Tier Apex at 1,000</div></section>
-    <section className="panel encounter"><div className="panel-heading"><span>ENCOUNTER {String(current.level).padStart(2,"0")}/50 · GLOBAL STAGE {money(current.global)}</span><small>{stage<save.stage?"✓ CLEARED":stage===save.stage?"● READY":"🔒 LOCKED"}</small></div><div className="encounter-art"><Portrait id={current.creature} name={current.enemy} prime={current.boss}/></div><h3>{current.name}</h3>{current.boss&&<div className="boss-label"><Crown size={13}/> {current.milestone.label.toUpperCase()}</div>}<small>HOSTILE CREATURE</small><div className="enemy-title"><Swords size={18}/>{current.enemy}</div>{current.mutation&&<div className="pb-encounter-mutation"><strong>☣ GENETIC ANOMALY · {current.mutation.kind}</strong><span>{current.mutation.description}</span><small>Special attack: {current.mutation.attackName} · Enhanced Guardian rewards</small></div>}{current.boss&&<div className="pb-encounter-mechanic"><strong>✦ {current.milestone.mechanic.name}</strong><span>{current.milestone.mechanic.description}</span><small>Enemy Health ×{currentBossDifficulty.healthMultiplier.toFixed(2)} · attack ×{currentBossDifficulty.attackMultiplier.toFixed(2)}{currentBossDifficulty.rewardMultiplier>1?" · boss rewards ×"+currentBossDifficulty.rewardMultiplier.toFixed(2):""}</small></div>}<EncounterSetLoot encounter={current}/><button className="practice-encounter-link" onClick={()=>openTraining(current.global)}><Shield size={15}/>PRACTISE THIS ENCOUNTER · NO COST</button><div className="meter-caption"><span>Enemy threat</span><b>{money(current.power)} PWR</b></div><div className="meter"><div style={{width:Math.min(100,current.power/20)+"%"}}/></div><div className="loot"><span><Coins size={15}/> +{money(current.reward)} Bones</span><span><Zap size={15}/> +{current.essence} Prime</span>{current.boss&&<span><Dna size={15}/> +{current.shards} repeat Shards</span>}</div>{current.boss&&stage>=save.stage&&<div className="first-clear-reward"><Crown size={15}/> FIRST CLEAR BONUS <b>+{money(current.firstClear.bones)} Bones · +{current.firstClear.essence} Prime · +{current.firstClear.shards} Shards</b></div>}<button className="primary" disabled={stage>save.stage||battlePreparing} onClick={()=>startBattle(stage)}><Swords size={17}/>{stage>save.stage?"CLEAR PREVIOUS STAGE":battlePreparing?"PREPARING BATTLE…":"ENTER AUTO BATTLE"}<ChevronRight size={16}/></button>
-    {stage<save.stage&&<div className="repeat-runs"><div className="repeat-title"><Flame size={15}/><b>REPEAT CLEARED STAGE</b><small>{stamina.value} stamina ready · 1 per run</small></div><div className="repeat-buttons">{SWEEP_COUNTS.map(runs=><button key={runs} disabled={stamina.value<runs} onClick={()=>sweepStage(runs)}><b>{runs}× RUN</b><small><Flame size={13}/> {runs} stamina</small></button>)}</div><div className="repeat-tip">Each sweep grants the stage's standard Bones and Prime rewards. Stamina restores every {STAMINA_REGEN_MS/60000} minutes.</div></div>}
-    <div className="pack-power"><Shield size={16}/> PACK POWER <b>{money(packPower)}</b>{expeditionAscension(save.stage)>1&&<small> · TIER ASCENSION ×{expeditionAscension(save.stage).toFixed(2)}</small>}</div></section></div>
-   </>}
+   {tab==="world"&&<WorldExpeditionPage battlePreparing={battlePreparing} biome={biome} changeBiome={changeBiome} changeTier={changeTier} claimReadyTierRewards={claimReadyTierRewards} claimTierReward={claimTierReward} current={current} currentBossDifficulty={currentBossDifficulty} expeditionTierIndex={expeditionTierIndex} group={group} openTraining={openTraining} packPower={packPower} readyTierCacheCount={readyTierCacheCount} recoverEnergy={recoverEnergy} save={save} setGroup={setGroup} setSave={setSave} setStage={setStage} stage={stage} stamina={stamina} staminaNext={staminaNext} startBattle={startBattle} sweepStage={sweepStage} tick={tick} tierCache={tierCache} tierCacheClaimed={tierCacheClaimed} tierCacheProgress={tierCacheProgress} tierCacheReady={tierCacheReady}/>}
    {tab==="growth"&&<GrowthPage save={save} onTrain={train} onGrow={grow} onPrime={awaken} onPrimeGrow={growPrime}/>}
    {tab==="hatchery"&&<HatcheryPage initialLineageId={journalTarget?.lineageId} save={save} onBreed={breedParents} onHatch={hatchBaby} onActivate={deployHatchling} onRename={renameBaby} onFavorite={favoriteBreeder} now={tick}/>}
    {tab==="talents"&&<TalentPage save={save} onTalent={investTalent}/>}
    {tab==="hunts"&&<HuntsPage save={save} stamina={stamina} packPower={packPower} onHunt={fightTitan} onClaim={claimBiomeMastery}/>}
    {tab==="codex"&&<CreatureCodex initialSearch={journalTarget?.search} save={save} onNavigate={changeTab}/>}
-   {tab==="roster"&&<SanctuaryPage save={save} packPower={packPower} onTrain={train} onToggle={toggle} onRecruit={recruit} onPresetAction={managePreset} battleActive={Boolean(combat)} now={tick} onMissionAction={manageMission}/>}
+   {tab==="roster"&&<SanctuaryPage initialProfileId={journalTarget?.profileId} onCompanionAction={updateCompanionRecord} onFamily={openCompanionFamily} onFavorite={favoriteBreeder} save={save} packPower={packPower} onTrain={train} onToggle={toggle} onRecruit={recruit} onPresetAction={managePreset} battleActive={Boolean(combat)} now={tick} onMissionAction={manageMission}/>}
    {tab==="training"&&<TrainingGroundsPage save={save} initialStage={trainingStage} initialTrialId={trainingTrialId} initialDungeonId={trainingDungeonId} onInspect={n=>{chooseStage(n);changeTab("world");}} onNavigate={changeTab}/>}
    {tab==="journal"&&<ExpeditionJournal save={save} now={tick} onClaim={claimJourneyRewards} onPin={trackJourney} onNavigate={changeTab} view={journalView} onView={setJournalView} filters={journalFilters} onFilters={setJournalFilters} onOpenRecord={openJournalRecord}/>}
    {tab==="contracts"&&<FieldContractsPage save={save} now={tick} onClaim={claimContract} onClaimAll={claimContracts} onNavigate={changeTab} onSurvey={n=>{chooseStage(n);changeTab("world");}}/>}

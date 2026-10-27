@@ -1,3 +1,4 @@
+import {SAVE_FORMAT_VERSION} from '../src/saveVersion.js';
 import test from "node:test";
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
@@ -31,7 +32,7 @@ test("all thirty routes have five fixed, species-backed fights and guardian mech
 
 test("format 14 migration preserves historical clears, resources and best floors",()=>{
  const old={...trained(5601),version:14,bones:731,shards:89,dungeons:{runs:2000006,clears:{[id]:2000002,unknown:9},best:{[id]:4,unknown:5}}},loaded=restore(old,now);
- assert.equal(loaded.version,16);assert.equal(loaded.stage,5601);assert.equal(loaded.bones,731);assert.equal(loaded.shards,89);assert.equal(loaded.dungeons.runs,2000006);assert.equal(loaded.dungeons.clears[id],2000002);assert.equal(loaded.dungeons.best[id],4);assert.equal(loaded.dungeons.clears.unknown,undefined);assert.equal(loaded.dungeons.active,null);assert.equal(validateCloudSave(loaded),null);
+ assert.equal(loaded.version,SAVE_FORMAT_VERSION);assert.equal(loaded.stage,5601);assert.equal(loaded.bones,731);assert.equal(loaded.shards,89);assert.equal(loaded.dungeons.runs,2000006);assert.equal(loaded.dungeons.clears[id],2000002);assert.equal(loaded.dungeons.best[id],4);assert.equal(loaded.dungeons.clears.unknown,undefined);assert.equal(loaded.dungeons.active,null);assert.equal(validateCloudSave(loaded),null);
 });
 
 test("entry rejects locks, away or duplicate crew, low stamina, stale equipment and duplicate dispatch",()=>{

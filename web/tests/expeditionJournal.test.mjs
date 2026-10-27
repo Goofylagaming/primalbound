@@ -107,3 +107,9 @@ test('completed field operations and dungeon runs stay pending until their origi
  const held=JSON.stringify(s),cargo=expeditionJournal(s,now).ready.find(r=>r.id==='dungeon:'+runId);assert.equal(cargo.title,DUNGEONS[0].name);assert.equal(cargo.status,'ready');assert.deepEqual(resolveJournalDestination(s,cargo,now),{tab:'dungeons'});assert.equal(JSON.stringify(s),held);
  const claimed=collectDungeonRun(s,runId,now);assert.equal(claimed.ok,true,claimed.reason);assert.equal(resolveJournalDestination(claimed.save,cargo,now),null);
 });
+
+test('individual profile destinations are rechecked against the currently owned species members',()=>{
+ const s=newSave(now),target={section:'creatures',id:'rex',individualId:'rex'};assert.deepEqual(resolveJournalDestination(s,target,now),{tab:'roster',profileId:'rex'});
+ assert.equal(resolveJournalDestination(s,{...target,individualId:'tri'},now),null);assert.equal(resolveJournalDestination(s,{...target,individualId:'ghost'},now),null);
+ s.dinos.find(d=>d.id==='rex').owned=false;assert.equal(resolveJournalDestination(s,target,now),null);assert.equal(s.stage,1);
+});

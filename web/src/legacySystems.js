@@ -1,3 +1,4 @@
+import {recordCompanionDeed} from "./companionChronicle.js";
 import {missionAwayIds,missionPartyConflict} from "./sanctuaryMissions.js";
 /**
  * Single-player endgame progression. No network, Floot or paid-currency dependency.
@@ -114,5 +115,5 @@ export function challengeTitan(save,biomeIndex,packPower,biomes,encounters,now=D
  const next={...save,stamina,bones:save.bones+bones,essence:save.essence+essence,shards:(save.shards||0)+shards,
   titans:{attempts:state.attempts+1,clears:{...state.clears,[biome.id]:state.clears[biome.id]+(victory?1:0)},
    lastWinDay:victory?{...state.lastWinDay,[biome.id]:todayKey(now)}:state.lastWinDay}};
- return {ok:true,victory,firstClear:victory&&wasFirst,phases,cleared,threat,cost,biome,reward:{bones,essence,shards},save:next};
+ return {ok:true,victory,firstClear:victory&&wasFirst,phases,cleared,threat,cost,biome,reward:{bones,essence,shards},save:recordCompanionDeed(next,{kind:victory?'titans':null,sourceId:biome.id+':'+todayKey(now),target:biome.name,crew:save.formation||save.active,at:now})};
 }

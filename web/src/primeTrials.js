@@ -1,3 +1,4 @@
+import {recordCompanionDeed} from "./companionChronicle.js";
 import {settleStamina,spendStamina} from './progression.js';
 import {freshPrimeTrials,normalizePrimeTrials,unlockedPrimeGrowthCap,PRIME_TRIAL_REPEAT_REWARD_LIMIT} from './primeTrialState.js';
 
@@ -85,7 +86,7 @@ export function beginPrimeTrial(save,id,encounters,now=Date.now()){
  return {...ready,save:{...save,stamina}};
 }
 
-export function completePrimeTrial(save,id,now=Date.now()){
+export function completePrimeTrial(save,id,now=Date.now(),crew=save.formation||save.active){
  const trial=PRIME_TRIALS.find(item=>item.id===id);
  if(!trial)return {ok:false,reason:'Unknown Prime Trial.'};
  if(!primeTrialBoard(save,now,10000).find(item=>item.id===id)?.unlocked)return {ok:false,reason:'This Prime Trial is still locked.'};
@@ -96,8 +97,8 @@ export function completePrimeTrial(save,id,now=Date.now()){
  const repeatClaims={...state.repeatClaims};
  if(repeatRewardEligible)repeatClaims[id]=(repeatClaims[id]||0)+1;
  const nextState={...state,clears:{...state.clears,[id]:Math.min(MAX_CLEAR_COUNT,clears+1)},repeatClaims};
- return {ok:true,trial,firstClear,repeatRewardEligible,reward,save:{...save,primeTrials:nextState,
-  bones:(Number(save.bones)||0)+reward.bones,essence:(Number(save.essence)||0)+reward.essence,shards:(Number(save.shards)||0)+reward.shards}};
+ return {ok:true,trial,firstClear,repeatRewardEligible,reward,save:recordCompanionDeed({...save,primeTrials:nextState,
+  bones:(Number(save.bones)||0)+reward.bones,essence:(Number(save.essence)||0)+reward.essence,shards:(Number(save.shards)||0)+reward.shards},{kind:'trials',sourceId:id+':'+(clears+1),target:trial.name,crew,at:now})};
 }
 
 export function selectPrimeMastery(save,id,now=Date.now()){

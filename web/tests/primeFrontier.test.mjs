@@ -1,3 +1,4 @@
+import {SAVE_FORMAT_VERSION} from '../src/saveVersion.js';
 import test from "node:test";
 import assert from "node:assert/strict";
 import {newSave,restore,encounters} from "../src/game.js";
@@ -29,7 +30,7 @@ function routeReady(save){save.operations.primeTerritoryAncientTrailClears=1;}
 test("format 12 migration preserves campaign and Prime Trials while initializing Frontier records",()=>{
  const old={...frontierSave(),version:12,bones:765432};delete old.primeFrontier;delete old.operations.primeTerritoryAncientTrailClears;
  const loaded=restore(old,now);
- assert.equal(loaded.version,16);assert.equal(loaded.stage,encounters.length+1);assert.equal(loaded.bones,765432);
+ assert.equal(loaded.version,SAVE_FORMAT_VERSION);assert.equal(loaded.stage,encounters.length+1);assert.equal(loaded.bones,765432);
  assert.equal(loaded.primeTrials.clears[PRIME_TRIALS[4].id],1);
  assert.equal(loaded.primeFrontier,0);
  assert.equal(normalizeOperations(loaded.operations).primeTerritoryAncientTrailClears,0);

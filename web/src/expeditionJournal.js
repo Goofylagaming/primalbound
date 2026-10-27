@@ -37,6 +37,7 @@ export function expeditionJournal(save,now=Date.now()){
   const members=owned.filter(d=>(d.speciesId||d.id)===sp.id),growth=Math.max(0,...members.map(growthPercent));
   add('creatures',sp.id,speciesLabel(sp),`${sp.role} · ${sp.diet} · ${sp.group}`,members.length?'recorded':save.stage>=sp.unlock?'available':'locked',
    {tab:'codex',search:speciesLabel(sp)},[sp.name!==speciesLabel(sp)?`Known as ${sp.name}`:null,`${members.length} owned individuals`,members.length?`Companions: ${members.map(dinoName).join(', ')}`:null,members.length?`Best natural growth: ${growth}%`:`Unlock stage ${sp.unlock}`,sp.ability]);
+  records.at(-1).individuals=members.map(d=>({id:d.id,name:dinoName(d)}));
  }
  for(const [index,region] of biomes.entries()){
   const start=(currentTier-1)*1000+index*50+1,end=start+49,done=Math.max(0,Math.min(50,cleared-start+1));
@@ -96,5 +97,6 @@ export function journalPage(index,{section='creatures',search='',status='all',ti
 export function resolveJournalDestination(save,target,now=Date.now()){
  if(!target||typeof target.section!=='string'||typeof target.id!=='string')return null;
  const record=expeditionJournal(save,now).records.find(r=>r.section===target.section&&r.id===target.id);
+ if(record&&target.individualId!==undefined)return record.section==='creatures'&&record.individuals.some(d=>d.id===target.individualId)?{tab:'roster',profileId:target.individualId}:null;
  return record?{...record.destination}:null;
 }

@@ -1,3 +1,4 @@
+import {recordCompanionDeed} from "./companionChronicle.js";
 import {encounters,biomes,speciesForDino} from './game.js';
 import {ANCIENT_HUNTS,ancientHuntOf} from './ancientHuntCatalog.js';
 import {freshAncientHunts} from './ancientHuntState.js';
@@ -80,5 +81,5 @@ export function collectAncientHunt(save,id,now=Date.now()){
  const reward=victory?run.reward:{bones:0,essence:0,insight:0},insight=save.researchArchive?.insight??0;
  if(!Number.isSafeInteger(save.bones)||!Number.isSafeInteger(save.essence)||!Number.isSafeInteger(insight)||save.bones<0||save.essence<0||insight<0||!Number.isSafeInteger(save.bones+reward.bones)||!Number.isSafeInteger(save.essence+reward.essence)||insight+reward.insight>999999)return {ok:false,reason:'Hunt rewards cannot fit safely. Your cargo is still held.'};
  const report={runId:id,targetId:run.targetId,victory,firstClear,reward:{...reward},finishedAt:now};
- return {ok:true,report,save:{...save,bones:save.bones+reward.bones,essence:save.essence+reward.essence,researchArchive:{...save.researchArchive,insight:insight+reward.insight},ancientHunts:{...state,active:null,lastResult:report,records:{...state.records,[run.targetId]:{...state.records[run.targetId],clears:Math.min(1000000,state.records[run.targetId].clears+(victory?1:0))}}}}};
+ return {ok:true,report,save:recordCompanionDeed({...save,bones:save.bones+reward.bones,essence:save.essence+reward.essence,researchArchive:{...save.researchArchive,insight:insight+reward.insight},ancientHunts:{...state,active:null,lastResult:report,records:{...state.records,[run.targetId]:{...state.records[run.targetId],clears:Math.min(1000000,state.records[run.targetId].clears+(victory?1:0))}}}},{kind:victory?'ancients':null,sourceId:run.id,target:ancientHuntOf(run.targetId).name,crew:run.snapshot.crew,at:now})};
 }

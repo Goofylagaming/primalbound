@@ -1,3 +1,4 @@
+import {SAVE_FORMAT_VERSION} from '../src/saveVersion.js';
 import test from "node:test";
 import assert from "node:assert/strict";
 import {species,newSave,restore,encounters} from "../src/game.js";
@@ -19,7 +20,7 @@ test("gear catalogue has standard items plus tier-exclusive legendary artifacts"
 });
 test("new save contains starter gear with three unique equipped slots",()=>{
  const save=fresh();
- assert.equal(save.version,16);
+ assert.equal(save.version,SAVE_FORMAT_VERSION);
  assert.equal(save.inventory.items.length,3);
  assert.equal(equippedItems("rex",save.inventory).length,1);
  assert.equal(equippedItems("tri",save.inventory).length,1);

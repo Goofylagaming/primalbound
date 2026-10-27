@@ -1,3 +1,4 @@
+import {SAVE_FORMAT_VERSION} from '../src/saveVersion.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
@@ -21,7 +22,7 @@ function won(s){const run=s.ancientHunts.active,started=startAncientBattle(s,run
 function extraction(save,type='survey',count=3){const nodes=Array.from({length:count},()=>({})),cargo=nodes.map(()=>({bones:1,fossil:{speciesId:'rex',piece:'skull'}}));return {...save,operations:{...save.operations,active:{id:'operation-1',typeId:type,biomeId:'verdant-expanse',status:'ready',nodeStarted:false,nodes,cleared:count,cargo}}};}
 test('format 15 migration adds empty hunt records without modifying history or inventing trophies',()=>{
  const old={...newSave(now),version:15,ancientHunts:undefined,bones:731,operations:{nextId:3,active:null,history:[{id:'operation-2',typeId:'ancient-trail',biomeId:'verdant-expanse',cleared:5,total:5}],primeTerritoryAncientTrailClears:1}},before=JSON.stringify(old),loaded=restore(old,now);
- assert.equal(loaded.version,16);assert.equal(loaded.bones,731);assert.deepEqual(loaded.ancientHunts,freshAncientHunts());assert.deepEqual(loaded.operations.history,old.operations.history);assert.equal(JSON.stringify(old),before);
+ assert.equal(loaded.version,SAVE_FORMAT_VERSION);assert.equal(loaded.bones,731);assert.deepEqual(loaded.ancientHunts,freshAncientHunts());assert.deepEqual(loaded.operations.history,old.operations.history);assert.equal(JSON.stringify(old),before);
 });
 test('only complete extraction awards regional evidence; retreat and duplicate extraction do not',()=>{
  const initial=extraction(newSave(now));assert.equal(initial.ancientHunts.records[id].surveyed,false);const first=extractOperation(initial,'operation-1');assert.equal(first.ok,true);assert.equal(first.save.ancientHunts.records[id].surveyed,true);assert.equal(extractOperation(first.save,'operation-1').ok,false);

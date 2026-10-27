@@ -1,3 +1,4 @@
+import {SAVE_FORMAT_VERSION} from '../src/saveVersion.js';
 import test from "node:test";
 import assert from "node:assert/strict";
 import {newSave,restore,biomes,encounters} from "../src/game.js";
@@ -10,7 +11,7 @@ function review(save,overrides={}){return operationReview(save,{typeId:"survey",
 test("schema 10 migration adds formation order without changing campaign progress",()=>{
  const old={...newSave(),version:9,stage:82,bones:731};delete old.operations;delete old.researchArchive;
  const loaded=restore(old,1000);
- assert.equal(loaded.version,16);assert.equal(loaded.stage,82);assert.equal(loaded.bones,731);
+ assert.equal(loaded.version,SAVE_FORMAT_VERSION);assert.equal(loaded.stage,82);assert.equal(loaded.bones,731);
  assert.deepEqual(loaded.formation,loaded.active);
  assert.equal(loaded.operations.active,null);assert.equal(loaded.researchArchive.insight||0,0);
 });

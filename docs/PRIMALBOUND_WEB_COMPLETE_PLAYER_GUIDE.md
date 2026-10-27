@@ -1,10 +1,24 @@
 # Primalbound Web — Complete Player Guide
 
-**Latest verified Web Preview: W35.0 (`4f41a8d0d9bc251a6700ccd18a0dde4ad2f47fa9`, Render LIVE on 27 October 2026 UTC/AEST).** The foundational gameplay chapters were originally audited through W22.3C; verified release-specific instructions and save migrations below extend coverage through W35.0. This is not a separate production game deploy or cross-platform save migration.
+**Latest verified Web Preview: W36.0 (`eaceb4689e372b7078c9124219aeb3e152998897`, Render LIVE on 27 October 2026 UTC/AEST).** The foundational gameplay chapters were originally audited through W22.3C; verified release-specific instructions and save migrations below extend coverage through W36.0. This is not a separate production game deploy or cross-platform save migration.
 
-## Newer Web Preview features: W27.1–W35.0
+## Newer Web Preview features: W27.1–W36.0
 
-**Verified Web Preview W35.0** is LIVE on Render at deployed commit `4f41a8d0d9bc251a6700ccd18a0dde4ad2f47fa9` (27 October 2026 UTC/AEST). Render finished the build successfully: all **650 automated tests** passed, Vite produced `build-manifest.json`, and `release-info.mjs` attached the matching `web/update-notes.json` gameplay manifest. These **Web-only** rules remain independent of World/Desktop. This section documents W27.1–W35.0 gameplay and save compatibility, not just patch notes.
+**Verified Web Preview W36.0** is LIVE on Render at deployed commit `eaceb4689e372b7078c9124219aeb3e152998897` (27 October 2026 UTC/AEST). Its successful build included `build-manifest.json`, and `release-info.mjs` attached the exact-commit `web/update-notes.json` gameplay notes (manifest SHA-256 `7a58dbb570fa5416ef703acb517b40d03b4ca616528439ce8c1785f3a5b916bf`). Source release validation recorded **663 gameplay tests and 33 cloud tests**. These **Web-only** rules remain independent of World/Desktop. This section documents W27.1–W36.0 gameplay and save compatibility, not just patch notes.
+
+### W36.0 — Unified Expedition Journal
+
+**Open the Expedition Journal from the Outpost or the Journal navigation tab.** W36.0 turns the old Journey Journal into one *read-only directory* of existing discoveries, activities and records. It **does not replace** the separate combat, Codex, Workshop, Hatchery, Sanctuary, Operations or research screens, and it does not automatically claim anything. The original **30 Journey milestones** still work inside the Journal (choose **Journey milestones** from the Journal or its Outpost shortcut); keep using their existing chapter progress, pin and **Claim** controls.
+
+1. **Choose one of nine record sections:** **Creatures**, **Regions**, **Guardians**, **Fossils**, **Expeditions**, **Ancient Hunts**, **Lineages**, **Research** and **Trophies**. Creatures search across the existing **172-species** catalog and owned companion names; Regions show the current tier and previously completed regional counts. Fossils list genuine owned specimen pieces alongside species names and familiar aliases.
+2. **Search and narrow the records:** search within a section, use its available **status filter**, and, for Guardians, choose a campaign-**tier filter**. Each result page shows **24 records**. Guardian browsing initially follows your current tier. Your selected section, search and filters remain selected when you open a linked activity and return **during the same visit**; browser reload may reset these preferences.
+3. **Open a record to go to its existing activity:** Creature entries open the relevant Codex record, Fossils open the matching Archive set, Lineages focus recorded family identities, Research focuses an existing project, and Ancient Hunts jump to the matching preparation/attempt. Guardian entries navigate only to an **encounter preview**: a locked Guardian remains locked and your campaign stage/frontier **does not advance**.
+4. **Check waiting work in Expeditions:** the Journal's ready/active records can point to returned **Sanctuary Mission** teams, **hatch-ready eggs**, finished **Workshop orders**, field operations/dungeon cargo and **Ancient Hunt** rewards. Go to the activity screen and deliberately collect there; opening an Expedition Journal entry never spends resources, completes an operation or grants cargo. A currently active Hunt's held reward is prioritized over its catalog card.
+5. **Keep records distinct:** the Trophies view uses **already collected** Ancient, Prime, Frontier and Challenge awards (not speculative future victories); Lineages keeps separate dinosaurs with their own individual and parent identities. Existing Guardian, fossil and family data are indexed from your actual save, not invented by navigation.
+
+**Save compatibility — format 16 unchanged:** W36.0 adds a directory and navigation over **existing Web campaign records**, not a new save schema or currency. It retains **Web save format 16** introduced in W35.0 with **no migration**. Existing campaigns, companions, lineages, hatchlings/eggs, research, operations, dungeon checkpoints, pending cargo, crafting orders, Hunt rewards and earned milestones are preserved. Save/import/export and Device/Cloud backup precautions remain the same: export a current Device Save and confirmed Cloud revision before a build change; never open a format-16 Web campaign in an older Web build. **World/Desktop saves are separate and cannot be imported automatically.**
+
+Source: [exact LIVE W36.0 gameplay notes](https://github.com/Goofylagaming/primalbound/blob/eaceb4689e372b7078c9124219aeb3e152998897/web/update-notes.json) · [W36.0 Journal behaviour and format-16 contract](https://github.com/Goofylagaming/primalbound/blob/eaceb4689e372b7078c9124219aeb3e152998897/docs/EXPEDITION_JOURNAL_RELEASE.md).
 
 ### W35.0 — Ancient Hunts & Relic Blueprints
 
@@ -179,7 +193,7 @@ Verified notes:
 - If another tab saves first, this tab pauses saving and offers download or reload. Previous-save recovery rechecks that the reviewed copy is still current.
 - Battle calculations now load when you enter a fight instead of during the opening page load.
 
-### Save compatibility and recovery — W27.1–W35.0
+### Save compatibility and recovery — W27.1–W36.0
 
 - **W27.1** introduced protected Prime Trial records in save format **8**, as evidenced by W27.2's migration from 8. Existing campaigns retain their prior stage and roster. A tab that falls behind another writer pauses saving.
 - **W27.2:** **8 → 9**; campaign progress, Trial clears/masteries and weekly claims carry forward.
@@ -192,6 +206,8 @@ Verified notes:
 - **W33.0:** **14 → 15**; existing dungeon clear counts, attempts and best floors are preserved, with no retroactive awards. A new run serial, active five-floor checkpoint and last report are saved. A reload during battle marks that run interrupted and allows retreat only; a full-clear cargo claim stays pending if inventory or wallet checks fail. Never downgrade a format-15 save.
 - **W34.0:** **format 15 unchanged**. Dungeon Practice runs in disposable simulation state: no new campaign-save schema, claims, stamina spending, active-run mutation or change to previously stored saves. Older Web versions still cannot read format-15 campaigns.
 - **W34.1:** **format 15 unchanged**. Lower dungeon entry prices affect future entry costs only; saved active five-floor runs, pending cargo, earned clear records, accounts and cloud/device recovery history are preserved. Entry remains a single charge per run; the game does not promise retroactive stamina refunds.
+- **W35.0:** **15 → 16**; Ancient Hunt proofs, held active attempt, earned collected trophies and last report are persisted. Older operations, dungeons and queued Workshop orders are preserved; there are no retroactive first-clear rewards.
+- **W36.0:** **format 16 unchanged**. Expedition Journal search, filtering, page selection and activity links only read indexed existing records; opening records never claims rewards or advances locked Guardians. Existing saves, milestone claims, eggs, orders and cargo remain intact.
 - **Before updates/imports:** export your Device Save and any confirmed Cloud revision. Never force a newer-format Web save into an old build; if a stale tab or save mismatch warning appears, preserve the current copy and reload the newest valid save. **World/Desktop local profiles are incompatible with Web saves**.
 
 ## Newer Web Preview features: W23–W26.28
@@ -1488,9 +1504,13 @@ Unclaimed weekly rewards expire when the board resets. Primalbound uses a fixed 
 
 ---
 
-# 32. Journey Journal
+# 32. Expedition Journal (W36.0)
 
-The Journey Journal contains **30 permanent milestones** across five chapters:
+**The Expedition Journal is a searchable directory of nine sections:** Creatures, Regions, Guardians, Fossils, Expeditions, Ancient Hunts, Lineages, Research and Trophies. Open it from the Outpost. Use search, status filtering and 24-item pages to locate existing records; Guardians additionally support a tier filter. Click a record to open its existing Codex, Archive, Family, research or Hunt screen, or preview an eligible Guardian. **Locked Guardians stay locked**; visiting an entry never progresses the campaign or collects ready rewards. Journal search and filters remain selected when returning from a linked activity during the same visit.
+
+**Ready work is still manually collected** on its original screen. Check returned Sanctuary Missions, hatch-ready eggs, finished Workshop orders, expedition/dungeon cargo and held Ancient Hunt rewards from the Journal summary, then use the destination's normal collection/verification button. The Journal doesn't create duplicate payouts or alter expedition entry rules.
+
+**Journey milestones** are still available as a tab inside the same Journal, with their original 30 permanent milestones across five chapters:
 
 ## Into the Wilds
 Campaign milestones:
@@ -1539,13 +1559,13 @@ Endgame:
 
 Journey milestones remain earned even if you later change equipment.
 
-You can pin one Journey objective to your Outpost.
+You can pin one Journey objective to your Outpost. The Outpost Journey shortcut opens this milestones tab directly; the original manual claim actions and saved pins are retained.
 
 ---
 
 # 33. Creature Codex
 
-The Codex tracks the current species roster.
+The Codex tracks the current species roster. **In W36.0**, the Expedition Journal's Creatures section can navigate here to a selected existing species; the Codex remains the authoritative place to examine species details and gene/mutation carriers.
 
 It shows:
 - owned / missing;
@@ -1638,13 +1658,13 @@ Use **Campaign & Prime Trials** to test a current or saved battle pack against s
 
 ---
 
-# 37. Saves, cloud accounts and recovery (W35.0)
+# 37. Saves, cloud accounts and recovery (W36.0)
 
 Primalbound Web can keep a **Device Save** in this browser and, where account services are available, a separate **Cloud Save**. Cloud account login uses a username/password separate from Hollow Valley or Steam accounts. **These saves do not merge automatically.** Desktop/World has a separate save system and does not automatically share these characters or resources.
 
-## Protected W27–W35.0 format migrations
+## Protected W27–W36.0 format migrations
 
-Web milestones progress through **8 → 9 → 10 → 11 → 12 → 13 → 14 → 15 → 16**: W27.1 to W31 established formats 8–13; W31.1/W31.2 kept 13; W32.0 added Challenge Expedition records in format 14; **W33.0 adds persistent five-floor dungeon runs in format 15**, while **W34.0 Dungeon Practice is simulation-only and retains format 15 with no migration; W34.1 changes only paid dungeon entry stamina and retains format 15, checkpoints, pending cargo and earned clears; **W35.0 migrates format 15 → 16** to store bounded Ancient Hunt proof, active-entry/report and first-clear records without overwriting old Operations, Dungeon cargo, workshop queues or existing campaigns**. Existing dungeon clears, attempts and best floors migrate intact, without back-paying earlier rewards. Completed reward cargo may remain pending until it can be collected safely, and reloading during an active dungeon fight permits retreat rather than replaying that floor. **Never downgrade** a format-16 save into an older Web client (and do not open format-15 saves in clients older than W33): export the Device Save and confirmed Cloud History revisions first, follow stale-tab warnings and keep recovery copies. World/Desktop has unrelated local profile files and no automatic Web account conversion.
+Web milestones progress through **8 → 9 → 10 → 11 → 12 → 13 → 14 → 15 → 16**: W27.1 to W31 established formats 8–13; W31.1/W31.2 kept 13; W32.0 added Challenge Expedition records in format 14; **W33.0 adds persistent five-floor dungeon runs in format 15**, while **W34.0 Dungeon Practice is simulation-only and retains format 15 with no migration; W34.1 changes only paid dungeon entry stamina and retains format 15, checkpoints, pending cargo and earned clears; **W35.0 migrates format 15 → 16** to store bounded Ancient Hunt proof, active-entry/report and first-clear records without overwriting old Operations, Dungeon cargo, workshop queues or existing campaigns**. Existing dungeon clears, attempts and best floors migrate intact, without back-paying earlier rewards. Completed reward cargo may remain pending until it can be collected safely, and reloading during an active dungeon fight permits retreat rather than replaying that floor. **W36.0 keeps format 16** and indexes existing records without a migration or automatic reward collection. **Never downgrade** a format-16 save into an older Web client (and do not open format-15 saves in clients older than W33): export the Device Save and confirmed Cloud History revisions first, follow stale-tab warnings and keep recovery copies. World/Desktop has unrelated local profile files and no automatic Web account conversion.
 
 ## Starting or reconnecting a cloud account
 

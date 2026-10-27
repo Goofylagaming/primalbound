@@ -64,6 +64,13 @@ static func profile_for_mutant(id:String)->Dictionary:
 	var out:Dictionary=MUTANTS[id].duplicate(true);out.id=id;out.species_id="mutant-"+id;out.name=MutantCatalog.profile(id).get("name",id);return out
 
 static func profile_for_role(role:String)->Dictionary:
+	# Separate Wild World silhouette without changing the legacy
+	# world-austroraptor companion mapping or any persisted species IDs.
+	if role == "field_austroraptor":
+		var austroraptor: Dictionary = SPECIES["world-austroraptor"].duplicate(true)
+		austroraptor.visual_role = role
+		austroraptor.id = "world-austroraptor"
+		return austroraptor
 	for source in [SPECIES,HYBRIDS,MUTANTS]:
 		for id in source:
 			if str(source[id].get("visual_role",""))==role:

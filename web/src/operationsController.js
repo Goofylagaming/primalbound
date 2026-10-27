@@ -6,14 +6,17 @@ export async function dispatchFieldOperation(save,review,setSave,showMessage){
  setSave(previous=>{const latest=dispatchOperation(previous,review,now);return latest.ok?latest.save:previous;});
  showMessage("Field crew dispatched. Encounters and cargo are now fixed.");
 }
-export async function startOperationEncounter({id,save,combat,battleStartLock,setBattlePreparing,setSave,setCombat,setPaused,loadCombatEngine,showMessage}){
+export async function startOperationEncounter({id,save,readSave=()=>save,combat,readCombat=()=>combat,battleStartLock,setBattlePreparing,setSave,setCombat,setPaused,loadCombatEngine,showMessage}){
  if(battleStartLock.current||combat)return;
  battleStartLock.current=true;setBattlePreparing(true);
  try{
-  const prepared=startOperationNode(save,id);if(!prepared.ok){showMessage(prepared.reason);return;}
-  const engine=await loadCombatEngine(),initial=engine.createBattle(prepared.encounter,prepared.snapshot.party,prepared.snapshot.save);
-  setSave(previous=>{const latest=startOperationNode(previous,id);return latest.ok?latest.save:previous;});
-  setCombat({...initial,operationId:id,operationNodeIndex:save.operations.active.cleared,operationEncounter:prepared.encounter,operationParty:prepared.snapshot.party,autoNext:null});setPaused(false);
+  const prepared=startOperationNode(readSave(),id);if(!prepared.ok){showMessage(prepared.reason);return;}
+  const original=readSave().operations.active,identity=JSON.stringify({node:original.cleared,token:original.token,encounter:prepared.encounter,snapshot:prepared.snapshot,weather:original.weather});
+  const engine=await loadCombatEngine(),current=readSave(),latest=startOperationNode(current,id),run=current.operations?.active;
+  if(readCombat()||!latest.ok||JSON.stringify({node:run?.cleared,token:run?.token,encounter:latest.encounter,snapshot:latest.snapshot,weather:run?.weather})!==identity){showMessage("This operation changed while combat loaded. Review its current node.");return;}
+  const initial=engine.createBattle(latest.encounter,latest.snapshot.party,latest.snapshot.save);
+  setSave(previous=>{const ready=startOperationNode(previous,id);return ready.ok&&previous.operations.active.cleared===run.cleared&&previous.operations.active.token===run.token?ready.save:previous;});
+  setCombat({...initial,operationId:id,operationToken:run.token,operationNodeIndex:run.cleared,operationEncounter:latest.encounter,operationParty:latest.snapshot.party,autoNext:null});setPaused(false);
  }catch(error){
   setSave(previous=>{const active=previous.operations?.active;if(!active||active.id!==id)return previous;return {...previous,operations:{...previous.operations,active:{...active,nodeStarted:false}}};});
   showMessage(error.message||"Unable to start operation encounter");
@@ -30,9 +33,9 @@ export function investResearch(save,id,setSave,showMessage){
  showMessage("Research advanced to level "+result.level+".");
 }
 export function finishOperationBattle(save,combat,progressed,won,setSave,setCombat,showMessage){
- const result=resolveOperationNode(save,combat.operationId,won);
+ const result=resolveOperationNode(save,combat.operationId,won,combat.operationNodeIndex,combat.operationToken);
  if(!result.ok){showMessage(result.reason);setCombat({...progressed,autoNext:null});return;}
- setSave(previous=>{const latest=resolveOperationNode(previous,combat.operationId,won);return latest.ok?latest.save:previous;});
+ setSave(previous=>{const latest=resolveOperationNode(previous,combat.operationId,won,combat.operationNodeIndex,combat.operationToken);return latest.ok?latest.save:previous;});
  const line=won?(result.save.operations.active.status==="ready"?"FINAL NODE CLEARED · Extract your field cargo.":"NODE CLEARED · Continue or extract your cargo."):"CREW WITHDREW · Cleared cargo remains safe to extract.";
  const feed=progressed.feed.map(entry=>entry==="VICTORY — rewards collected!"?"VICTORY — field cargo secured for extraction.":entry);
  const cargo=won?result.save.operations.active.cargo.at(-1):null;

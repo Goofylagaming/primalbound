@@ -1,10 +1,38 @@
 # Primalbound Web — Complete Player Guide
 
-**Latest verified Web Preview: W34.1 (`484f8984eaa870483493b1516111b5cabac27173`, Render LIVE on 26 October 2026 UTC / 27 October AEST).** The foundational gameplay chapters were originally audited through W22.3C; verified release-specific instructions and save migrations below extend coverage through W34.1. This is not a separate production game deploy or cross-platform save migration.
+**Latest verified Web Preview: W35.0 (`4f41a8d0d9bc251a6700ccd18a0dde4ad2f47fa9`, Render LIVE on 27 October 2026 UTC/AEST).** The foundational gameplay chapters were originally audited through W22.3C; verified release-specific instructions and save migrations below extend coverage through W35.0. This is not a separate production game deploy or cross-platform save migration.
 
-## Newer Web Preview features: W27.1–W34.1
+## Newer Web Preview features: W27.1–W35.0
 
-**Verified Web Preview W34.1** is LIVE on Render at deployed commit `484f8984eaa870483493b1516111b5cabac27173` (26 October 2026 UTC / 27 October AEST). Render finished the build successfully: all 622 automated tests passed, Vite produced `build-manifest.json`, and `release-info.mjs` matched its SHA-256 against the committed `web/update-notes.json`. These **Web-only** rules remain independent of World/Desktop. This section documents W27.1–W34.1 gameplay and save compatibility, not just patch notes.
+**Verified Web Preview W35.0** is LIVE on Render at deployed commit `4f41a8d0d9bc251a6700ccd18a0dde4ad2f47fa9` (27 October 2026 UTC/AEST). Render finished the build successfully: all **650 automated tests** passed, Vite produced `build-manifest.json`, and `release-info.mjs` attached the matching `web/update-notes.json` gameplay manifest. These **Web-only** rules remain independent of World/Desktop. This section documents W27.1–W35.0 gameplay and save compatibility, not just patch notes.
+
+### W35.0 — Ancient Hunts & Relic Blueprints
+
+**Ancient Hunts are five permanent, natural-Ancient boss fights inside Web Operations.** They are **not** Mutant Guardians, campaign battles, passive Sanctuary Missions, Ancient Dungeon routes or the World/Desktop expedition system. Use **Operations → Ancient Hunts** after preparing research and region evidence; reaching a campaign stage alone does not unlock a Hunt.
+
+1. **Earn real region evidence:** finish and **extract** a Survey or Recover Operation in the Hunt's region. Reach the **Ancient Studies** rank, collect the required number of **unique fossil fragments**, and finish/extract the corresponding **five-node Ancient Trail**. A partial run, abandoned mission or an old random encounter name is not an unlock. Previously dispatched Operations keep their original saved encounters and payouts.
+2. **Clear the campaign gate and analyse the weakness:** once all proofs are satisfied, spend the listed **Research Insight once** to unlock that Hunt. Inspect the proof checklist before spending. Repeated attempts do not repeat the analysis charge.
+3. **Review the actual crew:** select available companions in **Frontline / Centre / Rear**, check their equipped gear, Growth and combat stats, and inspect the stamina and reward preview. Companions away on Sanctuary Missions cannot dispatch or begin a Hunt. Confirm entry to **pay stamina once** and freeze the Hunt's crew, equipment, enemy and rewards; press the separate **Begin** battle action when ready. A stale or invalid review cannot enter.
+4. **Respond to the signature attacks:** the Colossus uses root cover and a flank opening; Ashmaw's eruption leads to an exhausted damage window; the Drowned Monarch alternates land/submerged phases and targets vulnerable survivors; Pale Thunderer's charge can be intercepted; Riftback Sovereign's pulse/disorientation can be mitigated by keeping a living **Centre** Support, Scout or Defender, or the Centre-anchoring **Riftback Compass**. Ordinary individual-Health combat rules, abilities, equipment and formation still matter.
+5. **Resume and claim carefully:** a prepared Hunt may resume after reload, but reloading **during an active fight** interrupts that attempt **without rewards or a stamina refund**. Defeat/abandonment does not delete owned companions or equipment. Victory places rewards in a **pending-collection** state until you collect safely; an unsafe Bones/Prime Essence total or a full Insight bank blocks **all** cargo rather than granting some of it. Free capacity first, then retry collection.
+
+| Hunt (natural Ancient) | Region | Cleared campaign stage | Ancient Studies | Unique fragments | One-time Insight analysis | Entry stamina |
+| --- | --- | ---: | --- | ---: | ---: | ---: |
+| **Moss-Crowned Colossus** (Brachiosaurus) | Verdant Expanse | 1,000 | I | 5 | 5 | 25 |
+| **Ashmaw** (Giganotosaurus) | Ashen Badlands | 2,500 | I | 15 | 8 | 30 |
+| **Drowned Monarch** (Deinosuchus) | Drowned Delta | 4,500 | II | 30 | 12 | 35 |
+| **Pale Thunderer** (Mammoth) | Frostfang Reach | 6,500 | II | 45 | 16 | 40 |
+| **Riftback Sovereign** (Giganotosaurus) | Eternal Prime Rift | 9,000 | III | 60 | 24 | 45 |
+
+**Rewards and relics:** the **first safely collected victory** awards Bones, Prime Essence, **8 / 12 / 18 / 24 / 30 Research Insight** respectively, one permanent cosmetic trophy crest, the **Ancient Codex** record and that boss's earned **Legendary relic blueprint**. Repeat collections award reduced Bones; **only the first five repeat clears** also give one Insight each, and there are **no duplicate crests or first-clear blueprints**. Hunts do **not** award Mutant DNA, Mutation Shards, set gear or campaign/dungeon credit.
+
+After collecting a blueprint, visit **Workshop → Relic recipes**. You need the corresponding collected first clear, the required cleared campaign stage, Crafting **20 / 25 / 30 / 35 / 40** for the five relics, and the recipe's Bones, Herbs, Stone and **3 / 4 / 5 / 6 / 7 Insight** per unit. **Mossguard Sigil** periodically heals a living wounded ally; **Ashen Heart** grants Guardian-warning benefits; **Monarch Pearl** protects an injured wearer; **Stormcall Charm** improves Guardian advance warnings; **Riftback Compass** anchors the Centre and supports fighting enraged bosses. They use the existing **relic equipment slot**, do not auto-equip and are **crafted only**, not added to normal loot. Their effects do not improve by upgrading the item's level.
+
+**Archive Field Tonic:** at **Crafting 5 + Biology I**, Workshop offers a separate stored tonic for **250 Bones, 4 Herbs, 2 Insight and 45 seconds** (25 Crafting XP). It shares existing tonic storage and recovery cooldowns. Insight costs are reserved alongside normal crafting materials when an order is accepted; cancelling an uncollected order refunds the reservation. Accepted existing work orders retain their saved identity and completion time. A crafting review stays open as time advances, but confirmation checks costs, materials, time and queue again.
+
+**Save compatibility — format 15 → 16:** W35.0 adds bounded Ancient Hunt records, one frozen active Hunt and a last report. Existing companions, formations, Operation history, Dungeon checkpoints/pending cargo, crafting queues, camp facilities and earlier progression carry forward. Migration does **not** invent past Ancient first clears, research evidence, trophies or blueprints. Export the latest **Device Save** and a confirmed **Cloud History** revision before changing browsers/builds; **do not open a format-16 save in an older Web client**. World/Desktop uses unrelated local profiles and remains separate.
+
+Source: [W35.0 gameplay notes from the exact LIVE Render commit](https://github.com/Goofylagaming/primalbound/blob/4f41a8d0d9bc251a6700ccd18a0dde4ad2f47fa9/web/update-notes.json) · [Ancient Hunts implementation and save gates](https://github.com/Goofylagaming/primalbound/blob/4f41a8d0d9bc251a6700ccd18a0dde4ad2f47fa9/docs/ANCIENT_HUNTS_RELEASE.md). The successful game build validated gameplay-manifest SHA-256 `b1c23982b2fa3e2839f06df1b37cd3905ece1e1a2fcbbd9463af725a35c6d258` and passed **650 tests**.
 
 ### W34.1 — More Dungeon Runs, Less Stamina
 
@@ -151,7 +179,7 @@ Verified notes:
 - If another tab saves first, this tab pauses saving and offers download or reload. Previous-save recovery rechecks that the reviewed copy is still current.
 - Battle calculations now load when you enter a fight instead of during the opening page load.
 
-### Save compatibility and recovery — W27.1–W34.1
+### Save compatibility and recovery — W27.1–W35.0
 
 - **W27.1** introduced protected Prime Trial records in save format **8**, as evidenced by W27.2's migration from 8. Existing campaigns retain their prior stage and roster. A tab that falls behind another writer pauses saving.
 - **W27.2:** **8 → 9**; campaign progress, Trial clears/masteries and weekly claims carry forward.
@@ -1063,6 +1091,8 @@ Switching gathering locations does not throw away completed work. Completed cycl
 
 Research up to **four fossil types per species**. Unique finds count toward milestones; duplicate specimens produce Insight for Biology, Logistics, Craftsmanship, Guardian and Ancient research. This system does not alter the natural 100% Growth cap.
 
+**W35 Ancient Hunts build on this research, not on passive missions:** fully extract the Hunt region's Survey/Recover and five-node Ancient Trail, research Ancient Studies I–III and unique fossil fragments, then pay the one-time weakness Insight analysis. Go to **Operations → Ancient Hunts** for the checklist, live crew/stamina preview and the separate start-battle action. Entry freezes the party and costs 25–45 stamina; prepared entries resume after reload, but a reload while fighting interrupts the attempt. Collect first-clear Codex, crest and relic-blueprint rewards only after you have room for the entire cargo. See W35.0's full proof table and combat mechanics above.
+
 ## W32 Challenge Board — detailed Operations walkthrough
 
 The **Challenge Board** is a new tab within the **Web Operations** screen, not a World/Desktop Expedition Lodge mission. Choose one of the five contracts, an eligible region and up to three companions in Frontline/Centre/Rear formation order. The game checks contract restrictions before dispatch: solo, herbivores only, no active Prime, no set equipment on the selected crew, or exactly three active Prime companions. Locked contracts show their stage requirement (1, 100, 1,000, 4,000 or 10,000). The selected party and its equipment are snapshotted when you dispatch, and Challenge contracts have no optional supply kit.
@@ -1073,10 +1103,12 @@ Challenge fights use the latest campaign tier you've reached in that region. The
 
 # 24. Workshop and crafting queue
 
-Crafting uses:
+Crafting generally uses:
 - Bones;
 - Herbs;
 - Stone.
+
+**W35 earned relic blueprints and Archive Field Tonics also require Research Insight.** Review the complete per-recipe material and Insight cost before confirming. New accepted orders reserve Insight along with other materials, and cancellation of an uncollected order refunds it. Existing queued orders retain their original identity, costs and completion times.
 
 Materials are **reserved immediately** when you accept an order.
 
@@ -1129,6 +1161,12 @@ Workshop gear recipes become available after you clear the campaign stage shown 
 ## Field Tonic
 - +25 stamina
 - shares 30-minute tonic cooldown
+
+## Archive Field Tonic and Ancient relics — W35.0
+
+After reaching **Crafting 5** and **Biology I**, buy and craft an **Archive Field Tonic** at Workshop with **250 Bones, 4 Herbs and 2 Insight**. Its 45-second job awards 25 Crafting XP, uses normal stored-tonic inventory and shares tonic recovery cooldown. This is a separate recipe; older Field Tonic orders are unaffected.
+
+The five **Ancient Hunt blueprints** are awarded **once, on collection of each Hunt's first victory**, rather than from normal loot. Once earned, the Workshop lists Mossguard Sigil, Ashen Heart, Monarch Pearl, Stormcall Charm and Riftback Compass. You still need cleared stage, Crafting 20/25/30/35/40 and the previewed Bones/Herbs/Stone plus Insight cost (3/4/5/6/7). After crafting, **equip** the relic manually. Legendary status does not make its signature passive scale with upgrade level.
 
 ## Razor Claws
 Each tier adds:
@@ -1600,13 +1638,13 @@ Use **Campaign & Prime Trials** to test a current or saved battle pack against s
 
 ---
 
-# 37. Saves, cloud accounts and recovery (W34.1)
+# 37. Saves, cloud accounts and recovery (W35.0)
 
 Primalbound Web can keep a **Device Save** in this browser and, where account services are available, a separate **Cloud Save**. Cloud account login uses a username/password separate from Hollow Valley or Steam accounts. **These saves do not merge automatically.** Desktop/World has a separate save system and does not automatically share these characters or resources.
 
-## Protected W27–W34.1 format migrations
+## Protected W27–W35.0 format migrations
 
-Web milestones progress through **8 → 9 → 10 → 11 → 12 → 13 → 14 → 15**: W27.1 to W31 established formats 8–13; W31.1/W31.2 kept 13; W32.0 added Challenge Expedition records in format 14; **W33.0 adds persistent five-floor dungeon runs in format 15**, while **W34.0 Dungeon Practice is simulation-only and retains format 15 with no migration; W34.1 changes only paid dungeon entry stamina and retains format 15, checkpoints, pending cargo and earned clears**. Existing dungeon clears, attempts and best floors migrate intact, without back-paying earlier rewards. Completed reward cargo may remain pending until it can be collected safely, and reloading during an active dungeon fight permits retreat rather than replaying that floor. **Never downgrade** a format-15 save into an older Web client: export the Device Save and confirmed Cloud History revisions first, follow stale-tab warnings and keep recovery copies. World/Desktop has unrelated local profile files and no automatic Web account conversion.
+Web milestones progress through **8 → 9 → 10 → 11 → 12 → 13 → 14 → 15 → 16**: W27.1 to W31 established formats 8–13; W31.1/W31.2 kept 13; W32.0 added Challenge Expedition records in format 14; **W33.0 adds persistent five-floor dungeon runs in format 15**, while **W34.0 Dungeon Practice is simulation-only and retains format 15 with no migration; W34.1 changes only paid dungeon entry stamina and retains format 15, checkpoints, pending cargo and earned clears; **W35.0 migrates format 15 → 16** to store bounded Ancient Hunt proof, active-entry/report and first-clear records without overwriting old Operations, Dungeon cargo, workshop queues or existing campaigns**. Existing dungeon clears, attempts and best floors migrate intact, without back-paying earlier rewards. Completed reward cargo may remain pending until it can be collected safely, and reloading during an active dungeon fight permits retreat rather than replaying that floor. **Never downgrade** a format-16 save into an older Web client (and do not open format-15 saves in clients older than W33): export the Device Save and confirmed Cloud History revisions first, follow stale-tab warnings and keep recovery copies. World/Desktop has unrelated local profile files and no automatic Web account conversion.
 
 ## Starting or reconnecting a cloud account
 

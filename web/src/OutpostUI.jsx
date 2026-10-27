@@ -1,9 +1,9 @@
 import {facilityTotal} from "./facilityState.js";
-import {normalizeWorkshop,RECIPES,craftingQuote} from "./craftingState.js";
+import {workshopSummary,loadWorkshopGoalSummary} from "./workshopSummary.js";
 import {missionView} from "./sanctuaryMissions.js";
 import {JourneySummary} from "./OutpostSummaries.jsx";
 import {journeyView} from "./journey.js";
-import React, {useEffect, useRef, useState} from 'react';
+import React, {lazy, Suspense, useEffect, useRef, useState} from 'react';
 import {LayoutDashboard,Compass,Pickaxe,Castle,Swords,PawPrint,Sprout,Shield,Egg,Star,Dna,FlaskConical,Flame,BookOpen,Menu,X,ChevronRight,ArrowUpRight,ArrowRight,Coins,Zap,Leaf,Mountain,Clock3,Trophy,Check,Backpack,Cloud,CloudOff,MapPin,CalendarDays,Target,Hammer,Gift} from 'lucide-react';
 import {art, biomes, encounters, money, species, speciesForDino} from './game.js';
 import {growthPercent, isPrimeActive} from './growth.js';
@@ -27,6 +27,7 @@ function CreatureImage({dino}) {
  const [failed,setFailed]=useState(false);
  return <div className="op-creature-image">{creatureArtworkSources(id,art)&&!failed?<SpeciesArtwork id={id} name={s?.species||'Dinosaur'} onError={()=>setFailed(true)}/>:<PawPrint size={38} aria-label={s?.species||'Dinosaur'}/>}</div>;
 }
+const CraftingGoalSummary=lazy(loadWorkshopGoalSummary);
 export function OutpostSidebar({tab,save,now,open,onClose,onNavigate}) {
  const panel=useRef(null),view=outpostView(save,now);
  useEffect(()=>{
@@ -85,9 +86,8 @@ function PanelTitle({Icon,title,action,onAction}) {
 }
 export function OutpostOverview({save,now,cloud,party,packPower,onNavigate,onContinue,onCollect,onRecover,onClaimMission,onClaimLogin}) {
  const v=outpostView(save,now),sync=cloudStatus(cloud),login=loginRewardView(save,now);
- const workshop=normalizeWorkshop(save.workshop),goal=workshop.goal,job=workshop.job;
- const goalRecipe=goal&&RECIPES.find(r=>r.id===goal.recipeId),jobRecipe=job&&RECIPES.find(r=>r.id===job.recipeId);
- const workshopStatus=job?`${job.quantity} × ${jobRecipe.name} · ${job.readyAt<=now?'Ready to collect':formatWait(job.readyAt-now)}`:goal?`${goal.quantity} × ${goalRecipe.name} · ${craftingQuote(save,goal.recipeId,goal.quantity,now).ok?'Ready to craft':'Goal tracked'}`:`${RECIPES.length} recipes · plan your next craft`;
+ const workshop=workshopSummary(save,now);
+ const workshopStatus=workshop.kind==='goal'?<Suspense fallback={workshop.label}><CraftingGoalSummary save={save} goal={workshop.goal} recipe={workshop.recipe} now={now}/></Suspense>:workshop.label;
  const biomeArt=art.biome[v.position.biome%art.biome.length];
  const cloudLabel=cloud.connected?sync.badge:cloud.user?'Choose your save':cloud.availability==='checking'?'Checking account…':'Guest · this device';
  return <div className="op-overview">

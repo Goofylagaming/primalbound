@@ -11,7 +11,7 @@ import {freshPackPresets,normalizePackPresets} from "./packPresetState.js";
 import {freshJourney,normalizeJourney} from "./journey.js";
 import {freshWeekly,normalizeWeekly} from "./weeklyContracts.js";
 import {freshCampSkills,normalizeCampSkills} from "./campSkills.js";
-import {freshWorkshop,normalizeWorkshop} from "./craftingState.js";
+import {freshWorkshop,normalizeWorkshop} from "./workshopState.js";
 import {staminaFresh,settleStamina,newDaily,dailyForNow} from "./progression.js";
 import {MUTATIONS,MUTATION_LIMIT} from "./endgame.js";
 import {inventoryFresh,normalizeInventory} from "./equipmentCatalog.js";

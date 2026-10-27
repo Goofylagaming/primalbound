@@ -1,5 +1,5 @@
 {
-  "title": "Field Opportunities & Saved Equipment Loadouts — W40.1",
+  "title": "Fieldwork & Pack Loadouts — W40.2",
   "notes": [
     "Earn permanent regional standing: full Survey and Recover returns give 2 points; other complete ordinary routes give 1. Partial and Challenge returns give none.",
     "Regions now track Field Scout, Regional Surveyor and Trailkeeper ranks, full Survey/Recover evidence, and full returns in all four weather outlooks.",
@@ -23,7 +23,8 @@
     "Review item, Attack, Health and set-effect changes before applying a loadout. Empty saved slots remove worn gear; all listed changes apply together.",
     "Loadouts can transfer items within their recorded crew. Missing items, unavailable companions or gear worn outside that crew block the whole change.",
     "Equipment loadouts keep your active party and formation unchanged. Saving, replacing and forgetting a loadout do not move or destroy gear.",
-    "Save format 21 preserves existing campaigns, worn gear and held jobs. Old saves begin with no equipment loadouts; save backups retain new loadouts."
+    "Save format 21 preserves existing campaigns, worn gear and held jobs. Old saves begin with no equipment loadouts; save backups retain new loadouts.",
+    "The Outpost loads detailed crafting-goal checks only when needed, reducing its initial download while keeping held-order status available."
   ],
-  "gameplay_manifest_sha256": "7d3a751281147d7b499b31bf3695a19c42c551c22db2ffbbff19b40ed81cf398"
+  "gameplay_manifest_sha256": "c8c1e875a22d60be98c3ce8e0775f7018217f76aadebbe633ebe48adf670806c"
 }

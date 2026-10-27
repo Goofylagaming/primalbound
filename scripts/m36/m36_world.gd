@@ -1,16 +1,40 @@
 class_name M36World
 extends M35World
 ## M36 stores the M33 campaign in per-profile, checksummed local envelopes.
+## M36.5 adds a Mini Rex variant to every route without changing stage rewards or save schema.
+
+var mini_rex_spawn_stage := -1
+
+func mini_rex_encounter(stage: int) -> bool:
+	var info := ExpeditionCatalog.encounter(stage)
+	return not info.is_empty() and not bool(info.boss) and int(info.level) % 10 == 5
+
+func _spawn_stage(stage: int, serial: int) -> void:
+	mini_rex_spawn_stage = stage if serial == zone_serial and mini_rex_encounter(stage) else -1
+	super._spawn_stage(stage, serial)
+	if mini_rex_spawn_stage == stage and not enemies.is_empty():
+		var current: WildEnemy = enemies[0]
+		if is_instance_valid(current) and current is MiniRexEnemy:
+			current.display_name = "%d / Mini Rex" % stage
+			if is_instance_valid(player):
+				player.emit_status("Stage %d: Mini Rex. Click the creature to attack." % stage)
+	mini_rex_spawn_stage = -1
+
+func _make_enemy() -> FrontierEnemy:
+	if mini_rex_spawn_stage > 0:
+		return MiniRexEnemy.new()
+	return super._make_enemy()
+
 
 func _ready() -> void:
 	super._ready()
 	name = "PrimalboundWorldM36"
 	if is_instance_valid(hud):
 		for label in hud.root_control.find_children("*", "Label", true, false):
-			if label.text in ["PRIMALBOUND / M36", "PRIMALBOUND / M36.1", "PRIMALBOUND / M36.2", "PRIMALBOUND / M36.3"]:
-				label.text = "PRIMALBOUND / M36.4"
+			if label.text in ["PRIMALBOUND / M36", "PRIMALBOUND / M36.1", "PRIMALBOUND / M36.2", "PRIMALBOUND / M36.3", "PRIMALBOUND / M36.4"]:
+				label.text = "PRIMALBOUND / M36.5"
 		if hud.has_method("set_status"):
-			hud.call("set_status", "M36.4 / new regional events and persistent event records.")
+			hud.call("set_status", "M36.5 / Mini Rex now appears in expedition routes.")
 
 func _make_mission_save() -> MissionLodgeSave:
 	return M36Save.new()

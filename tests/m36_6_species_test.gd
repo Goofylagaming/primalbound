@@ -92,7 +92,7 @@ func run() -> void:
 			var size_bytes := attempted_file.get_length()
 			var raw := attempted_file.get_as_text()
 			attempted_file.close()
-			var parsed := JSON.parse_string(raw)
+			var parsed: Variant = JSON.parse_string(raw)
 			if parsed is Dictionary and parsed.get("payload") is Dictionary:
 				var post_payload: Dictionary = parsed.payload
 				print("M366 SAVE DIAGNOSTICS bytes=%d, schema=%s, M33 valid=%s, hash equal=%s, prehash=%s, posthash=%s" % [size_bytes, str(parsed.get("schema_version")), str(M33Save.valid(post_payload)), str(M36Save.payload_checksum(payload) == M36Save.payload_checksum(post_payload)), M36Save.payload_checksum(payload), M36Save.payload_checksum(post_payload)])

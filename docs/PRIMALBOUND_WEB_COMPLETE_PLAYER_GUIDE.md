@@ -1,10 +1,48 @@
 # Primalbound Web — Complete Player Guide
 
-**Latest verified Web Preview: W38.0 (`cd879109f7be66d6d600a16d5ed01cecf16b1974`, Render LIVE on 27 October 2026, 19:09 AEST).** The foundational gameplay chapters were originally audited through W22.3C; verified release-specific instructions and save migrations below extend coverage through W38.0. This is not a separate production game deploy or cross-platform save migration.
+**Latest verified Web Preview: W40.4 (`58d490df606de617a52736fc41a1be250693b887`, Render LIVE on 28 October 2026, 07:25 AEST).** The foundational gameplay chapters were originally audited through W22.3C; verified release-specific instructions and save migrations below extend coverage through W40.4. This is not a separate production game deploy or cross-platform save migration.
 
-## Newer Web Preview features: W27.1–W38.0
+## Newer Web Preview features: W27.1–W40.4
 
 **Verified Web Preview W38.0** is LIVE on Render at deployed commit `cd879109f7be66d6d600a16d5ed01cecf16b1974` (27 October 2026, 19:09 AEST). The successful Render build ran **728 gameplay tests**, wrote `build-manifest.json` and attached exact-commit `web/update-notes.json` through the required `release-info.mjs` matching gameplay manifest SHA-256 `3b3a5cd8b470bed5f9aa9e7e4d804607f3b6c3092af76deb27df7f167df9b2bf`; source candidate notes also record 33 cloud tests. The merged batch included W37 companion features but **no separate LIVE W37 release**. These **Web-only** rules remain independent of World/Desktop. This section documents W27.1–W38.0 gameplay and save compatibility, not just patch notes.
+
+### W40.4 — Fieldwork, Loadouts & Save Reliability
+
+**This is one verified LIVE Web release containing the combined W39–W40.4 development work, not proof of separate published W39, W40.0, W40.1, W40.2 or W40.3 releases.** The verified Render Web Preview deploy is [commit `58d490df606de617a52736fc41a1be250693b887`](https://github.com/Goofylagaming/primalbound/blob/58d490df606de617a52736fc41a1be250693b887/web/update-notes.json), LIVE on **28 October 2026 at 07:25 AEST**. Its successful build attached these exact-commit gameplay notes against the required gameplay manifest SHA-256 `e87818bf0da5c6fa7ccef495dc09149ac09ee9a11d0004552fb4885356b45550`. These changes affect **Primalbound Web only**.
+
+#### Earn regional standing and optional research
+
+1. Open **Operations → Regional Outlooks → Regional research** for the selected one of **20 Web regions**. Earn standing by fully clearing and **extracting** an eligible route: a full **Survey** or **Recover** return grants **2 standing**, while another completed ordinary route grants **1**. Partial returns, failed routes and Challenge returns give **no standing**. Existing work is not back-credited.
+2. Progress through **Field Scout, Regional Surveyor and Trailkeeper** using the region's actual standing, full Survey and Recover evidence, and (where required) full returns under **all four weather outlooks**. Rank and evidence belong to the specific region, not your whole account.
+3. After **6 standing** plus both a full Survey and Recover, spend **5 Research Insight** to unlock that region's **Field Supply Permit**. For **future weather expeditions only**, it removes **one additional weather supply**: Herbs first, otherwise Stone. It does not remove the ordinary expedition kit.
+4. After **12 standing**, full Survey and Recover evidence and a complete return under **all four outlooks**, spend **8 Insight** on **Specimen Index**. It adds **2 percentage points** to the region's rare specimen chance while respecting the existing **42%** final cap. Read the final quote before dispatch; purchase never changes an already-frozen route or held job.
+
+#### Plan persistent Field opportunities
+
+1. In **Operations → Regional Outlooks → Field opportunities**, first earn **Field Scout** standing for a region. Browse its **current opportunity and three future opportunities**. They are persistent: **no expiry timer, time window or daily reset** rerolls them.
+2. Pick **Exposed Fossil Beds**, **Herb Blooms**, **Migrating Herds** or **Predator Pressure** when offered. Each is a fixed three-node route with a disclosed threat, Bones/supplies and potential rewards. It **replaces** the normal special condition; it cannot stack with **Weather Outlooks or Challenges**. Migrating Herds follow a known regional creature through the encounters and fossil finds, while Predator Pressure ends with a creature already available to the region. Eligible enemies may expand as you progress normally.
+3. Check the **full-route-only Herbs or Stone** separately from already-cleared base cargo. Dispatch freezes the crew, chosen opportunity, enemies, supplies and reward terms. **Clear all three nodes and extract** to obtain the completion materials and advance the opportunity. A nonempty partial extraction keeps only earned base cargo; failure, retreat and simply letting time pass never reroll an opportunity.
+4. **Collect the return safely.** If the cargo, wallet, opportunity state or any other capacity/validation check fails, the entire return (including standing, research-related state and completion materials) stays pending. Do not attempt to bypass a held-return warning. Original standard, weather and Challenge route generation remains available and unchanged. The **Compsognathus** portrait/fossil identity is used for Compy within the new opportunities.
+
+#### Save and apply named equipment loadouts
+
+1. Open **Equipment loadouts** for an intended crew of **one to three owned companions**. Save up to **five named loadouts** recording the **exact owned gear items and their current upgrades**. These are equipment sets, distinct from W38's per-companion **Talent Builds** and the saved Frontline/Centre/Rear pack formations.
+2. Before applying, review the complete **item moves, Attack, Health and equipment set-effect changes**. Empty recorded slots mean an item will be **unequipped**, not replaced automatically. A valid reviewed loadout moves everything **together** among that saved crew without changing the **active party or formation**.
+3. If an item has been sold, salvaged or is worn by a companion **outside the recorded crew**, or if a required companion is unavailable, the **whole application is blocked**. Update the loadout rather than retrying a stale preview. Saving, replacing or forgetting a preset never moves or destroys gear. Backups preserve the saved preset definitions.
+
+#### Targeted Fossil Archive recovery
+
+1. From the **Fossil Archive**, search or filter the **166 eligible natural species** and use the species-specific **targeted Recover** planning route. **Biology I** and the species' **cleared discovery stage** are required. This is not a new hybrid, DNA or exclusive-equipment farming method.
+2. Review the route's normal **kit plus 1 Stone** and its **10% reduction to Bones earnings**, then dispatch. The three fossil finds are targeted to the species, but **duplicates are still possible**. Dispatch locks target and route terms; only genuinely cleared and extracted cargo may be collected.
+3. Targeted recovery provides a legitimate source for **Pale Thunderer's 45** and **Riftback Sovereign's 60** distinct-fragment Ancient Hunt prerequisites. All their other stage, research, Trail and weakness-analysis gates still apply. The Fossil Archive and companion-history views use compact records and lazy-loaded goals; the Outpost still shows held crafting-order status.
+
+#### Save format 23 and safe recovery
+
+**The verified W40.4 build uses Web save format 23**, replacing the earlier W38.0 format 18 as the latest supported schema; the intermediate internal migration formats are not separate verified public releases. Existing campaigns, currencies, companion identity and talents, worn gear, five equipment presets, research, held Operation/Hunt/Dungeon rewards and saved expedition terms remain preserved. New regional standing/opportunities begin with **actual new collected results**, never invented past route clears.
+
+**Before importing, switching accounts or upgrading**, export a **Device Save JSON** and a **confirmed Cloud History revision**. The W40.4 recovery path keeps an **original local-device copy before a format upgrade** and an **exact previous cloud revision** when upgrading cloud state; compaction of companion histories and the Fossil Archive stays within the current cloud limit. Device imports, account recovery and cloud history continue to validate saves and block stale tabs, invalid data and unsafe overwrites. A future-format file requires an updated Web client. **Never downgrade a format-23 Web campaign** to an older browser build, and do not attempt to import it into **World/Desktop**, which uses separate local profile files.
+
+**Source of record:** [W40.4 exact LIVE gameplay notes](https://github.com/Goofylagaming/primalbound/blob/58d490df606de617a52736fc41a1be250693b887/web/update-notes.json) · [W40.4 save version](https://github.com/Goofylagaming/primalbound/blob/58d490df606de617a52736fc41a1be250693b887/web/src/saveVersion.js). Existing W27.1–W38.0 how-to chapters and historical save-version notes below remain retained.
 
 ### W38.0 — Living Regions: Regional Outlooks
 
@@ -216,7 +254,7 @@ Verified notes:
 - If another tab saves first, this tab pauses saving and offers download or reload. Previous-save recovery rechecks that the reviewed copy is still current.
 - Battle calculations now load when you enter a fight instead of during the opening page load.
 
-### Save compatibility and recovery — W27.1–W38.0
+### Save compatibility and recovery — W27.1–W40.4
 
 - **W27.1** introduced protected Prime Trial records in save format **8**, as evidenced by W27.2's migration from 8. Existing campaigns retain their prior stage and roster. A tab that falls behind another writer pauses saving.
 - **W27.2:** **8 → 9**; campaign progress, Trial clears/masteries and weekly claims carry forward.
@@ -758,6 +796,9 @@ These traits are permanent in the current system, so do not spend Shards blindly
 
 Every dinosaur has three equipment slots:
 
+**W40.4 equipment loadouts:** The equipment panel can store **five named exact-item loadouts** for **one to three owned companions**, separate from Talent Builds and saved packs. Review stats and set effects before applying an entire loadout at once. A missing item, unavailable companion or gear worn outside the recorded crew blocks the entire change; saving a preset alone never unequips anything. See the verified W40.4 instructions above.
+
+
 1. **Weapon / Fang**
 2. **Armour / Hide**
 3. **Relic**
@@ -1077,6 +1118,8 @@ These rewards exist separately for each biome.
 ---
 
 # 23. Outpost gathering skills
+
+**W40.4 Fieldwork and targeted recovery:** Operations adds region-specific standing/research and persistent Field opportunities; the Fossil Archive now offers kit-plus-1-Stone targeted Recover plans for 166 natural species after Biology I and the relevant cleared stage. Full extractions matter; partial returns do not grant completion honours or Field standing. See the W40.4 section for research costs, weather limits and fossil duplicate rules.
 
 There are four Outpost skills:
 
@@ -1689,11 +1732,15 @@ Use **Campaign & Prime Trials** to test a current or saved battle pack against s
 
 ---
 
-# 37. Saves, cloud accounts and recovery (W36.0)
+# 37. Saves, cloud accounts and recovery (W40.4)
 
 Primalbound Web can keep a **Device Save** in this browser and, where account services are available, a separate **Cloud Save**. Cloud account login uses a username/password separate from Hollow Valley or Steam accounts. **These saves do not merge automatically.** Desktop/World has a separate save system and does not automatically share these characters or resources.
 
-## Protected W27–W36.0 format migrations
+## Current save safety — W40.4
+
+The latest verified Web schema is **format 23** (W40.4). Device upgrades keep the prior local recovery copy and cloud upgrades retain the exact previous cloud revision; large history and Fossil Archive records are stored compactly. Always export a Device JSON and a confirmed Cloud History backup before switching versions, moving accounts or importing data. Review stale-tab and invalid-save warnings. Older Web clients must **not** load format-23 campaigns. World/Desktop's local saves cannot be converted or merged.
+
+## Protected W27–W40.4 format migrations
 
 Web milestones progress through **8 → 9 → 10 → 11 → 12 → 13 → 14 → 15 → 16**: W27.1 to W31 established formats 8–13; W31.1/W31.2 kept 13; W32.0 added Challenge Expedition records in format 14; **W33.0 adds persistent five-floor dungeon runs in format 15**, while **W34.0 Dungeon Practice is simulation-only and retains format 15 with no migration; W34.1 changes only paid dungeon entry stamina and retains format 15, checkpoints, pending cargo and earned clears; **W35.0 migrates format 15 → 16** to store bounded Ancient Hunt proof, active-entry/report and first-clear records without overwriting old Operations, Dungeon cargo, workshop queues or existing campaigns**. Existing dungeon clears, attempts and best floors migrate intact, without back-paying earlier rewards. Completed reward cargo may remain pending until it can be collected safely, and reloading during an active dungeon fight permits retreat rather than replaying that floor. **W36.0 keeps format 16** and indexes existing records without a migration or automatic reward collection. **Never downgrade** a format-16 save into an older Web client (and do not open format-15 saves in clients older than W33): export the Device Save and confirmed Cloud History revisions first, follow stale-tab warnings and keep recovery copies. World/Desktop has unrelated local profile files and no automatic Web account conversion.
 

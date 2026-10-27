@@ -1,3 +1,4 @@
+import EquipmentBuildPanel from './EquipmentBuildPanel.jsx';
 import "./bulkControls.css";
 import React,{useMemo,useState} from "react";
 import {Backpack,Shield,Swords,Coins,Pickaxe,Star,ArrowUpCircle,Trash2,ChevronRight,CheckCircle2,Lock,Unlock,Layers,BookOpen} from "lucide-react";
@@ -15,7 +16,7 @@ import SpeciesArtwork from "./SpeciesArtwork.jsx";
 import {creatureArtworkSources} from "./creatureArtwork.js";
 
 function DinoArt({id,name}){const [broken,setBroken]=useState(false);const image=creatureArtworkSources(id,art);return <div className="gear-dino-portrait">{image&&!broken?<SpeciesArtwork id={id} name={name} onError={()=>setBroken(true)}/>:<span>🦖</span>}</div>}
-export default function EquipmentPage({save,onEquip,onAutoEquip,onUnequip,onUpgrade,onSalvage,onSetLock,onFindBoss,onNavigate,onOpenWorkshop}){
+export default function EquipmentPage({save,onBuildAction,battleActive=false,onEquip,onAutoEquip,onUnequip,onUpgrade,onSalvage,onSetLock,onFindBoss,onNavigate,onOpenWorkshop}){
  const [dinoId,setDinoId]=useState(save.active?.[0]||"rex");
  const [loadoutId,setLoadoutId]=useState("active");
  const [reserveQuery,setReserveQuery]=useState("");
@@ -66,6 +67,7 @@ export default function EquipmentPage({save,onEquip,onAutoEquip,onUnequip,onUpgr
   <div className="es-tabs" aria-label="Armoury views"><button aria-pressed={view==="inventory"} onClick={()=>setView("inventory")}><Backpack size={17}/>Loadout & Inventory</button><button aria-pressed={view==="sets"} onClick={()=>setView("sets")}><BookOpen size={17}/>Set Field Guide</button></div>
   {view==="sets"?<SetFieldGuide save={save} dinoId={dino?.id} onFindBoss={onFindBoss} onSelectDino={id=>{setDinoId(id);setReplaceId(null);setConfirmId(null);}}/>:<>
   <GearBreakdown save={save} onSalvage={onSalvage}/>
+  <EquipmentBuildPanel key={loadout.selected.id} save={save} crew={loadout.members.map(d=>d.id)} onAction={onBuildAction} battleActive={battleActive}/>
   <div className="gear-layout">
    <section className="panel gear-loadout">
     <div className="gear-auto-head"><h2>DINOSAUR LOADOUT</h2><span><Swords size={12}/> BEST AVAILABLE GEAR</span></div>

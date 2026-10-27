@@ -38,3 +38,6 @@ This is a preparation and discoverability issue, not evidence that players need 
 These are combat-feasibility fixtures with explicitly prepared resources. They do not measure how long resources take to earn, guarantee success for every species/build, or prove every one of the 10,000 campaign stages. The nineteen campaign targets cover all ten tier endpoints and nine following transitions. Future balance work should examine the early/middle difficulty curve and preparation guidance before increasing stat caps or adding mandatory grinds.
 
 The work remains in private W37. Keep the daily release target and six-hour minimum. The broader roadmap, including remaining companion identity and living-region features, stays active. Notion export remains pending the user’s permission; this report stays local and in the private source repository.
+
+
+Private W40 follow-up: [CAMPAIGN_SWEEP_REVIEW.md](CAMPAIGN_SWEEP_REVIEW.md) extends campaign feasibility coverage to all 10,000 stages and twenty spread seeds. It does not turn this synthetic preparation review into a grind-time or every-team guarantee.

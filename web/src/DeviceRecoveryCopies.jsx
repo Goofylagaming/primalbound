@@ -38,7 +38,7 @@ export default function DeviceRecoveryCopies({saveKey,currentSave,cloud}){
  function downloadCopy(copy,index){
   const blob=new Blob([copy.raw],{type:"text/plain;charset=utf-8"});
   const url=URL.createObjectURL(blob),anchor=document.createElement("a");
-  anchor.href=url;anchor.download="primalbound-device-recovery-"+(index+1)+".txt";anchor.click();URL.revokeObjectURL(url);
+  anchor.href=url;anchor.download="primalbound-device-recovery-"+(index+1)+(copy.format?".json":".txt");anchor.click();URL.revokeObjectURL(url);
   setDownloadedKeys(previous=>new Set(previous).add(copy.key));
   setStatus("Recovery copy downloaded. You may remove its browser copy after confirming.");
  }
@@ -90,6 +90,7 @@ export default function DeviceRecoveryCopies({saveKey,currentSave,cloud}){
    <h3 id="device-recovery-copies-title">SAVED DEVICE RECOVERY COPIES</h3>
    <p>Download an original before removing its browser copy. Removing a recovery copy does not change your active campaign.</p>
    {copies.map((copy,index)=><React.Fragment key={copy.key}>
+    {copy.format&&<p>Original save kept before this update.</p>}
     <button type="button" onClick={()=>downloadCopy(copy,index)}><Download size={16}/> DOWNLOAD RECOVERY COPY {index+1}</button>
     <button type="button" className="restart" disabled={!downloadedKeys.has(copy.key)} onClick={()=>removeCopy(copy,index)}>REMOVE COPY {index+1} FROM THIS BROWSER</button>
    </React.Fragment>)}

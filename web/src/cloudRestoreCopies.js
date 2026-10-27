@@ -1,3 +1,4 @@
+import {serializeSave} from "./saveEncoding.js";
 import {inspectSaveImport} from "./saveTransfer.js";
 
 const ACCOUNT_COPY_PREFIX="primalbound-cloud-local-";
@@ -8,7 +9,7 @@ export function createCloudRestoreCopy(storage,accountId,save,savedAt=Date.now()
  if(!storage||typeof accountId!=="string"||!SAFE_ACCOUNT_ID.test(accountId)||!Number.isSafeInteger(savedAt)||savedAt<1)return false;
  let raw,summary;
  try{
-  raw=JSON.stringify(save);
+  raw=serializeSave(save);
   if(typeof raw!=="string")return false;
   summary=inspectSaveImport(JSON.parse(raw)).summary;
  }catch{return false;}

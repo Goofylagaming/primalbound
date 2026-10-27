@@ -1,3 +1,5 @@
+import {serializeSave} from "./saveEncoding.js";
+import {archivePreviousFormat} from "./saveFormatArchive.js";
 export function deviceSaveLockName(saveKey){return "primalbound-device-save:"+saveKey;}
 
 function browserLocks(){return globalThis.window?.navigator?.locks;}
@@ -41,18 +43,20 @@ export function createDeviceSaveGuard(storage,saveKey,onConflict=()=>{},locks=br
  }
  function acceptSave(save){
   let serialized;
-  try{serialized=JSON.stringify(save);}catch{return false;}
+  try{serialized=serializeSave(save);}catch{return false;}
   return typeof serialized==="string"&&acceptRaw(serialized);
  }
  async function write(save){
   if(!storage||conflicted)return {ok:false,conflict:conflicted};
   let serialized;
-  try{serialized=JSON.stringify(save);}catch{return {ok:false,conflict:false};}
+  try{serialized=serializeSave(save);}catch{return {ok:false,conflict:false};}
   if(typeof serialized!=="string")return {ok:false,conflict:false};
   const request=++generation;
   const persist=()=>{
    if(request!==generation||conflicted)return {ok:false,conflict:conflicted};
    try{
+    if(readCurrent()!==expectedRaw){setConflict(true);return {ok:false,conflict:true};}
+    archivePreviousFormat(storage,saveKey,expectedRaw,save);
     if(readCurrent()!==expectedRaw){setConflict(true);return {ok:false,conflict:true};}
     storage.setItem(saveKey,serialized);
     const written=readCurrent();

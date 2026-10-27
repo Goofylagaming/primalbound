@@ -1,0 +1,23 @@
+{
+  "parent": "04714dbf96568f5b0fba42e450adfe2f62a02570",
+  "recipes": 27,
+  "quantities": [
+    1,
+    5,
+    10
+  ],
+  "clockOffsets": [
+    0,
+    1000000
+  ],
+  "hashes": {
+    "fresh": "7c8517d8d74cb36475ea649841c02763541d279fafd6a22827f02d5aadd66671",
+    "at-gate": "5b6381d49ccf02e4fd9699957a70786bf2c35ae4c56415cf52f3a560a63c8d38",
+    "past-gate": "9ed6245ba618d1423b7dbff0072713bd9cfb87825f1012f8b8907232924dd8ab",
+    "master": "4b479ffb5ae19ec5beaf4bb3275031cfe7f7f6c79e4f4acde5f720e36b8f3827",
+    "full-queue": "8ffc5b39e480563c8a54d0e1526772b88d1a75d2ff1616565b675b32375ddcfc",
+    "legacy-order": "b7b0a17ac8c25e2ef4948bdaa144e12a154da4c46bdb0b6e28acd3f9f55c6ae2",
+    "bad-alias": "e73c0ae75b58f36c0bc18dd919371cc665927061cfb5dbf8f6bea94f8ff8903c",
+    "full-stores": "c9cbc12488a6391eae6d7102d3ab6c9cd30266dcb28fb4e04247ce4b6ea44355"
+  }
+}

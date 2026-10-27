@@ -1,3 +1,4 @@
+import {encodeSave} from "./saveEncoding.js";
 import {useEffect,useRef,useState} from "react";
 import {gameApiPath} from "./gameLocation.js";
 import {restore} from "./game.js";
@@ -5,12 +6,12 @@ import {cloudLoadNeedsConfirmation,rememberCloudAccount,saveLocalAccountCopy} fr
 import {createDeviceSaveGuard} from "./deviceSaveGuard.js";
 import {SAVE_FORMAT_VERSION} from "./saveVersion.js";
 export const CLOUD_PREVIEW_URL="https://primalbound-cloud-preview.onrender.com";
-async function request(path,{method="GET",body}={}){
+export async function request(path,{method="GET",body}={}){
  const apiPath=gameApiPath(typeof window!=="undefined"?window.location.pathname:"/",path);
  const response=await fetch(apiPath,{
   method,credentials:"same-origin",cache:"no-store",
   headers:body===undefined?{}:{"Content-Type":"application/json"},
-  body:body===undefined?undefined:JSON.stringify(body)
+  body:body===undefined?undefined:JSON.stringify(path==="/api/cloud-save"&&method==="PUT"?{...body,data:encodeSave(body.data)}:body)
  });
  const json=await response.json().catch(()=>({error:"Invalid server response."}));
  if(!response.ok){
@@ -147,7 +148,7 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
    const {restoreLocalAccountBackup}=await import("./localAccountRestore.js");
    const result=await restoreLocalAccountBackup(storage,{saveKey:guestSaveKey,accountBackupKey,savedAtKey:accountBackupKey+"-saved-at",currentSave:latestSave.current,expectedAccountRaw,expectedDeviceRaw:saveGuard.expectedRaw()});
    if(!result)return false;
-   const currentAccepted=saveGuard.acceptRaw(JSON.stringify(result.restored));
+   const currentAccepted=saveGuard.acceptSave(result.restored);
    setDeviceSaveConflict(!currentAccepted);
    if(!currentAccepted)setError("The backup was restored, but a newer device save appeared in another tab immediately afterward. Download this tab's progress or reload the latest campaign.");
    setSave(result.restored);setConnected(false);connectedRef.current=false;
@@ -309,7 +310,7 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
   const expectedCurrentRaw=saveGuard.expectedRaw();
   const {commitGuestImport}=await import("./saveTransfer.js");
   await commitGuestImport(browserStorage(),guestSaveKey,restored,{expectedCurrentRaw});
-  if(!saveGuard.acceptRaw(JSON.stringify(restored)))throw new Error("The save was imported, but another tab changed it immediately afterward. Reload the latest campaign before continuing.");
+  if(!saveGuard.acceptSave(restored))throw new Error("The save was imported, but another tab changed it immediately afterward. Reload the latest campaign before continuing.");
   setDeviceSaveConflict(false);return true;
  }
  async function restorePreviousDeviceSave(expectedBackupRaw){

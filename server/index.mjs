@@ -1,3 +1,4 @@
+import {persistCloudSave as storeCloudSave} from "./cloud-save-store.mjs";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -11,7 +12,7 @@ import {cloudStorageCapabilities} from "./cloud-recovery.mjs";
 import {
  validUsername,validPassword,normaliseUsername,newUserId,hashPassword,checkPassword,
  newSessionToken,hashSession,setSessionCookie,clearSessionCookie,tokenFromCookie,
- safeOrigin,validateCloudSave,validateCloudSaveVersionTransition,parseJsonPayload,checkSaveRevision,rateLimit,SESSION_SECONDS,shouldCreateCloudHistoryCheckpoint,ALLOWED_SAVE_VERSION
+ safeOrigin,validateCloudSave,validateCloudSaveVersionTransition,parseJsonPayload,checkSaveRevision,rateLimit,SESSION_SECONDS,ALLOWED_SAVE_VERSION
 } from "./account-core.mjs";
 
 const __dirname=path.dirname(fileURLToPath(import.meta.url));
@@ -105,33 +106,7 @@ async function getAuthenticated(req){
 }
 const publicUser=u=>({id:u.id,username:u.username});
 
-async function persistCloudSave(userId,revision,data,{alwaysArchiveHistory=false}={}){
- const client=await pool.connect();
- try{
-  await client.query("BEGIN");
-  let saved;
-  if(revision===0){
-   saved=await client.query("INSERT INTO pb_saves(user_id,save_data,revision) VALUES($1,$2::jsonb,1) ON CONFLICT(user_id) DO NOTHING RETURNING revision,updated_at",[userId,JSON.stringify(data)]);
-  }else{
-   const before=await client.query("SELECT revision,save_data FROM pb_saves WHERE user_id=$1 FOR UPDATE",[userId]);
-   if(!before.rowCount||before.rows[0].revision!==revision){await client.query("ROLLBACK");return null;}
-   if(!alwaysArchiveHistory){
-    const versionProblem=validateCloudSaveVersionTransition(before.rows[0].save_data,data);
-    if(versionProblem){await client.query("ROLLBACK");return {blocked:true,message:versionProblem};}
-   }
-   saved=await client.query("UPDATE pb_saves SET save_data=$3::jsonb,revision=revision+1,updated_at=now() WHERE user_id=$1 AND revision=$2 RETURNING revision,updated_at",[userId,revision,JSON.stringify(data)]);
-   if(saved.rowCount){
-    const latestHistory=alwaysArchiveHistory?null:await client.query("SELECT saved_at FROM pb_save_history WHERE user_id=$1 ORDER BY revision DESC LIMIT 1",[userId]);
-    if(alwaysArchiveHistory||shouldCreateCloudHistoryCheckpoint(latestHistory.rows[0]?.saved_at)){
-     await client.query("INSERT INTO pb_save_history(user_id,revision,save_data) VALUES($1,$2,$3::jsonb) ON CONFLICT DO NOTHING",[userId,revision,JSON.stringify(before.rows[0].save_data)]);
-     await client.query("DELETE FROM pb_save_history WHERE user_id=$1 AND revision NOT IN (SELECT revision FROM pb_save_history WHERE user_id=$1 ORDER BY revision DESC LIMIT 10)",[userId]);
-    }
-   }
-  }
-  await client.query("COMMIT");return saved.rows[0]||null;
- }catch(error){await client.query("ROLLBACK").catch(()=>{});throw error;}
- finally{client.release();}
-}
+function persistCloudSave(...args){return storeCloudSave(pool,...args);}
 
 async function handleApi(req,res,pathname){
  if(pathname==="/api/health"&&req.method==="GET"){

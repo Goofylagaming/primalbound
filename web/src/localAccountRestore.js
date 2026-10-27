@@ -1,3 +1,4 @@
+import {serializeSave} from "./saveEncoding.js";
 import {commitGuestImport,inspectSaveImport} from "./saveTransfer.js";
 import {preserveDeviceSave} from "./cloudRecovery.js";
 import {withDeviceSaveLock} from "./deviceSaveGuard.js";
@@ -10,7 +11,7 @@ export async function commitLocalAccountBackupRestore(storage,saveKey,restored,c
    if((storage.getItem(saveKey)??null)!==expectedDeviceRaw)throw new Error("The device save changed while this recovery was open. Review the current campaign and try again.");
   }catch(error){throw new Error(error.message||"Browser storage could not recheck the current save copies.");}
   preserveDeviceSave(storage,saveKey,currentSave);
-  return commitGuestImport(storage,saveKey,restored,{expectedCurrentRaw:JSON.stringify(currentSave),lockHeld:true});
+  return commitGuestImport(storage,saveKey,restored,{expectedCurrentRaw:serializeSave(currentSave),lockHeld:true});
  },locks);
 }
 

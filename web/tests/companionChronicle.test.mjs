@@ -1,4 +1,4 @@
-import {REGIONAL_IDS,REGIONAL_STEP_CAP} from '../src/regionalConditionState.js';
+import {identityCapacityFixture} from '../scripts/lib/identity-capacity.mjs';
 import {SAVE_FORMAT_VERSION} from '../src/saveVersion.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -71,14 +71,10 @@ test('Ancient honours wait for collection and keep downed participants from the 
  s={...s,active:['spino'],formation:['spino']};const result=collectAncientHunt(s,run.id,now);assert.equal(result.ok,true);assert.equal(result.save.companionChronicle.records.rex.ancients,1);assert.equal(result.save.companionChronicle.records.spino,undefined);assert.ok(earnedAccolades(result.save.companionChronicle.records.tri).some(a=>a.id==='ancient-witness'));assert.equal(collectAncientHunt(result.save,run.id,now).ok,false);
 });
 
-test('a fully populated individual ledger fits the unchanged cloud budget and retains distinct offspring',()=>{
- let s=trained();s.dinos=s.dinos.map(d=>({...d,owned:true}));const bred=breedEgg(s,'rex','raptor',species,now,()=>.3),egg=bred.save.hatchery.eggs[0],hatched=hatchEgg(bred.save,egg.id,species,egg.readyAt);assert.equal(hatched.ok,true);s=hatched.save;const template=s.dinos.find(d=>d.id.startsWith('bred-'));s.dinos=s.dinos.filter(d=>!d.id.startsWith('bred-'));
- for(let i=0;i<20;i++)s.dinos.push({...template,id:'bred-'+i.toString(16).padStart(32,'0'),name:'Distinct Companion '+i});
- for(const d of s.dinos){for(const kind of ['campaign','sweeps','missions','routes','dungeons','ancients','trials','frontier','titans'])s=recordCompanionDeed(s,{kind,sourceId:d.id+'-'+kind,target:'A'.repeat(100),crew:[d.id],amount:10,at:now});}
- s.companionChronicle.records=Object.fromEntries(s.dinos.map(d=>[d.id,{since:now,campaign:DEED_CAP,guardians:DEED_CAP,sweeps:DEED_CAP,missions:DEED_CAP,routes:DEED_CAP,dungeons:DEED_CAP,ancients:DEED_CAP,trials:DEED_CAP,frontier:DEED_CAP,titans:DEED_CAP,title:'guardian-veteran',builds:Array.from({length:3},(_,slot)=>({slot,name:'龍'.repeat(24),ranks:[5,5,0]}))}]));
- s.regionalConditions={version:1,steps:Object.fromEntries(REGIONAL_IDS.map(id=>[id,REGIONAL_STEP_CAP]))};
- s.trophyHall={display:Array.from({length:6},(_,i)=>'unknown:'+String(i)+'x'.repeat(91))};
- const loaded=restore(JSON.parse(JSON.stringify(s)),now);assert.equal(Object.keys(loaded.companionChronicle.records).length,s.dinos.length);assert.equal(loaded.companionChronicle.recent.length,40);assert.ok(Object.values(loaded.companionChronicle.records).every(record=>record.builds.length===3&&record.builds.every(build=>build.name==='龍'.repeat(24))));assert.equal(validateCloudSave(loaded),null);assert.ok(Buffer.byteLength(JSON.stringify(loaded))<MAX_SAVE_BYTES);
+test('a fully populated individual ledger fits the unchanged cloud budget and retains distinct offspring',t=>{
+ const {raw:s,loaded}=identityCapacityFixture(now);
+ assert.equal(Object.keys(loaded.companionChronicle.records).length,s.dinos.length);assert.equal(loaded.inventory.items.length,180);assert.equal(Object.keys(loaded.researchArchive.fossils).length,166);assert.equal(loaded.equipmentBuilds.builds.length,5);assert.deepEqual(loaded.equipmentBuilds,s.equipmentBuilds);assert.equal(loaded.companionChronicle.recent.length,40);assert.ok(Object.values(loaded.companionChronicle.records).every(record=>record.builds.length===3&&record.builds.every(build=>build.name==='龍'.repeat(24))));assert.equal(validateCloudSave(loaded),null);assert.ok(Buffer.byteLength(JSON.stringify(loaded))<MAX_SAVE_BYTES);
+ t.diagnostic(JSON.stringify({capacityBytes:Buffer.byteLength(JSON.stringify(loaded)),limit:MAX_SAVE_BYTES,individuals:loaded.dinos.length,items:loaded.inventory.items.length,fossilSpecies:Object.keys(loaded.researchArchive.fossils).length}));
 });
 
 test('the Frontier controller credits its battle crew after the selected pack changes',()=>{

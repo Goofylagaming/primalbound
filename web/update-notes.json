@@ -25,5 +25,5 @@
     "Retirement frees no nursery space and grants no rewards. Existing eggs and family records remain; new hatchlings start available.",
     "Updated saves compact behaviour data to make room for retirement. Existing behaviours and original recovery copies stay protected."
   ],
-  "gameplay_manifest_sha256": "9355c8f8c57bd396e7664d7e836a7a7f2fd4dc660494298aa1506a80c96a2b88"
+  "gameplay_manifest_sha256": "5352cbf627d9aa09f35c5afa5d41894bbd747df8cd55c1f0765713c9b6292b30"
 }

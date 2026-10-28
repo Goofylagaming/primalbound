@@ -16,7 +16,8 @@ Tyrannosaurus is already represented by the licensed, rigged M36.5 Mini Rex. Its
 4. Confirm each encounter keeps the original stage's HP, hit damage, first-clear/replay rewards and progression. Existing IDs remain `stage_<n>`; no new reward wallet or species inventory is created.
 5. Re-open a prior M36.5 profile and save normally. Confirm Coins/Bones, items, equipment, stage progress, companions, levels, villages, facilities, fossils, jobs and preferences have not changed. Export a JSON backup before substantial playtesting.
 6. Ensure both new and legacy checksummed save envelopes validate, while modified/tampered payloads are rejected. Repeat after a JSON write/read roundtrip and check history/backup rotation.
-7. Verify 2026-era The Isle derived PSKs are not present in the source, public ZIP or executable.
+7. Pause at 1280×720 and 1600×900. Confirm Load checkpoint and keyboard-help text appear inside the scrollable pause menu without vertical letter wrapping or overlaying the gameplay. Check that Account & Save Recovery remains reachable at the bottom.
+8. Verify 2026-era The Isle derived PSKs are not present in the source, public ZIP or executable.
 
 ## Provenance / limitations
 

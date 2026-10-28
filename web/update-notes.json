@@ -23,7 +23,8 @@
     "Retired companions remain owned and visible with a Retired filter. Saved packs keep their members but require a return before deployment.",
     "Active, assigned and resting parents cannot retire. Retired companions cannot fight, practise, breed or join assignments until returned.",
     "Retirement frees no nursery space and grants no rewards. Existing eggs and family records remain; new hatchlings start available.",
-    "Updated saves compact behaviour data to make room for retirement. Existing behaviours and original recovery copies stay protected."
+    "Updated saves compact behaviour data to make room for retirement. Existing behaviours and original recovery copies stay protected.",
+    "Closing a companion record returns keyboard focus to the collection when its original card is no longer visible."
   ],
-  "gameplay_manifest_sha256": "5352cbf627d9aa09f35c5afa5d41894bbd747df8cd55c1f0765713c9b6292b30"
+  "gameplay_manifest_sha256": "58a4497c95ddf0653fbd2801f1c83a98f74088b685e1ea6e58693c36e63d4cbd"
 }

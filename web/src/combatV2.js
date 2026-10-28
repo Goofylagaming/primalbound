@@ -1,5 +1,5 @@
 import {savedBehaviour} from './behaviourState.js';
-import {behaviourDamageMultiplier,behaviourHealingTarget} from './companionBehaviours.js';
+import {combatSpecialisationReason,behaviourIncomingMultiplier,behaviourOutgoingMultiplier,behaviourHealingMultiplier,behaviourHealingTarget} from './companionBehaviours.js';
 import {ancientCombatContext,ancientSignature} from './ancientCombat.js';
 import {missionAwayIds,missionPartyConflict} from "./missionState.js";
 /**
@@ -47,6 +47,7 @@ export function formationSynergyFor(units){
  return null;
 }
 export function createBattle(encounter,party,save){
+ if(party?.some(d=>combatSpecialisationReason(d)))throw Error('This pack contains an ineligible companion specialisation.');
  if(party?.some(d=>d.retired))throw Error('Return retired companions before entering combat or practice.');
  if(party?.some(d=>missionAwayIds(save).has(d.id)))throw Error("An assigned companion must return from its Sanctuary Mission first.");
  if(!encounter||!party?.length)throw Error("Select an eligible dinosaur pack to enter battle.");
@@ -108,7 +109,7 @@ export function advanceBattle(combat,encounter,random=Math.random){
   const openingAttack=turn===0?(u.positionBonus?.openingAttack||0):0;
   const weakenedAttack=u.positionBonus?.woundedAttack&&enemyHP/combat.enemyMax<=.5?u.positionBonus.woundedAttack:0;
   const rallyBuff=units.some(support=>support.hp>0&&support.position==="centre"&&support.role==="Support"&&support.skill==="rally"&&(abilityEffect(support.skill,turn,enemyHP/combat.enemyMax).bonus||0)>0)?.04:0;
-  const dealt=Math.max(1,integer((u.attack*(1+(effect.bonus||0)+attackBonus+formationAttackBonus+rallyBuff+openingAttack+weakenedAttack+setEffect.bonus+riposteBonus+(u.ancientRelic==='ash'&&combat.telegraph?.08:0)+(u.ancientRelic==='rift'&&combat.bossPhase==='ENRAGED'?.06:0))*roll+(effect.dot||0)+setEffect.venom)*(camouflage?.64:carapace?.8:1)*ancientContext.outgoing*behaviourDamageMultiplier(u.behaviour)));
+  const dealt=Math.max(1,integer((u.attack*(1+(effect.bonus||0)+attackBonus+formationAttackBonus+rallyBuff+openingAttack+weakenedAttack+setEffect.bonus+riposteBonus+(u.ancientRelic==='ash'&&combat.telegraph?.08:0)+(u.ancientRelic==='rift'&&combat.bossPhase==='ENRAGED'?.06:0))*roll+(effect.dot||0)+setEffect.venom)*(camouflage?.64:carapace?.8:1)*ancientContext.outgoing*behaviourOutgoingMultiplier(u,enemyHP/combat.enemyMax)));
   enemyHP=Math.max(0,enemyHP-dealt);
   damage+=dealt;
   const useAbility=Boolean(effect.stun||effect.heal||(effect.bonus||0)>.19||(effect.dot||0)>0||(turn%3===0&&["guard","rally","thorns","dodge","regen"].includes(u.skill)));
@@ -119,7 +120,7 @@ export function advanceBattle(combat,encounter,random=Math.random){
   const healing=integer(baseHealing*(1+(u.positionBonus?.healing||0))*(encounter?.primeTrial&&combat.primeMastery==='mender'?1.2:1));
   if(healing>0){
    const target=behaviourHealingTarget(u,units);
-   if(target){const actual=Math.min(healing,target.max-target.hp);target.hp+=actual;heal+=actual;if(actual>0)log.push(u.name+" healed "+target.name+" for "+integer(actual)+(setEffect.heal?" · LIFEBLOOM":""));}
+   if(target){const actual=Math.min(integer(healing*behaviourHealingMultiplier(u,target)),target.max-target.hp);target.hp+=actual;heal+=actual;if(actual>0)log.push(u.name+" healed "+target.name+" for "+integer(actual)+(setEffect.heal?" · LIFEBLOOM":""));}
   }
  }
  const hpRatio=enemyHP/combat.enemyMax;
@@ -156,7 +157,7 @@ export function advanceBattle(combat,encounter,random=Math.random){
    const masteryMitigation=primeMasteryMitigation(combat,encounter,units,signatureStrike);
    const defender=units.find(u=>u.hp>0&&u.position==="centre"&&u.role==="Defender"),adjacentGuard=defender&&target.position!=="centre"?(defender.positionBonus?.adjacentDefence||0):0;
    const formationGuard=Math.min(.2,(target.positionBonus?.incoming||0)+adjacentGuard);
-   const dealt=Math.max(1,integer(requested*ancientContext.incoming*(target.ancientRelic==='tidal'&&target.hp/target.max<.4?.9:1)*(1-defence*(1-defencePierce))*(1-Math.min(.45,(effect.guard||0)*(1-guardPierce)))*(1-formationGuard)*role*setIncomingMultiplier(target.setBonus?.proc)*masteryMitigation*behaviourDamageMultiplier(target.behaviour)));
+   const dealt=Math.max(1,integer(requested*ancientContext.incoming*(target.ancientRelic==='tidal'&&target.hp/target.max<.4?.9:1)*(1-defence*(1-defencePierce))*(1-Math.min(.45,(effect.guard||0)*(1-guardPierce)))*(1-formationGuard)*role*setIncomingMultiplier(target.setBonus?.proc)*masteryMitigation*behaviourIncomingMultiplier(target)));
    const hit=Math.min(target.hp,dealt);target.hp-=hit;reply+=hit;
    return hit;
   };
@@ -203,7 +204,7 @@ export function advanceBattle(combat,encounter,random=Math.random){
    const targets=living();
    const hurt=(u,requested)=>{
     const masteryMitigation=primeMasteryMitigation(combat,encounter,units,false);
-    const applied=Math.min(u.hp,Math.max(1,integer(requested*(u.ancientRelic==='tidal'&&u.hp/u.max<.4?.9:1)*setIncomingMultiplier(u.setBonus?.proc)*(mutationPhase==="ENRAGED"?1.32:mutationPhase==="FRACTURED"?1.12:1)*masteryMitigation*behaviourDamageMultiplier(u.behaviour))));
+    const applied=Math.min(u.hp,Math.max(1,integer(requested*(u.ancientRelic==='tidal'&&u.hp/u.max<.4?.9:1)*setIncomingMultiplier(u.setBonus?.proc)*(mutationPhase==="ENRAGED"?1.32:mutationPhase==="FRACTURED"?1.12:1)*masteryMitigation*behaviourIncomingMultiplier(u))));
     u.hp-=applied;reply+=applied;
     return applied;
    };
@@ -232,7 +233,7 @@ export function advanceBattle(combat,encounter,random=Math.random){
    let hazardDamage=0;
    for(const target of living()){
     const masteryMitigation=primeMasteryMitigation(combat,encounter,units,false);
-    const hit=Math.min(target.hp,Math.max(1,integer(target.max*.035*(target.ancientRelic==='tidal'&&target.hp/target.max<.4?.9:1)*setIncomingMultiplier(target.setBonus?.proc)*masteryMitigation*behaviourDamageMultiplier(target.behaviour))));
+    const hit=Math.min(target.hp,Math.max(1,integer(target.max*.035*(target.ancientRelic==='tidal'&&target.hp/target.max<.4?.9:1)*setIncomingMultiplier(target.setBonus?.proc)*masteryMitigation*behaviourIncomingMultiplier(target))));
     target.hp-=hit;reply+=hit;hazardDamage+=hit;
    }
    groundHazardTurns--;

@@ -1,5 +1,5 @@
 {
-  "title": "Pack Identity & Reversible Companion Retirement — W41.4",
+  "title": "Pack Identity & Role Specialisations — W41.5",
   "notes": [
     "Companions build Pack Bonds from shared first campaign clears and fully collected operations, dungeons and victorious Ancient Hunts.",
     "Familiar, Trusted and Bonded ranks at 3, 10 and 25 shared ventures add 1, 2 or 3 rare-specimen points on ordinary operations; final chance stays capped at 42%.",
@@ -24,7 +24,11 @@
     "Active, assigned and resting parents cannot retire. Retired companions cannot fight, practise, breed or join assignments until returned.",
     "Retirement frees no nursery space and grants no rewards. Existing eggs and family records remain; new hatchlings start available.",
     "Updated saves compact behaviour data to make room for retirement. Existing behaviours and original recovery copies stay protected.",
-    "Closing a companion record returns keyboard focus to the collection when its original card is no longer visible."
+    "Closing a companion record returns keyboard focus to the collection when its original card is no longer visible.",
+    "Train a role specialisation at 25% natural Growth: Sentinel for guard roles, Finisher for hunting roles, or Triage for support roles.",
+    "Specialisations share the existing behaviour slot and are free to switch after review. They add no base stats, Growth cap or inherited advantages.",
+    "Sentinel takes 10% less damage in Frontline but deals 5% less. Finisher deals 12% more at 35% enemy Health or less, but 5% less above it.",
+    "Triage improves existing healing by 15% below half Health, but reduces it by 10% otherwise. It grants no new healing or revival."
   ],
-  "gameplay_manifest_sha256": "58a4497c95ddf0653fbd2801f1c83a98f74088b685e1ea6e58693c36e63d4cbd"
+  "gameplay_manifest_sha256": "ae6276e17bfd01f7d4372512029669a8f2b7fc6aae8f871ed078e428e6f627a5"
 }

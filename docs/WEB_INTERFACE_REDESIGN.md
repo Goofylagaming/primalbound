@@ -1,0 +1,31 @@
+# Whole-Web interface redesign — private W42 batch
+
+User direction: adapt the spatial clarity of the supplied Melvor Idle 2 reference across the whole Web interface, beginning with crafting and gathering. Use original Primalbound identity and assets. This is an implementation checkpoint, not completion of the whole redesign or release approval.
+
+## Implemented first pass
+
+- Shared compact, named navigation rail and resource/header surfaces on every route; mobile drawer retains focus trap, Escape and focus return.
+- Crafting collections, browser, selected detail and active orders as distinct columns; responsive stacking.
+- Real rarity and Ancient blueprint collections, counts from the canonical recipe book. No invented campaign tier unlocks.
+- Gathering choices, selected preview and actual worker separated. Real cycle progress and ready rewards, manual collection, existing one-worker/eight-hour cap.
+- Skill XP header, expandable mastery and plot management. Full existing recipe review, source planner, quantities, tracking, queue/refund controls preserved.
+- No save schema, prices, rewards, progression or action-engine changes.
+
+## Whole-interface migration still required
+
+The shared shell alone does not complete these screens. Each must receive appropriate browsing/selection/activity structure and visual/interaction verification before claiming the full redesign delivered:
+
+- Outpost overview, Expedition and battle results
+- Operations, Training Grounds, Dungeons and Titan Hunts
+- Sanctuary, Creature Codex and individual records
+- Growth/Prime, Armoury, Hatchery and Talents
+- Expedition Journal, Field Contracts and Resource Guide
+- Gene Traits, DNA Lab and Prime Forge
+- Legacy & Saves, recovery/conflict dialogs and account/cloud panels
+- Facilities and homestead plot management expanded states
+
+## Verification contract
+
+Test fresh/locked, progressed, full storage, ready and active work at desktop/laptop/phone sizes; real callback transactions, stale reviews, manual collection, cancellation refunds, keyboard/focus and overflow. Synthetic fixtures must remain clearly identified. Check every migrated route and its primary actions, not only screenshots or shared CSS. Keep startup JS <=450,000 bytes, normal notes fingerprint/build checks and all inherited gameplay/cloud tests. Retain save format29 and compatible API-before-client deployment sequencing.
+
+No release, merge to auto-deploy branches or HerbyBot announcement is authorised by this work. PR103 and other private candidate holds remain.

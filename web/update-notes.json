@@ -1,5 +1,5 @@
 {
-  "title": "Pack Identity, Training & Hybrid DNA Plans — W41.13",
+  "title": "Outpost Workbenches & Pack Plans — W42",
   "notes": [
     "Companions build Pack Bonds from shared first campaign clears and fully collected operations, dungeons and victorious Ancient Hunts.",
     "Familiar, Trusted and Bonded ranks at 3, 10 and 25 shared ventures add 1, 2 or 3 rare-specimen points on ordinary operations; final chance stays capped at 42%.",
@@ -57,7 +57,15 @@
     "Compare funding gaps without spending or reserving resources. Plans update with your companion and balances; existing training controls stay unchanged.",
     "Recruiting checks your current roster and Bones before charging, preventing repeated or queued requests from spending twice.",
     "Hybrid blueprints now list their exact mutant guardian DNA sources by tier, with short pages instead of one long stage list.",
-    "DNA plans distinguish recoverable cleared sources, already recovered stages and future first clears. Existing costs and unlock rules stay unchanged."
+    "DNA plans distinguish recoverable cleared sources, already recovered stages and future first clears. Existing costs and unlock rules stay unchanged.",
+    "Homestead crafting separates recipe collections, browsing, selected recipe details and active orders into a responsive workbench.",
+    "Equipment collections show real unlocked counts by rarity or Ancient blueprint. Crafting levels, cleared stages and blueprints still control access.",
+    "Gathering separates location previews from your current worker, with active cycle progress, ready supplies and manual collection.",
+    "Browsing gathering locations never reassigns the worker. The existing single-worker and eight-hour storage rules remain.",
+    "Work orders show the actual queued recipe and batch progress even while you preview another item.",
+    "Existing 1×, 5× and 10× crafting reviews, queue-slot unlocks and cancellation refunds remain in place.",
+    "A compact named activity rail and forest-and-bronze panels update shared Web navigation. Phones retain the drawer and stacked workbench.",
+    "Skill XP appears beside the workspace. Homestead plots and full mastery details remain available in expandable sections below."
   ],
-  "gameplay_manifest_sha256": "86654d09e9b2cc1a17a3d924b37084095dd9c089e9f489459935e15f2d1373f1"
+  "gameplay_manifest_sha256": "ba732601ee0feebeaac562f29a106f0503e8ece561714d455ca4ea6441ddf01f"
 }

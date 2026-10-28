@@ -58,7 +58,7 @@ export function OutpostSidebar({tab,save,now,open,onClose,onNavigate}) {
    <nav className="op-nav" aria-label="Game activities">{OUTPOST_NAV.map(group=><section key={group.label}><h2>{group.label}</h2>{group.items.map(([id,label,icon])=>{
     const Icon=icons[icon];
     const badge=id==='roster'?missionSummary(save,now).ready.length:id==='journal'?journeyView(save).ready.length:id==='contracts'?weeklyView(save,now).ready:id==='hatchery'?view.readyEggs:id==='legacy'?view.readyContracts:null;
-    return <button type="button" key={id} aria-label={label} className={tab===id?'is-active':''} aria-current={tab===id?'page':undefined} onClick={()=>onNavigate(id)}><Icon size={17}/><span>{label}</span>{badge>0?<b className="op-nav-badge" title="Ready to claim">{badge}</b>:id==='camp'?<i className="op-live-dot" aria-label="Gathering active"/>:null}</button>;
+    return <button type="button" key={id} aria-label={label} title={label} className={tab===id?'is-active':''} aria-current={tab===id?'page':undefined} onClick={()=>onNavigate(id)}><Icon size={17}/><span>{label}</span>{badge>0?<b className="op-nav-badge" title="Ready to claim">{badge}</b>:id==='camp'?<i className="op-live-dot" aria-label="Gathering active"/>:null}</button>;
    })}</section>)}</nav>
    <button className="op-side-activity" onClick={()=>onNavigate('camp')}><span className="op-kicker"><i className="op-live-dot"/> GATHERING ACTIVE</span><strong><Pickaxe size={16}/>{view.job.name}</strong><small>{view.supplies.capReached?'Storage full · collect supplies':view.job.rate+' · up to 8h offline'}</small><Meter value={view.cycle} label="Current gathering cycle"/></button>
    <div className="op-sidebar-footer">EXPEDITION OUTPOST <span>UI 01</span></div>

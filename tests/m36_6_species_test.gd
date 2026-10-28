@@ -104,6 +104,18 @@ func run() -> void:
 		check(save.write_profile(id, payload, save_path), "Next profile save works and retains the backup: " + save.last_error)
 		check(not save.history(id, save_path).is_empty(), "Earlier valid save remains available as recovery history")
 
+	# Validate old and new checksum formats with a JSON-roundtrip payload.
+	var normalized_variant: Variant = JSON.parse_string(M36Save.payload_json(payload))
+	check(normalized_variant is Dictionary, "Normalized World payload remains valid JSON")
+	if normalized_variant is Dictionary:
+		var normalized: Dictionary = normalized_variant
+		check(M36Save.payload_checksum(payload) == M36Save.payload_checksum(normalized), "Save checksum is stable after JSON roundtrip")
+		var legacy_envelope := M36Save.envelope(id, 1, normalized)
+		legacy_envelope.payload_sha256 = M36Save.legacy_payload_checksum(normalized)
+		check(M36Save.valid_envelope(legacy_envelope, id), "Legacy verified World backup hash is still accepted")
+		legacy_envelope.payload_sha256 = "0".repeat(64)
+		check(not M36Save.valid_envelope(legacy_envelope, id), "Invalid checksum remains rejected after compatibility fix")
+
 	M24Music.stop_for_exit()
 	world.queue_free()
 	await get_tree().process_frame

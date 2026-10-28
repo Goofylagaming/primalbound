@@ -200,7 +200,8 @@ def main() -> int:
         except OSError as exc:
             print(f"FAIL {name}: {exc}", flush=True)
             return 1
-        if marker and result.returncode == 3221225477 and marker in result.stdout and "SCRIPT ERROR:" not in result.stdout and "FAIL:" not in result.stdout:
+        # Shutdown is the behavior under test here: never retry a crashed exit.
+        if name != "m36-7-exit" and marker and result.returncode == 3221225477 and marker in result.stdout and "SCRIPT ERROR:" not in result.stdout and "FAIL:" not in result.stdout:
             for attempt in range(1, 7):
                 (report / (name + f".shutdown-retry-{attempt}.log")).write_text(result.stdout, encoding="utf-8")
                 try:

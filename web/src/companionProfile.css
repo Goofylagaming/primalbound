@@ -2,3 +2,5 @@
 @media(max-width:850px){.cp-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.cp-accolades{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.cp-panel{padding:16px}.cp-identity{grid-template-columns:1fr}.cp-identity>.portrait{max-height:180px}.cp-panel header,.cp-history li{flex-direction:column}.cp-accolades{grid-template-columns:1fr}.cp-panel h2{font-size:24px}}
 
 .cp-title{display:block;color:#dfcf8d;margin:8px 0;font-size:11px}
+
+.cp-behaviour{margin:24px 0;padding:16px;border:1px solid #638357;border-radius:8px}.cp-behaviour label{display:grid;gap:8px}.cp-behaviour select{max-width:100%;min-height:44px}.cp-behaviour-review{margin-top:16px;padding:14px;background:#213827;border-radius:8px}.cp-behaviour-review button{margin:6px;min-height:44px}

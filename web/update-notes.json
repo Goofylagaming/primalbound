@@ -1,5 +1,5 @@
 {
-  "title": "Partners in the Field — W41",
+  "title": "Pack Bonds & Trained Behaviours — W41.1",
   "notes": [
     "Companions build Pack Bonds from shared first campaign clears and fully collected operations, dungeons and victorious Ancient Hunts.",
     "Familiar, Trusted and Bonded ranks at 3, 10 and 25 shared ventures add 1, 2 or 3 rare-specimen points on ordinary operations; final chance stays capped at 42%.",
@@ -7,7 +7,11 @@
     "Companion records show exact individual partners, next-rank progress and active or reserve filters. Formation controls show your current pack’s Bonds.",
     "Dispatch freezes the contributing pair and discovery bonus. Later bonding keeps held terms; rejected collections grant no new shared ventures.",
     "Existing saves gain no invented past Bonds. Original recovery copies and cloud upgrade history remain available when updating the save format.",
-    "Update verification now checks the reviewed asset fingerprint instead of an old file-count limit, while retaining feature, portrait and cloud checks."
+    "Update verification now checks the reviewed asset fingerprint instead of an old file-count limit, while retaining feature, portrait and cloud checks.",
+    "Freely train each companion as Instinctive, Bold, Watchful or Nurturing in their profile, with review and confirmation before changing.",
+    "Bold deals and takes 5% more damage; Watchful deals and takes 5% less. Nurturing directs existing healing to the ally missing the most Health.",
+    "Behaviour choices stay with exact individuals and appear in battle. Hatchlings start Instinctive; existing companions keep their original instincts.",
+    "Close battles and collect a companion’s held assignments before changing behaviour. Practice uses the same choices; held parties keep their snapshots."
   ],
-  "gameplay_manifest_sha256": "2529153a17c15977ece9965dedbe94553329bb7dbe79ac23fc6163d235715b0b"
+  "gameplay_manifest_sha256": "e70a29f849f1947b5047dc8a91e769c8eea24d30b5ec28fd8bf8a20486479e7a"
 }

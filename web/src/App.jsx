@@ -176,10 +176,8 @@ export default function App(){
   return true;
  }
  async function updateCompanionRecord(action){
-  const {renameCompanion,chooseCompanionTitle}=await import("./companionRecordActions.js");
-  const apply=current=>action.type==="rename"?renameCompanion(current,action.id,action.name):action.type==="title"?chooseCompanionTitle(current,action.id,action.title):{ok:false,reason:"Unknown companion action."};
-  const result=apply(dungeonSaveRef.current);if(!result.ok)return result;
-  setSave(previous=>{const changed=apply(previous);return changed.ok?changed.save:previous;});return {ok:true};
+  const api=await import("./companionRecordActions.js");
+  return api.companionRecordAction({action,readSave:()=>dungeonSaveRef.current,readContext:()=>({battleActive:!!currentCombatRef.current,battlePreparing:battleStartLock.current}),setSave});
  }
  function openCompanionFamily(id){if(!dungeonSaveRef.current.dinos.some(d=>d.id===id&&d.owned))return;changeTab("hatchery");setJournalTarget({lineageId:id});}
  async function manageTrophyDisplay(ids,expected){

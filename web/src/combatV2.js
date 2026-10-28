@@ -1,9 +1,11 @@
+import {savedBehaviour} from './behaviourState.js';
+import {behaviourDamageMultiplier,behaviourHealingTarget} from './companionBehaviours.js';
 import {ancientCombatContext,ancientSignature} from './ancientCombat.js';
 import {missionAwayIds,missionPartyConflict} from "./sanctuaryMissions.js";
 /**
  * Primalbound Combat V2: individual dinosaur health, ability turns, team synergy,
  * targeted retaliation, guardian telegraphs and enrage. Combat state is ephemeral:
- * no changes to cloud save formats or equipped dinosaur statistics.
+ * behaviour choices are copied into each battle; base equipment statistics remain unchanged.
  */
 import {speciesForDino,abilityEffect,expeditionAscension} from "./game.js";
 import {bossDifficultyFor,bossMechanicFor} from "./encounterMilestones.js";
@@ -55,7 +57,7 @@ export function createBattle(encounter,party,save){
   const attack=Math.max(1,integer((base.atk*growth.attack*mutations.attack*genes.attack*talents.attack*titanPowerBonus(save.titans)*(1+hatchlingAttackBonus(d))+equipment.attack)*(isPrimeActive(d)?1.35:1)*(1+(save.idle?.claws||0)*.1)*ascension));
   const role=species?.role||"Fighter",position=positions[index];
   return {id:d.id,name:d.name||species?.name||d.id,speciesId:d.speciesId||d.id,role,diet:species?.diet||"Unknown",position,
-   ...(equipment.ancientRelic?{ancientRelic:equipment.ancientRelic}:{}),positionBonus:formationPositionBonus(role,position),skill:species?.skill||"",ability:species?.ability||"Basic Attack",hp:max,max,attack,prime:isPrimeActive(d),talentRegen:talents.regen||0,setBonus:equipmentSetBonuses(d.id,save.inventory)};
+   ...savedBehaviour(d),...(equipment.ancientRelic?{ancientRelic:equipment.ancientRelic}:{}),positionBonus:formationPositionBonus(role,position),skill:species?.skill||"",ability:species?.ability||"Basic Attack",hp:max,max,attack,prime:isPrimeActive(d),talentRegen:talents.regen||0,setBonus:equipmentSetBonuses(d.id,save.inventory)};
  });
  if(!units.length)throw Error("Battle requires at least one recruited dinosaur.");
  const baseDifficulty=bossDifficultyFor(encounter),trial=encounter?.primeTrial,frontier=encounter?.primeFrontier,challenge=trial||frontier||encounter.ancient;
@@ -105,7 +107,7 @@ export function advanceBattle(combat,encounter,random=Math.random){
   const openingAttack=turn===0?(u.positionBonus?.openingAttack||0):0;
   const weakenedAttack=u.positionBonus?.woundedAttack&&enemyHP/combat.enemyMax<=.5?u.positionBonus.woundedAttack:0;
   const rallyBuff=units.some(support=>support.hp>0&&support.position==="centre"&&support.role==="Support"&&support.skill==="rally"&&(abilityEffect(support.skill,turn,enemyHP/combat.enemyMax).bonus||0)>0)?.04:0;
-  const dealt=Math.max(1,integer((u.attack*(1+(effect.bonus||0)+attackBonus+formationAttackBonus+rallyBuff+openingAttack+weakenedAttack+setEffect.bonus+riposteBonus+(u.ancientRelic==='ash'&&combat.telegraph?.08:0)+(u.ancientRelic==='rift'&&combat.bossPhase==='ENRAGED'?.06:0))*roll+(effect.dot||0)+setEffect.venom)*(camouflage?.64:carapace?.8:1)*ancientContext.outgoing));
+  const dealt=Math.max(1,integer((u.attack*(1+(effect.bonus||0)+attackBonus+formationAttackBonus+rallyBuff+openingAttack+weakenedAttack+setEffect.bonus+riposteBonus+(u.ancientRelic==='ash'&&combat.telegraph?.08:0)+(u.ancientRelic==='rift'&&combat.bossPhase==='ENRAGED'?.06:0))*roll+(effect.dot||0)+setEffect.venom)*(camouflage?.64:carapace?.8:1)*ancientContext.outgoing*behaviourDamageMultiplier(u.behaviour)));
   enemyHP=Math.max(0,enemyHP-dealt);
   damage+=dealt;
   const useAbility=Boolean(effect.stun||effect.heal||(effect.bonus||0)>.19||(effect.dot||0)>0||(turn%3===0&&["guard","rally","thorns","dodge","regen"].includes(u.skill)));
@@ -115,8 +117,7 @@ export function advanceBattle(combat,encounter,random=Math.random){
   const baseHealing=(u.ancientRelic==='moss'&&turn%4===3?u.max*.025:0)+setEffect.heal+(effect.heal||0)+(turn%4===3?(u.talentRegen||0):0);
   const healing=integer(baseHealing*(1+(u.positionBonus?.healing||0))*(encounter?.primeTrial&&combat.primeMastery==='mender'?1.2:1));
   if(healing>0){
-   const targets=units.filter(v=>v.hp>0&&v.hp<v.max).sort((a,b)=>a.hp/a.max-b.hp/b.max);
-   const target=targets[0];
+   const target=behaviourHealingTarget(u,units);
    if(target){const actual=Math.min(healing,target.max-target.hp);target.hp+=actual;heal+=actual;if(actual>0)log.push(u.name+" healed "+target.name+" for "+integer(actual)+(setEffect.heal?" · LIFEBLOOM":""));}
   }
  }
@@ -154,7 +155,7 @@ export function advanceBattle(combat,encounter,random=Math.random){
    const masteryMitigation=primeMasteryMitigation(combat,encounter,units,signatureStrike);
    const defender=units.find(u=>u.hp>0&&u.position==="centre"&&u.role==="Defender"),adjacentGuard=defender&&target.position!=="centre"?(defender.positionBonus?.adjacentDefence||0):0;
    const formationGuard=Math.min(.2,(target.positionBonus?.incoming||0)+adjacentGuard);
-   const dealt=Math.max(1,integer(requested*ancientContext.incoming*(target.ancientRelic==='tidal'&&target.hp/target.max<.4?.9:1)*(1-defence*(1-defencePierce))*(1-Math.min(.45,(effect.guard||0)*(1-guardPierce)))*(1-formationGuard)*role*setIncomingMultiplier(target.setBonus?.proc)*masteryMitigation));
+   const dealt=Math.max(1,integer(requested*ancientContext.incoming*(target.ancientRelic==='tidal'&&target.hp/target.max<.4?.9:1)*(1-defence*(1-defencePierce))*(1-Math.min(.45,(effect.guard||0)*(1-guardPierce)))*(1-formationGuard)*role*setIncomingMultiplier(target.setBonus?.proc)*masteryMitigation*behaviourDamageMultiplier(target.behaviour)));
    const hit=Math.min(target.hp,dealt);target.hp-=hit;reply+=hit;
    return hit;
   };
@@ -201,7 +202,7 @@ export function advanceBattle(combat,encounter,random=Math.random){
    const targets=living();
    const hurt=(u,requested)=>{
     const masteryMitigation=primeMasteryMitigation(combat,encounter,units,false);
-    const applied=Math.min(u.hp,Math.max(1,integer(requested*(u.ancientRelic==='tidal'&&u.hp/u.max<.4?.9:1)*setIncomingMultiplier(u.setBonus?.proc)*(mutationPhase==="ENRAGED"?1.32:mutationPhase==="FRACTURED"?1.12:1)*masteryMitigation)));
+    const applied=Math.min(u.hp,Math.max(1,integer(requested*(u.ancientRelic==='tidal'&&u.hp/u.max<.4?.9:1)*setIncomingMultiplier(u.setBonus?.proc)*(mutationPhase==="ENRAGED"?1.32:mutationPhase==="FRACTURED"?1.12:1)*masteryMitigation*behaviourDamageMultiplier(u.behaviour))));
     u.hp-=applied;reply+=applied;
     return applied;
    };
@@ -230,7 +231,7 @@ export function advanceBattle(combat,encounter,random=Math.random){
    let hazardDamage=0;
    for(const target of living()){
     const masteryMitigation=primeMasteryMitigation(combat,encounter,units,false);
-    const hit=Math.min(target.hp,Math.max(1,integer(target.max*.035*(target.ancientRelic==='tidal'&&target.hp/target.max<.4?.9:1)*setIncomingMultiplier(target.setBonus?.proc)*masteryMitigation)));
+    const hit=Math.min(target.hp,Math.max(1,integer(target.max*.035*(target.ancientRelic==='tidal'&&target.hp/target.max<.4?.9:1)*setIncomingMultiplier(target.setBonus?.proc)*masteryMitigation*behaviourDamageMultiplier(target.behaviour))));
     target.hp-=hit;reply+=hit;hazardDamage+=hit;
    }
    groundHazardTurns--;

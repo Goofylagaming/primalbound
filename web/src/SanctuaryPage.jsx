@@ -19,7 +19,7 @@ export default function SanctuaryPage({save,packPower,onTrain,onToggle,onRecruit
  function move(next){setPage(next);listRef.current?.scrollIntoView({block:'start'});listRef.current?.focus({preventScroll:true});}
  return <div className="sanctuary-page"><div className="page-title"><span>THE SANCTUARY · YOUR COMPANIONS</span><h1>Build the pack you need.</h1><p>Find a companion, prepare a team and return to the wilds. Your saved packs travel with your game save.</p></div>
   <div className="stats"><div><b>{view.owned}</b><small>CREATURES OWNED · {species.length} SPECIES</small></div><div><b>{save.active.length}/3</b><small>ACTIVE PARTY</small></div><div><b>{money(packPower)}</b><small>PACK POWER</small></div></div>
-  {profileId&&<CompanionProfile key={profileId} id={profileId} save={save} onAction={onCompanionAction} onClose={()=>setProfileId(null)} onFamily={onFamily} onFavorite={onFavorite} onTalents={onTalents}/> }
+  {profileId&&<CompanionProfile battleActive={battleActive} key={profileId} id={profileId} save={save} onAction={onCompanionAction} onClose={()=>setProfileId(null)} onFamily={onFamily} onFavorite={onFavorite} onTalents={onTalents}/> }
   <SanctuaryMissionsPanel save={save} now={now} onAction={onMissionAction} disabled={battleActive}/>
   <PackPresetsPanel save={save} onAction={onPresetAction} onToggle={onToggle} disabled={battleActive}/>
   <section ref={listRef} className="sanctuary-collection" tabIndex={-1} aria-label="Dinosaur collection"><div className="sc-list-heading"><div><span className="op-kicker">THE LIVING BESTIARY</span><h2>Find your next companion.</h2></div><span><SlidersHorizontal size={16}/>24 creatures per page</span></div>

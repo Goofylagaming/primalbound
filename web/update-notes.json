@@ -1,5 +1,5 @@
 {
-  "title": "Pack Identity & Hatchery Planning — W41.9",
+  "title": "Pack Identity & Collection Navigation — W41.10",
   "notes": [
     "Companions build Pack Bonds from shared first campaign clears and fully collected operations, dungeons and victorious Ancient Hunts.",
     "Familiar, Trusted and Bonded ranks at 3, 10 and 25 shared ventures add 1, 2 or 3 rare-specimen points on ordinary operations; final chance stays capped at 42%.",
@@ -48,7 +48,10 @@
     "Hatching now checks the exact egg and current nursery space after loading. A changed or already-hatched egg cannot produce a false success message.",
     "Each accepted hatch keeps one birth identity and credits the current weekly contract once, even when a save update is replayed.",
     "Saving a hatchling name checks the original individual and name again. Newer training, resources and other progress are preserved.",
-    "Hatching and renaming show pending feedback, block overlapping clicks and restore keyboard focus. A successful hatch brings its new companion into view."
+    "Hatching and renaming show pending feedback, block overlapping clicks and restore keyboard focus. A successful hatch brings its new companion into view.",
+    "Family records now open below the header immediately, without first visiting the Journal. Scrolling adapts to the header’s current height.",
+    "Escape closes family and companion records. Closing a family record returns to its own View Lineage control, or the Hatchery heading for founders.",
+    "Long companion names wrap inside Sanctuary cards, profiles and family records, keeping their controls readable on narrow screens."
   ],
-  "gameplay_manifest_sha256": "31d583f86b9086ff3f87aeefa36183d606ddf9e2662f37845491aba1e3451ecf"
+  "gameplay_manifest_sha256": "6b923d9885dbbab07d0ff5051020aefd9690a587f39973eba578bda0db89e700"
 }

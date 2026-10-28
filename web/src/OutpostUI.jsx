@@ -3,7 +3,7 @@ import {workshopSummary,loadWorkshopGoalSummary} from "./workshopSummary.js";
 import {missionSummary} from "./missionState.js";
 import {JourneySummary} from "./OutpostSummaries.jsx";
 import {journeyView} from "./journey.js";
-import React, {lazy, Suspense, useEffect, useRef, useState} from 'react';
+import React, {lazy, Suspense, useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {LayoutDashboard,Compass,Pickaxe,Castle,Swords,PawPrint,Sprout,Shield,Egg,Star,Dna,FlaskConical,Flame,BookOpen,Menu,X,ChevronRight,ArrowUpRight,ArrowRight,Coins,Zap,Leaf,Mountain,Clock3,Trophy,Check,Backpack,Cloud,CloudOff,MapPin,CalendarDays,Target,Hammer,Gift} from 'lucide-react';
 import {art, biomes, encounters, money, species, speciesForDino} from './game.js';
 import {growthPercent, isPrimeActive} from './growth.js';
@@ -66,6 +66,14 @@ export function OutpostSidebar({tab,save,now,open,onClose,onNavigate}) {
  </>;
 }
 export function OutpostHeader({tab,save,now,cloud,open,onMenu,onNavigate,onExport}) {
+ const header=useRef(null);
+ useLayoutEffect(()=>{
+  const node=header.current,shell=node?.closest('.outpost-shell');if(!node||!shell)return;
+  const measure=()=>shell.style.setProperty('--op-header-clearance',Math.ceil(node.getBoundingClientRect().height+16)+'px');measure();
+  const observer=typeof ResizeObserver==='function'?new ResizeObserver(measure):null;
+  if(observer)observer.observe(node);else window.addEventListener('resize',measure);
+  return()=>{observer?.disconnect();window.removeEventListener('resize',measure);shell.style.removeProperty('--op-header-clearance');};
+ },[]);
  const view=outpostView(save,now);
  const title=OUTPOST_NAV.flatMap(g=>g.items).find(x=>x[0]===tab)?.[1]||'Outpost';
  const resources=[
@@ -76,7 +84,7 @@ export function OutpostHeader({tab,save,now,cloud,open,onMenu,onNavigate,onExpor
   {label:'Stone',value:money(save.idle.stones),Icon:Mountain,to:'resources',tip:'Where to find and spend Stone'},
   {label:'Shards',value:money(save.shards||0),Icon:Dna,to:'resources',tip:'Where to find and spend Mutation Shards'}
  ];
- return <header className="op-top">
+ return <header ref={header} className="op-top">
   <div className="op-top-line"><button className="op-menu-toggle" aria-label="Open navigation" aria-expanded={open} aria-controls="outpost-navigation" onClick={onMenu}><Menu size={22}/></button><div className="op-breadcrumb"><Compass size={17}/><span>Basecamp</span><ChevronRight size={13}/><strong>{title}</strong></div><div className="op-account"><AccountButton cloud={cloud} onExportDevice={onExport}/></div></div>
   <div className="op-resource-bar" aria-label="Player resources">{resources.map(({label,value,Icon,to,tip})=><button key={label} className={'op-resource resource-'+label.toLowerCase()} title={tip} aria-label={`${label}: ${value}. ${tip}`} onClick={()=>onNavigate(to)}><Icon size={19}/><span><small>{label}</small><strong>{value}</strong></span></button>)}</div>
  </header>;

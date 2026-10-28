@@ -1,0 +1,19 @@
+name: Publisher release gates
+on:
+  pull_request:
+    paths: ['scripts/publish_windows.py', 'scripts/release_gate.py', 'scripts/test_publish_windows.py', 'release-plan.json', '.github/workflows/publisher-tests.yml']
+  push:
+    paths: ['scripts/publish_windows.py', 'scripts/release_gate.py', 'scripts/test_publish_windows.py', 'release-plan.json', '.github/workflows/publisher-tests.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s scripts -p test_publish_windows.py -v
+      - name: Validate release plan without publishing
+        run: python -c "import json,sys; sys.path.insert(0,'scripts'); from release_gate import desktop_candidate; desktop_candidate(json.load(open('release-plan.json')))"

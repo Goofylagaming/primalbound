@@ -9,6 +9,7 @@ import re
 import subprocess
 import tempfile
 import zipfile
+from release_gate import desktop_candidate, cadence_reason, verify_handoff
 
 SOURCE = 'Goofylagaming/primalbound'
 DEST = 'Goofylagaming/primalbound-downloads'
@@ -116,44 +117,43 @@ def update_manifest(number, run_id, commit, windows, tag):
 
 
 def main():
+    plan = json.loads((Path(__file__).resolve().parents[1] / 'release-plan.json').read_text(encoding='utf-8'))
+    candidate = desktop_candidate(plan)
+    if candidate is None:
+        print('No Desktop batch has an explicit verified release handoff; no change.')
+        return
     assert os.environ.get('DOWNLOADS_TOKEN'), 'Set DOWNLOADS_TOKEN to a token with Contents write access ONLY to primalbound-downloads'
     source = api(f'repos/{SOURCE}')
     target = api(f'repos/{DEST}', public=True)
     assert source['private'] and not target['private'], 'Unexpected repository visibility'
-    candidates = []
-    for page in range(1, 11):
-        runs = api(f'repos/{SOURCE}/actions/runs?status=success&per_page=100&page={page}')['workflow_runs']
-        for run in runs:
-            number = milestone(run)
-            if number is not None:
-                candidates.append((number, run['id'], run))
-        if len(runs) < 100:
-            break
-    selected = None
-    for number, run_id, run in sorted(candidates, key=lambda item: (version_key(item[0]), item[1]), reverse=True):
-        artifacts = api(f'repos/{SOURCE}/actions/runs/{run_id}/artifacts?per_page=100')['artifacts']
-        available = {a['name']: a for a in artifacts if not a['expired']}
-        win_name = f'PrimalboundWorld-Windows-M{number}'
-        proof_name = f'PrimalboundWorld-M{number}-Verification'
-        if win_name in available and proof_name in available:
-            selected = (number, run_id, run, available, win_name, proof_name)
-            break
-    if not selected:
-        print('No successful full Windows build with verification artifacts is available yet.')
-        return
-    number, run_id, run, available, win_name, proof_name = selected
+    run_id = candidate['run_id']
+    run = api(f'repos/{SOURCE}/actions/runs/{run_id}')
+    number = milestone(run)
+    if number != candidate['milestone'] or run['head_sha'] != candidate['commit']:
+        raise ValueError('Approved run is not the exact successful milestone build')
+    artifacts = api(f'repos/{SOURCE}/actions/runs/{run_id}/artifacts?per_page=100')['artifacts']
+    available = {a['name']: a for a in artifacts if not a['expired']}
+    win_name = f'PrimalboundWorld-Windows-M{number}'
+    proof_name = f'PrimalboundWorld-M{number}-Verification'
+    if win_name not in available or proof_name not in available:
+        raise ValueError('Approved Windows build lacks unexpired verification artifacts')
     releases = api(f'repos/{DEST}/releases?per_page=100', public=True)
     for release in releases:
         match = re.fullmatch(r'm(\d+(?:-\d+)?)-build-(\d+)', release['tag_name'])
         if match and not release['draft'] and (version_key(match[1]), int(match[2])) >= (version_key(number), run_id):
             print('Latest verified build is already published; no change.')
             return
+    deferred = cadence_reason(plan, candidate, releases)
+    if deferred:
+        print(deferred)
+        return
     windows = download(available[win_name], win_name + '.zip')
     verification = download(available[proof_name], proof_name + '.zip')
     validate(windows, verification, number, run['head_sha'])
     readme = api(f'repos/{SOURCE}/contents/README.md?ref={run["head_sha"]}')
     readme_text = base64.b64decode(readme['content']).decode('utf-8')
     patch_notes = release_notes(readme_text, number)
+    verify_handoff(candidate, run, number, patch_notes)
     tag = f'm{number}-build-{run_id}'
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
@@ -170,6 +170,9 @@ def main():
         existing = next((r for r in releases if r['tag_name'] == tag), None)
         if existing is None:
             gh('release', 'create', tag, '--repo', DEST, '--draft', '--title', f'Primalbound World M{display_version(number)} — Windows playtest', '--notes-file', str(notes), public=True)
+        else:
+            assert existing['draft'], 'Do not overwrite a published release'
+            gh('release', 'edit', tag, '--repo', DEST, '--title', f'Primalbound World M{display_version(number)} — Windows playtest', '--notes-file', str(notes), public=True)
         upload_files = [str(root / ASSET), str(root / 'SHA256SUMS.txt')]
         if version_key(number) >= (20, 3):
             upload_files.append(str(root / UPDATE_ASSET))
@@ -180,6 +183,16 @@ def main():
         if version_key(number) >= (20, 3):
             required_assets.add(UPDATE_ASSET)
         assert required_assets <= {a['name'] for a in release['assets']}, 'Missing release assets'
+        # Recheck revocation and cadence immediately before public visibility.
+        latest_plan_file = api(f'repos/{SOURCE}/contents/release-plan.json?ref=main')
+        latest_plan = json.loads(base64.b64decode(latest_plan_file['content']))
+        if desktop_candidate(latest_plan) != candidate:
+            raise ValueError('Release handoff changed during preparation; leave draft private')
+        fresh_releases = api(f'repos/{DEST}/releases?per_page=100', public=True)
+        deferred = cadence_reason(latest_plan, candidate, fresh_releases)
+        if deferred:
+            print(deferred + ' Prepared assets remain in a private draft.')
+            return
         gh('release', 'edit', tag, '--repo', DEST, '--draft=false', '--latest', public=True)
     print(f'Published https://github.com/{DEST}/releases/latest')
 

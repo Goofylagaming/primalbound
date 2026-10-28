@@ -43,6 +43,29 @@ func run() -> void:
 		get_tree().quit(1)
 		return
 
+	# Regression for the screenshot: legacy SettlementHUD controls belong in
+	# the scrolling pause menu, not its narrow viewport sibling.
+	var hud := world.hud as M36HUD
+	var load_button: Button
+	var help_label: Label
+	for button in hud.pause_menu.find_children("*", "Button", true, false):
+		if (button as Button).text == "Load checkpoint [F9]":
+			load_button = button as Button
+	for node in hud.pause_menu.find_children("*", "Label", true, false):
+		if (node as Label).text.contains("mouse wheel zoom"):
+			help_label = node as Label
+	check(is_instance_valid(load_button) and load_button.get_parent() == hud.pause_menu, "Load checkpoint action stays inside scrolling pause menu")
+	check(is_instance_valid(help_label) and help_label.get_parent() == hud.pause_menu, "Keyboard hints stay inside scrolling pause menu")
+	var pause_container := hud.pause_scroll.get_parent() as Control
+	check(pause_container.get_child_count() == 1 and pause_container.get_child(0) == hud.pause_scroll, "Pause viewport has no stray one-pixel-wide UI children")
+	hud.pause_panel.show()
+	await get_tree().process_frame
+	if is_instance_valid(help_label):
+		var help_rect := help_label.get_global_rect()
+		var scroll_rect := hud.pause_scroll.get_global_rect()
+		check(help_rect.size.x > 240.0 and help_rect.position.x >= scroll_rect.position.x - 1.0 and help_rect.end.x <= scroll_rect.end.x + 1.0, "Pause help text occupies a normal readable width")
+	hud.pause_panel.hide()
+
 	var seen: Dictionary = {}
 	var stage_hp_ok := true
 	var stage_damage_ok := true

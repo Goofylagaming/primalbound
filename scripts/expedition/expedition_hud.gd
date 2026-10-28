@@ -19,7 +19,9 @@ func setup(world: Node) -> void:
 		pause_panel.hide()
 		adventure.import_m5()
 	)
-	_button(pause_panel.get_child(0), "Import M5 progress...", func(): import_confirm.popup_centered())
+	# The pause panel now has a scrolling viewport; legacy actions must be
+	# children of pause_menu, never siblings of the ScrollContainer.
+	_button(pause_menu, "Import M5 progress...", func(): import_confirm.popup_centered())
 	target_text.text = "Click move / K companions / Right-drag rotate"
 	set_status("All ten tiers are explorable. TAB: select tier + biome. Combat unlocks in campaign order.")
 	refresh()

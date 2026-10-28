@@ -3,6 +3,7 @@
 - Discover 19 distinct smaller dinosaur species in expedition fights, including Allosaurus, Carnotaurus, Ceratosaurus, Deinosuchus, Triceratops, Stegosaurus, Pteranodon, Gallimimus and more. These are new original, procedural creature silhouettes based on World’s existing species profiles—not meshes extracted from another game.
 - Keep Mini Rex in the fifth encounter of every route and the existing guardians in every tenth. Enemies retain the same stage health, damage, rewards and progression rules; their species appearance and display names are updated.
 - Fixed a World local-save verification issue caused by checksums changing after JSON serialization. New checksums are calculated on the re-readable payload, while existing validated profiles, older recovery copies and cloud save checksums remain supported.
+- Fixed the pause-menu checkpoint and keyboard-help labels appearing as vertical text across the screen. Both controls now scroll with the rest of the menu.
 - Existing campaign schema 330, local profiles, inventory, companions, homestead, currencies, equipment and updater behaviour are unchanged by this update.
 
 Read docs/PLAYTEST_M36_6.md for the species list, original-asset provenance, save compatibility checks, in-game walkthrough and source/packaged Windows verification.

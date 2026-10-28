@@ -128,9 +128,10 @@ export default function App(){
  const staminaNext=staminaNextIn(save.stamina,tick);
  const daily=dailyForNow(save.daily,tick);
  const readyDaily=DAILY_MISSIONS.filter(m=>!daily.claimed.includes(m.id)&&(daily[m.key]||0)>=m.target).length;
+ const [resourceView,setResourceView]=useState("bones");
  const [campView,setCampView]=useState("skills");
  const [journalView,setJournalView]=useState("overview"),[journalFilters,setJournalFilters]=useState({}),[journalTarget,setJournalTarget]=useState(null);
- function changeTab(key){if(key==="milestones"){setJournalView("milestones");key="journal";}setJournalTarget(null);setCampView(key==="facilities"?"facilities":"skills");setTab(key==="facilities"?"camp":key);setMenuOpen(false);window.scrollTo({top:0,behavior:"instant"});}
+ function changeTab(key){if(key.startsWith("resources:")){setResourceView(key.slice(10));key="resources";}if(key==="milestones"){setJournalView("milestones");key="journal";}setJournalTarget(null);setCampView(key==="facilities"?"facilities":"skills");setTab(key==="facilities"?"camp":key);setMenuOpen(false);window.scrollTo({top:0,behavior:"instant"});}
  async function openJournalRecord(target){try{const api=await import("./expeditionJournal.js"),destination=api.resolveJournalDestination(dungeonSaveRef.current,target);if(!destination){showMessage("This record changed. Review the current Journal before continuing.");return;}changeTab(destination.tab);setJournalTarget(destination);if(destination.stage)chooseStage(destination.stage);if(destination.tab==="camp"&&destination.view)setCampView(destination.view);}catch(error){showMessage(error.message||"Unable to open this Journal record. Please try again.");}}
  function openDungeonPractice(id){setTrainingDungeonId(id);setTrainingTrialId(null);changeTab("training");}
  function openTraining(n){setTrainingDungeonId(null);setTrainingStage(n);setTrainingTrialId(null);changeTab("training");}
@@ -601,7 +602,7 @@ export default function App(){
    {tab==="legacy"&&<React.Suspense fallback={null}><DeviceRecoveryCopies saveKey={SAVE_KEY} currentSave={save} cloud={cloud}/></React.Suspense>}
    <ActivityBoundary key={tab} label={tab==="training"?"Training Grounds":tab==="roster"?"Sanctuary":tab==="equipment"?"Armoury":tab==="camp"?"Homestead":tab==="journal"?"Expedition Journal":tab==="contracts"?"Field Contracts":tab==="operations"?"Expedition Operations":tab} onHome={()=>changeTab("overview")} onExport={exportSave}>
    {tab==="overview"&&<OutpostOverview save={save} now={tick} cloud={cloud} party={party} packPower={packPower} onNavigate={changeTab} onContinue={()=>{chooseStage(Math.min(encounters.length,save.stage));changeTab("world");}} onCollect={claimIdle} onRecover={recoverEnergy} onClaimMission={claimMission} onClaimLogin={claimDailyLogin}/>}
-   {tab==="resources"&&<ResourceGuidePage save={save} onNavigate={changeTab}/>}
+   {tab==="resources"&&<ResourceGuidePage save={save} now={tick} selectedId={resourceView} onSelect={setResourceView} onNavigate={changeTab}/>}
    {tab==="operations"&&<React.Suspense fallback={<div role="status" className="toast">Opening expedition operations…</div>}><OperationsPage initialBiomeId={journalTarget?.biomeId} initialTab={journalTarget?.view} initialSpeciesId={journalTarget?.speciesId} initialHuntId={journalTarget?.huntId} initialBranchId={journalTarget?.branchId} onAncientAction={manageAncient} save={save} onDispatch={dispatchFieldOperation} onStartNode={startOperationEncounter} onExtract={extractFieldOperation} onResearch={investResearch} onRegionalResearch={researchRegionalOutlook} onRecover={operations=>setSave(previous=>previous.operations?.active?.nodeStarted?{...previous,operations}:previous)} battleActive={Boolean(combat)||battlePreparing}/></React.Suspense>}
    {typeof window!=="undefined"&&window.location.pathname.startsWith("/primalbound")&&save.stage<=1&&!migrationHidden&&<div className="migration-banner">
     <div><strong>Played Primalbound on the old Render website?</strong><p>Progress is stored per website address. Export your save from the old site, then import it here under Legacy. Your progress has not automatically transferred.</p>

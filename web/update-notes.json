@@ -65,7 +65,9 @@
     "Work orders show the actual queued recipe and batch progress even while you preview another item.",
     "Existing 1×, 5× and 10× crafting reviews, queue-slot unlocks and cancellation refunds remain in place.",
     "A compact named activity rail and forest-and-bronze panels update shared Web navigation. Phones retain the drawer and stacked workbench.",
-    "Skill XP appears beside the workspace. Homestead plots and full mastery details remain available in expandable sections below."
+    "Skill XP appears beside the workspace. Homestead plots and full mastery details remain available in expandable sections below.",
+    "The Resource Guide now has a supply selector and one readable sources-and-uses panel, replacing the long grid of repeated cards.",
+    "Wallet shortcuts open the matching resource guide. Resource browsing never spends or collects supplies; Stamina shows current natural recovery."
   ],
-  "gameplay_manifest_sha256": "ba732601ee0feebeaac562f29a106f0503e8ece561714d455ca4ea6441ddf01f"
+  "gameplay_manifest_sha256": "42a1f85730062f0eca899bbead3340fad084dc4783b45cc7ea9d012566aa646e"
 }

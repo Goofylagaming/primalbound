@@ -6,7 +6,7 @@ import {regionalDispatchResearch,regionalReturnState} from './regionalResearch.j
 import {regionalModifier,settleRegionalCondition} from "./regionalConditions.js";
 import {recordCompanionDeed} from "./companionChronicle.js";
 import {ancientEvidenceAfterExtraction} from './ancientEvidence.js';
-import {missionAwayIds} from "./sanctuaryMissions.js";
+import {missionAwayIds} from "./missionState.js";
 import {freshOperations,normalizeOperations,freshResearchArchive,normalizeResearchArchive} from "./operationState.js";
 import {normalizeChallengeExpeditions} from "./challengeExpeditionState.js";
 import {speciesForDino,biomes as defaultBiomes,encounters as defaultEncounters} from "./game.js";

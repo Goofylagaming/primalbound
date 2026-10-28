@@ -2,7 +2,7 @@ import {recordCompanionDeed} from "./companionChronicle.js";
 import {encounters as campaignEncounters} from "./game.js";
 import {dungeonOf,dungeonFloors} from "./dungeonCatalog.js";
 import {freshDungeons} from "./dungeonRunState.js";
-import {missionPartyConflict,missionAwayIds} from "./sanctuaryMissions.js";
+import {missionPartyConflict,missionAwayIds} from "./missionState.js";
 import {settleStamina,spendStamina} from "./progression.js";
 import {rollDungeonLoot,awardGear,inventoryCapacity,gearDefinition} from "./equipment.js";
 import {createBattle,packSynergies,formationSynergyFor} from "./combatV2.js";

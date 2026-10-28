@@ -1,4 +1,4 @@
-import {dispatchMission,collectMissions,recallMission} from "./sanctuaryMissions.js";
+import {requestMissionAction} from "./missionController.js";
 import ActivityBoundary from "./ActivityBoundary.jsx";
 import Portrait from "./CreaturePortrait.jsx";
 import {observeJourney,claimJourney,pinJourney} from "./journey.js";
@@ -198,16 +198,8 @@ export default function App(){
   if(save.active.includes(id))return;
   toggle(id);
  }
- function manageMission(action){
-  if(combat){showMessage("Close the battle before managing Sanctuary Missions.");return false;}
-  const now=Date.now();
-  const perform=state=>action.type==="dispatch"?dispatchMission(state,action.missionId,action.members,action.expected,species,now):action.type==="collect"?collectMissions(state,action.ids,now):action.type==="recall"?recallMission(state,action.id,action.expected,now):{ok:false,reason:"Unknown mission action."};
-  const result=perform(save);
-  if(!result.ok){showMessage(result.reason);return false;}
-  setSave(previous=>{const next=perform(previous);return next.ok?next.save:previous;});
-  showMessage(action.type==="dispatch"?"Team dispatched. Your active battle party is unchanged.":action.type==="recall"?"Companions recalled safely. No mission rewards were collected.":"Mission supplies collected. Companions are available again.");
-  return true;
- }
+ function manageMission(action){return requestMissionAction({action:{...action,species},readSave:()=>dungeonSaveRef.current,readContext:()=>({battleActive:!!currentCombatRef.current,battlePreparing:battleStartLock.current}),setSave,showMessage});}
+
  function train(id){
   const outcome=trainGrowth(save,id);
   if(!outcome.ok){showMessage(outcome.reason);return;}

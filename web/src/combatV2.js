@@ -1,7 +1,7 @@
 import {savedBehaviour} from './behaviourState.js';
 import {behaviourDamageMultiplier,behaviourHealingTarget} from './companionBehaviours.js';
 import {ancientCombatContext,ancientSignature} from './ancientCombat.js';
-import {missionAwayIds,missionPartyConflict} from "./sanctuaryMissions.js";
+import {missionAwayIds,missionPartyConflict} from "./missionState.js";
 /**
  * Primalbound Combat V2: individual dinosaur health, ability turns, team synergy,
  * targeted retaliation, guardian telegraphs and enrage. Combat state is ephemeral:

@@ -1,5 +1,5 @@
 import {recordCompanionDeed} from "./companionChronicle.js";
-import {missionAwayIds,missionPartyConflict} from "./sanctuaryMissions.js";
+import {missionAwayIds,missionPartyConflict} from "./missionState.js";
 import {hasMutantLootCapacity} from "./equipmentCatalog.js";
 /** Client-side progression for the browser prototype. The eventual multiplayer backend must revalidate rewards. */
 export const STAMINA_CAP=100;

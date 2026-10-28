@@ -4,7 +4,7 @@ import {ANCIENT_HUNTS,ancientHuntOf} from './ancientHuntCatalog.js';
 import {freshAncientHunts} from './ancientHuntState.js';
 import {dungeonCrewSnapshot} from './dungeonRuns.js';
 import {formationOrder} from './packPresets.js';
-import {missionAwayIds} from './sanctuaryMissions.js';
+import {missionAwayIds} from './missionState.js';
 import {settleStamina,spendStamina} from './progression.js';
 import {createBattle} from './combatV2.js';
 export {ANCIENT_HUNTS};

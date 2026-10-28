@@ -2,7 +2,7 @@ import {trophyCatalog,TROPHY_CATEGORIES} from "./trophyCatalog.js";
 /** Read-only index over existing records. Opening the Journal never settles jobs or grants rewards. */
 import {species,biomes,encounters,speciesForDino} from './game.js';
 import {growthPercent} from './growth.js';
-import {missionView} from './sanctuaryMissions.js';
+import {missionView} from './missionState.js';
 import {workshopQueueView} from './craftingState.js';
 import {journeyView} from './journey.js';
 import {ANCIENT_HUNTS,ancientRequirements} from './ancientHunts.js';

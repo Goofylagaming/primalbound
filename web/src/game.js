@@ -9,7 +9,7 @@ import {freshTrophyHall,normalizeTrophyHall} from "./trophyHallState.js";
 import {freshChronicle,normalizeChronicle,validCompanionName} from "./companionChronicle.js";
 import {freshAncientHunts,normalizeAncientHunts} from './ancientHuntState.js';
 import {freshFacilities,normalizeFacilities,inventoryCapacity} from "./facilityState.js";
-import {freshMissions,restoreMissions} from "./sanctuaryMissions.js";
+import {freshMissions,restoreMissions} from "./missionState.js";
 import {freshPackPresets,normalizePackPresets} from "./packPresetState.js";
 import {freshJourney,normalizeJourney} from "./journey.js";
 import {freshWeekly,normalizeWeekly} from "./weeklyContracts.js";

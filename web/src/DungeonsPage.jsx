@@ -2,7 +2,7 @@ import React,{useEffect,useRef} from "react";
 import {Layers,Swords,Flame,Crown,Coins,Zap,Dna,ChevronRight,CheckCircle2,Trophy,Heart} from "lucide-react";
 import {EXPEDITION_TIERS,money,speciesForDino} from "./game.js";
 import {DUNGEONS,dungeonFloors} from "./dungeonCatalog.js";
-import {missionAwayIds} from "./sanctuaryMissions.js";
+import {missionAwayIds} from "./missionState.js";
 import {gearDefinition} from "./equipmentCatalog.js";
 import "./dungeons.css";
 

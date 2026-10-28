@@ -1,5 +1,5 @@
 import {nurseryReduction} from "./facilityState.js";
-import {missionAwayIds} from "./sanctuaryMissions.js";
+import {missionAwayIds} from "./missionState.js";
 /**
  * Breeding & Hatchery: locally saved single-player system.
  * Baby creatures are independently growable, trainable, equipable and battle-ready.

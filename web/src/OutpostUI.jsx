@@ -1,6 +1,6 @@
 import {facilityTotal} from "./facilityState.js";
 import {workshopSummary,loadWorkshopGoalSummary} from "./workshopSummary.js";
-import {missionView} from "./sanctuaryMissions.js";
+import {missionView} from "./missionState.js";
 import {JourneySummary} from "./OutpostSummaries.jsx";
 import {journeyView} from "./journey.js";
 import React, {lazy, Suspense, useEffect, useRef, useState} from 'react';

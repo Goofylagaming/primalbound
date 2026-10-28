@@ -1,5 +1,5 @@
 import {formationOrder,packPresetsView} from "./packPresets.js";
-import {missionAwayIds} from "./sanctuaryMissions.js";
+import {missionAwayIds} from "./missionState.js";
 
 /** Read-only Armoury grouping. Selecting a saved pack here never mutates save.active. */
 export function armouryLoadoutOptions(save){

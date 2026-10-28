@@ -1,5 +1,5 @@
 import {recordCompanionDeed} from "./companionChronicle.js";
-import {missionAwayIds,missionPartyConflict} from "./sanctuaryMissions.js";
+import {missionAwayIds,missionPartyConflict} from "./missionState.js";
 /**
  * Single-player endgame progression. No network, Floot or paid-currency dependency.
  * Saved achievements are browser-local, not authoritative for multiplayer.

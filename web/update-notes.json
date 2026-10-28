@@ -1,5 +1,5 @@
 {
-  "title": "Pack Bonds, Behaviours & Companion Shortlists — W41.2",
+  "title": "Pack Bonds, Behaviours & Mission Preparation — W41.3",
   "notes": [
     "Companions build Pack Bonds from shared first campaign clears and fully collected operations, dungeons and victorious Ancient Hunts.",
     "Familiar, Trusted and Bonded ranks at 3, 10 and 25 shared ventures add 1, 2 or 3 rare-specimen points on ordinary operations; final chance stays capped at 42%.",
@@ -15,7 +15,10 @@
     "Find shared Hatchery favourites in the Sanctuary: filter, sort favourites first, see markers and mark or remove favourites on companion cards.",
     "Filter mission planning to favourites while keeping selected crew visible. Selection adds no bonuses or exceptions to availability or dispatch rules.",
     "The same 12 favourites work across profiles, Sanctuary and Hatchery. Existing favourites remain; marking companions adds no stats or breeding bonus.",
-    "Clear a previously selected mission companion even if they become unavailable. Unavailable companions still cannot be newly selected or dispatched."
+    "Clear a previously selected mission companion even if they become unavailable. Unavailable companions still cannot be newly selected or dispatched.",
+    "Sanctuary Mission actions load when needed, reducing the initial download while held assignments remain available immediately.",
+    "Mission confirmation checks your latest crew, reviewed terms and battle state after loading. Repeated clicks cannot submit overlapping actions.",
+    "A temporary mission-loading failure leaves the assignment and save intact and offers a clear retry message. Route costs, timers and rewards are unchanged."
   ],
-  "gameplay_manifest_sha256": "fdf422a7a1539de0238e77cad416bf1db2a18d788fe674ce36b4978c2a07eab5"
+  "gameplay_manifest_sha256": "8c362be35d66baa5e26626f106236d443119d8ea4e4e567857f67b2e8f3d5f54"
 }

@@ -1,4 +1,4 @@
-import {missionAwayIds} from "./sanctuaryMissions.js";
+import {missionAwayIds} from "./missionState.js";
 import {PACK_PRESET_LIMIT,PACK_SIZE,PACK_NAME_LIMIT,freshPackPresets,normalizePackPresets} from "./packPresetState.js";
 export {PACK_PRESET_LIMIT,PACK_SIZE,PACK_NAME_LIMIT,freshPackPresets,normalizePackPresets};
 /** Party membership only. No gear moves, rewards, currency changes or combat order promises. */

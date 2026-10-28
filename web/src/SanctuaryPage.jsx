@@ -1,6 +1,6 @@
 import {earnedAccolades} from "./companionChronicle.js";
 import SanctuaryMissionsPanel from "./SanctuaryMissionsPanel.jsx";
-import {missionAwayIds} from "./sanctuaryMissions.js";
+import {missionAwayIds} from "./missionState.js";
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {Search,Swords,Heart,Lock,Zap,ArrowUpCircle,ChevronLeft,ChevronRight,SlidersHorizontal} from 'lucide-react';
 import {money,species} from './game.js';

@@ -1,5 +1,5 @@
 import {talentBonuses} from "./legacySystems.js";
-import {missionAwayIds} from "./sanctuaryMissions.js";
+import {missionAwayIds} from "./missionState.js";
 import {speciesForDino,recruitCost} from './game.js';
 import {growthPercent,growthBonuses,effectiveGrowthStats} from './growth.js';
 import {geneBonuses} from './breeding.js';

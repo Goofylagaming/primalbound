@@ -3,7 +3,7 @@ import {encounters,speciesForDino} from './game.js';
 import {createBattle,advanceBattle} from './combatV2.js';
 import {bossDifficultyFor,bossMechanicFor} from './encounterMilestones.js';
 import {formationOrder,normalizePackPresets} from './packPresets.js';
-import {missionAwayIds} from './sanctuaryMissions.js';
+import {missionAwayIds} from './missionState.js';
 import {PRIME_TRIALS,primeTrialBoard,primeTrialEncounter} from './primeTrials.js';
 
 export const TRAINING_TRIALS=20;

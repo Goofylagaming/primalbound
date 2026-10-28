@@ -1,6 +1,6 @@
 # Next Companion Identity direction — Pack Bonds
 
-Design proposal, not implemented. Source direction: [Future Feature Design Backlog, Arc 2](https://www.notion.so/40202d9e2f9d81f58177cd94acc78bae), plus the user's instruction to continue the Web roadmap and revisit late-game power needs. Names/history/talent builds and equipment loadouts already have separate verified candidates; they do not complete Pack Bonds.
+Original design direction. A private W41 implementation is now under verification; see [PACK_BONDS_IMPLEMENTATION.md](PACK_BONDS_IMPLEMENTATION.md). It is not published. Source direction: [Future Feature Design Backlog, Arc 2](https://www.notion.so/40202d9e2f9d81f58177cd94acc78bae), plus the user's instruction to continue the Web roadmap and revisit late-game power needs. Names/history/talent builds and equipment loadouts already have separate verified candidates; they do not complete Pack Bonds.
 
 ## Why this direction
 

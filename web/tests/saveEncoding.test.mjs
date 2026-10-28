@@ -1,6 +1,7 @@
 import test,{beforeEach,afterEach} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
+import {SAVE_FORMAT_VERSION} from '../src/saveVersion.js';
 import {newSave,restore} from '../src/game.js';
 import {encodeSave,decodeSave,serializeSave} from '../src/saveEncoding.js';
 import {heldIdentityCapacityCases} from '../scripts/lib/held-identity-capacity.mjs';
@@ -22,7 +23,7 @@ test('production encoding losslessly fits large names, records and all held jobs
  const raw=JSON.stringify(cases.stacked),encoded=encodeSave(cases.stacked);assert.ok(Buffer.byteLength(raw)>MAX_SAVE_BYTES);assert.ok(Buffer.byteLength(JSON.stringify(encoded))<MAX_SAVE_BYTES);assert.equal(validateCloudSave(encoded),null);assert.deepEqual(decodeSave(encoded),cases.stacked);assert.equal(JSON.stringify(cases.stacked),raw);assert.deepEqual(restore(encoded,now),restore(cases.stacked,now));for(const k of ['dinos','inventory','missions','operations','workshop','dungeons','ancientHunts'])assert.deepEqual(encoded[k],cases.stacked[k]);const projected=structuredClone(cases.stacked),members=projected.dinos.filter(d=>d.owned).map(d=>d.id);projected.packBonds={version:1,members,pairs:'_'.repeat(members.length*(members.length-1)/2)};assert.equal(validateCloudSave(encodeSave(projected)),null);assert.deepEqual(decodeSave(encodeSave(projected)),projected);
 });
 test('unknown and small legacy fields stay lossless, and compact writes are deterministic and idempotent',()=>{
- const s=structuredClone(cases.loaded);s.companionChronicle.records.rex.extra={kept:true};s.researchArchive.fossils.rex.unknown=7;const encoded=encodeSave(s);assert.deepEqual(decodeSave(encoded),s);assert.equal(serializeSave(encoded),serializeSave(s));assert.equal(serializeSave(s),serializeSave(s));const small=newSave(now);assert.equal(encodeSave(small),small);for(const version of [22,24]){const old={...s,version};assert.equal(encodeSave(old),old);}
+ const s=structuredClone(cases.loaded);s.companionChronicle.records.rex.extra={kept:true};s.researchArchive.fossils.rex.unknown=7;const encoded=encodeSave(s);assert.deepEqual(decodeSave(encoded),s);assert.equal(serializeSave(encoded),serializeSave(s));assert.equal(serializeSave(s),serializeSave(s));const small=newSave(now);assert.equal(encodeSave(small),small);for(const version of [22,SAVE_FORMAT_VERSION+1]){const old={...s,version};assert.equal(encodeSave(old),old);}
 });
 test('legacy fossil arrays never gain invented discoveries from a new compact envelope',()=>{
  const s=structuredClone(cases.loaded);s.researchArchive.fossils.rex=[99,99,99,99];assert.equal(encodeSave(s),s);assert.equal(Object.hasOwn(JSON.parse(serializeSave(s)),'saveEncoding'),false);assert.deepEqual(restore(s,now).researchArchive.fossils.rex,[99,99,99,99]);

@@ -1,3 +1,4 @@
+import {PackBondSummary} from './PackBondsPanel.jsx';
 import React,{useEffect,useRef,useState} from 'react';
 import {Users,Save,Shield,Check,Trash2,Pencil,RefreshCw,ArrowRight,ArrowUp,ArrowDown,AlertTriangle,X} from 'lucide-react';
 import {PACK_PRESET_LIMIT,PACK_NAME_LIMIT,FORMATION_POSITIONS,formationOrder,reorderActiveFormation,packPresetsView} from './packPresets.js';
@@ -20,6 +21,7 @@ export default function PackPresetsPanel({save,onAction,onToggle,disabled=false}
   {expanded&&<div id="pack-preset-controls">
   <div className="pp-active-head"><strong><Users size={16}/> ACTIVE FORMATION</strong><small>{active.length}/3 companions · arrows move a companion between positions</small></div>
   <div className="pp-active">{active.map((d,index)=><div key={d.id}><span><b>{title(d)}</b><small><strong>{FORMATION_POSITIONS[index]}</strong> · {speciesForDino(d)?.species} · {growthPercent(d)}% growth</small></span><div className="pp-active-tools"><button type="button" disabled={disabled||index===0} aria-label={'Move '+title(d)+' toward Frontline'} title="Move toward Frontline" onClick={()=>move(d.id,-1)}><ArrowUp size={15}/></button><button type="button" disabled={disabled||index===active.length-1} aria-label={'Move '+title(d)+' toward Rear'} title="Move toward Rear" onClick={()=>move(d.id,1)}><ArrowDown size={15}/></button><button type="button" disabled={disabled||active.length===1} aria-label={'Remove '+title(d)+' from active pack'} title={active.length===1?'One companion must remain active':'Remove from active pack'} onClick={()=>onToggle(d.id)}><X size={15}/></button></div></div>)}{Array.from({length:Math.max(0,3-active.length)},(_,i)=><div className="pp-empty-slot" key={i}><Users size={18}/><span>{FORMATION_POSITIONS[active.length+i]} · choose a companion below</span></div>)}</div>
+  <PackBondSummary save={save} crew={activeIds}/>
   <form className="pp-save-form" onSubmit={create}><label htmlFor="pack-preset-name">Name this pack<input id="pack-preset-name" value={name} maxLength={PACK_NAME_LIMIT} onChange={e=>setName(e.target.value)} placeholder="For example, Guardian hunters" autoComplete="off"/></label><button type="submit" className="pp-button pp-primary" disabled={disabled||view.slots.length>=PACK_PRESET_LIMIT||!name.trim()}><Save size={15}/>Save current pack</button></form>
   {disabled&&<p className="pp-notice" role="status">Finish the current battle before changing your pack.</p>}
   {view.slots.length===PACK_PRESET_LIMIT&&<p className="pp-notice">All slots are in use. Replace a saved team or delete its preset to free one.</p>}

@@ -1,4 +1,3 @@
-import {recordCompanionDeed,renameCompanion,chooseCompanionTitle} from "./companionChronicle.js";
 import {dispatchMission,collectMissions,recallMission} from "./sanctuaryMissions.js";
 import ActivityBoundary from "./ActivityBoundary.jsx";
 import Portrait from "./CreaturePortrait.jsx";
@@ -11,7 +10,7 @@ import {species,art,biomes,encounters,EXPEDITION_TIERS,STAGES_PER_TIER,STAGES_PE
 import {settleStamina,staminaNextIn,repeatStage,canAutoAdvance,autoJourneyNext,DAILY_MISSIONS,dailyForNow,creditDaily,claimDaily,claimAllDaily,STAMINA_REGEN_MS,SWEEP_COUNTS} from "./progression.js";
 import {expeditionCacheForTier,expeditionCacheProgress,claimReadyExpeditionCaches,claimExpeditionCache} from "./expeditionRewards.js";
 import {takeCampRest,brewStamina,brewReadyIn,REST_AMOUNT,BREW_AMOUNT,BREW_HERBS,BREW_BONES} from "./staminaRecovery.js";
-import {forgeHybrid,recoverPastDNA,grantMutantDNA,dnaAmount} from "./genetics.js";
+import {forgeHybrid,recoverPastDNA,dnaAmount} from "./genetics.js";
 import {acquireMutation,mutationBonus,combatPower} from "./endgame.js";
 import {EncounterSetLoot} from "./EncounterSetLoot.jsx";
 import {hasMutantLootCapacity} from "./equipmentCatalog.js";
@@ -177,6 +176,7 @@ export default function App(){
   return true;
  }
  async function updateCompanionRecord(action){
+  const {renameCompanion,chooseCompanionTitle}=await import("./companionRecordActions.js");
   const apply=current=>action.type==="rename"?renameCompanion(current,action.id,action.name):action.type==="title"?chooseCompanionTitle(current,action.id,action.title):{ok:false,reason:"Unknown companion action."};
   const result=apply(dungeonSaveRef.current);if(!result.ok)return result;
   setSave(previous=>{const changed=apply(previous);return changed.ok?changed.save:previous;});return {ok:true};
@@ -515,14 +515,7 @@ export default function App(){
     if(firstClear&&e.boss)lines.push("FIRST CLEAR BONUS: +"+money(reward.bones)+" Bones, +"+reward.essence+" Prime, +"+reward.shards+" Shards");
     if(drops.length)lines.push("Found "+drops.map(x=>gear.gearDefinition(x.baseId)?.name).join(", ")+"!");
     if(nextAuto)lines.push("Auto-advance: next stage ready!");
-    setSave(prev=>{
-     const first=e.global>=prev.stage,bonus=first?e.firstClear:{bones:0,essence:0,shards:0};
-     const rewardSave=gear.awardGear({...prev,wins:prev.wins+1,stage:Math.max(prev.stage,e.global+1),
-      bones:prev.bones+e.reward+bonus.bones,essence:prev.essence+e.essence+bonus.essence,
-      shards:(prev.shards||0)+e.shards+bonus.shards,daily:creditDaily(prev.daily,{wins:1})},drops);
-     const dna=first?grantMutantDNA(rewardSave,e):{ok:false};
-     return recordCompanionDeed(creditWeekly(recordMastery(dna.ok?dna.save:rewardSave,biomes[e.biome].id,1),{type:"battle",count:1,biome:e.biome,mutant:!!e.mutation},completedAt),{kind:"campaign",sourceId:e.global+":"+(prev.wins+1),target:e.enemy,crew:progressed.units.map(u=>u.id),guardian:!!e.boss,at:completedAt});
-    });
+    setSave(prev=>gear.awardCampaignVictory(prev,e,progressed,drops,completedAt));
     setCombat({...progressed,feed:lines.slice(-8),autoNext:nextAuto,lootDrops:drops,firstClearReward:reward});
    }else{setCombat(progressed);}
   },speed===4?240:speed===2?450:940);

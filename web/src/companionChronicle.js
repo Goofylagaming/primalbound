@@ -1,3 +1,4 @@
+import {creditPackBonds} from './packBondState.js';
 import {normalizeTalentBuilds} from "./talentState.js";
 import {validCompanionName} from "./companionName.js";
 export {validCompanionName};
@@ -44,24 +45,12 @@ export function normalizeChronicle(raw,roster=[]){
  }
  return {records,recent};
 }
-export function recordCompanionDeed(save,{kind,sourceId,target,crew,amount=1,guardian=false,at=Date.now()}={}){
+export function recordCompanionDeed(save,{kind,sourceId,target,crew,amount=1,guardian=false,bonded=false,at=Date.now()}={}){
  if(!DEED_KINDS.includes(kind)||kind==='guardians'||!text(sourceId)||!text(target)||!validTime(at)||!Number.isSafeInteger(amount)||amount<1||amount>10||!Array.isArray(crew)||crew.length<1||crew.length>3||new Set(crew).size!==crew.length)return save;
  const owned=new Set((save.dinos||[]).filter(d=>d?.owned&&validId(d.id)).map(d=>d.id));if(crew.some(id=>!owned.has(id)))return save;
  const state=normalizeChronicle(save.companionChronicle,save.dinos),id=kind+':'+sourceId;if(!text(id)||state.recent.some(e=>e.id===id))return save;
  const clock=Math.max(at,state.recent.at(-1)?.at||0),records={...state.records};
  for(const member of crew){const old=records[member]||{};records[member]={...old,since:old.since??clock,[kind]:Math.min(DEED_CAP,(old[kind]||0)+amount),...(kind==='campaign'&&guardian?{guardians:Math.min(DEED_CAP,(old.guardians||0)+amount)}:{})};}
- return {...save,companionChronicle:{records,recent:[...state.recent,{id,kind,target,crew:[...crew],amount,at:clock}].slice(-CHRONICLE_LIMIT)}};
-}
-export function renameCompanion(save,id,rawName){
- if(!save.dinos?.some(d=>d.id===id&&d.owned))return {ok:false,reason:'Choose an owned companion.'};
- const name=typeof rawName==='string'?rawName.trim().replace(/\s+/g,' '):'';
- if(!validCompanionName(name))return {ok:false,reason:'Choose a name of 2–24 characters without angle brackets or control characters.'};
- return {ok:true,save:{...save,dinos:save.dinos.map(d=>d.id===id?{...d,name}:d)}};
-}
-export function chooseCompanionTitle(save,id,title){
- if(!save.dinos?.some(d=>d.id===id&&d.owned))return {ok:false,reason:'Choose an owned companion.'};
- const state=normalizeChronicle(save.companionChronicle,save.dinos),old=state.records[id]||{};
- if(title!==null&&!earnedAccolades(old).some(a=>a.id===title))return {ok:false,reason:'This companion has not earned that accolade.'};
- const record={...old};if(title===null)delete record.title;else record.title=title;
- return {ok:true,save:{...save,companionChronicle:{...state,records:{...state.records,[id]:record}}}};
+ const next={...save,companionChronicle:{records,recent:[...state.recent,{id,kind,target,crew:[...crew],amount,at:clock}].slice(-CHRONICLE_LIMIT)}};
+ return bonded&&['campaign','routes','dungeons','ancients'].includes(kind)?creditPackBonds(next,crew):next;
 }

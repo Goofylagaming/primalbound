@@ -1,3 +1,4 @@
+export {awardCampaignVictory} from './campaignRewards.js';
 import {SET_EQUIPMENT,setsForBoss,activeSetBonuses} from "./equipmentSets.js";
 import {salvageGearSelection} from "./gearSalvage.js";
 import {EQUIPMENT,EQUIPMENT_SLOTS,GEAR_MAX_LEVEL,REGULAR_ENCOUNTER_GEAR_CHANCE,gearUpgradeCost,gearDefinition,inventoryFresh,inventoryCapacity,TIER_LEGENDARIES,equipmentSetBonuses,equipmentStats} from "./equipmentCatalog.js";

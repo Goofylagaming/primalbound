@@ -67,7 +67,8 @@
     "A compact named activity rail and forest-and-bronze panels update shared Web navigation. Phones retain the drawer and stacked workbench.",
     "Skill XP appears beside the workspace. Homestead plots and full mastery details remain available in expandable sections below.",
     "The Resource Guide now has a supply selector and one readable sources-and-uses panel, replacing the long grid of repeated cards.",
-    "Wallet shortcuts open the matching resource guide. Resource browsing never spends or collects supplies; Stamina shows current natural recovery."
+    "Wallet shortcuts open the matching resource guide. Resource browsing never spends or collects supplies; Stamina shows current natural recovery.",
+    "The Expedition Journal now uses a section rail on larger screens and a compact phone selector, keeping searches, tier filters and pagination."
   ],
-  "gameplay_manifest_sha256": "42a1f85730062f0eca899bbead3340fad084dc4783b45cc7ea9d012566aa646e"
+  "gameplay_manifest_sha256": "a4fbb34abc9c3efe752c76325497464c469d6ba721dd804194bb0792db7f122c"
 }

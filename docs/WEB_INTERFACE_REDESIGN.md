@@ -10,6 +10,7 @@ User direction: adapt the spatial clarity of the supplied Melvor Idle 2 referenc
 - Gathering choices, selected preview and actual worker separated. Real cycle progress and ready rewards, manual collection, existing one-worker/eight-hour cap.
 - Skill XP header, expandable mastery and plot management. Full existing recipe review, source planner, quantities, tracking, queue/refund controls preserved.
 - Resource Guide: supply selector, readable selected sources/uses, wallet shortcuts to the correct resource and current recovered Stamina.
+- Expedition Journal: section rail on desktop, compact section selector on phones, retained search/status/tier/pagination and original record destinations.
 - No save schema, prices, rewards, progression or action-engine changes.
 
 ## Whole-interface migration still required
@@ -20,7 +21,7 @@ The shared shell alone does not complete these screens. Each must receive approp
 - Operations, Training Grounds, Dungeons and Titan Hunts
 - Sanctuary, Creature Codex and individual records
 - Growth/Prime, Armoury, Hatchery and Talents
-- Expedition Journal and Field Contracts
+- Expedition Journal nested Trophy Hall/Journey views and Field Contracts
 - Gene Traits, DNA Lab and Prime Forge
 - Legacy & Saves, recovery/conflict dialogs and account/cloud panels
 - Facilities and homestead plot management expanded states

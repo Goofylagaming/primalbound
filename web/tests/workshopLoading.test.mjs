@@ -38,7 +38,7 @@ test('the real production module graph keeps detailed Workshop and mission actio
   chunks.filter(c=>c.isEntry).forEach(visit);const modules=chunks.filter(c=>visited.has(c.fileName)).flatMap(c=>Object.keys(c.modules)).map(id=>id.replaceAll('\\','/'));
   assert.ok(modules.some(id=>id.endsWith('/workshopState.js')),'held-order validation must stay immediate');
   assert.ok(!modules.some(id=>id.endsWith('/craftingState.js')||id.endsWith('/CraftingGoalSummary.jsx')),'optional detailed checks must not load statically');
-  assert.ok(modules.some(id=>id.endsWith('/missionState.js')),'held missions must validate immediately');
-  assert.ok(!modules.some(id=>id.endsWith('/sanctuaryMissionActions.js')),'mission transactions must load on demand');checked=true;
+  assert.ok(modules.some(id=>id.endsWith('/missionState.js')),'held missions must validate immediately');assert.ok(modules.some(id=>id.endsWith('/breedingPairState.js')),'saved pair validation must stay immediate');assert.ok(!modules.some(id=>id.endsWith('/breedingPairs.js')||id.endsWith('/BreedingPairsPanel.jsx')),'pair actions and UI must remain optional');
+  assert.ok(!modules.some(id=>id.endsWith('/sanctuaryMissionActions.js')||id.endsWith('/missionCatalog.js')),'mission transactions and detailed catalog must load on demand');checked=true;
  }}]});assert.equal(checked,true);
 });

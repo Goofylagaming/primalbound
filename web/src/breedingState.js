@@ -1,3 +1,4 @@
+import {breedingPairs} from './breedingPairState.js';
 import {savedRetirement} from './retirementState.js';
 import {savedBehaviour} from './behaviourState.js';
 /** Minimal Hatchery save normalization kept in the startup bundle.
@@ -29,7 +30,7 @@ export function normalizeHatchery(raw,validDinoIds){
  }));
  const cooldowns=Object.fromEntries(Object.entries(raw.cooldowns&&typeof raw.cooldowns==="object"?raw.cooldowns:{}).filter(([id])=>validDinoIds.has(id)).map(([id,end])=>[id,clamp(end,1e15)]));
  const favorites=[...new Set((Array.isArray(raw.favorites)?raw.favorites:[]).filter(id=>validDinoIds.has(id)))].slice(0,12);
- return {eggs,cooldowns,totalHatched:clamp(raw.totalHatched,100000),favorites};
+ return {eggs,cooldowns,totalHatched:clamp(raw.totalHatched,100000),favorites,...(raw.pairs===undefined?{}:{pairs:breedingPairs(raw.pairs)})};
 }
 
 export function normalizeOffspring(rawDinos,speciesCatalog,allowedMutationIds=[],primeGrowthCap=0){

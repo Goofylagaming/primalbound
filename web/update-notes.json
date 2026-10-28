@@ -1,5 +1,5 @@
 {
-  "title": "Pack Identity & Reviewed Breeding — W41.7",
+  "title": "Pack Identity & Saved Breeding Pairs — W41.8",
   "notes": [
     "Companions build Pack Bonds from shared first campaign clears and fully collected operations, dungeons and victorious Ancient Hunts.",
     "Familiar, Trusted and Bonded ranks at 3, 10 and 25 shared ventures add 1, 2 or 3 rare-specimen points on ordinary operations; final chance stays capped at 42%.",
@@ -37,7 +37,14 @@
     "Breeding confirmation now binds the exact parents, inherited traits and incubation terms, then checks them again after the tools finish loading.",
     "Changed parent terms, nursery upgrades, assignments or battle preparation block confirmation before resources are spent.",
     "Repeated confirmation cannot create an extra egg or reroll genes. Accepted breeding uses current resources and starts its timers at confirmation.",
-    "Unavailable selected parents remain visible with their status; the Hatchery no longer silently substitutes another dinosaur."
+    "Unavailable selected parents remain visible with their status; the Hatchery no longer silently substitutes another dinosaur.",
+    "Save three named breeding pair plans in the Hatchery. Each plan keeps the exact individuals and parent order.",
+    "Selecting a saved pair fills the parent choices for a separate breeding review. Planning and selection cost nothing and create no egg.",
+    "Plans retain resting, retired or missing parents and explain why breeding is unavailable, without substituting another dinosaur.",
+    "Replacing or removing a plan requires confirmation. Changed slot contents or ownership are checked again before the update.",
+    "Matching companion names include their individual IDs in parent choices, so same-name offspring can be distinguished.",
+    "Saved pairs survive reload, backups and cloud saves. Older save originals are retained when upgrading.",
+    "Mission route descriptions now load with mission tools, preserving the same route gates, timings and frozen returns."
   ],
-  "gameplay_manifest_sha256": "81a9565e6ecb554e5436c1afd27edc452431453bc3892bbb748974f98766ac2e"
+  "gameplay_manifest_sha256": "81f94c5cc5766493aced58504487b061432dcaaf20ba4b85cca12dc98a2da49e"
 }

@@ -1,4 +1,5 @@
-import {normalizeMissions,missionSlots,missionReward,missionAwayIds,missionMastery,SANCTUARY_MISSIONS,MISSION_SLOT_MILESTONES,timeOK} from './missionState.js';
+import {SANCTUARY_MISSIONS} from './missionCatalog.js';
+import {normalizeMissions,missionSlots,missionReward,missionAwayIds,missionMastery,MISSION_SLOT_MILESTONES,timeOK} from './missionState.js';
 import {fieldMissionReward} from './missionFieldRewards.js';
 export function missionView(save,now=Date.now()){
  const catalogue=new Map(SANCTUARY_MISSIONS.map(m=>[m.id,m]));

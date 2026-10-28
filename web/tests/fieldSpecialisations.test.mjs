@@ -1,3 +1,4 @@
+import {SANCTUARY_MISSIONS} from '../src/missionCatalog.js';
 import {missionView} from '../src/missionView.js';
 import {fieldMissionReward} from '../src/missionFieldRewards.js';
 import test from 'node:test';
@@ -7,7 +8,7 @@ import {newSave,restore,species,speciesForDino,encounters} from '../src/game.js'
 import {reviewBehaviour,applyBehaviour} from '../src/companionBehaviours.js';
 import {FIELD_SPECIALISATIONS} from '../src/fieldSpecialisationState.js';
 import {SPECIALISATION_ROLES} from '../src/specialisationState.js';
-import {SANCTUARY_MISSIONS,missionSummary,normalizeMissions} from '../src/missionState.js';
+import {missionSummary,normalizeMissions} from '../src/missionState.js';
 import {quoteMission,dispatchMission,collectMissions,recallMission,missionJobToken,missionAction} from '../src/sanctuaryMissionActions.js';
 import {requestMissionAction} from '../src/missionController.js';
 import {encodeSave,decodeSave,serializeSave} from '../src/saveEncoding.js';

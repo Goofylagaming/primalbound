@@ -1,9 +1,10 @@
+import {SANCTUARY_MISSIONS} from './missionCatalog.js';
 import {fieldMissionReward} from './missionFieldRewards.js';
 import {FIELD_SPECIALISATIONS} from './fieldSpecialisationState.js';
 import {specialisationReason} from './specialisationState.js';
 import {recordCompanionDeed} from './companionChronicle.js';
 import {growthPercent} from './growth.js';
-import {SANCTUARY_MISSIONS,MISSION_MAX_SLOTS,validCrew,timeOK,normalizeMissions,missionSlots,missionCrewReason,missionMastery,missionReward} from './missionState.js';
+import {MISSION_MAX_SLOTS,validCrew,timeOK,normalizeMissions,missionSlots,missionCrewReason,missionMastery,missionReward} from './missionState.js';
 const catalogue=new Map(SANCTUARY_MISSIONS.map(m=>[m.id,m]));
 /** Pure preview; confirmation compares the reviewed terms against the latest save. */
 export function quoteMission(save,missionId,members,species,now=Date.now()){

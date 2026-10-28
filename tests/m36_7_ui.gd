@@ -23,6 +23,17 @@ func escape() -> void:
 		Input.parse_input_event(event)
 		await frames(2)
 
+func building_footprint(root: Node3D) -> Rect2:
+	var bounds := AABB()
+	var first := true
+	for child in root.find_children("*", "MeshInstance3D", true, false):
+		var visual := child as MeshInstance3D
+		if visual.mesh == null: continue
+		var box: AABB = visual.global_transform * visual.get_aabb()
+		bounds = box if first else bounds.merge(box)
+		first = false
+	return Rect2(Vector2(bounds.position.x, bounds.position.z), Vector2(bounds.size.x, bounds.size.z))
+
 func run() -> void:
 	var world := load("res://scenes/m36_world.tscn").instantiate() as M36World
 	world.testing = true
@@ -47,6 +58,21 @@ func run() -> void:
 		check(pad.encloses(Rect2(Vector2(focus.x - 2.6, focus.z - 2.6), Vector2(5.2, 5.2))), "Growth platform fits completely on the central town pad")
 		var nearest := WorldNavigation.nearest(world, focus)
 		check(nearest.is_finite() and Vector2(nearest.x - focus.x, nearest.z - focus.z).length() <= 1.0, "Growth Focus remains on navigable town ground")
+		# Existing M9/M36.6 player plots and their board keep this reserved parcel.
+		var homestead := Rect2(-79, 63, 65, 25)
+		var buildings: Array[Node3D] = [world.lodge_art, world.nursery_art, world.genetics_lab_art, world.training_art]
+		for child in world.zone_root.get_children():
+			if child is CompanionArmouryArt: buildings.append(child)
+		for child in world.specialist_art.values(): buildings.append(child)
+		check(buildings.size() == 7, "All seven relocated service buildings are checked against the player Homestead")
+		for building in buildings:
+			var footprint := building_footprint(building)
+			check(footprint.has_area() and not footprint.intersects(homestead), "Service geometry clears existing player plots and village board: " + str(building.get_script().resource_path))
+		var courtyards := get_tree().get_nodes_in_group("mosswatch_service_courtyard")
+		check(courtyards.size() >= 2, "The service courtyards expose their actual rendered floor geometry")
+		for courtyard in courtyards:
+			var box: AABB = courtyard.global_transform * courtyard.get_aabb()
+			check(not Rect2(Vector2(box.position.x, box.position.z), Vector2(box.size.x, box.size.z)).intersects(homestead), "Courtyard floors preserve the existing Homestead parcel")
 		var services := 0
 		for point in world.points:
 			if point.kind not in ["mission_lodge", "nursery", "genetics_lab", "armoury", "growth_focus", "training_grounds", "specialist_facility"]: continue

@@ -11,7 +11,7 @@ var named_guardian_spawn_id := ""
 func _mosswatch_courtyard_contains(pos: Vector3) -> bool:
 	if tier != 1 or region != 0 or in_dungeon: return false
 	var xz := Vector2(pos.x, pos.z)
-	return Rect2(-84, -3, 47, 26).has_point(xz) or Rect2(-84, -3, 17, 46).has_point(xz) or Rect2(-61, 55, 26, 18).has_point(xz)
+	return Rect2(-84, -3, 47, 26).has_point(xz) or Rect2(-84, -3, 17, 46).has_point(xz)
 
 func _near_route(pos: Vector3) -> bool:
 	return _mosswatch_courtyard_contains(pos) or super._near_route(pos)
@@ -23,8 +23,9 @@ func _build_zone() -> void:
 	super._build_zone()
 	if tier != 1 or region != 0 or in_dungeon: return
 	# Joined town courtyards leave the combat camps and their rewards untouched.
-	for plot in [[Vector3(-60.5, 0.013, 10), Vector3(47, 0.025, 26)], [Vector3(-75.5, 0.013, 20), Vector3(17, 0.025, 46)], [Vector3(-48, 0.013, 64), Vector3(26, 0.025, 18)]]:
-		scenery.box(scenery, plot[0], plot[1], Color("8b8764"))
+	for plot in [[Vector3(-60.5, 0.013, 10), Vector3(47, 0.025, 26)], [Vector3(-75.5, 0.013, 20), Vector3(17, 0.025, 46)]]:
+		var courtyard := scenery.box(scenery, plot[0], plot[1], Color("8b8764"))
+		courtyard.add_to_group("mosswatch_service_courtyard")
 
 func mini_rex_encounter(stage: int) -> bool:
 	var info := ExpeditionCatalog.encounter(stage)

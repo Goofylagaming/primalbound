@@ -2,7 +2,7 @@ import {SAVE_FORMAT_VERSION} from './saveVersion.js';
 // Persistence v1: fixed positions must never follow a reordered UI/catalog enum.
 const deeds=['campaign','guardians','sweeps','missions','routes','dungeons','ancients','trials','frontier','titans'];
 const titles=['trail-companion','trailblazer','guardian-veteran','seasoned-scout','pathfinder','field-researcher','delver','ancient-witness','prime-challenger','frontier-pioneer','titan-slayer'];
-const behaviours=['instinctive','bold','watchful','nurturing','sentinel','finisher','triage'];
+const behaviours=['instinctive','bold','watchful','nurturing','sentinel','finisher','triage','herbalist','excavator','quartermaster'];
 const pieces=['skull','vertebra','limb','rare-specimen'];
 const object=x=>x&&typeof x==='object'&&!Array.isArray(x),own=(x,k)=>Object.prototype.hasOwnProperty.call(x,k);
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -37,7 +37,7 @@ export function encodeSave(save){
  }
  let coded=0;
  if(save.version>=26&&Array.isArray(result.dinos)&&result.dinos.length<=192&&result.dinos.every(d=>object(d)&&typeof d.behaviour!=='number')){
-  for(const d of result.dinos){const i=behaviours.indexOf(d.behaviour);if(i>=0&&(i<4||save.version>=27)){d.behaviour=i;coded++;}}
+  for(const d of result.dinos){const i=behaviours.indexOf(d.behaviour);if(i>=0&&(i<(save.version>=28?10:save.version>=27?7:4))){d.behaviour=i;coded++;}}
  }
  if(!changed&&!coded)return save;result.saveEncoding=coded?2:1;
  // For small records the envelope itself can cost more than the saved fields.
@@ -52,7 +52,7 @@ export function decodeSave(save){
   if(!ids.has(id)||++fossils>result.dinos.length||row.length!==4||row.some(n=>n!==null&&(!Number.isSafeInteger(n)||n<0)))invalid();
   result.researchArchive.fossils[id]=Object.fromEntries(pieces.flatMap((piece,i)=>row[i]===null?[]:[[piece,row[i]]]));
  }
- if(save.saveEncoding===2){let coded=0;for(const d of result.dinos){if(!object(d))invalid();if(typeof d.behaviour==='number'){if(!Number.isInteger(d.behaviour)||d.behaviour<0||d.behaviour>=(save.version>=27?behaviours.length:4))invalid();d.behaviour=behaviours[d.behaviour];coded++;}}if(!coded)invalid();}
+ if(save.saveEncoding===2){let coded=0;for(const d of result.dinos){if(!object(d))invalid();if(typeof d.behaviour==='number'){if(!Number.isInteger(d.behaviour)||d.behaviour<0||d.behaviour>=(save.version>=28?behaviours.length:save.version>=27?7:4))invalid();d.behaviour=behaviours[d.behaviour];coded++;}}if(!coded)invalid();}
  delete result.saveEncoding;return result;
 }
 export const serializeSave=save=>JSON.stringify(encodeSave(save));

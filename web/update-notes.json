@@ -1,5 +1,5 @@
 {
-  "title": "Pack Identity & Role Specialisations — W41.5",
+  "title": "Pack Identity & Mission Field Focuses — W41.6",
   "notes": [
     "Companions build Pack Bonds from shared first campaign clears and fully collected operations, dungeons and victorious Ancient Hunts.",
     "Familiar, Trusted and Bonded ranks at 3, 10 and 25 shared ventures add 1, 2 or 3 rare-specimen points on ordinary operations; final chance stays capped at 42%.",
@@ -28,7 +28,12 @@
     "Train a role specialisation at 25% natural Growth: Sentinel for guard roles, Finisher for hunting roles, or Triage for support roles.",
     "Specialisations share the existing behaviour slot and are free to switch after review. They add no base stats, Growth cap or inherited advantages.",
     "Sentinel takes 10% less damage in Frontline but deals 5% less. Finisher deals 12% more at 35% enemy Health or less, but 5% less above it.",
-    "Triage improves existing healing by 15% below half Health, but reduces it by 10% otherwise. It grants no new healing or revival."
+    "Triage improves existing healing by 15% below half Health, but reduces it by 10% otherwise. It grants no new healing or revival.",
+    "Train a field focus at 25% natural Growth: Herbalist for support roles, Excavator for guards, or Quartermaster for hunters. Switching is free.",
+    "Herbalist adds 10% Mission Herbs but reduces Stone by 10%. Excavator adds 10% Stone but reduces Bones by 10%.",
+    "Quartermaster adds 10% Mission Bones but reduces Herbs by 10%. Cargo changes apply after the normal crew bonus and round down.",
+    "Field focuses share the behaviour slot and grant no combat bonus. Each focus counts once per crew; mission duration and ordinary bonus caps stay the same.",
+    "Mission previews and confirmations show exact cargo tradeoffs. Dispatch freezes field choices; existing missions keep their original rewards."
   ],
-  "gameplay_manifest_sha256": "ae6276e17bfd01f7d4372512029669a8f2b7fc6aae8f871ed078e428e6f627a5"
+  "gameplay_manifest_sha256": "24da820d9e10dd7f9501f720877838be30acfdb29f10254e4f7da2bcd7d368ac"
 }

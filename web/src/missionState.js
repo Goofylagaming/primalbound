@@ -1,6 +1,7 @@
 /** Reserve-companion assignments. Client-side save rules, not multiplayer authority.
  * Edition-one durations/rewards are immutable so an in-flight job keeps its terms.
  */
+import {validFieldRoles} from './fieldSpecialisationState.js';
 export const MISSION_CREW_CAP=2;
 export const MISSION_MAX_SLOTS=3;
 export const MISSION_SLOT_MILESTONES=[0,5,20];
@@ -30,12 +31,13 @@ export function normalizeMissions(raw){
   const serial=typeof job?.id==='string'&&/^mission-[1-9][0-9]{0,8}$/.test(job.id)?Number(job.id.slice(8)):0;
   highest=Math.max(highest,serial);
   const mission=catalogue.get(job?.missionId);
-  if(!serial||!mission||seen.has(job.id)||job.edition!==1||!validCrew(job.members)||
+  if(!serial||!mission||seen.has(job.id)||![1,2].includes(job.edition)||!validCrew(job.members)||
+   (job.edition===2?!validFieldRoles(job.fieldRoles,job.members):job.fieldRoles!==undefined)||
    !timeOK(job.startedAt)||job.readyAt!==job.startedAt+mission.minutes*60000||!timeOK(job.readyAt)||
    !Number.isSafeInteger(job.bonus)||job.bonus<0||job.bonus>(job.members.length===1?40:55)||job.bonus%5!==0||
    job.members.some(id=>crew.has(id))||active.length>=missionSlots(completed))continue;
   seen.add(job.id);job.members.forEach(id=>crew.add(id));
-  active.push({id:job.id,edition:1,missionId:job.missionId,members:[...job.members],startedAt:job.startedAt,readyAt:job.readyAt,bonus:job.bonus});
+  active.push({id:job.id,edition:job.edition,...(job.edition===2?{fieldRoles:[...job.fieldRoles]}:{}),missionId:job.missionId,members:[...job.members],startedAt:job.startedAt,readyAt:job.readyAt,bonus:job.bonus});
  }
  return {version:1,completed,next:Math.max(1,int(raw?.next,1000000000),highest+1),routes,active};
 }
@@ -61,9 +63,4 @@ export function missionCrewReason(save,id,now=Date.now()){
  if((save.hatchery?.cooldowns?.[id]||0)>now)return 'Resting after breeding.';
  return '';
 }
-export function missionView(save,now=Date.now()){
- const state=normalizeMissions(save?.missions),slots=missionSlots(state.completed);
- const jobs=state.active.map(job=>({ ...job,mission:catalogue.get(job.missionId),reward:missionReward(catalogue.get(job.missionId),job.bonus),
-  ready:timeOK(now)&&now>=job.readyAt,remaining:Math.max(0,job.readyAt-now),progress:Math.max(0,Math.min(100,(now-job.startedAt)/(job.readyAt-job.startedAt)*100)),mastery:missionMastery(state,job.missionId)}));
- return {...state,slots,free:slots-jobs.length,jobs,ready:jobs.filter(j=>j.ready),away:missionAwayIds(save),nextSlot:MISSION_SLOT_MILESTONES.find(n=>n>state.completed)??null};
-}
+export function missionSummary(save,now=Date.now()){const jobs=normalizeMissions(save?.missions).active;return {jobs,ready:jobs.filter(j=>timeOK(now)&&now>=j.readyAt)};}

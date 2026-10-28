@@ -1,3 +1,4 @@
+import {specialisationSchema} from './fieldSpecialisationState.js';
 import {speciesForDino} from './game.js';
 import {specialisationReason,SPECIALISATION_ROLES} from './specialisationState.js';
 import {BEHAVIOURS} from './behaviourState.js';
@@ -9,6 +10,9 @@ export const COMPANION_BEHAVIOURS=[
  {id:'sentinel',name:'Sentinel',description:'Guard roles at 25% natural Growth: take 10% less damage in Frontline, but deal 5% less damage in every position.'},
  {id:'finisher',name:'Finisher',description:'Hunting roles at 25% natural Growth: deal 12% more damage when the enemy has 35% Health or less, but 5% less above it.'},
  {id:'triage',name:'Triage specialist',description:'Support roles at 25% natural Growth: existing healing restores 15% more below half Health, but 10% less otherwise. Grants no healing.'},
+ {id:'herbalist',name:'Herbalist',description:'Support roles at 25% natural Growth: Sanctuary Mission Herbs +10%, Stone -10%. Field-only; no combat bonus. Each field focus counts once per crew.'},
+ {id:'excavator',name:'Excavator',description:'Guard roles at 25% natural Growth: Sanctuary Mission Stone +10%, Bones -10%. Field-only; no combat bonus. Each field focus counts once per crew.'},
+ {id:'quartermaster',name:'Quartermaster',description:'Hunting roles at 25% natural Growth: Sanctuary Mission Bones +10%, Herbs -10%. Field-only; no combat bonus. Each field focus counts once per crew.'},
  {id:'nurturing',name:'Nurturing',description:'Prioritize the living ally missing the most Health when healing. Grants no healing; requires an existing healing effect.'}
 ];
 const list=x=>Array.isArray(x)?x:[];
@@ -21,7 +25,7 @@ export function behaviourEditReason(save,id,context={}){
 }
 export function reviewBehaviour(save,id,choice,context={}){
  const reason=behaviourEditReason(save,id,context);if(reason)return {ok:false,reason};
- if(SPECIALISATION_ROLES[choice]&&(save.version??0)<27)return {ok:false,reason:'Update this save before choosing a specialisation.'};
+ if(SPECIALISATION_ROLES[choice]&&(save.version??0)<specialisationSchema(choice))return {ok:false,reason:'Update this save before choosing a specialisation.'};
  if(!BEHAVIOURS.includes(choice))return {ok:false,reason:'Choose an available behaviour.'};
  const member=save.dinos.find(d=>d.id===id),gate=specialisationReason(member,choice,speciesForDino);if(gate)return {ok:false,reason:gate};
  const before=behaviourOf(save.dinos.find(d=>d.id===id));

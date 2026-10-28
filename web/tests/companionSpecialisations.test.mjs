@@ -58,7 +58,7 @@ test('schema 27 keeps fixed legacy codes and appends 4/5/6 with eligibility chec
  for(const alter of [x=>x.version=26,x=>x.dinos.find(d=>d.id==='tri').level=24,x=>x.dinos.find(d=>d.id==='tri').behaviour='finisher']){const bad=structuredClone(s);alter(bad);assert.throws(()=>restore(bad,now));assert.ok(validateCloudSave(bad));}const old=structuredClone(encoded);old.version=26;assert.throws(()=>decodeSave(old));
 });
 test('every catalog role has a valid optional specialisation while all generic behaviours remain available',()=>{
- const s=newSave(now);s.dinos=s.dinos.map(d=>({...d,owned:true,level:25}));for(const d of s.dinos){const allowed=Object.entries(SPECIALISATION_ROLES).filter(([,roles])=>roles.includes(speciesForDino(d).role));assert.equal(allowed.length,1,d.id);assert.equal(reviewBehaviour(s,d.id,allowed[0][0]).ok,true);for(const generic of ['bold','watchful','nurturing'])assert.equal(reviewBehaviour(s,d.id,generic).ok,true);}
+ const s=newSave(now);s.dinos=s.dinos.map(d=>({...d,owned:true,level:25}));for(const d of s.dinos){const allowed=Object.entries(SPECIALISATION_ROLES).filter(([key,roles])=>['sentinel','finisher','triage'].includes(key)&&roles.includes(speciesForDino(d).role));assert.equal(allowed.length,1,d.id);assert.equal(reviewBehaviour(s,d.id,allowed[0][0]).ok,true);for(const generic of ['bold','watchful','nurturing'])assert.equal(reviewBehaviour(s,d.id,generic).ok,true);}
 });
 
 test('real practice and frozen operations preserve valid roles and choices without retroactively adding specialisations',()=>{

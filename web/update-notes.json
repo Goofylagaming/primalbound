@@ -68,7 +68,10 @@
     "Skill XP appears beside the workspace. Homestead plots and full mastery details remain available in expandable sections below.",
     "The Resource Guide now has a supply selector and one readable sources-and-uses panel, replacing the long grid of repeated cards.",
     "Wallet shortcuts open the matching resource guide. Resource browsing never spends or collects supplies; Stamina shows current natural recovery.",
-    "The Expedition Journal now uses a section rail on larger screens and a compact phone selector, keeping searches, tier filters and pagination."
+    "The Expedition Journal now uses a section rail on larger screens and a compact phone selector, keeping searches, tier filters and pagination.",
+    "Weekly Field Contracts now separate contract selection from the selected objective, progress and rewards, while keeping individual and bulk claims.",
+    "Trophy Hall separates exhibit categories from the collection and gives saved showcase previews more room. Journey goals share the new panel styling.",
+    "Nested Journal views use a compact parent switcher so chapter and trophy selectors have their own workspace instead of competing sidebars."
   ],
-  "gameplay_manifest_sha256": "a4fbb34abc9c3efe752c76325497464c469d6ba721dd804194bb0792db7f122c"
+  "gameplay_manifest_sha256": "8a35898fdae2e9471bcfdf26c792cc3d0de6c7976a764bccaeda59a62e20daa9"
 }

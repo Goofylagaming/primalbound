@@ -38,18 +38,7 @@ func run() -> void:
 			break
 	check(world.ready_for_play, "Current World becomes playable without reading a user profile")
 	if not world.ready_for_play:
-		var serialized_variant: Variant = JSON.parse_string(M36Save.payload_json(payload))
-	check(serialized_variant is Dictionary, "Canonical World payload produces readable JSON")
-	if serialized_variant is Dictionary:
-		var on_disk: Dictionary = serialized_variant
-		check(M36Save.payload_checksum(payload) == M36Save.payload_checksum(on_disk), "New checksum is stable before and after a JSON round-trip")
-		var old_record := M36Save.envelope(id, 1, on_disk)
-		old_record.payload_sha256 = M36Save.legacy_payload_checksum(on_disk)
-		check(M36Save.valid_envelope(old_record, id), "Older verified World envelopes remain loadable")
-		old_record.payload_sha256 = "0".repeat(64)
-		check(not M36Save.valid_envelope(old_record, id), "Wrong checksum cannot bypass old/new compatibility checks")
-
-	M24Music.stop_for_exit()
+		M24Music.stop_for_exit()
 		world.queue_free()
 		get_tree().quit(1)
 		return

@@ -22,11 +22,11 @@ export function codexView(save,{search="",filter="All",diet="All",group="All",ge
    for(const id of new Set(Array.isArray(dino.mutations)?dino.mutations:[]))if(mutationCarriers.has(id))mutationCarriers.set(id,mutationCarriers.get(id)+1);
   }
   const mutations=MUTATIONS.filter(m=>mutationCarriers.get(m.id)>0).map(({id,name,description})=>({id,name,description,carriers:mutationCarriers.get(id)}));
-  return {species:s,ownedCount:owned.length,best,maxGrowth:best?totalGrowthPercent(best):0,maxNaturalGrowth:best?growthPercent(best):0,maxLevel:owned.reduce((m,d)=>Math.max(m,d.level||1),0),
+  return {species:s,individuals:owned.map(d=>({id:d.id,name:d.name||s.name,generation:d.generation||0})),ownedCount:owned.length,best,maxGrowth:best?totalGrowthPercent(best):0,maxNaturalGrowth:best?growthPercent(best):0,maxLevel:owned.reduce((m,d)=>Math.max(m,d.level||1),0),
    primeCount:owned.filter(isPrimeActive).length,generations:owned.reduce((m,d)=>Math.max(m,d.generation||0),0),hasPortrait:hasCreatureArtwork(s.id,art),recruitCost:recruitCost(s),genes,mutations,
    recruitable:save.stage>=s.unlock&&s.group!=="Hybrids"};
  });
- const filtered=rows.filter(r=>(!needle||(r.species.species+" "+r.species.name+" "+r.species.role).toLowerCase().includes(needle))&&
+ const filtered=rows.filter(r=>(!needle||(r.species.species+" "+r.species.name+" "+r.species.role+" "+r.individuals.map(d=>d.name).join(" ")).toLowerCase().includes(needle))&&
   (diet==="All"||r.species.diet===diet)&&(group==="All"||r.species.group===group)&&
   (filter==="All"||filter==="Owned"&&r.ownedCount>0||filter==="Missing"&&r.ownedCount===0||filter==="Recruitable"&&r.ownedCount===0&&r.recruitable||
    filter==="Prime"&&r.primeCount>0||filter==="Needs portrait"&&!r.hasPortrait)&&

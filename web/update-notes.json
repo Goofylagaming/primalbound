@@ -71,7 +71,10 @@
     "The Expedition Journal now uses a section rail on larger screens and a compact phone selector, keeping searches, tier filters and pagination.",
     "Weekly Field Contracts now separate contract selection from the selected objective, progress and rewards, while keeping individual and bulk claims.",
     "Trophy Hall separates exhibit categories from the collection and gives saved showcase previews more room. Journey goals share the new panel styling.",
-    "Nested Journal views use a compact parent switcher so chapter and trophy selectors have their own workspace instead of competing sidebars."
+    "Nested Journal views use a compact parent switcher so chapter and trophy selectors have their own workspace instead of competing sidebars.",
+    "The Creature Codex now separates creature groups, a 24-species browser and one complete selected record instead of rendering every large card at once.",
+    "Codex collection totals, gene and mutation carrier counts, filters and existing activity links remain. Empty filters can be reset without changing progress.",
+    "Codex searches now find owned companion names, with direct links to each individual’s existing record."
   ],
-  "gameplay_manifest_sha256": "8a35898fdae2e9471bcfdf26c792cc3d0de6c7976a764bccaeda59a62e20daa9"
+  "gameplay_manifest_sha256": "8dbd4054081c5d3a501165a479843289363434f5cc5cc2f7f9db0ac98002b6b7"
 }

@@ -1,5 +1,5 @@
 {
-  "title": "Pack Identity & Collection Navigation — W41.10",
+  "title": "Pack Identity & Training Plans — W41.11",
   "notes": [
     "Companions build Pack Bonds from shared first campaign clears and fully collected operations, dungeons and victorious Ancient Hunts.",
     "Familiar, Trusted and Bonded ranks at 3, 10 and 25 shared ventures add 1, 2 or 3 rare-specimen points on ordinary operations; final chance stays capped at 42%.",
@@ -51,7 +51,10 @@
     "Hatching and renaming show pending feedback, block overlapping clicks and restore keyboard focus. A successful hatch brings its new companion into view.",
     "Family records now open below the header immediately, without first visiting the Journal. Scrolling adapts to the header’s current height.",
     "Escape closes family and companion records. Closing a family record returns to its own View Lineage control, or the Hatchery heading for founders.",
-    "Long companion names wrap inside Sanctuary cards, profiles and family records, keeping their controls readable on narrow screens."
+    "Long companion names wrap inside Sanctuary cards, profiles and family records, keeping their controls readable on narrow screens.",
+    "Plan natural milestones and existing Prime Growth tiers for your selected companion, with full remaining Bones and any awakening Essence costs.",
+    "Future Prime plans show natural Growth, awakening, campaign and Trial requirements. Having the budget never bypasses those gates.",
+    "Compare funding gaps without spending or reserving resources. Plans update with your companion and balances; existing training controls stay unchanged."
   ],
-  "gameplay_manifest_sha256": "6b923d9885dbbab07d0ff5051020aefd9690a587f39973eba578bda0db89e700"
+  "gameplay_manifest_sha256": "656d11f5cfb23647c34b9c646d337f7f3b1a9b8b90ee8de7e4c7fea4cfda0bf1"
 }

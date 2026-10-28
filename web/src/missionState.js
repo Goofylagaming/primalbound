@@ -55,6 +55,7 @@ export const missionPartyConflict=save=>(save?.active||[]).some(id=>missionAwayI
 export function missionCrewReason(save,id,now=Date.now()){
  const matches=(save?.dinos||[]).filter(d=>d?.owned&&d.id===id);
  if(matches.length!==1)return 'Recruit this companion first.';
+ if(matches[0].retired)return 'Retired companion. Return them in their Sanctuary profile first.';
  if((save.active||[]).includes(id))return 'In your active battle party.';
  if(missionAwayIds(save).has(id))return 'Away on a Sanctuary Mission.';
  if((save.hatchery?.cooldowns?.[id]||0)>now)return 'Resting after breeding.';

@@ -1,3 +1,4 @@
+import {retiredPartyConflict} from './retirementState.js';
 import {recordCompanionDeed} from "./companionChronicle.js";
 import {missionAwayIds,missionPartyConflict} from "./missionState.js";
 import {hasMutantLootCapacity} from "./equipmentCatalog.js";
@@ -33,6 +34,8 @@ export function spendStamina(state,amount,now=Date.now()){
  return {value:resolved.value-amount,updatedAt:resolved.value===STAMINA_CAP?now:resolved.updatedAt};
 }
 export function repeatStage(save,encounter,runs,now=Date.now()){
+ if(retiredPartyConflict(save))return {ok:false,reason:'Return retired companions before starting this activity.'};
+
  if(missionPartyConflict(save))return {ok:false,reason:"A companion is away on a Sanctuary Mission. Collect or recall its team first."};
  if(!SWEEP_COUNTS.includes(runs))return {ok:false,reason:"Choose a 2×, 5×, or 10× sweep."};
  if(!encounter||!Number.isInteger(encounter.global)||encounter.global>=save.stage)return {ok:false,reason:"Clear this stage once to unlock stamina sweeps."};

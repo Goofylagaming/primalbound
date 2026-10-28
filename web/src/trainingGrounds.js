@@ -22,6 +22,7 @@ export function trainingPacks(save){
   let reason='';
   if(!members.length||members.length>3||!members.every(validId)||new Set(members).size!==members.length)reason='Choose one to three different recruited companions.';
   else if(members.some(id=>roster.filter(d=>d?.id===id&&d.owned===true).length!==1))reason='A saved companion is missing or is no longer recruited.';
+  else if(roster.some(d=>members.includes(d?.id)&&d.retired))reason='Return retired companions before practising with this pack.';
   else if(roster.some(d=>members.includes(d?.id)&&d.owned===true&&!speciesForDino(d)))reason='A companion species is unavailable.';
   const party=reason?[]:members.map(id=>roster.find(d=>d?.owned===true&&d.id===id)).filter(Boolean);
   return {...choice,members,party,available:!reason,reason};

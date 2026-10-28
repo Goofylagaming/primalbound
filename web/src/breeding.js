@@ -1,3 +1,4 @@
+import {savedRetirement} from './retirementState.js';
 import {nurseryReduction} from "./facilityState.js";
 import {missionAwayIds} from "./missionState.js";
 /**
@@ -123,6 +124,7 @@ export function breedingPlan(save,parentAId,parentBId,speciesCatalog,now=Date.no
  const base={cost:{bones:BREED_COST_BONES,herbs:BREED_COST_HERBS},restMs:BREED_COOLDOWN_MS};
  const a=save.dinos?.find(d=>d.id===parentAId),b=save.dinos?.find(d=>d.id===parentBId);
  if(!a?.owned||!b?.owned||a.id===b.id)return {...base,ok:false,reason:"Choose two different owned dinosaurs."};
+ if(a.retired||b.retired)return {...base,ok:false,reason:'Return retired parents in their Sanctuary profiles before breeding.'};
  const archetypeA=speciesCatalog.find(s=>s.id===speciesIdOf(a)),archetypeB=speciesCatalog.find(s=>s.id===speciesIdOf(b));
  if(!archetypeA||!archetypeB||archetypeA.diet!==archetypeB.diet)return {...base,ok:false,reason:"Parents must share the same diet."};
  const sharedAncestors=sharedBreedingAncestors(save.dinos,a,b).map(ancestor=>({
@@ -162,6 +164,7 @@ export function breedEgg(save,parentAId,parentBId,speciesCatalog,now=Date.now(),
  const plan=breedingPlan(save,parentAId,parentBId,speciesCatalog,now);
  if(!plan.ok)return {ok:false,reason:plan.reason};
  const [a,b]=plan.parents;
+ if(a.retired||b.retired)return {...base,ok:false,reason:'Return retired parents in their Sanctuary profiles before breeding.'};
  const archetypeA=speciesCatalog.find(s=>s.id===speciesIdOf(a)),archetypeB=speciesCatalog.find(s=>s.id===speciesIdOf(b));
  const hatchery=save.hatchery||freshHatchery();
  const pick=arr=>arr[Math.min(arr.length-1,Math.floor(Math.max(0,Math.min(.999999,Number(random()))) * arr.length))];

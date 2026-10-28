@@ -47,6 +47,7 @@ export function formationSynergyFor(units){
  return null;
 }
 export function createBattle(encounter,party,save){
+ if(party?.some(d=>d.retired))throw Error('Return retired companions before entering combat or practice.');
  if(party?.some(d=>missionAwayIds(save).has(d.id)))throw Error("An assigned companion must return from its Sanctuary Mission first.");
  if(!encounter||!party?.length)throw Error("Select an eligible dinosaur pack to enter battle.");
  const ascension=expeditionAscension(save.stage);

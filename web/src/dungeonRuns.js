@@ -13,7 +13,7 @@ const clone=value=>JSON.parse(JSON.stringify(value));
 const hash=value=>{let h=2166136261;for(const c of value){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0).toString(36);};
 
 export function dungeonCrewSnapshot(save){
- const crew=save.formation||save.active||[],party=crew.map(id=>save.dinos?.find(d=>d.id===id&&d.owned));
+ const crew=save.formation||save.active||[],party=crew.map(id=>save.dinos?.find(d=>d.id===id&&d.owned&&!d.retired));
  if(crew.length<1||crew.length>3||new Set(crew).size!==crew.length||party.some(d=>!d))return null;
  const equipped=Object.fromEntries(crew.map(id=>[id,save.inventory?.equipped?.[id]||{}]));
  const uids=new Set(Object.values(equipped).flatMap(slots=>Object.values(slots)));

@@ -57,6 +57,7 @@ function eligibleDinos(save,crew){
  if(!Array.isArray(crew)||crew.length<1||crew.length>3)return {ok:false,reason:"Choose one to three companions for the operation."};
  if(new Set(crew).size!==crew.length)return {ok:false,reason:"A companion can only fill one crew position."};
  if(crew.some(id=>!owned.has(id)))return {ok:false,reason:"The crew includes a companion you do not own."};
+ if(crew.some(id=>owned.get(id)?.retired))return {ok:false,reason:'Return retired companions before preparing an operation.'};
  if(crew.some(id=>away.has(id)))return {ok:false,reason:"An assigned companion must return from its Sanctuary Mission first."};
  return {ok:true,members:crew.map(id=>owned.get(id))};
 }

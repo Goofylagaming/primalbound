@@ -1,3 +1,4 @@
+import {validateRetirementState} from '../web/src/retirementState.js';
 import {savedBehaviour} from '../web/src/behaviourState.js';
 import {normalizePackBonds} from '../web/src/packBondState.js';
 import {randomBytes,randomUUID,scrypt as cryptoScrypt,timingSafeEqual,createHash} from "node:crypto";
@@ -77,7 +78,7 @@ export function validateCloudSave(save,expectedVersion=ALLOWED_SAVE_VERSION){
  if(typeof save.bones!=="number"||!Number.isFinite(save.bones)||save.bones<0)return "Invalid Bones balance.";
  const serialized=JSON.stringify(save);
  if(Buffer.byteLength(serialized,"utf8")>MAX_SAVE_BYTES)return "Cloud save exceeds 250 KB.";
- try{const plain=decodeSave(save);normalizePackBonds(plain.packBonds,plain.dinos);plain.dinos.forEach(savedBehaviour);}catch{return "Save has invalid compact data. The current cloud save was not changed.";}
+ try{const plain=decodeSave(save);normalizePackBonds(plain.packBonds,plain.dinos);plain.dinos.forEach(savedBehaviour);validateRetirementState(plain);}catch{return "Save has invalid compact data. The current cloud save was not changed.";}
  return null;
 }
 export function validateCloudSaveVersionTransition(currentSave,nextSave){

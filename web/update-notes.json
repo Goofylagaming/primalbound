@@ -1,5 +1,5 @@
 {
-  "title": "Pack Bonds, Behaviours & Mission Preparation — W41.3",
+  "title": "Pack Identity & Reversible Companion Retirement — W41.4",
   "notes": [
     "Companions build Pack Bonds from shared first campaign clears and fully collected operations, dungeons and victorious Ancient Hunts.",
     "Familiar, Trusted and Bonded ranks at 3, 10 and 25 shared ventures add 1, 2 or 3 rare-specimen points on ordinary operations; final chance stays capped at 42%.",
@@ -18,7 +18,12 @@
     "Clear a previously selected mission companion even if they become unavailable. Unavailable companions still cannot be newly selected or dispatched.",
     "Sanctuary Mission actions load when needed, reducing the initial download while held assignments remain available immediately.",
     "Mission confirmation checks your latest crew, reviewed terms and battle state after loading. Repeated clicks cannot submit overlapping actions.",
-    "A temporary mission-loading failure leaves the assignment and save intact and offers a clear retry message. Route costs, timers and rewards are unchanged."
+    "A temporary mission-loading failure leaves the assignment and save intact and offers a clear retry message. Route costs, timers and rewards are unchanged.",
+    "Retire reserve companions in their Sanctuary record, then return them freely. Their exact identity, Growth, gear, talents and field history stay intact.",
+    "Retired companions remain owned and visible with a Retired filter. Saved packs keep their members but require a return before deployment.",
+    "Active, assigned and resting parents cannot retire. Retired companions cannot fight, practise, breed or join assignments until returned.",
+    "Retirement frees no nursery space and grants no rewards. Existing eggs and family records remain; new hatchlings start available.",
+    "Updated saves compact behaviour data to make room for retirement. Existing behaviours and original recovery copies stay protected."
   ],
-  "gameplay_manifest_sha256": "8c362be35d66baa5e26626f106236d443119d8ea4e4e567857f67b2e8f3d5f54"
+  "gameplay_manifest_sha256": "9355c8f8c57bd396e7664d7e836a7a7f2fd4dc660494298aa1506a80c96a2b88"
 }

@@ -1,8 +1,9 @@
+import {applyRetirement} from './companionRetirement.js';
 import {normalizeChronicle,earnedAccolades} from './companionChronicle.js';
 import {validCompanionName} from './companionName.js';
 import {applyBehaviour} from './companionBehaviours.js';
 export function companionRecordAction({action,readSave,readContext=()=>({}),setSave}){
- const apply=current=>action.type==='rename'?renameCompanion(current,action.id,action.name):action.type==='title'?chooseCompanionTitle(current,action.id,action.title):action.type==='behaviour'&&action.planned?.review?.id===action.id?applyBehaviour(current,action.planned,readContext()):{ok:false,reason:'Unknown or mismatched companion action.'};
+ const apply=current=>action.type==='rename'?renameCompanion(current,action.id,action.name):action.type==='title'?chooseCompanionTitle(current,action.id,action.title):action.type==='retirement'&&action.planned?.review?.id===action.id?applyRetirement(current,action.planned,readContext()):action.type==='behaviour'&&action.planned?.review?.id===action.id?applyBehaviour(current,action.planned,readContext()):{ok:false,reason:'Unknown or mismatched companion action.'};
  const result=apply(readSave());if(!result.ok)return result;
  setSave(previous=>{const latest=apply(previous);return latest.ok?latest.save:previous;});return result;
 }

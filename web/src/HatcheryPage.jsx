@@ -17,7 +17,7 @@ function DinoThumbnail({dino}){
 }
 function remaining(until,now){const seconds=Math.max(0,Math.ceil((until-now)/1000));return seconds<=0?"Ready":Math.floor(seconds/3600)>0?Math.floor(seconds/3600)+"h "+Math.floor(seconds%3600/60)+"m":Math.floor(seconds/60)+"m "+seconds%60+"s";}
 export default function HatcheryPage({save,onBreed,onHatch,onActivate,onRename,onFavorite,now,initialLineageId=null}){
- const available=save.dinos.filter(d=>d.owned),hatchery=save.hatchery||{eggs:[],cooldowns:{},totalHatched:0};
+ const available=save.dinos.filter(d=>d.owned&&!d.retired),hatchery=save.hatchery||{eggs:[],cooldowns:{},totalHatched:0};
  const [first,setFirst]=useState("rex"),[second,setSecond]=useState("raptor");
  const [renaming,setRenaming]=useState(null),[newName,setNewName]=useState(""),[lineageId,setLineageId]=useState(initialLineageId);
  useEffect(()=>{if(lineageId){const node=document.getElementById("hatchery-lineage-record");node?.scrollIntoView({block:"start"});node?.focus({preventScroll:true});}},[lineageId]);
@@ -26,7 +26,7 @@ export default function HatcheryPage({save,onBreed,onHatch,onActivate,onRename,o
  const [reviewPair,setReviewPair]=useState(null);
  const pairKey=[a?.id,b?.id,a?.level,b?.level,JSON.stringify(a?.genes),JSON.stringify(b?.genes),JSON.stringify(a?.mutations),JSON.stringify(b?.mutations),nurseryReduction(save)].join("|");
  const plan=breedingPlan(save,a?.id,b?.id,species,now);
- const offspring=available.filter(d=>d.speciesId);
+ const offspring=save.dinos.filter(d=>d.owned&&d.speciesId);
  const ready=hatchery.eggs.filter(x=>x.readyAt<=now).length;
  const compatible=a&&b&&a.id!==b.id&&speciesForDino(a)?.diet===speciesForDino(b)?.diet;
  const breedingReady=plan.ok;
@@ -60,7 +60,7 @@ export default function HatcheryPage({save,onBreed,onHatch,onActivate,onRename,o
  <div className="nursery-rename">
  {renaming===d.id?<><input aria-label="New hatchling name" maxLength={24} value={newName} onChange={e=>setNewName(e.target.value)}/><button onClick={async()=>{if(await onRename(d.id,newName))setRenaming(null)}}>SAVE NAME</button><button onClick={()=>setRenaming(null)}>CANCEL</button></>:<button onClick={()=>{setRenaming(d.id);setNewName(d.name)}}>✎ RENAME</button>}
  </div>
- <div className="nursery-child-actions"><button type="button" onClick={()=>setLineageId(d.id)}>VIEW LINEAGE</button><button type="button" className={favorites.has(d.id)?"is-favorite":""} onClick={()=>onFavorite(d.id)}>{favorites.has(d.id)?"★ BREEDING FAVORITE":"☆ FAVORITE"}</button></div><button disabled={save.active.includes(d.id)||save.active.length>=3} onClick={()=>onActivate(d.id)}>{save.active.includes(d.id)?"✓ IN BATTLE PARTY":save.active.length>=3?"PARTY FULL":"+ DEPLOY TO PARTY"}</button></div></article>
+ <div className="nursery-child-actions"><button type="button" onClick={()=>setLineageId(d.id)}>VIEW LINEAGE</button><button type="button" className={favorites.has(d.id)?"is-favorite":""} onClick={()=>onFavorite(d.id)}>{favorites.has(d.id)?"★ BREEDING FAVORITE":"☆ FAVORITE"}</button></div><button disabled={d.retired||save.active.includes(d.id)||save.active.length>=3} onClick={()=>onActivate(d.id)}>{d.retired?"RETIRED · RETURN IN SANCTUARY":save.active.includes(d.id)?"✓ IN BATTLE PARTY":save.active.length>=3?"PARTY FULL":"+ DEPLOY TO PARTY"}</button></div></article>
   })}</div>
   <p className="muted-note">Hatchlings are separate dinosaurs with their own identity, growth, mutations, talents and equipment slots. Breeding and incubation use your normal game save, including cloud sync when connected. Outcomes are calculated on this device; multiplayer trading and real-money accelerators are not enabled.</p>
  </div>;

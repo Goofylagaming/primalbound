@@ -12,7 +12,7 @@ From `web/`:
 node scripts/earned-progression.mjs --seeds 20 --target 1000 --compare --output ../.release-evidence/earned-progression-20.json
 ```
 
-Default preparation uses ordinary gear up to +10 and at most ten each of Razor Claws and Scale Guard. These are policy choices, not claims that the game caps these upgrades at ten. The original Rex / Triceratops / Raptor formation is retained. No recruited replacement, Prime Growth, mutation, premium boost, side activity, daily reward or claimed milestone cache is supplied.
+Default preparation upgrades naturally obtained equipment up to +10 and uses at most ten each of Razor Claws and Scale Guard. Tier 1 has ordinary gear; later routes can also use genuinely earned mutant-set pieces and their active bonuses. These are policy choices, not claims that the game caps these upgrades at ten. The original Rex / Triceratops / Raptor formation is retained. No recruited replacement, Prime Growth, mutation, premium boost, side activity, daily reward or claimed milestone cache is supplied.
 
 The comparison retains +5 and +10 policies without Workshop or gathering. Budget-limited or inventory-limited cases remain explicitly unfinished; command success means the audit completed with valid accounting, not that every policy won. `--max-battles` bounds each case, including failed fights and replays. `--trace` includes individual actions; otherwise each row retains its action count and trace hash. Invalid or repeated flags fail rather than silently changing scope.
 
@@ -34,6 +34,28 @@ The prepared runs first lost at stages 800–900, then gathered/crafted as neede
 
 This supports improving preparation visibility before raising power caps. The existing guide already explains pack-wide Workshop tiers and links to crafting. The audit is evidence that the tested starter policy can acquire useful preparation, not proof that the current guide is sufficiently discoverable to players. It also does not establish that every starter formation or later tier has the same balance.
 
+## Legal inventory decisions
+
+The original full-campaign probe at audit commit `64bf1fb7dd54464a965be8900155c76da19a5dba` retained every set spare. All twenty runs stopped at inventory capacity after clearing stages 3,539–3,639. Those records remain preserved; this was an artificial policy boundary, not evidence that the live game needs a bigger inventory or higher Growth.
+
+The extended audit accepts `--inventory keep-all` to reproduce that policy and defaults to `--inventory keep-best-three`. The latter keeps equipped, locked, Ancient and unknown gear protected. For each set and slot, it retains the three strongest unlocked unequipped spares, ranked by the actual upgraded equipment contribution (Attack + Health/5), with stable catalog/order ties. Mixed-tier pieces are legal in the game. Different sets and slots are kept separate. Remaining duplicates and ordinary unequipped extras are passed to the actual salvage transaction, which grants its normal Bones/Stone and rechecks protection.
+
+This models explicit player inventory decisions; it does not add automatic salvage to the game. It does not deliberately assemble optimal sets or claim that its retention metric is best for every build. Tests cover stronger upgraded lower-tier copies, separate slots/sets, locked/equipped/Ancient protection, unchanged input, real salvage returns and independent equipment/currency reconstruction through Stage 4,000. The CLI fingerprints the inventory helper along with its other audit sources.
+
+## Earned full-campaign results with managed inventory
+
+From `web/`:
+
+```text
+node scripts/earned-progression.mjs --seeds 20 --target 10000 --max-battles 20000 --inventory keep-best-three --output ../.release-evidence/earned-full-campaign-managed.json
+```
+
+All twenty spread-seed routes cleared all 10,000 stages from fresh saves, in 10,016–10,028 battle attempts. They retained 16–24 actual losses and 0–4 replays, completed 16–20 earned Workshop orders, and finished with 45 items in the existing 120-slot inventory. The original three dinosaurs reached 100% natural Growth and awakened using earned Essence. Naturally dropped mutant-set equipment and its bonuses were available through the real equipment actions. No Prime Growth, replacement recruits, imported funds, mutations or premium boost was supplied. All tracked resource ledgers and action-input hashes passed.
+
+This is an earned route through the current private candidate, including its naturally earned systems, not a guarantee for every pack or player choice. It supports leaving existing power caps alone. Final Bones balances were approximately 136.15 billion: these three-member routes do not establish that later collection costs or the wider economy are well balanced. Reward/sink pacing deserves separate review rather than assuming a damage increase is needed.
+
+The earlier keep-all failures are still valid records of that policy. Managed inventory did not change live capacity, drop rates, enemy stats or salvage rules; it removed a self-imposed hoarding boundary through existing player actions. The source-bound report and exact-commit CI are recorded in the private candidate evidence; no public release is authorized by these results.
+
 ## Timing interpretation
 
 The model uses the actual current UI battle cadences: 940 ms per round by default, or `--round-ms 450` / `240`. It advances one simulated clock during fights, serial crafting waits and required gathering waits. Gathering claims use the existing one-worker rules, partial cycles, skill/mastery gains and eight-hour cap. Switching activities settles the previous worker's real production; no second worker or invented materials are added.
@@ -42,9 +64,9 @@ The prepared twenty-seed runs at 940 ms measured 68.90–121.63 **simulated** mi
 
 ## Remaining balance work
 
-- Extend earned policies through the Tier 1 → Tier 2 transition and early/middle Guardian difficulty, retaining failed/stalled paths.
+- Continue comparing earned policies at early/middle Guardian transitions and retain all failed/stalled paths; inventory-policy changes must not be mistaken for combat rebalancing.
 - Investigate legal Support recruitment, deliberate set preparation and Workshop choices before attributing a stall to Growth limits.
 - Compare resource sinks across a broader collection, offspring and later Prime progression; a three-member campaign policy does not measure those costs.
 - Assess preparation guidance from real player feedback separately from this engine model.
 
-Current evidence continues to support preserving the existing 100% natural plus up to 100% Prime Growth cap. The older full campaign sweep remains combat-feasibility evidence; this new first-tier review does not convert it into an earned 10,000-stage progression proof. All public-release holds, reviewed-note checks and save-API ordering remain in force.
+Current evidence continues to support preserving the existing 100% natural plus up to 100% Prime Growth cap. The older full campaign sweep remains separate combat-feasibility evidence; the new earned full-campaign results apply only to the stated strategy and sampled seeds, not every possible route or observed human progression time. All public-release holds, reviewed-note checks and save-API ordering remain in force.

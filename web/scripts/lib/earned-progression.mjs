@@ -1,21 +1,22 @@
+import {AUDIT_INVENTORY_POLICIES,auditSalvageSelection} from './inventory-policy.mjs';
 import * as game from '../../src/game.js';
 import * as growth from '../../src/growth.js';
 import * as gear from '../../src/equipment.js';
 import * as legacy from '../../src/legacySystems.js';
 import * as combat from '../../src/combatV2.js';
-import * as salvage from '../../src/gearSalvage.js';
 import * as gathering from '../../src/campSkills.js';
 import * as crafting from '../../src/crafting.js';
 export const EARNED_PROGRESS_CLOCK=Date.UTC(2026,9,29,0);
 const randomFrom=seed=>{let state=seed>>>0;return ()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);};
 
-export function runEarnedProgression({target=1000,seed=1,maxBattles=5000,gearCap=10,campCap=10,roundMs=940}={}){
+export function runEarnedProgression({target=1000,seed=1,maxBattles=5000,gearCap=10,campCap=10,roundMs=940,inventoryPolicy='keep-best-three'}={}){
  if(!Number.isInteger(target)||target<1||target>game.encounters.length)throw Error('Invalid target');
  if(!Number.isInteger(maxBattles)||maxBattles<1||maxBattles>100000)throw Error('Invalid battle budget');
  if(!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('Invalid seed');
  if(!Number.isInteger(gearCap)||gearCap<1||gearCap>10)throw Error('Invalid gear cap');
  if(!Number.isInteger(campCap)||campCap<0||campCap>10)throw Error('Invalid camp policy cap');
  if(![240,450,940].includes(roundMs))throw Error('Invalid simulated battle cadence');
+ if(!AUDIT_INVENTORY_POLICIES.includes(inventoryPolicy))throw Error('Invalid audit inventory policy');
  let clock=EARNED_PROGRESS_CLOCK;
  let save=game.newSave(clock),random=randomFrom(seed),farm=false,attempts=0,rounds=0,losses=0,firstLoss=null;
  const initial={bones:save.bones,essence:save.essence,stones:save.idle.stones,herbs:save.idle.herbs};
@@ -79,9 +80,7 @@ export function runEarnedProgression({target=1000,seed=1,maxBattles=5000,gearCap
    }
    if(best)apply('equip',gear.equipGear(save,id,best.uid),undefined,{id,baseId:best.baseId});
   }
-  // Keep all sets, relics and locked gear; salvage only ordinary unequipped items.
-  const equipped=salvage.equippedGearIds(save.inventory);
-  const spare=save.inventory.items.filter(item=>{const def=gear.gearDefinition(item.baseId);return !equipped.has(item.uid)&&!item.locked&&!def.setId&&!def.ancientId;});
+  const spare=auditSalvageSelection(save,inventoryPolicy);
   if(spare.length){const result=gear.salvageGear(save,spare.map(item=>item.uid));
    apply('salvage',result,{bones:result.reward.bones,stones:result.reward.stones},{items:spare.map(i=>({baseId:i.baseId,level:i.level}))});
    ledger.bones.salvage+=result.reward.bones;ledger.stones.salvage+=result.reward.stones;counts.salvaged+=spare.length;
@@ -141,6 +140,6 @@ export function runEarnedProgression({target=1000,seed=1,maxBattles=5000,gearCap
  const calculated={bones:initial.bones+ledger.bones.campaign+ledger.bones.salvage+ledger.bones.gathering-ledger.bones.growth-ledger.bones.gear-ledger.bones.workshop,stones:initial.stones+ledger.stones.salvage+ledger.stones.gathering-ledger.stones.gear-ledger.stones.workshop,herbs:initial.herbs+ledger.herbs.gathering-ledger.herbs.workshop,essence:initial.essence+ledger.essence.campaign-ledger.essence.awakening};
  for(const key of Object.keys(balances))if(calculated[key]!==balances[key])throw Error('Final '+key+' ledger does not balance');
  if(timing.battleMs+timing.gatherWaitMs+timing.craftWaitMs!==clock-EARNED_PROGRESS_CLOCK)throw Error('Timeline does not balance');
- return {kind:'earned-starter-campaign-audit',seed,target,maxBattles,gearCap,campCap,roundMs,timing:{...timing,elapsedMs:clock-EARNED_PROGRESS_CLOCK},cleared:save.stage-1,stop,attempts,losses,rounds,counts,balances,ledger,campUpgrades:{claws:save.idle.claws,guard:save.idle.guard},levels:pack().map(d=>({id:d.id,level:d.level,prime:d.prime})),firstLoss,checkpoints,actions,
-  limitations:['A specific starter-crew policy, not optimal play or a guarantee for every pack.','No synthetic resource top-ups beyond normal starter grants, recruited replacements, Prime Growth, side activities or claimed milestone rewards.','Workshop policy caps are preparation choices, not claims about game-wide limits. Camp cap zero excludes gathering/crafting entirely.','All state changes come from actual game actions, including one-worker gathering, crafting costs, skill progress and completion timers.','Manual campaign battles are free in the current game; no stamina sweeps are simulated.','Elapsed time is a simulation using the chosen current UI battle cadence, serial craft waits and one worker. It excludes human decisions, loading and rendering delays and is not a real-player completion-time claim.','Set/relic pieces are retained; this conservative policy does not deliberately assemble a set.','No player saves are read, written or exported. UUIDs are excluded from output; combat and loot use a seeded random stream.']};
+ return {kind:'earned-starter-campaign-audit',seed,target,maxBattles,gearCap,campCap,roundMs,inventoryPolicy,inventory:{count:save.inventory.items.length,capacity:gear.inventoryCapacity(save)},timing:{...timing,elapsedMs:clock-EARNED_PROGRESS_CLOCK},cleared:save.stage-1,stop,attempts,losses,rounds,counts,balances,ledger,maxTotalGrowth:Math.max(...pack().map(growth.totalGrowthPercent)),campUpgrades:{claws:save.idle.claws,guard:save.idle.guard},levels:pack().map(d=>({id:d.id,level:d.level,prime:d.prime})),firstLoss,checkpoints,actions,
+  limitations:['A specific starter-crew policy, not optimal play or a guarantee for every pack.','No synthetic resource top-ups beyond normal starter grants, recruited replacements, Prime Growth, side activities or claimed milestone rewards.','Workshop policy caps are preparation choices, not claims about game-wide limits. Camp cap zero excludes gathering/crafting entirely.','All state changes come from actual game actions, including one-worker gathering, crafting costs, skill progress and completion timers.','Manual campaign battles are free in the current game; no stamina sweeps are simulated.','Elapsed time is a simulation using the chosen current UI battle cadence, serial craft waits and one worker. It excludes human decisions, loading and rendering delays and is not a real-player completion-time claim.','The selected inventory policy either retains all set spares or keeps the three strongest unlocked unequipped spares per set/slot using actual upgraded stats. Equipped, locked and Ancient items are protected. The policy does not deliberately assemble a set.','No player saves are read, written or exported. UUIDs are excluded from output; combat and loot use a seeded random stream.']};
 }

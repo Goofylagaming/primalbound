@@ -23,7 +23,7 @@ function assertActionLedger(report){
 
 test('fresh starter pack earns a complete first tier with resources conserved through every action',()=>{
  assert.equal(prepared.stop,'target-cleared');assert.equal(prepared.cleared,1000);
- assert.equal(prepared.ledger.bones.initial,450);assert.equal(prepared.counts.growth,297);
+ assert.equal(prepared.maxTotalGrowth,100);assert.equal(prepared.ledger.bones.initial,450);assert.equal(prepared.counts.growth,297);
  assert.ok(prepared.counts.workshop>0);assert.equal(prepared.counts.awakenings,3);
  assert.equal(prepared.campUpgrades.claws+prepared.campUpgrades.guard,prepared.counts.workshop);
  assertActionLedger(prepared);
@@ -32,12 +32,12 @@ test('fresh starter pack earns a complete first tier with resources conserved th
  assert.equal(elapsedMs,battleMs+gatherWaitMs+craftWaitMs);
 });
 
-test('equipment provenance comes from starter grants and actual received loot before use',()=>{
+function assertEquipmentProvenance(report){
  const fresh=newSave(EARNED_PROGRESS_CLOCK),stock=new Map(),starter=new Set(fresh.inventory.items.map(i=>i.baseId));
  let frontier=1;
  const change=(baseId,level,amount)=>{const key=baseId+':'+level,next=(stock.get(key)||0)+amount;assert.ok(next>=0,'Cannot invent or reuse '+key);stock.set(key,next);};
  for(const item of fresh.inventory.items)change(item.baseId,item.level,1);
- for(const action of prepared.actions){
+ for(const action of report.actions){
   if(action.kind==='victory'){
    assert.ok(action.stage<=frontier);
    if(action.first){assert.equal(action.stage,frontier);frontier++;}
@@ -50,8 +50,11 @@ test('equipment provenance comes from starter grants and actual received loot be
   if(action.kind==='upgrade'){assert.equal(action.to,action.from+1);assert.ok(action.to<=10);change(action.baseId,action.from,-1);change(action.baseId,action.to,1);}
   if(action.kind==='salvage')for(const item of action.items)change(item.baseId,item.level,-1);
  }
- assert.equal(frontier,1001);
-});
+ assert.equal(frontier,report.cleared+1);
+ assert.equal([...stock.values()].reduce((sum,count)=>sum+count,0),report.inventory.count);
+}
+
+test('equipment provenance comes from starter grants and actual received loot before use',()=>assertEquipmentProvenance(prepared));
 
 test('one-worker materials and completed crafting timers precede every pack upgrade',()=>{
  let pending=null,completed=0,gatheredHerbs=0;
@@ -80,7 +83,7 @@ test('bounded unfinished runs remain unfinished and reject invalid policy inputs
  const short=runEarnedProgression({target:1000,maxBattles:1,campCap:0});
  assert.equal(short.stop,'battle-budget');assert.ok(short.cleared<1000);assert.equal(short.attempts,1);
  assert.equal(short.counts.workshop,0);assert.equal(short.counts.gatheringCycles,0);assertActionLedger(short);
- for(const invalid of [{target:0},{target:10001},{target:1.5},{maxBattles:0},{maxBattles:100001},{seed:-1},{seed:2**32},{seed:NaN},{gearCap:0},{gearCap:11},{campCap:-1},{campCap:11},{roundMs:500}])assert.throws(()=>runEarnedProgression(invalid));
+ for(const invalid of [{target:0},{target:10001},{target:1.5},{maxBattles:0},{maxBattles:100001},{seed:-1},{seed:2**32},{seed:NaN},{gearCap:0},{gearCap:11},{campCap:-1},{campCap:11},{roundMs:500},{inventoryPolicy:'discard-all'}])assert.throws(()=>runEarnedProgression(invalid));
 });
 
 test('CLI preserves budget-limited comparison cases and rejects malformed requests',async()=>{
@@ -93,7 +96,16 @@ test('CLI preserves budget-limited comparison cases and rejects malformed reques
  assert.equal(report.rows.length,3);
  assert.ok(report.policies.every(p=>p.targetCleared===0&&p.stops['battle-budget']===1));
  assert.ok(report.rows.every(row=>row.stop==='battle-budget'&&row.cleared<10&&!('save' in row)&&!('actions' in row)));
- for(const args of [['--unknown'],['--seeds','0'],['--output'],['--round-ms','500'],['--target','1','--target','2']]){
+ for(const args of [['--unknown'],['--seeds','0'],['--output'],['--round-ms','500'],['--inventory','discard-all'],['--target','1','--target','2']]){
   const failed=spawnSync(process.execPath,[script,...args],{cwd,encoding:'utf8',timeout:20000});assert.notEqual(failed.status,0);
  }
+});
+
+
+test('earned progression crosses the old inventory boundary through real set salvage',()=>{
+ const report=runEarnedProgression({target:4000,maxBattles:6000,seed:0x9e3779b1});
+ assert.equal(report.stop,'target-cleared');assert.equal(report.cleared,4000);
+ assert.ok(report.inventory.count<report.inventory.capacity);
+ assert.ok(report.actions.some(action=>action.kind==='salvage'&&action.items.some(item=>gearDefinition(item.baseId).setId)));
+ assertActionLedger(report);assertEquipmentProvenance(report);
 });

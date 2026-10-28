@@ -182,7 +182,7 @@ export function commitBreedingEgg(save,egg){
  const hatchery=save.hatchery||freshHatchery();return {...save,bones:save.bones-BREED_COST_BONES,idle:{...save.idle,herbs:save.idle.herbs-BREED_COST_HERBS},hatchery:{...hatchery,eggs:[...hatchery.eggs,egg],cooldowns:{...hatchery.cooldowns,[egg.parentA]:egg.startedAt+BREED_COOLDOWN_MS,[egg.parentB]:egg.startedAt+BREED_COOLDOWN_MS}}};
 }
 
-export function hatchEgg(save,eggId,speciesCatalog,now=Date.now()){
+export function hatchEgg(save,eggId,speciesCatalog,now=Date.now(),reservedChildId){
  const hatchery=save.hatchery||freshHatchery();
  const egg=hatchery.eggs.find(e=>e.id===eggId);
  if(!egg)return {ok:false,reason:"Egg not found."};
@@ -191,7 +191,9 @@ export function hatchEgg(save,eggId,speciesCatalog,now=Date.now()){
  if(!s)return {ok:false,reason:"This egg has an invalid species."};
  if(save.dinos.filter(d=>isUid(d.id)).length>=HATCHERY_OFFSPRING_CAP)return {ok:false,reason:"Nursery is full."};
  const bonus=geneBonuses(egg);
- const child={id:newId("bred-"),speciesId:s.id,name:s.name+" Gen "+egg.generation,
+ const childId=reservedChildId??newId("bred-");
+ if(!isUid(childId)||save.dinos.some(d=>d.id===childId))return {ok:false,reason:"This hatchling identity is already in use. Check the Hatchery again."};
+ const child={id:childId,speciesId:s.id,name:s.name+" Gen "+egg.generation,
   level:1,primeGrowth:0,atk:s.atk,hp:s.hp,owned:true,prime:false,
   genes:egg.genes,generation:egg.generation,parents:[egg.parentA,egg.parentB],hatchedAt:now,
   mutations:egg.inheritedMutation?[egg.inheritedMutation]:[],talents:{ferocity:0,fortitude:0,instinct:0}};

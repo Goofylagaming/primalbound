@@ -1,5 +1,5 @@
 {
-  "title": "Pack Identity & Saved Breeding Pairs — W41.8",
+  "title": "Pack Identity & Hatchery Planning — W41.9",
   "notes": [
     "Companions build Pack Bonds from shared first campaign clears and fully collected operations, dungeons and victorious Ancient Hunts.",
     "Familiar, Trusted and Bonded ranks at 3, 10 and 25 shared ventures add 1, 2 or 3 rare-specimen points on ordinary operations; final chance stays capped at 42%.",
@@ -44,7 +44,11 @@
     "Replacing or removing a plan requires confirmation. Changed slot contents or ownership are checked again before the update.",
     "Matching companion names include their individual IDs in parent choices, so same-name offspring can be distinguished.",
     "Saved pairs survive reload, backups and cloud saves. Older save originals are retained when upgrading.",
-    "Mission route descriptions now load with mission tools, preserving the same route gates, timings and frozen returns."
+    "Mission route descriptions now load with mission tools, preserving the same route gates, timings and frozen returns.",
+    "Hatching now checks the exact egg and current nursery space after loading. A changed or already-hatched egg cannot produce a false success message.",
+    "Each accepted hatch keeps one birth identity and credits the current weekly contract once, even when a save update is replayed.",
+    "Saving a hatchling name checks the original individual and name again. Newer training, resources and other progress are preserved.",
+    "Hatching and renaming show pending feedback, block overlapping clicks and restore keyboard focus. A successful hatch brings its new companion into view."
   ],
-  "gameplay_manifest_sha256": "81f94c5cc5766493aced58504487b061432dcaaf20ba4b85cca12dc98a2da49e"
+  "gameplay_manifest_sha256": "31d583f86b9086ff3f87aeefa36183d606ddf9e2662f37845491aba1e3451ecf"
 }

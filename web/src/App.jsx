@@ -157,20 +157,9 @@ export default function App(){
   return requestReviewedBreeding({planned,catalog:species,readSave:()=>dungeonSaveRef.current,readContext:()=>({battleActive:!!currentCombatRef.current,battlePreparing:battleStartLock.current}),showMessage,commit:commitCheckedAction});
  }
  async function manageBreedingPair(action){const api=await import('./breedingPairs.js');return api.breedingPairAction({action,readSave:()=>dungeonSaveRef.current,commit:commitCheckedAction});}
- async function hatchBaby(eggId){
-  const {hatchEgg}=await import("./breeding.js");
-  const now=Date.now(),result=hatchEgg(save,eggId,species,now);
-  if(!result.ok){showMessage(result.reason);return;}
-  setSave(prev=>{const latest=hatchEgg(prev,eggId,species,now);return latest.ok?creditWeekly(latest.save,{type:"hatch",count:1},now):prev;});
-  showMessage(result.child.name+" hatched! New dinosaur added to Sanctuary.");
- }
- async function renameBaby(id,name){
-  const {renameOffspring}=await import("./breeding.js");
-  const result=renameOffspring(save,id,name);
-  if(!result.ok){showMessage(result.reason);return false;}
-  setSave(prev=>{const changed=renameOffspring(prev,id,name);return changed.ok?changed.save:prev;});
-  showMessage("Hatchling renamed successfully.");
-  return true;
+ async function manageHatcheryAction(action){
+  const {requestHatcheryAction}=await import('./hatcheryController.js');
+  return requestHatcheryAction({action,catalog:species,readSave:()=>dungeonSaveRef.current,commit:commitCheckedAction,showMessage});
  }
  async function updateCompanionRecord(action){
   const api=await import("./companionRecordActions.js");
@@ -616,7 +605,7 @@ export default function App(){
    </div>}
    {tab==="world"&&<WorldExpeditionPage battlePreparing={battlePreparing} biome={biome} changeBiome={changeBiome} changeTier={changeTier} claimReadyTierRewards={claimReadyTierRewards} claimTierReward={claimTierReward} current={current} currentBossDifficulty={currentBossDifficulty} expeditionTierIndex={expeditionTierIndex} group={group} openTraining={openTraining} packPower={packPower} readyTierCacheCount={readyTierCacheCount} recoverEnergy={recoverEnergy} save={save} setGroup={setGroup} setSave={setSave} setStage={setStage} stage={stage} stamina={stamina} staminaNext={staminaNext} startBattle={startBattle} sweepStage={sweepStage} tick={tick} tierCache={tierCache} tierCacheClaimed={tierCacheClaimed} tierCacheProgress={tierCacheProgress} tierCacheReady={tierCacheReady}/>}
    {tab==="growth"&&<GrowthPage save={save} onTrain={train} onGrow={grow} onPrime={awaken} onPrimeGrow={growPrime}/>}
-   {tab==="hatchery"&&<HatcheryPage initialLineageId={journalTarget?.lineageId} save={save} onBreed={breedParents} onPairAction={manageBreedingPair} onHatch={hatchBaby} onActivate={deployHatchling} onRename={renameBaby} onFavorite={favoriteBreeder} battleActive={Boolean(combat)||battlePreparing} now={tick}/>}
+   {tab==="hatchery"&&<HatcheryPage initialLineageId={journalTarget?.lineageId} save={save} onBreed={breedParents} onPairAction={manageBreedingPair} onHatch={manageHatcheryAction} onActivate={deployHatchling} onRename={manageHatcheryAction} onFavorite={favoriteBreeder} battleActive={Boolean(combat)||battlePreparing} now={tick}/>}
    {tab==="talents"&&<TalentPage initialId={journalTarget?.talentId} save={save} onTalent={investTalent} onBuildAction={manageTalentBuild} battleActive={Boolean(combat)||battlePreparing}/>}
    {tab==="hunts"&&<HuntsPage save={save} stamina={stamina} packPower={packPower} onHunt={fightTitan} onClaim={claimBiomeMastery}/>}
    {tab==="codex"&&<CreatureCodex initialSearch={journalTarget?.search} save={save} onNavigate={changeTab}/>}

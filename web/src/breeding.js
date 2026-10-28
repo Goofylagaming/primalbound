@@ -164,9 +164,7 @@ export function breedEgg(save,parentAId,parentBId,speciesCatalog,now=Date.now(),
  const plan=breedingPlan(save,parentAId,parentBId,speciesCatalog,now);
  if(!plan.ok)return {ok:false,reason:plan.reason};
  const [a,b]=plan.parents;
- if(a.retired||b.retired)return {...base,ok:false,reason:'Return retired parents in their Sanctuary profiles before breeding.'};
  const archetypeA=speciesCatalog.find(s=>s.id===speciesIdOf(a)),archetypeB=speciesCatalog.find(s=>s.id===speciesIdOf(b));
- const hatchery=save.hatchery||freshHatchery();
  const pick=arr=>arr[Math.min(arr.length-1,Math.floor(Math.max(0,Math.min(.999999,Number(random()))) * arr.length))];
  const naturalGene=d=>d.genes?.length?pick(d.genes):speciesCatalog.find(x=>x.id===speciesIdOf(d))?.diet==="Herbivore"?"shell":speciesCatalog.find(x=>x.id===speciesIdOf(d))?.diet==="Carnivore"?"apex":"adapt";
  const genes=[naturalGene(a),naturalGene(b)];
@@ -177,10 +175,13 @@ export function breedEgg(save,parentAId,parentBId,speciesCatalog,now=Date.now(),
  const egg={id:newId("egg-"),parentA:a.id,parentB:b.id,speciesId:offspringSpecies.id,
   startedAt:now,readyAt:now+duration,genes,inheritedMutation,
   generation:Math.min(20,Math.max(a.generation||0,b.generation||0)+1)};
- const next={...save,bones:save.bones-BREED_COST_BONES,idle:{...save.idle,herbs:save.idle.herbs-BREED_COST_HERBS},
-  hatchery:{...hatchery,eggs:[...hatchery.eggs,egg],cooldowns:{...hatchery.cooldowns,[a.id]:now+BREED_COOLDOWN_MS,[b.id]:now+BREED_COOLDOWN_MS}}};
- return {ok:true,egg,save:next};
+ return {ok:true,egg,save:commitBreedingEgg(save,egg)};
 }
+/** Internal commit: callers must first validate the current breeding plan. */
+export function commitBreedingEgg(save,egg){
+ const hatchery=save.hatchery||freshHatchery();return {...save,bones:save.bones-BREED_COST_BONES,idle:{...save.idle,herbs:save.idle.herbs-BREED_COST_HERBS},hatchery:{...hatchery,eggs:[...hatchery.eggs,egg],cooldowns:{...hatchery.cooldowns,[egg.parentA]:egg.startedAt+BREED_COOLDOWN_MS,[egg.parentB]:egg.startedAt+BREED_COOLDOWN_MS}}};
+}
+
 export function hatchEgg(save,eggId,speciesCatalog,now=Date.now()){
  const hatchery=save.hatchery||freshHatchery();
  const egg=hatchery.eggs.find(e=>e.id===eggId);

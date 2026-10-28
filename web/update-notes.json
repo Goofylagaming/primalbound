@@ -1,5 +1,5 @@
 {
-  "title": "Pack Identity & Mission Field Focuses — W41.6",
+  "title": "Pack Identity & Reviewed Breeding — W41.7",
   "notes": [
     "Companions build Pack Bonds from shared first campaign clears and fully collected operations, dungeons and victorious Ancient Hunts.",
     "Familiar, Trusted and Bonded ranks at 3, 10 and 25 shared ventures add 1, 2 or 3 rare-specimen points on ordinary operations; final chance stays capped at 42%.",
@@ -33,7 +33,11 @@
     "Herbalist adds 10% Mission Herbs but reduces Stone by 10%. Excavator adds 10% Stone but reduces Bones by 10%.",
     "Quartermaster adds 10% Mission Bones but reduces Herbs by 10%. Cargo changes apply after the normal crew bonus and round down.",
     "Field focuses share the behaviour slot and grant no combat bonus. Each focus counts once per crew; mission duration and ordinary bonus caps stay the same.",
-    "Mission previews and confirmations show exact cargo tradeoffs. Dispatch freezes field choices; existing missions keep their original rewards."
+    "Mission previews and confirmations show exact cargo tradeoffs. Dispatch freezes field choices; existing missions keep their original rewards.",
+    "Breeding confirmation now binds the exact parents, inherited traits and incubation terms, then checks them again after the tools finish loading.",
+    "Changed parent terms, nursery upgrades, assignments or battle preparation block confirmation before resources are spent.",
+    "Repeated confirmation cannot create an extra egg or reroll genes. Accepted breeding uses current resources and starts its timers at confirmation.",
+    "Unavailable selected parents remain visible with their status; the Hatchery no longer silently substitutes another dinosaur."
   ],
-  "gameplay_manifest_sha256": "24da820d9e10dd7f9501f720877838be30acfdb29f10254e4f7da2bcd7d368ac"
+  "gameplay_manifest_sha256": "81a9565e6ecb554e5436c1afd27edc452431453bc3892bbb748974f98766ac2e"
 }

@@ -48,4 +48,3 @@ func open_audio_settings()->void:
 	_audio_row(body,"AMBIENCE",audio.ambience_volume,audio.ambience_muted,audio.set_ambience_volume,audio.set_ambience_muted)
 	_audio_row(body,"EFFECTS",audio.effects_volume,audio.effects_muted,audio.set_effects_volume,audio.set_effects_muted)
 	_audio_row(body,"INTERFACE",audio.ui_volume,audio.ui_muted,audio.set_ui_volume,audio.set_ui_muted)
-	_button(body,"CLOSE",func():modal.hide())

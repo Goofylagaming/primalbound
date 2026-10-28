@@ -1,7 +1,7 @@
 class_name TrainingWorld
 extends "res://scripts/growth/growth_world.gd"
 
-const TRAINING_YARD_POSITION := Vector3(18, 0, 10)
+const TRAINING_YARD_POSITION := Vector3(-64, 0, -14)
 const TRAINING_ARENA_CENTER := Vector3(18, 0, 6)
 const TRAINING_ARENA_SIZE := Vector2(18, 16)
 
@@ -53,25 +53,33 @@ func _build_zone() -> void:
 	training_art = TrainingGroundArt.new()
 	training_art.position = TRAINING_YARD_POSITION + Vector3(0,0,-2)
 	zone_root.add_child(training_art)
-	for destination in [LODGE_POSITION, ARMOURY_POSITION, NURSERY_POSITION, GROWTH_FOCUS_POSITION, GENETICS_LAB_POSITION, TRAINING_YARD_POSITION]:
-		var route: Array = [Vector3(-48,0,44),destination]
+	for route in _mosswatch_service_paths():
 		map_paths.append(route)
 		scenery.path_strip(route)
 	_build_training_arena_art()
 
+func _service_route(destination: Vector3) -> Array:
+	var hub := Vector3(-48, 0, 44)
+	if destination.is_equal_approx(GROWTH_FOCUS_POSITION): return [hub, destination]
+	if destination.x <= -52:
+		return [hub, Vector3(-69.5, 0, 44), Vector3(-69.5, 0, destination.z), destination]
+	if destination.z < 24:
+		return [hub, Vector3(-42, 0, 44), Vector3(-42, 0, destination.z), destination]
+	return [hub, destination]
+
 func _mosswatch_service_paths() -> Array:
-	var hub := Vector3(-48,0,44)
-	return [
-		[hub,LODGE_POSITION],[hub,ARMOURY_POSITION],[hub,NURSERY_POSITION],
-		[hub,GROWTH_FOCUS_POSITION],[hub,GENETICS_LAB_POSITION],[hub,TRAINING_YARD_POSITION]
-	]
+	var routes: Array = []
+	for destination in [LODGE_POSITION, ARMOURY_POSITION, NURSERY_POSITION, GROWTH_FOCUS_POSITION, GENETICS_LAB_POSITION, TRAINING_YARD_POSITION]:
+		routes.append(_service_route(destination))
+	return routes
 
 func _near_mosswatch_service_route(pos: Vector3, clearance: float = 9.0) -> bool:
 	if tier != 1 or region != 0 or in_dungeon:
 		return false
 	for route in _mosswatch_service_paths():
-		if pos.distance_to(Geometry3D.get_closest_point_to_segment(pos,route[0],route[1])) < clearance:
-			return true
+		for index in range(route.size() - 1):
+			if pos.distance_to(Geometry3D.get_closest_point_to_segment(pos,route[index],route[index + 1])) < clearance:
+				return true
 	return false
 
 func _near_route(pos: Vector3) -> bool:

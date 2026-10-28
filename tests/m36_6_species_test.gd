@@ -76,7 +76,7 @@ func run() -> void:
 		world._spawn_stage(stage, world.zone_serial)
 		var enemy: FrontierEnemy = world.enemies[0] if world.enemies.size() == 1 else null
 		if int(info.level) % 10 == 0:
-			check(is_instance_valid(enemy) and enemy.boss and not enemy is WorldSpeciesEnemy, "Guardian retains its previous model at stage %d" % stage)
+			check(is_instance_valid(enemy) and enemy.boss and not enemy is WorldSpeciesEnemy, "Guardian retains its boss encounter path outside the ordinary wildlife roster at stage %d" % stage)
 		elif int(info.level) % 10 == 5:
 			check(enemy is MiniRexEnemy, "Mini Rex retained at stage %d" % stage)
 		else:

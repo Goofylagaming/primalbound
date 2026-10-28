@@ -1,8 +1,8 @@
 class_name M30World
 extends ContractWorld
 
-const M30_ARCHIVE_POSITION := Vector3(55,0,57)
-const M30_HERBALIST_POSITION := Vector3(54,0,12)
+const M30_ARCHIVE_POSITION := Vector3(-43,0,2)
+const M30_HERBALIST_POSITION := Vector3(-43,0,16)
 const M30_FACILITY_OFFSETS := {
 	"lodge": Vector3(6,0,0),
 	"nursery": Vector3(6,0,0),
@@ -33,11 +33,10 @@ func m30_state() -> M30State:
 	return fstate as M30State
 
 func _mosswatch_service_paths() -> Array:
-	var paths:Array = super._mosswatch_service_paths()
-	var hub := Vector3(-48,0,44)
-	paths.append([hub,M30_ARCHIVE_POSITION])
-	paths.append([hub,M30_HERBALIST_POSITION])
-	return paths
+	var routes: Array = super._mosswatch_service_paths()
+	for destination in [M30_ARCHIVE_POSITION, M30_HERBALIST_POSITION]:
+		routes.append(_service_route(destination))
+	return routes
 
 func _build_zone() -> void:
 	specialist_points.clear()
@@ -78,7 +77,7 @@ func _build_zone() -> void:
 			marker.position = positions[id] + Vector3(4,0,2)
 			zone_root.add_child(marker)
 			specialist_markers[id] = marker
-		var route:Array = [Vector3(-48,0,44), point.position]
+		var route:Array = [positions[id], point.position]
 		map_paths.append(route)
 		scenery.path_strip(route)
 	_refresh_facility_visuals()

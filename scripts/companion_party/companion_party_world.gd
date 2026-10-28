@@ -1,7 +1,7 @@
 class_name CompanionPartyWorld
 extends "res://scripts/mission_lodge/mission_lodge_world.gd"
 
-const ARMOURY_POSITION:=Vector3(-18,0,53)
+const ARMOURY_POSITION:=Vector3(-48,0,62)
 var armoury_point:CompanionArmouryPoint
 var party_followers:Array[PartyCompanion]=[]
 var last_combat_active:=false

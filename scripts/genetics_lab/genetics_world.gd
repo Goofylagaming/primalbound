@@ -1,6 +1,6 @@
 extends "res://scripts/nursery/nursery_world.gd"
 
-const GENETICS_LAB_POSITION:=Vector3(18,0,45)
+const GENETICS_LAB_POSITION:=Vector3(-60,0,4)
 var genetics_lab_point:GeneticsLabPoint
 var genetics_lab_art:GeneticsLabArt
 var venom_field:HybridVenomField

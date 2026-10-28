@@ -12,6 +12,23 @@ const SPECIES_IDS: Array[String] = [
 	"gallimimus", "hypsilophodon", "beipiaosaurus"
 ]
 
+# Exact campaign identities for the original models currently available.
+# Ambiguous guardians and species without an authored model keep their existing art.
+const NAMED_GUARDIAN_SPECIES := {
+	"Alpha Carnotaurus": "carnotaurus",
+	"Ancient Triceratops": "triceratops",
+	"Elder Allosaurus": "allosaurus",
+	"Infernal Allosaurus": "allosaurus",
+	"Ember Tyrant Rex": "tyrannosaurus",
+	"Ancient Deinosuchus": "deinosuchus",
+	"Abyssal Deinosuchus": "deinosuchus"
+}
+
+static func guardian_species_for_stage(stage: int) -> String:
+	var info := ExpeditionCatalog.encounter(stage)
+	if info.is_empty() or not bool(info.get("boss", false)): return ""
+	return str(NAMED_GUARDIAN_SPECIES.get(str(info.name), ""))
+
 static func species_for_stage(stage: int) -> String:
 	if stage <= 0 or stage > ExpeditionCatalog.TOTAL_STAGES:
 		return ""

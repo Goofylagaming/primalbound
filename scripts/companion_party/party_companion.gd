@@ -22,8 +22,8 @@ func configure_record(record:Dictionary,slot_index:int,owner_state:CompanionPart
 	if str(record.get("origin",""))=="hybrid":hybrid_ability=HybridAbilityController.new(str(record.get("species_id","")).trim_prefix("hybrid-"))
 	formation_anchor=anchor
 	var profile:=WorldCreatureRegistry.profile(str(record.get("species_id","world-velociraptor")))
-	var legacy:=str(record.get("legacy_companion_id",""))
-	if not legacy.is_empty():profile["visual_role"]=str(CompanionCatalog.profile(legacy).get("visual_role","raptor"))
+	# Legacy provenance must not override the saved species identity. The registry
+	# already resolves the original Ember, Cinder and Tide species correctly.
 	var growth:=float(record.get("growth",50));var growth_multiplier:=0.75+growth*0.005
 	var growth_bonus:=GrowthCatalog.milestone_bonuses(int(growth))
 	var gene_bonus:=NurseryCatalog.gene_multiplier(record.get("genes",[]))

@@ -5,3 +5,5 @@
 .sm-crew-portrait .silhouette{font-size:26px;line-height:1;transform:none}
 
 .sm-mastery{margin:13px 0;padding:11px;border:1px solid #55704d;border-radius:7px;background:#192d21}.sm-mastery strong,.sm-mastery span,.sm-mastery small{display:block}.sm-mastery strong{font-size:11px;color:#dce7c7}.sm-mastery span{font-size:9px;color:#c7d39e;margin:5px 0}.sm-mastery small{font-size:8px;color:#95a993;margin-top:6px}.sm-mastery .sm-meter{height:5px;margin:6px 0}
+
+.sm-shortlist{display:flex;align-items:center;gap:8px;min-height:44px;color:#dce7ce;font-size:12px}.sm-shortlist input{width:18px;height:18px}

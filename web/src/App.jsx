@@ -193,7 +193,7 @@ export default function App(){
   catch{return {ok:false,reason:"Unable to load talent builds. Please try again."};}
  }
  function openCompanionTalents(id){if(!dungeonSaveRef.current.dinos.some(d=>d.id===id&&d.owned))return;changeTab("talents");setJournalTarget({talentId:id});}
- async function favoriteBreeder(id){const {toggleBreedingFavorite}=await import("./breeding.js");const result=toggleBreedingFavorite(save,id);if(!result.ok){showMessage(result.reason);return false;}setSave(prev=>{const next=toggleBreedingFavorite(prev,id);return next.ok?next.save:prev;});showMessage(result.favorite?"Added to favorite breeding stock.":"Removed from favorite breeding stock.");return true;}
+ async function favoriteBreeder(id){try{const api=await import("./companionShortlist.js");return api.favouriteCompanionAction({id,readSave:()=>dungeonSaveRef.current,setSave,showMessage}).ok;}catch{showMessage("Unable to change this favourite.");return false;}}
  function deployHatchling(id){
   if(save.active.includes(id))return;
   toggle(id);

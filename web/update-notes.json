@@ -1,5 +1,5 @@
 {
-  "title": "Pack Bonds & Trained Behaviours — W41.1",
+  "title": "Pack Bonds, Behaviours & Companion Shortlists — W41.2",
   "notes": [
     "Companions build Pack Bonds from shared first campaign clears and fully collected operations, dungeons and victorious Ancient Hunts.",
     "Familiar, Trusted and Bonded ranks at 3, 10 and 25 shared ventures add 1, 2 or 3 rare-specimen points on ordinary operations; final chance stays capped at 42%.",
@@ -11,7 +11,11 @@
     "Freely train each companion as Instinctive, Bold, Watchful or Nurturing in their profile, with review and confirmation before changing.",
     "Bold deals and takes 5% more damage; Watchful deals and takes 5% less. Nurturing directs existing healing to the ally missing the most Health.",
     "Behaviour choices stay with exact individuals and appear in battle. Hatchlings start Instinctive; existing companions keep their original instincts.",
-    "Close battles and collect a companion’s held assignments before changing behaviour. Practice uses the same choices; held parties keep their snapshots."
+    "Close battles and collect a companion’s held assignments before changing behaviour. Practice uses the same choices; held parties keep their snapshots.",
+    "Find shared Hatchery favourites in the Sanctuary: filter, sort favourites first, see markers and mark or remove favourites on companion cards.",
+    "Filter mission planning to favourites while keeping selected crew visible. Selection adds no bonuses or exceptions to availability or dispatch rules.",
+    "The same 12 favourites work across profiles, Sanctuary and Hatchery. Existing favourites remain; marking companions adds no stats or breeding bonus.",
+    "Clear a previously selected mission companion even if they become unavailable. Unavailable companions still cannot be newly selected or dispatched."
   ],
-  "gameplay_manifest_sha256": "e70a29f849f1947b5047dc8a91e769c8eea24d30b5ec28fd8bf8a20486479e7a"
+  "gameplay_manifest_sha256": "fdf422a7a1539de0238e77cad416bf1db2a18d788fe674ce36b4978c2a07eab5"
 }

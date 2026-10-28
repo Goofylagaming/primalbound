@@ -214,7 +214,7 @@ export function toggleBreedingFavorite(save,dinoId){
  const hatchery=save.hatchery||freshHatchery(),favorites=[...(hatchery.favorites||[])],index=favorites.indexOf(dinoId);
  if(index>=0)favorites.splice(index,1);
  else{
-  if(favorites.length>=12)return {ok:false,reason:"Favorite breeding stock is limited to 12 dinosaurs."};
+  if(favorites.length>=12)return {ok:false,reason:"Companion favourites are limited to 12 dinosaurs, shared with the Hatchery."};
   favorites.push(dinoId);
  }
  return {ok:true,favorite:index<0,save:{...save,hatchery:{...hatchery,favorites}}};

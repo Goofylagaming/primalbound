@@ -1,6 +1,8 @@
 extends Node
 ## M24 soundtrack and M34 layered audio, crossfades, and saved category controls.
 
+signal shutdown_started
+
 const SETTINGS_PATH:="user://audio_preferences.ini"
 const FADE_SECONDS:=1.6
 const TRACKS:={
@@ -69,7 +71,9 @@ func _stop_playback()->void:
 	current_context="";current_ambience=""
 
 func stop_for_exit()->void:
+	if shutting_down:return
 	shutting_down=true
+	shutdown_started.emit()
 	_stop_playback()
 
 func _notification(what:int)->void:

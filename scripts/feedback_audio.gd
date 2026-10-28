@@ -3,12 +3,15 @@ extends Node
 ## Original synthesized feedback: no downloaded recordings or runtime network calls.
 signal cue_played(kind: String)
 var muted := false
+var shutting_down := false
 var sounds: Dictionary = {}
 var played_count := 0
 var step_clock := 0.0
 var world: Node
 
 func _ready() -> void:
+	M24Music.shutdown_started.connect(stop_for_exit)
+	if M24Music.shutting_down: stop_for_exit()
 	for kind in ["step","gather","craft","hit","heal","victory","click","hatch","expedition_return","prime_awaken","guardian_telegraph","mutant_phase","mutant_special","melee_hit","ranged_hit","magic_hit","melee_ability","ranged_ability","magic_ability"]:
 		sounds[kind] = synthesize(kind)
 
@@ -57,7 +60,7 @@ func synthesize(kind: String) -> AudioStreamWAV:
 	return stream
 
 func play(kind: String, volume := -14.0) -> void:
-	if not sounds.has(kind):
+	if shutting_down or not sounds.has(kind):
 		return
 	cue_played.emit(kind)
 	if muted or get_child_count() >= 8:
@@ -87,10 +90,14 @@ func _physics_process(delta: float) -> void:
 			play("step",-18)
 			step_clock = 0.31
 
-func _exit_tree() -> void:
-	# Stop queued playback before releasing the scene and its synthesized streams.
+func stop_for_exit() -> void:
+	shutting_down = true
+	# Do not start or retain feedback while the engine is tearing down audio.
 	for child in get_children():
 		if child is AudioStreamPlayer:
 			child.stop()
 			child.stream = null
+
+func _exit_tree() -> void:
+	stop_for_exit()
 	sounds.clear()

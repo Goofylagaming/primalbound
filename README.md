@@ -5,6 +5,7 @@
 - Mosswatch's Lodge, Nursery, Genetics Lab, Companion Armoury, Training Grounds, Archive and Herbalist now form connected town courtyards. Services sit away from combat camps and boundary hills; the Growth/Prime platform clears the houses. Existing Homestead plots and the village board keep their space.
 - Music and sound settings, Mutant Set Collection and Quick Gear Guide each have one Close action. Close and Escape return to the existing pause menu.
 - The HUD and profile screen show the installed patch version. Exploration guidance returns after sound captions without displaying an obsolete milestone.
+- Save and Quit stops sound effects before closing.
 - The campaign save format remains unchanged, with existing local profiles and recovery history.
 
 ---

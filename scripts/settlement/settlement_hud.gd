@@ -110,10 +110,14 @@ func _compact_layout() -> void:
 	target_health.custom_minimum_size=Vector2(368,8);stomp_meter.custom_minimum_size=Vector2(368,6)
 	target_state.add_theme_font_size_override("font_size",12);target_state.clip_text=true
 	modal.offset_left=-360;modal.offset_right=360;modal.offset_top=-255;modal.offset_bottom=255
-	_button(pause_panel.get_child(0),"Load checkpoint [F9]",func():
+	# The pause panel now hosts a ScrollContainer. Adding controls directly
+	# to its first child put them in a 1-pixel-wide overlay: the help text
+	# wrapped into vertical letters and covered the entire screen.
+	_button(pause_menu,"Load checkpoint [F9]",func():
 		get_tree().paused=false;pause_panel.hide();adventure.load_progress(true))
-	var help:=_label(pause_panel.get_child(0),"%s move / %s interact / %s stance / %s skill\n%s gear / B village / L loot / %s journal\nF5 save / F9 load / mouse wheel zoom" % [M31Controls.movement_hint(),M31Controls.key_label("interact"),M31Controls.key_label("companion_stance"),M31Controls.key_label("companion_skill"),M31Controls.key_label("gear"),M31Controls.key_label("journal")],12)
+	var help:=_label(pause_menu,"%s move / %s interact / %s stance / %s skill\n%s gear / B village / L loot / %s journal\nF5 save / F9 load / mouse wheel zoom" % [M31Controls.movement_hint(),M31Controls.key_label("interact"),M31Controls.key_label("companion_stance"),M31Controls.key_label("companion_skill"),M31Controls.key_label("gear"),M31Controls.key_label("journal")],12)
 	help.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	help.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	for panel in [atlas_panel,gear_panel]:
 		panel.scale=Vector2(0.86,0.86);panel.pivot_offset=panel.size/2
 		panel.resized.connect(func(): panel.pivot_offset=panel.size/2)

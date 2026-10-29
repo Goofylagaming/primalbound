@@ -28,13 +28,14 @@ User direction: adapt the spatial clarity of the supplied Melvor Idle 2 referenc
 - Outpost: expedition/pack, supplies/recovery, rewards/records and services workspaces with canonical ready counts. Named companion cards open validated exact Growth identities and the correct browser page. Existing manual collection/recovery/claims and frontier destinations retained. Rest status uses the canonical AEST reward day on Outpost and Expedition.
 - Expedition: compact tier selector, searchable bounded biome browser beside trail/selected encounter, and mounted route/settings/reward workspaces. Original preview, cache claim, recovery, auto-mode, sweep and battle callbacks retained.
 - Battle results: compact summary before optional final arena/log; exact Trial/Frontier receipts (including zero/missing), held-route collection notes, correct return labels and resolved round display. No new reward transaction.
+- Legacy & Saves: mounted progress, daily contracts, backup/import, recovery-copy and reset workspaces. Existing real import/export/recovery/claim/reset handlers and review protections retained; explicit empty recovery state, separate reset explanation, global protected-save warning remains outside the workspace.
 - No save schema, prices, rewards, progression or battle-math changes.
 
 ## Whole-interface migration still required
 
 The shared shell alone does not complete these screens. Each must receive appropriate browsing/selection/activity structure and visual/interaction verification before claiming the full redesign delivered:
 
-- Legacy & Saves, recovery/conflict dialogs and account/cloud panels
+- Account/cloud panels and remaining recovery/conflict layouts
 - Facilities and homestead plot management expanded states
 
 ## Verification contract

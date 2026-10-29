@@ -121,7 +121,10 @@
     "Expedition separates route browsing, Journey settings and tier rewards. Choose a tier and search biomes beside the selected trail and encounter.",
     "Battle results open a compact summary with reachable return controls. Switch to Battle details for the final battlefield and combat log.",
     "Prime Trial and Frontier results show their recorded rewards, including zero payouts. Dungeon, Ancient and Operation cargo stays held until collected.",
-    "Finished battles show the resolved round and a return label matching their destination. Existing battle rewards, costs and progress rules are unchanged."
+    "Finished battles show the resolved round and a return label matching their destination. Existing battle rewards, costs and progress rules are unchanged.",
+    "Legacy & Saves separates progress, daily contracts, backups/imports, recovery copies and campaign reset into dedicated workspaces.",
+    "Recovery copies have their own view and an empty state. Existing download, confirmation and changed-copy protections remain.",
+    "Critical device-save warnings stay visible across Legacy workspaces. Reset keeps its existing confirmation and explains connected cloud saving."
   ],
-  "gameplay_manifest_sha256": "83945fb0883ec175dd410387586dcbeb63dc643510206038cd68566dd998ccd7"
+  "gameplay_manifest_sha256": "3887bf42128bbe4bd7d9f79d10eb1b05bdde02320fb4364bed590cbb1b13781f"
 }

@@ -5,7 +5,7 @@ import {inspectGuestImportBackup} from "./guestImportRecovery.js";
 import {listCloudRestoreCopies,removeCloudRestoreCopy} from "./cloudRestoreCopies.js";
 import {restoreLocalAccountBackup} from "./localAccountRestore.js";
 
-export default function DeviceRecoveryCopies({saveKey,currentSave,cloud}){
+export default function DeviceRecoveryCopies({saveKey,currentSave,cloud,showEmpty=false}){
  const [copies,setCopies]=useState(()=>listDeviceSaveRecoveryCopies(browserStorage(),saveKey));
  const [previousImport,setPreviousImport]=useState(()=>inspectGuestImportBackup(browserStorage(),saveKey));
  const [cloudCopies,setCloudCopies]=useState(()=>listCloudRestoreCopies(browserStorage()));
@@ -19,7 +19,7 @@ export default function DeviceRecoveryCopies({saveKey,currentSave,cloud}){
   window.addEventListener("primalbound:cloud-recovery-copy-saved",refresh);
   return ()=>window.removeEventListener("primalbound:cloud-recovery-copy-saved",refresh);
  },[]);
- if(!copies.length&&!previousImport&&!cloudCopies.length)return null;
+ if(!copies.length&&!previousImport&&!cloudCopies.length)return showEmpty?<section className="save-tools panel"><h3>NO LOCAL RECOVERY COPIES</h3><p>No earlier device copies are stored in this browser. Export a current backup from Backups &amp; import.</p></section>:null;
  function downloadPreviousImport(){
   if(typeof previousImport?.raw!=="string")return;
   const blob=new Blob([previousImport.raw],{type:"application/json;charset=utf-8"});

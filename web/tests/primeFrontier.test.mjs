@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {newSave,restore,encounters} from "../src/game.js";
 import {PRIME_TRIALS,freshPrimeTrials} from "../src/primeTrials.js";
-import {PRIME_FRONTIER_HUNTS,beginPrimeFrontier,completePrimeFrontier,preparePrimeFrontier,primeFrontierBoard,primeFrontierEncounter} from "../src/primeFrontier.js";
+import {PRIME_FRONTIER_HUNTS,beginPrimeFrontier,completePrimeFrontier,preparePrimeFrontier,primeFrontierBoard,primeFrontierEncounter,launchPrimeFrontierHunt} from "../src/primeFrontier.js";
 import {normalizeOperations} from "../src/operationState.js";
 import {createBattle,advanceBattle} from "../src/combatV2.js";
 import {SET_EQUIPMENT} from "../src/equipmentSets.js";
@@ -91,4 +91,24 @@ test("five Frontier trophies pay once; replay clears cannot duplicate DNA or oth
  assert.equal(replay.ok,true);assert.equal(replay.firstClear,false);assert.deepEqual(replay.reward,{bones:0,essence:0,shards:0});
  assert.deepEqual(replay.save.genetics.dna,dnaBefore);
  assert.equal(replay.save.bones,current.bones);assert.equal(replay.save.essence,current.essence);assert.equal(replay.save.shards,current.shards);
+});
+
+test("Frontier first-fight launch warms the shared engine before combat and locks duplicate starts",async()=>{
+ const original=frontierSave(),lock={current:false};let current=original,battle,preparing=false,loads=0,ready=false,release;
+ const engine=new Promise(resolve=>release=resolve),messages=[];
+ const options={id:PRIME_FRONTIER_HUNTS[0].id,save:original,encounters,party:original.dinos.filter(d=>original.active.includes(d.id)),lock,
+  setBattlePreparing:value=>preparing=value,setSave:update=>current=update(current),setCombat:value=>{assert.equal(ready,true);battle=value;},setPaused:value=>assert.equal(value,false),showMessage:value=>messages.push(value),
+  loadCombatEngine:()=>{loads++;return engine.then(value=>{ready=true;return value;});}};
+ const pending=launchPrimeFrontierHunt(options);assert.equal(lock.current,true);assert.equal(preparing,true);
+ await launchPrimeFrontierHunt(options);assert.equal(loads,1);assert.equal(current,original);assert.equal(battle,undefined);
+ release({createBattle});await pending;
+ assert.equal(current.stamina.value,100-PRIME_FRONTIER_HUNTS[0].stamina);assert.equal(battle.primeFrontierId,PRIME_FRONTIER_HUNTS[0].id);
+ assert.equal(advanceBattle(battle,battle.primeFrontierEncounter,()=>.5).turn,1);assert.equal(lock.current,false);assert.equal(preparing,false);assert.deepEqual(messages,[]);
+});
+test("Frontier shared engine loading failure spends nothing and releases the start lock",async()=>{
+ const original=frontierSave(),lock={current:false};let preparing=false,message;
+ await launchPrimeFrontierHunt({id:PRIME_FRONTIER_HUNTS[0].id,save:original,encounters,party:original.dinos.filter(d=>original.active.includes(d.id)),lock,
+  setBattlePreparing:value=>preparing=value,setSave:()=>assert.fail('No stamina or save write on loader failure'),setCombat:()=>assert.fail('No battle without engine'),setPaused:()=>assert.fail('No pause change'),showMessage:value=>message=value,
+  loadCombatEngine:async()=>{throw Error('Engine temporarily unavailable');}});
+ assert.equal(message,'Engine temporarily unavailable');assert.equal(lock.current,false);assert.equal(preparing,false);assert.equal(original.stamina.value,100);
 });

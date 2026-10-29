@@ -22,7 +22,8 @@ User direction: adapt the spatial clarity of the supplied Melvor Idle 2 referenc
 - Talents: owned-companion search/filter/pages and precise record destination; investment/build workspaces, template/custom/saved tools, action identity pinned when point-filter membership changes, existing point and reallocation contracts retained.
 - Research: Gene companion/trait selection, DNA blueprint selection and exact Codex/Sanctuary links, optional Forge route with awakening/Trials/Frontier workspaces, selected rank/hunt and separate Mastery. Existing confirmation, progression and action contracts retained.
 - Dungeons: tier categories with canonical route counts, searchable list and one selected preview; separate current-run/report workspaces and automatic outcome focus. Titan Hunts: searchable biome list and challenge/mastery/result workspaces. Original game handlers retained.
-- No save schema, prices, rewards, progression or action-engine changes.
+- Prime Frontier uses the app’s shared combat loader before starting its first battle; cold-page regression requires a real round to advance.
+- No save schema, prices, rewards, progression or battle-math changes.
 
 ## Whole-interface migration still required
 

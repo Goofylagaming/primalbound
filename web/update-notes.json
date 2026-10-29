@@ -103,7 +103,8 @@
     "Dungeons now have a tier browser, searchable routes and one full dungeon preview instead of 30 expanded cards.",
     "Switch between dungeon browsing, your current expedition and its last report. Entry still pays once; the frozen crew and rewards stay fixed.",
     "Titan Hunts now separate the selected challenge, biome mastery and hunt result, with a searchable biome list.",
-    "Dungeon and Titan workspaces adapt to phones. Existing stamina costs, stage gates, manual collection and daily Titan limits are unchanged."
+    "Dungeon and Titan workspaces adapt to phones. Existing stamina costs, stage gates, manual collection and daily Titan limits are unchanged.",
+    "Prime Frontier hunts now advance correctly when they are the first battle after a fresh page load."
   ],
-  "gameplay_manifest_sha256": "ff70a46e0e9d5932fe432bac7143e336012f3a04aedd92f3b90e8638c7cd1297"
+  "gameplay_manifest_sha256": "5d74459d75b69e566aa8a53f9bf3794b3a9905e16229d24b1c4924f2728725ba"
 }

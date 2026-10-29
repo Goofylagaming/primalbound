@@ -453,7 +453,7 @@ export default function App(){
   finally{battleStartLock.current=false;setBattlePreparing(false);}
  }
  async function startPrimeFrontierHunt(id){
-  try{const api=await import("./primeFrontier.js");await api.launchPrimeFrontierHunt({id,save,encounters,party,lock:battleStartLock,setBattlePreparing,setSave,setCombat,setPaused,showMessage});}
+  try{const api=await import("./primeFrontier.js");await api.launchPrimeFrontierHunt({id,save,encounters,party,lock:battleStartLock,setBattlePreparing,setSave,setCombat,setPaused,loadCombatEngine,showMessage});}
   catch(error){showMessage(error.message||"Unable to start Prime Frontier Hunt");}
  }
  useEffect(()=>{

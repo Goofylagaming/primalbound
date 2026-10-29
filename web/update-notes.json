@@ -124,7 +124,10 @@
     "Finished battles show the resolved round and a return label matching their destination. Existing battle rewards, costs and progress rules are unchanged.",
     "Legacy & Saves separates progress, daily contracts, backups/imports, recovery copies and campaign reset into dedicated workspaces.",
     "Recovery copies have their own view and an empty state. Existing download, confirmation and changed-copy protections remain.",
-    "Critical device-save warnings stay visible across Legacy workspaces. Reset keeps its existing confirmation and explains connected cloud saving."
+    "Critical device-save warnings stay visible across Legacy workspaces. Reset keeps its existing confirmation and explains connected cloud saving.",
+    "Recovery archives separate the previous campaign, device originals and copies kept before cloud restores into groups.",
+    "Search recovery copies in pages of 24 and jump to the selected detail. Switching archive groups keeps your place and download eligibility.",
+    "Changed cloud recovery copies must be downloaded again before removal. Original-file downloads, confirmations and protected local restores remain."
   ],
-  "gameplay_manifest_sha256": "3887bf42128bbe4bd7d9f79d10eb1b05bdde02320fb4364bed590cbb1b13781f"
+  "gameplay_manifest_sha256": "78cccd6432fad22549802b96b7e0ec7816a989a1de0faaed8b154cf978a422c6"
 }

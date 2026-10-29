@@ -29,6 +29,7 @@ User direction: adapt the spatial clarity of the supplied Melvor Idle 2 referenc
 - Expedition: compact tier selector, searchable bounded biome browser beside trail/selected encounter, and mounted route/settings/reward workspaces. Original preview, cache claim, recovery, auto-mode, sweep and battle callbacks retained.
 - Battle results: compact summary before optional final arena/log; exact Trial/Frontier receipts (including zero/missing), held-route collection notes, correct return labels and resolved round display. No new reward transaction.
 - Legacy & Saves: mounted progress, daily contracts, backup/import, recovery-copy and reset workspaces. Existing real import/export/recovery/claim/reset handlers and review protections retained; explicit empty recovery state, separate reset explanation, global protected-save warning remains outside the workspace.
+- Recovery archives: previous/device/cloud groups, searchable 24-copy pages and one key-bound detail, original download/restore/delete handlers. Removal eligibility now retains the exact downloaded content, so refreshing changed cloud bytes cannot reuse an earlier download. Version, timestamp and stale-device protections remain.
 - No save schema, prices, rewards, progression or battle-math changes.
 
 ## Whole-interface migration still required

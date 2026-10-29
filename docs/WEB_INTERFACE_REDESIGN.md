@@ -14,6 +14,7 @@ User direction: adapt the spatial clarity of the supplied Melvor Idle 2 referenc
 - Field Contracts: selected objective workspace, actual progress/rewards, individual and bulk claims, readiness filters and protected clock states.
 - Trophy Hall/Journey: compact parent switcher, full-width nested workspaces, category/content separation and original preview/reset/save, milestone pin/claim, filters and pagination.
 - Creature Codex: creature group categories, bounded 24-species browser, one complete selected record, preserved aggregate/carrier counts and filters, named-companion search and validated individual record links.
+- Sanctuary: dedicated collection/pack/missions workspaces, a 24-individual browser with one full action card, preserved reviews while switching views and focused collection pages for deep-linked individual records.
 - No save schema, prices, rewards, progression or action-engine changes.
 
 ## Whole-interface migration still required
@@ -22,7 +23,7 @@ The shared shell alone does not complete these screens. Each must receive approp
 
 - Outpost overview, Expedition and battle results
 - Operations, Training Grounds, Dungeons and Titan Hunts
-- Sanctuary and individual companion record layouts
+- Individual companion record layouts
 - Growth/Prime, Armoury, Hatchery and Talents
 - Gene Traits, DNA Lab and Prime Forge
 - Legacy & Saves, recovery/conflict dialogs and account/cloud panels

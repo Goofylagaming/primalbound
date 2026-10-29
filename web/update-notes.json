@@ -84,7 +84,12 @@
     "Expand the selected companion’s training budget or life cycle milestones when needed. Existing Growth costs and Prime Trial requirements remain.",
     "Armoury separates inventory, saved equipment builds, bulk breakdown and the Set Field Guide.",
     "Browse 24 equipment items per page and inspect one item’s owner, level, protection, upgrade cost and loadout comparison.",
-    "Changing an item selection or filter closes its pending breakdown and set-replacement confirmations. Existing ownership and breakdown protections remain."
+    "Changing an item selection or filter closes its pending breakdown and set-replacement confirmations. Existing ownership and breakdown protections remain.",
+    "Individual companion records separate identity and care, behaviour, Pack Bonds, field history and retirement into named sections.",
+    "Hatchery separates breeding, saved pair plans, incubation and genes, offspring, and family records. Existing reviews stay available when switching views.",
+    "Browse offspring by name or species and inspect one individual at a time. A successful hatch selects and focuses the new offspring.",
+    "Renaming offspring keeps that individual selected, clears the old-name search and returns focus to its rename control.",
+    "Family records offer an owned-companion selector and return to the selected offspring when closed. Hatchery deployment shows mission and battle locks."
   ],
-  "gameplay_manifest_sha256": "116c60fb468cb254235779dc3413b4fb980b2d0db6e56ea3133774ebec854f3a"
+  "gameplay_manifest_sha256": "e672fb903436c1ea4119dcaa177087d36257eae04ae9752a42c4637f379a8313"
 }

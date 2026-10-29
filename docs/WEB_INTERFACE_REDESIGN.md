@@ -17,6 +17,8 @@ User direction: adapt the spatial clarity of the supplied Melvor Idle 2 referenc
 - Sanctuary: dedicated collection/pack/missions workspaces, a 24-individual browser with one full action card, preserved reviews while switching views and focused collection pages for deep-linked individual records.
 - Growth/Prime: natural, Prime and collection upgrade workspaces; owned-individual search/filter/pages, expandable budgets and milestones.
 - Armoury: inventory, saved equipment builds, bulk breakdown and guide workspaces; bounded item browser and one UID-bound action card.
+- Individual records: identity/care, behaviour, Bonds, field record and retirement sections; existing callbacks, review state and Escape/focus behavior retained.
+- Hatchery: breeding, saved pairs, incubation/genes, offspring and family workspaces; selected offspring browser, hatch/rename selection and focus, family selector and existing action reviews.
 - No save schema, prices, rewards, progression or action-engine changes.
 
 ## Whole-interface migration still required
@@ -25,8 +27,7 @@ The shared shell alone does not complete these screens. Each must receive approp
 
 - Outpost overview, Expedition and battle results
 - Operations, Training Grounds, Dungeons and Titan Hunts
-- Individual companion record layouts
-- Hatchery and Talents
+- Talents
 - Gene Traits, DNA Lab and Prime Forge
 - Legacy & Saves, recovery/conflict dialogs and account/cloud panels
 - Facilities and homestead plot management expanded states
@@ -37,4 +38,6 @@ Test fresh/locked, progressed, full storage, ready and active work at desktop/la
 
 No release, merge to auto-deploy branches or HerbyBot announcement is authorised by this work. PR103 and other private candidate holds remain.
 
-Growth/Prime and Armoury implementation pass: natural/Prime/collection workspaces; owned-companion search, group filters and 24-individual pages; expandable training budget/milestones. Armoury inventory/builds/breakdown/guide workspaces, 24-item browser and one UID-bound action card. Existing game engines retained. Individual companion records, Hatchery/Talents and the other remaining routes still need their own redesign and verification.
+Growth/Prime and Armoury implementation pass: natural/Prime/collection workspaces; owned-companion search, group filters and 24-individual pages; expandable training budget/milestones. Armoury inventory/builds/breakdown/guide workspaces, 24-item browser and one UID-bound action card. Existing game engines retained. Talents and the other remaining routes still need their own redesign and verification.
+
+Companion record/Hatchery pass preserves reviews in mounted hidden workspaces. Existing hatching/rename locks and frozen tokens, breeding relatives/cost/cooldown/capacity guards, favourite sharing, behaviour and retirement checks remain. Selected-offspring controls now show the existing battle/mission deployment restrictions. Family records retain founder access as well as offspring relationships.

@@ -95,5 +95,5 @@
     "Spending the last point keeps that individual selected when a points filter changes, preventing the controls from moving to another companion.",
     "Companion names remain visible in Talent build headings; earned-point limits, assignment locks and saved-build checks remain."
   ],
-  "gameplay_manifest_sha256": "313216915d0c5f55115b1b7d7e40bfc1cf4fba1baba138aa282a25a9f8f01e05"
+  "gameplay_manifest_sha256": "18d3fe4df0ee3a2e877da57a15dd1c6599954cdfc13c3bb64cc770ef6e237bd7"
 }

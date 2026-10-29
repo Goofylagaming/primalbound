@@ -26,13 +26,14 @@ User direction: adapt the spatial clarity of the supplied Melvor Idle 2 referenc
 - Operations: category rail/phone picker and separate Field log; route setup alongside bounded, searchable owned crew with retained formation; selected research project and canonical fresh-save Insight state. Fossil planning/collected sections, bounded selected evidence records and exact Journal destinations. Original reviews, dispatch, extraction, conditions and rewards retained.
 - Training Grounds: mounted setup/report/replay workspaces for campaign/Prime Trials and full-dungeon practice; retained target/pack context and replay pack selection, sticky controls and header-safe focus. Original20-sample simulators, cancellation, fingerprint invalidation, locked previews and no-save-change contracts preserved.
 - Outpost: expedition/pack, supplies/recovery, rewards/records and services workspaces with canonical ready counts. Named companion cards open validated exact Growth identities and the correct browser page. Existing manual collection/recovery/claims and frontier destinations retained. Rest status uses the canonical AEST reward day on Outpost and Expedition.
+- Expedition: compact tier selector, searchable bounded biome browser beside trail/selected encounter, and mounted route/settings/reward workspaces. Original preview, cache claim, recovery, auto-mode, sweep and battle callbacks retained.
+- Battle results: compact summary before optional final arena/log; exact Trial/Frontier receipts (including zero/missing), held-route collection notes, correct return labels and resolved round display. No new reward transaction.
 - No save schema, prices, rewards, progression or battle-math changes.
 
 ## Whole-interface migration still required
 
 The shared shell alone does not complete these screens. Each must receive appropriate browsing/selection/activity structure and visual/interaction verification before claiming the full redesign delivered:
 
-- Expedition and battle results
 - Legacy & Saves, recovery/conflict dialogs and account/cloud panels
 - Facilities and homestead plot management expanded states
 

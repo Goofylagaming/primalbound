@@ -117,7 +117,11 @@
     "Outpost now separates expedition and pack, supplies and recovery, rewards and records, and services into clear workspaces.",
     "Ready badges count available collection, recovery, daily, weekly and Journey actions. Viewing a workspace never collects anything.",
     "Train buttons on Outpost companion cards open the individual you clicked, including companions on later Growth pages.",
-    "Outpost and Expedition rest buttons now follow the same AEST day as rest rewards."
+    "Outpost and Expedition rest buttons now follow the same AEST day as rest rewards.",
+    "Expedition separates route browsing, Journey settings and tier rewards. Choose a tier and search biomes beside the selected trail and encounter.",
+    "Battle results open a compact summary with reachable return controls. Switch to Battle details for the final battlefield and combat log.",
+    "Prime Trial and Frontier results show their recorded rewards, including zero payouts. Dungeon, Ancient and Operation cargo stays held until collected.",
+    "Finished battles show the resolved round and a return label matching their destination. Existing battle rewards, costs and progress rules are unchanged."
   ],
-  "gameplay_manifest_sha256": "ea7e4e5b9c0aea6a78656130ae3c51dceb12bdba44c7d9297cde1cc506947767"
+  "gameplay_manifest_sha256": "83945fb0883ec175dd410387586dcbeb63dc643510206038cd68566dd998ccd7"
 }

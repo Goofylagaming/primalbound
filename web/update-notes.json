@@ -109,7 +109,11 @@
     "Operation staging separates route setup and crew selection. Search and page owned companions while your selected formation stays visible.",
     "Fossil Archive separates recovery planning and collected evidence. Browse one collected species at a time with search and pages.",
     "Outpost Research shows one selected project. Fresh saves correctly disable purchases until enough Insight is available.",
-    "Journal fossil links open the exact collected species; completed field-operation links open the Field log. Existing costs and extraction rules remain."
+    "Journal fossil links open the exact collected species; completed field-operation links open the Field log. Existing costs and extraction rules remain.",
+    "Training Grounds separates setup, practice reports and sample replay for campaign, Prime Trial and full-dungeon rehearsals.",
+    "Replay views show the target and let you switch among compared packs without activating a pack or moving equipment.",
+    "Practice workspace controls stay reachable while scrolling. Reports stay available when switching views; leaving replay pauses playback.",
+    "Practice retains its free 20-sample simulations, cancellation, stale-report protection and locked previews, with no saved progress or live dungeon changes."
   ],
-  "gameplay_manifest_sha256": "22369d1916a177d84c1e93dfd5ad1d26668c53f909ed538eadbf6b02312aebd7"
+  "gameplay_manifest_sha256": "2552d062cf670cdb02cd8ef3c9f396fb238a6313cdaf01958f223eb7d236537d"
 }

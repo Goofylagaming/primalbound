@@ -21,6 +21,7 @@ User direction: adapt the spatial clarity of the supplied Melvor Idle 2 referenc
 - Hatchery: breeding, saved pairs, incubation/genes, offspring and family workspaces; selected offspring browser, hatch/rename selection and focus, family selector and existing action reviews.
 - Talents: owned-companion search/filter/pages and precise record destination; investment/build workspaces, template/custom/saved tools, action identity pinned when point-filter membership changes, existing point and reallocation contracts retained.
 - Research: Gene companion/trait selection, DNA blueprint selection and exact Codex/Sanctuary links, optional Forge route with awakening/Trials/Frontier workspaces, selected rank/hunt and separate Mastery. Existing confirmation, progression and action contracts retained.
+- Dungeons: tier categories with canonical route counts, searchable list and one selected preview; separate current-run/report workspaces and automatic outcome focus. Titan Hunts: searchable biome list and challenge/mastery/result workspaces. Original game handlers retained.
 - No save schema, prices, rewards, progression or action-engine changes.
 
 ## Whole-interface migration still required
@@ -28,7 +29,7 @@ User direction: adapt the spatial clarity of the supplied Melvor Idle 2 referenc
 The shared shell alone does not complete these screens. Each must receive appropriate browsing/selection/activity structure and visual/interaction verification before claiming the full redesign delivered:
 
 - Outpost overview, Expedition and battle results
-- Operations, Training Grounds, Dungeons and Titan Hunts
+- Operations and Training Grounds
 - Legacy & Saves, recovery/conflict dialogs and account/cloud panels
 - Facilities and homestead plot management expanded states
 

@@ -99,7 +99,11 @@
     "Codex and Sanctuary hybrid links open the matching DNA blueprint without spending resources or recovering DNA.",
     "Prime Forge separates awakening, Prime Trials and Prime Frontier. Awakening has companion search, filters and 24-individual pages.",
     "Prime Trials and Frontier show one selected rank or hunt. Prime Mastery has its own section; existing gates, stamina costs and rewards remain.",
-    "Awakening keeps that individual selected when they leave the Ready to awaken filter. The Prime Forge screen loads when opened."
+    "Awakening keeps that individual selected when they leave the Ready to awaken filter. The Prime Forge screen loads when opened.",
+    "Dungeons now have a tier browser, searchable routes and one full dungeon preview instead of 30 expanded cards.",
+    "Switch between dungeon browsing, your current expedition and its last report. Entry still pays once; the frozen crew and rewards stay fixed.",
+    "Titan Hunts now separate the selected challenge, biome mastery and hunt result, with a searchable biome list.",
+    "Dungeon and Titan workspaces adapt to phones. Existing stamina costs, stage gates, manual collection and daily Titan limits are unchanged."
   ],
-  "gameplay_manifest_sha256": "b4f66d212a1d1489ff1c327454efb0d79a92d50c36fcc2bd2c760dbdcee43e75"
+  "gameplay_manifest_sha256": "ff70a46e0e9d5932fe432bac7143e336012f3a04aedd92f3b90e8638c7cd1297"
 }

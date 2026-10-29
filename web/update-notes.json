@@ -89,7 +89,11 @@
     "Hatchery separates breeding, saved pair plans, incubation and genes, offspring, and family records. Existing reviews stay available when switching views.",
     "Browse offspring by name or species and inspect one individual at a time. A successful hatch selects and focuses the new offspring.",
     "Renaming offspring keeps that individual selected, clears the old-name search and returns focus to its rename control.",
-    "Family records offer an owned-companion selector and return to the selected offspring when closed. Hatchery deployment shows mission and battle locks."
+    "Family records offer an owned-companion selector and return to the selected offspring when closed. Hatchery deployment shows mission and battle locks.",
+    "Talents separates point investment from build reallocation, with a searchable 24-companion browser and links that focus the correct individual.",
+    "Talent build tools separate templates, custom allocations and saved slots. Choosing another tool or companion closes its pending reallocation review.",
+    "Spending the last point keeps that individual selected when a points filter changes, preventing the controls from moving to another companion.",
+    "Companion names remain visible in Talent build headings; earned-point limits, assignment locks and saved-build checks remain."
   ],
-  "gameplay_manifest_sha256": "e672fb903436c1ea4119dcaa177087d36257eae04ae9752a42c4637f379a8313"
+  "gameplay_manifest_sha256": "313216915d0c5f55115b1b7d7e40bfc1cf4fba1baba138aa282a25a9f8f01e05"
 }

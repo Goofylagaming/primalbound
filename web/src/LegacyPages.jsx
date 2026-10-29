@@ -1,5 +1,5 @@
 import TalentBuildPanel from "./TalentBuildPanel.jsx";
-import React,{useMemo,useState} from "react";
+import React,{useEffect,useMemo,useRef,useState} from "react";
 import {Swords,Heart,Shield,Zap,Crown,Star,Coins,Flame,CheckCircle2,Lock,ArrowUpCircle,Trophy,Map,ChevronRight,Clock} from "lucide-react";
 import {species,biomes,encounters,art,money,speciesForDino} from "./game.js";
 import {growthPercent} from "./growth.js";
@@ -8,6 +8,9 @@ import {TALENT_BRANCHES,MASTERY_TIERS,earnedTalentPoints,spentTalentPoints,avail
 import SpeciesArtwork from "./SpeciesArtwork.jsx";
 import {creatureArtworkSources} from "./creatureArtwork.js";
 
+import {workspacePage,WORKSPACE_PAGE_SIZE} from "./workspacePage.js";
+import "./talentWorkspace.css";
+
 function DinosaurThumbnail({id,name}){
  const [fallback,setFallback]=useState(false);
  return <span className="legacy-portrait">{creatureArtworkSources(id,art)&&!fallback?<SpeciesArtwork id={id} name={name} onError={()=>setFallback(true)}/>:<span>🦖</span>}</span>;
@@ -15,20 +18,29 @@ function DinosaurThumbnail({id,name}){
 export function TalentPage({save,onTalent,onBuildAction,battleActive=false,initialId=null}){
  const owned=save.dinos.filter(d=>d.owned);
  const [selected,setSelected]=useState(initialId||save.active[0]||"rex");
- const dino=owned.find(d=>d.id===selected)||owned[0];
+ const [workspace,setWorkspace]=useState('invest'),[query,setQuery]=useState(''),[group,setGroup]=useState('All companions'),[page,setPage]=useState(()=>Math.max(1,Math.floor(owned.findIndex(d=>d.id===initialId)/WORKSPACE_PAGE_SIZE)+1)),browserRef=useRef(null);
+ const matches=owned.filter(d=>{const sp=speciesForDino(d),needle=query.trim().toLowerCase();return (!needle||[d.name,sp.name,sp.species].some(value=>value?.toLowerCase().includes(needle)))&&(group==='All companions'||group==='Active pack'&&save.active.includes(d.id)||group==='Points available'&&availableTalentPoints(d)>0);});
+ const browser=workspacePage(matches,{page,selectedId:selected});
+ // Pin an action's individual even if their last point removes them from a filter.
+ const dino=selected?owned.find(d=>d.id===selected):browser.selected;
+ useEffect(()=>{browserRef.current?.scrollTo(0,0);},[browser.page,query,group]);
+ function resetBrowser(){setPage(1);setSelected(null);}
+
  const s=dino?speciesForDino(dino):null;
  const talents=dino?.talents||{};
  const earned=earnedTalentPoints(dino),spent=spentTalentPoints(dino),available=availableTalentPoints(dino);
  const bonus=talentBonuses(dino);
- return <div className="legacy-page"><div className="page-title"><span>DINOSAUR SPECIALISATIONS · PERSONAL SKILLS</span><h1>TALENT TREES</h1><p>Your dinosaurs earn one permanent talent point every 10% growth. Invest up to five ranks in each talent path and create distinct builds for hunting, endurance and survival.</p></div>
+ return <div className="legacy-page tw-page"><div className="page-title"><span>DINOSAUR SPECIALISATIONS · PERSONAL SKILLS</span><h1>TALENT TREES</h1><p>Your dinosaurs earn one permanent talent point every 10% growth. Invest up to five ranks in each talent path and create distinct builds for hunting, endurance and survival.</p></div>
   <div className="talent-overview"><div><Star size={23}/><strong>{earned}</strong><small>POINTS EARNED</small></div><div><ArrowUpCircle size={23}/><strong>{spent}</strong><small>POINTS INVESTED</small></div><div><Zap size={23}/><strong>{available}</strong><small>AVAILABLE TO SPEND</small></div></div>
-  {dino&&<TalentBuildPanel key={dino.id} save={save} dino={dino} onAction={onBuildAction} battleActive={battleActive}/>}
-  <div className="talent-layout"><section className="panel talent-select"><h2>YOUR DINOSAURS</h2><div>{owned.map(d=>{const def=speciesForDino(d);return <button key={d.id} onClick={()=>setSelected(d.id)} className={dino?.id===d.id?"selected":""}><DinosaurThumbnail id={d.speciesId||d.id} name={def.species}/><span><b>{d.name||def.name}</b><small>{growthPercent(d)}% growth</small><small>{availableTalentPoints(d)} unused point(s)</small></span></button>})}</div></section>
-   <section className="panel talent-board">{dino&&<><header><DinosaurThumbnail id={dino.speciesId||dino.id} name={s.species}/><div><span>{s.species.toUpperCase()} · {s.role.toUpperCase()}</span><h2>{dino.name||s.name}</h2><p>{growthPercent(dino)}% Growth · {available} points available</p></div></header>
-    <div className="talent-total"><span><Swords size={16}/> +{Math.round((bonus.attack-1)*100)}% ATK</span><span><Heart size={16}/> +{Math.round((bonus.hp-1)*100)}% HP</span><span><Zap size={16}/> {bonus.regen} healing on every fourth round</span></div>
-    <div className="talent-branches">{TALENT_BRANCHES.map(branch=>{const rank=talents[branch.id]||0;return <article key={branch.id} className="talent-branch"><span className="talent-emoji">{branch.icon}</span><h3>{branch.name}</h3><p>{branch.description}</p><strong>{branch.perRank}</strong><div className="talent-pips">{Array.from({length:branch.maxRank},(_,i)=><span key={i} className={i<rank?"filled":""}/>)}</div><div className="talent-rank">RANK {rank}/{branch.maxRank}</div><button disabled={available===0||rank>=branch.maxRank} onClick={()=>onTalent(dino.id,branch.id)}><ArrowUpCircle size={15}/>{rank>=branch.maxRank?"MAX RANK":available===0?"NEED A TALENT POINT":"INVEST 1 POINT"}</button></article>})}</div>
+  <div className="talent-layout"><section className="panel talent-select"><h2>CHOOSE A COMPANION</h2><label>Search companions<input aria-label="Search Talent companions" value={query} onChange={e=>{setQuery(e.target.value);resetBrowser();}} placeholder="Name or species…"/></label><label>Collection group<select aria-label="Talent companion group" value={group} onChange={e=>{setGroup(e.target.value);resetBrowser();}}>{['All companions','Active pack','Points available'].map(value=><option key={value}>{value}</option>)}</select></label><p>{browser.from}–{browser.to} of {browser.total} matching · {owned.length} owned</p><div ref={browserRef} className="tw-companions" aria-label="Talent companion browser">{browser.items.map((d,index)=>{const sp=speciesForDino(d);return <button type="button" key={d.id} aria-label={'Inspect '+(d.name||sp.name)+' · companion '+(browser.from+index)} aria-pressed={dino?.id===d.id} className={dino?.id===d.id?'selected':''} onClick={()=>setSelected(d.id)}><DinosaurThumbnail id={d.speciesId||d.id} name={sp.species}/><span><b>{d.name||sp.name}</b><small>{sp.species} · {growthPercent(d)}% Growth</small><small>{availableTalentPoints(d)} unused point(s)</small></span></button>})}</div><nav className="tw-pages" aria-label="Talent companion pages"><button type="button" disabled={browser.page===1} onClick={()=>{setPage(browser.page-1);setSelected(null);}}>Previous</button><span>Page {browser.page} of {browser.pages}</span><button type="button" disabled={browser.page===browser.pages} onClick={()=>{setPage(browser.page+1);setSelected(null);}}>Next</button></nav>{!browser.total&&<p>No companions match these filters.</p>}<button type="button" onClick={()=>{setQuery('');setGroup('All companions');resetBrowser();}}>Clear Talent filters</button><a href="#talent-selected">View selected companion →</a></section>
+   <section className="panel talent-board" id="talent-selected" aria-label="Selected Talent companion" data-companion-id={dino?.id}>{dino&&<><header><DinosaurThumbnail key={dino.speciesId||dino.id} id={dino.speciesId||dino.id} name={s.species}/><div><span>{s.species.toUpperCase()} · {s.role.toUpperCase()}</span><h2>{dino.name||s.name}</h2><p>{growthPercent(dino)}% Growth · {available} points available</p></div></header>
+    <nav className="tw-workspaces" aria-label="Talent workspaces">{[['invest','Invest points'],['builds','Builds & reallocation']].map(([value,label])=><button type="button" key={value} aria-pressed={workspace===value} onClick={()=>setWorkspace(value)}>{label}</button>)}</nav>
+    {!matches.some(d=>d.id===dino.id)&&<p role="status">The selected companion no longer matches this filter. They stay selected until you choose another companion.</p>}
+    <div hidden={workspace!=='builds'}><TalentBuildPanel initiallyExpanded key={dino.id} save={save} dino={dino} onAction={onBuildAction} battleActive={battleActive}/></div>
+    <div hidden={workspace!=='invest'}><div className="talent-total"><span><Swords size={16}/> +{Math.round((bonus.attack-1)*100)}% ATK</span><span><Heart size={16}/> +{Math.round((bonus.hp-1)*100)}% HP</span><span><Zap size={16}/> {bonus.regen} healing on every fourth round</span></div>
+    <div className="talent-branches">{TALENT_BRANCHES.map(branch=>{const rank=talents[branch.id]||0;return <article key={branch.id} className="talent-branch"><span className="talent-emoji">{branch.icon}</span><h3>{branch.name}</h3><p>{branch.description}</p><strong>{branch.perRank}</strong><div className="talent-pips">{Array.from({length:branch.maxRank},(_,i)=><span key={i} className={i<rank?"filled":""}/>)}</div><div className="talent-rank">RANK {rank}/{branch.maxRank}</div><button disabled={available===0||rank>=branch.maxRank} onClick={()=>{setSelected(dino.id);onTalent(dino.id,branch.id);}}><ArrowUpCircle size={15}/>{rank>=branch.maxRank?"MAX RANK":available===0?"NEED A TALENT POINT":"INVEST 1 POINT"}</button></article>})}</div>
     <div className="talent-footer"><b>NEXT TALENT POINT</b><span>{growthPercent(dino)>=100?"ALL 10 POINTS EARNED":Math.min(100,(earned+1)*10)+"% GROWTH"}</span></div>
-    </>}</section></div></div>;
+    </div></>}{!dino&&<p>No companion selected. Choose a result or clear the Talent filters.</p>}</section></div></div>;
 }
 export function HuntsPage({save,stamina,packPower,onHunt,onClaim}){
  const [selected,setSelected]=useState(Math.min(biomes.length-1,Math.floor((Math.min(encounters.length,save.stage)-1)/50)));

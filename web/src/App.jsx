@@ -11,7 +11,7 @@ import {species,art,biomes,encounters,EXPEDITION_TIERS,STAGES_PER_TIER,STAGES_PE
 import {settleStamina,staminaNextIn,repeatStage,canAutoAdvance,autoJourneyNext,DAILY_MISSIONS,dailyForNow,creditDaily,claimDaily,claimAllDaily,STAMINA_REGEN_MS,SWEEP_COUNTS} from "./progression.js";
 import {expeditionCacheForTier,expeditionCacheProgress,claimReadyExpeditionCaches,claimExpeditionCache} from "./expeditionRewards.js";
 import {takeCampRest,brewStamina,brewReadyIn,REST_AMOUNT,BREW_AMOUNT,BREW_HERBS,BREW_BONES} from "./staminaRecovery.js";
-import {forgeHybrid,recoverPastDNA,dnaAmount} from "./genetics.js";
+import {forgeHybrid,recoverPastDNA,dnaAmount,HYBRID_SPECIES} from "./genetics.js";
 import {acquireMutation,mutationBonus,combatPower} from "./endgame.js";
 import {EncounterSetLoot} from "./EncounterSetLoot.jsx";
 import {hasMutantLootCapacity} from "./equipmentCatalog.js";
@@ -46,7 +46,7 @@ const ResourceGuidePage=lazy(()=>import("./ResourceGuidePage.jsx"));
 const LegacySavePage=lazy(()=>import("./LegacySavePage.jsx"));
 const OperationsPage=lazy(()=>import("./OperationsPage.jsx"));
 const DeviceRecoveryCopies=lazy(()=>import("./DeviceRecoveryCopies.jsx"));
-const PrimeTrialsBoard=lazy(()=>import("./PrimeTrialsBoard.jsx"));
+const PrimeForgePage=lazy(()=>import("./PrimeForgePage.jsx"));
 
 const SAVE_KEY="primalbound-independent-v2";
 let combatEnginePromise=null;
@@ -128,10 +128,10 @@ export default function App(){
  const staminaNext=staminaNextIn(save.stamina,tick);
  const daily=dailyForNow(save.daily,tick);
  const readyDaily=DAILY_MISSIONS.filter(m=>!daily.claimed.includes(m.id)&&(daily[m.key]||0)>=m.target).length;
- const [resourceView,setResourceView]=useState("bones");
+ const [resourceView,setResourceView]=useState("bones"),[hybridView,setHybridView]=useState(null);
  const [campView,setCampView]=useState("skills");
  const [journalView,setJournalView]=useState("overview"),[journalFilters,setJournalFilters]=useState({}),[journalTarget,setJournalTarget]=useState(null);
- function changeTab(key){const missionBoard=key==="roster:missions";if(missionBoard)key="roster";if(key.startsWith("resources:")){setResourceView(key.slice(10));key="resources";}if(key==="milestones"){setJournalView("milestones");key="journal";}setJournalTarget(missionBoard?{focus:"missions"}:null);setCampView(key==="facilities"?"facilities":"skills");setTab(key==="facilities"?"camp":key);setMenuOpen(false);window.scrollTo({top:0,behavior:"instant"});}
+ function changeTab(key){if(key.startsWith("genetics:")){const id=key.slice(9);setHybridView(HYBRID_SPECIES.some(h=>h.id===id)?id:null);key="genetics";}else if(key==="genetics")setHybridView(null);const missionBoard=key==="roster:missions";if(missionBoard)key="roster";if(key.startsWith("resources:")){setResourceView(key.slice(10));key="resources";}if(key==="milestones"){setJournalView("milestones");key="journal";}setJournalTarget(missionBoard?{focus:"missions"}:null);setCampView(key==="facilities"?"facilities":"skills");setTab(key==="facilities"?"camp":key);setMenuOpen(false);window.scrollTo({top:0,behavior:"instant"});}
  async function openJournalRecord(target){try{const api=await import("./expeditionJournal.js"),destination=api.resolveJournalDestination(dungeonSaveRef.current,target);if(!destination){showMessage("This record changed. Review the current Journal before continuing.");return;}changeTab(destination.tab);setJournalTarget(destination);if(destination.stage)chooseStage(destination.stage);if(destination.tab==="camp"&&destination.view)setCampView(destination.view);}catch(error){showMessage(error.message||"Unable to open this Journal record. Please try again.");}}
  function openDungeonPractice(id){setTrainingDungeonId(id);setTrainingTrialId(null);changeTab("training");}
  function openTraining(n){setTrainingDungeonId(null);setTrainingStage(n);setTrainingTrialId(null);changeTab("training");}
@@ -212,7 +212,7 @@ export default function App(){
  async function recruit(id){
   try{
    const {requestRecruitment}=await import('./recruitment.js');
-   return requestRecruitment({id,commit:commitCheckedAction,showMessage,openLab:()=>changeTab('genetics')});
+   return requestRecruitment({id,commit:commitCheckedAction,showMessage,openLab:()=>changeTab('genetics:'+id)});
   }catch{showMessage('Recruitment tools could not load. Please try again.');return false;}
  }
  async function toggle(id){
@@ -622,9 +622,9 @@ export default function App(){
    {tab==="camp"&&<CampPage save={save} now={tick} view={campView} onView={setCampView} onBuild={buildFacility} onSelect={chooseActivity} onCollect={claimIdle} onQueue={queueCraft} onGoal={trackCraft} onClaim={claimCraft} onCancel={cancelCraft} onTonic={drinkStoredTonic}/>}
    {tab==="equipment"&&<EquipmentPage onBuildAction={manageEquipmentBuild} battleActive={!!combat||battlePreparing} onOpenWorkshop={()=>{changeTab("camp");setCampView("crafting:razor-claws");}} save={save} onEquip={equipToDino} onAutoEquip={autoEquip} onUnequip={removeFromDino} onUpgrade={upgradeItem} onSalvage={salvageItem} onSetLock={lockItem} onNavigate={changeTab} onFindBoss={n=>{chooseStage(n);changeTab("world");}}/>}
     {tab==="mutations"&&<MutationsPage save={save} onMutate={applyTrait}/>}
-    {tab==="genetics"&&<GeneticLab save={save} onRecover={claimPastDNA} onForge={evolveHybrid}/>}
+    {tab==="genetics"&&<GeneticLab key={hybridView||"default"} initialHybridId={hybridView} save={save} onRecover={claimPastDNA} onForge={evolveHybrid}/>}
     {tab==="dungeons"&&<DungeonsPage onPractice={openDungeonPractice} save={save} stamina={stamina} packPower={packPower} onEnter={enterChallenge} onStartFloor={startDungeonEncounter} onCollect={collectDungeonExpedition} battleActive={Boolean(combat)||battlePreparing}/>}
-    {tab==="forge"&&<><div className="page-title"><span>ANCIENT ASCENSION</span><h1>PRIME FORGE</h1><p>Prime evolution requires at least 75% dinosaur growth and 10 Prime Essence. Permanent passives unlock automatically at 25%, 50% and 75%.</p></div><div className="forge-banner"><span>✦</span><div><h2>AWAKEN PRIME POWER</h2><p>Your mightiest creatures are waiting to ascend beyond the ancient world.</p></div><strong>{save.essence} ✦</strong></div><div className="roster">{save.dinos.filter(d=>d.owned).map(d=>{const s=speciesForDino(d);return <article className="dino-card" key={d.id}><div className="dino-art"><Portrait id={d.speciesId||d.id} name={s.species} prime={isPrimeActive(d)}/></div><div className="dino-head"><small>PRIME ASCENSION</small><h3>{d.name||s.name}</h3><p>{growthPercent(d)}% GROWTH · {s.species}{d.prime&&!isPrimeActive(d)?" · PRIME DORMANT":""}</p></div><button className="small-action" disabled={d.prime||growthPercent(d)<PRIME_GROWTH||save.essence<10} onClick={()=>awaken(d.id)}>{isPrimeActive(d)?"✦ AWAKENED":d.prime?"PRIME DORMANT UNTIL 75%":growthPercent(d)<PRIME_GROWTH?"LOCKED · "+(PRIME_GROWTH-growthPercent(d))+"% REMAINING":"ASCEND · 10 ESSENCE"}</button></article>})}</div><PrimeTrialsBoard save={save} stamina={stamina} now={tick} onStart={startPrimeTrial} onStartFrontier={startPrimeFrontierHunt} onPractice={openPrimeTrialPractice} onSelectMastery={choosePrimeMastery} battleActive={Boolean(combat)||battlePreparing}/></>}
+    {tab==="forge"&&<PrimeForgePage save={save} stamina={stamina} now={tick} onAwaken={awaken} onStart={startPrimeTrial} onStartFrontier={startPrimeFrontierHunt} onPractice={openPrimeTrialPractice} onSelectMastery={choosePrimeMastery} battleActive={Boolean(combat)||battlePreparing}/>}
    {tab==="legacy"&&<LegacySavePage save={save} items={items} daily={daily} readyDaily={readyDaily} claimReadyDaily={claimReadyDaily} claimMission={claimMission} downloadRecoveryCopy={downloadRecoveryCopy} exportSave={exportSave} fileRef={fileRef} importSave={importSave} onReset={()=>{if(confirm("Permanently reset progress on this browser?")){setSave(newSave());chooseStage(1);setCombat(null);}}}/>}
    </ActivityBoundary>
   </main>

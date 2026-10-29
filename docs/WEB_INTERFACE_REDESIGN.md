@@ -20,6 +20,7 @@ User direction: adapt the spatial clarity of the supplied Melvor Idle 2 referenc
 - Individual records: identity/care, behaviour, Bonds, field record and retirement sections; existing callbacks, review state and Escape/focus behavior retained.
 - Hatchery: breeding, saved pairs, incubation/genes, offspring and family workspaces; selected offspring browser, hatch/rename selection and focus, family selector and existing action reviews.
 - Talents: owned-companion search/filter/pages and precise record destination; investment/build workspaces, template/custom/saved tools, action identity pinned when point-filter membership changes, existing point and reallocation contracts retained.
+- Research: Gene companion/trait selection, DNA blueprint selection and exact Codex/Sanctuary links, optional Forge route with awakening/Trials/Frontier workspaces, selected rank/hunt and separate Mastery. Existing confirmation, progression and action contracts retained.
 - No save schema, prices, rewards, progression or action-engine changes.
 
 ## Whole-interface migration still required
@@ -28,7 +29,6 @@ The shared shell alone does not complete these screens. Each must receive approp
 
 - Outpost overview, Expedition and battle results
 - Operations, Training Grounds, Dungeons and Titan Hunts
-- Gene Traits, DNA Lab and Prime Forge
 - Legacy & Saves, recovery/conflict dialogs and account/cloud panels
 - Facilities and homestead plot management expanded states
 

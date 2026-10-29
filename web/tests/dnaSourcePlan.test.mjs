@@ -70,7 +70,7 @@ test('actual Laboratory markup distinguishes source states and keeps forging loc
   let html=renderToStaticMarkup(React.createElement(Guide,{save,hybrid}));
   assert.match(html,/Ready to recover/);assert.match(html,/Use Recover Combat DNA above/);assert.ok((html.match(/<li>/g)||[]).length<=5);
   assert.match(html,/Source tier/);assert.match(html,/Tier 10/);assert.doesNotMatch(html,/EVOLVE HYBRID/);
-  html=renderToStaticMarkup(React.createElement(Lab,{save,onRecover:()=>{},onForge:()=>{}}));
+  html=renderToStaticMarkup(React.createElement(Lab,{save,initialHybridId:hybrid.id,onRecover:()=>{},onForge:()=>{}}));
   const card=html.split('GENETIC BLUEPRINT · Rex–Raptor Chimera')[1].split('</article>')[0];
   assert.match(card,/<button disabled="">COLLECT GENETIC MATERIALS/);
   save.dinos=save.dinos.map(d=>d.id===hybrid.id?{...d,owned:true}:d);

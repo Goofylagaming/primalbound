@@ -93,7 +93,13 @@
     "Talents separates point investment from build reallocation, with a searchable 24-companion browser and links that focus the correct individual.",
     "Talent build tools separate templates, custom allocations and saved slots. Choosing another tool or companion closes its pending reallocation review.",
     "Spending the last point keeps that individual selected when a points filter changes, preventing the controls from moving to another companion.",
-    "Companion names remain visible in Talent build headings; earned-point limits, assignment locks and saved-build checks remain."
+    "Companion names remain visible in Talent build headings; earned-point limits, assignment locks and saved-build checks remain.",
+    "Gene Traits uses searchable companion pages and one selected compatible mutation. Existing permanent-trait confirmations and costs remain.",
+    "DNA Lab separates its searchable blueprint browser from the selected hybrid, current DNA requirements and original guardian-source guide.",
+    "Codex and Sanctuary hybrid links open the matching DNA blueprint without spending resources or recovering DNA.",
+    "Prime Forge separates awakening, Prime Trials and Prime Frontier. Awakening has companion search, filters and 24-individual pages.",
+    "Prime Trials and Frontier show one selected rank or hunt. Prime Mastery has its own section; existing gates, stamina costs and rewards remain.",
+    "Awakening keeps that individual selected when they leave the Ready to awaken filter. The Prime Forge screen loads when opened."
   ],
-  "gameplay_manifest_sha256": "18d3fe4df0ee3a2e877da57a15dd1c6599954cdfc13c3bb64cc770ef6e237bd7"
+  "gameplay_manifest_sha256": "b4f66d212a1d1489ff1c327454efb0d79a92d50c36fcc2bd2c760dbdcee43e75"
 }

@@ -1,6 +1,6 @@
 import EquipmentBuildPanel from './EquipmentBuildPanel.jsx';
 import "./bulkControls.css";
-import React,{useMemo,useState} from "react";
+import React,{useEffect,useMemo,useRef,useState} from "react";
 import {Backpack,Shield,Swords,Coins,Pickaxe,Star,ArrowUpCircle,Trash2,ChevronRight,CheckCircle2,Lock,Unlock,Layers,BookOpen} from "lucide-react";
 import {species,art,encounters,money,speciesForDino} from "./game.js";
 import {EQUIPMENT_SLOTS,GEAR_MAX_LEVEL,gearUpgradeCost,inventoryCapacity,gearDefinition,itemNumbers,RARITY_COLOUR,equippedItems,equipmentStats,compareGear} from "./equipment.js";
@@ -15,6 +15,9 @@ import "./gearQuickGuide.css";
 import SpeciesArtwork from "./SpeciesArtwork.jsx";
 import {creatureArtworkSources} from "./creatureArtwork.js";
 
+import {workspacePage} from "./workspacePage.js";
+import "./creatureWorkspaces.css";
+
 function DinoArt({id,name}){const [broken,setBroken]=useState(false);const image=creatureArtworkSources(id,art);return <div className="gear-dino-portrait">{image&&!broken?<SpeciesArtwork id={id} name={name} onError={()=>setBroken(true)}/>:<span>🦖</span>}</div>}
 export default function EquipmentPage({save,onBuildAction,battleActive=false,onEquip,onAutoEquip,onUnequip,onUpgrade,onSalvage,onSetLock,onFindBoss,onNavigate,onOpenWorkshop}){
  const [dinoId,setDinoId]=useState(save.active?.[0]||"rex");
@@ -27,6 +30,10 @@ export default function EquipmentPage({save,onBuildAction,battleActive=false,onE
  const [setFilter,setSetFilter]=useState("All");
  const [query,setQuery]=useState("");
  const [replaceId,setReplaceId]=useState(null);
+ const [page,setPage]=useState(1),[itemId,setItemId]=useState(null);
+ function resetInventory(){setPage(1);setItemId(null);setConfirmId(null);setReplaceId(null);}
+ function chooseWorkspace(value){setView(value);setConfirmId(null);setReplaceId(null);}
+
  const owned=save.dinos.filter(x=>x.owned);
  const loadout=useMemo(()=>armouryLoadoutView(save,loadoutId),[save,loadoutId]);
  const dino=owned.find(x=>x.id===dinoId)||loadout.members[0]||owned[0];
@@ -55,20 +62,21 @@ export default function EquipmentPage({save,onBuildAction,battleActive=false,onE
       b.obtainedAt-a.obtainedAt;
    });
  },[save.inventory,slot,sort,setFilter,query]);
+ const browser=workspacePage(gear.map(item=>({id:item.uid,item})),{page,selectedId:itemId});
+ const selectedGear=browser.selected?.item;
+ const browserRef=useRef(null);useEffect(()=>{browserRef.current?.scrollTo(0,0);},[browser.page,slot,sort,setFilter,query]);
  return <div className="equipment-page">
   <div className="page-title"><span>YOUR ARMOURY · COLLECTION</span><h1>EQUIPMENT & INVENTORY</h1><p>Find gear in the wild, repeat cleared stages for loot, upgrade equipment and customise your dinosaurs. Break down unwanted gear to free space and recover Bones and Stone.</p></div>
-  <details className="gear-quick-guide"><summary><BookOpen size={17}/>How to get better gear<small>{GEAR_QUICK_GUIDE.length} quick steps</small></summary><div className="gear-quick-guide-grid">{GEAR_QUICK_GUIDE.map((step,index)=><article className="gear-quick-guide-step" key={step.id}><span>{index+1}</span><div><strong>{step.title}</strong><p>{step.text}</p></div></article>)}</div><div className="gear-quick-guide-actions"><button type="button" onClick={()=>onFindBoss?.(Math.min(save.stage,encounters.length))}><Swords size={14}/>FIGHT CURRENT STAGE</button><button type="button" onClick={()=>setView('sets')}><BookOpen size={14}/>OPEN SET FIELD GUIDE</button><button type="button" onClick={()=>onOpenWorkshop?.()}><Pickaxe size={14}/>OPEN WORKSHOP</button><button type="button" onClick={()=>setView('inventory')}><Backpack size={14}/>VIEW INVENTORY</button></div></details>
+  <details className="gear-quick-guide"><summary><BookOpen size={17}/>How to get better gear<small>{GEAR_QUICK_GUIDE.length} quick steps</small></summary><div className="gear-quick-guide-grid">{GEAR_QUICK_GUIDE.map((step,index)=><article className="gear-quick-guide-step" key={step.id}><span>{index+1}</span><div><strong>{step.title}</strong><p>{step.text}</p></div></article>)}</div><div className="gear-quick-guide-actions"><button type="button" onClick={()=>onFindBoss?.(Math.min(save.stage,encounters.length))}><Swords size={14}/>FIGHT CURRENT STAGE</button><button type="button" onClick={()=>chooseWorkspace('sets')}><BookOpen size={14}/>OPEN SET FIELD GUIDE</button><button type="button" onClick={()=>onOpenWorkshop?.()}><Pickaxe size={14}/>OPEN WORKSHOP</button><button type="button" onClick={()=>chooseWorkspace('inventory')}><Backpack size={14}/>VIEW INVENTORY</button></div></details>
   <section className="gear-dashboard">
    <div><Backpack size={22}/><strong>{save.inventory?.items.length||0}/{inventoryCapacity(save)}</strong><small>ITEM SLOTS</small></div>
    <div><Star size={22}/><strong>{save.inventory?.items.filter(x=>gearDefinition(x.baseId)?.rarity==="Epic"||gearDefinition(x.baseId)?.rarity==="Legendary").length||0}</strong><small>RARE FINDS</small></div>
    <div><Swords size={22}/><strong>+{money(bonuses.attack)}</strong><small>SELECTED DINO ATK</small></div>
    <div><Shield size={22}/><strong>+{money(bonuses.hp)}</strong><small>SELECTED DINO HP</small></div>
   </section>
-  <div className="es-tabs" aria-label="Armoury views"><button aria-pressed={view==="inventory"} onClick={()=>setView("inventory")}><Backpack size={17}/>Loadout & Inventory</button><button aria-pressed={view==="sets"} onClick={()=>setView("sets")}><BookOpen size={17}/>Set Field Guide</button></div>
-  {view==="sets"?<SetFieldGuide save={save} dinoId={dino?.id} onFindBoss={onFindBoss} onSelectDino={id=>{setDinoId(id);setReplaceId(null);setConfirmId(null);}}/>:<>
-  <GearBreakdown save={save} onSalvage={onSalvage}/>
-  <EquipmentBuildPanel key={loadout.selected.id} save={save} crew={loadout.members.map(d=>d.id)} onAction={onBuildAction} battleActive={battleActive}/>
-  <div className="gear-layout">
+  <nav className="es-tabs cw-armoury-modes" aria-label="Armoury views"><button aria-pressed={view==="inventory"} onClick={()=>chooseWorkspace("inventory")}><Backpack size={17}/>Loadout & Inventory</button><button aria-pressed={view==="sets"} onClick={()=>chooseWorkspace("sets")}><BookOpen size={17}/>Set Field Guide</button><button type="button" aria-pressed={view==="builds"} onClick={()=>chooseWorkspace("builds")}>Saved equipment builds</button><button type="button" aria-pressed={view==="breakdown"} onClick={()=>chooseWorkspace("breakdown")}>Bulk breakdown</button></nav>
+  {view==="sets"?<SetFieldGuide save={save} dinoId={dino?.id} onFindBoss={onFindBoss} onSelectDino={id=>{setDinoId(id);setReplaceId(null);setConfirmId(null);}}/>:view==='breakdown'?<GearBreakdown save={save} onSalvage={onSalvage}/>:view==='builds'?<div className="panel cw-build-workspace"><h2>{loadout.selected.name} · equipment builds</h2><label>Displayed pack<select aria-label="Build loadout group" value={loadout.selected.id} onChange={e=>chooseLoadout(e.target.value)}>{loadout.options.map(option=><option key={option.id} value={option.id} disabled={!option.members.length}>{option.name}{option.missing.length?' · missing companion':''}</option>)}</select></label><EquipmentBuildPanel key={loadout.selected.id} save={save} crew={loadout.members.map(d=>d.id)} onAction={onBuildAction} battleActive={battleActive}/></div>:<>
+  <div className="gear-layout cw-equipment-layout">
    <section className="panel gear-loadout">
     <div className="gear-auto-head"><h2>DINOSAUR LOADOUT</h2><span><Swords size={12}/> BEST AVAILABLE GEAR</span></div>
     <div className="gear-pack-toolbar">
@@ -97,15 +105,20 @@ export default function EquipmentPage({save,onBuildAction,battleActive=false,onE
      </>}
    </section>
    <section className="panel gear-bag">
-     <div className="gear-bag-head"><div><h2>YOUR INVENTORY</h2><p>{gear.length} items shown · {save.idle.stones||0} Stone available for forging</p></div><div className="gear-sort"><label>Sort <select value={sort} onChange={e=>setSort(e.target.value)}><option>Rarity</option><option>Power</option><option>Newest</option></select></label></div></div>
-     <div className="gear-filters">{["All",...EQUIPMENT_SLOTS.map(s=>s.id)].map(f=><button key={f} className={slot===f?"active":""} onClick={()=>setSlot(f)}>{f==="All"?"All Gear":EQUIPMENT_SLOTS.find(s=>s.id===f)?.label}</button>)}</div>
-     <div className="es-filter"><label>Equipment name<input aria-label="Search equipment" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search your gear…"/></label><label>Set filter<select aria-label="Filter equipment set" value={setFilter} onChange={e=>setSetFilter(e.target.value)}><option value="All">All equipment</option><option value="None">Non-set equipment</option>{EQUIPMENT_SETS.map(set=><option key={set.id} value={set.id}>{set.name}</option>)}</select></label></div>
+     <div className="gear-bag-head"><div><h2>YOUR INVENTORY</h2><p>{gear.length} items shown · {save.idle.stones||0} Stone available for forging</p></div><div className="gear-sort"><label>Sort <select value={sort} onChange={e=>{setSort(e.target.value);resetInventory();}}><option>Rarity</option><option>Power</option><option>Newest</option></select></label></div></div>
+     <div className="gear-filters">{["All",...EQUIPMENT_SLOTS.map(s=>s.id)].map(f=><button key={f} className={slot===f?"active":""} onClick={()=>{setSlot(f);resetInventory();}}>{f==="All"?"All Gear":EQUIPMENT_SLOTS.find(s=>s.id===f)?.label}</button>)}</div>
+     <div className="es-filter"><label>Equipment name<input aria-label="Search equipment" value={query} onChange={e=>{setQuery(e.target.value);resetInventory();}} placeholder="Search your gear…"/></label><label>Set filter<select aria-label="Filter equipment set" value={setFilter} onChange={e=>{setSetFilter(e.target.value);resetInventory();}}><option value="All">All equipment</option><option value="None">Non-set equipment</option>{EQUIPMENT_SETS.map(set=><option key={set.id} value={set.id}>{set.name}</option>)}</select></label></div>
      {!gear.length&&<div className="empty-inventory"><Backpack size={32}/><h3>No equipment in this category</h3><p>Defeat campaign enemies, sweep cleared stages or conquer dungeons to discover loot.</p></div>}
-     <div className="gear-grid">{gear.map(item=>{
+     <div ref={browserRef} className="cw-item-browser" aria-label="Equipment browser">{browser.items.map(({item},index)=>{const entry=gearDefinition(item.baseId),owner=equippedBy[item.uid];return <button type="button" key={item.uid} aria-pressed={selectedGear?.uid===item.uid} aria-label={'Inspect '+entry.name+' · item '+(browser.from+index)} onClick={()=>{setItemId(item.uid);setConfirmId(null);setReplaceId(null);}}><span className="cw-item-symbol">{entry.icon}</span><span><strong>{entry.name}</strong><small>{entry.rarity} · LV {item.level} · {owner===dino?.id?'Equipped on selected':owner?'In use':'Unassigned'}{item.locked?' · LOCKED':''}</small></span></button>})}</div>
+     <nav className="cw-pages" aria-label="Equipment pages"><button type="button" disabled={browser.page===1} onClick={()=>{setPage(browser.page-1);setItemId(null);setConfirmId(null);setReplaceId(null);}}>Previous</button><span>{browser.from}–{browser.to} of {browser.total} · Page {browser.page} of {browser.pages}</span><button type="button" disabled={browser.page===browser.pages} onClick={()=>{setPage(browser.page+1);setItemId(null);setConfirmId(null);setReplaceId(null);}}>Next</button></nav><a href="#gear-selected-item">View selected item →</a>
+   </section>
+   <section className="panel cw-item-detail" id="gear-selected-item" aria-label="Selected equipment item">
+     {!selectedGear&&<p>No equipment matches these filters. Change the category or search to choose another item.</p>}
+     <div className="gear-grid">{(selectedGear?[selectedGear]:[]).map(item=>{
       const entry=gearDefinition(item.baseId),stats=itemNumbers(item),owner=equippedBy[item.uid],isOnSelected=owner===dino?.id;
       const cost=gearUpgradeCost(item.level),returns=salvageValue(item,entry);
       const comparison=dino?compareGear(save,dino.id,item.uid):null,losesSet=!!comparison?.lost?.length;
-      return <article key={item.uid} className="gear-card" style={{borderColor:RARITY_COLOUR[entry.rarity]+"75"}}>
+      return <article key={item.uid} data-item-uid={item.uid} className="gear-card" style={{borderColor:RARITY_COLOUR[entry.rarity]+"75"}}>
         <div className="gear-lock-row"><button type="button" className={item.locked?"gear-lock is-locked":"gear-lock"} aria-pressed={item.locked===true} aria-label={(item.locked?"Unlock ":"Lock ")+entry.name} onClick={()=>{onSetLock?.(item.uid,!item.locked);setConfirmId(null);}}>{item.locked?<Lock size={14}/>:<Unlock size={14}/>} {item.locked?"LOCKED":"PROTECT ITEM"}</button></div>
         <div className="gear-card-top"><span className="gear-item-icon">{entry.icon}</span><div><small style={{color:RARITY_COLOUR[entry.rarity]}}>{entry.rarity.toUpperCase()} · LEVEL {item.level}</small><h3>{entry.name}</h3><small>{EQUIPMENT_SLOTS.find(s=>s.id===entry.slot)?.label}</small></div></div>
         <p>{entry.description}</p>

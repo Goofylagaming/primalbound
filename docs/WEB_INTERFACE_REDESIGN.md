@@ -15,6 +15,8 @@ User direction: adapt the spatial clarity of the supplied Melvor Idle 2 referenc
 - Trophy Hall/Journey: compact parent switcher, full-width nested workspaces, category/content separation and original preview/reset/save, milestone pin/claim, filters and pagination.
 - Creature Codex: creature group categories, bounded 24-species browser, one complete selected record, preserved aggregate/carrier counts and filters, named-companion search and validated individual record links.
 - Sanctuary: dedicated collection/pack/missions workspaces, a 24-individual browser with one full action card, preserved reviews while switching views and focused collection pages for deep-linked individual records.
+- Growth/Prime: natural, Prime and collection upgrade workspaces; owned-individual search/filter/pages, expandable budgets and milestones.
+- Armoury: inventory, saved equipment builds, bulk breakdown and guide workspaces; bounded item browser and one UID-bound action card.
 - No save schema, prices, rewards, progression or action-engine changes.
 
 ## Whole-interface migration still required
@@ -24,7 +26,7 @@ The shared shell alone does not complete these screens. Each must receive approp
 - Outpost overview, Expedition and battle results
 - Operations, Training Grounds, Dungeons and Titan Hunts
 - Individual companion record layouts
-- Growth/Prime, Armoury, Hatchery and Talents
+- Hatchery and Talents
 - Gene Traits, DNA Lab and Prime Forge
 - Legacy & Saves, recovery/conflict dialogs and account/cloud panels
 - Facilities and homestead plot management expanded states
@@ -34,3 +36,5 @@ The shared shell alone does not complete these screens. Each must receive approp
 Test fresh/locked, progressed, full storage, ready and active work at desktop/laptop/phone sizes; real callback transactions, stale reviews, manual collection, cancellation refunds, keyboard/focus and overflow. Synthetic fixtures must remain clearly identified. Check every migrated route and its primary actions, not only screenshots or shared CSS. Keep startup JS <=450,000 bytes, normal notes fingerprint/build checks and all inherited gameplay/cloud tests. Retain save format29 and compatible API-before-client deployment sequencing.
 
 No release, merge to auto-deploy branches or HerbyBot announcement is authorised by this work. PR103 and other private candidate holds remain.
+
+Growth/Prime and Armoury implementation pass: natural/Prime/collection workspaces; owned-companion search, group filters and 24-individual pages; expandable training budget/milestones. Armoury inventory/builds/breakdown/guide workspaces, 24-item browser and one UID-bound action card. Existing game engines retained. Individual companion records, Hatchery/Talents and the other remaining routes still need their own redesign and verification.

@@ -1,5 +1,5 @@
 {
-  "title": "Outpost Workbenches & Pack Plans — W42",
+  "title": "Connected Web Workspaces — W42",
   "notes": [
     "Companions build Pack Bonds from shared first campaign clears and fully collected operations, dungeons and victorious Ancient Hunts.",
     "Familiar, Trusted and Bonded ranks at 3, 10 and 25 shared ventures add 1, 2 or 3 rare-specimen points on ordinary operations; final chance stays capped at 42%.",
@@ -78,7 +78,13 @@
     "Sanctuary now separates the collection, pack setup and missions into dedicated workspaces instead of stacking the boards above the roster.",
     "The collection has a 24-companion browser and one selected action card, preserving individual hatchlings, filters, favourites and existing restrictions.",
     "Opening an individual record from the Codex or Journal brings its collection page into view without changing the active pack.",
-    "Outpost and Journal mission links open the Sanctuary Missions workspace directly."
+    "Outpost and Journal mission links open the Sanctuary Missions workspace directly.",
+    "Growth separates natural training, Prime progression and collection-wide upgrades into their own workspaces.",
+    "Search owned companions by name or species and filter by pack, natural Growth or Prime unlocks. Browse 24 individuals per page.",
+    "Expand the selected companion’s training budget or life cycle milestones when needed. Existing Growth costs and Prime Trial requirements remain.",
+    "Armoury separates inventory, saved equipment builds, bulk breakdown and the Set Field Guide.",
+    "Browse 24 equipment items per page and inspect one item’s owner, level, protection, upgrade cost and loadout comparison.",
+    "Changing an item selection or filter closes its pending breakdown and set-replacement confirmations. Existing ownership and breakdown protections remain."
   ],
-  "gameplay_manifest_sha256": "69cc42b479be217dc492a9e214cb2ebe09fa928e7510b23ca61b0f53e9cb5808"
+  "gameplay_manifest_sha256": "116c60fb468cb254235779dc3413b4fb980b2d0db6e56ea3133774ebec854f3a"
 }

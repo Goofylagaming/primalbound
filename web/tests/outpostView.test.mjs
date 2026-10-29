@@ -40,7 +40,7 @@ test('rest and tonic display existing eligibility without spending anything',()=
  s.recovery={day:'2026-10-21',lastBrew:now};v=outpostView(s,now);assert.equal(v.restDisabled,true);assert.equal(v.brewDisabled,true);
  v=outpostView(s,now+31*60000);assert.equal(v.brewDisabled,false);
 });
-test('UTC reset clears contract and rest readiness on the next day',()=>{
+test('daily contracts reset progress on the next day',()=>{
  const s=newSave(now);s.daily.battleWins=3;s.recovery.day='2026-10-21';s.stamina.value=0;
  let v=outpostView(s,now);assert.equal(v.readyContracts,1);
  s.daily.claimed=['victory'];assert.equal(outpostView(s,now).readyContracts,0);
@@ -56,4 +56,13 @@ test('progress remains bounded for future gathering timestamps',()=>{
 });
 test('timers format duration without negative or NaN labels',()=>{
  assert.equal(formatWait(-1),'0s');assert.equal(formatWait(NaN),'0s');assert.equal(formatWait(61000),'1m 01s');assert.equal(formatWait(3661000),'1h 1m');
+});
+
+test('daily rest status follows the reward AEST day across the UTC date boundary',async()=>{
+ const {takeCampRest}=await import('../src/staminaRecovery.js');
+ const at=Date.UTC(2026,9,29,18),save=newSave(at);save.stamina={value:20,updatedAt:at};
+ const rested=takeCampRest(save,at);assert.equal(rested.ok,true);assert.equal(rested.save.recovery.day,'2026-10-30');
+ assert.equal(outpostView(rested.save,at).restDisabled,true);assert.equal(outpostView(rested.save,at).restReason,'Rest used today');
+ const next=Date.UTC(2026,9,30,14),waiting={...rested.save,stamina:{value:20,updatedAt:next}};
+ assert.equal(outpostView(waiting,next).restDisabled,false);assert.equal(takeCampRest(waiting,next).ok,true);
 });

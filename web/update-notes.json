@@ -113,7 +113,11 @@
     "Training Grounds separates setup, practice reports and sample replay for campaign, Prime Trial and full-dungeon rehearsals.",
     "Replay views show the target and let you switch among compared packs without activating a pack or moving equipment.",
     "Practice workspace controls stay reachable while scrolling. Reports stay available when switching views; leaving replay pauses playback.",
-    "Practice retains its free 20-sample simulations, cancellation, stale-report protection and locked previews, with no saved progress or live dungeon changes."
+    "Practice retains its free 20-sample simulations, cancellation, stale-report protection and locked previews, with no saved progress or live dungeon changes.",
+    "Outpost now separates expedition and pack, supplies and recovery, rewards and records, and services into clear workspaces.",
+    "Ready badges count available collection, recovery, daily, weekly and Journey actions. Viewing a workspace never collects anything.",
+    "Train buttons on Outpost companion cards open the individual you clicked, including companions on later Growth pages.",
+    "Outpost and Expedition rest buttons now follow the same AEST day as rest rewards."
   ],
-  "gameplay_manifest_sha256": "2552d062cf670cdb02cd8ef3c9f396fb238a6313cdaf01958f223eb7d236537d"
+  "gameplay_manifest_sha256": "ea7e4e5b9c0aea6a78656130ae3c51dceb12bdba44c7d9297cde1cc506947767"
 }

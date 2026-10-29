@@ -7,7 +7,7 @@ import {hatchlingAttackBonus} from "./geneBonuses.js";
 import SpeciesArtwork from "./SpeciesArtwork.jsx";
 import {creatureArtworkSources} from "./creatureArtwork.js";
 
-import {workspacePage} from "./workspacePage.js";
+import {workspacePage,WORKSPACE_PAGE_SIZE} from "./workspacePage.js";
 import "./creatureWorkspaces.css";
 
 const TrainingPlanner=lazy(()=>import('./TrainingPlanner.jsx'));
@@ -50,10 +50,10 @@ function HoldGrowthButton({disabled,onStep,cost}){
  </button>;
 }
 
-export default function GrowthPage({save,onTrain,onPrime,onGrow,onPrimeGrow}){
- const [id,setId]=useState(save.active?.[0]||"rex");
- const owned=save.dinos.filter(d=>d.owned);
- const [mode,setMode]=useState('natural'),[query,setQuery]=useState(''),[group,setGroup]=useState('All companions'),[page,setPage]=useState(1);
+export default function GrowthPage({save,onTrain,onPrime,onGrow,onPrimeGrow,initialId=null}){
+ const owned=save.dinos.filter(d=>d.owned),initial=owned.some(d=>d.id===initialId)?initialId:save.active?.[0]||"rex";
+ const [id,setId]=useState(initial);
+ const [mode,setMode]=useState('natural'),[query,setQuery]=useState(''),[group,setGroup]=useState('All companions'),[page,setPage]=useState(()=>Math.floor(Math.max(0,owned.findIndex(d=>d.id===initial))/WORKSPACE_PAGE_SIZE)+1);
  const matches=owned.filter(d=>{const species=speciesForDino(d),needle=query.trim().toLowerCase();return (!needle||[d.name,species.name,species.species].some(value=>value?.toLowerCase().includes(needle)))&&(group==='All companions'||group==='Active pack'&&save.active?.includes(d.id)||group==='Needs natural growth'&&growthPercent(d)<MAX_GROWTH||group==='Prime unlocked'&&d.prime);});
  const browser=workspacePage(matches,{page,selectedId:id}),chosen=browser.selected;
  const browserRef=useRef(null);useEffect(()=>{browserRef.current?.scrollTo(0,0);},[browser.page,query,group]);

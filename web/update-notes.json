@@ -104,7 +104,12 @@
     "Switch between dungeon browsing, your current expedition and its last report. Entry still pays once; the frozen crew and rewards stay fixed.",
     "Titan Hunts now separate the selected challenge, biome mastery and hunt result, with a searchable biome list.",
     "Dungeon and Titan workspaces adapt to phones. Existing stamina costs, stage gates, manual collection and daily Titan limits are unchanged.",
-    "Prime Frontier hunts now advance correctly when they are the first battle after a fresh page load."
+    "Prime Frontier hunts now advance correctly when they are the first battle after a fresh page load.",
+    "Field Operations now groups its boards in a category rail, with a section picker on phones and a separate recent expedition log.",
+    "Operation staging separates route setup and crew selection. Search and page owned companions while your selected formation stays visible.",
+    "Fossil Archive separates recovery planning and collected evidence. Browse one collected species at a time with search and pages.",
+    "Outpost Research shows one selected project. Fresh saves correctly disable purchases until enough Insight is available.",
+    "Journal fossil links open the exact collected species; completed field-operation links open the Field log. Existing costs and extraction rules remain."
   ],
-  "gameplay_manifest_sha256": "5d74459d75b69e566aa8a53f9bf3794b3a9905e16229d24b1c4924f2728725ba"
+  "gameplay_manifest_sha256": "22369d1916a177d84c1e93dfd5ad1d26668c53f909ed538eadbf6b02312aebd7"
 }

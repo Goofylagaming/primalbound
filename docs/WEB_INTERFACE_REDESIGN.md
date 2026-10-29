@@ -23,6 +23,7 @@ User direction: adapt the spatial clarity of the supplied Melvor Idle 2 referenc
 - Research: Gene companion/trait selection, DNA blueprint selection and exact Codex/Sanctuary links, optional Forge route with awakening/Trials/Frontier workspaces, selected rank/hunt and separate Mastery. Existing confirmation, progression and action contracts retained.
 - Dungeons: tier categories with canonical route counts, searchable list and one selected preview; separate current-run/report workspaces and automatic outcome focus. Titan Hunts: searchable biome list and challenge/mastery/result workspaces. Original game handlers retained.
 - Prime Frontier uses the app’s shared combat loader before starting its first battle; cold-page regression requires a real round to advance.
+- Operations: category rail/phone picker and separate Field log; route setup alongside bounded, searchable owned crew with retained formation; selected research project and canonical fresh-save Insight state. Fossil planning/collected sections, bounded selected evidence records and exact Journal destinations. Original reviews, dispatch, extraction, conditions and rewards retained.
 - No save schema, prices, rewards, progression or battle-math changes.
 
 ## Whole-interface migration still required
@@ -30,7 +31,7 @@ User direction: adapt the spatial clarity of the supplied Melvor Idle 2 referenc
 The shared shell alone does not complete these screens. Each must receive appropriate browsing/selection/activity structure and visual/interaction verification before claiming the full redesign delivered:
 
 - Outpost overview, Expedition and battle results
-- Operations and Training Grounds
+- Training Grounds
 - Legacy & Saves, recovery/conflict dialogs and account/cloud panels
 - Facilities and homestead plot management expanded states
 

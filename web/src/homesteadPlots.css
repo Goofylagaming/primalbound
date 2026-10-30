@@ -29,3 +29,5 @@
 .hs-plots-note{padding-top:2px}
 @media(max-width:760px){.hs-plot-grid{grid-template-columns:1fr}.hs-plots-heading{flex-direction:column}.hs-worker-count{align-self:flex-start}}
 @media(max-width:430px){.hs-plot-actions{grid-template-columns:1fr}.hs-plot-card button{min-height:38px}}
+
+.hs-plot-card button{min-height:44px}.hs-plot-card button:focus-visible{outline:2px solid #dfbd7b;outline-offset:2px}.hs-plot-resource,.hs-plot-rate strong,.hs-plot-ready{min-width:0;overflow-wrap:anywhere}

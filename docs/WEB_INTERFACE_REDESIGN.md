@@ -38,7 +38,7 @@ User direction: adapt the spatial clarity of the supplied Melvor Idle 2 referenc
 
 The shared shell alone does not complete these screens. Each must receive appropriate browsing/selection/activity structure and visual/interaction verification before claiming the full redesign delivered:
 
-- Remaining facilities and homestead plot management expanded states
+- Narrow headers with large currency balances
 
 ## Verification contract
 
@@ -51,3 +51,5 @@ Growth/Prime and Armoury implementation pass: natural/Prime/collection workspace
 Companion record/Hatchery pass preserves reviews in mounted hidden workspaces. Existing hatching/rename locks and frozen tokens, breeding relatives/cost/cooldown/capacity guards, favourite sharing, behaviour and retirement checks remain. Selected-offspring controls now show the existing battle/mission deployment restrictions. Family records retain founder access as well as offspring relationships.
 
 Offline save options: a focused dialog replaces the header dropdown, including setup-pending access. Device download and local recovery workspaces keep storage/conflict warnings visible, existing confirmation and real recovery callbacks, pending-action locks, Escape/focus containment/return and a direct export fallback if the options chunk cannot load. Previous-copy storage failures no longer claim an unreadable copy exists.
+
+Facilities/plots expanded pass: preserve the three-facility selected detail/review/path. Add an explicit focus/scroll destination, review focus return and wrapping material balances. Homestead plots are a main Camp workspace rather than a nested disclosure; retain canonical saved locations, one shared worker, partial cycles and eight-hour cap. Expanded browser coverage exercises all nine real purchases, cancellation/focus, latest-state tier/funding rejection, actual active order/egg/mission preservation, large balances, previews, shared-worker switching, partial cycles and capped collection.

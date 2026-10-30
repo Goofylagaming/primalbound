@@ -140,7 +140,11 @@
     "Device Save opens backup and local-account recovery workspaces, including when cloud account setup is pending.",
     "Save warnings remain visible across those workspaces. Escape closes the dialog and returns focus; keyboard navigation stays inside it.",
     "Download current progress before moving game addresses or reloading a conflict. Local recovery keeps its existing confirmation and backup protections.",
-    "If save options cannot load, a current-save export remains available. Storage read failures no longer claim a previous copy was found."
+    "If save options cannot load, a current-save export remains available. Storage read failures no longer claim a previous copy was found.",
+    "Homestead plots have their own workspace beside Skills & Workshop and Outpost facilities, with all three saved resource sites visible.",
+    "Viewing plots or opening locations never reassigns the worker. Assignment, saved partial cycles, collection and the eight-hour cap keep their existing rules.",
+    "Jump directly from the facility list to its selected building details. Cancelled or completed upgrade reviews return keyboard focus.",
+    "Facility material balances wrap on narrow screens, and plot controls have larger keyboard-visible targets."
   ],
-  "gameplay_manifest_sha256": "47dc8d8ff245ced1cb971de37bbaf7238621e47bb670e5a35a6214d767a6a538"
+  "gameplay_manifest_sha256": "2a949f7633512c7e032954786509caae2a6da0e38eab4d7c946da0129b23e62e"
 }

@@ -41,3 +41,10 @@ Prefer visible rank trophies and encounter mastery records as the initial reward
 - Keep normal bundle limits, full gameplay/cloud regression, accurate combined notes and source-bound built verification. Release in a later meaningful batch; W42 is already published and must not be repackaged for this design-only work.
 
 This document selects a product structure and verification contract. It does not deliver Ascent gameplay or choose difficulty, prices, rewards or a save schema number.
+
+
+## Earned role coverage check
+
+Three independently generated earned campaigns (seeds2654435761,1013904226,3668339987) completed the Frontier path with Rex/Apex, Triceratops/Tank and Veilstalker/Ambusher active; their inactive Raptor/Striker remains owned, trained and equipped. No Support, Hunter, Guardian or Defender was acquired by this policy. Thus the earlier formation-only probe cannot validate those roles or all formation synergies. Generated roster receipts are retained under .release-evidence/prime-formation/; no player saves were accessed.
+
+Next comparison must first call the existing recruitDinosaur action for eligible missing roles, pay natural Growth and any chosen Prime awakening/training, then build packs through actual membership/order actions. Track new recruitment and training costs separately from existing earned equipment; require legal gear transfers or paid upgrades, never manufactured equivalent gear. Compare the existing pack, an owned Raptor substitution, and actually acquired Support/Hunter alternatives on shared combat seeds. This is a required coverage expansion before choosing live Ascent values.

@@ -66,6 +66,8 @@ export function OutpostSidebar({tab,save,now,open,onClose,onNavigate}) {
   </aside>
  </>;
 }
+const headerAmount=new Intl.NumberFormat("en-AU",{notation:"compact",maximumFractionDigits:2});
+const compactBalance=n=>headerAmount.format(Math.floor(n));
 export function OutpostHeader({tab,save,now,cloud,open,onMenu,onNavigate,onExport}) {
  const header=useRef(null);
  useLayoutEffect(()=>{
@@ -78,16 +80,16 @@ export function OutpostHeader({tab,save,now,cloud,open,onMenu,onNavigate,onExpor
  const view=outpostView(save,now);
  const title=OUTPOST_NAV.flatMap(g=>g.items).find(x=>x[0]===tab)?.[1]||'Outpost';
  const resources=[
-  {label:'Bones',value:money(save.bones),Icon:Coins,to:'resources:bones',tip:'Where to find and spend Bones'},
-  {label:'Prime',value:money(save.essence),Icon:Zap,to:'resources:essence',tip:'Where to find and spend Prime Essence'},
+  {label:'Bones',value:money(save.bones),display:compactBalance(save.bones),Icon:Coins,to:'resources:bones',tip:'Where to find and spend Bones'},
+  {label:'Prime',value:money(save.essence),display:compactBalance(save.essence),Icon:Zap,to:'resources:essence',tip:'Where to find and spend Prime Essence'},
   {label:'Stamina',value:`${view.stamina.value}/100`,Icon:Flame,to:'resources:stamina',tip:view.full?'Stamina full':`Next point in ${formatWait(view.nextStamina)} · recovery at Outpost`},
-  {label:'Herbs',value:money(save.idle.herbs),Icon:Leaf,to:'resources:herbs',tip:'Where to find and spend Herbs'},
-  {label:'Stone',value:money(save.idle.stones),Icon:Mountain,to:'resources:stones',tip:'Where to find and spend Stone'},
-  {label:'Shards',value:money(save.shards||0),Icon:Dna,to:'resources:shards',tip:'Where to find and spend Mutation Shards'}
+  {label:'Herbs',value:money(save.idle.herbs),display:compactBalance(save.idle.herbs),Icon:Leaf,to:'resources:herbs',tip:'Where to find and spend Herbs'},
+  {label:'Stone',value:money(save.idle.stones),display:compactBalance(save.idle.stones),Icon:Mountain,to:'resources:stones',tip:'Where to find and spend Stone'},
+  {label:'Shards',value:money(save.shards||0),display:compactBalance(save.shards||0),Icon:Dna,to:'resources:shards',tip:'Where to find and spend Mutation Shards'}
  ];
  return <header ref={header} className="op-top">
   <div className="op-top-line"><button className="op-menu-toggle" aria-label="Open navigation" aria-expanded={open} aria-controls="outpost-navigation" onClick={onMenu}><Menu size={22}/></button><div className="op-breadcrumb"><Compass size={17}/><span>Basecamp</span><ChevronRight size={13}/><strong>{title}</strong></div><div className="op-account"><AccountButton cloud={cloud} onExportDevice={onExport}/></div></div>
-  <div className="op-resource-bar" aria-label="Player resources">{resources.map(({label,value,Icon,to,tip})=><button key={label} className={'op-resource resource-'+label.toLowerCase()} title={tip} aria-label={`${label}: ${value}. ${tip}`} onClick={()=>onNavigate(to)}><Icon size={19}/><span><small>{label}</small><strong>{value}</strong></span></button>)}</div>
+  <div className="op-resource-bar" aria-label="Player resources">{resources.map(({label,value,display,Icon,to,tip})=><button key={label} className={'op-resource resource-'+label.toLowerCase()} title={`${label}: ${value}. ${tip}`} aria-label={`${label}: ${value}. ${tip}`} onClick={()=>onNavigate(to)}><Icon size={19}/><span><small>{label}</small><strong>{display||value}</strong></span></button>)}</div>
  </header>;
 }
 function PanelTitle({Icon,title,action,onAction}) {

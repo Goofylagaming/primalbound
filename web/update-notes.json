@@ -132,11 +132,6 @@
     "Cloud history shows one selected revision with its stage, format and date. Unsupported revisions remain available to download, with restore disabled.",
     "The account window supports Escape, keyboard focus containment and focus return. Password entry has a precise accessible label.",
     "Pending account requests ignore duplicate starts. Save, backup and version warnings stay visible across account workspaces.",
-    "Expired sign-in and sync conflicts no longer replace a separate device campaign with loaded account progress.",
-    "Disconnected account progress stays saved under that account. The sign-in panel can load its local copy without signing in or uploading.",
-    "When replacing account progress, recovery copies retain the account and device campaigns. Cancelled local recovery leaves stored campaigns unchanged.",
-    "Recovery archives call these snapshots Account recovery copies, covering imports and campaign switches as well as cloud-history restores.",
-    "Signing out verifies the latest device campaign before switching back. Newer or unreadable device saves remain protected.",
     "Device Save opens backup and local-account recovery workspaces, including when cloud account setup is pending.",
     "Save warnings remain visible across those workspaces. Escape closes the dialog and returns focus; keyboard navigation stays inside it.",
     "Download current progress before moving game addresses or reloading a conflict. Local recovery keeps its existing confirmation and backup protections.",
@@ -144,7 +139,9 @@
     "Homestead plots have their own workspace beside Skills & Workshop and Outpost facilities, with all three saved resource sites visible.",
     "Viewing plots or opening locations never reassigns the worker. Assignment, saved partial cycles, collection and the eight-hour cap keep their existing rules.",
     "Jump directly from the facility list to its selected building details. Cancelled or completed upgrade reviews return keyboard focus.",
-    "Facility material balances wrap on narrow screens, and plot controls have larger keyboard-visible targets."
+    "Facility material balances wrap on narrow screens, and plot controls have larger keyboard-visible targets.",
+    "Large currency totals use compact header summaries. Exact balances remain in accessible labels and tooltips; resource-guide links are unchanged.",
+    "The Device Save dialog opens above the whole game instead of being clipped by the sticky header, with its close control visible on narrow screens."
   ],
-  "gameplay_manifest_sha256": "2a949f7633512c7e032954786509caae2a6da0e38eab4d7c946da0129b23e62e"
+  "gameplay_manifest_sha256": "ed51d5902a4c64efddc02cf8052efcf966863d42c24b191a3624a4ea4dad9b28"
 }

@@ -80,7 +80,7 @@ export default function DeviceRecoveryCopies({saveKey,currentSave,cloud,showEmpt
    setCloudStatus("Recovery copy removed from this browser. Your campaign and cloud save were not changed.");
   }else setCloudStatus(result.reason==="changed"?"This recovery copy changed, so it was not removed. Reload Legacy & Saves to review it.":"The browser could not confirm removal. Reload Legacy & Saves to check the copy.");
  }
- return <div className="rw-page"><nav className="rw-groups" aria-label="Recovery archive groups">{[['previous','Previous campaign',previousImport?1:0],['device','Device originals',copies.length],['cloud','Before cloud restore',cloudCopies.length]].map(([id,label,count])=><button type="button" key={id} aria-pressed={workspace===id} onClick={()=>setWorkspace(id)}>{label} · {count}</button>)}</nav>
+ return <div className="rw-page"><nav className="rw-groups" aria-label="Recovery archive groups">{[['previous','Previous campaign',previousImport?1:0],['device','Device originals',copies.length],['cloud','Account recovery copies',cloudCopies.length]].map(([id,label,count])=><button type="button" key={id} aria-pressed={workspace===id} onClick={()=>setWorkspace(id)}>{label} · {count}</button>)}</nav>
   <div hidden={workspace!=='previous'}>{!previousImport&&<p>No previous campaign copy is stored in this browser.</p>}{previousImport&&<section className="save-tools panel" aria-labelledby="previous-import-save-title">
    <h3 id="previous-import-save-title">PREVIOUS SAVE BEFORE LAST REPLACEMENT</h3>
    {previousImport.valid?<><p>Stage {previousImport.summary.stage} · {previousImport.summary.dinosaurs} dinosaurs · {Number(previousImport.summary.bones).toLocaleString()} Bones. Restore this save to undo the last import or local account recovery. Your current campaign will be kept as the latest recovery copy.</p>
@@ -99,10 +99,10 @@ export default function DeviceRecoveryCopies({saveKey,currentSave,cloud,showEmpt
    </React.Fragment>}/>
    {status&&<p role="status" aria-live="polite">{status}</p>}
   </section>}
-  </div><div hidden={workspace!=='cloud'}>{!cloudCopies.length&&<p>No campaigns saved before cloud restore are stored in this browser.</p>}{cloudCopies.length>0&&<section className="save-tools panel" aria-labelledby="cloud-recovery-copies-title">
-   <h3 id="cloud-recovery-copies-title">CAMPAIGNS SAVED BEFORE CLOUD RESTORE</h3>
-   <p>Before restoring an earlier cloud revision, this browser keeps a copy of your current campaign here. Restore it to this device only; this does not change cloud progress. Download a copy before removing it from this browser.</p>
-   <RecoveryCopyBrowser copies={cloudCopies} kind="Cloud restore" renderSelected={(copy,index)=><div className="cloud-recovery-copy" key={copy.key}>
+  </div><div hidden={workspace!=='cloud'}>{!cloudCopies.length&&<p>No account recovery copies are stored in this browser.</p>}{cloudCopies.length>0&&<section className="save-tools panel" aria-labelledby="cloud-recovery-copies-title">
+   <h3 id="cloud-recovery-copies-title">ACCOUNT CAMPAIGNS KEPT BEFORE REPLACEMENTS</h3>
+   <p>Before replacing account progress, this browser keeps a copy of your current campaign here. Restore it to this device only; this does not change cloud progress. Download a copy before removing it from this browser.</p>
+   <RecoveryCopyBrowser copies={cloudCopies} kind="Account" renderSelected={(copy,index)=><div className="cloud-recovery-copy" key={copy.key}>
     {copy.valid?<p><b>Stage {Math.max(1,copy.summary.stage-1)}</b> · {copy.summary.dinosaurs} dinosaurs · {Number(copy.summary.bones).toLocaleString()} Bones · {copy.savedAt?new Date(copy.savedAt).toLocaleString("en-AU"):"Saved before cloud restore"}</p>:<p role="status">A local cloud-recovery copy is not recognized as a Primalbound save. It will not be restored.</p>}
     <button type="button" onClick={()=>downloadCloudCopy(copy,index)}><Download size={16}/> DOWNLOAD COPY {index+1}</button>
     {copy.valid&&<button type="button" onClick={()=>restoreCloudCopy(copy)}><RotateCcw size={16}/> RESTORE TO THIS DEVICE</button>}

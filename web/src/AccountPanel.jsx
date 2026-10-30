@@ -78,6 +78,8 @@ export default function AccountPanel({cloud,save,onExportDevice}){
      <button type="submit" className="primary" disabled={busy}><ShieldCheck size={17}/>{busy?"CHECKING…":signup?"CREATE SECURE ACCOUNT":"SIGN IN"} </button>
     </form>
     <p className="account-footnote"><KeyRound size={14}/> Use a unique password of at least 12 characters. Email recovery isn't enabled in this preview, so keep your credentials safe. Passwords are never saved in the browser.</p>
+    {cloud.offlineAccountCopy&&!cloud.offlineCopyRestored&&<section className="account-local-options"><p>A local account copy is available: Stage {Math.max(1,cloud.offlineAccountCopy.summary.stage-1)} · {money(cloud.offlineAccountCopy.summary.bones)} Bones. Load it on this device without signing in. Your current device campaign will be kept as a recovery copy; this does not upload cloud progress.</p><button type="button" className="account-local-recovery" disabled={busy} onClick={()=>action(cloud.restoreOfflineAccountCopy)}><Download size={15}/> LOAD LOCAL ACCOUNT COPY</button></section>}
+    {cloud.offlineCopyRestored&&<p role="status">The saved account copy is loaded on this device. It has not been uploaded to the cloud.</p>}
    </div>:!cloud.connected?<div className="account-content">
     <div className="account-identity"><UserRound size={20}/><span><b>{cloud.user.username}</b><small>Signed in · Choose your progress</small></span></div>
     <section hidden={view!=='connection'}><h2>Connect your game progress</h2>

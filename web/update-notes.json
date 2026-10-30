@@ -131,7 +131,12 @@
     "Player accounts separate connection and status, downloads and local backups, and cloud recovery history into clear workspaces.",
     "Cloud history shows one selected revision with its stage, format and date. Unsupported revisions remain available to download, with restore disabled.",
     "The account window supports Escape, keyboard focus containment and focus return. Password entry has a precise accessible label.",
-    "Pending account requests ignore duplicate starts. Save, backup and version warnings stay visible across account workspaces."
+    "Pending account requests ignore duplicate starts. Save, backup and version warnings stay visible across account workspaces.",
+    "Expired sign-in and sync conflicts no longer replace a separate device campaign with loaded account progress.",
+    "Disconnected account progress stays saved under that account. The sign-in panel can load its local copy without signing in or uploading.",
+    "When replacing account progress, recovery copies retain the account and device campaigns. Cancelled local recovery leaves stored campaigns unchanged.",
+    "Recovery archives call these snapshots Account recovery copies, covering imports and campaign switches as well as cloud-history restores.",
+    "Signing out verifies the latest device campaign before switching back. Newer or unreadable device saves remain protected."
   ],
-  "gameplay_manifest_sha256": "9de5d8d31aa2b8574e67935cbcc405e1b2811c52ce3e5c865f00f3fce091e2d6"
+  "gameplay_manifest_sha256": "e00db6542073dd65c48d3d3011ff587e6dbed78d38a885a001c33b655d6a3107"
 }

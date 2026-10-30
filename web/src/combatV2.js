@@ -62,7 +62,7 @@ export function createBattle(encounter,party,save){
    ...savedBehaviour(d),...(equipment.ancientRelic?{ancientRelic:equipment.ancientRelic}:{}),positionBonus:formationPositionBonus(role,position),skill:species?.skill||"",ability:species?.ability||"Basic Attack",hp:max,max,attack,prime:isPrimeActive(d),talentRegen:talents.regen||0,setBonus:equipmentSetBonuses(d.id,save.inventory)};
  });
  if(!units.length)throw Error("Battle requires at least one recruited dinosaur.");
- const baseDifficulty=bossDifficultyFor(encounter),trial=encounter?.primeTrial,frontier=encounter?.primeFrontier,challenge=trial||frontier||encounter.ancient;
+ const baseDifficulty=bossDifficultyFor(encounter),trial=encounter?.primeTrial,frontier=encounter?.primeFrontier,challenge=trial||frontier||encounter.primeAscent||encounter.ancient;
  const difficulty=challenge?{...baseDifficulty,healthMultiplier:baseDifficulty.healthMultiplier*challenge.healthMultiplier,attackMultiplier:baseDifficulty.attackMultiplier*challenge.attackMultiplier}:baseDifficulty;
  const mechanic=challenge?.mechanic||bossMechanicFor(encounter);
  const enemyPower=Math.max(1,integer(encounter.power*difficulty.attackMultiplier));
@@ -71,7 +71,7 @@ export function createBattle(encounter,party,save){
  const synergies=packSynergies(units),formationSynergy=formationSynergyFor(units);
  return {index:encounter.global,units,heroHP:heroMax,heroMax,enemyHP:enemyMax,enemyMax,enemyPower,turn:0,
   mechanic,mechanicName:mechanic?.name||null,difficulty,groundHazardTurns:0,
-  primeTrialId:trial?.id||null,primeFrontierId:frontier?.id||null,primeMastery:trial?save?.primeTrials?.activeMastery||null:null,
+  ...(encounter.primeAscent?{primeAscentId:encounter.primeAscent.id}:{}),primeTrialId:trial?.id||null,primeFrontierId:frontier?.id||null,primeMastery:trial?save?.primeTrials?.activeMastery||null:null,
   synergies,formationSynergy,feed:["Your pack enters "+encounter.name,"Enemy approaches: "+encounter.enemy,...units.map(u=>u.name+" takes "+u.position.toUpperCase()+" position"+(u.positionBonus?" · "+u.positionBonus.label:"")),...synergies.map(x=>"TEAM SYNERGY: "+x.name),...(formationSynergy?["FORMATION SYNERGY: "+formationSynergy.name]:[]),...units.flatMap(u=>(u.setBonus?.sets||[]).filter(s=>s.count>=2).map(s=>u.name+" · "+s.name+" "+s.count+"-piece set active"))],
   ended:false,victory:false,last:null,bossPhase:"NORMAL",bossPhaseLabel:encounter.milestone?.id==="tier-apex"?"APEX NORMAL":"NORMAL",
   mutationPhase:encounter.mutation?"GUARDING":null,telegraph:false,telegraphLead:0,telegraphLabel:null,autoNext:null,lootDrops:[]};
@@ -95,7 +95,7 @@ export function advanceBattle(combat,encounter,random=Math.random){
  const defence=Math.min(.65,(combat.synergies||[]).reduce((n,x)=>n+(x.defence||0),0));
  const turn=combat.turn,ancientContext=ancientCombatContext(encounter,combat,units);
  if(ancientContext.label&&ancientContext.label!==combat.ancientPhase)log.push(encounter.enemy+" · "+ancientContext.label);
- const mechanic=encounter?.primeTrial?.mechanic||encounter?.primeFrontier?.mechanic||bossMechanicFor(encounter)||combat.mechanic||null;
+ const mechanic=encounter?.primeTrial?.mechanic||encounter?.primeFrontier?.mechanic||encounter?.primeAscent?.mechanic||bossMechanicFor(encounter)||combat.mechanic||null;
  const enemyPower=Math.max(1,integer(combat.enemyPower??encounter.power));
  const mutation=encounter.mutation||null;
  const camouflage=mutation?.special==="camouflage"&&turn%4===0;
@@ -252,3 +252,4 @@ export function advanceBattle(combat,encounter,random=Math.random){
    feed:[...combat.feed,...log].slice(-8),
    last:{...(mechanicAbility?{mechanicEvent:{name:mechanicAbility,round:turn+1,hits:mechanicHits}}:{}),damage,reply,heal,stunned,lead:attacks.at(-1)?.id||null,targetId,aoe,attacks,telegraph,telegraphLabel,phase,mutationAbility,mechanicAbility,groundHazardTurns}};
 }
+

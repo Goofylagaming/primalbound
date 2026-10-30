@@ -18,3 +18,17 @@ test('save changes during asynchronous preparation invalidate start',async()=>{
  const s=save(),state=freshAscentSession(),pending=prepareAscentStart(s,state,family,'initiate',1,encounters);s.bones++;
  const review=await pending;assert.equal(review.ok,true);assert.equal(applyAscentStart(s,state,review.token).ok,false);assert.equal(state.active,null);
 });
+
+test('verified victory claims a trophy once; fabricated results and stale claims fail',async()=>{
+ const {advanceAscentCheckpoint}=await import('../src/primeAscentCheckpoint.js');const {prepareAscentClaim,applyAscentClaim}=await import('../src/primeAscentSession.js');
+ // Synthetic strong companions isolate transaction semantics, not balance.
+ const s=save();s.dinos.filter(d=>d.owned).forEach(d=>{d.atk=1e12;d.hp=1e12;});const empty=freshAscentSession(),review=await prepareAscentStart(s,empty,family,'initiate',1,encounters);
+ assert.equal(review.ok,true,review.reason);let state=applyAscentStart(s,empty,review.token).state;
+ assert.equal((await prepareAscentClaim(state,encounters)).ok,false);
+ state={...state,active:(await advanceAscentCheckpoint(state.active)).checkpoint};assert.equal(state.active.battle.victory,true);
+ const bad=structuredClone(state);bad.active.rng=(bad.active.rng+1)>>>0;assert.equal((await prepareAscentClaim(bad,encounters)).ok,false);
+ const claim=await prepareAscentClaim(state,encounters),race=await prepareAscentClaim(state,encounters);assert.equal(claim.ok,true,claim.reason);
+ const done=applyAscentClaim(state,claim.token);assert.equal(done.ok,true);assert.equal(done.state.active,null);assert.equal(done.state.origin,null);assert.equal(done.state.records.clears[`${family}/initiate`].count,1);
+ assert.equal(applyAscentClaim(done.state,claim.token).ok,false);assert.equal(applyAscentClaim(done.state,race.token).ok,false);assert.equal((await prepareAscentClaim(done.state,encounters)).ok,false);
+ assert.equal((await prepareAscentStart(s,done.state,family,'veteran',2,encounters)).ok,true);
+});

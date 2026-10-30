@@ -9,10 +9,20 @@ This is the **publishing workspace** for the Primalbound colouring-book series, 
 | Book | Title | Current status |
 |---|---|---|
 | 01 | [Adventures](Book-01-Adventures/) | 20-page proof assembled; 11–20 need quality review or rebuilding |
-| 02 | [Dino Levels](Book-02-Dino-Levels/) | Planned; verify actual in-game growth mechanics |
-| 03 | [Homes & Homesteads](Book-03-Homes-Homesteads/) | Planned |
-| 04 | [Merchants & Outfitters](Book-04-Merchants-Outfitters/) | Planned |
-| 05 | [Companions & Creatures](Book-05-Companions-Creatures/) | Planned |
+| 02 | [Dino Levels](Book-02-Dino-Levels/) | **ON HOLD** until Book 1 reaches 10 verified profitable customer orders |
+| 03 | [Homes & Homesteads](Book-03-Homes-Homesteads/) | **ON HOLD** |
+| 04 | [Merchants & Outfitters](Book-04-Merchants-Outfitters/) | **ON HOLD** |
+| 05 | [Companions & Creatures](Book-05-Companions-Creatures/) | **ON HOLD** |
+
+## Current launch decision (31 October 2026)
+
+**ONLY Book 01 is actively being prepared for commercial release.** Books 02–05, hoodies, T-shirts, stickers, sourced products, paid ads and stock purchases are paused. There is no permission to quietly launch them while the first book is still unverified.
+
+**Unlock condition:** 10 *real*, *paid*, *fulfilled* orders for Book 1, preferably from 10 unrelated customers, with positive contribution for every order after actual platform/processing costs, refunds, discounts and other direct charges. This is **not** a general revenue target and no test purchases, free sampler claims, fake records or owner self-purchases count. At this revision there are 0 orders verified from a connected platform. Track private order references and margin outside GitHub; never commit customer information.
+
+**Active release checklist:** [Book 1 launch and quality gates](https://github.com/Goofylagaming/primalbound/issues/119), alongside [30-day sales validation](Book-01-Adventures/Listing/30_DAY_SALES_VALIDATION_PLAN.md).
+
+**Current asset blocker:** Source PDFs and artwork are not available as binary files in this repository. Existing proof names/manifests do not demonstrate that 20 unique, full-resolution pages have passed commercial QA. Use the HVS E-Commerce v0.3.3 local proof reviewer and full-size printed proofs, and verify final upload files before publishing a Fourthwall digital product.
 
 ## Publishing standard for every book
 

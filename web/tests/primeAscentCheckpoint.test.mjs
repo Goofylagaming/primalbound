@@ -39,3 +39,23 @@ test('the checkpoint API resumes in a separate process with the same next round'
  const child=spawnSync(process.execPath,['--input-type=module','-e',script],{input:JSON.stringify(first.checkpoint),encoding:'utf8',timeout:30000});
  assert.equal(child.status,0,child.stderr);assert.deepEqual(JSON.parse(child.stdout),expected);
 });
+
+test('all five Frontier mechanic families survive checkpoint reloads with exact effects and RNG',async()=>{
+ const {PRIME_FRONTIER_HUNTS,primeFrontierEncounter}=await import('../src/primeFrontier.js');
+ const {advanceAscentCheckpoint}=await import('../src/primeAscentCheckpoint.js');const {advanceBattle}=await import('../src/combatV2.js');
+ const seen=new Set();let hazard=false,mutation=false;
+ for(const hunt of PRIME_FRONTIER_HUNTS)for(const seed of [1,123,4294967295]){
+  const save=newSave(1),encounter=primeFrontierEncounter(hunt.id,encounters),battle=createBattle(encounter,save.dinos.filter(d=>d.owned),save);
+  // Synthetic durable party isolates effect persistence; not a difficulty claim.
+  battle.units.forEach(u=>{u.hp=1000000;u.max=1000000;u.attack=50;});Object.assign(battle,{heroHP:3000000,heroMax:3000000,enemyHP:10000000,enemyMax:10000000,enemyPower:100});
+  let checkpoint={version:1,id:'ascent-effects',family:hunt.id,rank:'initiate',rng:seed,encounter,battle};
+  let expected=structuredClone(battle);const random=ascentRandom(seed);
+  for(let round=0;round<12&&!expected.ended;round++){
+   expected=advanceBattle(expected,encounter,()=>random.next());
+   const result=await advanceAscentCheckpoint(JSON.parse(JSON.stringify(checkpoint)));assert.equal(result.ok,true,`${hunt.id}: ${result.reason}`);
+   checkpoint=result.checkpoint;assert.deepEqual(checkpoint.battle,JSON.parse(JSON.stringify(expected)));assert.equal(checkpoint.rng,random.state());
+   if(expected.last?.mechanicEvent)seen.add(hunt.id);if(expected.groundHazardTurns>0)hazard=true;if(expected.last?.mutationAbility)mutation=true;
+  }
+ }
+ assert.equal(seen.size,5);assert.equal(hazard,true);assert.equal(mutation,true);
+});

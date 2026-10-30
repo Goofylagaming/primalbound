@@ -1,7 +1,8 @@
 import test from "node:test";import assert from "node:assert/strict";
 import {newSave,restore} from "../src/game.js";
 import {settleStamina,STAMINA_REGEN_MS} from "../src/progression.js";
-import {takeCampRest,brewStamina,brewReadyIn,REST_AMOUNT,BREW_AMOUNT} from "../src/staminaRecovery.js";
+import {brewReadyIn,REST_AMOUNT,BREW_AMOUNT} from '../src/staminaRecovery.js';
+import {takeCampRest,brewStamina} from '../src/staminaRecoveryActions.js';
 const day=Date.UTC(2026,9,21,9);
 test("camp rest resets at midnight AEST",()=>{
  const before=Date.UTC(2026,9,24,13,59),after=Date.UTC(2026,9,24,14,1);

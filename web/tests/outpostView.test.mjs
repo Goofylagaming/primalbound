@@ -59,7 +59,7 @@ test('timers format duration without negative or NaN labels',()=>{
 });
 
 test('daily rest status follows the reward AEST day across the UTC date boundary',async()=>{
- const {takeCampRest}=await import('../src/staminaRecovery.js');
+ const {takeCampRest}=await import('../src/staminaRecoveryActions.js');
  const at=Date.UTC(2026,9,29,18),save=newSave(at);save.stamina={value:20,updatedAt:at};
  const rested=takeCampRest(save,at);assert.equal(rested.ok,true);assert.equal(rested.save.recovery.day,'2026-10-30');
  assert.equal(outpostView(rested.save,at).restDisabled,true);assert.equal(outpostView(rested.save,at).restReason,'Rest used today');

@@ -1,0 +1,15 @@
+.ascent-board{font-family:inherit;overflow-wrap:anywhere;min-width:0}
+.ascent-board h2,.ascent-board h3{font-family:inherit;line-height:1.3}
+.ascent-board>.rw-forge-layout{align-items:start}
+.ascent-board .panel{padding:16px;min-width:0}
+.ascent-board fieldset{min-width:0;margin:0 0 12px;padding:12px;border:1px solid #405743;border-radius:10px}
+.ascent-board legend{padding:0 6px;font-weight:700;color:#e4cf92}
+.ascent-board button{font:inherit;font-size:.9rem;line-height:1.35;color:#f1ead2;background:#293f32;border:1px solid #607352;border-radius:8px;min-height:44px;padding:10px 12px;margin:4px 6px 4px 0;max-width:100%;white-space:normal;cursor:pointer}
+.ascent-board button[aria-pressed=true]{background:#4a6037;border-color:#d8bd71}
+.ascent-board button:disabled{opacity:.55;cursor:not-allowed}
+.ascent-board button:focus-visible{outline:3px solid #e7c779;outline-offset:3px}
+.ascent-board fieldset button{display:block;width:100%;text-align:left;margin:6px 0}
+.ascent-board ol{max-height:240px;overflow:auto;padding-left:24px}
+.ascent-board li{margin:6px 0;line-height:1.5}
+.ascent-board [aria-label="Current Ascent encounter"],.ascent-board [aria-label="Review Ascent action"]{margin-top:16px}
+@media(max-width:600px){.ascent-board .panel{padding:12px}.ascent-board>.rw-forge-layout{grid-template-columns:minmax(0,1fr)}}

@@ -1,12 +1,16 @@
 {
-  "title": "Clearer Replays and Lighter Startup — W42.1",
-  "gameplay_manifest_sha256": "b7cc7862c3005e85840a89b300e83dcf1f4bc2c6fc4c751abaedbbe368a52fd0",
+  "title": "Prime Ascent and Clearer Practice Replays — W42.1",
+  "gameplay_manifest_sha256": "1a986ca73c3c56aa3d31c6cb1a7da9c36b20cebb4446514583933bcbb46ceeda",
   "notes": [
+    "Prime Ascent adds fifteen optional challenges after all five original Frontier trophies: Initiate, Veteran and Apex ranks for each family.",
+    "Ascent entry is free. First victories earn rank trophies; repeat victories improve clear-count, round and survivor records without currency or stat rewards.",
+    "Ascent freezes your formation and encounter, saves between rounds, and lets you resume or leave without losing earlier trophies.",
+    "Veteran Ascent adds the family mutation; Apex increases its attack pressure and speeds up signature cycles. The existing growth cap is unchanged.",
     "Campaign and dungeon practice replays distinguish incoming guardian warnings from signature attacks that have already landed.",
     "New replays show the recorded strike round, affected companions and damage from each guardian signature.",
     "Older replay frames remain readable when detailed timing or target records are unavailable.",
-    "Combat damage, targeting and rewards are unchanged. These improvements add information to practice replays.",
-    "Genetics, mutation, Titan and reward actions load when needed, keeping the initial game download within its existing size limits.",
+    "Existing campaign and dungeon combat damage, targeting and rewards are unchanged; their practice replays gain clearer information.",
+    "Growth, Prime awakening, stamina, genetics, mutation, Titan and reward actions load on demand to keep startup within its existing size limits.",
     "Existing campaigns are preserved by the save update; invalid Ascent records are rejected instead of silently reset."
   ]
 }

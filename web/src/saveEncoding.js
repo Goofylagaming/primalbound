@@ -1,3 +1,4 @@
+import {packSnapshot,unpackSnapshot} from './ascentSnapshotEncoding.js';
 import {SAVE_FORMAT_VERSION} from './saveVersion.js';
 // Persistence v1: fixed positions must never follow a reordered UI/catalog enum.
 const deeds=['campaign','guardians','sweeps','missions','routes','dungeons','ancients','trials','frontier','titans'];
@@ -26,6 +27,7 @@ export function encodeSave(save){
  if(!object(save)||!Number.isSafeInteger(save.version)||save.version<23||save.version>SAVE_FORMAT_VERSION)return save;
  if(own(save,'saveEncoding')){decodeSave(save);return clone(save);}
  const result=clone(save),ids=new Set((result.dinos||[]).map(d=>d?.id));let changed=false;
+ if(result.inventory?.items?.some?.(Array.isArray))return save;
  // Legacy malformed arrays stay unencoded: never reinterpret them as new finds.
  if(Object.values(result.companionChronicle?.records||{}).some(Array.isArray)||Object.values(result.researchArchive?.fossils||{}).some(Array.isArray))return save;
  for(const [id,record] of Object.entries(result.companionChronicle?.records||{})){
@@ -39,20 +41,24 @@ export function encodeSave(save){
  if(save.version>=26&&Array.isArray(result.dinos)&&result.dinos.length<=192&&result.dinos.every(d=>object(d)&&typeof d.behaviour!=='number')){
   for(const d of result.dinos){const i=behaviours.indexOf(d.behaviour);if(i>=0&&(i<(save.version>=28?10:save.version>=27?7:4))){d.behaviour=i;coded++;}}
  }
- if(!changed&&!coded)return save;result.saveEncoding=coded?2:1;
+ let ascent=false;if(save.version>=30&&object(result.primeAscent?.active)&&object(result.primeAscent?.origin)){const delta=packSnapshot(result.primeAscent.active,result.primeAscent.origin);if(JSON.stringify(delta).length<JSON.stringify(result.primeAscent.active).length){result.primeAscent.active=delta;ascent=true;}}
+ if(!changed&&!coded&&!ascent)return save;result.saveEncoding=ascent?3:coded?2:1;
+ if(ascent&&object(result.primeAscent.records?.clears)&&Object.values(result.primeAscent.records.clears).every(r=>object(r)&&Object.keys(r).length===3&&['count','bestRounds','bestSurvivors'].every(k=>own(r,k))))result.primeAscent.records.clears=Object.entries(result.primeAscent.records.clears).map(([k,r])=>[k,r.count,r.bestRounds,r.bestSurvivors]);
+ if(ascent&&Array.isArray(result.inventory?.items))result.inventory.items=result.inventory.items.map(r=>object(r)&&['uid','baseId','level','obtainedAt'].every(k=>own(r,k))&&Object.keys(r).every(k=>['uid','baseId','level','obtainedAt','locked'].includes(k))?[r.uid,r.baseId,r.level,r.obtainedAt,...(own(r,'locked')?[r.locked]:[])]:r);
  // For small records the envelope itself can cost more than the saved fields.
  return JSON.stringify(result).length<JSON.stringify(save).length?result:save;
 }
 export function decodeSave(save){
  if(!object(save)||!own(save,'saveEncoding'))return save;
- if(![1,2].includes(save.saveEncoding)||save.saveEncoding===2&&save.version<26||!Number.isSafeInteger(save.version)||save.version<23||save.version>SAVE_FORMAT_VERSION||!Array.isArray(save.dinos)||save.dinos.length>192)invalid();
+ if(![1,2,3].includes(save.saveEncoding)||save.saveEncoding===3&&save.version<30||save.saveEncoding===2&&save.version<26||!Number.isSafeInteger(save.version)||save.version<23||save.version>SAVE_FORMAT_VERSION||!Array.isArray(save.dinos)||save.dinos.length>192)invalid();
  const result=clone(save),ids=new Set(result.dinos.map(d=>d?.id));let records=0,fossils=0;
  for(const [id,row] of Object.entries(result.companionChronicle?.records||{}))if(Array.isArray(row)){if(!ids.has(id)||++records>result.dinos.length)invalid();result.companionChronicle.records[id]=expandRecord(row);}
  for(const [id,row] of Object.entries(result.researchArchive?.fossils||{}))if(Array.isArray(row)){
   if(!ids.has(id)||++fossils>result.dinos.length||row.length!==4||row.some(n=>n!==null&&(!Number.isSafeInteger(n)||n<0)))invalid();
   result.researchArchive.fossils[id]=Object.fromEntries(pieces.flatMap((piece,i)=>row[i]===null?[]:[[piece,row[i]]]));
  }
- if(save.saveEncoding===2){let coded=0;for(const d of result.dinos){if(!object(d))invalid();if(typeof d.behaviour==='number'){if(!Number.isInteger(d.behaviour)||d.behaviour<0||d.behaviour>=(save.version>=28?behaviours.length:save.version>=27?7:4))invalid();d.behaviour=behaviours[d.behaviour];coded++;}}if(!coded)invalid();}
+ if(save.saveEncoding>=2){let coded=0;for(const d of result.dinos){if(!object(d))invalid();if(typeof d.behaviour==='number'){if(!Number.isInteger(d.behaviour)||d.behaviour<0||d.behaviour>=(save.version>=28?behaviours.length:save.version>=27?7:4))invalid();d.behaviour=behaviours[d.behaviour];coded++;}}if(!coded&&save.saveEncoding===2)invalid();}
+ if(save.saveEncoding===3){if(Array.isArray(result.inventory?.items))result.inventory.items=result.inventory.items.map(r=>{if(!Array.isArray(r))return r;if(r.length!==4&&r.length!==5)invalid();return {uid:r[0],baseId:r[1],level:r[2],obtainedAt:r[3],...(r.length===5?{locked:r[4]}:{})};});if(!object(result.primeAscent?.origin)||!Array.isArray(result.primeAscent?.active))invalid();if(Array.isArray(result.primeAscent.records?.clears)){const clears={};for(const r of result.primeAscent.records.clears){if(!Array.isArray(r)||r.length!==4||typeof r[0]!=='string'||['__proto__','constructor','prototype'].includes(r[0])||own(clears,r[0]))invalid();clears[r[0]]={count:r[1],bestRounds:r[2],bestSurvivors:r[3]};}result.primeAscent.records.clears=clears;}result.primeAscent.active=unpackSnapshot(result.primeAscent.active,result.primeAscent.origin);if(JSON.stringify(result.primeAscent.active).length>65536)invalid();}
  delete result.saveEncoding;return result;
 }
 export const serializeSave=save=>JSON.stringify(encodeSave(save));

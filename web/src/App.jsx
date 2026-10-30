@@ -10,12 +10,12 @@ import {Swords,Map,Users,Pickaxe,Flame,Trophy,Menu,X,Shield,Zap,Heart,Coins,Gift
 import {species,art,biomes,encounters,EXPEDITION_TIERS,STAGES_PER_TIER,STAGES_PER_BIOME,campaignPosition,expeditionAscension,money,newSave,idleYield,speciesForDino} from "./game.js";
 import {settleStamina,staminaNextIn,repeatStage,canAutoAdvance,autoJourneyNext,DAILY_MISSIONS,dailyForNow,creditDaily,STAMINA_REGEN_MS,SWEEP_COUNTS} from "./progression.js";
 import {expeditionCacheForTier,expeditionCacheProgress} from "./expeditionRewards.js";
-import {takeCampRest,brewStamina,brewReadyIn,REST_AMOUNT,BREW_AMOUNT,BREW_HERBS,BREW_BONES} from "./staminaRecovery.js";
+import {brewReadyIn,REST_AMOUNT,BREW_AMOUNT,BREW_HERBS,BREW_BONES} from './staminaRecovery.js';
 import {dnaAmount,HYBRID_SPECIES} from "./genetics.js";
 import {mutationBonus,combatPower} from "./endgame.js";
 import {EncounterSetLoot} from "./EncounterSetLoot.jsx";
 import {hasMutantLootCapacity} from "./equipmentCatalog.js";
-import {growthBonuses,growthPercent,isPrimeActive,trainGrowth,trainGrowthBulk,awakenPrime,growthCost,MAX_GROWTH,PRIME_GROWTH,nextGrowthReward,effectiveGrowthStats} from "./growth.js";
+import {growthBonuses,growthPercent,isPrimeActive,growthCost,MAX_GROWTH,PRIME_GROWTH,nextGrowthReward,effectiveGrowthStats} from './growth.js';
 import {talentBonuses,talentRegen,recordMastery,titanPowerBonus} from "./legacySystems.js";
 import {useCloudAccount} from "./cloudAccounts.js";
 
@@ -187,20 +187,12 @@ export default function App(){
  }
  function manageMission(action){return requestMissionAction({action:{...action,species},readSave:()=>dungeonSaveRef.current,readContext:()=>({battleActive:!!currentCombatRef.current,battlePreparing:battleStartLock.current}),setSave,showMessage});}
 
- function train(id){
-  const outcome=trainGrowth(save,id);
-  if(!outcome.ok){showMessage(outcome.reason);return;}
-  setSave(previous=>{const result=trainGrowth(previous,id);return result.ok?result.save:previous;});
-  const newGrowth=growthPercent(save.dinos.find(x=>x.id===id))+1;
-  showMessage(newGrowth+"% growth!"+(outcome.unlocked.length?" Unlocked: "+outcome.unlocked.map(x=>x.name).join(", "):""));
+ async function runGrowthAction(kind,...args){
+  try{const {applyGrowthAction}=await import("./growthController.js");return applyGrowthAction({kind,args,readSave:()=>dungeonSaveRef.current,setSave,showMessage,formatMoney:money});}
+  catch{showMessage("Unable to load growth actions. Please try again.");return false;}
  }
- function grow(dinoIds,steps=1,silent=false){
-  // Functional update is essential while holding: every repeat uses fresh Bones.
-  const before=trainGrowthBulk(save,dinoIds,steps);
-  if(!before.ok){if(!silent)showMessage(before.reason);return;}
-  setSave(prev=>{const result=trainGrowthBulk(prev,dinoIds,steps);return result.ok?result.save:prev;});
-  if(!silent)showMessage("Growth upgraded: "+before.levels+" level"+(before.levels===1?"":"s")+" · "+money(before.cost)+" Bones.");
- }
+ function train(id){return runGrowthAction("train",id);}
+ function grow(dinoIds,steps=1,silent=false){return runGrowthAction("grow",dinoIds,steps,silent);}
  async function growPrime(id,steps=1){
   const {trainPrimeGrowth}=await import("./primeGrowth.js"),now=Date.now();
   const before=trainPrimeGrowth(save,id,steps,now);
@@ -245,12 +237,7 @@ export default function App(){
   return true;
  }
 
- function awaken(id){
-  const outcome=awakenPrime(save,id);
-  if(!outcome.ok){showMessage(outcome.reason);return;}
-  setSave(previous=>{const result=awakenPrime(previous,id);return result.ok?result.save:previous;});
-  showMessage("PRIME AWAKENED! Permanent evolution unlocked.");
- }
+ function awaken(id){return runGrowthAction("awaken",id);}
  async function choosePrimeMastery(id){
   const api=await import("./primeTrials.js"),now=Date.now(),result=api.selectPrimeMastery(save,id,now);
   if(!result.ok){showMessage(result.reason);return;}
@@ -331,7 +318,8 @@ export default function App(){
  }
  function claimPastDNA(){return runGeneticAction("claimPastDNA");}
  function evolveHybrid(id){return runGeneticAction("evolveHybrid",id);}
- function recoverEnergy(kind){
+ async function recoverEnergy(kind){
+  const {takeCampRest,brewStamina}=await import('./staminaRecoveryActions.js');const save=dungeonSaveRef.current;
   if(kind==="brew"&&save.workshop?.tonics>0){drinkStoredTonic();return;}
   const operation=kind==="rest"?takeCampRest:brewStamina;
   const result=operation(save,Date.now());
@@ -342,6 +330,12 @@ export default function App(){
  function claimTierReward(tierId){return runRewardAction("claimTierReward",tierId);}
  function claimReadyTierRewards(){return runRewardAction("claimReadyTierRewards");}
  function applyTrait(dinoId,traitId){return runGeneticAction("applyTrait",dinoId,traitId);}
+ async function manageAscent(action){
+  const {requestAscentAction}=await import('./primeAscentController.js');
+  return requestAscentAction({action,readSave:()=>dungeonSaveRef.current,readContext:()=>({battleActive:Boolean(currentCombatRef.current)||battleStartLock.current}),commit:(expected,state)=>{
+   let committed=false;flushSync(()=>setSave(previous=>{if(JSON.stringify(previous)!==expected)return previous;committed=true;return {...previous,primeAscent:state};}));return committed;
+  }});
+ }
  async function manageAncient(action){if(action.type==="craft"){changeTab("camp");setCampView("crafting:"+action.recipeId);return;}try{const api=await import("./ancientHuntController.js");await api.ancientAction({action,readSave:()=>dungeonSaveRef.current,combat,battleStartLock,setBattlePreparing,setSave,setCombat,setPaused,loadCombatEngine,showMessage});}catch(error){showMessage(error.message);}}
  async function enterChallenge(dungeonId){
   if(combat||battlePreparing||battleStartLock.current){showMessage("Close the current battle before entering a dungeon.");return;}
@@ -551,7 +545,7 @@ export default function App(){
     {tab==="mutations"&&<MutationsPage save={save} onMutate={applyTrait}/>}
     {tab==="genetics"&&<GeneticLab key={hybridView||"default"} initialHybridId={hybridView} save={save} onRecover={claimPastDNA} onForge={evolveHybrid}/>}
     {tab==="dungeons"&&<DungeonsPage onPractice={openDungeonPractice} save={save} stamina={stamina} packPower={packPower} onEnter={enterChallenge} onStartFloor={startDungeonEncounter} onCollect={collectDungeonExpedition} battleActive={Boolean(combat)||battlePreparing}/>}
-    {tab==="forge"&&<PrimeForgePage onNavigate={changeTab} save={save} stamina={stamina} now={tick} onAwaken={awaken} onStart={startPrimeTrial} onStartFrontier={startPrimeFrontierHunt} onPractice={openPrimeTrialPractice} onSelectMastery={choosePrimeMastery} battleActive={Boolean(combat)||battlePreparing}/>}
+    {tab==="forge"&&<PrimeForgePage onAscentAction={manageAscent} onNavigate={changeTab} save={save} stamina={stamina} now={tick} onAwaken={awaken} onStart={startPrimeTrial} onStartFrontier={startPrimeFrontierHunt} onPractice={openPrimeTrialPractice} onSelectMastery={choosePrimeMastery} battleActive={Boolean(combat)||battlePreparing}/>}
    {tab==="legacy"&&<LegacySavePage recoveryCopies={<React.Suspense fallback={<p role="status">Opening recovery copies…</p>}><DeviceRecoveryCopies showEmpty saveKey={SAVE_KEY} currentSave={save} cloud={cloud}/></React.Suspense>} save={save} items={items} daily={daily} readyDaily={readyDaily} claimReadyDaily={claimReadyDaily} claimMission={claimMission} downloadRecoveryCopy={downloadRecoveryCopy} exportSave={exportSave} fileRef={fileRef} importSave={importSave} onReset={()=>{if(confirm("Permanently reset progress on this browser?")){setSave(newSave());chooseStage(1);setCombat(null);}}}/>}
    </ActivityBoundary>
   </main>

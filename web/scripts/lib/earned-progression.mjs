@@ -1,3 +1,4 @@
+import * as growthActions from '../../src/growthActions.js';
 import {AUDIT_INVENTORY_POLICIES,auditSalvageSelection} from './inventory-policy.mjs';
 import * as game from '../../src/game.js';
 import * as growth from '../../src/growth.js';
@@ -96,7 +97,7 @@ export function runEarnedProgressionSession({target=1000,seed=1,maxBattles=5000,
    }
   }
   while(true){const selected=pack().filter(d=>growth.growthPercent(d)<100).sort((a,b)=>a.level-b.level||crew.indexOf(a.id)-crew.indexOf(b.id))[0];
-   if(!selected)break;const result=growth.trainGrowth(save,selected.id);if(!result.ok)break;
+   if(!selected)break;const result=growthActions.trainGrowth(save,selected.id);if(!result.ok)break;
    apply('growth',result,{bones:-result.cost},{id:selected.id,from:selected.level,to:selected.level+1});
    ledger.bones.growth+=result.cost;counts.growth++;
   }
@@ -105,7 +106,7 @@ export function runEarnedProgressionSession({target=1000,seed=1,maxBattles=5000,
     const result=legacy.assignTalent(save,id,branch);if(!result.ok)break;
     apply('talent',result,undefined,{id,branch});counts.talents++;
    }
-   const result=growth.awakenPrime(save,id);if(result.ok){apply('awaken',result,{essence:-growth.PRIME_ESSENCE_COST},{id});ledger.essence.awakening+=growth.PRIME_ESSENCE_COST;counts.awakenings++;}
+   const result=growthActions.awakenPrime(save,id);if(result.ok){apply('awaken',result,{essence:-growth.PRIME_ESSENCE_COST},{id});ledger.essence.awakening+=growth.PRIME_ESSENCE_COST;counts.awakenings++;}
   }
  }
  prepare();

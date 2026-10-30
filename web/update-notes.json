@@ -127,7 +127,11 @@
     "Critical device-save warnings stay visible across Legacy workspaces. Reset keeps its existing confirmation and explains connected cloud saving.",
     "Recovery archives separate the previous campaign, device originals and copies kept before cloud restores into groups.",
     "Search recovery copies in pages of 24 and jump to the selected detail. Switching archive groups keeps your place and download eligibility.",
-    "Changed cloud recovery copies must be downloaded again before removal. Original-file downloads, confirmations and protected local restores remain."
+    "Changed cloud recovery copies must be downloaded again before removal. Original-file downloads, confirmations and protected local restores remain.",
+    "Player accounts separate connection and status, downloads and local backups, and cloud recovery history into clear workspaces.",
+    "Cloud history shows one selected revision with its stage, format and date. Unsupported revisions remain available to download, with restore disabled.",
+    "The account window supports Escape, keyboard focus containment and focus return. Password entry has a precise accessible label.",
+    "Pending account requests ignore duplicate starts. Save, backup and version warnings stay visible across account workspaces."
   ],
-  "gameplay_manifest_sha256": "78cccd6432fad22549802b96b7e0ec7816a989a1de0faaed8b154cf978a422c6"
+  "gameplay_manifest_sha256": "9de5d8d31aa2b8574e67935cbcc405e1b2811c52ce3e5c865f00f3fce091e2d6"
 }

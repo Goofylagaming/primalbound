@@ -30,13 +30,14 @@ User direction: adapt the spatial clarity of the supplied Melvor Idle 2 referenc
 - Battle results: compact summary before optional final arena/log; exact Trial/Frontier receipts (including zero/missing), held-route collection notes, correct return labels and resolved round display. No new reward transaction.
 - Legacy & Saves: mounted progress, daily contracts, backup/import, recovery-copy and reset workspaces. Existing real import/export/recovery/claim/reset handlers and review protections retained; explicit empty recovery state, separate reset explanation, global protected-save warning remains outside the workspace.
 - Recovery archives: previous/device/cloud groups, searchable 24-copy pages and one key-bound detail, original download/restore/delete handlers. Removal eligibility now retains the exact downloaded content, so refreshing changed cloud bytes cannot reuse an earlier download. Version, timestamp and stale-device protections remain.
+- Account panel: connection/status, downloads/local backups and one selected cloud revision; mounted workspaces retain context, critical warnings stay outside hiding. Modal Escape/focus containment/return, focus through identity transitions, precise password label and synchronous pending-action guard. Existing real account controller, API/version/revision/backup protections retained.
 - No save schema, prices, rewards, progression or battle-math changes.
 
 ## Whole-interface migration still required
 
 The shared shell alone does not complete these screens. Each must receive appropriate browsing/selection/activity structure and visual/interaction verification before claiming the full redesign delivered:
 
-- Account/cloud panels and remaining recovery/conflict layouts
+- Offline account/recovery fallback and remaining conflict expanded states
 - Facilities and homestead plot management expanded states
 
 ## Verification contract

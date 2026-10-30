@@ -22,7 +22,7 @@ export async function prepareAscentStart(save,state,family,rank,seed,encounters)
   const checkpoint={version:1,id:`ascent-${state.nextId}`,family,rank,rng:seed,encounter,battle:createBattle(encounter,party,save)};
   const checked=await readBoundAscentCheckpoint(checkpoint,encounters);if(!checked.ok)return checked;
   const token=Object.freeze({});reviews.set(token,{beforeSave,beforeState,state:{version:1,records:records.state,nextId:nextId+1,active:checked.checkpoint,origin:structuredClone(checked.checkpoint)}});
-  return {ok:true,token,entryCost:0,family,rank,crew:[...crew]};
+  return {ok:true,token,entryCost:0,family,rank,crew:[...crew],party:checked.checkpoint.battle.units.map(({id,name,position,role,attack,max})=>({id,name,position,role,attack,max}))};
  }catch{return failure('This party cannot begin Ascent. No resources were changed.');}
 }
 /** Apply inside the campaign save owner's synchronous update; never persist the token. */

@@ -1,10 +1,11 @@
 {
   "title": "Prime Ascent and Clearer Practice Replays — W42.1",
-  "gameplay_manifest_sha256": "4f3f537b2b8498352cc9f70b48fa02ef151de2bee16f1fbb66c762cb95b2cd0e",
+  "gameplay_manifest_sha256": "cfa82498187fa706801a37338ef0576b1e35621386feb1014d873650f507d7be",
   "notes": [
     "Prime Ascent adds fifteen optional challenges after all five original Frontier trophies: Initiate, Veteran and Apex ranks for each family.",
     "Ascent entry is free. First victories earn rank trophies; repeat victories improve clear-count, round and survivor records without currency or stat rewards.",
     "Ascent freezes your formation and encounter, saves between rounds, and lets you resume or leave without losing earlier trophies.",
+    "Ascent entry review shows each companion, role, position, Attack and Health before you confirm the frozen formation.",
     "Veteran Ascent adds the family mutation; Apex increases its attack pressure and speeds up signature cycles. The existing growth cap is unchanged.",
     "Ascent warnings remain visible when the guardian is stunned, so the next scheduled signature attack is still announced.",
     "Campaign and dungeon practice replays distinguish incoming guardian warnings from signature attacks that have already landed.",

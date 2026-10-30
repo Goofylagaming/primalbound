@@ -9,7 +9,7 @@ This is a planning companion for HVS E-Commerce v0.3.2 Digital Books. It is on t
 **Brand:** Primalbound  
 **Title:** Primalbound Adventures - Dinosaur Colouring Book (Printable PDF)  
 **Type:** Downloadable colouring-book PDF  
-**Proposed retail price:** AUD $6.99 (draft; not a verified market or profit figure)  
+**Proposed retail price:** AUD $5.99 (draft test price; pending real Fourthwall AUD/processing fees and profitability confirmation; not live)  
 **Size:** US Letter (8.5 x 11 inches)  
 **Delivery:** Digital PDF, no physical book shipped  
 **Licence:** Personal or household colouring use only.
@@ -31,6 +31,8 @@ Do not claim specific game features, species or artwork until the illustrations 
 - Previews/Primalbound_Complete_20_Pages_Preview.jpg
 
 These are proof filenames from UPLOAD_MANIFEST.md. The existing GitHub repository contains only documentation; the actual PDFs and cover were not uploaded to this branch.
+
+**Launch scope:** Only Book 1 is active. Books 2–5, apparel, other merchandise and sourced products are on hold until 10 verified profitable real-customer orders. Refer to [the Book 1 launch issue](https://github.com/Goofylagaming/primalbound/issues/119). Never use or embed exposed Fourthwall Open API credentials. Confirm credential rotation in the official account before connecting automation.
 
 ## Approval checklist
 

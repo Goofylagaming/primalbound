@@ -1,5 +1,14 @@
 # Primalbound development instructions
 
+## Release cadence
+
+- Build and test continuously, but batch routine changes into larger updates.
+- Default to one routine public release per day. Leave at least six hours between routine releases; do not publish small changes every few minutes.
+- Keep unfinished and completed candidate work on private development branches until the next release batch is ready. Merging into an auto-deploy branch is a release action and must respect this cadence.
+- Release only a meaningful, fully verified batch with accurate combined patch notes. A clock deadline never justifies publishing unfinished or unverified work.
+- An urgent fix for a serious live problem, or an explicit user request to release sooner, may override the routine interval. Ordinary polish is included in the next batch.
+- Keep automatic deployment and HerbyBot announcements working when a verified batch is finally released. Do not create duplicate scheduled releases or announcements.
+
 ## Patch notes are part of every update
 
 The user has explicitly assigned patch-note writing to the development agent. Whenever you implement a desktop or web update, write and review its patch notes yourself as part of the same work. Do not ask the user to supply notes or leave this as a manual follow-up.
@@ -15,4 +24,4 @@ Follow these requirements in current work and carry them forward when creating n
 
 ## Desktop patch release numbering
 
-After M21, label every update in sequence: M21.1, M21.2, M21.3, and so on. Keep the major save schema at 211 for patch releases unless a real save-format change requires a documented migration. Store the player-facing version in `project.godot` as `0.21.<patch>`; show the dotted form (such as M21.1) in README headings and release notes. For the verified publisher's branch/workflow contract, encode the patch separator as a hyphen in branch and workflow names: M21.1 uses `ai/primalbound-world-m21-1` and `.github/workflows/m21-1-ci.yml`; package artifacts use `M21-1`. Derive artifact names from `project.godot` so later patch builds keep the same pattern. Each README top section contains only the changes in that exact patch release.
+Use dotted patch numbers between major milestones: M36.6 is followed by M36.7. Keep the existing campaign save schema (330 for this candidate) unless a real format change requires a documented migration. Set the player-facing version in project.godot (M36.7 uses 0.36.7). The verified publisher encodes patch separators as hyphens: remote branch ai/primalbound-world-m36-7, workflow .github/workflows/m36-7-ci.yml and M36-7 artifacts. Each README top section describes only that exact patch. A differently named private local branch may push the exact verified commit to the required remote candidate branch; do not reset another working copy's branch.

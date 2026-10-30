@@ -63,5 +63,4 @@ func open_set_collection()->void:
 			var item:Dictionary=state.companion_gear.items[uid]
 			if str(item.get("set_id",""))==str(set_id) and not str(item.get("equipped_by","")).is_empty():count+=1
 		_label(body,"%s / %d equipped pieces\n2 pieces: %s\n3 pieces: %s"%[str(set.name),count,str(set.two),str(set.three)],12).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	_button(body,"CLOSE",func():modal.hide())
 

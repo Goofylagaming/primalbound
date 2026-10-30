@@ -6,6 +6,26 @@ extends M35World
 
 var mini_rex_spawn_stage := -1
 var world_species_spawn_id := ""
+var named_guardian_spawn_id := ""
+
+func _mosswatch_courtyard_contains(pos: Vector3) -> bool:
+	if tier != 1 or region != 0 or in_dungeon: return false
+	var xz := Vector2(pos.x, pos.z)
+	return Rect2(-84, -3, 47, 26).has_point(xz) or Rect2(-84, -3, 17, 46).has_point(xz)
+
+func _near_route(pos: Vector3) -> bool:
+	return _mosswatch_courtyard_contains(pos) or super._near_route(pos)
+
+func placement_clear(pos: Vector3, ignore: ResourceNode = null) -> bool:
+	return not _mosswatch_courtyard_contains(pos) and super.placement_clear(pos, ignore)
+
+func _build_zone() -> void:
+	super._build_zone()
+	if tier != 1 or region != 0 or in_dungeon: return
+	# Joined town courtyards leave the combat camps and their rewards untouched.
+	for plot in [[Vector3(-60.5, 0.013, 10), Vector3(47, 0.025, 26)], [Vector3(-75.5, 0.013, 20), Vector3(17, 0.025, 46)]]:
+		var courtyard := scenery.box(scenery, plot[0], plot[1], Color("8b8764"))
+		courtyard.add_to_group("mosswatch_service_courtyard")
 
 func mini_rex_encounter(stage: int) -> bool:
 	var info := ExpeditionCatalog.encounter(stage)
@@ -14,6 +34,7 @@ func mini_rex_encounter(stage: int) -> bool:
 func _spawn_stage(stage: int, serial: int) -> void:
 	mini_rex_spawn_stage = stage if serial == zone_serial and mini_rex_encounter(stage) else -1
 	world_species_spawn_id = WorldSpeciesRoster.species_for_stage(stage) if serial == zone_serial else ""
+	named_guardian_spawn_id = WorldSpeciesRoster.guardian_species_for_stage(stage) if serial == zone_serial else ""
 	super._spawn_stage(stage, serial)
 	if mini_rex_spawn_stage == stage and not enemies.is_empty():
 		var current: WildEnemy = enemies[0]
@@ -29,8 +50,13 @@ func _spawn_stage(stage: int, serial: int) -> void:
 				player.emit_status("Stage %d: %s. Click the creature to attack." % [stage, WorldSpeciesRoster.display_name(world_species_spawn_id)])
 	mini_rex_spawn_stage = -1
 	world_species_spawn_id = ""
+	named_guardian_spawn_id = ""
 
 func _make_enemy() -> FrontierEnemy:
+	if not named_guardian_spawn_id.is_empty():
+		var guardian := load("res://scripts/named_guardian_enemy.gd").new() as FrontierEnemy
+		guardian.set("species_id", named_guardian_spawn_id)
+		return guardian
 	if mini_rex_spawn_stage > 0:
 		return MiniRexEnemy.new()
 	if not world_species_spawn_id.is_empty():
@@ -45,10 +71,10 @@ func _ready() -> void:
 	name = "PrimalboundWorldM36"
 	if is_instance_valid(hud):
 		for label in hud.root_control.find_children("*", "Label", true, false):
-			if label.text in ["PRIMALBOUND / M36", "PRIMALBOUND / M36.1", "PRIMALBOUND / M36.2", "PRIMALBOUND / M36.3", "PRIMALBOUND / M36.4", "PRIMALBOUND / M36.5"]:
-				label.text = "PRIMALBOUND / M36.6"
+			if label.text.begins_with("PRIMALBOUND / M36"):
+				label.text = "PRIMALBOUND / M" + str(ProjectSettings.get_setting("application/config/version", "0.36.7")).trim_prefix("0.").trim_suffix(".0")
 		if hud.has_method("set_status"):
-			hud.call("set_status", "M36.6 / diverse smaller wildlife in expedition routes.")
+			hud.call("set_status", "Ready to explore. Open the Journal for routes and services.")
 
 func _make_mission_save() -> MissionLodgeSave:
 	return M36Save.new()

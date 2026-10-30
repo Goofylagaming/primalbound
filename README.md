@@ -1,3 +1,15 @@
+# Primalbound World M36.7
+
+- Named Carnotaurus, Triceratops, Allosaurus and Deinosuchus campaign guardians use their matching authored creature appearances. Their health, damage, titles and combat collision stay unchanged.
+- Companion appearances follow their creature species instead of being overridden by legacy companion metadata.
+- Mosswatch's Lodge, Nursery, Genetics Lab, Companion Armoury, Training Grounds, Archive and Herbalist now form connected town courtyards. Services sit away from combat camps and boundary hills; the Growth/Prime platform clears the houses. Existing Homestead plots and the village board keep their space.
+- Music and sound settings, Mutant Set Collection and Quick Gear Guide each have one Close action. Close and Escape return to the existing pause menu.
+- The HUD and profile screen show the installed patch version. Exploration guidance returns after sound captions without displaying an obsolete milestone.
+- Save and Quit stops sound effects before closing.
+- The campaign save format remains unchanged, with existing local profiles and recovery history.
+
+---
+
 # Primalbound World M36.6
 
 - Discover 19 distinct smaller dinosaur species in expedition fights, including Allosaurus, Carnotaurus, Ceratosaurus, Deinosuchus, Triceratops, Stegosaurus, Pteranodon, Gallimimus and more. These are new original, procedural creature silhouettes based on World’s existing species profiles—not meshes extracted from another game.

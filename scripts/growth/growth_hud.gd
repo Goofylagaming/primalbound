@@ -21,7 +21,6 @@ func open_growth_guide()->void:
 	_label(body,"BETTER GEAR / QUICK GUIDE",14,PrimalPalette.AMBER)
 	_label(body,"Clear a campaign tier to unlock its companion gear. At the Mosswatch Companion Armoury, craft Fang for attack, Carapace for health, or Talisman for both using Expedition Coins and materials. Equip items yourself or choose Auto-Equip Best; gear stays with its owner.",12).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	_label(body,"Mutant Guardian victories each award one guaranteed set piece. Check the Field Guide for each set’s source; collect three matching pieces for its full set effect.",12).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	_button(body,"CLOSE",func():modal.hide())
 
 func open_growth_focus()->void:
 	if not adventure.fstate is GrowthState:return

@@ -14,6 +14,9 @@ func setup(world: Node) -> void:
 	_create_recovery_dialogs()
 	set_status("M36 / local profiles, optional cloud saves and recovery history.")
 
+func _default_welcome_status() -> String:
+	return "Ready to explore. Open the Journal for routes and services."
+
 func open_account_recovery() -> void:
 	var body := _service_title("ACCOUNT & SAVE RECOVERY")
 	modal.offset_left = -340

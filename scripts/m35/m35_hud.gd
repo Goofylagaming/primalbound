@@ -25,17 +25,20 @@ func setup(world: Node) -> void:
 	if is_instance_valid(adventure.player) and adventure.player.has_signal("damage_taken"):
 		if not adventure.player.damage_taken.is_connected(_on_player_damaged):
 			adventure.player.damage_taken.connect(_on_player_damaged)
-	set_status("M35 / performance controls, accessibility options and the eight-category Explorer Journal.")
+	set_status(_default_welcome_status())
 	if not M35Preferences.preferences_changed.is_connected(_on_preferences_changed):
 		M35Preferences.preferences_changed.connect(_on_preferences_changed)
 	M35Preferences.apply_scene(adventure)
+
+func _default_welcome_status() -> String:
+	return "M35 / performance controls, accessibility options and the eight-category Explorer Journal."
 
 func _process(delta: float) -> void:
 	super._process(delta)
 	caption_time = maxf(0.0, caption_time - delta)
 	if caption_time <= 0.0 and is_instance_valid(status_text) and status_text.has_meta("m35_caption"):
 		status_text.remove_meta("m35_caption")
-		set_status("M35 / performance controls, accessibility options and the eight-category Explorer Journal.")
+		set_status(_default_welcome_status())
 	if is_instance_valid(adventure) and is_instance_valid(adventure.audio):
 		var audio_id: int = adventure.audio.get_instance_id()
 		if audio_id != connected_audio_id:

@@ -78,6 +78,9 @@ func run()->void:
 	check(NurserySave.valid(snapshot),"live M23 World snapshot passes full schema validation")
 	world.hud._clear_modal();await frames(2)
 	saved_store=null;state=null
+	M24Music.stop_for_exit()
+	var released: WeakRef = weakref(world)
 	world.queue_free();world=null;await frames(3)
+	check(released.get_ref()==null,"Nursery scene is freed before engine shutdown")
 	print("[Primalbound World] M23 UI PASS: %d checks"%checks if failures.is_empty() else "FAIL: M23 Nursery UI")
 	get_tree().quit(0 if failures.is_empty() else 1)

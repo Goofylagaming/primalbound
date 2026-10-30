@@ -1,7 +1,7 @@
 class_name NurseryWorld
 extends "res://scripts/companion_party/companion_party_world.gd"
 
-const NURSERY_POSITION:=Vector3(-80,0,15)
+const NURSERY_POSITION:=Vector3(-75,0,17)
 var nursery_point:NurseryPoint
 var nursery_art:NurseryArt
 

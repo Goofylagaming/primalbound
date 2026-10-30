@@ -1,0 +1,325 @@
+{
+  "battle": {
+    "index": 10000,
+    "units": [
+      {
+        "id": "tri",
+        "name": "Thorne",
+        "speciesId": "tri",
+        "role": "Tank",
+        "diet": "Herbivore",
+        "position": "frontline",
+        "positionBonus": {
+          "id": "intercept",
+          "label": "Interception · 6% less damage",
+          "incoming": 0.06
+        },
+        "skill": "guard",
+        "ability": "Hornwall",
+        "hp": 14814064,
+        "max": 25183742,
+        "attack": 17077064,
+        "prime": true,
+        "talentRegen": 25,
+        "setBonus": {
+          "sets": [
+            {
+              "id": "venomheart",
+              "name": "Venomheart",
+              "role": "Steady damage",
+              "icon": "Droplets",
+              "bosses": [
+                "abyss-splicer",
+                "void-stalker"
+              ],
+              "two": "+8% equipment Attack and Health",
+              "three": "Each strike adds venom damage equal to 12% of Attack.",
+              "attack": 0.08,
+              "hp": 0.08,
+              "proc": "venom",
+              "count": 2
+            }
+          ],
+          "attack": 0.08,
+          "hp": 0.08,
+          "proc": null
+        }
+      },
+      {
+        "id": "rex",
+        "name": "Ragnar",
+        "speciesId": "rex",
+        "role": "Apex",
+        "diet": "Carnivore",
+        "position": "centre",
+        "positionBonus": null,
+        "skill": "burst",
+        "ability": "Primal Roar",
+        "hp": 6129405,
+        "max": 10852029,
+        "attack": 8205244,
+        "prime": true,
+        "talentRegen": 25,
+        "setBonus": {
+          "sets": [
+            {
+              "id": "ironhide",
+              "name": "Ironhide",
+              "role": "Survival",
+              "icon": "Shield",
+              "bosses": [
+                "ironjaw",
+                "abyss-splicer"
+              ],
+              "two": "+15% equipment Health",
+              "three": "Take 10% less damage from all enemy attacks.",
+              "attack": 0,
+              "hp": 0.15,
+              "proc": "bulwark",
+              "count": 3
+            }
+          ],
+          "attack": 0,
+          "hp": 0.15,
+          "proc": "bulwark"
+        }
+      },
+      {
+        "id": "tenonto",
+        "name": "Morrow",
+        "speciesId": "tenonto",
+        "role": "Defender",
+        "diet": "Herbivore",
+        "position": "rear",
+        "positionBonus": null,
+        "skill": "stun",
+        "ability": "Tail Slam",
+        "hp": 15282707,
+        "max": 25732472,
+        "attack": 11697437,
+        "prime": false,
+        "talentRegen": 0,
+        "setBonus": {
+          "sets": [
+            {
+              "id": "venomheart",
+              "name": "Venomheart",
+              "role": "Steady damage",
+              "icon": "Droplets",
+              "bosses": [
+                "abyss-splicer",
+                "void-stalker"
+              ],
+              "two": "+8% equipment Attack and Health",
+              "three": "Each strike adds venom damage equal to 12% of Attack.",
+              "attack": 0.08,
+              "hp": 0.08,
+              "proc": "venom",
+              "count": 1
+            },
+            {
+              "id": "lifebloom",
+              "name": "Lifebloom",
+              "role": "Pack recovery",
+              "icon": "Leaf",
+              "bosses": [
+                "frosthowl",
+                "apex-chimera"
+              ],
+              "two": "+12% equipment Health",
+              "three": "After attacking, heal the most injured living pack member for 2% of your maximum Health.",
+              "attack": 0,
+              "hp": 0.12,
+              "proc": "bloom",
+              "count": 2
+            }
+          ],
+          "attack": 0,
+          "hp": 0.12,
+          "proc": null
+        }
+      }
+    ],
+    "heroHP": 36226176,
+    "heroMax": 61768243,
+    "enemyHP": 79624591,
+    "enemyMax": 397309279,
+    "enemyPower": 4657234,
+    "turn": 8,
+    "mechanic": {
+      "id": "frontier-firstlight-cleave",
+      "name": "Firstlight Chorus",
+      "description": "A warned crownfall sweep strikes two companions while the roar batters the whole pack.",
+      "warning": "FIRSTLIGHT CHORUS",
+      "pattern": "cleave",
+      "period": 2
+    },
+    "mechanicName": "Firstlight Chorus",
+    "difficulty": {
+      "healthMultiplier": 33.8304,
+      "attackMultiplier": 1.269,
+      "rewardMultiplier": 1.3,
+      "tier": 10
+    },
+    "groundHazardTurns": 0,
+    "primeAscentId": "frontier-prime-territory/apex",
+    "primeTrialId": null,
+    "primeFrontierId": null,
+    "primeMastery": null,
+    "synergies": [
+      {
+        "id": "frontline",
+        "name": "Frontline Assault",
+        "description": "Tank protects attackers; +8% pack damage",
+        "attack": 0.08,
+        "defence": 0.05
+      },
+      {
+        "id": "bulwark",
+        "name": "Ancient Bulwark",
+        "description": "+12% damage reduction",
+        "attack": 0,
+        "defence": 0.12
+      }
+    ],
+    "formationSynergy": null,
+    "feed": [
+      "FROSTHOWL LEVIATHAN · FIRSTLIGHT FRONTIER attacked Thorne for 1332538",
+      "WARNING: FIRSTLIGHT CHORUS incoming in 1 round!",
+      "Thorne strikes · 16572807 damage",
+      "Thorne healed Thorne for 25",
+      "Ragnar strikes · 8657051 damage",
+      "Ragnar healed Thorne for 25",
+      "Morrow strikes · 11432324 damage",
+      "FROSTHOWL LEVIATHAN · FIRSTLIGHT FRONTIER unleashed Firstlight Chorus · 2388092 damage"
+    ],
+    "ended": false,
+    "victory": false,
+    "last": {
+      "mechanicEvent": {
+        "name": "Firstlight Chorus",
+        "round": 8,
+        "hits": [
+          {
+            "targetId": "rex",
+            "position": "centre",
+            "damage": 1283409
+          },
+          {
+            "targetId": "tenonto",
+            "position": "rear",
+            "damage": 1104683
+          }
+        ]
+      },
+      "damage": 36662182,
+      "reply": 2388092,
+      "heal": 50,
+      "stunned": false,
+      "lead": "tenonto",
+      "targetId": "rex",
+      "aoe": true,
+      "attacks": [
+        {
+          "id": "tri",
+          "name": "Thorne",
+          "damage": 16572807,
+          "ability": null
+        },
+        {
+          "id": "rex",
+          "name": "Ragnar",
+          "damage": 8657051,
+          "ability": null
+        },
+        {
+          "id": "tenonto",
+          "name": "Morrow",
+          "damage": 11432324,
+          "ability": null
+        }
+      ],
+      "telegraph": false,
+      "telegraphLabel": null,
+      "phase": "ENRAGED",
+      "mutationAbility": null,
+      "mechanicAbility": "Firstlight Chorus",
+      "groundHazardTurns": 0
+    },
+    "bossPhase": "ENRAGED",
+    "bossPhaseLabel": "ENRAGED BOSS",
+    "mutationPhase": "ENRAGED",
+    "telegraph": false,
+    "telegraphLead": 0,
+    "telegraphLabel": null,
+    "autoNext": null,
+    "lootDrops": []
+  },
+  "encounter": {
+    "id": "primordial-throne-tier-10-50",
+    "biome": 19,
+    "global": 10000,
+    "level": 50,
+    "tierLevel": 1000,
+    "boss": true,
+    "finalGuardian": true,
+    "milestone": {
+      "id": "tier-apex",
+      "label": "Tier Apex Boss",
+      "icon": "🏆",
+      "every": 1000,
+      "mechanic": {
+        "id": "apex-cycle",
+        "name": "Apex Verdict",
+        "description": "The apex enters an Ascended phase below 60% health, then accelerates into an Enraged phase below 25%.",
+        "warning": "APEX VERDICT",
+        "pattern": "apex",
+        "period": 4
+      },
+      "difficulty": {
+        "health": 1.6,
+        "attack": 1.32,
+        "rewards": 1.3,
+        "tierHealth": 0.018,
+        "tierAttack": 0.01
+      }
+    },
+    "tier": 10,
+    "name": "Prime Territory: Firstlight / apex",
+    "enemy": "FROSTHOWL LEVIATHAN · FIRSTLIGHT FRONTIER",
+    "creature": "frosthowl",
+    "power": 3670003,
+    "reward": 172340687,
+    "essence": 28831,
+    "shards": 173,
+    "firstClear": {
+      "bones": 155106618,
+      "essence": 52,
+      "shards": 692
+    },
+    "mutation": {
+      "id": "frontier-firstlight",
+      "kind": "PRIME FRONTIER ANOMALY",
+      "name": "Firstlight Howl",
+      "special": "frost-howl",
+      "attackName": "Crownbreaking Howl"
+    },
+    "primeAscent": {
+      "id": "frontier-prime-territory/apex",
+      "rank": "apex",
+      "mechanic": {
+        "id": "frontier-firstlight-cleave",
+        "name": "Firstlight Chorus",
+        "description": "A warned crownfall sweep strikes two companions while the roar batters the whole pack.",
+        "warning": "FIRSTLIGHT CHORUS",
+        "pattern": "cleave",
+        "period": 2
+      },
+      "healthMultiplier": 19.2,
+      "attackMultiplier": 0.9,
+      "version": 1,
+      "family": "frontier-prime-territory"
+    }
+  },
+  "rng": 2291388455
+}

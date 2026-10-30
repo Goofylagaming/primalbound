@@ -138,7 +138,7 @@ export function advanceBattle(combat,encounter,random=Math.random){
   const round=turn+1;
   const period=Math.max(2,Number(mechanic?.period)||4);
   const scoutWarning=units.some(u=>u.hp>0&&(u.positionBonus?.earlyWarning||u.ancientRelic==='storm'));telegraphLead=scoutWarning?Math.min(2,period-1):1;
-  telegraph=Boolean(encounter.boss&&mechanic&&round%period===period-telegraphLead&&!stunned);
+  telegraph=Boolean(encounter.boss&&mechanic&&round%period===period-telegraphLead&&(!stunned||encounter.primeAscent));
   if(!telegraph)telegraphLead=0;
   telegraphLabel=telegraph?mechanic.warning:null;
   const signatureStrike=Boolean(encounter.boss&&mechanic&&round%period===0);

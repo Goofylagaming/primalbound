@@ -8,7 +8,7 @@ import {PRIME_TRIALS,beginPrimeTrial,completePrimeTrial,selectPrimeMastery} from
 import {PRIME_FRONTIER_HUNTS,primeFrontierBoard,beginPrimeFrontier,completePrimeFrontier} from '../../src/primeFrontier.js';
 import {STAMINA_REGEN_MS,settleStamina} from '../../src/progression.js';
 import {gearDefinition,equipGear} from '../../src/equipment.js';
-import {recoverPastDNA,forgeHybrid} from '../../src/genetics.js';
+import {recoverPastDNA,forgeHybrid} from '../../src/geneticsTransactions.js';
 import {togglePackMember} from '../../src/packPresets.js';
 import {operationReview,dispatchOperation,startOperationNode,resolveOperationNode,extractOperation,researchProject,RESEARCH_BRANCHES} from '../../src/expeditionOperations.js';
 import {selectGatheringActivity,activeGathering,gatheringPreview,collectGathering} from '../../src/campSkills.js';

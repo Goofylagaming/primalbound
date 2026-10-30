@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newSave,encounters} from '../src/game.js';
-import {HYBRID_SPECIES,dnaKey,dnaAmount,grantMutantDNA,recoverPastDNA,forgeHybrid,hybridCost} from '../src/genetics.js';
+import {HYBRID_SPECIES,dnaKey,dnaAmount,grantMutantDNA,hybridCost} from '../src/genetics.js';
+import {recoverPastDNA,forgeHybrid} from '../src/geneticsTransactions.js';
 import {dnaSourcePlan} from '../src/dnaSourcePlan.js';
 
 const hybrid=HYBRID_SPECIES.find(h=>h.name==='Veilstalker');

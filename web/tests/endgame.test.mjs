@@ -2,7 +2,8 @@ import {DUNGEONS,dungeonFloors} from "../src/dungeonCatalog.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {newSave,restore,species} from "../src/game.js";
-import {MUTATIONS,mutationBonus,mutationEligibility,acquireMutation,combatPower} from "../src/endgame.js";
+import {MUTATIONS,mutationBonus,combatPower} from '../src/endgame.js';
+import {mutationEligibility,acquireMutation} from '../src/mutationActions.js';
 const now=1_000_000_000;
 function advanced(){
  const s=newSave(now);return {...s,stage:120,bones:50000,shards:120,dinos:s.dinos.map(d=>({...d,level:15,atk:d.atk+100,hp:d.hp+180}))};

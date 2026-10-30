@@ -1,10 +1,12 @@
 {
-  "title": "Clearer Practice Replays — W42.1",
-  "gameplay_manifest_sha256": "bb5814b11a86a4b6e593732d03fca626364abccd718945120c742792636b74a7",
+  "title": "Clearer Replays and Lighter Startup — W42.1",
+  "gameplay_manifest_sha256": "b7cc7862c3005e85840a89b300e83dcf1f4bc2c6fc4c751abaedbbe368a52fd0",
   "notes": [
     "Campaign and dungeon practice replays distinguish incoming guardian warnings from signature attacks that have already landed.",
     "New replays show the recorded strike round, affected companions and damage from each guardian signature.",
     "Older replay frames remain readable when detailed timing or target records are unavailable.",
-    "Combat damage, targeting and rewards are unchanged. These improvements add information to practice replays."
+    "Combat damage, targeting and rewards are unchanged. These improvements add information to practice replays.",
+    "Genetics, mutation, Titan and reward actions load when needed, keeping the initial game download within its existing size limits.",
+    "Existing campaigns are preserved by the save update; invalid Ascent records are rejected instead of silently reset."
   ]
 }

@@ -14,7 +14,7 @@ import {createDeviceBackup,inspectSaveImport} from '../src/saveTransfer.js';
 import {PRIME_FRONTIER_HUNTS,finishPrimeFrontierBattle} from '../src/primeFrontier.js';
 import {repeatStage} from '../src/progression.js';
 import {completePrimeTrial,PRIME_TRIALS} from '../src/primeTrials.js';
-import {challengeTitan} from '../src/legacySystems.js';
+import {challengeTitan} from '../src/titanActions.js';
 import {breedEgg,hatchEgg,lineageRecord} from '../src/breeding.js';
 import {validateCloudSave,MAX_SAVE_BYTES} from '../../server/account-core.mjs';
 const now=1793070000000;

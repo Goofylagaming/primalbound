@@ -1,5 +1,5 @@
 import {freshAscentRecords,readAscentRecords,ascentRecordBoard,ascentKey} from './primeAscentRecords.js';
-import {readAscentCheckpoint} from './primeAscentCheckpoint.js';
+import {readAscentCheckpoint} from './primeAscentCheckpointState.js';
 export const freshAscentSession=()=>({version:1,records:freshAscentRecords(),nextId:1,active:null,origin:null});
 /** Structural restoration only. Verify catalog and replay before advancing or claiming. */
 export function readAscentSession(raw){

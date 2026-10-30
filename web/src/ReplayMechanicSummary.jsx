@@ -4,7 +4,8 @@ import {money} from './game.js';
 /** Recorded facts only: older replay frames may lack timing or target details. */
 export default function ReplayMechanicSummary({frame}){
  if(!frame)return null;
- const warning=frame.telegraph?(frame.telegraphLabel||(typeof frame.telegraph==='string'?frame.telegraph:'Boss signature')):null;
+ const ended=frame.enemyHP===0||frame.heroHP===0||(frame.units?.length>0&&frame.units.every(u=>u.hp===0));
+ const warning=!ended&&frame.telegraph?(frame.telegraphLabel||(typeof frame.telegraph==='string'?frame.telegraph:'Boss signature')):null;
  const due=Number.isInteger(frame.telegraphLead)&&frame.telegraphLead>0&&Number.isInteger(frame.round)?frame.round+frame.telegraphLead:null;
  const event=frame.mechanicEvent;
  if(!warning&&!event)return null;
@@ -16,4 +17,5 @@ export default function ReplayMechanicSummary({frame}){
   })}</ul></>}
  </section>;
 }
+
 

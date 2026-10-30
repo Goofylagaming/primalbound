@@ -1,6 +1,6 @@
 {
   "title": "Clearer Practice Replays — W42.1",
-  "gameplay_manifest_sha256": "7b55e4f735f95933a3b16d38733a03c23764637097d2a07cad3376ee103d4d9a",
+  "gameplay_manifest_sha256": "93551bcb79b33c567e181bd87e8994b65ba9e75e26461d608c1024529b284223",
   "notes": [
     "Campaign and dungeon practice replays distinguish incoming guardian warnings from signature attacks that have already landed.",
     "New replays show the recorded strike round, affected companions and damage from each guardian signature.",

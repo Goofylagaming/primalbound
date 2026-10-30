@@ -1,4 +1,4 @@
-import test from 'node:test';
+import test,{beforeEach,afterEach} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {newSave,restore} from '../src/game.js';
@@ -14,6 +14,9 @@ import {createCloudBackup} from '../src/cloudBackup.js';
 import {commitLocalAccountBackupRestore} from '../src/localAccountRestore.js';
 import {validateCloudSave,MAX_SAVE_BYTES} from '../../server/account-core.mjs';
 const now=1793133000000,cases=heldIdentityCapacityCases(),key='campaign';
+// Restore also normalizes real-time stamina; compare both forms at one exact clock.
+beforeEach(t=>t.mock.timers.enable({apis:['Date'],now}));
+afterEach(t=>t.mock.timers.reset());
 class MemoryStorage{constructor(){this.data=new Map();}get length(){return this.data.size;}key(i){return [...this.data.keys()][i]??null;}getItem(k){return this.data.has(k)?this.data.get(k):null;}setItem(k,v){this.data.set(k,String(v));}removeItem(k){this.data.delete(k);}}
 test('production encoding losslessly fits large names, records and all held jobs under the unchanged cloud cap',()=>{
  const raw=JSON.stringify(cases.stacked),encoded=encodeSave(cases.stacked);assert.ok(Buffer.byteLength(raw)>MAX_SAVE_BYTES);assert.ok(Buffer.byteLength(JSON.stringify(encoded))<MAX_SAVE_BYTES);assert.equal(validateCloudSave(encoded),null);assert.deepEqual(decodeSave(encoded),cases.stacked);assert.equal(JSON.stringify(cases.stacked),raw);assert.deepEqual(restore(encoded,now),restore(cases.stacked,now));for(const k of ['dinos','inventory','missions','operations','workshop','dungeons','ancientHunts'])assert.deepEqual(encoded[k],cases.stacked[k]);const projected=structuredClone(cases.stacked),members=projected.dinos.filter(d=>d.owned).map(d=>d.id);projected.packBonds={version:1,members,pairs:'_'.repeat(members.length*(members.length-1)/2)};assert.equal(validateCloudSave(encodeSave(projected)),null);assert.deepEqual(decodeSave(encodeSave(projected)),projected);

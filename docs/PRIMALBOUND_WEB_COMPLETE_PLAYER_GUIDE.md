@@ -1,6 +1,6 @@
 # Primalbound Web — Complete Player Guide
 
-**Latest verified Web Preview: W42 (`b4254da2a8fc229523c60751a60d05fc60c4ba74`, Render LIVE on 30 October 2026, 22:38 AEST).** The foundational gameplay chapters were originally audited through W22.3C; verified release-specific instructions and save migrations below extend coverage through W40.5. This is not a separate production game deploy or cross-platform save migration.
+**Latest verified Web Preview: W42 (`b4254da2a8fc229523c60751a60d05fc60c4ba74`, Render LIVE on 30 October 2026, 22:38 AEST).** The foundational gameplay chapters were originally audited through W22.3C; verified release-specific instructions and save migrations below extend coverage through W42. This is not a separate production game deploy or cross-platform save migration.
 
 ## Newer Web Preview features: W27.1–W42
 

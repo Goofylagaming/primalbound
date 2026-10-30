@@ -4,7 +4,7 @@
 
 ## Newer Web Preview features: W27.1–W40.5
 
-**Verified Web Preview W38.0** is LIVE on Render at deployed commit `cd879109f7be66d6d600a16d5ed01cecf16b1974` (27 October 2026, 19:09 AEST). The successful Render build ran **728 gameplay tests**, wrote `build-manifest.json` and attached exact-commit `web/update-notes.json` through the required `release-info.mjs` matching gameplay manifest SHA-256 `3b3a5cd8b470bed5f9aa9e7e4d804607f3b6c3092af76deb27df7f167df9b2bf`; source candidate notes also record 33 cloud tests. The merged batch included W37 companion features but **no separate LIVE W37 release**. These **Web-only** rules remain independent of World/Desktop. This section documents W27.1–W38.0 gameplay and save compatibility, not just patch notes.
+**Earlier verified Web Preview W38.0** was LIVE on Render at deployed commit `cd879109f7be66d6d600a16d5ed01cecf16b1974` (27 October 2026, 19:09 AEST). The successful Render build ran **728 gameplay tests**, wrote `build-manifest.json` and attached exact-commit `web/update-notes.json` through the required `release-info.mjs` matching gameplay manifest SHA-256 `3b3a5cd8b470bed5f9aa9e7e4d804607f3b6c3092af76deb27df7f167df9b2bf`; source candidate notes also record 33 cloud tests. The merged batch included W37 companion features but **no separate LIVE W37 release**. These **Web-only** rules remain independent of World/Desktop. This section documents W27.1–W40.5 gameplay and save compatibility, not just patch notes.
 
 ### W40.5 — Keep Device & Account Campaigns Separate
 
@@ -1079,7 +1079,7 @@ They are not the method for farming repeat boss Shards.
 5. On full clear, claim Bones, Prime Essence, Mutation Shards and gear **once**. Tier 2–10 routes award one **non-set tier-appropriate Legendary**, gated by the campaign stage cleared at entry. First-clear Shards remain once-only; Tier 1 keeps its established gear pool.
 6. If inventory space, duplicate gear identity or wallet validation prevents collection, **the whole claim remains pending**; resolve the problem and collect later. On defeat or retreat, only **floor-proportional consolation Bones** are awarded: `floor((full Bones / 2) × cleared floors / 5)`. You receive no Essence, Shards, gear or stamina refund.
 
-**Persistence and compatibility:** W33.0 uses **Web save format 15**; existing dungeon records and earlier campaign progress carry forward from format 14 without retroactive payouts. Runs are saved between floors, and pending completed-run rewards survive loading. Do not import this save into older Web builds or into World/Desktop. For the exact route balance, see [Web patch notes](/web/patch-notes/) and the [verified W33.0 guide above](#w330--playable-dungeon-expeditions).
+**Persistence and compatibility:** W33.0 uses **Web save format 15**; existing dungeon records and earlier campaign progress carry forward from format 14 without retroactive payouts. Runs are saved between floors, and pending completed-run rewards survive loading. Do not import this save into older Web builds or into World/Desktop. For the exact route balance, see [Web patch notes](/web/patch-notes/) and the [verified W33.0 guide above](#w33-0-playable-dungeon-expeditions).
 ---
 
 # 21. Titan Hunts

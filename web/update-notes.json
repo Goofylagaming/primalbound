@@ -143,5 +143,5 @@
     "Large currency totals use compact header summaries. Exact balances remain in accessible labels and tooltips; resource-guide links are unchanged.",
     "The Device Save dialog opens above the whole game instead of being clipped by the sticky header, with its close control visible on narrow screens."
   ],
-  "gameplay_manifest_sha256": "ed51d5902a4c64efddc02cf8052efcf966863d42c24b191a3624a4ea4dad9b28"
+  "gameplay_manifest_sha256": "a4764d899dd3c7b210eb99df7aeaa8cf4eb452b50201bd64010a64857ae952aa"
 }

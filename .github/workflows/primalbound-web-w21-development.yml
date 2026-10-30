@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - 'feature/web-*'
+      - 'codex/web-*'
   workflow_dispatch:
 
 permissions:

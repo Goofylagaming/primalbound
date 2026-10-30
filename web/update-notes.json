@@ -57,4 +57,14 @@
     "Compare funding gaps without spending or reserving resources. Plans update with your companion and balances; existing training controls stay unchanged."
   ],
   "gameplay_manifest_sha256": "656d11f5cfb23647c34b9c646d337f7f3b1a9b8b90ee8de7e4c7fea4cfda0bf1"
+  "title": "Keep Device & Account Campaigns Separate — W40.5",
+  "notes": [
+    "Expired sign-in and sync conflicts no longer replace a separate device campaign with loaded account progress.",
+    "Disconnected account progress stays saved under its original account. Signing into another account keeps both local campaigns.",
+    "The sign-in panel can load a saved local account copy without signing in or uploading it. Your device campaign is retained as a recovery copy.",
+    "Cloud switches, imports and local recovery keep account and device recovery copies. Cancelling local recovery leaves stored campaigns unchanged.",
+    "Signing out verifies the latest device campaign before switching back. Newer or unreadable device saves stay protected.",
+    "Existing save format 23, gameplay, rewards and progression are unchanged."
+  ],
+  "gameplay_manifest_sha256": "dd1d5dec0fe90b807e467811a4c04c0c0311f308a94e113a05a5b89c85dfe11e"
 }

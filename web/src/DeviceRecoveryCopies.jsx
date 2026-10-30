@@ -97,8 +97,8 @@ export default function DeviceRecoveryCopies({saveKey,currentSave,cloud}){
    {status&&<p role="status" aria-live="polite">{status}</p>}
   </section>}
   {cloudCopies.length>0&&<section className="save-tools panel" aria-labelledby="cloud-recovery-copies-title">
-   <h3 id="cloud-recovery-copies-title">CAMPAIGNS SAVED BEFORE CLOUD RESTORE</h3>
-   <p>Before restoring an earlier cloud revision, this browser keeps a copy of your current campaign here. Restore it to this device only; this does not change cloud progress. Download a copy before removing it from this browser.</p>
+   <h3 id="cloud-recovery-copies-title">ACCOUNT CAMPAIGNS KEPT BEFORE REPLACEMENTS</h3>
+   <p>Before replacing account progress, this browser keeps a copy of your current campaign here. Restore it to this device only; this does not change cloud progress. Download a copy before removing it from this browser.</p>
    {cloudCopies.map((copy,index)=><div className="cloud-recovery-copy" key={copy.key}>
     {copy.valid?<p><b>Stage {Math.max(1,copy.summary.stage-1)}</b> · {copy.summary.dinosaurs} dinosaurs · {Number(copy.summary.bones).toLocaleString()} Bones · {copy.savedAt?new Date(copy.savedAt).toLocaleString("en-AU"):"Saved before cloud restore"}</p>:<p role="status">A local cloud-recovery copy is not recognized as a Primalbound save. It will not be restored.</p>}
     <button type="button" onClick={()=>downloadCloudCopy(copy,index)}><Download size={16}/> DOWNLOAD COPY {index+1}</button>

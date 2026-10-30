@@ -67,3 +67,16 @@ export function applyAscentAdvance(current,token){
  if(JSON.stringify(parsed.checkpoint)!==pending.before)return {ok:false,reason:'The Ascent encounter changed. Review its current turn again.'};
  return {...pending.result,checkpoint:structuredClone(pending.result.checkpoint)};
 }
+
+/** Bind a structurally readable checkpoint to catalog v1; never trust its stored label. */
+export async function readBoundAscentCheckpoint(raw,encounters){
+ const parsed=readAscentCheckpoint(raw);if(!parsed.ok)return parsed;
+ const {primeAscentEncounter}=await import('./primeAscentCatalog.js');
+ const checkpoint=parsed.checkpoint,expected=primeAscentEncounter(checkpoint.family,checkpoint.rank,encounters);
+ const ordered=value=>value===null||typeof value!=='object'?value:Array.isArray(value)?value.map(ordered):Object.fromEntries(Object.keys(value).sort().map(k=>[k,ordered(value[k])]));
+ const canonical=value=>JSON.stringify(ordered(value));
+ const clean=value=>JSON.parse(JSON.stringify(value));
+ if(!expected||canonical(checkpoint.encounter)!==canonical(clean(expected))||checkpoint.battle.primeAscentId!==expected.primeAscent.id||checkpoint.battle.primeFrontierId!==null||checkpoint.battle.primeTrialId!==null||canonical(checkpoint.battle.mechanic)!==canonical(expected.primeAscent.mechanic))return {ok:false,reason:'This checkpoint does not match its Ascent encounter version. Original data must be retained.'};
+ return parsed;
+}
+

@@ -75,3 +75,14 @@ test('prepared turn applies once and rejects a racing or substituted checkpoint'
  }
  assert.deepEqual(raw,before);
 });
+
+test('catalog binding rejects substituted ranks, mechanics and legacy reward identities',async()=>{
+ const {readBoundAscentCheckpoint}=await import('../src/primeAscentCheckpoint.js');const {primeAscentEncounter}=await import('../src/primeAscentCatalog.js');
+ const save=newSave(1),family='frontier-crown-of-ash',rank='initiate',encounter=primeAscentEncounter(family,rank,encounters);
+ const raw={version:1,id:'ascent-bound',family,rank,rng:123,encounter,battle:createBattle(encounter,save.dinos.filter(d=>d.owned),save)};
+ assert.equal((await readBoundAscentCheckpoint(raw,encounters)).ok,true);
+ const reordered={...raw,encounter:Object.fromEntries(Object.entries(encounter).reverse())};assert.equal((await readBoundAscentCheckpoint(reordered,encounters)).ok,true);
+ for(const mutate of [x=>x.rank='apex',x=>x.encounter.power++,x=>x.encounter.primeAscent.mechanic.period++,x=>x.encounter.primeAscent.version=2,x=>x.battle.primeAscentId='different',x=>x.battle.primeFrontierId=family,x=>x.battle.mechanic.pattern='lunge']){
+  const copy=structuredClone(raw);mutate(copy);const before=structuredClone(copy);assert.equal((await readBoundAscentCheckpoint(copy,encounters)).ok,false);assert.deepEqual(copy,before);
+ }
+});

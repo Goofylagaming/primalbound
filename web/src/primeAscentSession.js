@@ -1,11 +1,13 @@
 /** Private session transactions. Campaign migration and UI integration remain separate. */
-import {freshAscentRecords,readAscentRecords,ascentRecordBoard,ascentKey,ASCENT_CLEAR_CAP} from './primeAscentRecords.js';
+import {readAscentRecords,ascentRecordBoard,ascentKey,ASCENT_CLEAR_CAP} from './primeAscentRecords.js';
 import {primeAscentEncounter} from './primeAscentCatalog.js';
 import {readBoundAscentCheckpoint,advanceAscentCheckpoint} from './primeAscentCheckpoint.js';
 import {createBattle} from './combatV2.js';
-export const freshAscentSession=()=>({version:1,records:freshAscentRecords(),nextId:1,active:null,origin:null});
+import {readAscentSession} from './primeAscentSessionState.js';
+export {freshAscentSession} from './primeAscentSessionState.js';
 const reviews=new WeakMap(),failure=reason=>({ok:false,reason});
 export async function prepareAscentStart(save,state,family,rank,seed,encounters){
+ const valid=readAscentSession(state);if(!valid.ok)return valid;
  if(!state||state.version!==1||!Number.isSafeInteger(state.nextId)||state.nextId<1||state.nextId>=Number.MAX_SAFE_INTEGER||state.active!==null)return failure('Finish or leave the current Ascent encounter first.');
  const beforeSave=JSON.stringify(save),beforeState=JSON.stringify(state),nextId=state.nextId;
  const records=readAscentRecords(state.records);if(!records.ok)return records;
@@ -35,6 +37,7 @@ export function applyAscentStart(save,state,token){
 
 const claims=new WeakMap();
 export async function prepareAscentClaim(state,encounters){
+ const valid=readAscentSession(state);if(!valid.ok)return valid;
  let before,frozen;try{before=JSON.stringify(state);frozen=JSON.parse(before);}catch{return failure('Invalid Ascent session.');}
  if(frozen?.version!==1||!Number.isSafeInteger(frozen.nextId)||frozen.nextId<2)return failure('Invalid Ascent session.');
  const records=readAscentRecords(frozen.records);if(!records.ok)return records;
@@ -74,3 +77,5 @@ export function applyAscentExit(state,token){
  if(JSON.stringify(state)!==exit.before)return failure('The Ascent session changed. Review leaving again.');
  return {ok:true,state:structuredClone(exit.state)};
 }
+
+

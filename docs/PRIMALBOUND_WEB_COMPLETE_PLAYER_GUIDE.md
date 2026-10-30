@@ -1,10 +1,22 @@
 # Primalbound Web — Complete Player Guide
 
-**Latest verified Web Preview: W40.4 (`58d490df606de617a52736fc41a1be250693b887`, Render LIVE on 28 October 2026, 07:25 AEST).** The foundational gameplay chapters were originally audited through W22.3C; verified release-specific instructions and save migrations below extend coverage through W40.4. This is not a separate production game deploy or cross-platform save migration.
+**Latest verified Web Preview: W40.5 (`2dbeb7d21ab88e4c254c108f7c8cf709ddce1be4`, Render LIVE on 30 October 2026, 12:27 AEST).** The foundational gameplay chapters were originally audited through W22.3C; verified release-specific instructions and save migrations below extend coverage through W40.5. This is not a separate production game deploy or cross-platform save migration.
 
-## Newer Web Preview features: W27.1–W40.4
+## Newer Web Preview features: W27.1–W40.5
 
 **Verified Web Preview W38.0** is LIVE on Render at deployed commit `cd879109f7be66d6d600a16d5ed01cecf16b1974` (27 October 2026, 19:09 AEST). The successful Render build ran **728 gameplay tests**, wrote `build-manifest.json` and attached exact-commit `web/update-notes.json` through the required `release-info.mjs` matching gameplay manifest SHA-256 `3b3a5cd8b470bed5f9aa9e7e4d804607f3b6c3092af76deb27df7f167df9b2bf`; source candidate notes also record 33 cloud tests. The merged batch included W37 companion features but **no separate LIVE W37 release**. These **Web-only** rules remain independent of World/Desktop. This section documents W27.1–W38.0 gameplay and save compatibility, not just patch notes.
+
+### W40.5 — Keep Device & Account Campaigns Separate
+
+**Verified LIVE Web-only update.** Render deployed [W40.5 gameplay notes at commit `2dbeb7d21ab88e4c254c108f7c8cf709ddce1be4`](https://github.com/Goofylagaming/primalbound/blob/2dbeb7d21ab88e4c254c108f7c8cf709ddce1be4/web/update-notes.json) on **30 October 2026 at 12:27 AEST**. The successful build ran **823 tests**, generated `build-manifest.json` and attached the exact-commit player notes with gameplay manifest SHA-256 `dd1d5dec0fe90b807e467811a4c04c0c0311f308a94e113a05a5b89c85dfe11e`. W40.5 is an account/device campaign recovery fix, **not** new battle content.
+
+1. **Recognise your two Web campaigns.** Your browser's **Device Save** is separate from the last campaign loaded for a signed-in **Player Account**. A lost or expired account session must not copy that account campaign over the original device campaign. Progress for different accounts remains separate rather than being automatically merged.
+2. **Use an offline account copy deliberately.** When the **Player Account** sign-in panel offers **Load Local Account Copy**, check the displayed Stage and Bones, then select it only if you want that saved account campaign on this device. This does **not** sign in, change the cloud, upload progress or merge campaigns. Your current device campaign is kept as a recovery copy.
+3. **Change accounts or load a cloud campaign safely.** Compare device and account progress before choosing the replacement. The game retains local account and device recovery copies before a cloud switch, a manual import or a previous-save restoration. A failed validation or insufficient browser storage blocks replacement; use **Legacy & Saves** to download JSON backups and resolve the warning instead of forcing the operation.
+4. **Cancel safely; sign out only with a valid device save.** Cancelling a local recovery leaves both stored campaigns untouched. On sign-out, the latest separate device save is checked again; unreadable or newer data will prevent an unsafe switch and prompt you to review/reload it. Signing out never merges account progress into the device campaign.
+5. **Keep independent backup copies.** Export the current Device Save and any confirmed Cloud History revision before experimenting. Cloud revisions, an account's local recovery copy and the independent device campaign are different safeguards and should not be treated as interchangeable.
+
+**Save compatibility:** W40.5 keeps **Web format 23**. Existing companions, Bones, currencies, rewards, missions, progression and account ownership are unchanged; no extra rewards or retroactive campaign migration are implied. Do not load format-23 Web saves in older Web builds or import them into **World/Desktop** (which uses its own local profile schema).
 
 ### W40.4 — Fieldwork, Loadouts & Save Reliability
 
@@ -1732,17 +1744,19 @@ Use **Campaign & Prime Trials** to test a current or saved battle pack against s
 
 ---
 
-# 37. Saves, cloud accounts and recovery (W40.4)
+# 37. Saves, cloud accounts and recovery (W40.5)
 
 Primalbound Web can keep a **Device Save** in this browser and, where account services are available, a separate **Cloud Save**. Cloud account login uses a username/password separate from Hollow Valley or Steam accounts. **These saves do not merge automatically.** Desktop/World has a separate save system and does not automatically share these characters or resources.
 
-## Current save safety — W40.4
+## Current save safety — W40.5
 
-The latest verified Web schema is **format 23** (W40.4). Device upgrades keep the prior local recovery copy and cloud upgrades retain the exact previous cloud revision; large history and Fossil Archive records are stored compactly. Always export a Device JSON and a confirmed Cloud History backup before switching versions, moving accounts or importing data. Review stale-tab and invalid-save warnings. Older Web clients must **not** load format-23 campaigns. World/Desktop's local saves cannot be converted or merged.
+The latest verified Web schema is **format 23** (unchanged by W40.5). W40.5 protects the independent Device Save when account sign-in expires or the player changes accounts; local account copies can be loaded without signing in or uploading, and unsafe sign-out/replacement stops on stale or unreadable device data. W40.4 device upgrades keep the prior local recovery copy and cloud upgrades retain the exact previous cloud revision; large history and Fossil Archive records are stored compactly. Always export a Device JSON and a confirmed Cloud History backup before switching versions, moving accounts or importing data. Review stale-tab and invalid-save warnings. Older Web clients must **not** load format-23 campaigns. World/Desktop's local saves cannot be converted or merged.
 
-## Protected W27–W40.4 format migrations
+## Protected W27–W40.5 format migrations
 
 Web milestones progress through **8 → 9 → 10 → 11 → 12 → 13 → 14 → 15 → 16**: W27.1 to W31 established formats 8–13; W31.1/W31.2 kept 13; W32.0 added Challenge Expedition records in format 14; **W33.0 adds persistent five-floor dungeon runs in format 15**, while **W34.0 Dungeon Practice is simulation-only and retains format 15 with no migration; W34.1 changes only paid dungeon entry stamina and retains format 15, checkpoints, pending cargo and earned clears; **W35.0 migrates format 15 → 16** to store bounded Ancient Hunt proof, active-entry/report and first-clear records without overwriting old Operations, Dungeon cargo, workshop queues or existing campaigns**. Existing dungeon clears, attempts and best floors migrate intact, without back-paying earlier rewards. Completed reward cargo may remain pending until it can be collected safely, and reloading during an active dungeon fight permits retreat rather than replaying that floor. **W36.0 keeps format 16** and indexes existing records without a migration or automatic reward collection. **Never downgrade** a format-16 save into an older Web client (and do not open format-15 saves in clients older than W33): export the Device Save and confirmed Cloud History revisions first, follow stale-tab warnings and keep recovery copies. World/Desktop has unrelated local profile files and no automatic Web account conversion.
+
+**W40.5 compatibility note:** There is **no Web save-format change beyond 23**. Existing account saves, disconnected account copies and the separate device slot remain distinct across session loss, sign-out, cloud switching, explicit import and local recovery. If verification fails, download/export and inspect the current save instead of overwriting another slot. The W40.4 format-23 migration rules above still apply; World/Desktop schema 330 is unrelated.
 
 ## Starting or reconnecting a cloud account
 

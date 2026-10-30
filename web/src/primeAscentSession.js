@@ -59,3 +59,18 @@ export function applyAscentClaim(state,token){
  return {ok:true,state:structuredClone(claim.state)};
 }
 
+
+const exits=new WeakMap();
+/** Explicitly leave/discard an encounter; this path never awards records or rewards. */
+export function prepareAscentExit(state){
+ if(!state||state.version!==1||!Number.isSafeInteger(state.nextId)||state.nextId<2||!state.active||typeof state.active!=='object')return failure('There is no Ascent encounter to leave.');
+ const records=readAscentRecords(state.records);if(!records.ok)return records;
+ let before;try{before=JSON.stringify(state);}catch{return failure('Invalid Ascent session.');}
+ const token=Object.freeze({});exits.set(token,{before,state:{version:1,records:records.state,nextId:state.nextId,active:null,origin:null}});
+ return {ok:true,token,unclaimedVictory:state.active.battle?.victory===true,message:state.active.battle?.victory===true?'Leave without claiming this victory? No trophy or record will be awarded.':'Leave this encounter? Your existing trophies and records will be kept.'};
+}
+export function applyAscentExit(state,token){
+ const exit=exits.get(token);if(!exit)return failure('This Ascent exit review is missing or already used.');exits.delete(token);
+ if(JSON.stringify(state)!==exit.before)return failure('The Ascent session changed. Review leaving again.');
+ return {ok:true,state:structuredClone(exit.state)};
+}

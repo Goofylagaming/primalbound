@@ -32,3 +32,19 @@ test('verified victory claims a trophy once; fabricated results and stale claims
  assert.equal(applyAscentClaim(done.state,claim.token).ok,false);assert.equal(applyAscentClaim(done.state,race.token).ok,false);assert.equal((await prepareAscentClaim(done.state,encounters)).ok,false);
  assert.equal((await prepareAscentStart(s,done.state,family,'veteran',2,encounters)).ok,true);
 });
+
+test('reviewed exits preserve earned records and award nothing for active, failed or unclaimed runs',async()=>{
+ const {prepareAscentExit,applyAscentExit}=await import('../src/primeAscentSession.js');
+ const s=save(),initial=freshAscentSession();initial.records.clears[`${family}/initiate`]={count:2,bestRounds:8,bestSurvivors:2};
+ const start=await prepareAscentStart(s,initial,family,'veteran',123,encounters);assert.equal(start.ok,true);
+ const active=applyAscentStart(s,initial,start.token).state;
+ for(const outcome of ['active','defeat','timeout','victory']){
+  // Exit intentionally discards the current run; it never treats flags as proof of rewards.
+  const state=structuredClone(active);if(outcome==='defeat'){state.active.battle.ended=true;state.active.battle.victory=false;}if(outcome==='timeout')state.active.battle.turn=600;if(outcome==='victory'){state.active.battle.ended=true;state.active.battle.victory=true;}
+  const before=structuredClone(state),review=prepareAscentExit(state);assert.equal(review.ok,true);assert.equal(review.unclaimedVictory,outcome==='victory');assert.deepEqual(state,before);
+  const result=applyAscentExit(state,review.token);assert.equal(result.ok,true);assert.equal(result.state.active,null);assert.equal(result.state.origin,null);assert.deepEqual(result.state.records,initial.records);assert.equal(result.state.nextId,active.nextId);
+  assert.equal(applyAscentExit(result.state,review.token).ok,false);assert.equal(prepareAscentExit(result.state).ok,false);
+  assert.equal((await prepareAscentStart(s,result.state,family,'veteran',456,encounters)).ok,true);
+ }
+ const review=prepareAscentExit(active),changed=structuredClone(active);changed.active.rng++;assert.equal(applyAscentExit(changed,review.token).ok,false);assert.notEqual(changed.active,null);
+});

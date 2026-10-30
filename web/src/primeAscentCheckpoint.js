@@ -32,3 +32,18 @@ export function ascentRandom(state){
  if(!integer(state,0,0xffffffff))throw Error('Invalid Ascent random state.');
  return {next(){state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;},state:()=>state};
 }
+/** Advance a detached checkpoint once. Persistence and trophy claims are separate. */
+export async function advanceAscentCheckpoint(raw){
+ const parsed=readAscentCheckpoint(raw);if(!parsed.ok)return parsed;
+ const checkpoint=parsed.checkpoint;
+ if(checkpoint.battle.ended)return {...parsed,status:checkpoint.battle.victory?'victory':'defeat'};
+ if(checkpoint.battle.turn>=ASCENT_ROUND_LIMIT)return {...parsed,status:'timeout'};
+ try{
+  const {advanceBattle}=await import('./combatV2.js');
+  const random=ascentRandom(checkpoint.rng);
+  checkpoint.battle=advanceBattle(checkpoint.battle,checkpoint.encounter,()=>random.next());
+  checkpoint.rng=random.state();
+  const checked=readAscentCheckpoint(checkpoint);if(!checked.ok)return checked;
+  return {...checked,status:checkpoint.battle.ended?(checkpoint.battle.victory?'victory':'defeat'):checkpoint.battle.turn===ASCENT_ROUND_LIMIT?'timeout':'active'};
+ }catch{return {ok:false,reason:'This Ascent checkpoint could not advance. Original data must be retained.'};}
+}

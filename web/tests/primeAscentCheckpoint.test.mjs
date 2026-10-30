@@ -9,3 +9,33 @@ test('malformed checkpoints reject without erasing the original',()=>{
  const cyclic=fixture();cyclic.encounter.self=cyclic;assert.equal(readAscentCheckpoint(cyclic).ok,false);
 });
 test('random stream resumes at the exact next draw and rejects coercion',()=>{for(const seed of [0,1,4294967295]){const first=ascentRandom(seed);for(let i=0;i<17;i++)first.next();const resumed=ascentRandom(first.state());for(let i=0;i<100;i++)assert.equal(resumed.next(),first.next());}for(const seed of ['1',-1,NaN,1.5,2**32])assert.throws(()=>ascentRandom(seed));});
+
+test('checkpoint advances identically to the engine through repeated save/load boundaries',async()=>{
+ const {advanceAscentCheckpoint}=await import('../src/primeAscentCheckpoint.js');const {advanceBattle}=await import('../src/combatV2.js');
+ let checkpoint=fixture();checkpoint.battle.units.forEach(u=>{u.max=100000;u.hp=100000;});Object.assign(checkpoint.battle,{heroHP:300000,heroMax:300000,enemyHP:1000000,enemyMax:1000000});
+ let expected=structuredClone(checkpoint.battle);const random=ascentRandom(checkpoint.rng);
+ for(let i=0;i<20&&!expected.ended;i++){
+  const before=structuredClone(checkpoint);expected=advanceBattle(expected,checkpoint.encounter,()=>random.next());
+  const result=await advanceAscentCheckpoint(checkpoint);assert.equal(result.ok,true,result.reason);assert.deepEqual(checkpoint,before);
+  checkpoint=JSON.parse(JSON.stringify(result.checkpoint));assert.deepEqual(checkpoint.battle,JSON.parse(JSON.stringify(expected)));assert.equal(checkpoint.rng,random.state());
+ }
+});
+test('terminal and timed-out checkpoints do not advance or draw randomness',async()=>{
+ const {advanceAscentCheckpoint}=await import('../src/primeAscentCheckpoint.js');
+ for(const status of ['victory','defeat','timeout']){
+  const raw=fixture();if(status==='timeout')raw.battle.turn=600;
+  else{raw.battle.ended=true;if(status==='victory'){raw.battle.enemyHP=0;raw.battle.victory=true;}else{raw.battle.units.forEach(u=>u.hp=0);raw.battle.heroHP=0;}}
+  const result=await advanceAscentCheckpoint(raw);assert.equal(result.ok,true,result.reason);assert.equal(result.status,status);assert.deepEqual(result.checkpoint,JSON.parse(JSON.stringify(raw)));
+ }
+ assert.equal((await advanceAscentCheckpoint({version:2})).ok,false);
+});
+
+test('the checkpoint API resumes in a separate process with the same next round',async()=>{
+ const {spawnSync}=await import('node:child_process');const {advanceAscentCheckpoint}=await import('../src/primeAscentCheckpoint.js');
+ const moduleUrl=new URL('../src/primeAscentCheckpoint.js',import.meta.url).href;
+ const raw=fixture(),first=await advanceAscentCheckpoint(raw);assert.equal(first.ok,true);
+ const expected=await advanceAscentCheckpoint(first.checkpoint);
+ const script=`import {advanceAscentCheckpoint} from ${JSON.stringify(moduleUrl)};let text='';for await(const c of process.stdin)text+=c;process.stdout.write(JSON.stringify(await advanceAscentCheckpoint(JSON.parse(text))));`;
+ const child=spawnSync(process.execPath,['--input-type=module','-e',script],{input:JSON.stringify(first.checkpoint),encoding:'utf8',timeout:30000});
+ assert.equal(child.status,0,child.stderr);assert.deepEqual(JSON.parse(child.stdout),expected);
+});

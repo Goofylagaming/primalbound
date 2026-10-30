@@ -624,7 +624,7 @@ export default function App(){
     {tab==="mutations"&&<MutationsPage save={save} onMutate={applyTrait}/>}
     {tab==="genetics"&&<GeneticLab key={hybridView||"default"} initialHybridId={hybridView} save={save} onRecover={claimPastDNA} onForge={evolveHybrid}/>}
     {tab==="dungeons"&&<DungeonsPage onPractice={openDungeonPractice} save={save} stamina={stamina} packPower={packPower} onEnter={enterChallenge} onStartFloor={startDungeonEncounter} onCollect={collectDungeonExpedition} battleActive={Boolean(combat)||battlePreparing}/>}
-    {tab==="forge"&&<PrimeForgePage save={save} stamina={stamina} now={tick} onAwaken={awaken} onStart={startPrimeTrial} onStartFrontier={startPrimeFrontierHunt} onPractice={openPrimeTrialPractice} onSelectMastery={choosePrimeMastery} battleActive={Boolean(combat)||battlePreparing}/>}
+    {tab==="forge"&&<PrimeForgePage onNavigate={changeTab} save={save} stamina={stamina} now={tick} onAwaken={awaken} onStart={startPrimeTrial} onStartFrontier={startPrimeFrontierHunt} onPractice={openPrimeTrialPractice} onSelectMastery={choosePrimeMastery} battleActive={Boolean(combat)||battlePreparing}/>}
    {tab==="legacy"&&<LegacySavePage recoveryCopies={<React.Suspense fallback={<p role="status">Opening recovery copies…</p>}><DeviceRecoveryCopies showEmpty saveKey={SAVE_KEY} currentSave={save} cloud={cloud}/></React.Suspense>} save={save} items={items} daily={daily} readyDaily={readyDaily} claimReadyDaily={claimReadyDaily} claimMission={claimMission} downloadRecoveryCopy={downloadRecoveryCopy} exportSave={exportSave} fileRef={fileRef} importSave={importSave} onReset={()=>{if(confirm("Permanently reset progress on this browser?")){setSave(newSave());chooseStage(1);setCombat(null);}}}/>}
    </ActivityBoundary>
   </main>

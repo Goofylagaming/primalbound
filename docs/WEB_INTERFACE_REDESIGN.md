@@ -38,8 +38,7 @@ User direction: adapt the spatial clarity of the supplied Melvor Idle 2 referenc
 
 The shared shell alone does not complete these screens. Each must receive appropriate browsing/selection/activity structure and visual/interaction verification before claiming the full redesign delivered:
 
-- Offline account/recovery fallback and remaining conflict expanded states
-- Facilities and homestead plot management expanded states
+- Remaining facilities and homestead plot management expanded states
 
 ## Verification contract
 
@@ -50,3 +49,5 @@ No release, merge to auto-deploy branches or HerbyBot announcement is authorised
 Growth/Prime and Armoury implementation pass: natural/Prime/collection workspaces; owned-companion search, group filters and 24-individual pages; expandable training budget/milestones. Armoury inventory/builds/breakdown/guide workspaces, 24-item browser and one UID-bound action card. Existing game engines retained. The other remaining routes still need their own redesign and verification.
 
 Companion record/Hatchery pass preserves reviews in mounted hidden workspaces. Existing hatching/rename locks and frozen tokens, breeding relatives/cost/cooldown/capacity guards, favourite sharing, behaviour and retirement checks remain. Selected-offspring controls now show the existing battle/mission deployment restrictions. Family records retain founder access as well as offspring relationships.
+
+Offline save options: a focused dialog replaces the header dropdown, including setup-pending access. Device download and local recovery workspaces keep storage/conflict warnings visible, existing confirmation and real recovery callbacks, pending-action locks, Escape/focus containment/return and a direct export fallback if the options chunk cannot load. Previous-copy storage failures no longer claim an unreadable copy exists.

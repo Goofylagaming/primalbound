@@ -80,12 +80,12 @@ export default function DeviceRecoveryCopies({saveKey,currentSave,cloud,showEmpt
    setCloudStatus("Recovery copy removed from this browser. Your campaign and cloud save were not changed.");
   }else setCloudStatus(result.reason==="changed"?"This recovery copy changed, so it was not removed. Reload Legacy & Saves to review it.":"The browser could not confirm removal. Reload Legacy & Saves to check the copy.");
  }
- return <div className="rw-page"><nav className="rw-groups" aria-label="Recovery archive groups">{[['previous','Previous campaign',previousImport?1:0],['device','Device originals',copies.length],['cloud','Account recovery copies',cloudCopies.length]].map(([id,label,count])=><button type="button" key={id} aria-pressed={workspace===id} onClick={()=>setWorkspace(id)}>{label} · {count}</button>)}</nav>
+ return <div className="rw-page"><nav className="rw-groups" aria-label="Recovery archive groups">{[['previous','Previous campaign',previousImport?(typeof previousImport.raw==='string'?1:'Unavailable'):0],['device','Device originals',copies.length],['cloud','Account recovery copies',cloudCopies.length]].map(([id,label,count])=><button type="button" key={id} aria-pressed={workspace===id} onClick={()=>setWorkspace(id)}>{label} · {count}</button>)}</nav>
   <div hidden={workspace!=='previous'}>{!previousImport&&<p>No previous campaign copy is stored in this browser.</p>}{previousImport&&<section className="save-tools panel" aria-labelledby="previous-import-save-title">
-   <h3 id="previous-import-save-title">PREVIOUS SAVE BEFORE LAST REPLACEMENT</h3>
+   <h3 id="previous-import-save-title">{typeof previousImport.raw==='string'?'PREVIOUS SAVE BEFORE LAST REPLACEMENT':'PREVIOUS-SAVE RECOVERY UNAVAILABLE'}</h3>
    {previousImport.valid?<><p>Stage {previousImport.summary.stage} · {previousImport.summary.dinosaurs} dinosaurs · {Number(previousImport.summary.bones).toLocaleString()} Bones. Restore this save to undo the last import or local account recovery. Your current campaign will be kept as the latest recovery copy.</p>
     <button type="button" onClick={restorePreviousImport}><RotateCcw size={16}/> RESTORE PREVIOUS SAVE</button>
-   </>:<p role="status">A previous-save copy exists, but it cannot be recognized as a game save and will not be restored. {previousImport.error}</p>}
+   </>:<p role="status">{typeof previousImport.raw==='string'?'A previous-save copy exists, but it cannot be recognized as a game save and will not be restored.':'Previous-save recovery could not be read. No copy can be downloaded or restored until browser storage is available.'} {previousImport.error}</p>}
    {typeof previousImport.raw==="string"&&<button type="button" onClick={downloadPreviousImport}><Download size={16}/> DOWNLOAD PREVIOUS-SAVE COPY</button>}
    {previousStatus&&<p role="status" aria-live="polite">{previousStatus}</p>}
   </section>}

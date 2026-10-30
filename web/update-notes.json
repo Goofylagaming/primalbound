@@ -136,7 +136,11 @@
     "Disconnected account progress stays saved under that account. The sign-in panel can load its local copy without signing in or uploading.",
     "When replacing account progress, recovery copies retain the account and device campaigns. Cancelled local recovery leaves stored campaigns unchanged.",
     "Recovery archives call these snapshots Account recovery copies, covering imports and campaign switches as well as cloud-history restores.",
-    "Signing out verifies the latest device campaign before switching back. Newer or unreadable device saves remain protected."
+    "Signing out verifies the latest device campaign before switching back. Newer or unreadable device saves remain protected.",
+    "Device Save opens backup and local-account recovery workspaces, including when cloud account setup is pending.",
+    "Save warnings remain visible across those workspaces. Escape closes the dialog and returns focus; keyboard navigation stays inside it.",
+    "Download current progress before moving game addresses or reloading a conflict. Local recovery keeps its existing confirmation and backup protections.",
+    "If save options cannot load, a current-save export remains available. Storage read failures no longer claim a previous copy was found."
   ],
-  "gameplay_manifest_sha256": "e00db6542073dd65c48d3d3011ff587e6dbed78d38a885a001c33b655d6a3107"
+  "gameplay_manifest_sha256": "47dc8d8ff245ced1cb971de37bbaf7238621e47bb670e5a35a6214d767a6a538"
 }

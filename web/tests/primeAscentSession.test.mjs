@@ -1,0 +1,20 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {newSave,encounters} from '../src/game.js';import {freshAscentSession,prepareAscentStart,applyAscentStart} from '../src/primeAscentSession.js';
+const family='frontier-crown-of-ash',save=()=>({...newSave(1),primeFrontier:31});
+test('reviewed Ascent start freezes party and spends nothing, then applies only once',async()=>{
+ const s=save(),state=freshAscentSession(),before=structuredClone(s),review=await prepareAscentStart(s,state,family,'initiate',123,encounters);
+ assert.equal(review.ok,true,review.reason);assert.equal(review.entryCost,0);assert.deepEqual(s,before);assert.equal(state.active,null);
+ const started=applyAscentStart(s,state,review.token);assert.equal(started.ok,true);assert.equal(started.state.nextId,2);assert.equal(started.state.active.battle.primeAscentId,`${family}/initiate`);assert.deepEqual(started.state.active.battle.units.map(u=>u.id),s.formation);
+ assert.equal(applyAscentStart(s,state,review.token).ok,false);assert.deepEqual(s,before);
+ assert.equal((await prepareAscentStart(s,started.state,family,'initiate',1,encounters)).ok,false);
+});
+test('start rejects locked ranks, duplicate crew, bad randomness and stale reviews',async()=>{
+ for(const [s,rank,seed] of [[{...save(),primeFrontier:0},'initiate',1],[save(),'apex',1],[{...save(),formation:['rex','rex']},'initiate',1],[save(),'initiate',-1]])assert.equal((await prepareAscentStart(s,freshAscentSession(),family,rank,seed,encounters)).ok,false);
+ for(const mutate of [s=>s.bones++,s=>s.formation.reverse(),s=>s.dinos[0].level++]){
+  const s=save(),state=freshAscentSession(),review=await prepareAscentStart(s,state,family,'initiate',1,encounters);assert.equal(review.ok,true);mutate(s);const before=structuredClone(s);assert.equal(applyAscentStart(s,state,review.token).ok,false);assert.deepEqual(s,before);assert.equal(state.active,null);
+ }
+});
+test('save changes during asynchronous preparation invalidate start',async()=>{
+ const s=save(),state=freshAscentSession(),pending=prepareAscentStart(s,state,family,'initiate',1,encounters);s.bones++;
+ const review=await pending;assert.equal(review.ok,true);assert.equal(applyAscentStart(s,state,review.token).ok,false);assert.equal(state.active,null);
+});

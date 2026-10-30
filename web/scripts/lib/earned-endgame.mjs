@@ -19,7 +19,10 @@ const balances=save=>({bones:save.bones,essence:save.essence,shards:save.shards,
 const ok=result=>{if(!result?.ok)throw Error(result?.reason||'Missing action result');return result;};
 
 /** Continue the actual generated campaign session; never prepare, import or export player saves. */
-export function continueEarnedEndgame(session,{policy='proof-only',seed=1}={}){
+export function continueEarnedEndgame(session,options={}){return continueEarnedEndgameSession(session,options).report;}
+
+/** Generated state remains in memory for subsequent read-only calibration. */
+export function continueEarnedEndgameSession(session,{policy='proof-only',seed=1}={}){
  if(!EARNED_ENDGAME_POLICIES.includes(policy))throw Error('Invalid earned endgame policy');
  if(!Number.isSafeInteger(seed)||seed<0||seed>0xffffffff)throw Error('Invalid seed');
  let save=structuredClone(session.save),clock=session.clock;
@@ -108,8 +111,9 @@ export function continueEarnedEndgame(session,{policy='proof-only',seed=1}={}){
   stop=fight('frontier',hunt,beginPrimeFrontier,completePrimeFrontier);if(stop)break;
  }
  const final=balances(save);for(const key of Object.keys(initial))assert.equal(final[key],initial[key]+ledger[key]);
- return {kind:'earned-endgame-continuation',policy,seed,campaignCleared:session.report.cleared,stop:stop||'frontier-cleared',initial,final,ledger,acquisition,elapsedMs:clock-session.clock,trialClears:battles.filter(b=>b.group==='trial'&&b.victory).length,frontierClears:battles.filter(b=>b.group==='frontier'&&b.victory).length,purchases,battles,actions,
+ const report={kind:'earned-endgame-continuation',policy,seed,campaignCleared:session.report.cleared,stop:stop||'frontier-cleared',initial,final,ledger,acquisition,elapsedMs:clock-session.clock,trialClears:battles.filter(b=>b.group==='trial'&&b.victory).length,frontierClears:battles.filter(b=>b.group==='frontier'&&b.victory).length,purchases,battles,actions,
   limitations:['Generated campaign state only; no resource, creature, clear, gear or DNA grants.','One starter-crew campaign policy, not an estimate of optimal play or human grind time.','Real stamina regeneration waits and paid Prime Growth; selected highest earned Trial mastery.','Natural policy stops at the required125% proof. Other policies recover DNA only from actually cleared guardians, forge/train Veilstalker, earn Research Insight on surveys and extract the real five-node Prime Territory trail.','Canonical operation generation includes generated gear identities; exact route sequence may vary even with a fixed combat seed.','A missing or unaffordable path stops explicitly; no fabricated unlocks or balance-cap increases.']};
+ return {report,save,clock};
 }
 
 export function runEarnedEndgame({seed=1,...campaignOptions}={}){

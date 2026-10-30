@@ -30,6 +30,8 @@ The results do not support increasing natural Growth above 100% or total Growth 
 
 ## Next roadmap proposals
 
+The subsequent [earned challenge calibration](PRIME_ASCENT_CALIBRATION.md) studies 100,000 prototype fights across paid 125–200% preparations. Equipment preparation matters substantially more than the current innate-stat-only Prime Growth bonus. It selects no live difficulty values and prioritises actionable preparation guidance next.
+
 1. **A guided Frontier preparation path.** Derive a checklist from actual Trial clears, selected Prime Growth, complete equipped sets, hybrid ownership/deployment, research and extracted route proof. Link each missing requirement to the correct screen, current costs and exact resource sources. Reuse existing state; never mark prerequisites complete from guide clicks. This addresses discoverability without inflating power or resetting progress.
 2. **Optional Prime Ascent challenge tiers.** After the existing Frontier, prototype a separate ladder against genuinely earned 125–200% teams. Compare victory rate, rounds, surviving companions and telegraph exposure at each tier before choosing multipliers. Use the existing cap and make mechanics/formation matter. Keep existing Trial and Frontier clears intact; do not silently turn current progress into an unfinished higher rank.
 3. **Endgame economy review.** Measure earned balances and actual sinks before introducing more rewards or costs. The campaign audit accumulates very large balances; higher Growth alone is unlikely to create meaningful economic decisions. Any new sink needs its own acquisition and affordability study.

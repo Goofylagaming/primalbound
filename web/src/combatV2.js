@@ -88,7 +88,7 @@ export function advanceBattle(combat,encounter,random=Math.random){
  if(!Array.isArray(combat.units)||!combat.units.length)throw Error("Invalid combat units");
  let units=combat.units.map(u=>({...u}));
  let enemyHP=combat.enemyHP,damage=0,heal=0,stunned=false;
- const log=[],attacks=[];
+ const log=[],attacks=[],mechanicHits=[];
  const attackBonus=(combat.synergies||[]).reduce((n,x)=>n+(x.attack||0),0);
  const formationAttackBonus=combat.formationSynergy?.attack||0;
  const riposteBonus=encounter?.primeTrial&&combat.primeMastery==='riposte'&&combat.telegraph?0.15:0;
@@ -159,6 +159,7 @@ export function advanceBattle(combat,encounter,random=Math.random){
    const formationGuard=Math.min(.2,(target.positionBonus?.incoming||0)+adjacentGuard);
    const dealt=Math.max(1,integer(requested*ancientContext.incoming*(target.ancientRelic==='tidal'&&target.hp/target.max<.4?.9:1)*(1-defence*(1-defencePierce))*(1-Math.min(.45,(effect.guard||0)*(1-guardPierce)))*(1-formationGuard)*role*setIncomingMultiplier(target.setBonus?.proc)*masteryMitigation*behaviourIncomingMultiplier(target)));
    const hit=Math.min(target.hp,dealt);target.hp-=hit;reply+=hit;
+   if(signatureStrike)mechanicHits.push({targetId:target.id,position:target.position,damage:hit});
    return hit;
   };
   if(stunned){log.push(encounter.enemy+" was stunned!");}
@@ -249,5 +250,5 @@ export function advanceBattle(combat,encounter,random=Math.random){
   phase==="ENRAGED"?"ENRAGED BOSS":"NORMAL";
  return {...combat,turn:turn+1,units,heroHP,enemyHP,ended:won||lost,victory:won,bossPhase:phase,bossPhaseLabel:ancientContext.label?(phase==='ENRAGED'?'ENRAGED · ':'')+ancientContext.label:bossPhaseLabel,...(encounter.ancient?{ancientPhase:ancientContext.label,ancientDisorientation}:{}),mutationPhase,telegraph,telegraphLead,telegraphLabel,groundHazardTurns,
    feed:[...combat.feed,...log].slice(-8),
-   last:{damage,reply,heal,stunned,lead:attacks.at(-1)?.id||null,targetId,aoe,attacks,telegraph,telegraphLabel,phase,mutationAbility,mechanicAbility,groundHazardTurns}};
+   last:{...(mechanicAbility?{mechanicEvent:{name:mechanicAbility,round:turn+1,hits:mechanicHits}}:{}),damage,reply,heal,stunned,lead:attacks.at(-1)?.id||null,targetId,aoe,attacks,telegraph,telegraphLabel,phase,mutationAbility,mechanicAbility,groundHazardTurns}};
 }

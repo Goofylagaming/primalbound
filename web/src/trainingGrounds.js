@@ -71,7 +71,7 @@ export function trainingRandom(seed){
 const sampleSeed=(stage,sample)=>(Math.imul(stage,2654435761)^Math.imul(sample+1,2246822519)^0x5052494D)>>>0;
 const practiceLine=line=>line==='VICTORY — rewards collected!'?'PRACTICE VICTORY — no rewards awarded.':line==='DEFEAT — upgrade your party'?'PRACTICE DEFEAT — your real pack is unchanged.':line;
 function frame(state,events){
- return {round:state.turn,enemyHP:state.enemyHP,enemyMax:state.enemyMax,heroHP:state.heroHP,heroMax:state.heroMax,
+ return {round:state.turn,telegraphLead:state.telegraphLead||0,mechanicEvent:state.last?.mechanicEvent?structuredClone(state.last.mechanicEvent):null,enemyHP:state.enemyHP,enemyMax:state.enemyMax,heroHP:state.heroHP,heroMax:state.heroMax,
   phase:state.mutationPhase||state.bossPhase,telegraph:state.telegraph,telegraphLabel:state.telegraphLabel,
   damage:state.last?.damage||0,received:state.last?.reply||0,healed:state.last?.heal||0,
   units:state.units.map(u=>({id:u.id,name:u.name,hp:u.hp,max:u.max})),events:events.map(practiceLine)};

@@ -37,7 +37,7 @@ export function prepareDungeonPractice(save,id,selection='current'){
  return {ok:true,dungeon:copy(dungeon),locked:save.stage<dungeon.minStage,fingerprint:trainingStateKey(save),packs,skipped};
 }
 const practiceText=line=>line==='VICTORY — rewards collected!'?'PRACTICE VICTORY — no rewards awarded.':line==='DEFEAT — upgrade your party'?'PRACTICE DEFEAT — your real pack is unchanged.':line;
-function frame(state){return {round:state.turn,enemyHP:state.enemyHP,enemyMax:state.enemyMax,phase:state.mutationPhase||state.bossPhase,telegraph:state.telegraph?(state.telegraphLabel||'Guardian signature warning'):null,
+function frame(state){return {round:state.turn,telegraphLead:state.telegraphLead||0,mechanicEvent:state.last?.mechanicEvent?structuredClone(state.last.mechanicEvent):null,enemyHP:state.enemyHP,enemyMax:state.enemyMax,phase:state.mutationPhase||state.bossPhase,telegraph:state.telegraph?(state.telegraphLabel||'Guardian signature warning'):null,
  units:state.units.map(u=>({id:u.id,name:u.name,hp:u.hp,max:u.max})),events:state.feed.map(practiceText)};}
 /** Same floor seed for each pack; no reward rolls, live save setters or global RNG. */
 export async function simulateDungeonPractice(pack,sample=0,{signal,yieldControl=pause,onFloor,includeReplay=false}={}){

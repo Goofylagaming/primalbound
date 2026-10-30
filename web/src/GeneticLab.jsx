@@ -1,3 +1,4 @@
+import DnaSourceGuide from './DnaSourceGuide.jsx';
 import React from "react";
 import {Dna,Crown,Coins,Lock,CheckCircle2,Shield,Zap} from "lucide-react";
 import {HYBRID_SPECIES,hybridCost,normalizeGenetics,eligibleDNAStages} from "./genetics.js";
@@ -18,6 +19,7 @@ export default function GeneticLab({save,onRecover,onForge}){
     <div className="gene-portrait"><SpeciesArtwork id={h.id} name={h.name+" · "+h.species}/></div>
     <p>{monster.description}</p><div className="gene-ability"><Zap size={15}/> {h.ability} · {h.role}</div>
     <div className="gene-costs"><span><Dna size={14}/> {count}/{cost.dna} DNA</span><span><Coins size={14}/> {money(cost.bones)} Bones</span><span><Shield size={14}/> {cost.shards} Shards</span></div>
+    <DnaSourceGuide save={save} hybrid={h}/>
     <button disabled={!enabled} onClick={()=>onForge(h.id)}>{owned?"✓ EVOLVED":save.stage<h.unlock?"REACH STAGE "+money(h.unlock):enabled?"EVOLVE HYBRID":"COLLECT GENETIC MATERIALS"}</button>
    </article>;
   })}</div><p className="muted-note"><Crown size={13}/> Hybrids can grow, wear gear and join your battle pack. Older completed mutant stages can claim DNA retroactively.</p>

@@ -1,5 +1,5 @@
 {
-  "title": "Pack Identity, Training & Recruitment Safety — W41.12",
+  "title": "Pack Identity, Training & Hybrid DNA Plans — W41.13",
   "notes": [
     "Companions build Pack Bonds from shared first campaign clears and fully collected operations, dungeons and victorious Ancient Hunts.",
     "Familiar, Trusted and Bonded ranks at 3, 10 and 25 shared ventures add 1, 2 or 3 rare-specimen points on ordinary operations; final chance stays capped at 42%.",
@@ -55,7 +55,9 @@
     "Plan natural milestones and existing Prime Growth tiers for your selected companion, with full remaining Bones and any awakening Essence costs.",
     "Future Prime plans show natural Growth, awakening, campaign and Trial requirements. Having the budget never bypasses those gates.",
     "Compare funding gaps without spending or reserving resources. Plans update with your companion and balances; existing training controls stay unchanged.",
-    "Recruiting checks your current roster and Bones before charging, preventing repeated or queued requests from spending twice."
+    "Recruiting checks your current roster and Bones before charging, preventing repeated or queued requests from spending twice.",
+    "Hybrid blueprints now list their exact mutant guardian DNA sources by tier, with short pages instead of one long stage list.",
+    "DNA plans distinguish recoverable cleared sources, already recovered stages and future first clears. Existing costs and unlock rules stay unchanged."
   ],
-  "gameplay_manifest_sha256": "0deb3192e0b173c4608e41188f2c4211ce1c1c16ad540111774a472bbe03a72b"
+  "gameplay_manifest_sha256": "86654d09e9b2cc1a17a3d924b37084095dd9c089e9f489459935e15f2d1373f1"
 }

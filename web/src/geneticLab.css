@@ -10,3 +10,14 @@
 .gene-hybrid p{font-size:11px;color:#c4d5c4;line-height:1.5;margin:0;min-height:32px}.gene-ability{color:#dec590;font-size:11px;display:flex;align-items:center;gap:6px}
 .gene-costs{display:flex;flex-wrap:wrap;gap:6px}.gene-costs span{display:flex;gap:4px;align-items:center;padding:6px 8px;font-size:10px;border:1px solid #6a815d;border-radius:8px}
 .gene-hybrid button{margin-top:auto}@media(max-width:1020px){.gene-hybrids{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:680px){.gene-hybrids{grid-template-columns:1fr}.gene-recovery{flex-wrap:wrap}.gene-recovery button{width:100%}}
+
+.gene-sources{border:1px solid #5d8065;border-radius:8px;background:#142b23;min-width:0}
+.gene-sources summary{padding:10px;cursor:pointer;color:#dece9a;font-size:12px;font-weight:800;overflow-wrap:anywhere}
+.gene-sources summary:focus-visible,.gene-sources select:focus-visible,.gene-source-pages button:focus-visible{outline:2px solid #dfbd69;outline-offset:2px}
+.gene-source-body{display:grid;gap:8px;padding:0 10px 10px;min-width:0}.gene-source-body>strong{font-size:11px;overflow-wrap:anywhere}
+.gene-source-body label{font-size:11px;color:#d4dabb}.gene-source-body select{width:100%;min-width:0;background:#203d30;color:#f3e4bf;border:1px solid #829366;border-radius:6px;padding:8px}
+.gene-hybrid .gene-source-body p{min-height:0;font-size:11px}.gene-hybrid .gene-source-ready{color:#bbdfa0}
+.gene-source-list{list-style:none;padding:0;margin:0;display:grid;gap:7px}.gene-source-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;border-top:1px solid #4d6654;padding-top:8px;font-size:11px;overflow-wrap:anywhere}
+.gene-source-list li>span:first-child{display:grid;gap:3px}.gene-source-list small{color:#a9bdad;font-size:10px}.gene-source-list .gene-source-state{grid-column:1/-1}.gene-source-list .recoverable{color:#c0e49e}
+.gene-source-pages{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;flex-wrap:wrap}.gene-hybrid .gene-source-pages button{margin:0;padding:7px 9px;font-size:11px}
+.gene-hybrid .gene-source-rule{font-size:10px;color:#a9bdad}

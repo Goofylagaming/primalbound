@@ -1,5 +1,5 @@
 {
-  "title": "Connected Web Workspaces — W42",
+  "title": "Connected Workspaces & Frontier Preparation — W42",
   "notes": [
     "A connected forest-and-bronze interface separates browsing, selected details and current activities, with a named rail and phone navigation drawer.",
     "Large header totals use compact summaries. Exact balances remain in tooltips and accessible labels; wallet shortcuts open the matching Resource Guide.",
@@ -48,7 +48,12 @@
     "Breeding rechecks parents, genes, nursery terms, availability and current resources. Duplicate or changed confirmations cannot create extra eggs or rerolls.",
     "Hatching and naming recheck the actual egg or individual after loading. Accepted hatches keep one birth identity and credit the current weekly contract once.",
     "Mission and recruitment recheck availability and resources; repeated starts cannot spend twice. Loading failures retain progress and offer a retry.",
-    "Save format 29 retains original device recovery bytes and the prior cloud revision on upgrade. Existing inventory, orders, eggs and assignments stay intact."
+    "Save format 29 retains original device recovery bytes and the prior cloud revision on upgrade. Existing inventory, orders, eggs and assignments stay intact.",
+    "Prime Forge's new Preparation workspace tracks campaign, Trial, team, Growth, equipment, hybrid, Research and route requirements.",
+    "Review remaining training, hybrid, Research and supply budgets, then open the relevant existing action screen.",
+    "Viewing the guide spends nothing and never trains, equips, deploys, dispatches or claims rewards.",
+    "Earned Frontier trophies stay complete in the guide when you change your pack or equipment.",
+    "Prime Growth text clarifies that its bonuses affect innate stats before flat equipment. Balance, the 200% cap and save format 29 are unchanged."
   ],
-  "gameplay_manifest_sha256": "a4764d899dd3c7b210eb99df7aeaa8cf4eb452b50201bd64010a64857ae952aa"
+  "gameplay_manifest_sha256": "b713490b6385785c25bdb91f0becfd0f7d221f293bba0f12898c75b41973208c"
 }

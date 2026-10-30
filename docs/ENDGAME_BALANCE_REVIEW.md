@@ -1,5 +1,7 @@
 # W37 private review — existing Growth and pack preparation
 
+The post-W42 [earned endgame review](EARNED_ENDGAME_REVIEW.md) continues real generated campaign state through Trial, hybrid, research and Frontier acquisition actions. It complements this synthetic feasibility report; it does not change the Growth cap or live balance.
+
 The existing progression already supports 100% natural Growth plus 100% Prime Growth, reaching 200% total. Prime Growth unlocks in 25-point steps after the first four Prime Trial clears. Raising that cap is not supported by the current combat evidence.
 
 ## Reproduce

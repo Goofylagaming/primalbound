@@ -34,11 +34,13 @@ User direction: adapt the spatial clarity of the supplied Melvor Idle 2 referenc
 - Account campaign persistence: loaded account ownership remains separate from authentication/sync status. Expiry/conflicts keep offline progress under its original account, retaining the device slot. Explicit replacements preserve both current account and actual device snapshots; cancellation defers preservation until confirmation. Local account recovery is reachable while signed out. Heavy replacement logic remains on demand.
 - No save schema, prices, rewards, progression or battle-math changes.
 
-## Whole-interface migration still required
+## Combined verification status
 
-The shared shell alone does not complete these screens. Each must receive appropriate browsing/selection/activity structure and visual/interaction verification before claiming the full redesign delivered:
+Known screen migrations, homestead controls, currency wrapping and save-dialog viewport defects are implemented. The full 70-group interface pass and 12 built-App checks passed; the final scoped stylesheet polish retained explicit unchanged-source evidence and reran all affected views. These results do not replace the final route-by-route acceptance audit or cloud release checks.
 
-- Narrow headers with large currency balances
+Generated saves from exact public W40.5/schema23 successfully upgrade to schema29 through the real client serializer, validator and transactional store. Active terms and exact prior cloud/device bytes remain recoverable; stale writes and downgrades are blocked. The audit uses isolated SQLite, not live Postgres accounts. Deploy the compatible API before the W42 client and verify all production play addresses before any announcement.
+
+All W42 work remains one combined private release candidate, as requested. Player notes consolidate the accumulated implementation history; no separate small W42 update is published.
 
 ## Verification contract
 

@@ -121,13 +121,13 @@ export function completePrimeFrontier(save,id,encounters,now=Date.now(),crew=sav
   bones:(Number(save.bones)||0)+payout.bones,essence:(Number(save.essence)||0)+payout.essence,shards:(Number(save.shards)||0)+payout.shards},{kind:'frontier',sourceId:id+':'+now,target:hunt.name,crew,at:now})};
 }
 
-export async function launchPrimeFrontierHunt({id,save,encounters,party,lock,setBattlePreparing,setSave,setCombat,setPaused,showMessage}){
+export async function launchPrimeFrontierHunt({id,save,encounters,party,lock,setBattlePreparing,setSave,setCombat,setPaused,showMessage,loadCombatEngine=()=>import("./combatV2.js")}){
  if(lock.current)return;
  lock.current=true;setBattlePreparing(true);
  try{
   const now=Date.now(),prepared=beginPrimeFrontier(save,id,encounters,now);
   if(!prepared.ok){showMessage(prepared.reason);return;}
-  const engine=await import("./combatV2.js"),initial=engine.createBattle(prepared.encounter,party,save);
+  const engine=await loadCombatEngine(),initial=engine.createBattle(prepared.encounter,party,save);
   setSave(previous=>{const latest=beginPrimeFrontier(previous,id,encounters,now);return latest.ok?latest.save:previous;});
   setCombat({...initial,primeFrontierId:id,primeFrontierEncounter:prepared.encounter,autoNext:null});setPaused(false);
  }catch(error){showMessage(error.message||"Unable to start Prime Frontier Hunt");}

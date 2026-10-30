@@ -1,0 +1,9 @@
+# W41.12 — recruitment transaction safety
+
+The previous Sanctuary handler checked the displayed save, then queued an unconditional Bones subtraction. An isolated reproduction invoked the actual handler twice with the same displayed Stegosaurus quote: 535 starting Bones produced two queued charges and −535 Bones. This was a synthetic state-queue test, not a browser observation or a player-save edit. Its handler hash and result are retained in the private analysis evidence.
+
+Recruitment now loads a small action module and uses the existing `commitCheckedAction` bridge. The transaction quotes the exact state being committed, checking the catalog ID, original creature record, current ownership, campaign frontier and current Bones before changing anything. Already owned or missing records, insufficient/invalid balances and locked species are rejected without a charge. Two different queued purchases cannot spend the same balance. Feedback describes the committed outcome, so a rejected duplicate does not report another success.
+
+The existing inclusive frontier gate and catalog price are preserved. Only `owned` on the selected original record and the exact Bones cost change; names, stats, history, gear, formation and other records remain intact. Existing finite fractional Bones preserve their remainder. Hybrids retain their DNA Laboratory route. A module-load failure spends nothing and offers retry feedback.
+
+Seven focused tests cover identity/price preservation, duplicate and competing purchases, stale affordability/ownership/frontier, hybrid routing, malformed state and fractional compatibility. The normal full Web build still enforces the startup budget and reviewed-note fingerprint. Save schema remains 29; no migration, Growth/reward changes or Desktop changes are included. Existing held release dependencies and compatible-save-API-before-client ordering remain in force. W41.12 stays private until the complete batch is cleared.

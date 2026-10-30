@@ -18,7 +18,7 @@ export function companionCardStats(dino,inventory){
   hp:Math.round(base.hp*growth.hp*genes.hp*mutations.hp*talents.hp)+gear.hp};
 }
 /** Bound rendering to 24 cards. Search includes player-named hatchlings. */
-export function sanctuaryView(save,{filter='All',query='',sort='Unlock order',page=1}={}){
+export function sanctuaryView(save,{filter='All',query='',sort='Unlock order',page=1,focusId=null}={}){
  const away=missionAwayIds(save),favourites=companionFavourites(save);
  const term=String(query).trim().toLocaleLowerCase('en-AU');
  const roster=(Array.isArray(save?.dinos)?save.dinos:[]).map(d=>({d,s:speciesForDino(d)})).filter(x=>x.s);
@@ -37,7 +37,8 @@ export function sanctuaryView(save,{filter='All',query='',sort='Unlock order',pa
   return tie();
  });
  const pages=Math.max(1,Math.ceil(filtered.length/SANCTUARY_PAGE_SIZE));
- const selected=Number.isFinite(page)?Math.max(1,Math.min(pages,Math.floor(page))):1,start=(selected-1)*SANCTUARY_PAGE_SIZE;
+ const focused=focusId===null?-1:filtered.findIndex(row=>row.d.id===focusId),requested=focused>=0?Math.floor(focused/SANCTUARY_PAGE_SIZE)+1:page;
+ const selected=Number.isFinite(requested)?Math.max(1,Math.min(pages,Math.floor(requested))):1,start=(selected-1)*SANCTUARY_PAGE_SIZE;
  return {items:filtered.slice(start,start+SANCTUARY_PAGE_SIZE).map(({d,s})=>({dino:d,species:s,cost:recruitCost(s)})),
   total:filtered.length,page:selected,pages,from:filtered.length?start+1:0,to:Math.min(filtered.length,start+SANCTUARY_PAGE_SIZE),
   favourites:favourites.size,owned:roster.filter(({d})=>d.owned).length};

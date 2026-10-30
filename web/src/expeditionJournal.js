@@ -60,7 +60,7 @@ export function expeditionJournal(save,now=Date.now()){
  }
  const op=save.operations?.active;
  if(op?.id)add('expeditions','operation:'+op.id,'Current field operation',`${op.typeId} · ${op.cleared}/${array(op.nodes).length} nodes`,op.status==='ready'&&!op.nodeStarted?'ready':'in progress',{tab:'operations',view:'operations'},[biomes.find(b=>b.id===op.biomeId)?.name||op.biomeId,op.status]);
- for(const [index,entry] of array(save.operations?.history).entries())add('expeditions','history:'+entry.id+':'+index,'Field operation record',`${entry.typeId} · ${entry.cleared}/${entry.total} nodes`,'recorded',{tab:'operations',view:'operations'},[biomes.find(b=>b.id===entry.biomeId)?.name||entry.biomeId,`${integer(entry.bones)} Bones extracted`]);
+ for(const [index,entry] of array(save.operations?.history).entries())add('expeditions','history:'+entry.id+':'+index,'Field operation record',`${entry.typeId} · ${entry.cleared}/${entry.total} nodes`,'recorded',{tab:'operations',view:'history'},[biomes.find(b=>b.id===entry.biomeId)?.name||entry.biomeId,`${integer(entry.bones)} Bones extracted`]);
  const dungeon=save.dungeons?.active;
  if(dungeon?.id)add('expeditions','dungeon:'+dungeon.id,dungeon.dungeonName,`${dungeon.cleared}/5 floors · ${dungeon.status}`,dungeon.status==='ready'?'ready':'in progress',{tab:'dungeons'},['Entry already paid; frozen crew and cargo']);
  for(const job of missionView(save,clock).jobs)add('expeditions','mission:'+job.id,job.mission.name,'Sanctuary Mission · '+(job.ready?'ready to collect':'crew away'),job.ready?'ready':'in progress',{tab:'roster',focus:'missions'},[job.members.map(id=>dinoName(roster.find(d=>d.id===id))).join(', ')]);

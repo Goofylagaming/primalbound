@@ -1,3 +1,4 @@
+import {COMPANION_BEHAVIOURS} from './companionBehaviours.js';
 import React,{useState} from "react";
 import {Swords,Pause,Play,Lock,X,Zap,Shield,Heart,FastForward,VolumeX,ChevronRight,Skull,Crown,Leaf} from "lucide-react";
 import {art,biomes,encounters,money,speciesForDino} from "./game.js";
@@ -10,7 +11,7 @@ import "./battlePresentation.css";
 import "./combatV2.css";
 
 const fallback={rex:"🦖",tri:"🦕",stego:"🦕",deino:"🐊",ptera:"🪽",anky:"🦕",giga:"🦖"};
-function DinoActor({id,name,prime=false,enemy=false,index=0,lead=false,hp,max,mutation=null,position=null,positionBonus=null}){
+function DinoActor({id,name,prime=false,enemy=false,index=0,lead=false,hp,max,mutation=null,position=null,positionBonus=null,behaviour=null}){
   const [failed,setFailed]=useState(false);
   const image=creatureArtworkSources(id,art);
   return <div className={["pb-actor",enemy?"pb-actor-enemy":"pb-actor-hero",prime?"is-prime":"",lead?"is-lead":"",hp===0?"is-fallen":""].filter(Boolean).join(" ")}
@@ -24,7 +25,7 @@ function DinoActor({id,name,prime=false,enemy=false,index=0,lead=false,hp,max,mu
        </div>:image&&!failed?<SpeciesArtwork id={id} name={name} draggable="false" onError={()=>setFailed(true)}/>:<span role="img" aria-label={name}>{fallback[id]||({"Oceans":"🐋","Fliers":"🦅","Mammals":"🐾","Deepwilds":"👾","Mythic Beasts":"🐉"}[speciesForDino({id})?.group])||"🦖"}</span>}
     </div>
     <div className="pb-actor-plinth" aria-hidden="true"/>
-    {!enemy&&<>{position&&<div className="pb-actor-position" title={positionBonus?.label||position}>{position.toUpperCase()}</div>}<div className="pb-actor-name">{prime&&<span>✦ </span>}{name}</div><div className="pb-unit-health" title={name+" "+hp+" / "+max+" HP"}><div style={{width:healthPercent(hp,max)+"%"}}/></div></>}
+    {!enemy&&<>{position&&<div className="pb-actor-position" title={positionBonus?.label||position}>{position.toUpperCase()}</div>}{behaviour&&<div className="pb-actor-behaviour" title={COMPANION_BEHAVIOURS.find(b=>b.id===behaviour)?.description}>{COMPANION_BEHAVIOURS.find(b=>b.id===behaviour)?.name}</div>}<div className="pb-actor-name">{prime&&<span>✦ </span>}{name}</div><div className="pb-unit-health" title={name+" "+hp+" / "+max+" HP"}><div style={{width:healthPercent(hp,max)+"%"}}/></div></>}
   </div>;
 }
 function HealthBar({value,max,enemy=false}){
@@ -92,7 +93,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
 
         <div className="pb-combat-actors">
           <div className={"pb-player-formation pb-party-"+Math.min(units.length,3)}>
-            {units.map((u,i)=><DinoActor key={u.id} id={u.speciesId} name={u.name} prime={u.prime} index={i} lead={u.id===lead} hp={u.hp} max={u.max} position={u.position} positionBonus={u.positionBonus}/>)}
+            {units.map((u,i)=><DinoActor key={u.id} id={u.speciesId} name={u.name} prime={u.prime} index={i} lead={u.id===lead} hp={u.hp} max={u.max} position={u.position} positionBonus={u.positionBonus} behaviour={u.behaviour}/>)}
           </div>
           <div className="pb-battle-sigil" aria-hidden="true"><Swords size={23}/></div>
           <div className="pb-enemy-formation"><DinoActor id={encounter.creature} name={name} enemy prime={encounter.boss} mutation={encounter.mutation}/></div>

@@ -1,5 +1,6 @@
+import {retiredPartyConflict} from './retirementState.js';
 import {recordCompanionDeed} from "./companionChronicle.js";
-import {missionAwayIds,missionPartyConflict} from "./sanctuaryMissions.js";
+import {missionAwayIds,missionPartyConflict} from "./missionState.js";
 /**
  * Single-player endgame progression. No network, Floot or paid-currency dependency.
  * Saved achievements are browser-local, not authoritative for multiplayer.
@@ -80,6 +81,7 @@ export function titanThreat(biomeIndex,encounters){
 export const titanStaminaCost=biomeIndex=>12+Math.floor(Math.max(0,biomeIndex)/4)*3;
 /** One personal titan victory per biome per AEST calendar day, not a multiplayer raid. */
 export function challengeTitan(save,biomeIndex,packPower,biomes,encounters,now=Date.now()){
+ if(retiredPartyConflict(save))return {ok:false,reason:'Return retired companions before starting this activity.'};
  if(missionPartyConflict(save))return {ok:false,reason:"A companion is away on a Sanctuary Mission. Collect or recall its team first."};
  if(!Number.isInteger(biomeIndex)||biomeIndex<0||biomeIndex>=biomes.length)return {ok:false,reason:"Unknown biome."};
  const biome=biomes[biomeIndex],endLevel=(biomeIndex+1)*50;

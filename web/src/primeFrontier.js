@@ -1,3 +1,4 @@
+import {retiredPartyConflict} from './retirementState.js';
 import {recordCompanionDeed} from "./companionChronicle.js";
 import {settleStamina,spendStamina} from "./progression.js";
 import {PRIME_TRIALS} from "./primeTrials.js";
@@ -89,6 +90,7 @@ export function primeFrontierEncounter(id,encounters){
 }
 
 export function preparePrimeFrontier(save,id,encounters,now=Date.now()){
+ if(retiredPartyConflict(save))return {ok:false,reason:'Return retired companions before starting this hunt.'};
  const hunt=PRIME_FRONTIER_HUNTS.find(item=>item.id===id);
  if(!hunt)return {ok:false,reason:"Unknown Prime Frontier Hunt."};
  const entry=primeFrontierBoard(save,encounters,now).hunts.find(item=>item.id===id);

@@ -1,3 +1,4 @@
+import {retiredPartyConflict} from './retirementState.js';
 import {recordCompanionDeed} from "./companionChronicle.js";
 import {settleStamina,spendStamina} from './progression.js';
 import {freshPrimeTrials,normalizePrimeTrials,unlockedPrimeGrowthCap,PRIME_TRIAL_REPEAT_REWARD_LIMIT} from './primeTrialState.js';
@@ -67,6 +68,8 @@ export function primeTrialEncounter(id,encounters){
 }
 
 export function preparePrimeTrial(save,id,encounters,now=Date.now()){
+ if(retiredPartyConflict(save))return {ok:false,reason:'Return retired companions before starting this activity.'};
+
  const trial=PRIME_TRIALS.find(item=>item.id===id);
  if(!trial)return {ok:false,reason:'Unknown Prime Trial.'};
  const board=primeTrialBoard(save,now,encounters?.length||10000),entry=board.find(item=>item.id===id);

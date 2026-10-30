@@ -3,7 +3,7 @@ import {DUNGEONS,dungeonOf} from './dungeonCatalog.js';
 import {dungeonCrewSnapshot,dungeonEncounters,createDungeonBattle,resolveDungeonFloor} from './dungeonRuns.js';
 import {advanceBattle,createBattle} from './combatV2.js';
 import {trainingPacks,trainingStateKey,trainingRandom,TRAINING_TRIALS,TRAINING_ROUND_CAP} from './trainingGrounds.js';
-import {missionAwayIds} from './sanctuaryMissions.js';
+import {missionAwayIds} from './missionState.js';
 const copy=value=>JSON.parse(JSON.stringify(value));
 // Message tasks yield to input without background-tab timer throttling between floors.
 const pause=()=>new Promise(resolve=>{const channel=new MessageChannel();channel.port1.onmessage=()=>{channel.port1.close();channel.port2.close();resolve();};channel.port2.postMessage(null);});

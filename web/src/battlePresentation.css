@@ -162,3 +162,5 @@
 @keyframes pbMutantHeadB{from{transform:scaleX(-1) rotate(-9deg)}to{transform:scaleX(-1) rotate(3deg) translateY(-9px)}}
 @media(prefers-reduced-motion:reduce){.pb-mutant-portrait img{animation:none!important}}
 .pb-actor-model .pb-species-art--hybrid{width:100%;height:100%;filter:drop-shadow(0 0 12px #85a56980)}.pb-actor-model .pb-species-art--hybrid img{top:5%;width:62%;height:90%;object-fit:contain;mask-image:none;-webkit-mask-image:none;filter:contrast(1.13) saturate(1.09) drop-shadow(1px 13px 13px #000b)}
+
+.pb-actor-behaviour{position:absolute;bottom:7px;z-index:6;font-size:9px;color:#dfc789;padding:3px 8px;background:#17291de8;border-radius:5px;max-width:140px;text-align:center}

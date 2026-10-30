@@ -2,7 +2,7 @@ import {recordCompanionDeed} from "./companionChronicle.js";
 import {encounters as campaignEncounters} from "./game.js";
 import {dungeonOf,dungeonFloors} from "./dungeonCatalog.js";
 import {freshDungeons} from "./dungeonRunState.js";
-import {missionPartyConflict,missionAwayIds} from "./sanctuaryMissions.js";
+import {missionPartyConflict,missionAwayIds} from "./missionState.js";
 import {settleStamina,spendStamina} from "./progression.js";
 import {rollDungeonLoot,awardGear,inventoryCapacity,gearDefinition} from "./equipment.js";
 import {createBattle,packSynergies,formationSynergyFor} from "./combatV2.js";
@@ -13,7 +13,7 @@ const clone=value=>JSON.parse(JSON.stringify(value));
 const hash=value=>{let h=2166136261;for(const c of value){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0).toString(36);};
 
 export function dungeonCrewSnapshot(save){
- const crew=save.formation||save.active||[],party=crew.map(id=>save.dinos?.find(d=>d.id===id&&d.owned));
+ const crew=save.formation||save.active||[],party=crew.map(id=>save.dinos?.find(d=>d.id===id&&d.owned&&!d.retired));
  if(crew.length<1||crew.length>3||new Set(crew).size!==crew.length||party.some(d=>!d))return null;
  const equipped=Object.fromEntries(crew.map(id=>[id,save.inventory?.equipped?.[id]||{}]));
  const uids=new Set(Object.values(equipped).flatMap(slots=>Object.values(slots)));
@@ -103,5 +103,5 @@ export function collectDungeonRun(save,id,now=Date.now()){
  const report={runId:id,dungeonId:run.dungeonId,dungeonName:run.dungeonName,victory,cleared:run.cleared,reward,loot:clone(loot),finishedAt:now};
  const next={...save,bones:save.bones+reward.bones,essence:save.essence+reward.essence,shards:(save.shards||0)+reward.shards,
   dungeons:{...save.dungeons,active:null,lastResult:report,clears:{...save.dungeons.clears,[run.dungeonId]:(save.dungeons.clears?.[run.dungeonId]||0)+(victory?1:0)}}};
- return {ok:true,report,save:recordCompanionDeed(awardGear(next,loot),{kind:victory?'dungeons':null,sourceId:run.id,target:run.dungeonName,crew:run.crew,at:now})};
+ return {ok:true,report,save:recordCompanionDeed(awardGear(next,loot),{kind:victory?'dungeons':null,bonded:true,sourceId:run.id,target:run.dungeonName,crew:run.crew,at:now})};
 }

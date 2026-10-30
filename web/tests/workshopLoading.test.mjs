@@ -30,13 +30,16 @@ test('optional goal-view loading failures keep a truthful label and do not chang
  const fallback=await loadWorkshopGoalSummary(async()=>{throw Error('temporary chunk failure');});assert.equal(fallback.default,workshopGoalFallback);assert.match(fallback.default(summary),/Goal tracked · open Workshop to review/);assert.doesNotMatch(fallback.default(summary),/Ready to craft/);
  const module={default:()=> 'loaded view'};assert.equal(await loadWorkshopGoalSummary(async()=>module),module);assert.equal(JSON.stringify(s),before);
 });
-test('the real production module graph keeps detailed Workshop checks out of static startup',async()=>{
+test('the real production module graph keeps detailed Workshop and mission actions out of static startup',async()=>{
  const {build}=await import('vite');let checked=false;
  await build({root:fileURLToPath(new URL('../',import.meta.url)),logLevel:'silent',build:{write:false,emptyOutDir:false},plugins:[{name:'test-workshop-startup-boundary',generateBundle(options,bundle){
   const chunks=Object.values(bundle).filter(c=>c.type==='chunk'),byFile=new Map(chunks.map(c=>[c.fileName,c])),visited=new Set();
   function visit(chunk){if(!chunk||visited.has(chunk.fileName))return;visited.add(chunk.fileName);chunk.imports.forEach(name=>visit(byFile.get(name)));}
   chunks.filter(c=>c.isEntry).forEach(visit);const modules=chunks.filter(c=>visited.has(c.fileName)).flatMap(c=>Object.keys(c.modules)).map(id=>id.replaceAll('\\','/'));
   assert.ok(modules.some(id=>id.endsWith('/workshopState.js')),'held-order validation must stay immediate');
-  assert.ok(!modules.some(id=>id.endsWith('/craftingState.js')||id.endsWith('/CraftingGoalSummary.jsx')),'optional detailed checks must not load statically');checked=true;
+  assert.ok(!modules.some(id=>id.endsWith('/craftingState.js')||id.endsWith('/CraftingGoalSummary.jsx')),'optional detailed checks must not load statically');
+  assert.ok(modules.some(id=>id.endsWith('/missionState.js')),'held missions must validate immediately');assert.ok(modules.some(id=>id.endsWith('/breedingPairState.js')),'saved pair validation must stay immediate');assert.ok(!modules.some(id=>id.endsWith('/breedingPairs.js')||id.endsWith('/BreedingPairsPanel.jsx')),'pair actions and UI must remain optional');
+  assert.ok(!modules.some(id=>id.endsWith('/hatcheryController.js')||id.endsWith('/hatcheryReviews.js')),'hatching and name transactions must remain optional');
+  assert.ok(!modules.some(id=>id.endsWith('/sanctuaryMissionActions.js')||id.endsWith('/missionCatalog.js')),'mission transactions and detailed catalog must load on demand');checked=true;
  }}]});assert.equal(checked,true);
 });

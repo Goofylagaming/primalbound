@@ -1,5 +1,5 @@
-import {recordCompanionDeed,renameCompanion,chooseCompanionTitle} from "./companionChronicle.js";
-import {dispatchMission,collectMissions,recallMission} from "./sanctuaryMissions.js";
+import {flushSync} from 'react-dom';
+import {requestMissionAction} from "./missionController.js";
 import ActivityBoundary from "./ActivityBoundary.jsx";
 import Portrait from "./CreaturePortrait.jsx";
 import {observeJourney,claimJourney,pinJourney} from "./journey.js";
@@ -11,7 +11,7 @@ import {species,art,biomes,encounters,EXPEDITION_TIERS,STAGES_PER_TIER,STAGES_PE
 import {settleStamina,staminaNextIn,repeatStage,canAutoAdvance,autoJourneyNext,DAILY_MISSIONS,dailyForNow,creditDaily,claimDaily,claimAllDaily,STAMINA_REGEN_MS,SWEEP_COUNTS} from "./progression.js";
 import {expeditionCacheForTier,expeditionCacheProgress,claimReadyExpeditionCaches,claimExpeditionCache} from "./expeditionRewards.js";
 import {takeCampRest,brewStamina,brewReadyIn,REST_AMOUNT,BREW_AMOUNT,BREW_HERBS,BREW_BONES} from "./staminaRecovery.js";
-import {forgeHybrid,recoverPastDNA,grantMutantDNA,dnaAmount} from "./genetics.js";
+import {forgeHybrid,recoverPastDNA,dnaAmount} from "./genetics.js";
 import {acquireMutation,mutationBonus,combatPower} from "./endgame.js";
 import {EncounterSetLoot} from "./EncounterSetLoot.jsx";
 import {hasMutantLootCapacity} from "./equipmentCatalog.js";
@@ -151,35 +151,19 @@ export default function App(){
   const position=campaignPosition(n);
   setStage(position.global);setGroup(position.group);setBiome(position.biome);setExpeditionTierIndex(position.tierIndex);
  }
- async function breedParents(first,second){
-  const {breedEgg}=await import("./breeding.js");
-  const result=breedEgg(save,first,second,species,Date.now());
-  if(!result.ok){showMessage(result.reason);return;}
-  setSave(prev=>{const latest=breedEgg(prev,first,second,species,Date.now(),()=>0.25);if(!latest.ok)return prev;
-    // Retain the exact inherited egg from the initial operation.
-    return {...latest.save,hatchery:{...latest.save.hatchery,eggs:[...prev.hatchery.eggs,result.egg]}};
-  });
-  showMessage("Egg created! Visit the Hatchery when incubation finishes.");
+ function commitCheckedAction(apply){let result;flushSync(()=>setSave(previous=>{result=apply(previous);return result.ok?result.save:previous;}));return result;}
+ async function breedParents(planned){
+  const {requestReviewedBreeding}=await import("./breedingController.js");
+  return requestReviewedBreeding({planned,catalog:species,readSave:()=>dungeonSaveRef.current,readContext:()=>({battleActive:!!currentCombatRef.current,battlePreparing:battleStartLock.current}),showMessage,commit:commitCheckedAction});
  }
- async function hatchBaby(eggId){
-  const {hatchEgg}=await import("./breeding.js");
-  const now=Date.now(),result=hatchEgg(save,eggId,species,now);
-  if(!result.ok){showMessage(result.reason);return;}
-  setSave(prev=>{const latest=hatchEgg(prev,eggId,species,now);return latest.ok?creditWeekly(latest.save,{type:"hatch",count:1},now):prev;});
-  showMessage(result.child.name+" hatched! New dinosaur added to Sanctuary.");
- }
- async function renameBaby(id,name){
-  const {renameOffspring}=await import("./breeding.js");
-  const result=renameOffspring(save,id,name);
-  if(!result.ok){showMessage(result.reason);return false;}
-  setSave(prev=>{const changed=renameOffspring(prev,id,name);return changed.ok?changed.save:prev;});
-  showMessage("Hatchling renamed successfully.");
-  return true;
+ async function manageBreedingPair(action){const api=await import('./breedingPairs.js');return api.breedingPairAction({action,readSave:()=>dungeonSaveRef.current,commit:commitCheckedAction});}
+ async function manageHatcheryAction(action){
+  const {requestHatcheryAction}=await import('./hatcheryController.js');
+  return requestHatcheryAction({action,catalog:species,readSave:()=>dungeonSaveRef.current,commit:commitCheckedAction,showMessage});
  }
  async function updateCompanionRecord(action){
-  const apply=current=>action.type==="rename"?renameCompanion(current,action.id,action.name):action.type==="title"?chooseCompanionTitle(current,action.id,action.title):{ok:false,reason:"Unknown companion action."};
-  const result=apply(dungeonSaveRef.current);if(!result.ok)return result;
-  setSave(previous=>{const changed=apply(previous);return changed.ok?changed.save:previous;});return {ok:true};
+  const api=await import("./companionRecordActions.js");
+  return api.companionRecordAction({action,readSave:()=>dungeonSaveRef.current,readContext:()=>({battleActive:!!currentCombatRef.current,battlePreparing:battleStartLock.current}),setSave});
  }
  function openCompanionFamily(id){if(!dungeonSaveRef.current.dinos.some(d=>d.id===id&&d.owned))return;changeTab("hatchery");setJournalTarget({lineageId:id});}
  async function manageTrophyDisplay(ids,expected){
@@ -195,21 +179,13 @@ export default function App(){
   catch{return {ok:false,reason:"Unable to load talent builds. Please try again."};}
  }
  function openCompanionTalents(id){if(!dungeonSaveRef.current.dinos.some(d=>d.id===id&&d.owned))return;changeTab("talents");setJournalTarget({talentId:id});}
- async function favoriteBreeder(id){const {toggleBreedingFavorite}=await import("./breeding.js");const result=toggleBreedingFavorite(save,id);if(!result.ok){showMessage(result.reason);return false;}setSave(prev=>{const next=toggleBreedingFavorite(prev,id);return next.ok?next.save:prev;});showMessage(result.favorite?"Added to favorite breeding stock.":"Removed from favorite breeding stock.");return true;}
+ async function favoriteBreeder(id){try{const api=await import("./companionShortlist.js");return api.favouriteCompanionAction({id,readSave:()=>dungeonSaveRef.current,setSave,showMessage}).ok;}catch{showMessage("Unable to change this favourite.");return false;}}
  function deployHatchling(id){
   if(save.active.includes(id))return;
   toggle(id);
  }
- function manageMission(action){
-  if(combat){showMessage("Close the battle before managing Sanctuary Missions.");return false;}
-  const now=Date.now();
-  const perform=state=>action.type==="dispatch"?dispatchMission(state,action.missionId,action.members,action.expected,species,now):action.type==="collect"?collectMissions(state,action.ids,now):action.type==="recall"?recallMission(state,action.id,action.expected,now):{ok:false,reason:"Unknown mission action."};
-  const result=perform(save);
-  if(!result.ok){showMessage(result.reason);return false;}
-  setSave(previous=>{const next=perform(previous);return next.ok?next.save:previous;});
-  showMessage(action.type==="dispatch"?"Team dispatched. Your active battle party is unchanged.":action.type==="recall"?"Companions recalled safely. No mission rewards were collected.":"Mission supplies collected. Companions are available again.");
-  return true;
- }
+ function manageMission(action){return requestMissionAction({action:{...action,species},readSave:()=>dungeonSaveRef.current,readContext:()=>({battleActive:!!currentCombatRef.current,battlePreparing:battleStartLock.current}),setSave,showMessage});}
+
  function train(id){
   const outcome=trainGrowth(save,id);
   if(!outcome.ok){showMessage(outcome.reason);return;}
@@ -515,14 +491,7 @@ export default function App(){
     if(firstClear&&e.boss)lines.push("FIRST CLEAR BONUS: +"+money(reward.bones)+" Bones, +"+reward.essence+" Prime, +"+reward.shards+" Shards");
     if(drops.length)lines.push("Found "+drops.map(x=>gear.gearDefinition(x.baseId)?.name).join(", ")+"!");
     if(nextAuto)lines.push("Auto-advance: next stage ready!");
-    setSave(prev=>{
-     const first=e.global>=prev.stage,bonus=first?e.firstClear:{bones:0,essence:0,shards:0};
-     const rewardSave=gear.awardGear({...prev,wins:prev.wins+1,stage:Math.max(prev.stage,e.global+1),
-      bones:prev.bones+e.reward+bonus.bones,essence:prev.essence+e.essence+bonus.essence,
-      shards:(prev.shards||0)+e.shards+bonus.shards,daily:creditDaily(prev.daily,{wins:1})},drops);
-     const dna=first?grantMutantDNA(rewardSave,e):{ok:false};
-     return recordCompanionDeed(creditWeekly(recordMastery(dna.ok?dna.save:rewardSave,biomes[e.biome].id,1),{type:"battle",count:1,biome:e.biome,mutant:!!e.mutation},completedAt),{kind:"campaign",sourceId:e.global+":"+(prev.wins+1),target:e.enemy,crew:progressed.units.map(u=>u.id),guardian:!!e.boss,at:completedAt});
-    });
+    setSave(prev=>gear.awardCampaignVictory(prev,e,progressed,drops,completedAt));
     setCombat({...progressed,feed:lines.slice(-8),autoNext:nextAuto,lootDrops:drops,firstClearReward:reward});
    }else{setCombat(progressed);}
   },speed===4?240:speed===2?450:940);
@@ -636,7 +605,7 @@ export default function App(){
    </div>}
    {tab==="world"&&<WorldExpeditionPage battlePreparing={battlePreparing} biome={biome} changeBiome={changeBiome} changeTier={changeTier} claimReadyTierRewards={claimReadyTierRewards} claimTierReward={claimTierReward} current={current} currentBossDifficulty={currentBossDifficulty} expeditionTierIndex={expeditionTierIndex} group={group} openTraining={openTraining} packPower={packPower} readyTierCacheCount={readyTierCacheCount} recoverEnergy={recoverEnergy} save={save} setGroup={setGroup} setSave={setSave} setStage={setStage} stage={stage} stamina={stamina} staminaNext={staminaNext} startBattle={startBattle} sweepStage={sweepStage} tick={tick} tierCache={tierCache} tierCacheClaimed={tierCacheClaimed} tierCacheProgress={tierCacheProgress} tierCacheReady={tierCacheReady}/>}
    {tab==="growth"&&<GrowthPage save={save} onTrain={train} onGrow={grow} onPrime={awaken} onPrimeGrow={growPrime}/>}
-   {tab==="hatchery"&&<HatcheryPage initialLineageId={journalTarget?.lineageId} save={save} onBreed={breedParents} onHatch={hatchBaby} onActivate={deployHatchling} onRename={renameBaby} onFavorite={favoriteBreeder} now={tick}/>}
+   {tab==="hatchery"&&<HatcheryPage initialLineageId={journalTarget?.lineageId} save={save} onBreed={breedParents} onPairAction={manageBreedingPair} onHatch={manageHatcheryAction} onActivate={deployHatchling} onRename={manageHatcheryAction} onFavorite={favoriteBreeder} battleActive={Boolean(combat)||battlePreparing} now={tick}/>}
    {tab==="talents"&&<TalentPage initialId={journalTarget?.talentId} save={save} onTalent={investTalent} onBuildAction={manageTalentBuild} battleActive={Boolean(combat)||battlePreparing}/>}
    {tab==="hunts"&&<HuntsPage save={save} stamina={stamina} packPower={packPower} onHunt={fightTitan} onClaim={claimBiomeMastery}/>}
    {tab==="codex"&&<CreatureCodex initialSearch={journalTarget?.search} save={save} onNavigate={changeTab}/>}

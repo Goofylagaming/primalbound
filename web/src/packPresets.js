@@ -1,4 +1,4 @@
-import {missionAwayIds} from "./sanctuaryMissions.js";
+import {missionAwayIds} from "./missionState.js";
 import {PACK_PRESET_LIMIT,PACK_SIZE,PACK_NAME_LIMIT,freshPackPresets,normalizePackPresets} from "./packPresetState.js";
 export {PACK_PRESET_LIMIT,PACK_SIZE,PACK_NAME_LIMIT,freshPackPresets,normalizePackPresets};
 /** Party membership only. No gear moves, rewards, currency changes or combat order promises. */
@@ -27,6 +27,7 @@ function ownedMap(save){return new Map((Array.isArray(save?.dinos)?save.dinos:[]
 function checkMembers(save,members){
  if(!validMembers(members))return 'Choose one to three different companions.';
  const owned=ownedMap(save);
+ if(members.some(id=>owned.get(id)?.retired))return 'Return retired companions in their Sanctuary profiles before deploying this pack.';
  return members.every(id=>owned.has(id))?'':'A companion is missing or is no longer recruited. Your active pack was not changed.';
 }
 function checkName(name,slots,id=null){
@@ -38,6 +39,7 @@ function checkName(name,slots,id=null){
 export function packPresetsView(save){
  const state=normalizePackPresets(save?.packPresets),owned=ownedMap(save),active=new Set(save?.active||[]),formation=formationOrder(save);
  return {...state,slots:state.slots.map(p=>({...p,token:presetToken(p),missing:p.members.filter(id=>!owned.has(id)),
+  retired:p.members.filter(id=>owned.get(id)?.retired),
   away:p.members.filter(id=>missionAwayIds(save).has(id)),
   membersData:p.members.map(id=>owned.get(id)||{id,unavailable:true}),
   current:p.members.length===active.size&&p.members.length===formation.length&&p.members.every((id,index)=>active.has(id)&&formation[index]===id)}))};
@@ -78,6 +80,7 @@ export function applyPackPreset(save,id,expected){
  return {ok:true,name:found.preset.name,save:{...save,active:[...found.preset.members],formation:[...found.preset.members]}};
 }
 export function togglePackMember(save,id){
+ if(ownedMap(save).get(id)?.retired)return {ok:false,reason:'Return this retired companion in their Sanctuary profile first.'};
  if(missionAwayIds(save).has(id))return {ok:false,reason:"This companion is away on a Sanctuary Mission. Collect or recall its team first."};
  if(!ownedMap(save).has(id))return {ok:false,reason:'Recruit this companion before adding it to your pack.'};
  const active=Array.isArray(save.active)?save.active:[];

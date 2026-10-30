@@ -2,7 +2,7 @@ import React,{useMemo,useState} from "react";
 import {Trophy,Compass,Shield} from "lucide-react";
 import {biomes,encounters,money,speciesForDino} from "./game.js";
 import {formationOrder,FORMATION_POSITIONS} from "./packPresets.js";
-import {missionAwayIds} from "./sanctuaryMissions.js";
+import {missionAwayIds} from "./missionState.js";
 import {CHALLENGE_EXPEDITIONS,OPERATION_TYPES,OPERATION_MODIFIERS,operationReview} from "./expeditionOperations.js";
 import {normalizeChallengeExpeditions} from "./challengeExpeditionState.js";
 

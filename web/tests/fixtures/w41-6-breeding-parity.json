@@ -1,0 +1,74 @@
+{
+  "parent": "01484774ce46e61de43cf691b0147ff472789b75",
+  "sourceSha256": "8797fa5f86403b4392a64b406c4575eee40f8fc02016240d5beb18145efc8f16",
+  "cases": 96,
+  "sha256": "a9da0e1ae893d0310e4eaa4dea0133088423707176ceaed91fb0c2a8798604b8",
+  "samples": [
+    {
+      "level": 25,
+      "nursery": 0,
+      "genes": false,
+      "reverse": false,
+      "tape": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "draws": 1,
+      "egg": {
+        "parentA": "rex",
+        "parentB": "raptor",
+        "speciesId": "rex",
+        "startedAt": 1793133000000,
+        "readyAt": 1793135400000,
+        "genes": [
+          "apex",
+          "apex"
+        ],
+        "inheritedMutation": null,
+        "generation": 1
+      },
+      "bones": 8600,
+      "herbs": 97,
+      "cooldowns": {
+        "rex": 1793154600000,
+        "raptor": 1793154600000
+      }
+    },
+    {
+      "level": 100,
+      "nursery": 3,
+      "genes": true,
+      "reverse": true,
+      "tape": [
+        0.5,
+        0.5,
+        0.5,
+        0.28,
+        0.5
+      ],
+      "draws": 4,
+      "egg": {
+        "parentA": "raptor",
+        "parentB": "rex",
+        "speciesId": "rex",
+        "startedAt": 1793133000000,
+        "readyAt": 1793134050000,
+        "genes": [
+          "apex",
+          "adapt"
+        ],
+        "inheritedMutation": null,
+        "generation": 1
+      },
+      "bones": 8600,
+      "herbs": 97,
+      "cooldowns": {
+        "raptor": 1793154600000,
+        "rex": 1793154600000
+      }
+    }
+  ]
+}

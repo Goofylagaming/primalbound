@@ -1,5 +1,6 @@
+import {savedRetirement} from './retirementState.js';
 import {nurseryReduction} from "./facilityState.js";
-import {missionAwayIds} from "./sanctuaryMissions.js";
+import {missionAwayIds} from "./missionState.js";
 /**
  * Breeding & Hatchery: locally saved single-player system.
  * Baby creatures are independently growable, trainable, equipable and battle-ready.
@@ -123,6 +124,7 @@ export function breedingPlan(save,parentAId,parentBId,speciesCatalog,now=Date.no
  const base={cost:{bones:BREED_COST_BONES,herbs:BREED_COST_HERBS},restMs:BREED_COOLDOWN_MS};
  const a=save.dinos?.find(d=>d.id===parentAId),b=save.dinos?.find(d=>d.id===parentBId);
  if(!a?.owned||!b?.owned||a.id===b.id)return {...base,ok:false,reason:"Choose two different owned dinosaurs."};
+ if(a.retired||b.retired)return {...base,ok:false,reason:'Return retired parents in their Sanctuary profiles before breeding.'};
  const archetypeA=speciesCatalog.find(s=>s.id===speciesIdOf(a)),archetypeB=speciesCatalog.find(s=>s.id===speciesIdOf(b));
  if(!archetypeA||!archetypeB||archetypeA.diet!==archetypeB.diet)return {...base,ok:false,reason:"Parents must share the same diet."};
  const sharedAncestors=sharedBreedingAncestors(save.dinos,a,b).map(ancestor=>({
@@ -163,7 +165,6 @@ export function breedEgg(save,parentAId,parentBId,speciesCatalog,now=Date.now(),
  if(!plan.ok)return {ok:false,reason:plan.reason};
  const [a,b]=plan.parents;
  const archetypeA=speciesCatalog.find(s=>s.id===speciesIdOf(a)),archetypeB=speciesCatalog.find(s=>s.id===speciesIdOf(b));
- const hatchery=save.hatchery||freshHatchery();
  const pick=arr=>arr[Math.min(arr.length-1,Math.floor(Math.max(0,Math.min(.999999,Number(random()))) * arr.length))];
  const naturalGene=d=>d.genes?.length?pick(d.genes):speciesCatalog.find(x=>x.id===speciesIdOf(d))?.diet==="Herbivore"?"shell":speciesCatalog.find(x=>x.id===speciesIdOf(d))?.diet==="Carnivore"?"apex":"adapt";
  const genes=[naturalGene(a),naturalGene(b)];
@@ -174,11 +175,14 @@ export function breedEgg(save,parentAId,parentBId,speciesCatalog,now=Date.now(),
  const egg={id:newId("egg-"),parentA:a.id,parentB:b.id,speciesId:offspringSpecies.id,
   startedAt:now,readyAt:now+duration,genes,inheritedMutation,
   generation:Math.min(20,Math.max(a.generation||0,b.generation||0)+1)};
- const next={...save,bones:save.bones-BREED_COST_BONES,idle:{...save.idle,herbs:save.idle.herbs-BREED_COST_HERBS},
-  hatchery:{...hatchery,eggs:[...hatchery.eggs,egg],cooldowns:{...hatchery.cooldowns,[a.id]:now+BREED_COOLDOWN_MS,[b.id]:now+BREED_COOLDOWN_MS}}};
- return {ok:true,egg,save:next};
+ return {ok:true,egg,save:commitBreedingEgg(save,egg)};
 }
-export function hatchEgg(save,eggId,speciesCatalog,now=Date.now()){
+/** Internal commit: callers must first validate the current breeding plan. */
+export function commitBreedingEgg(save,egg){
+ const hatchery=save.hatchery||freshHatchery();return {...save,bones:save.bones-BREED_COST_BONES,idle:{...save.idle,herbs:save.idle.herbs-BREED_COST_HERBS},hatchery:{...hatchery,eggs:[...hatchery.eggs,egg],cooldowns:{...hatchery.cooldowns,[egg.parentA]:egg.startedAt+BREED_COOLDOWN_MS,[egg.parentB]:egg.startedAt+BREED_COOLDOWN_MS}}};
+}
+
+export function hatchEgg(save,eggId,speciesCatalog,now=Date.now(),reservedChildId){
  const hatchery=save.hatchery||freshHatchery();
  const egg=hatchery.eggs.find(e=>e.id===eggId);
  if(!egg)return {ok:false,reason:"Egg not found."};
@@ -187,7 +191,9 @@ export function hatchEgg(save,eggId,speciesCatalog,now=Date.now()){
  if(!s)return {ok:false,reason:"This egg has an invalid species."};
  if(save.dinos.filter(d=>isUid(d.id)).length>=HATCHERY_OFFSPRING_CAP)return {ok:false,reason:"Nursery is full."};
  const bonus=geneBonuses(egg);
- const child={id:newId("bred-"),speciesId:s.id,name:s.name+" Gen "+egg.generation,
+ const childId=reservedChildId??newId("bred-");
+ if(!isUid(childId)||save.dinos.some(d=>d.id===childId))return {ok:false,reason:"This hatchling identity is already in use. Check the Hatchery again."};
+ const child={id:childId,speciesId:s.id,name:s.name+" Gen "+egg.generation,
   level:1,primeGrowth:0,atk:s.atk,hp:s.hp,owned:true,prime:false,
   genes:egg.genes,generation:egg.generation,parents:[egg.parentA,egg.parentB],hatchedAt:now,
   mutations:egg.inheritedMutation?[egg.inheritedMutation]:[],talents:{ferocity:0,fortitude:0,instinct:0}};
@@ -214,7 +220,7 @@ export function toggleBreedingFavorite(save,dinoId){
  const hatchery=save.hatchery||freshHatchery(),favorites=[...(hatchery.favorites||[])],index=favorites.indexOf(dinoId);
  if(index>=0)favorites.splice(index,1);
  else{
-  if(favorites.length>=12)return {ok:false,reason:"Favorite breeding stock is limited to 12 dinosaurs."};
+  if(favorites.length>=12)return {ok:false,reason:"Companion favourites are limited to 12 dinosaurs, shared with the Hatchery."};
   favorites.push(dinoId);
  }
  return {ok:true,favorite:index<0,save:{...save,hatchery:{...hatchery,favorites}}};

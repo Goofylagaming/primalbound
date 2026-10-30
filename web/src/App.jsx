@@ -7,7 +7,7 @@ import {creditWeekly,creditGatheringContracts,claimWeekly,claimAllWeekly} from "
 import {collectGathering,selectGatheringActivity} from "./campSkills.js";
 import React,{lazy,useCallback,useEffect,useRef,useState} from "react";
 import {Swords,Map,Users,Pickaxe,Flame,Trophy,Menu,X,Shield,Zap,Heart,Coins,Gift,ChevronRight,ChevronLeft,Lock,CheckCircle2,Search,Download,Upload,Play,Pause,RotateCcw,Crown,Star,ArrowUpCircle,Leaf,Dna,Castle} from "lucide-react";
-import {species,art,biomes,encounters,EXPEDITION_TIERS,STAGES_PER_TIER,STAGES_PER_BIOME,campaignPosition,expeditionAscension,money,recruitCost,newSave,idleYield,speciesForDino} from "./game.js";
+import {species,art,biomes,encounters,EXPEDITION_TIERS,STAGES_PER_TIER,STAGES_PER_BIOME,campaignPosition,expeditionAscension,money,newSave,idleYield,speciesForDino} from "./game.js";
 import {settleStamina,staminaNextIn,repeatStage,canAutoAdvance,autoJourneyNext,DAILY_MISSIONS,dailyForNow,creditDaily,claimDaily,claimAllDaily,STAMINA_REGEN_MS,SWEEP_COUNTS} from "./progression.js";
 import {expeditionCacheForTier,expeditionCacheProgress,claimReadyExpeditionCaches,claimExpeditionCache} from "./expeditionRewards.js";
 import {takeCampRest,brewStamina,brewReadyIn,REST_AMOUNT,BREW_AMOUNT,BREW_HERBS,BREW_BONES} from "./staminaRecovery.js";
@@ -208,7 +208,12 @@ export default function App(){
   showMessage("Prime Growth reached "+before.totalTo+"% total growth · "+money(before.cost)+" Bones.");
   return true;
  }
- function recruit(id){const s=species.find(x=>x.id===id);if(!s)return;if(s.group==="Hybrids"){showMessage("Evolve this dinosaur in the DNA Laboratory.");changeTab("genetics");return;}const cost=recruitCost(s);if(save.stage<s.unlock){showMessage("Requires campaign level "+s.unlock);return;}if(save.bones<cost){showMessage("Need "+money(cost)+" Bones");return;}setSave(v=>({...v,bones:v.bones-cost,dinos:v.dinos.map(d=>d.id===id?{...d,owned:true}:d)}));showMessage(s.species+" recruited!");}
+ async function recruit(id){
+  try{
+   const {requestRecruitment}=await import('./recruitment.js');
+   return requestRecruitment({id,commit:commitCheckedAction,showMessage,openLab:()=>changeTab('genetics')});
+  }catch{showMessage('Recruitment tools could not load. Please try again.');return false;}
+ }
  async function toggle(id){
   if(combat){showMessage("Close the battle before changing your pack.");return;}
   const {togglePackMember}=await import("./packPresets.js");

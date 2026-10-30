@@ -1,5 +1,8 @@
 /** Check every deployed split asset. Never signs in or reads/writes player saves. */
-const addresses=['https://primalbound-web-preview.onrender.com/','https://primalbound-cloud-preview.onrender.com/','https://hollowvalleyisle.com/primalbound/'];
+import {readFile} from 'node:fs/promises';
+import {reviewedWebManifest,reviewedWebRelease} from './lib/reviewed-web-manifest.mjs';
+const notes=JSON.parse(await readFile(new URL('../web/update-notes.json',import.meta.url),'utf8'));
+const addresses=['https://primalbound-web-preview.onrender.com/','https://primalbound-cloud-preview.onrender.com/','https://hollowvalleyisle.com/primalbound/','https://primalboundgame.com/web/'];
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const release=process.env.GITHUB_SHA||String(Date.now());
 async function getText(url){
@@ -13,12 +16,11 @@ async function check(address){
  const html=await getText(new URL('?release='+release,address));
  const script=html.match(/<script\b[^>]*src=["']([^"']+\.js)["']/i)?.[1];
  if(!script)throw new Error('Entry script missing.');
- const manifest=JSON.parse(await getText(new URL('build-manifest.json?release='+release,address)));
- const entries=Object.values(manifest);
+ const rawManifest=await getText(new URL('build-manifest.json?release='+release,address));
+ const {entries,paths}=reviewedWebManifest(rawManifest,notes);
+ const releaseVersion=reviewedWebRelease(JSON.parse(await getText(new URL('release-info.json?release='+release,address))),notes);
  const main=entries.find(x=>x.isEntry);
  if(!main||new URL(script,address).pathname!==new URL(main.file,address).pathname)throw new Error('HTML and manifest releases do not match.');
- const paths=[...new Set(entries.flatMap(x=>[x.file,...(x.css||[])]))];
- if(paths.length>80||paths.some(p=>!/^assets\/[A-Za-z0-9_.-]+\.(js|css)$/.test(p)))throw new Error('Unexpected asset manifest.');
  const loaded=await Promise.all(paths.map(async p=>({path:p,text:await getText(new URL(p,address))})));
  const js=loaded.filter(x=>x.path.endsWith('.js')).map(x=>x.text).join('\n');
  const css=loaded.filter(x=>x.path.endsWith('.css')).map(x=>x.text).join('\n');
@@ -29,20 +31,21 @@ async function check(address){
  for(const portrait of ['monolopho','duneback-ceratops','pegomastax','dodo','moschops','titanoboa','megalania','carbonemys','sarcosuchus','kaprosuchus']){const svg=await getText(new URL('portraits/batch5/'+portrait+'.svg?release='+release,address));if(!svg.includes('<svg')||!svg.includes('PRIMALBOUND'))throw new Error('Portrait batch 5 missing '+portrait);}
  const lazy=entries.filter(x=>x.isDynamicEntry);
  if(lazy.length<11)throw new Error('Activity code splitting is missing.');
- return {address,script,assets:paths.length,lazyActivities:lazy.length,packPresets:true,sanctuaryPagination:true,trainingGrounds:true,sanctuaryMissions:true,workshopExpansion:true,materialPlanner:true,outpostFacilities:true,armouryLoadoutView:true,craftingQueue:true,creatureCodex:true,portraitBatch4:true,portraitBatch5:true,missionsV2:true,lineageTools:true,guardianBalance:true,priorFeatures:true};
+ return {address,releaseVersion,script,assets:paths.length,lazyActivities:lazy.length,packPresets:true,sanctuaryPagination:true,trainingGrounds:true,sanctuaryMissions:true,workshopExpansion:true,materialPlanner:true,outpostFacilities:true,armouryLoadoutView:true,craftingQueue:true,creatureCodex:true,portraitBatch4:true,portraitBatch5:true,missionsV2:true,lineageTools:true,guardianBalance:true,priorFeatures:true};
 }
-const remaining=new Set(addresses),errors=new Map();
+const remaining=new Set(addresses),errors=new Map(),versions=new Map();
 for(let attempt=1;attempt<=24&&remaining.size;attempt++){
  await Promise.all([...remaining].map(async address=>{
-  try{console.log('UPDATE VERIFIED',JSON.stringify(await check(address)));remaining.delete(address);errors.delete(address);}
+  try{const result=await check(address);console.log('UPDATE VERIFIED',JSON.stringify(result));versions.set(address,result.releaseVersion);remaining.delete(address);errors.delete(address);}
   catch(error){errors.set(address,error.message);console.log(`Waiting for deployment (${attempt}/24): ${address} — ${error.message}`);}
  }));
+ if(!remaining.size&&new Set(versions.values()).size!==1){for(const address of addresses)remaining.add(address);console.log('Waiting for deployment: published release IDs do not yet match.');}
  if(remaining.size&&attempt<24)await delay(15000);
 }
-if(remaining.size)throw new Error('Missions lineage and guardian balance update not verified: '+JSON.stringify(Object.fromEntries(errors)));
+if(remaining.size)throw new Error('Reviewed Web release not verified: '+JSON.stringify({errors:Object.fromEntries(errors),versions:Object.fromEntries(versions)}));
 for(const address of addresses.slice(1)){
  const result=JSON.parse(await getText(new URL('api/capabilities',address)));
  if(result.accounts!==true||result.cloudSaves!==true)throw new Error('Account/cloud-save capabilities unavailable at '+address);
  console.log('ACCOUNT CAPABILITIES',JSON.stringify({address,accounts:true,cloudSaves:true}));
 }
-console.log('Sanctuary Missions v2, lineage tools, portrait batch 5, guardian balance and all prior assets verified on all game addresses.');
+console.log('Reviewed release, all activity assets, prior features and account capabilities verified on all game addresses.');

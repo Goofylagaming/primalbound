@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {reviewedWebManifest,reviewedWebRelease} from '../../tools/lib/reviewed-web-manifest.mjs';
+const hash=(x,a='sha256')=>createHash(a).update(x).digest('hex');
+function fixture(){const raw=JSON.stringify(Object.fromEntries(Array.from({length:104},(_,i)=>['chunk-'+i,{file:'assets/chunk-'+i+'.js',...(i===0?{isEntry:true,css:['assets/theme.css']}:{isDynamicEntry:true})}]))),notes={title:'Reviewed update',notes:['Actual delivered changes.'],gameplay_manifest_sha256:hash(raw)},info={version:'a'.repeat(40),manifest_sha256:notes.gameplay_manifest_sha256,notes_commit:hash(JSON.stringify({title:notes.title,notes:notes.notes}),'sha1'),title:notes.title,notes:notes.notes};return {raw,notes,info};}
+test('a reviewed release with more than eighty valid modules is accepted by exact fingerprint',()=>{const {raw,notes,info}=fixture();assert.equal(reviewedWebManifest(raw,notes).paths.length,105);assert.equal(reviewedWebRelease(info,notes),info.version);});
+test('old, modified and unreviewed manifests are rejected independently of module count',()=>{const {raw,notes}=fixture();for(const changed of [raw+' ',raw.replace('chunk-1.js','other-1.js'),'{}'])assert.throws(()=>reviewedWebManifest(changed,notes),/reviewed gameplay/);assert.throws(()=>reviewedWebManifest(raw,{...notes,gameplay_manifest_sha256:'invalid'}));});
+test('source-bound manifests still reject traversal, missing paths and non-game asset types',()=>{for(const file of ['../private.env','assets/secret.json','assets/folder/file.js',null]){const raw=JSON.stringify({bad:{file}});assert.throws(()=>reviewedWebManifest(raw,{gameplay_manifest_sha256:hash(raw)}),/Unexpected asset/);}});
+test('changed titles, missing notes and forged release identities cannot pass publication verification',()=>{const {notes,info}=fixture();for(const delta of [{title:'Other update'},{notes:['Other changes.']},{notes:undefined},{notes_commit:'b'.repeat(40)},{version:'new'},{manifest_sha256:'c'.repeat(64)}])assert.throws(()=>reviewedWebRelease({...info,...delta},notes),/reviewed release/);});

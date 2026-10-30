@@ -1,7 +1,7 @@
 import {gatheringPreview,skillProgress,masteryProgress} from './campSkills.js';
 /** Read-only dashboard selectors. No save migration, rewards or account writes. */
 import {biomes, campaignPosition, encounters, idleYield, STAGES_PER_TIER} from './game.js';
-import {DAILY_MISSIONS, dailyForNow, settleStamina, staminaNextIn, STAMINA_CAP} from './progression.js';
+import {DAILY_MISSIONS, dailyForNow, settleStamina, staminaNextIn, STAMINA_CAP,todayKey} from './progression.js';
 import {BREW_BONES, BREW_HERBS, brewReadyIn} from './staminaRecovery.js';
 import {inventoryCapacity} from './equipmentCatalog.js';
 
@@ -37,7 +37,7 @@ export function outpostView(save,now=Date.now()) {
  const daily=dailyForNow(save.daily,now);
  const contracts=DAILY_MISSIONS.map(m=>({...m,value:bounded(daily[m.key],m.target),claimed:daily.claimed.includes(m.id),ready:!daily.claimed.includes(m.id)&&(daily[m.key]||0)>=m.target}));
  const eggs=save.hatchery?.eggs||[];
- const restUsed=save.recovery?.day===new Date(now).toISOString().slice(0,10);
+ const restUsed=save.recovery?.day===todayKey(now);
  const cooldown=brewReadyIn(save,now);
  return {position,frontier,biome:biomes[position.biome],cleared,tierCleared,tierPercent:tierCleared/STAGES_PER_TIER*100,
   complete:cleared===encounters.length,job,supplies,cycle,nextYield,

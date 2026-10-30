@@ -2,6 +2,7 @@ import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {Target,Shield,Swords,Compass,ChevronRight,ChevronLeft,Play,Pause,RotateCcw,Users,Heart,FlaskConical,Info,Lock,Check,ArrowUpRight,Layers,X} from 'lucide-react';
 import {biomes,encounters,money} from './game.js';
 import PackPreview from './TrainingPackPreview.jsx';
+import PracticeWorkspaceNav from './PracticeWorkspaceNav.jsx';
 import {setsForBoss} from './equipmentSets.js';
 import {TRAINING_TRIALS,TRAINING_ROUND_CAP,trainingEncounter,trainingPacks,trainingStateKey,trainingShortcuts,prepareTraining,runTraining,trainingMechanics} from './trainingGrounds.js';
 import {PRIME_TRIALS,primeTrialBoard,primeTrialEncounter} from './primeTrials.js';
@@ -15,6 +16,7 @@ export default function CampaignTrainingPage({save,initialStage,initialTrialId,o
  const [trialId,setTrialId]=useState(initialTrial?.id||null);
  const [stage,setStage]=useState(()=>initialTrial?.sourceStage||(trainingEncounter(initialStage)?initialStage:trainingShortcuts(save).frontier));
  const [draft,setDraft]=useState(String(stage)),[packId,setPackId]=useState('current');
+ const [workspace,setWorkspace]=useState('setup'),resultsRef=useRef(null),replayRef=useRef(null);
  const [result,setResult]=useState(null),[progress,setProgress]=useState(null),[error,setError]=useState('');
  const [reportId,setReportId]=useState('current'),[round,setRound]=useState(0),[playing,setPlaying]=useState(false);
  const request=useRef(null);
@@ -27,7 +29,7 @@ export default function CampaignTrainingPage({save,initialStage,initialTrialId,o
  const currentFrame=replay[Math.min(round,Math.max(0,replay.length-1))];
  const locked=trialId?!primeTrialBoard(save).find(item=>item.id===trialId)?.unlocked:stage>save.stage,loot=setsForBoss(encounter.mutation?.id);
  useEffect(()=>{
-  request.current?.abort();setResult(null);setProgress(null);setPlaying(false);setRound(0);setError('');
+  request.current?.abort();setWorkspace('setup');setResult(null);setProgress(null);setPlaying(false);setRound(0);setError('');
   return()=>request.current?.abort();
  },[fingerprint,stage,packId,trialId]);
  useEffect(()=>{
@@ -36,6 +38,7 @@ export default function CampaignTrainingPage({save,initialStage,initialTrialId,o
   return()=>clearInterval(timer);
  },[playing,replay]);
  useEffect(()=>{if(round>=replay.length-1)setPlaying(false);},[round,replay.length]);
+ useEffect(()=>{if(workspace!=='replay')setPlaying(false);const node=workspace==='report'?resultsRef.current:workspace==='replay'?replayRef.current:null;node?.scrollIntoView({block:'start'});node?.focus({preventScroll:true});},[workspace,result]);
  function selectStage(value){
   if(!trainingEncounter(value)){setError('Enter a whole stage number from 1 to 10,000.');return;}
   setTrialId(null);setStage(value);setDraft(String(value));setError('');
@@ -53,14 +56,15 @@ export default function CampaignTrainingPage({save,initialStage,initialTrialId,o
   setResult(null);setError('');setPlaying(false);setRound(0);setProgress({done:0,total:plan.packs.length*TRAINING_TRIALS,pack:plan.packs[0].name});
   try{
    const next=await runTraining(plan,{signal:controller.signal,onProgress:p=>{if(!controller.signal.aborted)setProgress(p);}});
-   if(!controller.signal.aborted){setResult(next);setReportId(next.reports[0].id);setProgress(null);}
+   if(!controller.signal.aborted){setResult(next);setReportId(next.reports[0].id);setProgress(null);setWorkspace('report');}
   }catch(e){if(!controller.signal.aborted){setProgress(null);setError(e.message||'Practice could not finish. Your saved game is unchanged.');}}
  }
  function cancel(){request.current?.abort();setProgress(null);setError('Practice cancelled. Your saved game is unchanged.');}
  function showReport(id){setReportId(id);setRound(0);setPlaying(false);}
- return <div className="training-page">
+ return <div className="training-page practice-workspace-page">
   <header className="tg-heading"><div><span className="op-kicker">OUTPOST TACTICAL GROUNDS</span><h1>Scout the fight. Shape your pack.</h1><p>Try a formation, inspect the battle and prepare for your next expedition.</p></div><span className="tg-seal"><Target size={28}/><b>PRACTICE ONLY</b></span></header>
   <div className="tg-safety"><Shield size={20}/><p><strong>No stamina spent. No rewards awarded.</strong> Practice never advances stages, credits contracts or changes your active pack. Locked encounters can be rehearsed, not unlocked.</p></div>
+  <PracticeWorkspaceNav value={workspace} onChange={setWorkspace} ready={Boolean(result)}/><div hidden={workspace!=='setup'}>
   <div className="tg-layout"><section className="tg-panel tg-setup" aria-label="Practice setup">
    <div className="tg-panel-heading"><h2><Compass size={18}/>Choose an encounter</h2><span>{locked?'LOCKED · PRACTICE ONLY':stage<save.stage?'CLEARED ENCOUNTER':'CURRENT FRONTIER'}</span></div>
    <div className="tg-shortcuts"><button onClick={()=>selectStage(shortcuts.frontier)}>Current frontier</button><button disabled={!shortcuts.guardian} onClick={()=>selectStage(shortcuts.guardian)}>Next guardian</button><button disabled={!shortcuts.mutant} onClick={()=>selectStage(shortcuts.mutant)}>Next mutant</button></div>
@@ -82,18 +86,20 @@ export default function CampaignTrainingPage({save,initialStage,initialTrialId,o
    {progress&&<div className="tg-progress" role="status"><strong>Testing {progress.pack} · {progress.done}/{progress.total}</strong><Meter value={progress.done/progress.total*100} label="Practice samples completed"/><button className="tg-button" onClick={cancel}><X size={14}/>Cancel practice</button></div>}
    {error&&<p className="tg-warning" role="alert">{error}</p>}
   </section></div>
-  {result&&<section className="tg-results" aria-label="Practice results"><div className="tg-results-heading"><div><span className="op-kicker">CONTROLLED CAMPAIGN REHEARSAL</span><h2>Practice report · Stage {money(result.stage)}</h2><p>Each pack starts at full battle Health with its own existing equipment. Selecting a report does not equip that pack.</p></div><span className="tg-report-stamp"><FlaskConical size={18}/>NO SAVE CHANGES</span></div>
+  </div>
+  {result&&<section hidden={workspace!=='report'} className="tg-results" aria-label="Practice results" ref={workspace==='report'?resultsRef:null} tabIndex={-1}><div className="tg-results-heading"><div><span className="op-kicker">CONTROLLED CAMPAIGN REHEARSAL</span><h2>Practice report · Stage {money(result.stage)}</h2><p>Each pack starts at full battle Health with its own existing equipment. Selecting a report does not equip that pack.</p></div><span className="tg-report-stamp"><FlaskConical size={18}/>NO SAVE CHANGES</span></div>
    {result.skipped.map(p=><p className="tg-warning" key={p.id}>{p.name} skipped: {p.reason}</p>)}
    <div className="tg-comparison" aria-label="Pack comparison">{result.reports.map(r=><button key={r.id} className="tg-report-card" aria-pressed={report?.id===r.id} onClick={()=>showReport(r.id)}><span>{r.name}</span><strong>{r.wins}<small> / {r.trials} wins</small></strong><Meter value={r.wins/r.trials*100} label={r.name+' sample wins'}/><span className="tg-sample-counts">{r.losses} defeats · {r.unresolved} round limits</span><small>Average Health remaining: {percent(r.meanHealthPercent)}</small></button>)}</div>
    {report&&<><div className="tg-report-stats"><div><small>WIN ROUNDS · AVERAGE</small><strong>{report.meanWinRounds===null?'—':report.meanWinRounds.toFixed(1)}</strong></div><div><small>DAMAGE DEALT · AVERAGE</small><strong>{money(Math.round(report.meanDamage))}</strong></div><div><small>DAMAGE TAKEN · AVERAGE</small><strong>{money(Math.round(report.meanReceived))}</strong></div><div><small>HEALING · AVERAGE</small><strong>{money(Math.round(report.meanHealing))}</strong></div></div>
    {report.unresolved>0&&<p className="tg-warning">{report.unresolved} samples reached the {TRAINING_ROUND_CAP}-round limit without a winner. They are not victories or confirmed defeats.</p>}
-   <section className="tg-panel tg-replay" aria-label="Sample battle replay"><div className="tg-panel-heading"><h2><RotateCcw size={18}/>Sample 1 replay · {report.name}</h2><span>{report.example.outcome==='victory'?'PRACTICE VICTORY':report.example.outcome==='defeat'?'PRACTICE DEFEAT':'ROUND LIMIT'}</span></div><p className="tg-note">One example fight from the 20 samples, not the average result. Scrub through its rounds to inspect targeting, healing and guardian attacks.</p>
+</>}
+  </section>}
+  {report&&<div hidden={workspace!=='replay'}><section className="tg-panel tg-replay" ref={workspace==='replay'?replayRef:null} tabIndex={-1} aria-label="Sample battle replay"><p className="tg-note">{result.encounter.primeTrial?'Prime Trial '+result.encounter.primeTrial.rank:'Stage '+money(result.stage)} · {result.encounter.enemy}</p><label className="tg-pack-select">Replay pack<select aria-label="Campaign replay pack" value={report.id} onChange={e=>showReport(e.target.value)}>{result.reports.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label><div className="tg-panel-heading"><h2><RotateCcw size={18}/>Sample 1 replay · {report.name}</h2><span>{report.example.outcome==='victory'?'PRACTICE VICTORY':report.example.outcome==='defeat'?'PRACTICE DEFEAT':'ROUND LIMIT'}</span></div><p className="tg-note">One example fight from the 20 samples, not the average result. Scrub through its rounds to inspect targeting, healing and guardian attacks.</p>
    {currentFrame&&<><div className="tg-arena"><div className="tg-replay-pack">{currentFrame.units.map(u=><div key={u.id} className={u.hp<=0?'fallen':''}><strong>{u.name}<small>{money(u.hp)} / {money(u.max)} HP</small></strong><Meter value={100*u.hp/u.max} label={u.name+' replay health'}/></div>)}</div><span className="tg-arena-vs"><Swords size={26}/><small>ROUND {currentFrame.round}</small></span><div className="tg-replay-enemy"><span>{currentFrame.phase}</span><h3>{result.encounter.enemy.replace(/^THE /,'')}</h3><p>{money(currentFrame.enemyHP)} / {money(currentFrame.enemyMax)} HP</p><Meter value={100*currentFrame.enemyHP/currentFrame.enemyMax} label="Enemy replay health" enemy/>{currentFrame.telegraph&&<b>{currentFrame.telegraphLabel||'Boss signature'} warning</b>}</div></div>
    <div className="tg-replay-controls"><button aria-label="Restart practice replay" onClick={()=>{setRound(0);setPlaying(false);}}><RotateCcw size={16}/></button><button aria-label="Previous practice round" disabled={!round} onClick={()=>{setPlaying(false);setRound(r=>r-1);}}><ChevronLeft size={17}/></button><button onClick={()=>{if(round===replay.length-1)setRound(0);setPlaying(p=>!p);}}>{playing?<Pause size={16}/>:<Play size={16}/>} {playing?'Pause':'Play replay'}</button><button aria-label="Next practice round" disabled={round>=replay.length-1} onClick={()=>{setPlaying(false);setRound(r=>r+1);}}><ChevronRight size={17}/></button><label>Round {round}/{replay.length-1}<input aria-label="Practice replay round" type="range" min="0" max={replay.length-1} value={round} onChange={e=>{setPlaying(false);setRound(Number(e.target.value));}}/></label></div>
    <div className="tg-log" aria-label={'Round '+round+' practice events'}>{currentFrame.events.map((line,i)=><p key={i}>{line}</p>)}</div></>}
-   </section></>}
-  </section>}
-  {!result&&!progress&&<div className="tg-empty"><Target size={30}/><div><h2>Find the pack that fits the fight.</h2><p>Try a guardian, compare your saved teams, then adjust growth, gear or companions before the real encounter.</p></div></div>}
+   </section></div>}
+  {workspace==='setup'&&!result&&!progress&&<div className="tg-empty"><Target size={30}/><div><h2>Find the pack that fits the fight.</h2><p>Try a guardian, compare your saved teams, then adjust growth, gear or companions before the real encounter.</p></div></div>}
   <footer className="tg-footer">Practice uses your current expedition ascension, even when previewing a higher tier. Reports clear when combat-relevant saved data changes, and are not stored in your cloud save. Choose Dungeon runs above to rehearse all five floors. Titan power checks are not simulated here.</footer>
  </div>;
 }

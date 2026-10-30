@@ -8,7 +8,7 @@ export default class ActivityBoundary extends Component{
  state={failed:false};
  static getDerivedStateFromError(){return {failed:true};}
  render(){
-  if(this.state.failed)return <section className="activity-error" role="alert"><span className="op-kicker">ACTIVITY UNAVAILABLE</span><h2>This screen could not be opened.</h2><p>The connection may have interrupted a download, or the game may have updated. Return to the Outpost, or export your current progress before refreshing. This recovery screen does not clear your save.</p><div className="activity-error-actions"><button type="button" onClick={this.props.onHome}>Return to Outpost</button><button type="button" onClick={this.props.onExport}>Export current save</button></div></section>;
+  if(this.state.failed)return <section className="activity-error" role="alert"><span className="op-kicker">ACTIVITY UNAVAILABLE</span><h2>This screen could not be opened.</h2><p>The connection may have interrupted a download, or the game may have updated. Return to your game, or export your current progress before refreshing. This recovery screen does not clear your save.</p><div className="activity-error-actions"><button type="button" onClick={this.props.onHome}>{this.props.homeLabel||'Return to Outpost'}</button><button type="button" onClick={this.props.onExport}>Export current save</button></div></section>;
   return <Suspense fallback={<ActivityLoading label={this.props.label}/>}>{this.props.children}</Suspense>;
  }
 }

@@ -1,5 +1,7 @@
+import {battleResultView} from './battleResultView.js';
+import './battleResults.css';
 import {COMPANION_BEHAVIOURS} from './companionBehaviours.js';
-import React,{useState} from "react";
+import React,{useState,useEffect,useRef} from "react";
 import {Swords,Pause,Play,Lock,X,Zap,Shield,Heart,FastForward,VolumeX,ChevronRight,Skull,Crown,Leaf} from "lucide-react";
 import {art,biomes,encounters,money,speciesForDino} from "./game.js";
 import {isPrimeActive} from "./growth.js";
@@ -39,6 +41,9 @@ function HealthBar({value,max,enemy=false}){
 }
 export default function BattlePresentation({combat,encounter,party,paused,speed,onSpeed,onPause,onClose,onContinue,onStopAuto}){
   const [minimalFx,setMinimalFx]=useState(false);
+  const [showDetails,setShowDetails]=useState(false),resultRef=useRef(null),result=battleResultView(combat,encounter);
+  useEffect(()=>{setShowDetails(false);if(combat.ended){resultRef.current?.scrollIntoView({block:'nearest'});resultRef.current?.focus({preventScroll:true});}},[combat.ended,combat.index]);
+  const displayRound=Math.max(1,combat.turn+(combat.ended?0:1));
   const scene=battleAppearance(encounter.biome);
   const units=combat.units||[];
   const biome=biomes[encounter.biome];
@@ -50,14 +55,14 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
   const skill=leadDino&&speciesForDino(leadDino)?.ability;
   const fx=event&&!minimalFx&&!paused;
   return <div className="pb-battle-shade">
-    <section className={"pb-battle-modal"+(encounter.boss?" boss-battle":"")+(minimalFx?" minimal-fx":"")+(paused?" is-paused":"")} role="dialog" aria-modal="true" aria-labelledby="pb-battle-heading"
+    <section className={"pb-battle-modal"+(combat.ended?" is-finished":"")+(encounter.boss?" boss-battle":"")+(minimalFx?" minimal-fx":"")+(paused?" is-paused":"")} role="dialog" aria-modal="true" aria-labelledby="pb-battle-heading"
       style={{"--pb-glow":scene.glow,"--pb-sky":scene.sky,"--pb-mist":scene.mist,"--pb-beat":(speed===4?240:speed===2?450:940)+"ms"}}>
       <header className="pb-battle-header">
         <div className="pb-battle-identity">
           <div className="pb-battle-mark"><Swords size={23}/></div>
           <div>
             <small>{combat.ancientRunId?"ANCIENT HUNT · NATURAL SPECIMEN":combat.dungeonRunId?`DUNGEON FLOOR ${combat.dungeonFloor+1}/5 · TIER ${encounter.tier}`:<>{biome?.name?.toUpperCase()||"WILDERNESS"} <span> / </span> TIER {encounter.tier} · LV {encounter.tierLevel}/1,000 · STAGE {encounter.global}/{encounters.length}</>}</small>
-            <h2 id="pb-battle-heading">{encounter.milestone.label.toUpperCase()} <span>· ROUND {combat.turn+1}</span></h2>
+            <h2 id="pb-battle-heading">{encounter.milestone.label.toUpperCase()} <span>· ROUND {displayRound}</span></h2>
           </div>
         </div>
         <div className="pb-battle-controls">
@@ -70,7 +75,8 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
         </div>
       </header>
 
-      <div className="pb-cinematic-arena">
+      {combat.ended&&<nav className="pb-result-views" aria-label="Battle result views"><button type="button" aria-pressed={!showDetails} onClick={()=>setShowDetails(false)}>Result</button><button type="button" aria-pressed={showDetails} onClick={()=>setShowDetails(true)}>Battle details</button></nav>}
+      <div hidden={combat.ended&&!showDetails} className="pb-cinematic-arena">
         <div className="pb-arena-backdrop" style={{backgroundImage:'url("'+(art.biome[encounter.biome%art.biome.length]||"")+'")'}}/>
         <div className="pb-arena-atmosphere" aria-hidden="true"/>
         <div className="pb-arena-mist" aria-hidden="true"/>
@@ -121,20 +127,21 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
       </div>
 
       <div className="pb-battle-bottom">
-        <div className="pb-chronicle">
+        <div hidden={combat.ended&&!showDetails} className="pb-chronicle">
           {combat.synergies?.length>0&&<div className="pb-synergy-bar"><Shield size={12}/> {combat.synergies.map(x=>x.name).join(" · ")}</div>}
           {combat.formationSynergy&&<div className="pb-synergy-bar pb-formation-synergy"><Shield size={12}/> {combat.formationSynergy.name} · {combat.formationSynergy.description}</div>}
           {units.some(u=>u.setBonus?.sets?.some(s=>s.count>=2))&&<div className="es-battle-sets">ACTIVE SETS · {units.flatMap(u=>(u.setBonus?.sets||[]).filter(s=>s.count>=2).map(s=>u.name+": "+s.name+" "+s.count+"/3")).join(" · ")}</div>}
           {event?.attacks?.length>0&&<div className="pb-attack-summary">{event.attacks.map(a=><span key={a.id}><b>{a.name}</b> +{money(a.damage)} DMG{a.ability&&<em> · {a.ability}</em>}</span>)}</div>}
-          <div className="pb-chronicle-title"><Zap size={13}/> LIVE COMBAT LOG <span>ROUND {combat.turn+1}</span></div>
+          <div className="pb-chronicle-title"><Zap size={13}/> LIVE COMBAT LOG <span>ROUND {displayRound}</span></div>
           <div className="pb-chronicle-messages" role="log" aria-live="off">{combat.feed.slice(-4).map((line,i)=><p key={i}>{line}</p>)}</div>
         </div>
-        <div className="pb-battle-status">
+        <div className="pb-battle-status" ref={resultRef} tabIndex={-1}>
           {combat.ended?<>
             <small>{combat.victory?"ENCOUNTER CLEARED":"ENCOUNTER FAILED"}</small>
-            <strong>{combat.victory?(combat.ancientRunId?"ANCIENT REWARDS HELD":combat.dungeonRunId?"DUNGEON FLOOR CLEARED":combat.operationId?"FIELD CARGO SECURED":"REWARDS EARNED"):"REBUILD YOUR PACK"}</strong>
-            <p>{combat.ancientRunId?(combat.victory?"Return to Ancient Hunts to collect the complete reward and record this clear.":"Your crew and equipment are safe. Entry stamina is not refunded."):combat.dungeonRunId?(combat.victory?(combat.dungeonStatus==="ready"?"Guardian defeated. Collect your full dungeon rewards from the route board.":"Surviving companions recovered 20% maximum Health. Continue from the route board."):"Retreat from the route board to collect Bones from cleared floors."):combat.victory?(combat.operationId?<>{money(combat.operationCargo?.bones||0)} Bones · 1 fossil find. Extract from Operations to collect.</>:<>{money(encounter.reward+(combat.firstClearReward?.bones||0))} Bones · {encounter.essence+(combat.firstClearReward?.essence||0)} Prime Essence{encounter.boss?" · "+(encounter.shards+(combat.firstClearReward?.shards||0))+" Shards":""}{combat.lootDrops?.length?" · "+combat.lootDrops.map(x=>gearDefinition(x.baseId)?.name).join(", "):""}</>):"Train, evolve or upgrade your dinosaurs and try again."}</p>
-            <button className="pb-continue" onClick={onContinue}>{combat.ancientRunId?"RETURN TO ANCIENT HUNTS":combat.dungeonRunId?"RETURN TO DUNGEON":combat.operationId?"RETURN TO OPERATION":combat.autoNext?"AUTO-ADVANCE STARTING…":"CONTINUE JOURNEY"} <ChevronRight size={16}/></button>
+            <h3>{combat.victory?'VICTORY':'DEFEAT'}</h3><strong>{result.title}</strong>
+            {result.reward&&<p>{money(result.reward.bones)} Bones · {result.reward.essence} Prime Essence{result.showShards?' · '+result.reward.shards+' Shards':''}{result.loot.length?' · '+result.loot.map(item=>gearDefinition(item.baseId)?.name).filter(Boolean).join(' · '):''}</p>}
+            {result.heldCargo&&<p>{money(result.heldCargo.bones)} Bones · {result.heldCargo.fossils} fossil find</p>}{result.note&&<p>{result.note}</p>}
+            <button className="pb-continue" onClick={onContinue}>{combat.ancientRunId?"RETURN TO ANCIENT HUNTS":combat.dungeonRunId?"RETURN TO DUNGEON":combat.operationId?"RETURN TO OPERATION":combat.primeTrialId||combat.primeFrontierId?"RETURN TO PRIME FORGE":combat.autoNext?"AUTO-ADVANCE STARTING…":combat.victory?"CONTINUE JOURNEY":"RETURN TO EXPEDITION"} <ChevronRight size={16}/></button>
             {combat.autoNext&&<button className="pb-stop-auto" onClick={onStopAuto}>STOP AUTO-ADVANCE</button>}
           </>:<>
             <div className="pb-status-orb"><Swords size={26}/></div>

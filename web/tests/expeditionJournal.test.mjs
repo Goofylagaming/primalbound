@@ -113,3 +113,9 @@ test('individual profile destinations are rechecked against the currently owned 
  assert.equal(resolveJournalDestination(s,{...target,individualId:'tri'},now),null);assert.equal(resolveJournalDestination(s,{...target,individualId:'ghost'},now),null);
  s.dinos.find(d=>d.id==='rex').owned=false;assert.equal(resolveJournalDestination(s,target,now),null);assert.equal(s.stage,1);
 });
+
+test('completed field records open the dedicated field log without changing the save',()=>{
+ const s=rich();s.operations.history=[{id:'field-log-proof',typeId:'survey',biomeId:biomes[0].id,cleared:3,total:3,bones:75,finishedAt:now}];
+ const before=JSON.stringify(s),record=expeditionJournal(s,now).records.find(r=>r.section==='expeditions'&&r.id==='history:field-log-proof:0');
+ assert.ok(record);assert.deepEqual(resolveJournalDestination(s,record,now),{tab:'operations',view:'history'});assert.equal(JSON.stringify(s),before);
+});

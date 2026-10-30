@@ -59,3 +59,19 @@ test('all five Frontier mechanic families survive checkpoint reloads with exact 
  }
  assert.equal(seen.size,5);assert.equal(hazard,true);assert.equal(mutation,true);
 });
+
+test('prepared turn applies once and rejects a racing or substituted checkpoint',async()=>{
+ const {prepareAscentAdvance,applyAscentAdvance}=await import('../src/primeAscentCheckpoint.js');
+ const raw=fixture(),before=structuredClone(raw),first=await prepareAscentAdvance(raw),racing=await prepareAscentAdvance(raw);
+ assert.equal(first.ok,true);assert.equal(racing.ok,true);assert.deepEqual(raw,before);
+ const applied=applyAscentAdvance(raw,first.token);assert.equal(applied.ok,true);assert.equal(applied.checkpoint.battle.turn,1);
+ assert.equal(applyAscentAdvance(applied.checkpoint,first.token).ok,false);
+ assert.equal(applyAscentAdvance(applied.checkpoint,racing.token).ok,false);
+ assert.equal(applyAscentAdvance(raw,racing.token).ok,false,'a stale review is consumed even if old data reappears');
+ assert.equal(applyAscentAdvance(raw,{}).ok,false);assert.equal(applyAscentAdvance(raw,JSON.parse(JSON.stringify(first.token))).ok,false);
+ for(const change of [x=>x.id='ascent-other',x=>x.rng++,x=>x.battle.units[0].attack++,x=>x.encounter.power++]){
+  const review=await prepareAscentAdvance(raw),changed=structuredClone(raw);change(changed);const saved=structuredClone(changed);
+  assert.equal(applyAscentAdvance(changed,review.token).ok,false);assert.deepEqual(changed,saved);
+ }
+ assert.deepEqual(raw,before);
+});

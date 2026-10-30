@@ -47,3 +47,23 @@ export async function advanceAscentCheckpoint(raw){
   return {...checked,status:checkpoint.battle.ended?(checkpoint.battle.victory?'victory':'defeat'):checkpoint.battle.turn===ASCENT_ROUND_LIMIT?'timeout':'active'};
  }catch{return {ok:false,reason:'This Ascent checkpoint could not advance. Original data must be retained.'};}
 }
+
+const pendingAdvances=new WeakMap();
+/** Tokens are ephemeral capabilities; a reload requires a new reviewed advance. */
+export async function prepareAscentAdvance(raw){
+ const before=readAscentCheckpoint(raw);if(!before.ok)return before;
+ const result=await advanceAscentCheckpoint(before.checkpoint);if(!result.ok)return result;
+ const token=Object.freeze({});
+ pendingAdvances.set(token,{before:JSON.stringify(before.checkpoint),result});
+ return {ok:true,token,status:result.status};
+}
+/** Call inside the save owner's synchronous compare-and-set transaction. */
+export function applyAscentAdvance(current,token){
+ const pending=pendingAdvances.get(token);
+ if(!pending)return {ok:false,reason:'This Ascent turn review is missing or already used.'};
+ pendingAdvances.delete(token);
+ const parsed=readAscentCheckpoint(current);
+ if(!parsed.ok)return parsed;
+ if(JSON.stringify(parsed.checkpoint)!==pending.before)return {ok:false,reason:'The Ascent encounter changed. Review its current turn again.'};
+ return {...pending.result,checkpoint:structuredClone(pending.result.checkpoint)};
+}

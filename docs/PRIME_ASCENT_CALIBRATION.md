@@ -40,7 +40,7 @@ This explains why increasing the cap alone is not a useful response to geared en
 
 ## Development direction
 
-Implement a derived Frontier preparation guide next: show the actual missing proof, relevant source/paid costs, and navigation to existing reviews. Explain current equipment, Growth and hybrid requirements clearly. Do not spend resources, equip items, claim rewards or store completion flags when using the guide.
+The private Frontier preparation guide now implements the next step: it shows the actual missing proof, relevant source/paid costs, and navigation to existing reviews. It explains equipment, Growth and hybrid requirements without spending resources, equipping items, claiming rewards or storing completion flags. See FRONTIER_PREPARATION.md for the delivered private UI and its verification.
 
 Keep optional Ascent tiers as a later deliberate gameplay addition. Before selecting values, test formation and role sensitivity, readable warning/strike presentation, multiple mechanic families and less scripted earned loadouts. Preserve existing Trial/Frontier trophies and the 200% cap. An inflated Health bar alone is not a completed challenge design.
 

@@ -36,7 +36,7 @@ The subsequent [earned challenge calibration](PRIME_ASCENT_CALIBRATION.md) studi
 2. **Optional Prime Ascent challenge tiers.** After the existing Frontier, prototype a separate ladder against genuinely earned 125–200% teams. Compare victory rate, rounds, surviving companions and telegraph exposure at each tier before choosing multipliers. Use the existing cap and make mechanics/formation matter. Keep existing Trial and Frontier clears intact; do not silently turn current progress into an unfinished higher rank.
 3. **Endgame economy review.** Measure earned balances and actual sinks before introducing more rewards or costs. The campaign audit accumulates very large balances; higher Growth alone is unlikely to create meaningful economic decisions. Any new sink needs its own acquisition and affordability study.
 
-These are proposals for a later substantial batch, not implemented or announced features. No live balance change, W42 cutover, HerbyBot announcement, Desktop publication or Notion update is part of this audit.
+The derived preparation guide is now implemented in the private follow-up (FRONTIER_PREPARATION.md). Optional Ascent and economy changes remain proposals, not delivered gameplay. No live balance change, W42 cutover, HerbyBot announcement, Desktop publication or Notion update is part of this audit.
 
 ## Reproduce
 

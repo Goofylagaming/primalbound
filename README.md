@@ -6,6 +6,7 @@
 - Music and sound settings, Mutant Set Collection and Quick Gear Guide each have one Close action. Close and Escape return to the existing pause menu.
 - The HUD and profile screen show the installed patch version. Exploration guidance returns after sound captions without displaying an obsolete milestone.
 - Save and Quit stops sound effects before closing.
+- Fixed Windows packaging so each patch uses its matching verification suite and correctly named download files.
 - The campaign save format remains unchanged, with existing local profiles and recovery history.
 
 ---

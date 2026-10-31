@@ -21,6 +21,17 @@ Created in the current ChatGPT conversation as downloadable review artifacts; **
 
 Additional artifacts: `Primalbound_Book1_Original_Cover.png`, `Primalbound_Book1_All_20_Pages_Contact_Sheet.jpg`, `Book1_QA_Report.json`, `FOURTHWALL_HIDDEN_LISTING_DRAFT.txt`, `Primalbound_Book1_Digital_Customer_Package_REVIEW.zip`, and `Primalbound_Book1_Complete_Creator_Review_Kit.zip`. The ZIPs are for review, not actual published checkout.
 
+## Fourthwall customer-delivery upload package prepared
+
+A **separate** ZIP has been assembled and verified for eventual upload to a **hidden** Fourthwall digital product:
+
+- `Primalbound_Book1_Fourthwall_Upload_Ready_Package.zip` — 20,539,576 bytes.
+- SHA-256: `18771bd1d10314b1ef3159de28d51055090ac0fd4c40e07d0e58f3f43cdcc19e`.
+- Contains a full 24-page digital PDF, a 20-page colouring-only PDF, and a printing/customer licence text file, all with buyer-friendly filenames and without the paperback proof or QA records.
+- Its PDFs were visually compared page-by-page with the review copies and have the same rendered page content.
+
+**Important:** "Upload Ready" refers to correctly packaged digital delivery files, **not** sign-off to sell. Artwork/rights review, a physical print test, hidden-listing setup and a real checkout/fulfilment test remain required. The ZIP currently exists only as a conversation-generated artifact and is not uploaded to Fourthwall or GitHub.
+
 ## Verified by the assembly script
 
 - All 24 pages in digital book are US Letter (612 × 792 pt).

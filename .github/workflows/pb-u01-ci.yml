@@ -51,6 +51,34 @@ jobs:
           if ($bytes.Length -lt 4096 -or $bytes[0] -ne 0x4d -or $bytes[1] -ne 0x5a) { throw 'Invalid launcher executable' }
           $check = Start-Process -FilePath "$PWD/build/PrimalboundLauncher.exe" -ArgumentList '--pb-u01-selfcheck' -PassThru -Wait
           if ($check.ExitCode -ne 0) { throw 'Unified launcher smoke check failed' }
+      - name: Prepare native launcher tester instructions
+        shell: pwsh
+        run: |
+          @'
+          PB-U01 UNIFIED PRIMALBOUND LAUNCHER — UNVERIFIED PRIVATE TEST
+          This preview EXE is NOT a complete game download and must not be
+          distributed to players or substituted into an automatic release.
+
+          1. Install/extract an existing verified Primalbound World M36.7 ZIP.
+          2. Keep the verified original ZIP. With the game fully closed, make
+             a backup of PrimalboundLauncher.exe in the extracted test folder.
+          3. Copy this preview PrimalboundLauncher.exe into that same folder.
+             Leave PrimalboundWorld.exe and all other files untouched.
+          4. Open the launcher, test Play Web, Back to Menu, Enter World and
+             Save and Quit. Check existing local profile progress carefully.
+          5. Restore the original launcher if anything is wrong.
+          Use the game Account UI to sign in to existing Web cloud progress;
+          browser localStorage is not shared between Chrome and WebView2.
+          The separate World save format is unchanged. Steam login and OAuth
+          still require on-device testing. Do not publish before full CI passes.
+          '@ | Set-Content -LiteralPath "build/PB-U01-PREVIEW-README.txt" -Encoding utf8
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PB-U01-Native-Launcher-Private-Preview
+          path: |
+            build/PrimalboundLauncher.exe
+            build/PB-U01-PREVIEW-README.txt
+          if-no-files-found: error
       - name: Install pinned Godot and export templates
         shell: pwsh
         run: |

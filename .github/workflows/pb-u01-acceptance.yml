@@ -64,9 +64,11 @@ jobs:
           if (-not $install) { throw 'MSVC compiler not available for disposable fixture' }
           $devcmd = Join-Path $install 'Common7\Tools\VsDevCmd.bat'
           $world = Join-Path $fixtureDir 'PrimalboundWorld.exe'
-          $compile = '"' + $devcmd + '" -arch=x64 -host_arch=x64 && cl /nologo /std:c++17 /O2 /MT tests\pb_u01_world_fixture.cpp /link /SUBSYSTEM:CONSOLE /OUT:"' + $world + '"'
+          $fixtureObj = Join-Path $fixtureDir 'pb_u01_world_fixture.obj'
+          $compile = '"' + $devcmd + '" -arch=x64 -host_arch=x64 && cl /nologo /std:c++17 /O2 /MT /Fo:"' + $fixtureObj + '" tests\pb_u01_world_fixture.cpp /link /SUBSYSTEM:CONSOLE /OUT:"' + $world + '"'
           cmd.exe /c $compile
           if ($LASTEXITCODE -ne 0 -or -not (Test-Path $world)) { throw 'World fixture build failed' }
+          if (Test-Path 'pb_u01_world_fixture.obj') { throw 'Fixture leaked a binary .obj into the Godot resource root' }
           Copy-Item -LiteralPath 'build/PrimalboundLauncher.exe' -Destination (Join-Path $fixtureDir 'PrimalboundLauncher.exe')
           Set-Content -LiteralPath (Join-Path $fixtureDir 'PB_U01_FIXTURE_ONLY.txt') -Value 'test fixture, not a playable game' -Encoding ascii
           $env:PB_U01_SMOKE_MARKER = Join-Path $fixtureDir 'world-args.txt'

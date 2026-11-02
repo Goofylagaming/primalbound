@@ -107,3 +107,20 @@ Human Windows preview smoke checklist (not proven by source tests):
 - World opens as the existing Godot game and returns to the main menu on exit.
 - The existing optional verified World updater and rollback remain available
   through Check World Updates. No progress migration is performed.
+
+## PB-U01 reliability and navigation hardening
+
+- Returning from Web to the menu and back does not refresh an active WebView2
+  session, so an unfinished browser action or expedition is not reset by the
+  launcher. Reload Web remains a deliberate action.
+- Top-level navigation stays on first-party HTTPS Primalbound and Steam OpenID
+  hosts. User-initiated links to other HTTPS sites open in the normal browser;
+  non-user-initiated redirects and unsafe schemes are blocked.
+- Third-party popups cannot silently navigate the embedded web session. Normal
+  first-party and Steam sign-in popups use WebView2's default handling.
+- Web navigation failures show a recoverable error with reload/browser options.
+  Cancelled navigation does not falsely report a network outage.
+- Unexpected World process exits return the launcher and display a warning.
+- The native Windows no-UI selfcheck covers first-party domain spoofing,
+  userinfo URLs, HTTP and local file URLs. Steam OpenID remains subject to a
+  human Windows authentication smoke before public release.

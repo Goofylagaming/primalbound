@@ -14,6 +14,7 @@
 #include <string>
 #include <thread>
 #include <cwchar>
+#include <cwctype>
 
 using Microsoft::WRL::Callback;
 using Microsoft::WRL::ComPtr;
@@ -39,6 +40,7 @@ struct App {
     Mode mode = Mode::Menu;
     bool loadingWeb = false;
     bool webError = false;
+    bool webHasNavigated = false;
     bool worldRunning = false;
     std::wstring webMessage;
     ComPtr<ICoreWebView2Controller> controller;
@@ -59,6 +61,28 @@ bool FileExists(const std::wstring& path) {
     if (path.empty()) return false;
     const DWORD attrs = GetFileAttributesW(path.c_str());
     return attrs != INVALID_FILE_ATTRIBUTES && !(attrs & FILE_ATTRIBUTE_DIRECTORY);
+}
+
+std::wstring SafeHttpsHost(const std::wstring& uri) {
+    std::wstring url = uri;
+    std::transform(url.begin(), url.end(), url.begin(),
+        [](wchar_t ch) { return static_cast<wchar_t>(towlower(ch)); });
+    if (url.size() <= 8 || url.compare(0, 8, L"https://") != 0) return L"";
+    const size_t end = url.find_first_of(L"/?#", 8);
+    const std::wstring host = url.substr(8, end == std::wstring::npos ?
+        std::wstring::npos : end - 8);
+    if (host.empty() || host.find_first_of(L"@: \\") != std::wstring::npos)
+        return L"";
+    return host;
+}
+
+bool IsTrustedWebUrl(const std::wstring& url) {
+    if (url == L"about:blank") return true;
+    const std::wstring host = SafeHttpsHost(url);
+    return host == L"primalboundgame.com" ||
+           host == L"www.primalboundgame.com" ||
+           host == L"steamcommunity.com" ||
+           host == L"login.steampowered.com";
 }
 
 bool StartWorldProcess(const wchar_t* arguments, PROCESS_INFORMATION& process) {
@@ -110,10 +134,11 @@ void Layout() {
     const int h = area.bottom - area.top;
     const int buttonWidth = std::min(440, std::max(280, w - 72));
     const int x = (w - buttonWidth) / 2;
+    const int startY = std::min(258, std::max(208, h - 410));
     const bool menu = app.mode == Mode::Menu;
     HWND primary[] = {app.playWeb, app.playWorld, app.updates, app.notes, app.quit};
     for (int i = 0; i < 5; ++i) {
-        MoveWindow(primary[i], x, 258 + i * 59, buttonWidth, 49, TRUE);
+        MoveWindow(primary[i], x, startY + i * 59, buttonWidth, 49, TRUE);
         ShowWindow(primary[i], menu ? SW_SHOW : SW_HIDE);
     }
     HWND toolbar[] = {app.back, app.refresh, app.browser};
@@ -151,6 +176,7 @@ void SetWebFailure(const wchar_t* reason) {
     app.loadingWeb = false;
     app.webError = true;
     app.webMessage = reason;
+    if (app.controller) app.controller->put_IsVisible(FALSE);
     InvalidateRect(app.window, nullptr, TRUE);
 }
 
@@ -158,9 +184,18 @@ void ShowWeb() {
     app.mode = Mode::Web;
     Layout();
     if (app.webview && app.controller) {
-        app.webError = false;
+        // Keep the Web session and unsaved in-browser actions intact on return.
         app.controller->put_IsVisible(TRUE);
-        app.webview->Navigate(kWebGameUrl);
+        if (!app.webHasNavigated) {
+            app.webHasNavigated = true;
+            app.loadingWeb = true;
+            if (FAILED(app.webview->Navigate(kWebGameUrl)))
+                SetWebFailure(L"Web could not start. Use the browser fallback.");
+        } else if (app.webError) {
+            app.loadingWeb = true;
+            if (FAILED(app.webview->Reload()))
+                SetWebFailure(L"Web could not reload. Use the browser fallback.");
+        }
         return;
     }
     if (app.loadingWeb) return;
@@ -215,11 +250,74 @@ void ShowWeb() {
                                     && settings) {
                                 settings->put_AreDevToolsEnabled(FALSE);
                             }
+                            // No privileged native-to-JavaScript bridge is provided.
+                            // Only the game and Steam OpenID are embedded; outbound
+                            // user-initiated HTTPS links use the regular browser.
+                            EventRegistrationToken navigationToken{};
+                            app.webview->add_NavigationStarting(
+                                Callback<ICoreWebView2NavigationStartingEventHandler>(
+                                    [](ICoreWebView2*, ICoreWebView2NavigationStartingEventArgs* args) -> HRESULT {
+                                        LPWSTR raw = nullptr;
+                                        if (FAILED(args->get_Uri(&raw))) return S_OK;
+                                        const std::wstring destination = raw ? raw : L"";
+                                        if (raw) CoTaskMemFree(raw);
+                                        if (!IsTrustedWebUrl(destination)) {
+                                            args->put_Cancel(TRUE);
+                                            BOOL userInitiated = FALSE;
+                                            args->get_IsUserInitiated(&userInitiated);
+                                            if (userInitiated && !SafeHttpsHost(destination).empty())
+                                                OpenExternal(destination.c_str());
+                                        }
+                                        return S_OK;
+                                    }).Get(), &navigationToken);
+
+                            EventRegistrationToken popupToken{};
+                            app.webview->add_NewWindowRequested(
+                                Callback<ICoreWebView2NewWindowRequestedEventHandler>(
+                                    [](ICoreWebView2*, ICoreWebView2NewWindowRequestedEventArgs* args) -> HRESULT {
+                                        LPWSTR raw = nullptr;
+                                        if (FAILED(args->get_Uri(&raw))) return S_OK;
+                                        const std::wstring destination = raw ? raw : L"";
+                                        if (raw) CoTaskMemFree(raw);
+                                        if (IsTrustedWebUrl(destination)) return S_OK;
+                                        args->put_Handled(TRUE);
+                                        BOOL userInitiated = FALSE;
+                                        args->get_IsUserInitiated(&userInitiated);
+                                        if (userInitiated && !SafeHttpsHost(destination).empty())
+                                            OpenExternal(destination.c_str());
+                                        return S_OK;
+                                    }).Get(), &popupToken);
+
+                            EventRegistrationToken completedToken{};
+                            app.webview->add_NavigationCompleted(
+                                Callback<ICoreWebView2NavigationCompletedEventHandler>(
+                                    [](ICoreWebView2*, ICoreWebView2NavigationCompletedEventArgs* args) -> HRESULT {
+                                        BOOL success = FALSE;
+                                        args->get_IsSuccess(&success);
+                                        if (!success) {
+                                            COREWEBVIEW2_WEB_ERROR_STATUS status =
+                                                COREWEBVIEW2_WEB_ERROR_STATUS_UNKNOWN;
+                                            args->get_WebErrorStatus(&status);
+                                            if (status != COREWEBVIEW2_WEB_ERROR_STATUS_OPERATION_CANCELED)
+                                                SetWebFailure(L"Primalbound Web could not load. Check your connection, reload, or open the game in your browser.");
+                                        } else {
+                                            app.loadingWeb = false;
+                                            app.webError = false;
+                                            app.webMessage.clear();
+                                            if (app.controller && app.mode == Mode::Web)
+                                                app.controller->put_IsVisible(TRUE);
+                                            InvalidateRect(app.window, nullptr, TRUE);
+                                        }
+                                        return S_OK;
+                                    }).Get(), &completedToken);
                             app.webError = false;
                             app.webMessage.clear();
                             Layout();
                             if (app.mode == Mode::Web) {
-                                app.webview->Navigate(kWebGameUrl);
+                                app.webHasNavigated = true;
+                                app.loadingWeb = true;
+                                if (FAILED(app.webview->Navigate(kWebGameUrl)))
+                                    SetWebFailure(L"Could not start Primalbound Web.");
                             }
                             return S_OK;
                         }).Get());
@@ -242,9 +340,11 @@ void StartWorld() {
     const HWND window = app.window;
     const HANDLE handle = process.hProcess;
     std::thread([window, handle] {
-        WaitForSingleObject(handle, INFINITE);
+        const DWORD waitResult = WaitForSingleObject(handle, INFINITE);
+        DWORD exitCode = 1;
+        if (waitResult == WAIT_OBJECT_0) GetExitCodeProcess(handle, &exitCode);
         CloseHandle(handle);
-        PostMessageW(window, kWorldReturned, 0, 0);
+        PostMessageW(window, kWorldReturned, static_cast<WPARAM>(exitCode), 0);
     }).detach();
 }
 
@@ -352,8 +452,13 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT message, WPARAM wp, LPARAM lp) {
         case ID_QUIT: DestroyWindow(hwnd); break;
         case ID_BACK: ReturnToMenu(); break;
         case ID_REFRESH:
-            if (app.webview) app.webview->Reload();
-            else ShowWeb();
+            if (app.webview) {
+                app.loadingWeb = true;
+                app.webError = false;
+                if (app.controller) app.controller->put_IsVisible(TRUE);
+                if (FAILED(app.webview->Reload()))
+                    SetWebFailure(L"Web could not reload. Use Open in Browser.");
+            } else ShowWeb();
             break;
         case ID_BROWSER: OpenExternal(kWebGameUrl); break;
         }
@@ -365,6 +470,9 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT message, WPARAM wp, LPARAM lp) {
         ShowWindow(hwnd, SW_RESTORE);
         SetForegroundWindow(hwnd);
         Layout();
+        if (wp != 0) MessageBoxW(hwnd,
+            L"World exited unexpectedly. Its existing save files have not been modified by the launcher.",
+            L"Primalbound World", MB_OK | MB_ICONWARNING);
         return 0;
     case WM_GETMINMAXINFO: {
         auto* minmax = reinterpret_cast<MINMAXINFO*>(lp);
@@ -389,8 +497,14 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT message, WPARAM wp, LPARAM lp) {
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR arguments, int show) {
     // CI-compatible dependency-independent smoke: no UI or account/network call.
     if (arguments && wcscmp(arguments, L"--pb-u01-selfcheck") == 0) {
-        return (wcsncmp(kWebGameUrl, L"https://", 8) == 0 &&
-                wcsncmp(kNotesUrl, L"https://", 8) == 0) ? 0 : 1;
+        return (IsTrustedWebUrl(kWebGameUrl) &&
+                IsTrustedWebUrl(L"https://www.primalboundgame.com/web/") &&
+                IsTrustedWebUrl(L"https://steamcommunity.com/openid/login") &&
+                !IsTrustedWebUrl(L"https://primalboundgame.com.evil.test/web/") &&
+                !IsTrustedWebUrl(L"https://evil.test@primalboundgame.com/web/") &&
+                !IsTrustedWebUrl(L"http://primalboundgame.com/web/") &&
+                !IsTrustedWebUrl(L"file:///C:/secrets.txt") &&
+                !SafeHttpsHost(kNotesUrl).empty()) ? 0 : 1;
     }
     const HRESULT com = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     if (FAILED(com)) {

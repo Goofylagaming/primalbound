@@ -39,6 +39,19 @@ class UnifiedLauncherContract(unittest.TestCase):
         self.assertIn("validate_zip(", UPDATER)
         self.assertIn('OS.get_cmdline_user_args().has("--play")', BOOTSTRAP)
 
+    def test_safe_web_navigation_and_resume(self):
+        for marker in ("IsTrustedWebUrl", "SafeHttpsHost", "add_NavigationStarting(",
+                       "add_NewWindowRequested(", "add_NavigationCompleted(",
+                       "get_IsUserInitiated(", "COREWEBVIEW2_WEB_ERROR_STATUS_OPERATION_CANCELED",
+                       "webHasNavigated", "primalboundgame.com.evil.test",
+                       "file:///C:/secrets.txt"):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, NATIVE)
+        show = NATIVE.split("void ShowWeb()", 1)[1].split("void StartWorld()", 1)[0]
+        self.assertIn("if (!app.webHasNavigated)", show)
+        self.assertNotIn("app.webview->Navigate(kWebGameUrl);", show)
+        self.assertIn("GetExitCodeProcess(handle, &exitCode)", NATIVE)
+
     def test_release_notes_and_runtime_fallback(self):
         self.assertIn("primalbound-downloads/releases/latest", NATIVE)
         self.assertIn("OPEN IN BROWSER", NATIVE)

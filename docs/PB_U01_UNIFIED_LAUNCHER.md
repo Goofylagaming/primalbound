@@ -124,3 +124,27 @@ Human Windows preview smoke checklist (not proven by source tests):
 - The native Windows no-UI selfcheck covers first-party domain spoofing,
   userinfo URLs, HTTP and local file URLs. Steam OpenID remains subject to a
   human Windows authentication smoke before public release.
+
+## Actual playable Web entrypoint (W42) — November 2, 2026
+
+A read-only review found the current branded static website builds a marketing
+gateway under https://primalboundgame.com/web/, with a Continue button
+targeting that same /web/ address. This path cannot be assumed to host
+the React/Vite game without an unverified Cloudflare path proxy.
+
+The active Render deployment of the W42 game and same-origin account API is
+https://primalbound-cloud-preview.onrender.com/, deployed successfully from
+commit b4254da2a8fc229523c60751a60d05fc60c4ba74. PB-U01 now opens
+that game origin directly so Play Web is not trapped in the brand gateway.
+Web browser storage remains isolated inside the WebView2 profile, so existing
+players must sign in to the same game account to retrieve available cloud
+progress. **No automatic cross-origin storage migration or cloud-save copy.**
+
+Do not switch the launcher to the branded /web/ route until that route is
+demonstrably serving the game itself with the correct API, cookies and account
+recovery, and a real Windows WebView2 integration test passes.
+
+As of this review, the latest publicly published World download remains
+M36.6. M36.7 is still a private Godot development branch; the standalone
+native-preview testing instructions should use a separate backed-up copy of
+the current verified M36.6 distribution.

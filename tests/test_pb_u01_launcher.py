@@ -17,7 +17,7 @@ class UnifiedLauncherContract(unittest.TestCase):
                 self.assertIn(marker, NATIVE)
 
     def test_embedded_https_game_and_persistent_profile(self):
-        self.assertIn('L"https://primalboundgame.com/web/"', NATIVE)
+        self.assertIn('L"https://primalbound-cloud-preview.onrender.com/"', NATIVE)
         self.assertIn("CreateCoreWebView2EnvironmentWithOptions(", NATIVE)
         self.assertIn("CreateCoreWebView2Controller(", NATIVE)
         self.assertIn("PrimalboundWebView2", NATIVE)
@@ -43,7 +43,7 @@ class UnifiedLauncherContract(unittest.TestCase):
         for marker in ("IsTrustedWebUrl", "SafeHttpsHost", "add_NavigationStarting(",
                        "add_NewWindowRequested(", "add_NavigationCompleted(",
                        "get_IsUserInitiated(", "COREWEBVIEW2_WEB_ERROR_STATUS_OPERATION_CANCELED",
-                       "webHasNavigated", "primalboundgame.com.evil.test",
+                       "webHasNavigated", "primalboundgame.com.evil.test", "primalbound-cloud-preview.onrender.com.evil.test",
                        "file:///C:/secrets.txt"):
             with self.subTest(marker=marker):
                 self.assertIn(marker, NATIVE)

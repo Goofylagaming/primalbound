@@ -21,7 +21,10 @@ using Microsoft::WRL::ComPtr;
 
 namespace {
 constexpr wchar_t kWindowClass[] = L"PrimalboundUnifiedLauncher";
-constexpr wchar_t kWebGameUrl[] = L"https://primalboundgame.com/web/";
+// The branded /web/ path is currently a gateway page, not the React game.
+// Use the verified W42 cloud-hosted gameplay origin until the branded
+// route serves the same game and same-origin account API.
+constexpr wchar_t kWebGameUrl[] = L"https://primalbound-cloud-preview.onrender.com/";
 constexpr wchar_t kNotesUrl[] =
     L"https://github.com/Goofylagaming/primalbound-downloads/releases/latest";
 constexpr UINT kWorldReturned = WM_APP + 1;
@@ -79,7 +82,8 @@ std::wstring SafeHttpsHost(const std::wstring& uri) {
 bool IsTrustedWebUrl(const std::wstring& url) {
     if (url == L"about:blank") return true;
     const std::wstring host = SafeHttpsHost(url);
-    return host == L"primalboundgame.com" ||
+    return host == L"primalbound-cloud-preview.onrender.com" ||
+           host == L"primalboundgame.com" ||
            host == L"www.primalboundgame.com" ||
            host == L"steamcommunity.com" ||
            host == L"login.steampowered.com";
@@ -499,6 +503,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR arguments, int show) {
     if (arguments && wcscmp(arguments, L"--pb-u01-selfcheck") == 0) {
         return (IsTrustedWebUrl(kWebGameUrl) &&
                 IsTrustedWebUrl(L"https://www.primalboundgame.com/web/") &&
+                !IsTrustedWebUrl(L"https://primalbound-cloud-preview.onrender.com.evil.test/") &&
                 IsTrustedWebUrl(L"https://steamcommunity.com/openid/login") &&
                 !IsTrustedWebUrl(L"https://primalboundgame.com.evil.test/web/") &&
                 !IsTrustedWebUrl(L"https://evil.test@primalboundgame.com/web/") &&

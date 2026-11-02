@@ -498,6 +498,52 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT message, WPARAM wp, LPARAM lp) {
 }
 }  // namespace
 
+
+bool RunIsolatedWindowSmoke(HWND window) {
+    // Never run this against a real World installation: the private CI
+    // fixture must be present beside the launcher and uses disposable files.
+    const std::wstring world = WorldPath();
+    if (world.empty()) return false;
+    const size_t slash = world.find_last_of(L"\\/");
+    if (slash == std::wstring::npos) return false;
+    const std::wstring sentinel =
+        world.substr(0, slash + 1) + L"PB_U01_FIXTURE_ONLY.txt";
+    if (!FileExists(sentinel) || !FileExists(world)) return false;
+    if (!app.playWeb || !app.playWorld || !app.updates ||
+        !app.notes || !app.quit || !app.back || !app.refresh || !app.browser)
+        return false;
+
+    // Exercise the actual layout and show/hide logic without touching the
+    // real Web session or requesting credentials over the network.
+    Layout();
+    if (!IsWindowVisible(app.playWeb) || !IsWindowVisible(app.playWorld) ||
+        IsWindowVisible(app.back)) return false;
+    app.mode = Mode::Web;
+    Layout();
+    if (!IsWindowVisible(app.back) || !IsWindowVisible(app.refresh) ||
+        !IsWindowVisible(app.browser) || IsWindowVisible(app.playWorld))
+        return false;
+    ReturnToMenu();
+    if (!IsWindowVisible(app.playWeb) || IsWindowVisible(app.back))
+        return false;
+
+    // A purpose-built no-save fixture named PrimalboundWorld.exe is invoked
+    // through exactly the production CreateProcess/WaitForSingleObject path.
+    StartWorld();
+    if (!app.worldRunning || app.mode != Mode::World) return false;
+    const ULONGLONG deadline = GetTickCount64() + 12000;
+    while (app.worldRunning && GetTickCount64() < deadline) {
+        MSG message{};
+        while (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE)) {
+            TranslateMessage(&message);
+            DispatchMessageW(&message);
+        }
+        Sleep(20);
+    }
+    return !app.worldRunning && app.mode == Mode::Menu &&
+           IsWindowVisible(window) && IsWindowVisible(app.playWeb);
+}
+
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR arguments, int show) {
     // CI-compatible dependency-independent smoke: no UI or account/network call.
     if (arguments && wcscmp(arguments, L"--pb-u01-selfcheck") == 0) {
@@ -537,6 +583,15 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR arguments, int show) {
     }
     ShowWindow(window, show == SW_HIDE ? SW_SHOWNORMAL : show);
     UpdateWindow(window);
+    // Separate isolated Windows UI check. It requires a disposable World
+    // executable and a sentinel in the same temporary folder, and performs
+    // no Web navigation or player-save operation.
+    if (arguments && wcscmp(arguments, L"--pb-u01-ui-selfcheck") == 0) {
+        const bool success = RunIsolatedWindowSmoke(window);
+        DestroyWindow(window);
+        CoUninitialize();
+        return success ? 0 : 6;
+    }
     MSG msg{};
     while (GetMessageW(&msg, nullptr, 0, 0) > 0) {
         TranslateMessage(&msg);

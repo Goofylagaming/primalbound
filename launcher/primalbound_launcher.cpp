@@ -4,6 +4,7 @@
 // can retain their strict flat-file allowlist and rollback behaviour.
 #define UNICODE
 #define _UNICODE
+#define NOMINMAX
 #include <windows.h>
 #include <shellapi.h>
 #include <shlobj.h>

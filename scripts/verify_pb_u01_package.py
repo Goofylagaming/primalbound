@@ -134,6 +134,8 @@ def verify_reports(report_dir: Path, commit: str, archive: dict) -> dict:
         raise GateFailure("Packaged executable hashes disagree with the test manifests.")
     if manifest.get("godot") != "4.7.2.stable":
         raise GateFailure("Unexpected Godot export version.")
+    if manifest.get("artifacts", {}).get("PrimalboundWorld-Windows-M36-7.zip") != archive["archive_sha256"]:
+        raise GateFailure("Full archive SHA-256 differs from the exact-commit package manifest.")
     return {"source_suites": len(modes), "windows_suites": len(modes),
             "baseline": manifest["baseline"], "godot": manifest["godot"]}
 

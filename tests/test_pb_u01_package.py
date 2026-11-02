@@ -58,6 +58,7 @@ def make_reports(directory: Path, archive: dict) -> None:
         "source_suites": 3, "windows_suites": 3, "godot": "4.7.2.stable",
         "exe_sha256": archive["world_sha256"],
         "launcher_sha256": archive["launcher_sha256"],
+        "artifacts": {"PrimalboundWorld-Windows-M36-7.zip": archive["archive_sha256"]},
     }
     for name, value in (
         ("source/verification.json", source),
@@ -120,6 +121,17 @@ class PackageGateTests(unittest.TestCase):
         data["windows_suites"] = 0
         (reports / "M36-7-manifest.json").write_text(json.dumps(data), "utf-8")
         with self.assertRaisesRegex(GateFailure, "suites"):
+            verify_reports(reports, COMMIT, archive)
+
+    def test_whole_zip_hash_mismatch_is_rejected(self):
+        archive = verify_zip(self.path, COMMIT)
+        reports = Path(self.temp.name) / "reports"
+        make_reports(reports, archive)
+        manifest_path = reports / "M36-7-manifest.json"
+        manifest = json.loads(manifest_path.read_text("utf-8"))
+        manifest["artifacts"]["PrimalboundWorld-Windows-M36-7.zip"] = "f" * 64
+        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+        with self.assertRaisesRegex(GateFailure, "Full archive SHA-256"):
             verify_reports(reports, COMMIT, archive)
 
     def test_isolated_world_handoff_required(self):

@@ -46,6 +46,7 @@ struct App {
     bool webHasNavigated = false;
     bool worldRunning = false;
     std::wstring webMessage;
+    bool updatedOnLaunch = false;
     ComPtr<ICoreWebView2Controller> controller;
     ComPtr<ICoreWebView2> webview;
 } app;
@@ -399,6 +400,12 @@ void DrawTitle(HWND hwnd) {
         SetTextColor(dc, RGB(181, 198, 195));
         DrawTextW(dc, L"One launcher  |  Two ways to play", -1,
                   &subtitle, DT_CENTER | DT_SINGLELINE);
+        if (app.updatedOnLaunch) {
+            RECT updateNotice{20, area.bottom - 119, area.right - 20, area.bottom - 89};
+            SetTextColor(dc, RGB(195, 229, 154));
+            DrawTextW(dc, L"Update installed. Choose a game mode to continue.",
+                      -1, &updateNotice, DT_CENTER | DT_SINGLELINE);
+        }
         RECT footer{0, area.bottom - 76, area.right, area.bottom - 24};
         DrawTextW(dc, L"World plays locally  |  Web requires an internet connection\nExisting saves and the optional updater remain separate.",
                   -1, &footer, DT_CENTER | DT_WORDBREAK);
@@ -581,6 +588,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR arguments, int show) {
         CoUninitialize();
         return 1;
     }
+    app.updatedOnLaunch = arguments && wcscmp(arguments, L"--updated") == 0;
     ShowWindow(window, show == SW_HIDE ? SW_SHOWNORMAL : show);
     UpdateWindow(window);
     // Separate isolated Windows UI check. It requires a disposable World

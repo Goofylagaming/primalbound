@@ -52,6 +52,14 @@ class UnifiedLauncherContract(unittest.TestCase):
         self.assertNotIn("app.webview->Navigate(kWebGameUrl);", show)
         self.assertIn("GetExitCodeProcess(handle, &exitCode)", NATIVE)
 
+    def test_updater_returns_to_unified_menu_after_success(self):
+        self.assertIn('updatedOnLaunch', NATIVE)
+        self.assertIn('L"--updated"', NATIVE)
+        self.assertIn("Update installed. Choose a game mode to continue.", NATIVE)
+        self.assertIn("PrimalboundLauncher.exe') -ArgumentList '--updated'", UPDATER)
+        self.assertNotIn("PrimalboundWorld.exe') -ArgumentList '--play','--updated'", UPDATER)
+        self.assertIn("PrimalboundWorld.exe') -ArgumentList '--launcher','--update-failed'", UPDATER)
+
     def test_release_notes_and_runtime_fallback(self):
         self.assertIn("primalbound-downloads/releases/latest", NATIVE)
         self.assertIn("OPEN IN BROWSER", NATIVE)

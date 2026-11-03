@@ -93,11 +93,16 @@ def verify_zip(path: Path, expected_commit: str) -> dict:
     if "PRIMALBOUND WORLD M36.7" not in readme or "PB-U01 Windows launcher preview" not in readme:
         raise GateFailure("Packaged README must include the exact World and unified-menu patch notes.")
     result_text = values["TEST_RESULTS.txt"].decode("utf-8")
-    if f"Commit {expected_commit}" not in result_text or \
-            "Source and packaged Windows verification passed." not in result_text:
-        raise GateFailure("Packaged test results do not describe this exact verified build.")
-    if "pending" in result_text.lower() or re.search(r"(^|\n)FAIL:", result_text):
-        raise GateFailure("Packaged test results are unfinished or failed.")
+    result_lines = result_text.splitlines()
+    # Check the exact release-status header, not arbitrary gameplay results.
+    # Valid summaries describe "pending" crafting, recovery or expedition jobs.
+    if result_lines[:2] != [
+        f"Commit {expected_commit}",
+        "Source and packaged Windows verification passed.",
+    ]:
+        raise GateFailure("Packaged test results must have the exact completed release header.")
+    if any(line.startswith(("FAIL:", "SCRIPT ERROR:")) for line in result_lines[2:]):
+        raise GateFailure("Packaged test results contain a failed test.")
     return {
         "commit": expected_commit,
         "archive_sha256": sha256(path.read_bytes()),

@@ -148,3 +148,19 @@ As of this review, the latest publicly published World download remains
 M36.6. M36.7 is still a private Godot development branch; the standalone
 native-preview testing instructions should use a separate backed-up copy of
 the current verified M36.6 distribution.
+
+## PB-U01 release-gate continuation — 3 November 2026
+
+- The new private automated gate accepts the exact **completed** report header
+  (commit and successful source/packaged status); it does not reject unrelated
+  gameplay summaries that mention pending jobs.
+- Added negative tests for incomplete headers that include misleading pass
+  phrases later in the report, explicit failed results and benign pending
+  crafting descriptions.
+- On a **successful** SHA-256 verified standalone Windows update, the
+  post-exit helper starts the installed unified launcher with --updated, and
+  the menu shows a success notice. This preserves the Web/World selection
+  instead of opening World directly. The prior verified rollback/recovery
+  path remains intact and no player-save files are touched.
+- This is not a production update; actual Windows upgrade/rollback, WebView2
+  login and profile persistence remain required manual release gates.

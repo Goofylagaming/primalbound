@@ -113,6 +113,38 @@ class PackageGateTests(unittest.TestCase):
         with self.assertRaisesRegex(GateFailure, "test results"):
             verify_zip(self.path, COMMIT)
 
+    def test_valid_summary_mentions_pending_gameplay_without_rejecting_release(self):
+        modified = dict(self.files)
+        modified["TEST_RESULTS.txt"] = (
+            f"Commit {COMMIT}\n"
+            "Source and packaged Windows verification passed.\n"
+            "[Primalbound World] PASS: pending crafting jobs retained after save\n"
+        ).encode()
+        make_zip(self.path, modified)
+        self.assertEqual(verify_zip(self.path, COMMIT)["commit"], COMMIT)
+
+    def test_incomplete_release_header_is_rejected_even_with_pass_phrase_later(self):
+        modified = dict(self.files)
+        modified["TEST_RESULTS.txt"] = (
+            f"Commit {COMMIT}\n"
+            "Source verification passed; packaged Windows verification pending.\n"
+            "Source and packaged Windows verification passed.\n"
+        ).encode()
+        make_zip(self.path, modified)
+        with self.assertRaisesRegex(GateFailure, "exact completed"):
+            verify_zip(self.path, COMMIT)
+
+    def test_failed_summary_is_rejected(self):
+        modified = dict(self.files)
+        modified["TEST_RESULTS.txt"] = (
+            f"Commit {COMMIT}\n"
+            "Source and packaged Windows verification passed.\n"
+            "FAIL: save regression detected\n"
+        ).encode()
+        make_zip(self.path, modified)
+        with self.assertRaisesRegex(GateFailure, "failed test"):
+            verify_zip(self.path, COMMIT)
+
     def test_report_tampering_is_rejected(self):
         archive = verify_zip(self.path, COMMIT)
         reports = Path(self.temp.name) / "reports"

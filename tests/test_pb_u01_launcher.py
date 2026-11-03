@@ -52,6 +52,15 @@ class UnifiedLauncherContract(unittest.TestCase):
         self.assertNotIn("app.webview->Navigate(kWebGameUrl);", show)
         self.assertIn("GetExitCodeProcess(handle, &exitCode)", NATIVE)
 
+    def test_missing_webview2_runtime_has_safe_recovery_controls(self):
+        self.assertIn("GET WEBVIEW2 RUNTIME", NATIVE)
+        self.assertIn("developer.microsoft.com/en-us/microsoft-edge/webview2/", NATIVE)
+        self.assertIn("ID_WEBVIEW_RUNTIME: OpenExternal(kWebView2RuntimeUrl)", NATIVE)
+        self.assertIn("app.webError && app.webRuntimeMissing", NATIVE)
+        self.assertIn("app.mode == Mode::Web && !app.webError", NATIVE)
+        self.assertIn("if (!IsWindowVisible(app.runtimeSetup)) return false;", NATIVE)
+        self.assertIn("if (IsWindowVisible(app.runtimeSetup)) return false;", NATIVE)
+
     def test_updater_returns_to_unified_menu_after_success(self):
         self.assertIn('updatedOnLaunch', NATIVE)
         self.assertIn('L"--updated"', NATIVE)

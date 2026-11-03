@@ -164,3 +164,15 @@ the current verified M36.6 distribution.
   path remains intact and no player-save files are touched.
 - This is not a production update; actual Windows upgrade/rollback, WebView2
   login and profile persistence remain required manual release gates.
+
+## Embedded browser dependency gate — 3 November 2026
+
+- The Windows launcher now keeps failed WebView2 content hidden across resize
+  events, allowing the retry/return-to-menu message to remain visible.
+- When Microsoft Edge WebView2 Runtime is absent, the game offers an explicit
+  **Get WebView2 Runtime** button that opens Microsoft's official download
+  page; there is no automatic download or installation.
+- Existing **Open in Browser** remains an alternative for offline/error cases.
+- Added source assertions and isolated native UI smoke checks covering the
+  missing-runtime button's visibility and removal after recovery. A real
+  missing-runtime machine test is still required before publication.

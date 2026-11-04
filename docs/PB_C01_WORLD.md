@@ -1,0 +1,3 @@
+# PB-C01 World — private Carnotaurus candidate
+
+WorldSpeciesEnemy now optionally loads the provenance-reviewed Carnotaurus GLB when it is packaged by the pinned vendor pipeline. Existing procedural wildlife remains the fallback if the asset is absent/unloadable. No gameplay, collision, damage, growth, coin or save-schema changes. This is a **static visual prototype**: rigging/animation and skin materials require an independent, licensed asset pass before public release. The extracted Rex and The Isle textures are not included. Credits: CARNOTAURUS DİNOSAUR by Cenker Turhan, CC BY 4.0, web preparation by Prehistoric Animal Museum. See `docs/PB_C01_ASSET_REGISTER.md`.

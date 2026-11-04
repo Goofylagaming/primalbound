@@ -11,3 +11,15 @@ test("PB-C01 only includes attributed Carnotaurus preview",()=>{
  assert.match(source,/import\("three"\)/);assert.match(source,/GLTFLoader/);
  assert.match(source,/Close 3D/);assert.match(source,/dispose/);
 });
+
+test("PB-C02 exposes only licensed Triceratops and Allosaurus",()=>{
+ for(const [id,creator] of [["tri","wojciechmiedziocha"],["allo","FunkoDrunko"]]){
+  const model=modelPreviewForSpecies(id);
+  assert.equal(model?.credit.creator,creator);
+  assert.equal(model?.credit.license,"CC BY 4.0");
+  assert.match(model?.url,/^\/creatures\/[a-z]+\/model\.glb$/);
+ }
+ assert.equal(modelPreviewForSpecies("rex"),null);
+ const codex=fs.readFileSync(new URL("../src/CreatureCodex.jsx",import.meta.url),"utf8");
+ assert.match(codex,/\["carno","tri","allo"\]/);
+});

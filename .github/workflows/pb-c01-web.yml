@@ -27,7 +27,8 @@ jobs:
           npx --yes @gltf-transform/cli@4.2.1 copy build/creature-candidates/carnotaurus-source.glb build/creature-candidates/carnotaurus-decoded.glb
           npx --yes @gltf-transform/cli@4.2.1 weld build/creature-candidates/carnotaurus-decoded.glb build/creature-candidates/carnotaurus-weld.glb
           npx --yes @gltf-transform/cli@4.2.1 simplify build/creature-candidates/carnotaurus-weld.glb build/creature-candidates/carnotaurus-optimized.glb --ratio 0.4 --error 0.08
-          python scripts/creatures/vendor_carnotaurus.py --target web --finalize build/creature-candidates/carnotaurus-optimized.glb
+          npx --yes @gltf-transform/cli@4.2.1 dequantize build/creature-candidates/carnotaurus-optimized.glb build/creature-candidates/carnotaurus-compatible.glb
+          python scripts/creatures/vendor_carnotaurus.py --target web --finalize build/creature-candidates/carnotaurus-compatible.glb
       - name: Check downloaded asset and developer tests
         run: |
           python -m py_compile scripts/creatures/vendor_carnotaurus.py

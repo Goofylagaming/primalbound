@@ -42,14 +42,14 @@ func _ready() -> void:
 var pb_c01_model: Node3D = null
 
 func _attach_candidate_creature_mesh() -> void:
-	if species_id != "carnotaurus" or not is_instance_valid(visual):
+	if PB_CreatureAssets.model_path(species_id).is_empty() or not is_instance_valid(visual):
 		return
 	var path := PB_CreatureAssets.model_path(species_id)
 	if path.is_empty() or not ResourceLoader.exists(path):
 		return
 	var packed := load(path) as PackedScene
 	if packed == null:
-		push_warning("PB-C01 Carnotaurus model could not be imported; procedural fallback active.")
+		push_warning("PB-C02 optional species model could not be imported; procedural fallback active: " + species_id)
 		return
 	var candidate := packed.instantiate() as Node3D
 	if candidate == null:
@@ -69,7 +69,7 @@ func _attach_candidate_creature_mesh() -> void:
 		return
 	# Adult, companion and hatchling visual sizing will use the same stable
 	# species ID. This initial World encounter is a static visual prototype.
-	candidate.name = "PBC01Carnotaurus"
+	candidate.name = "PBLicensedCreature_" + species_id
 	candidate.scale = Vector3.ONE * clampf(2.8 / max_dimension, 0.01, 1.6)
 	candidate.rotation.y = PI
 	visual.add_child(candidate)

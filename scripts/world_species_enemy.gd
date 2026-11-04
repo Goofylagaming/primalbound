@@ -63,7 +63,7 @@ func _attach_candidate_creature_mesh() -> void:
 		var mesh_piece := piece as MeshInstance3D
 		if mesh_piece != null and mesh_piece.mesh != null:
 			var box := mesh_piece.get_aabb()
-			max_dimension = maxf(max_dimension, box.size.x, box.size.y, box.size.z)
+			max_dimension = maxf(max_dimension, maxf(box.size.x, maxf(box.size.y, box.size.z)))
 	if max_dimension <= 0.001:
 		candidate.free()
 		return

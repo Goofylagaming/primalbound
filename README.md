@@ -1,5 +1,7 @@
 # Primalbound World M36.7
 
+- PB-C02 private visual candidate (not released): optional credited Triceratops and Allosaurus 3D wildlife meshes alongside Carnotaurus, with existing procedural fallback. No new gameplay or profile schema; requires Windows visual QA and an exact packaged build before public release.
+
 - PB-U01 Windows launcher preview: choose Web Idle RPG (the active W42 gameplay and account service in Microsoft WebView2) or World Adventure from one menu. World opens unchanged and the menu reappears after Save and Quit; the verified optional updater remains available. Web browser storage and existing World profiles remain separate; no cross-game account or save migration occurs.
 - Named Carnotaurus, Triceratops, Allosaurus and Deinosuchus campaign guardians use their matching authored creature appearances. Their health, damage, titles and combat collision stay unchanged.
 - Companion appearances follow their creature species instead of being overridden by legacy companion metadata.

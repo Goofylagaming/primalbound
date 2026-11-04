@@ -1,0 +1,159 @@
+name: Primalbound PB-U01 Windows integration acceptance
+on:
+  push:
+    branches: [feature/pb-u01-windows-acceptance-20261103]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pb-u01-acceptance-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify-and-package:
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run PB-U01 source regressions
+        run: python -m unittest discover -s tests -p 'test_pb_u01_launcher.py' -v
+      - name: Unit-test the private release gate
+        run: python -m unittest discover -s tests -p 'test_pb_u01_package.py' -v
+      - name: Install pinned WebView2 SDK (native compile dependency)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          nuget install Microsoft.Web.WebView2 -Version 1.0.4314.35 -OutputDirectory "$env:RUNNER_TEMP/nuget" -Source https://api.nuget.org/v3/index.json -NonInteractive
+          if ($LASTEXITCODE -ne 0) { throw 'WebView2 SDK restore failed' }
+          $sdk = "$env:RUNNER_TEMP/nuget/Microsoft.Web.WebView2.1.0.4314.35/build/native"
+          if (-not (Test-Path "$sdk/include/WebView2.h") -or -not (Test-Path "$sdk/x64/WebView2LoaderStatic.lib")) {
+            throw 'Pinned WebView2 native headers/static loader were not found'
+          }
+      - name: Build unified native launcher
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force build | Out-Null
+          $vswhere = [IO.Path]::Combine([Environment]::GetFolderPath('ProgramFilesX86'), 'Microsoft Visual Studio', 'Installer', 'vswhere.exe')
+          $install = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $install) { throw 'MSVC toolchain not found' }
+          $devcmd = Join-Path $install 'Common7\Tools\VsDevCmd.bat'
+          $sdk = "$env:RUNNER_TEMP/nuget/Microsoft.Web.WebView2.1.0.4314.35/build/native"
+          $include = Join-Path $sdk 'include'
+          $loader = Join-Path $sdk 'x64\WebView2LoaderStatic.lib'
+          $obj = Join-Path $env:RUNNER_TEMP 'primalbound_launcher.obj'
+          $compile = '"' + $devcmd + '" -arch=x64 -host_arch=x64 && cl /nologo /std:c++17 /EHsc /O2 /MT /I"' + $include + '" /Fo:"' + $obj + '" launcher\primalbound_launcher.cpp /link /SUBSYSTEM:WINDOWS user32.lib shell32.lib ole32.lib oleaut32.lib gdi32.lib shlwapi.lib advapi32.lib version.lib "' + $loader + '" /OUT:build\PrimalboundLauncher.exe'
+          cmd.exe /c $compile
+          if ($LASTEXITCODE -ne 0) { throw 'Unified launcher compilation failed' }
+          $bytes = [IO.File]::ReadAllBytes("$PWD/build/PrimalboundLauncher.exe")
+          if ($bytes.Length -lt 4096 -or $bytes[0] -ne 0x4d -or $bytes[1] -ne 0x5a) { throw 'Invalid launcher executable' }
+          $check = Start-Process -FilePath "$PWD/build/PrimalboundLauncher.exe" -ArgumentList '--pb-u01-selfcheck' -PassThru -Wait
+          if ($check.ExitCode -ne 0) { throw 'Unified launcher smoke check failed' }
+      - name: Test real menu and World process handoff with disposable fixture
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $fixtureDir = Join-Path $env:RUNNER_TEMP 'pb-u01-menu-fixture'
+          New-Item -ItemType Directory -Force $fixtureDir | Out-Null
+          $vswhere = [IO.Path]::Combine([Environment]::GetFolderPath('ProgramFilesX86'), 'Microsoft Visual Studio', 'Installer', 'vswhere.exe')
+          $install = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $install) { throw 'MSVC compiler not available for disposable fixture' }
+          $devcmd = Join-Path $install 'Common7\Tools\VsDevCmd.bat'
+          $world = Join-Path $fixtureDir 'PrimalboundWorld.exe'
+          $fixtureObj = Join-Path $fixtureDir 'pb_u01_world_fixture.obj'
+          $compile = '"' + $devcmd + '" -arch=x64 -host_arch=x64 && cl /nologo /std:c++17 /O2 /MT /Fo:"' + $fixtureObj + '" tests\pb_u01_world_fixture.cpp /link /SUBSYSTEM:CONSOLE /OUT:"' + $world + '"'
+          cmd.exe /c $compile
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path $world)) { throw 'World fixture build failed' }
+          if (Test-Path 'pb_u01_world_fixture.obj') { throw 'Fixture leaked a binary .obj into the Godot resource root' }
+          Copy-Item -LiteralPath 'build/PrimalboundLauncher.exe' -Destination (Join-Path $fixtureDir 'PrimalboundLauncher.exe')
+          Set-Content -LiteralPath (Join-Path $fixtureDir 'PB_U01_FIXTURE_ONLY.txt') -Value 'test fixture, not a playable game' -Encoding ascii
+          $env:PB_U01_SMOKE_MARKER = Join-Path $fixtureDir 'world-args.txt'
+          $ui = Start-Process -FilePath (Join-Path $fixtureDir 'PrimalboundLauncher.exe') -ArgumentList '--pb-u01-ui-selfcheck' -Wait -PassThru
+          if ($ui.ExitCode -ne 0) { throw "Native menu, hide/show or World launch fixture failed: $($ui.ExitCode)" }
+          if (-not (Test-Path -LiteralPath $env:PB_U01_SMOKE_MARKER)) { throw 'World fixture did not execute' }
+          $marker = [IO.File]::ReadAllText($env:PB_U01_SMOKE_MARKER)
+          if ($marker.Trim() -ne 'PB-U01 fixture invoked with --play; no save files opened') { throw 'World process arguments mismatch' }
+          Write-Output 'PB-U01 WINDOW UI + WORLD FIXTURE PASS (no player saves or network)'
+      - name: Prepare native launcher tester instructions
+        shell: pwsh
+        run: |
+          @'
+          PB-U01 UNIFIED PRIMALBOUND LAUNCHER — UNVERIFIED PRIVATE TEST
+          This preview EXE is NOT a complete game download and must not be
+          distributed to players or substituted into an automatic release.
+
+          1. Install/extract the currently published verified World M36.6 ZIP.
+          2. Keep the verified original ZIP. With the game fully closed, make
+             a backup of PrimalboundLauncher.exe in the extracted test folder.
+          3. Copy this preview PrimalboundLauncher.exe into that same folder.
+             Leave PrimalboundWorld.exe and all other files untouched.
+          4. Open the launcher, test Play Web, Back to Menu, Enter World and
+             Save and Quit. Check existing local profile progress carefully.
+          5. Restore the original launcher if anything is wrong.
+          Use the game Account UI to sign in to existing Web cloud progress;
+          browser localStorage is not shared between Chrome and WebView2.
+          The separate World save format is unchanged. Steam login and OAuth
+          still require on-device testing. Do not publish before full CI passes.
+          '@ | Set-Content -LiteralPath "build/PB-U01-PREVIEW-README.txt" -Encoding utf8
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PB-U01-Native-Launcher-Private-Preview
+          path: |
+            build/PrimalboundLauncher.exe
+            build/PB-U01-PREVIEW-README.txt
+          if-no-files-found: error
+      - name: Install pinned Godot and export templates
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Invoke-WebRequest https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_win64.exe.zip -OutFile "$env:RUNNER_TEMP/godot.zip"
+          if ((Get-FileHash "$env:RUNNER_TEMP/godot.zip" -Algorithm SHA256).Hash.ToLowerInvariant() -ne '731980f9608d61333e5baf54a2ef17210acc7a538446c0cb9969f002aca1e953') { throw 'Engine hash mismatch' }
+          Expand-Archive "$env:RUNNER_TEMP/godot.zip" "$env:RUNNER_TEMP/godot"
+          Invoke-WebRequest https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz -OutFile "$env:RUNNER_TEMP/templates.zip"
+          if ((Get-FileHash "$env:RUNNER_TEMP/templates.zip" -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011') { throw 'Templates hash mismatch' }
+          Expand-Archive "$env:RUNNER_TEMP/templates.zip" "$env:RUNNER_TEMP/export"
+      - name: Verify source and every inherited suite
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $engine = "$env:RUNNER_TEMP/godot/Godot_v4.7.2-stable_win64_console.exe"
+          python scripts/verify_m36_7.py --godot $engine
+          if ($LASTEXITCODE -ne 0) { throw 'Source verification failed' }
+      - name: Export and verify the packaged Windows build
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $engine = "$env:RUNNER_TEMP/godot/Godot_v4.7.2-stable_win64_console.exe"
+          python scripts/package_m36_7.py --godot $engine --templates "$env:RUNNER_TEMP/export/templates"
+          if ($LASTEXITCODE -ne 0) { throw 'Windows export failed' }
+          python scripts/verify_m36_7.py --packaged --godot "$PWD/build/PrimalboundWorld.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'Packaged Windows verification failed' }
+          python scripts/package_m36_7.py --finalize
+          if ($LASTEXITCODE -ne 0) { throw 'Final packaging failed' }
+          python scripts/verify_pb_u01_package.py --zip "$PWD/build/PrimalboundWorld-Windows-M36-7.zip" --reports "$PWD/reports/m36-7" --world-fixture-marker "$env:RUNNER_TEMP/pb-u01-menu-fixture/world-args.txt" --output "$PWD/reports/pb-u01/release-gate.json"
+          if ($LASTEXITCODE -ne 0) { throw 'PB-U01 private release gate failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PrimalboundWorld-Windows-M36-7
+          path: build/PrimalboundWorld-Windows-M36-7.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PrimalboundWorld-M36-7-Verification
+          path: build/PrimalboundWorld-M36-7-Verification.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PB-U01-Acceptance-Gate-Report
+          path: reports/pb-u01/release-gate.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: PrimalboundWorld-M36-7-Test-Logs
+          path: reports/m36-7/
+          if-no-files-found: warn

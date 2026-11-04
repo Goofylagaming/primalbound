@@ -181,7 +181,9 @@ try {
   $actual = (Get-Content -LiteralPath (Join-Path $install 'BUILD_COMMIT.txt') -Raw).Trim()
   if ($actual -ne $expected) { throw 'Installed build commit did not match verified update.' }
   Log ('Update installed: ' + $actual)
-  Start-Process -FilePath (Join-Path $install 'PrimalboundWorld.exe') -ArgumentList '--play','--updated'
+  # After replacing both verified executables, return to the unified
+  # launcher rather than bypassing the Web/World game selection menu.
+  Start-Process -FilePath (Join-Path $install 'PrimalboundLauncher.exe') -ArgumentList '--updated'
   exit 0
 } catch {
   Log ('Update failed: ' + $_.Exception.Message)

@@ -89,7 +89,9 @@ func run()->void:
 	check(script.contains("Get-Process -Id $pidToWait") and script.contains("did not exit before the update timeout"),"post-exit helper waits safely for running game")
 	check(script.contains("BUILD_COMMIT.txt") and script.contains(str(manifest.commit)),"post-exit helper verifies installed commit")
 	check(script.contains("Update failed") and script.contains("$backup"),"post-exit helper has rollback path")
-	check(script.contains("--play") and script.contains("--updated"),"successful Update & Play starts the verified game directly")
+	check(script.contains("Start-Process -FilePath (Join-Path $install 'PrimalboundLauncher.exe') -ArgumentList '--updated'"),"successful update reopens the unified Primalbound main menu")
+	check(not script.contains("Start-Process -FilePath (Join-Path $install 'PrimalboundWorld.exe') -ArgumentList '--play'"),"updater does not bypass the unified menu after success")
+	check(script.contains("PrimalboundWorld.exe') -ArgumentList '--launcher','--update-failed'"),"failed update keeps its existing rollback and recovery UI")
 	print("[Primalbound World] M20.3 PHASE ui")
 	var launcher:PrimalboundLauncher=load("res://scenes/launcher.tscn").instantiate() as PrimalboundLauncher
 	add_child(launcher);await get_tree().process_frame

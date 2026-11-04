@@ -27,10 +27,13 @@ constexpr wchar_t kWindowClass[] = L"PrimalboundUnifiedLauncher";
 constexpr wchar_t kWebGameUrl[] = L"https://primalbound-cloud-preview.onrender.com/";
 constexpr wchar_t kNotesUrl[] =
     L"https://github.com/Goofylagaming/primalbound-downloads/releases/latest";
+// Official Microsoft page; installation is user-initiated and never automatic.
+constexpr wchar_t kWebView2RuntimeUrl[] =
+    L"https://developer.microsoft.com/en-us/microsoft-edge/webview2/";
 constexpr UINT kWorldReturned = WM_APP + 1;
 enum ControlId : int {
     ID_PLAY_WEB = 101, ID_PLAY_WORLD, ID_UPDATES, ID_NOTES, ID_QUIT,
-    ID_BACK, ID_REFRESH, ID_BROWSER
+    ID_BACK, ID_REFRESH, ID_BROWSER, ID_WEBVIEW_RUNTIME
 };
 enum class Mode { Menu, Web, World };
 
@@ -38,14 +41,16 @@ struct App {
     HWND window = nullptr;
     HWND playWeb = nullptr, playWorld = nullptr, updates = nullptr;
     HWND notes = nullptr, quit = nullptr, back = nullptr, refresh = nullptr;
-    HWND browser = nullptr;
+    HWND browser = nullptr, runtimeSetup = nullptr;
     HFONT titleFont = nullptr, textFont = nullptr, buttonFont = nullptr;
     Mode mode = Mode::Menu;
     bool loadingWeb = false;
     bool webError = false;
+    bool webRuntimeMissing = false;
     bool webHasNavigated = false;
     bool worldRunning = false;
     std::wstring webMessage;
+    bool updatedOnLaunch = false;
     ComPtr<ICoreWebView2Controller> controller;
     ComPtr<ICoreWebView2> webview;
 } app;
@@ -147,13 +152,19 @@ void Layout() {
     }
     HWND toolbar[] = {app.back, app.refresh, app.browser};
     for (HWND b : toolbar) ShowWindow(b, app.mode == Mode::Web ? SW_SHOW : SW_HIDE);
+    MoveWindow(app.runtimeSetup, (w - 260) / 2, h - 120, 260, 44, TRUE);
+    ShowWindow(app.runtimeSetup,
+               app.mode == Mode::Web && app.webError && app.webRuntimeMissing
+                   ? SW_SHOW : SW_HIDE);
     MoveWindow(app.back, 16, 12, 166, 38, TRUE);
     MoveWindow(app.refresh, w - 348, 12, 160, 38, TRUE);
     MoveWindow(app.browser, w - 178, 12, 162, 38, TRUE);
     if (app.controller) {
         RECT browserArea{0, 62, w, h};
         app.controller->put_Bounds(browserArea);
-        app.controller->put_IsVisible(app.mode == Mode::Web ? TRUE : FALSE);
+        // Never uncover a failed browser surface when the window is resized.
+        app.controller->put_IsVisible(
+            app.mode == Mode::Web && !app.webError ? TRUE : FALSE);
     }
     InvalidateRect(app.window, nullptr, TRUE);
 }
@@ -176,12 +187,14 @@ std::wstring ProfileFolder() {
     return root;
 }
 
-void SetWebFailure(const wchar_t* reason) {
+void SetWebFailure(const wchar_t* reason, bool missingRuntime = false) {
     app.loadingWeb = false;
     app.webError = true;
+    app.webRuntimeMissing = missingRuntime;
     app.webMessage = reason;
     if (app.controller) app.controller->put_IsVisible(FALSE);
-    InvalidateRect(app.window, nullptr, TRUE);
+    // Refresh the recovery controls and keep the failed view hidden.
+    Layout();
 }
 
 void ShowWeb() {
@@ -205,6 +218,7 @@ void ShowWeb() {
     if (app.loadingWeb) return;
     app.loadingWeb = true;
     app.webError = false;
+    app.webRuntimeMissing = false;
     app.webMessage = L"Loading Primalbound Web...";
     const std::wstring profile = ProfileFolder();
     if (profile.empty()) {
@@ -216,7 +230,7 @@ void ShowWeb() {
                                                                           &installedVersion);
     if (installedVersion) CoTaskMemFree(installedVersion);
     if (FAILED(runtime)) {
-        SetWebFailure(L"Microsoft Edge WebView2 Runtime is required. Install the runtime or use Open in Browser.");
+        SetWebFailure(L"Microsoft Edge WebView2 Runtime is missing. Use Get WebView2 Runtime or Open in Browser.", true);
         return;
     }
     HWND window = app.window;
@@ -399,6 +413,12 @@ void DrawTitle(HWND hwnd) {
         SetTextColor(dc, RGB(181, 198, 195));
         DrawTextW(dc, L"One launcher  |  Two ways to play", -1,
                   &subtitle, DT_CENTER | DT_SINGLELINE);
+        if (app.updatedOnLaunch) {
+            RECT updateNotice{20, area.bottom - 119, area.right - 20, area.bottom - 89};
+            SetTextColor(dc, RGB(195, 229, 154));
+            DrawTextW(dc, L"Update installed. Choose a game mode to continue.",
+                      -1, &updateNotice, DT_CENTER | DT_SINGLELINE);
+        }
         RECT footer{0, area.bottom - 76, area.right, area.bottom - 24};
         DrawTextW(dc, L"World plays locally  |  Web requires an internet connection\nExisting saves and the optional updater remain separate.",
                   -1, &footer, DT_CENTER | DT_WORDBREAK);
@@ -439,6 +459,7 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT message, WPARAM wp, LPARAM lp) {
         app.back = AddButton(hwnd, ID_BACK, L"BACK TO MENU");
         app.refresh = AddButton(hwnd, ID_REFRESH, L"RELOAD WEB");
         app.browser = AddButton(hwnd, ID_BROWSER, L"OPEN IN BROWSER");
+        app.runtimeSetup = AddButton(hwnd, ID_WEBVIEW_RUNTIME, L"GET WEBVIEW2 RUNTIME");
         Layout();
         return 0;
     case WM_SIZE:
@@ -465,6 +486,7 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT message, WPARAM wp, LPARAM lp) {
             } else ShowWeb();
             break;
         case ID_BROWSER: OpenExternal(kWebGameUrl); break;
+        case ID_WEBVIEW_RUNTIME: OpenExternal(kWebView2RuntimeUrl); break;
         }
         return 0;
     case kWorldReturned:
@@ -498,6 +520,62 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT message, WPARAM wp, LPARAM lp) {
 }
 }  // namespace
 
+
+bool RunIsolatedWindowSmoke(HWND window) {
+    // Never run this against a real World installation: the private CI
+    // fixture must be present beside the launcher and uses disposable files.
+    const std::wstring world = WorldPath();
+    if (world.empty()) return false;
+    const size_t slash = world.find_last_of(L"\\/");
+    if (slash == std::wstring::npos) return false;
+    const std::wstring sentinel =
+        world.substr(0, slash + 1) + L"PB_U01_FIXTURE_ONLY.txt";
+    if (!FileExists(sentinel) || !FileExists(world)) return false;
+    if (!app.playWeb || !app.playWorld || !app.updates ||
+        !app.notes || !app.quit || !app.back || !app.refresh ||
+        !app.browser || !app.runtimeSetup)
+        return false;
+
+    // Exercise the actual layout and show/hide logic without touching the
+    // real Web session or requesting credentials over the network.
+    Layout();
+    if (!IsWindowVisible(app.playWeb) || !IsWindowVisible(app.playWorld) ||
+        IsWindowVisible(app.back)) return false;
+    app.mode = Mode::Web;
+    Layout();
+    if (!IsWindowVisible(app.back) || !IsWindowVisible(app.refresh) ||
+        !IsWindowVisible(app.browser) || IsWindowVisible(app.playWorld))
+        return false;
+    app.webError = true;
+    app.webRuntimeMissing = true;
+    Layout();
+    if (!IsWindowVisible(app.runtimeSetup)) return false;
+    app.webError = false;
+    app.webRuntimeMissing = false;
+    Layout();
+    if (IsWindowVisible(app.runtimeSetup)) return false;
+    ReturnToMenu();
+    if (!IsWindowVisible(app.playWeb) || IsWindowVisible(app.back) ||
+        IsWindowVisible(app.runtimeSetup))
+        return false;
+
+    // A purpose-built no-save fixture named PrimalboundWorld.exe is invoked
+    // through exactly the production CreateProcess/WaitForSingleObject path.
+    StartWorld();
+    if (!app.worldRunning || app.mode != Mode::World) return false;
+    const ULONGLONG deadline = GetTickCount64() + 12000;
+    while (app.worldRunning && GetTickCount64() < deadline) {
+        MSG message{};
+        while (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE)) {
+            TranslateMessage(&message);
+            DispatchMessageW(&message);
+        }
+        Sleep(20);
+    }
+    return !app.worldRunning && app.mode == Mode::Menu &&
+           IsWindowVisible(window) && IsWindowVisible(app.playWeb);
+}
+
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR arguments, int show) {
     // CI-compatible dependency-independent smoke: no UI or account/network call.
     if (arguments && wcscmp(arguments, L"--pb-u01-selfcheck") == 0) {
@@ -509,7 +587,8 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR arguments, int show) {
                 !IsTrustedWebUrl(L"https://evil.test@primalboundgame.com/web/") &&
                 !IsTrustedWebUrl(L"http://primalboundgame.com/web/") &&
                 !IsTrustedWebUrl(L"file:///C:/secrets.txt") &&
-                !SafeHttpsHost(kNotesUrl).empty()) ? 0 : 1;
+                !SafeHttpsHost(kNotesUrl).empty() &&
+                SafeHttpsHost(kWebView2RuntimeUrl) == L"developer.microsoft.com") ? 0 : 1;
     }
     const HRESULT com = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     if (FAILED(com)) {
@@ -535,8 +614,18 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR arguments, int show) {
         CoUninitialize();
         return 1;
     }
+    app.updatedOnLaunch = arguments && wcscmp(arguments, L"--updated") == 0;
     ShowWindow(window, show == SW_HIDE ? SW_SHOWNORMAL : show);
     UpdateWindow(window);
+    // Separate isolated Windows UI check. It requires a disposable World
+    // executable and a sentinel in the same temporary folder, and performs
+    // no Web navigation or player-save operation.
+    if (arguments && wcscmp(arguments, L"--pb-u01-ui-selfcheck") == 0) {
+        const bool success = RunIsolatedWindowSmoke(window);
+        DestroyWindow(window);
+        CoUninitialize();
+        return success ? 0 : 6;
+    }
     MSG msg{};
     while (GetMessageW(&msg, nullptr, 0, 0) > 0) {
         TranslateMessage(&msg);

@@ -99,7 +99,7 @@ def finalize(target: str, optimized: Path) -> list[Path]:
     info=validate_glb(data)
     if not (0 < info["estimated_triangles"] <= 80000):
         raise ValueError("Optimized candidate must have 1–80,000 triangles; got "+str(info["estimated_triangles"]))
-    if any(ext in ["KHR_draco_mesh_compression","EXT_meshopt_compression"] for ext in info["extensions_required"]):
+    if any(ext in ["KHR_draco_mesh_compression","EXT_meshopt_compression","KHR_mesh_quantization"] for ext in info["extensions_required"]):
         raise ValueError("Compressed geometry needs a platform-specific decoder")
     original=ROOT/"build/creature-candidates/carnotaurus-source.glb"
     original_data=original.read_bytes()

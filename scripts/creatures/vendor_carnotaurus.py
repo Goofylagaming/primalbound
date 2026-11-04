@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""PB-C01: vend a pinned CC BY Carnotaurus GLB; never vendor extracted Isle assets.
+
+This builds a private candidate. The source URL and Git blob hash are fixed.
+The script writes no account, gameplay, skin, or save data.
+"""
+from __future__ import annotations
+import argparse
+import hashlib
+import json
+import struct
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+PINNED_COMMIT = "dbdb0a3fc1ec82c586f8aaa45667aac76c424669"
+EXPECTED_GIT_BLOB = "b581941b92a37d6d254b8aea2b66efd49724afb2"
+SOURCE_URL = (
+    "https://raw.githubusercontent.com/s010s/prehistoric-animal-museum/"
+    + PINNED_COMMIT + "/src/content/animals/carnotaurus/model/model.glb"
+)
+CREDIT = {
+    "species": "carnotaurus",
+    "web_id": "carno",
+    "world_id": "carnotaurus",
+    "creator": "Cenker Turhan",
+    "creator_model": "CARNOTAURUS DİNOSAUR",
+    "license": "CC BY 4.0",
+    "original_url": "https://sketchfab.com/3d-models/carnotaurus-dinosaur-548c9a0575b14deaae1f12ca9a6c31ca",
+    "web_preparation": "Prehistoric Animal Museum (modified/repacked web model)",
+    "upstream": "https://github.com/s010s/prehistoric-animal-museum",
+    "source_commit": PINNED_COMMIT,
+    "source_blob": EXPECTED_GIT_BLOB,
+    "changes_by_primalbound": "Private preview import only; no mesh or texture edits",
+    "redistribution_status": "CC BY with attribution and recorded upstream modifications",
+}
+
+def validate_glb(data: bytes) -> dict:
+    if len(data) < 32 or data[:4] != b"glTF":
+        raise ValueError("Expected glTF binary magic; refusing unknown model")
+    version,total=struct.unpack_from("<II",data,4)
+    if version != 2 or total != len(data):
+        raise ValueError("GLB header length/version mismatch")
+    chunk_len,chunk_type=struct.unpack_from("<II",data,12)
+    if chunk_type != 0x4E4F534A or chunk_len > len(data)-20:
+        raise ValueError("Missing GLB JSON chunk")
+    spec=json.loads(data[20:20+chunk_len].decode("utf-8").rstrip(" \0"))
+    if str(spec.get("asset",{}).get("version")) != "2.0":
+        raise ValueError("Invalid glTF asset version")
+    if not spec.get("meshes") or not spec.get("nodes"):
+        raise ValueError("GLB missing meshes/nodes")
+    triangles=0
+    accessors=spec.get("accessors",[])
+    for mesh in spec["meshes"]:
+        for primitive in mesh.get("primitives",[]):
+            if primitive.get("mode",4) != 4:
+                continue
+            idx=primitive.get("indices")
+            if isinstance(idx,int) and 0 <= idx < len(accessors):
+                triangles+=int(accessors[idx].get("count",0))//3
+    return {
+        "bytes": len(data),
+        "sha256": hashlib.sha256(data).hexdigest(),
+        "mesh_count": len(spec.get("meshes",[])),
+        "estimated_triangles": triangles,
+        "animations": len(spec.get("animations",[])),
+        "materials": len(spec.get("materials",[])),
+        "textures": len(spec.get("textures",[])),
+        "extensions_required": spec.get("extensionsRequired",[])
+    }
+
+def vendor(target: str, cache: Path | None = None) -> list[Path]:
+    if cache is not None:
+        data=cache.read_bytes()
+    else:
+        request=urllib.request.Request(SOURCE_URL,headers={"User-Agent":"Primalbound-PB-C01/1"})
+        with urllib.request.urlopen(request,timeout=45) as response:
+            data=response.read(24*1024*1024+1)
+    if len(data) > 24*1024*1024:
+        raise ValueError("Model exceeds 24 MiB cap")
+    blob=hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()
+    if blob != EXPECTED_GIT_BLOB:
+        raise ValueError("Pinned licensed source Git blob mismatch; build stopped")
+    info=validate_glb(data)
+    if info["estimated_triangles"] > 80000:
+        raise ValueError("Candidate triangle budget exceeded; optimize offline first")
+    if any(ext in ["KHR_draco_mesh_compression","EXT_meshopt_compression"] for ext in info["extensions_required"]):
+        raise ValueError("Compressed geometry requires audited cross-platform decoder")
+    destinations=[]
+    if target in ("web","both"):
+        destinations.append(ROOT/"web/public/creatures/carnotaurus/model.glb")
+    if target in ("world","both"):
+        destinations.append(ROOT/"assets/creatures/carnotaurus/model.glb")
+    if not destinations:
+        raise ValueError("Choose target web, world, or both")
+    for dest in destinations:
+        dest.parent.mkdir(parents=True,exist_ok=True)
+        dest.write_bytes(data)
+        info_path=dest.with_name("asset-info.json")
+        info_path.write_text(json.dumps({"source":CREDIT,"validated":info},indent=2)+"\n",encoding="utf-8")
+    print(json.dumps({"target":target,"files":[str(x.relative_to(ROOT)) for x in destinations],"info":info},indent=2))
+    return destinations
+
+if __name__ == "__main__":
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--target",choices=["web","world","both"],required=True)
+    parser.add_argument("--cache",type=Path,default=None,help="Optional existing GLB file for offline hash-verification")
+    args=parser.parse_args()
+    vendor(args.target,args.cache)

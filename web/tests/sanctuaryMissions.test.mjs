@@ -8,7 +8,7 @@ import {breedingPlan,breedEgg} from '../src/breeding.js';
 import {createBattle} from '../src/combatV2.js';
 import {repeatStage} from '../src/progression.js';
 import {reviewDungeonRun} from '../src/dungeonRuns.js';
-import {challengeTitan} from '../src/legacySystems.js';
+import {challengeTitan} from '../src/titanActions.js';
 import {sanctuaryView} from '../src/sanctuaryView.js';
 import {validateCloudSave} from '../../server/account-core.mjs';
 const now=Date.UTC(2026,9,22,5),minute=60000;

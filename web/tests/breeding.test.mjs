@@ -1,8 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {newSave,restore,species,speciesForDino,biomes} from "../src/game.js";
-import {combatPower,mutationBonus,acquireMutation} from "../src/endgame.js";
-import {growthPercent,trainGrowth} from "../src/growth.js";
+import {combatPower,mutationBonus} from '../src/endgame.js';
+import {acquireMutation} from '../src/mutationActions.js';
+import {growthPercent} from '../src/growth.js';
+import {trainGrowth} from '../src/growthActions.js';
 import {assignTalent} from "../src/legacySystems.js";
 import {equipGear} from "../src/equipment.js";
 import {

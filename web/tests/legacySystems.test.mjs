@@ -3,11 +3,8 @@ import assert from "node:assert/strict";
 import {species,biomes,encounters,newSave,restore} from "../src/game.js";
 import {growthPercent} from "../src/growth.js";
 import {combatPower} from "../src/endgame.js";
-import {
- TALENT_BRANCHES,MASTERY_TIERS,normalizeTalents,earnedTalentPoints,spentTalentPoints,availableTalentPoints,
- talentBonuses,talentRegen,assignTalent,normalizeMastery,recordMastery,claimMastery,
- normalizeTitans,titanThreat,titanPowerBonus,titanStaminaCost,challengeTitan
-} from "../src/legacySystems.js";
+import {TALENT_BRANCHES,MASTERY_TIERS,normalizeTalents,earnedTalentPoints,spentTalentPoints,availableTalentPoints,talentBonuses,talentRegen,assignTalent,normalizeMastery,recordMastery,claimMastery,normalizeTitans,titanThreat,titanPowerBonus,titanStaminaCost} from '../src/legacySystems.js';
+import {challengeTitan} from '../src/titanActions.js';
 
 const now=1_700_000_000_000;
 const stocked=()=>({...newSave(now),bones:100000,essence:200,shards:100,stage:1001});

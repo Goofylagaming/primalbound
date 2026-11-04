@@ -1,5 +1,6 @@
 import {newSave,encounters,species} from '../../src/game.js';
-import {trainGrowthBulk,awakenPrime,totalGrowthPercent} from '../../src/growth.js';
+import {totalGrowthPercent} from '../../src/growth.js';
+import {trainGrowthBulk,awakenPrime} from '../../src/growthActions.js';
 import {trainPrimeGrowth} from '../../src/primeGrowth.js';
 import {EQUIPMENT,upgradeGear} from '../../src/equipment.js';
 import {assignTalent} from '../../src/legacySystems.js';

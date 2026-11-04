@@ -1,6 +1,7 @@
 import test from "node:test";import assert from "node:assert/strict";
 import {newSave,restore,encounters,species} from "../src/game.js";
-import {HYBRID_SPECIES,forgeHybrid,hybridCost,grantMutantDNA,recoverPastDNA,eligibleDNAStages,normalizeGenetics} from "../src/genetics.js";
+import {HYBRID_SPECIES,hybridCost,grantMutantDNA,eligibleDNAStages,normalizeGenetics} from '../src/genetics.js';
+import {forgeHybrid,recoverPastDNA} from '../src/geneticsTransactions.js';
 const first=encounters.find(e=>e.mutation?.id==="twin-rex"),chimera=encounters.find(e=>e.mutation?.id==="apex-chimera");
 test("six unique genetic species fit the standard roster without rewriting existing dinosaurs",()=>{
  assert.equal(HYBRID_SPECIES.length,6);assert.equal(new Set(species.map(x=>x.id)).size,species.length);

@@ -2,23 +2,23 @@ import {flushSync} from 'react-dom';
 import {requestMissionAction} from "./missionController.js";
 import ActivityBoundary from "./ActivityBoundary.jsx";
 import Portrait from "./CreaturePortrait.jsx";
-import {observeJourney,claimJourney,pinJourney} from "./journey.js";
-import {creditWeekly,creditGatheringContracts,claimWeekly,claimAllWeekly} from "./weeklyContracts.js";
+import {observeJourney} from "./journey.js";
+import {creditWeekly,creditGatheringContracts,claimAllWeekly} from "./weeklyContracts.js";
 import {collectGathering,selectGatheringActivity} from "./campSkills.js";
 import React,{lazy,useCallback,useEffect,useRef,useState} from "react";
 import {Swords,Map,Users,Pickaxe,Flame,Trophy,Menu,X,Shield,Zap,Heart,Coins,Gift,ChevronRight,ChevronLeft,Lock,CheckCircle2,Search,Download,Upload,Play,Pause,RotateCcw,Crown,Star,ArrowUpCircle,Leaf,Dna,Castle} from "lucide-react";
 import {species,art,biomes,encounters,EXPEDITION_TIERS,STAGES_PER_TIER,STAGES_PER_BIOME,campaignPosition,expeditionAscension,money,newSave,idleYield,speciesForDino} from "./game.js";
-import {settleStamina,staminaNextIn,repeatStage,canAutoAdvance,autoJourneyNext,DAILY_MISSIONS,dailyForNow,creditDaily,claimDaily,claimAllDaily,STAMINA_REGEN_MS,SWEEP_COUNTS} from "./progression.js";
-import {expeditionCacheForTier,expeditionCacheProgress,claimReadyExpeditionCaches,claimExpeditionCache} from "./expeditionRewards.js";
-import {takeCampRest,brewStamina,brewReadyIn,REST_AMOUNT,BREW_AMOUNT,BREW_HERBS,BREW_BONES} from "./staminaRecovery.js";
-import {forgeHybrid,recoverPastDNA,dnaAmount,HYBRID_SPECIES} from "./genetics.js";
-import {acquireMutation,mutationBonus,combatPower} from "./endgame.js";
+import {settleStamina,staminaNextIn,repeatStage,canAutoAdvance,autoJourneyNext,DAILY_MISSIONS,dailyForNow,creditDaily,STAMINA_REGEN_MS,SWEEP_COUNTS} from "./progression.js";
+import {expeditionCacheForTier,expeditionCacheProgress} from "./expeditionRewards.js";
+import {brewReadyIn,REST_AMOUNT,BREW_AMOUNT,BREW_HERBS,BREW_BONES} from './staminaRecovery.js';
+import {dnaAmount,HYBRID_SPECIES} from "./genetics.js";
+import {mutationBonus,combatPower} from "./endgame.js";
 import {EncounterSetLoot} from "./EncounterSetLoot.jsx";
 import {hasMutantLootCapacity} from "./equipmentCatalog.js";
-import {growthBonuses,growthPercent,isPrimeActive,trainGrowth,trainGrowthBulk,awakenPrime,growthCost,MAX_GROWTH,PRIME_GROWTH,nextGrowthReward,effectiveGrowthStats} from "./growth.js";
-import {assignTalent,talentBonuses,talentRegen,recordMastery,claimMastery,challengeTitan,titanPowerBonus} from "./legacySystems.js";
+import {growthBonuses,growthPercent,isPrimeActive,growthCost,MAX_GROWTH,PRIME_GROWTH,nextGrowthReward,effectiveGrowthStats} from './growth.js';
+import {talentBonuses,talentRegen,recordMastery,titanPowerBonus} from "./legacySystems.js";
 import {useCloudAccount} from "./cloudAccounts.js";
-import {claimLoginReward} from "./dailyLogin.js";
+
 import {OutpostSidebar,OutpostHeader,OutpostOverview} from "./OutpostUI.jsx";
 import {bossDifficultyFor} from "./encounterMilestones.js";
 import "./expeditionTiers.css";
@@ -187,20 +187,12 @@ export default function App(){
  }
  function manageMission(action){return requestMissionAction({action:{...action,species},readSave:()=>dungeonSaveRef.current,readContext:()=>({battleActive:!!currentCombatRef.current,battlePreparing:battleStartLock.current}),setSave,showMessage});}
 
- function train(id){
-  const outcome=trainGrowth(save,id);
-  if(!outcome.ok){showMessage(outcome.reason);return;}
-  setSave(previous=>{const result=trainGrowth(previous,id);return result.ok?result.save:previous;});
-  const newGrowth=growthPercent(save.dinos.find(x=>x.id===id))+1;
-  showMessage(newGrowth+"% growth!"+(outcome.unlocked.length?" Unlocked: "+outcome.unlocked.map(x=>x.name).join(", "):""));
+ async function runGrowthAction(kind,...args){
+  try{const {applyGrowthAction}=await import("./growthController.js");return applyGrowthAction({kind,args,readSave:()=>dungeonSaveRef.current,setSave,showMessage,formatMoney:money});}
+  catch{showMessage("Unable to load growth actions. Please try again.");return false;}
  }
- function grow(dinoIds,steps=1,silent=false){
-  // Functional update is essential while holding: every repeat uses fresh Bones.
-  const before=trainGrowthBulk(save,dinoIds,steps);
-  if(!before.ok){if(!silent)showMessage(before.reason);return;}
-  setSave(prev=>{const result=trainGrowthBulk(prev,dinoIds,steps);return result.ok?result.save:prev;});
-  if(!silent)showMessage("Growth upgraded: "+before.levels+" level"+(before.levels===1?"":"s")+" · "+money(before.cost)+" Bones.");
- }
+ function train(id){return runGrowthAction("train",id);}
+ function grow(dinoIds,steps=1,silent=false){return runGrowthAction("grow",dinoIds,steps,silent);}
  async function growPrime(id,steps=1){
   const {trainPrimeGrowth}=await import("./primeGrowth.js"),now=Date.now();
   const before=trainPrimeGrowth(save,id,steps,now);
@@ -245,12 +237,7 @@ export default function App(){
   return true;
  }
 
- function awaken(id){
-  const outcome=awakenPrime(save,id);
-  if(!outcome.ok){showMessage(outcome.reason);return;}
-  setSave(previous=>{const result=awakenPrime(previous,id);return result.ok?result.save:previous;});
-  showMessage("PRIME AWAKENED! Permanent evolution unlocked.");
- }
+ function awaken(id){return runGrowthAction("awaken",id);}
  async function choosePrimeMastery(id){
   const api=await import("./primeTrials.js"),now=Date.now(),result=api.selectPrimeMastery(save,id,now);
   if(!result.ok){showMessage(result.reason);return;}
@@ -312,82 +299,27 @@ export default function App(){
   setSave(previous=>{const latest=gear.salvageGear(previous,uid);return latest.ok?latest.save:previous;});
   showMessage("Salvaged: +"+outcome.reward.stones+" Stone, +"+outcome.reward.bones+" Bones.");
  }
- function investTalent(dinoId,branchId){
-  const outcome=assignTalent(save,dinoId,branchId);
-  if(!outcome.ok){showMessage(outcome.reason);return;}
-  setSave(previous=>{const updated=assignTalent(previous,dinoId,branchId);return updated.ok?updated.save:previous;});
-  showMessage(outcome.branch.name+" has gained a rank!");
+ async function runRewardAction(name,...args){
+  try{const api=await import('./rewardActions.js');return api[name]({save:dungeonSaveRef.current,setSave,showMessage},...args);}
+  catch(error){showMessage(error.message||'Unable to open reward actions. Please try again.');}
  }
- function claimBiomeMastery(biomeId,threshold){
-  const outcome=claimMastery(save,biomeId,threshold);
-  if(!outcome.ok){showMessage(outcome.reason);return;}
-  setSave(previous=>{const updated=claimMastery(previous,biomeId,threshold);return updated.ok?updated.save:previous;});
-  showMessage("Biome mastery achieved! +"+money(outcome.reward.bones)+" Bones, +"+outcome.reward.shards+" Shards");
+ function investTalent(dinoId,branchId){return runRewardAction("investTalent",dinoId,branchId);}
+ function claimBiomeMastery(biomeId,threshold){return runRewardAction("claimBiomeMastery",biomeId,threshold);}
+ function claimJourneyRewards(selection){return runRewardAction("claimJourneyRewards",selection);}
+ function trackJourney(id){return runRewardAction("trackJourney",id);}
+ function claimDailyLogin(){return runRewardAction("claimDailyLogin");}
+ function claimContract(id,week){return runRewardAction("claimContract",id,week);}
+ function claimContracts(week){return runRewardAction("claimContracts",week);}
+ function claimMission(id){return runRewardAction("claimMission",id);}
+ function claimReadyDaily(){return runRewardAction("claimReadyDaily");}
+ async function runGeneticAction(name,...args){
+  try{const api=await import('./geneticActions.js');return api[name]({save:dungeonSaveRef.current,setSave,showMessage},...args);}
+  catch(error){showMessage(error.message||'Unable to open genetics actions. Please try again.');}
  }
- function fightTitan(index){
-  const result=challengeTitan(save,index,packPower,biomes,encounters,Date.now());
-  if(!result.ok){showMessage(result.reason);return result;}
-  setSave(previous=>{const updated=challengeTitan(previous,index,packPower,biomes,encounters,Date.now());return updated.ok?(updated.victory?recordMastery(updated.save,biomes[index].id,3):updated.save):previous;});
-  showMessage(result.victory?"Titan conquered! A permanent trophy aura unlocked.":"Your pack survived "+result.cleared+" of 3 Titan phases.");
-  return result;
- }
- function claimJourneyRewards(selection){
-  const result=claimJourney(save,selection);
-  if(!result.ok){showMessage(result.reason);return;}
-  setSave(previous=>{const latest=claimJourney(previous,selection);return latest.ok?latest.save:previous;});
-  showMessage(result.count+" journey reward(s) claimed · +"+money(result.reward.bones)+" Bones.");
- }
- function trackJourney(id){
-  const result=pinJourney(save,id);
-  if(!result.ok){showMessage(result.reason);return;}
-  setSave(previous=>{const latest=pinJourney(previous,id);return latest.ok?latest.save:previous;});
-  showMessage(id?"Journey goal pinned to your Outpost.":"Journey goal unpinned.");
- }
- function claimDailyLogin(){
-  const now=Date.now(),result=claimLoginReward(save,now);
-  if(!result.ok){showMessage(result.reason);return;}
-  setSave(previous=>{const latest=claimLoginReward(previous,now);return latest.ok?latest.save:previous;});
-  const parts=Object.entries(result.reward).map(([key,value])=>value+" "+({bones:"Bones",essence:"Prime",shards:"Shards",herbs:"Herbs",stones:"Stone"}[key]||key));
-  showMessage("Day "+result.day+" login reward claimed · "+parts.join(" · "));
- }
- function claimContract(id,week){
-  const now=Date.now(),result=claimWeekly(save,id,week,now);
-  if(!result.ok){showMessage(result.reason);return;}
-  setSave(previous=>{const latest=claimWeekly(previous,id,week,now);return latest.ok?latest.save:previous;});
-  showMessage(result.contract.name+" — weekly reward claimed!");
- }
- function claimContracts(week){
-  const now=Date.now(),result=claimAllWeekly(save,week,now);
-  if(!result.ok){showMessage(result.reason);return;}
-  setSave(previous=>{const latest=claimAllWeekly(previous,week,now);return latest.ok?latest.save:previous;});
-  showMessage(result.count+" weekly rewards claimed!");
- }
- function claimMission(id){
-  const outcome=claimDaily(save,id,Date.now());
-  if(!outcome.ok){showMessage(outcome.reason);return;}
-  setSave(s=>{const latest=claimDaily(s,id,Date.now());return latest.ok?latest.save:s;});
-  showMessage("Daily mission completed! +"+money(outcome.reward.bones)+" Bones");
- }
- function claimReadyDaily(){
-  const now=Date.now(),result=claimAllDaily(save,now);
-  if(!result.ok){showMessage(result.reason);return;}
-  setSave(previous=>{const latest=claimAllDaily(previous,now);return latest.ok?latest.save:previous;});
-  const parts=Object.entries(result.reward).map(([key,value])=>"+"+money(value)+" "+(key==="bones"?"Bones":key==="essence"?"Prime":"Shards"));
-  showMessage(result.count+" daily rewards claimed · "+parts.join(" · "));
- }
- function claimPastDNA(){
-  const outcome=recoverPastDNA(save,encounters);
-  if(!outcome.ok){showMessage(outcome.reason);return;}
-  setSave(prev=>{const latest=recoverPastDNA(prev,encounters);return latest.ok?latest.save:prev;});
-  showMessage("Recovered "+outcome.amount+" DNA from "+outcome.stages+" mutant guardians.");
- }
- function evolveHybrid(id){
-  const outcome=forgeHybrid(save,id);
-  if(!outcome.ok){showMessage(outcome.reason);return;}
-  setSave(prev=>{const latest=forgeHybrid(prev,id);return latest.ok?latest.save:prev;});
-  showMessage(outcome.hybrid.species+" evolved!");
- }
- function recoverEnergy(kind){
+ function claimPastDNA(){return runGeneticAction("claimPastDNA");}
+ function evolveHybrid(id){return runGeneticAction("evolveHybrid",id);}
+ async function recoverEnergy(kind){
+  const {takeCampRest,brewStamina}=await import('./staminaRecoveryActions.js');const save=dungeonSaveRef.current;
   if(kind==="brew"&&save.workshop?.tonics>0){drinkStoredTonic();return;}
   const operation=kind==="rest"?takeCampRest:brewStamina;
   const result=operation(save,Date.now());
@@ -395,25 +327,14 @@ export default function App(){
   setSave(prev=>{const next=operation(prev,Date.now());return next.ok?next.save:prev;});
   showMessage("+"+result.gained+" stamina recovered!");
  }
- function claimTierReward(tierId){
-  const outcome=claimExpeditionCache(save,tierId);
-  if(!outcome.ok){showMessage(outcome.reason);return;}
-  setSave(current=>{const claimed=claimExpeditionCache(current,tierId);return claimed.ok?claimed.save:current;});
-  showMessage("Expedition Tier "+tierId+" cache claimed: +"+money(outcome.reward.bones)+" Bones, +"+money(outcome.reward.essence)+" Prime, +"+money(outcome.reward.shards)+" Shards!");
- }
- function claimReadyTierRewards(){
-  const outcome=claimReadyExpeditionCaches(save);
-  if(!outcome.ok){showMessage(outcome.reason);return;}
-  setSave(current=>{const latest=claimReadyExpeditionCaches(current);return latest.ok?latest.save:current;});
-  const totals=outcome.rewards.reduce((sum,reward)=>({bones:sum.bones+reward.bones,essence:sum.essence+reward.essence,shards:sum.shards+reward.shards}),{bones:0,essence:0,shards:0});
-  showMessage("Collected "+outcome.rewards.length+" tier caches: +"+money(totals.bones)+" Bones, +"+money(totals.essence)+" Prime, +"+money(totals.shards)+" Shards!");
- }
- function applyTrait(dinoId,traitId){
-   const outcome=acquireMutation(save,dinoId,traitId,species);
-   if(!outcome.ok){showMessage(outcome.reason);return;}
-   if(!window.confirm("Permanently give "+(save.dinos.find(x=>x.id===dinoId)?.name||speciesForDino(save.dinos.find(x=>x.id===dinoId))?.name)+" "+outcome.mutation.name+"? This uses "+outcome.mutation.shards+" Mutation Shards and "+money(outcome.mutation.bones)+" Bones."))return;
-   setSave(current=>{const latest=acquireMutation(current,dinoId,traitId,species);return latest.ok?latest.save:current;});
-   showMessage(outcome.mutation.name+" successfully evolved!");
+ function claimTierReward(tierId){return runRewardAction("claimTierReward",tierId);}
+ function claimReadyTierRewards(){return runRewardAction("claimReadyTierRewards");}
+ function applyTrait(dinoId,traitId){return runGeneticAction("applyTrait",dinoId,traitId);}
+ async function manageAscent(action){
+  const {requestAscentAction}=await import('./primeAscentController.js');
+  return requestAscentAction({action,readSave:()=>dungeonSaveRef.current,readContext:()=>({battleActive:Boolean(currentCombatRef.current)||battleStartLock.current}),commit:(expected,state)=>{
+   let committed=false;flushSync(()=>setSave(previous=>{if(JSON.stringify(previous)!==expected)return previous;committed=true;return {...previous,primeAscent:state};}));return committed;
+  }});
  }
  async function manageAncient(action){if(action.type==="craft"){changeTab("camp");setCampView("crafting:"+action.recipeId);return;}try{const api=await import("./ancientHuntController.js");await api.ancientAction({action,readSave:()=>dungeonSaveRef.current,combat,battleStartLock,setBattlePreparing,setSave,setCombat,setPaused,loadCombatEngine,showMessage});}catch(error){showMessage(error.message);}}
  async function enterChallenge(dungeonId){
@@ -613,7 +534,7 @@ export default function App(){
    {tab==="growth"&&<GrowthPage key={growthView||"growth"} initialId={growthView} save={save} onTrain={train} onGrow={grow} onPrime={awaken} onPrimeGrow={growPrime}/>}
    {tab==="hatchery"&&<HatcheryPage initialLineageId={journalTarget?.lineageId} save={save} onBreed={breedParents} onPairAction={manageBreedingPair} onHatch={manageHatcheryAction} onActivate={deployHatchling} onRename={manageHatcheryAction} onFavorite={favoriteBreeder} battleActive={Boolean(combat)||battlePreparing} now={tick}/>}
    {tab==="talents"&&<TalentPage initialId={journalTarget?.talentId} save={save} onTalent={investTalent} onBuildAction={manageTalentBuild} battleActive={Boolean(combat)||battlePreparing}/>}
-   {tab==="hunts"&&<HuntsPage save={save} stamina={stamina} packPower={packPower} onHunt={fightTitan} onClaim={claimBiomeMastery}/>}
+   {tab==="hunts"&&<HuntsPage save={save} stamina={stamina} packPower={packPower} onSave={setSave} onMessage={showMessage} onClaim={claimBiomeMastery}/>}
    {tab==="codex"&&<CreatureCodex initialSearch={journalTarget?.search} save={save} onNavigate={changeTab} onOpenRecord={openJournalRecord}/>}
    {tab==="roster"&&<SanctuaryPage initialWorkspace={journalTarget?.focus==="missions"?"missions":undefined} onTalents={openCompanionTalents} initialProfileId={journalTarget?.profileId} onCompanionAction={updateCompanionRecord} onFamily={openCompanionFamily} onFavorite={favoriteBreeder} save={save} packPower={packPower} onTrain={train} onToggle={toggle} onRecruit={recruit} onPresetAction={managePreset} battleActive={Boolean(combat)} now={tick} onMissionAction={manageMission}/>}
    {tab==="training"&&<TrainingGroundsPage save={save} initialStage={trainingStage} initialTrialId={trainingTrialId} initialDungeonId={trainingDungeonId} onInspect={n=>{chooseStage(n);changeTab("world");}} onNavigate={changeTab}/>}
@@ -624,7 +545,7 @@ export default function App(){
     {tab==="mutations"&&<MutationsPage save={save} onMutate={applyTrait}/>}
     {tab==="genetics"&&<GeneticLab key={hybridView||"default"} initialHybridId={hybridView} save={save} onRecover={claimPastDNA} onForge={evolveHybrid}/>}
     {tab==="dungeons"&&<DungeonsPage onPractice={openDungeonPractice} save={save} stamina={stamina} packPower={packPower} onEnter={enterChallenge} onStartFloor={startDungeonEncounter} onCollect={collectDungeonExpedition} battleActive={Boolean(combat)||battlePreparing}/>}
-    {tab==="forge"&&<PrimeForgePage onNavigate={changeTab} save={save} stamina={stamina} now={tick} onAwaken={awaken} onStart={startPrimeTrial} onStartFrontier={startPrimeFrontierHunt} onPractice={openPrimeTrialPractice} onSelectMastery={choosePrimeMastery} battleActive={Boolean(combat)||battlePreparing}/>}
+    {tab==="forge"&&<PrimeForgePage onAscentAction={manageAscent} onNavigate={changeTab} save={save} stamina={stamina} now={tick} onAwaken={awaken} onStart={startPrimeTrial} onStartFrontier={startPrimeFrontierHunt} onPractice={openPrimeTrialPractice} onSelectMastery={choosePrimeMastery} battleActive={Boolean(combat)||battlePreparing}/>}
    {tab==="legacy"&&<LegacySavePage recoveryCopies={<React.Suspense fallback={<p role="status">Opening recovery copies…</p>}><DeviceRecoveryCopies showEmpty saveKey={SAVE_KEY} currentSave={save} cloud={cloud}/></React.Suspense>} save={save} items={items} daily={daily} readyDaily={readyDaily} claimReadyDaily={claimReadyDaily} claimMission={claimMission} downloadRecoveryCopy={downloadRecoveryCopy} exportSave={exportSave} fileRef={fileRef} importSave={importSave} onReset={()=>{if(confirm("Permanently reset progress on this browser?")){setSave(newSave());chooseStage(1);setCombat(null);}}}/>}
    </ActivityBoundary>
   </main>

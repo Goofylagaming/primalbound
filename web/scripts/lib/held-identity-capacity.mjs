@@ -10,7 +10,7 @@ import {reviewDungeonRun,beginDungeonRun} from '../../src/dungeonRuns.js';
 import {DUNGEONS} from '../../src/dungeonCatalog.js';
 import {reviewAncientHunt,beginAncientHunt} from '../../src/ancientHunts.js';
 export function heldIdentityCapacityCases(){
-const {loaded}=identityCapacityFixture();assert.equal(Buffer.byteLength(JSON.stringify(loaded)),232884); // Schema 24 adds the 50-byte empty Pack Bonds state.
+const {loaded}=identityCapacityFixture();assert.equal(Buffer.byteLength(JSON.stringify(loaded)),232987); // Format 30 adds the 103-byte empty Ascent session to the prior fixture.
 const named=structuredClone(loaded);named.dinos=named.dinos.map(d=>({...d,name:'龍'.repeat(24)}));
 const planned=operationReview(named,{typeId:'ancient-trail',modifierId:'prime-territory',supply:'field',biomeId:biomes.at(-1).id,crew:named.active},{biomes,encounters});assert.equal(planned.ok,true,planned.reason);
 const dispatched=dispatchOperation(named,planned,1793133000000);assert.equal(dispatched.ok,true,dispatched.reason);const held=dispatched.save;

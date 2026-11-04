@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newSave} from '../src/game.js';
-import {trainGrowthBulk,awakenPrime,MAX_GROWTH} from '../src/growth.js';
+import {MAX_GROWTH} from '../src/growth.js';
+import {trainGrowthBulk,awakenPrime} from '../src/growthActions.js';
 import {trainPrimeGrowth} from '../src/primeGrowth.js';
 import {TRAINING_TARGETS,trainingPlan} from '../src/trainingPlanner.js';
 const now=1793184000000;

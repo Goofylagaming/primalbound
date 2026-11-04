@@ -15,7 +15,7 @@ import {breedingPlan,breedEgg,hatchEgg} from '../src/breeding.js';
 import {autoEquipBest} from '../src/equipment.js';
 import {createBattle} from '../src/combatV2.js';
 import {repeatStage} from '../src/progression.js';
-import {challengeTitan} from '../src/legacySystems.js';
+import {challengeTitan} from '../src/titanActions.js';
 import {preparePrimeTrial} from '../src/primeTrials.js';
 import {preparePrimeFrontier} from '../src/primeFrontier.js';
 import {prepareTraining,trainingPacks,trainingStateKey} from '../src/trainingGrounds.js';

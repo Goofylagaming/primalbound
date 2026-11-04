@@ -1,4 +1,5 @@
-import {GROWTH_BOOSTS,MAX_GROWTH,MAX_PRIME_GROWTH,PRIME_GROWTH_TIER_STEP,PRIME_ESSENCE_COST,growthPercent,primeGrowthPercent,quoteGrowth} from './growth.js';
+import {GROWTH_BOOSTS,MAX_GROWTH,MAX_PRIME_GROWTH,PRIME_GROWTH_TIER_STEP,PRIME_ESSENCE_COST,growthPercent,primeGrowthPercent} from './growth.js';
+import {quoteGrowth} from './growthActions.js';
 import {primeGrowthCost} from './primeGrowth.js';
 import {unlockedPrimeGrowthCap} from './primeTrialState.js';
 export const TRAINING_TARGETS=Object.freeze([...GROWTH_BOOSTS.map(b=>b.at),...Array.from({length:MAX_PRIME_GROWTH/PRIME_GROWTH_TIER_STEP},(_,i)=>MAX_GROWTH+(i+1)*PRIME_GROWTH_TIER_STEP)]);

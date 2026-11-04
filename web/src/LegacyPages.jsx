@@ -1,3 +1,5 @@
+import {challengeTitan} from './titanActions.js';
+import {recordMastery} from './legacySystems.js';
 import TalentBuildPanel from "./TalentBuildPanel.jsx";
 import React,{useEffect,useMemo,useRef,useState} from "react";
 import {Swords,Heart,Shield,Zap,Crown,Star,Coins,Flame,CheckCircle2,Lock,ArrowUpCircle,Trophy,Map,ChevronRight,Clock} from "lucide-react";
@@ -43,7 +45,15 @@ export function TalentPage({save,onTalent,onBuildAction,battleActive=false,initi
     <div className="talent-footer"><b>NEXT TALENT POINT</b><span>{growthPercent(dino)>=100?"ALL 10 POINTS EARNED":Math.min(100,(earned+1)*10)+"% GROWTH"}</span></div>
     </div></>}{!dino&&<p>No companion selected. Choose a result or clear the Talent filters.</p>}</section></div></div>;
 }
-export function HuntsPage({save,stamina,packPower,onHunt,onClaim}){
+export function HuntsPage({save,stamina,packPower,onHunt:providedHunt,onClaim,onSave:setSave,onMessage:showMessage}){
+function fightTitan(index){
+  const result=challengeTitan(save,index,packPower,biomes,encounters,Date.now());
+  if(!result.ok){showMessage(result.reason);return result;}
+  setSave(previous=>{const updated=challengeTitan(previous,index,packPower,biomes,encounters,Date.now());return updated.ok?(updated.victory?recordMastery(updated.save,biomes[index].id,3):updated.save):previous;});
+  showMessage(result.victory?"Titan conquered! A permanent trophy aura unlocked.":"Your pack survived "+result.cleared+" of 3 Titan phases.");
+  return result;
+ }
+ const onHunt=providedHunt||fightTitan;
  const [selected,setSelected]=useState(Math.min(biomes.length-1,Math.floor((Math.min(encounters.length,save.stage)-1)/50)));
  const [result,setResult]=useState(null),[workspace,setWorkspace]=useState('hunt'),[query,setQuery]=useState('');
  const b=biomes[selected],mastery=save.mastery?.[b.id]||{wins:0,claimed:[]},unlocked=save.stage>(selected+1)*50;

@@ -22,6 +22,11 @@ jobs:
           node-version: "22"
       - name: Vendor pinned CC BY Carnotaurus (never extracted game models)
         run: python scripts/creatures/vendor_carnotaurus.py --target web
+      - name: Reduce mesh to 80k-or-fewer triangles (no Draco/Meshopt dependency)
+        run: |
+          npx --yes @gltf-transform/cli@4.2.1 weld build/creature-candidates/carnotaurus-source.glb build/creature-candidates/carnotaurus-weld.glb
+          npx --yes @gltf-transform/cli@4.2.1 simplify build/creature-candidates/carnotaurus-weld.glb build/creature-candidates/carnotaurus-optimized.glb --ratio 0.4 --error 0.08
+          python scripts/creatures/vendor_carnotaurus.py --target web --finalize build/creature-candidates/carnotaurus-optimized.glb
       - name: Check downloaded asset and developer tests
         run: |
           python -m py_compile scripts/creatures/vendor_carnotaurus.py

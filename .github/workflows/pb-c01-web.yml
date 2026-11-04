@@ -1,0 +1,44 @@
+name: PB-C01 Web Carnotaurus private prototype
+on:
+  push:
+    branches: [feature/pb-c01-web-carnotaurus-20261105]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pb-c01-web-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  web-3d-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Vendor pinned CC BY Carnotaurus (never extracted game models)
+        run: python scripts/creatures/vendor_carnotaurus.py --target web
+      - name: Reduce mesh to 80k-or-fewer triangles (no Draco/Meshopt dependency)
+        run: |
+          npx --yes @gltf-transform/cli@4.2.1 copy build/creature-candidates/carnotaurus-source.glb build/creature-candidates/carnotaurus-decoded.glb
+          npx --yes @gltf-transform/cli@4.2.1 weld build/creature-candidates/carnotaurus-decoded.glb build/creature-candidates/carnotaurus-weld.glb
+          npx --yes @gltf-transform/cli@4.2.1 simplify build/creature-candidates/carnotaurus-weld.glb build/creature-candidates/carnotaurus-optimized.glb --ratio 0.4 --error 0.08
+          npx --yes @gltf-transform/cli@4.2.1 dequantize build/creature-candidates/carnotaurus-optimized.glb build/creature-candidates/carnotaurus-compatible.glb
+          python scripts/creatures/vendor_carnotaurus.py --target web --finalize build/creature-candidates/carnotaurus-compatible.glb
+      - name: Check downloaded asset and developer tests
+        run: |
+          python -m py_compile scripts/creatures/vendor_carnotaurus.py
+          cd web
+          npm install --no-audit --no-fund
+          npm test
+          npx vite build
+          test -s dist/creatures/carnotaurus/model.glb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PB-C01-Web-Private-Preview-Only
+          path: web/dist/
+          if-no-files-found: error

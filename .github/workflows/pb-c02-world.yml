@@ -1,0 +1,86 @@
+name: PB-C02 World licensed Triceratops and Allosaurus
+on:
+  push:
+    branches: [feature/pb-c02-world-triceratops-allosaurus-20261105]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pb-c02-world-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  godot-import:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Vendor exact attributed Carnotaurus only
+        shell: pwsh
+        run: |
+          python scripts/creatures/vendor_carnotaurus.py --target world
+          if ($LASTEXITCODE -ne 0) { throw 'PB-C01 licensed source verification failed' }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Create reduced GLB compatible with Godot and Web
+        shell: pwsh
+        run: |
+          npx --yes @gltf-transform/cli@4.2.1 copy build/creature-candidates/carnotaurus-source.glb build/creature-candidates/carnotaurus-decoded.glb
+          npx --yes @gltf-transform/cli@4.2.1 weld build/creature-candidates/carnotaurus-decoded.glb build/creature-candidates/carnotaurus-weld.glb
+          if ($LASTEXITCODE -ne 0) { throw 'GLB weld failed' }
+          npx --yes @gltf-transform/cli@4.2.1 simplify build/creature-candidates/carnotaurus-weld.glb build/creature-candidates/carnotaurus-optimized.glb --ratio 0.4 --error 0.08
+          npx --yes @gltf-transform/cli@4.2.1 dequantize build/creature-candidates/carnotaurus-optimized.glb build/creature-candidates/carnotaurus-compatible.glb
+          if ($LASTEXITCODE -ne 0) { throw 'GLB simplification failed' }
+          python scripts/creatures/vendor_carnotaurus.py --target world --finalize build/creature-candidates/carnotaurus-compatible.glb
+          if ($LASTEXITCODE -ne 0) { throw 'Optimized World GLB failed budget/metadata verification' }
+          Remove-Item -LiteralPath 'build/creature-candidates' -Force -Recurse -ErrorAction Stop
+      - name: Prepare additional licensed GLBs for Godot
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($species in @('triceratops','allosaurus')) {
+            python scripts/creatures/vendor_pb_c02.py --species $species --target world
+            if ($LASTEXITCODE -ne 0) { throw "Original model verification failed: $species" }
+            $root = "build/creature-candidates/$species"
+            npx --yes @gltf-transform/cli@4.2.1 copy "$root-source.glb" "$root-decoded.glb"
+            if ($LASTEXITCODE -ne 0) { throw "Decode failed: $species" }
+            npx --yes @gltf-transform/cli@4.2.1 weld "$root-decoded.glb" "$root-weld.glb"
+            if ($LASTEXITCODE -ne 0) { throw "Weld failed: $species" }
+            npx --yes @gltf-transform/cli@4.2.1 simplify "$root-weld.glb" "$root-optimized.glb" --ratio 0.4 --error 0.08
+            if ($LASTEXITCODE -ne 0) { throw "Simplify failed: $species" }
+            npx --yes @gltf-transform/cli@4.2.1 dequantize "$root-optimized.glb" "$root-compatible.glb"
+            if ($LASTEXITCODE -ne 0) { throw "Dequantize failed: $species" }
+            python scripts/creatures/vendor_pb_c02.py --species $species --target world --finalize "$root-compatible.glb"
+            if ($LASTEXITCODE -ne 0) { throw "Optimization receipt invalid: $species" }
+          }
+          Remove-Item -LiteralPath 'build/creature-candidates' -Force -Recurse -ErrorAction Stop
+      - name: Install exact Godot 4.7.2 engine
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_win64.exe.zip -OutFile "$env:RUNNER_TEMP/godot.zip"
+          if ((Get-FileHash "$env:RUNNER_TEMP/godot.zip" -Algorithm SHA256).Hash.ToLowerInvariant() -ne '731980f9608d61333e5baf54a2ef17210acc7a538446c0cb9969f002aca1e953') { throw 'Godot engine hash mismatch' }
+          Expand-Archive "$env:RUNNER_TEMP/godot.zip" "$env:RUNNER_TEMP/godot"
+      - name: Parse and inspect imported Carnotaurus scene
+        shell: pwsh
+        run: |
+          $engine = "$env:RUNNER_TEMP/godot/Godot_v4.7.2-stable_win64_console.exe"
+          & $engine --headless --path "$PWD" --editor --quit
+          if ($LASTEXITCODE -ne 0) { throw 'World source Godot import failed' }
+          & $engine --headless --path "$PWD" --script res://tests/pb_c01_world_asset_smoke.gd
+          if ($LASTEXITCODE -ne 0) { throw 'Carnotaurus import smoke failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PB-C02-World-Three-Licensed-Models-Private
+          path: |
+            assets/creatures/carnotaurus/model.glb
+            assets/creatures/carnotaurus/asset-info.json
+            assets/creatures/triceratops/model.glb
+            assets/creatures/triceratops/asset-info.json
+            assets/creatures/allosaurus/model.glb
+            assets/creatures/allosaurus/asset-info.json
+            docs/PB_C01_WORLD.md
+            docs/PB_C02_CREATURES.md
+          if-no-files-found: error

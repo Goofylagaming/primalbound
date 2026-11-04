@@ -81,29 +81,53 @@ def vendor(target: str, cache: Path | None = None) -> list[Path]:
     blob=hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()
     if blob != EXPECTED_GIT_BLOB:
         raise ValueError("Pinned licensed source Git blob mismatch; build stopped")
+    source_info=validate_glb(data)
+    if any(ext in ["KHR_draco_mesh_compression","EXT_meshopt_compression"] for ext in source_info["extensions_required"]):
+        raise ValueError("Pinned original requires an unaudited decoder")
+    # Preserve unmodified, hash-verified original OUTSIDE the published
+    # Web/Godot asset tree. Only the reduced result enters either game.
+    stage=ROOT/"build/creature-candidates/carnotaurus-source.glb"
+    stage.parent.mkdir(parents=True,exist_ok=True)
+    stage.write_bytes(data)
+    print(json.dumps({"stage":str(stage.relative_to(ROOT)),"original":source_info},indent=2))
+    return [stage]
+
+
+def finalize(target: str, optimized: Path) -> list[Path]:
+    data=optimized.read_bytes()
     info=validate_glb(data)
-    if info["estimated_triangles"] > 80000:
-        raise ValueError("Candidate triangle budget exceeded; optimize offline first")
+    if not (0 < info["estimated_triangles"] <= 80000):
+        raise ValueError("Optimized candidate must have 1–80,000 triangles; got "+str(info["estimated_triangles"]))
     if any(ext in ["KHR_draco_mesh_compression","EXT_meshopt_compression"] for ext in info["extensions_required"]):
-        raise ValueError("Compressed geometry requires audited cross-platform decoder")
+        raise ValueError("Compressed geometry needs a platform-specific decoder")
+    original=ROOT/"build/creature-candidates/carnotaurus-source.glb"
+    original_data=original.read_bytes()
+    if hashlib.sha1(b"blob "+str(len(original_data)).encode()+b"\0"+original_data).hexdigest()!=EXPECTED_GIT_BLOB:
+        raise ValueError("Original source hash changed since preparation")
+    source_info=validate_glb(original_data)
+    if info["estimated_triangles"] >= source_info["estimated_triangles"]:
+        raise ValueError("Optimized candidate did not reduce triangle count")
     destinations=[]
-    if target in ("web","both"):
-        destinations.append(ROOT/"web/public/creatures/carnotaurus/model.glb")
-    if target in ("world","both"):
-        destinations.append(ROOT/"assets/creatures/carnotaurus/model.glb")
-    if not destinations:
-        raise ValueError("Choose target web, world, or both")
+    if target in ("web","both"): destinations.append(ROOT/"web/public/creatures/carnotaurus/model.glb")
+    if target in ("world","both"): destinations.append(ROOT/"assets/creatures/carnotaurus/model.glb")
+    if not destinations: raise ValueError("Missing target")
+    updated_credit=CREDIT.copy()
+    updated_credit["changes_by_primalbound"]="Geometry welded and simplified with pinned glTF Transform CLI; preserved attributed source"
+    record={"source":updated_credit,"original":source_info,"optimized":info}
     for dest in destinations:
         dest.parent.mkdir(parents=True,exist_ok=True)
         dest.write_bytes(data)
-        info_path=dest.with_name("asset-info.json")
-        info_path.write_text(json.dumps({"source":CREDIT,"validated":info},indent=2)+"\n",encoding="utf-8")
-    print(json.dumps({"target":target,"files":[str(x.relative_to(ROOT)) for x in destinations],"info":info},indent=2))
+        dest.with_name("asset-info.json").write_text(json.dumps(record,indent=2)+"\n",encoding="utf-8")
+    print(json.dumps({"files":[str(x.relative_to(ROOT)) for x in destinations],"optimized":info,"original_triangles":source_info["estimated_triangles"]},indent=2))
     return destinations
 
 if __name__ == "__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--target",choices=["web","world","both"],required=True)
     parser.add_argument("--cache",type=Path,default=None,help="Optional existing GLB file for offline hash-verification")
+    parser.add_argument("--finalize",type=Path,default=None,help="Path to glTF Transform simplified result")
     args=parser.parse_args()
-    vendor(args.target,args.cache)
+    if args.finalize is None:
+        vendor(args.target,args.cache)
+    else:
+        finalize(args.target,args.finalize)

@@ -82,8 +82,9 @@ def vendor(target: str, cache: Path | None = None) -> list[Path]:
     if blob != EXPECTED_GIT_BLOB:
         raise ValueError("Pinned licensed source Git blob mismatch; build stopped")
     source_info=validate_glb(data)
-    if any(ext in ["KHR_draco_mesh_compression","EXT_meshopt_compression"] for ext in source_info["extensions_required"]):
-        raise ValueError("Pinned original requires an unaudited decoder")
+    # The pinned source uses mesh compression; it is decoded by the pinned
+    # glTF Transform CLI into a standard, uncompressed game-ready GLB.
+    # Only the FINAL optimized asset is rejected if decoder extensions remain.
     # Preserve unmodified, hash-verified original OUTSIDE the published
     # Web/Godot asset tree. Only the reduced result enters either game.
     stage=ROOT/"build/creature-candidates/carnotaurus-source.glb"

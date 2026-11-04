@@ -97,8 +97,28 @@ def main() -> None:
     if args.finalize:
         summaries += verify_reports("windows")
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    if subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=normal"], cwd=ROOT, text=True).strip():
-        raise RuntimeError("Commit source changes before packaging")
+    # Godot may extract PNG/JPEG textures next to pinned generated GLBs
+    # during the first import. They are build outputs, not source edits.
+    # Reject EVERY tracked change and any untracked file outside this tightly
+    # scoped generated-texture allowlist.
+    dirty = subprocess.check_output(
+        ["git", "status", "--porcelain", "--untracked-files=all"], cwd=ROOT, text=True
+    ).splitlines()
+    unexpected = []
+    for line in dirty:
+        path = line[3:].replace("\\", "/")
+        parts = path.split("/")
+        generated_texture = (
+            line.startswith("?? ")
+            and len(parts) == 4
+            and parts[0:2] == ["assets", "creatures"]
+            and parts[2] in ("carnotaurus", "triceratops", "allosaurus")
+            and parts[3].lower().endswith((".png", ".jpg", ".jpeg", ".webp"))
+        )
+        if not generated_texture:
+            unexpected.append(line)
+    if unexpected:
+        raise RuntimeError("Commit source changes before packaging: " + repr(unexpected[:20]))
     source_meta = json.loads((REPORTS / "source" / "verification.json").read_text(encoding="utf-8"))
     if source_meta["commit"] != commit or source_meta["baseline"] != BASELINE or source_meta["modes"] != [entry[0] for entry in CHECKS]:
         raise RuntimeError("Source reports do not match this M36.7 release, verified baseline and full suite list")

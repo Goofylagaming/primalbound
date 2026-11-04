@@ -22,6 +22,18 @@ jobs:
         run: |
           python scripts/creatures/vendor_carnotaurus.py --target world
           if ($LASTEXITCODE -ne 0) { throw 'PB-C01 licensed source verification failed' }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Create reduced GLB compatible with Godot and Web
+        shell: pwsh
+        run: |
+          npx --yes @gltf-transform/cli@4.2.1 weld build/creature-candidates/carnotaurus-source.glb build/creature-candidates/carnotaurus-weld.glb
+          if ($LASTEXITCODE -ne 0) { throw 'GLB weld failed' }
+          npx --yes @gltf-transform/cli@4.2.1 simplify build/creature-candidates/carnotaurus-weld.glb build/creature-candidates/carnotaurus-optimized.glb --ratio 0.4 --error 0.08
+          if ($LASTEXITCODE -ne 0) { throw 'GLB simplification failed' }
+          python scripts/creatures/vendor_carnotaurus.py --target world --finalize build/creature-candidates/carnotaurus-optimized.glb
+          if ($LASTEXITCODE -ne 0) { throw 'Optimized World GLB failed budget/metadata verification' }
       - name: Install exact Godot 4.7.2 engine
         shell: pwsh
         run: |

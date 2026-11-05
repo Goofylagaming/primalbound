@@ -1,10 +1,10 @@
 # Primalbound World M36.7
 
-- Carnotaurus, Triceratops and Allosaurus now use optimised, credited 3D models in ordinary wildlife encounters and named guardians. Imported geometry is aligned to the ground, with corrected defeated poses and procedural fallbacks when a model is unavailable.
-- The Windows launcher now includes all three models inside the Godot game executable. Source and packaged Windows checks verify the actual encounter visuals; growth, hitboxes, combat, rewards, local/cloud saves and existing profiles are unchanged.
+- Restored the original stylised Primalbound creature appearances for Carnotaurus, Triceratops and Allosaurus across wild encounters and named guardians. The realistic licensed preview models are not shown during normal gameplay.
+- The licensed creature model library is retained for optional development previews only. Normal gameplay keeps its original visual silhouettes, effects and combat; hitboxes, stage rewards, local/cloud saves and profiles are unchanged.
 - Embedded Web recovery: a failed Web page stays hidden during window resizing; when the Microsoft WebView2 Runtime is missing, Primalbound offers an optional link to Microsoft's official download page or the existing external-browser fallback. Nothing is installed without the player's action.
 - Unified launcher update recovery: after a verified Windows update, Primalbound returns to its Web/World main menu with a success notice instead of launching World directly. A failed update retains the existing backup, rollback and recovery screen; player saves are unchanged.
-- Creature movement and combat animation polish remains in development. This is a Windows playtest update; review species proportions and animation in-game and report any visual problems.
+- Visual-style testing now covers both the default stylised dinosaurs and optional realistic model previews. The Windows release remains a playtest; continue reporting appearance and animation problems.
 
 - PB-U01 Windows launcher preview: choose Web Idle RPG (the active W42 gameplay and account service in Microsoft WebView2) or World Adventure from one menu. World opens unchanged and the menu reappears after Save and Quit; the verified optional updater remains available. Web browser storage and existing World profiles remain separate; no cross-game account or save migration occurs.
 - Named Carnotaurus, Triceratops, Allosaurus and Deinosuchus campaign guardians use their matching authored creature appearances. Their health, damage, titles and combat collision stay unchanged.

@@ -1,6 +1,9 @@
 extends Node
 
 func _ready() -> void:
+	if OS.get_cmdline_user_args().has("--pb-c03-visual-test"):
+		add_child(load("res://tests/pb_c03_visual_test.gd").new())
+		return
 	if OS.get_cmdline_user_args().has("--pb-c02-embedded-test"):
 		add_child(load("res://tests/pb_c02_embedded_smoke.gd").new())
 		return

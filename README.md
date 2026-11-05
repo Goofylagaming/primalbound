@@ -1,13 +1,10 @@
 # Primalbound World M36.7
 
-- PB-C05 encounter audit (private candidate): review all 10,000 expedition stages, correct seven named dinosaur guardians that previously used generic Alpha visuals and add five original stylised guardian species. Combat, rewards, saves and ordinary encounter identities are unchanged.
-- Restored the original stylised Primalbound creature appearances for Carnotaurus, Triceratops and Allosaurus across wild encounters and named guardians. The realistic licensed preview models are not shown during normal gameplay.
-- The licensed creature model library is retained for optional development previews only. Normal gameplay keeps its original visual silhouettes, effects and combat; hitboxes, stage rewards, local/cloud saves and profiles are unchanged.
-- Embedded Web recovery: a failed Web page stays hidden during window resizing; when the Microsoft WebView2 Runtime is missing, Primalbound offers an optional link to Microsoft's official download page or the existing external-browser fallback. Nothing is installed without the player's action.
-- Unified launcher update recovery: after a verified Windows update, Primalbound returns to its Web/World main menu with a success notice instead of launching World directly. A failed update retains the existing backup, rollback and recovery screen; player saves are unchanged.
-- Visual-style testing now covers both the default stylised dinosaurs and optional realistic model previews. The Windows release remains a playtest; continue reporting appearance and animation problems.
-
-- PB-U01 Windows launcher preview: choose Web Idle RPG (the active W42 gameplay and account service in Microsoft WebView2) or World Adventure from one menu. World opens unchanged and the menu reappears after Save and Quit; the verified optional updater remains available. Web browser storage and existing World profiles remain separate; no cross-game account or save migration occurs.
+- Play World opens your installed adventure directly and returns to the launcher when you quit. Play Current Version lets you keep playing offline or skip an offered update.
+- Check for Updates offers verified Windows updates, and Patch Notes opens the public release notes. Primalbound Web is available separately in your browser.
+- If an update stops before its backup is ready, the updater leaves the installed game files in place.
+- Seven dinosaur guardians now have their own species appearances in expedition encounters. Look for the clubbed tail of Ankylosaurus, the long claws of Therizinosaurus, and the sail of Spinosaurus.
+- Carnotaurus, Triceratops and Allosaurus use their original stylised designs in the wild and in guardian encounters.
 - Named Carnotaurus, Triceratops, Allosaurus and Deinosuchus campaign guardians use their matching authored creature appearances. Their health, damage, titles and combat collision stay unchanged.
 - Companion appearances follow their creature species instead of being overridden by legacy companion metadata.
 - Mosswatch's Lodge, Nursery, Genetics Lab, Companion Armoury, Training Grounds, Archive and Herbalist now form connected town courtyards. Services sit away from combat camps and boundary hills; the Growth/Prime platform clears the houses. Existing Homestead plots and the village board keep their space.

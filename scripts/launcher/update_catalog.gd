@@ -181,7 +181,7 @@ try {
   $actual = (Get-Content -LiteralPath (Join-Path $install 'BUILD_COMMIT.txt') -Raw).Trim()
   if ($actual -ne $expected) { throw 'Installed build commit did not match verified update.' }
   Log ('Update installed: ' + $actual)
-  Start-Process -FilePath (Join-Path $install 'PrimalboundWorld.exe') -ArgumentList '--play','--updated'
+  Start-Process -FilePath (Join-Path $install 'PrimalboundWorld.exe') -ArgumentList '--','--play','--updated'
   exit 0
 } catch {
   Log ('Update failed: ' + $_.Exception.Message)
@@ -192,7 +192,7 @@ try {
     elseif (Test-Path -LiteralPath $dst) { Remove-Item -LiteralPath $dst -Force }
   }
   if (Test-Path -LiteralPath (Join-Path $install 'PrimalboundWorld.exe')) {
-    Start-Process -FilePath (Join-Path $install 'PrimalboundWorld.exe') -ArgumentList '--launcher','--update-failed'
+    Start-Process -FilePath (Join-Path $install 'PrimalboundWorld.exe') -ArgumentList '--','--launcher','--update-failed'
   }
   exit 1
 }

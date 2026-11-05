@@ -15,7 +15,18 @@ func inspect(enemy: FrontierEnemy, id: String, prefix: String) -> void:
 	if not is_instance_valid(visual):
 		return
 	var imported := PB_CreatureVisuals.installed(visual)
-	require(imported != null, prefix + " has active imported visual for " + id)
+	if not PB_CreatureVisuals.detailed_preview_enabled():
+		# This is the player-facing default: keep the handcrafted stylised
+		# silhouette visible and never install a photorealistic mesh.
+		require(imported == null, prefix + " keeps Primalbound stylised art")
+		require(not visual.has_meta("pb_detailed_species"), prefix + " does not enable realistic model")
+		var visible_fallback := false
+		for piece in visual.meshes:
+			if is_instance_valid(piece) and piece.visible and piece.is_visible_in_tree():
+				visible_fallback = true
+		require(visible_fallback, prefix + " original visual is visible")
+		return
+	require(imported != null, prefix + " preview has imported visual for " + id)
 	require(str(visual.get_meta("pb_detailed_species", "")) == id, prefix + " imported correct species")
 	if imported == null:
 		return
@@ -61,5 +72,5 @@ func run() -> void:
 		guardian.queue_free()
 		await get_tree().process_frame
 	require(PB_CreatureAssets.model_path("tyrannosaurus").is_empty(), "Extracted Rex is excluded")
-	print("[Primalbound World] PB-C03 VISUAL " + ("PASS:" if problems.is_empty() else "FAIL:") + " " + str(checked) + " actual actor/mesh checks")
+	print("[Primalbound World] PB-C03 VISUAL " + ("PASS:" if problems.is_empty() else "FAIL:") + " " + str(checked) + " checks / mode=" + ("licensed-preview" if PB_CreatureVisuals.detailed_preview_enabled() else "stylised-default"))
 	get_tree().quit(0 if problems.is_empty() else 1)

@@ -5,12 +5,22 @@ extends RefCounted
 ## changing combat, collision, saves, loot or the pre-existing fallback.
 const HOLDER_NAME := "PBImportedCreature"
 
+# Restore Primalbound's original stylised creature art for normal gameplay.
+# The external CC BY model library is retained only for deliberate QA previews.
+# This is a command-line, non-persistent setting: no player save or UI changes.
+static func detailed_preview_enabled() -> bool:
+	return OS.get_cmdline_user_args().has("--pb-detailed-model-preview")
+
 static func installed(visual: ActorVisual) -> Node3D:
 	if not is_instance_valid(visual):
 		return null
 	return visual.get_node_or_null(HOLDER_NAME) as Node3D
 
 static func install(visual: ActorVisual, species_id: String, is_guardian: bool = false) -> bool:
+	# Normal builds always show the original Primalbound stylised meshes.
+	# The realistic third-party GLBs may be inspected only by explicit test flag.
+	if not detailed_preview_enabled():
+		return false
 	if not is_instance_valid(visual):
 		return false
 	var path := PB_CreatureAssets.model_path(species_id)

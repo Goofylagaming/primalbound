@@ -29,7 +29,7 @@ jobs:
           if (-not $install) { throw 'MSVC toolchain not found' }
           $devcmd = Join-Path $install 'Common7\Tools\VsDevCmd.bat'
           $obj = Join-Path $env:RUNNER_TEMP 'primalbound_launcher.obj'
-          $compile = '"' + $devcmd + '" -arch=x64 -host_arch=x64 && cl /nologo /std:c++17 /EHsc /O2 /MT /Fo:"' + $obj + '" launcher\primalbound_launcher.cpp /link /SUBSYSTEM:WINDOWS user32.lib shell32.lib gdi32.lib /OUT:build\PrimalboundLauncher.exe && cl /nologo /Fo:build\launcher_fixture.obj tests\launcher_process_fixture.c /link /SUBSYSTEM:WINDOWS /OUT:build\launcher_fixture.exe'
+          $compile = '"' + $devcmd + '" -arch=x64 -host_arch=x64 && cl /nologo /std:c++17 /EHsc /O2 /MT /Fo:"' + $obj + '" launcher\primalbound_launcher.cpp /link /SUBSYSTEM:WINDOWS user32.lib shell32.lib gdi32.lib /OUT:build\PrimalboundLauncher.exe && cl /nologo /Fo:"%RUNNER_TEMP%\launcher_fixture.obj" tests\launcher_process_fixture.c /link /SUBSYSTEM:WINDOWS /OUT:build\launcher_fixture.exe'
           cmd.exe /c $compile
           if ($LASTEXITCODE -ne 0) { throw 'World launcher compilation failed' }
           $bytes = [IO.File]::ReadAllBytes("$PWD/build/PrimalboundLauncher.exe")

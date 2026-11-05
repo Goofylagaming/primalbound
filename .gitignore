@@ -17,3 +17,7 @@ assets/kaykit_dungeon/*_dungeon_texture.png
 # Generated verification evidence is distributed as its own release artifact.
 reports/
 __pycache__/
+
+# Hash-verified, CI-generated third-party preview GLBs; generated only at build time.
+assets/creatures/*/model.glb
+assets/creatures/*/asset-info.json

@@ -97,8 +97,28 @@ def main() -> None:
     if args.finalize:
         summaries += verify_reports("windows")
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    if subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=normal"], cwd=ROOT, text=True).strip():
-        raise RuntimeError("Commit source changes before packaging")
+    # Godot may extract PNG/JPEG textures next to pinned generated GLBs
+    # during the first import. They are build outputs, not source edits.
+    # Reject EVERY tracked change and any untracked file outside this tightly
+    # scoped generated-texture allowlist.
+    dirty = subprocess.check_output(
+        ["git", "status", "--porcelain", "--untracked-files=all"], cwd=ROOT, text=True
+    ).splitlines()
+    unexpected = []
+    for line in dirty:
+        path = line[3:].replace("\\", "/")
+        parts = path.split("/")
+        generated_texture = (
+            line.startswith("?? ")
+            and len(parts) == 4
+            and parts[0:2] == ["assets", "creatures"]
+            and parts[2] in ("carnotaurus", "triceratops", "allosaurus")
+            and parts[3].lower().endswith((".png", ".jpg", ".jpeg", ".webp"))
+        )
+        if not generated_texture:
+            unexpected.append(line)
+    if unexpected:
+        raise RuntimeError("Commit source changes before packaging: " + repr(unexpected[:20]))
     source_meta = json.loads((REPORTS / "source" / "verification.json").read_text(encoding="utf-8"))
     if source_meta["commit"] != commit or source_meta["baseline"] != BASELINE or source_meta["modes"] != [entry[0] for entry in CHECKS]:
         raise RuntimeError("Source reports do not match this M36.7 release, verified baseline and full suite list")
@@ -122,6 +142,20 @@ def main() -> None:
     copies = {"docs/PLAYTEST_M36_7.md": "PLAYTEST.txt", "docs/ASSET_CREDITS.md": "ASSET_CREDITS.txt", "assets/models/KAYKIT_LICENSE.txt": "KAYKIT_LICENSE.txt", "assets/models/License.txt": "QUATERNIUS_LICENSE.txt", "assets/kaykit_dungeon/LICENSE.txt": "KAYKIT_DUNGEON_LICENSE.txt"}
     for source, destination in copies.items():
         shutil.copy2(ROOT / source, BUILD / destination)
+    # PB-C02: models are embedded in the Godot executable/PCK by the export.
+    # Do not add loose GLBs to the strict 12-file verified updater ZIP.
+    # Fail if their attribution receipts are missing from the prepared source.
+    for species in ("carnotaurus", "triceratops", "allosaurus"):
+        folder = ROOT / "assets" / "creatures" / species
+        model_path, receipt_path = folder / "model.glb", folder / "asset-info.json"
+        if not model_path.is_file() or not receipt_path.is_file():
+            raise RuntimeError("PB-C02 model or attribution receipt missing: " + species)
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+        if receipt.get("optimized", {}).get("sha256") != hashlib.sha256(model_path.read_bytes()).hexdigest():
+            raise RuntimeError("PB-C02 model hash does not match attribution receipt: " + species)
+        if receipt.get("optimized", {}).get("estimated_triangles", 0) > 80000:
+            raise RuntimeError("PB-C02 model exceeded geometry budget: " + species)
+
     top_notes = (ROOT / "README.md").read_text(encoding="utf-8").split("\n---", 1)[0]
     if not top_notes.startswith(f"# Primalbound World M{display}\n"):
         raise RuntimeError("README patch notes do not match the packaged milestone")
@@ -158,7 +192,15 @@ Read PLAYTEST.txt for model coverage, controls, recovery checks and current limi
             archive.write(BUILD / name, name)
     source_zip = f"PrimalboundWorld-M{number}-Source.zip"
     subprocess.run(["git", "archive", "--format=zip", f"--prefix=PrimalboundWorld-M{display}/", "-o", str(BUILD / source_zip), "HEAD"], cwd=ROOT, check=True)
-    manifest = {"commit": commit, "baseline": BASELINE, "exe_sha256": digest, "launcher_sha256": launcher_digest, "source_suites": len(CHECKS), "windows_suites": len(CHECKS) if args.finalize else 0, "godot": "4.7.2.stable", "artifacts": {}}
+    creature_manifest = {}
+    for species in ("carnotaurus", "triceratops", "allosaurus"):
+        model_path = ROOT / "assets" / "creatures" / species / "model.glb"
+        receipt_path = model_path.with_name("asset-info.json")
+        creature_manifest[species] = {
+            "model_sha256": hashlib.sha256(model_path.read_bytes()).hexdigest(),
+            "receipt_sha256": hashlib.sha256(receipt_path.read_bytes()).hexdigest(),
+        }
+    manifest = {"commit": commit, "baseline": BASELINE, "exe_sha256": digest, "launcher_sha256": launcher_digest, "source_suites": len(CHECKS), "windows_suites": len(CHECKS) if args.finalize else 0, "godot": "4.7.2.stable", "creatures": creature_manifest, "artifacts": {}}
     for name in [f"PrimalboundWorld-Windows-M{number}.zip", source_zip]:
         manifest["artifacts"][name] = hashlib.sha256((BUILD / name).read_bytes()).hexdigest()
     (REPORTS / f"M{number}-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")

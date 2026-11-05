@@ -1,5 +1,6 @@
 # Primalbound World M36.7
 
+- PB-C02 Windows candidate: the verified package now embeds the attributed, optimised Carnotaurus, Triceratops and Allosaurus GLBs. The three existing species use optional static visual replacements with procedural fallbacks; collisions, combat, progression and schema-330 saves are unchanged. Animation, appearance and existing-profile checks still require a Windows playtest before a public release.
 - Embedded Web recovery: a failed Web page stays hidden during window resizing; when the Microsoft WebView2 Runtime is missing, Primalbound offers an optional link to Microsoft's official download page or the existing external-browser fallback. Nothing is installed without the player's action.
 - Unified launcher update recovery: after a verified Windows update, Primalbound returns to its Web/World main menu with a success notice instead of launching World directly. A failed update retains the existing backup, rollback and recovery screen; player saves are unchanged.
 - PB-C02 private visual candidate (not released): optional credited Triceratops and Allosaurus 3D wildlife meshes alongside Carnotaurus, with existing procedural fallback. No new gameplay or profile schema; requires Windows visual QA and an exact packaged build before public release.

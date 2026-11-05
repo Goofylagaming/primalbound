@@ -1,7 +1,7 @@
 name: Primalbound World M36.7
 on:
   push:
-    branches: [ai/primalbound-world-m36-7]
+    branches: [ai/primalbound-world-m36-7, feature/pb-c02-windows-packaged-models-20261105]
   workflow_dispatch:
 permissions:
   contents: read
@@ -51,6 +51,47 @@ jobs:
           if ($bytes.Length -lt 4096 -or $bytes[0] -ne 0x4d -or $bytes[1] -ne 0x5a) { throw 'Invalid launcher executable' }
           $check = Start-Process -FilePath "$PWD/build/PrimalboundLauncher.exe" -ArgumentList '--pb-u01-selfcheck' -PassThru -Wait
           if ($check.ExitCode -ne 0) { throw 'Unified launcher smoke check failed' }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare three licensed creature GLBs for the Windows embedded PCK
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python scripts/creatures/vendor_carnotaurus.py --target world
+          if ($LASTEXITCODE -ne 0) { throw 'Carnotaurus pinned source failed' }
+          foreach ($species in @('triceratops', 'allosaurus')) {
+            python scripts/creatures/vendor_pb_c02.py --species $species --target world
+            if ($LASTEXITCODE -ne 0) { throw "Pinned source failed: $species" }
+          }
+          foreach ($species in @('carnotaurus', 'triceratops', 'allosaurus')) {
+            $folder = "build/creature-candidates/$species"
+            npx --yes @gltf-transform/cli@4.2.1 copy "$folder-source.glb" "$folder-decoded.glb"
+            if ($LASTEXITCODE -ne 0) { throw "Decode failed: $species" }
+            npx --yes @gltf-transform/cli@4.2.1 weld "$folder-decoded.glb" "$folder-weld.glb"
+            if ($LASTEXITCODE -ne 0) { throw "Weld failed: $species" }
+            npx --yes @gltf-transform/cli@4.2.1 simplify "$folder-weld.glb" "$folder-optimized.glb" --ratio 0.4 --error 0.08
+            if ($LASTEXITCODE -ne 0) { throw "Simplify failed: $species" }
+            npx --yes @gltf-transform/cli@4.2.1 dequantize "$folder-optimized.glb" "$folder-compatible.glb"
+            if ($LASTEXITCODE -ne 0) { throw "Dequantize failed: $species" }
+            if ($species -eq 'carnotaurus') {
+              python scripts/creatures/vendor_carnotaurus.py --target world --finalize "$folder-compatible.glb"
+            } else {
+              python scripts/creatures/vendor_pb_c02.py --species $species --target world --finalize "$folder-compatible.glb"
+            }
+            if ($LASTEXITCODE -ne 0) { throw "Final attribution/budget check failed: $species" }
+          }
+          Remove-Item -LiteralPath 'build/creature-candidates' -Recurse -Force
+      - name: Capture exact-asset hashes for private QA
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force 'reports/m36-7' | Out-Null
+          Get-ChildItem -Path 'assets/creatures' -Filter 'model.glb' -Recurse |
+            Get-FileHash -Algorithm SHA256 |
+            Select-Object Path, Hash |
+            ConvertTo-Json -Depth 4 |
+            Set-Content -Encoding utf8 'reports/m36-7/PB-C02-ASSET-HASHES.json'
       - name: Install pinned Godot and export templates
         shell: pwsh
         run: |
@@ -68,6 +109,8 @@ jobs:
           $engine = "$env:RUNNER_TEMP/godot/Godot_v4.7.2-stable_win64_console.exe"
           python scripts/verify_m36_7.py --godot $engine
           if ($LASTEXITCODE -ne 0) { throw 'Source verification failed' }
+          & $engine --headless --path "$PWD" -- --pb-c02-embedded-test
+          if ($LASTEXITCODE -ne 0) { throw 'Source GLB runtime smoke failed' }
       - name: Export and verify the packaged Windows build
         shell: pwsh
         run: |
@@ -77,6 +120,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Windows export failed' }
           python scripts/verify_m36_7.py --packaged --godot "$PWD/build/PrimalboundWorld.exe"
           if ($LASTEXITCODE -ne 0) { throw 'Packaged Windows verification failed' }
+          & "$PWD/build/PrimalboundWorld.exe" --headless -- --pb-c02-embedded-test
+          if ($LASTEXITCODE -ne 0) { throw 'Three creature GLBs are missing or invalid in the embedded Windows executable' }
           python scripts/package_m36_7.py --finalize
           if ($LASTEXITCODE -ne 0) { throw 'Final packaging failed' }
       - uses: actions/upload-artifact@v4

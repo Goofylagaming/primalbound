@@ -1,0 +1,60 @@
+name: PB-C03 Encounter Visual QA
+on:
+  push:
+    branches: [fix/pb-c03-encounter-model-visibility-20261105]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-encounter-models:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Prepare licensed game-ready Carnotaurus, Triceratops and Allosaurus
+        shell: pwsh
+        run: |
+          python scripts/creatures/vendor_carnotaurus.py --target world
+          if ($LASTEXITCODE -ne 0) { throw 'Carnotaurus origin invalid' }
+          foreach ($species in @('triceratops','allosaurus')) {
+            python scripts/creatures/vendor_pb_c02.py --species $species --target world
+            if ($LASTEXITCODE -ne 0) { throw "Invalid license/source: $species" }
+          }
+          foreach ($species in @('carnotaurus','triceratops','allosaurus')) {
+            $path = "build/creature-candidates/$species"
+            npx --yes @gltf-transform/cli@4.2.1 copy "$path-source.glb" "$path-decoded.glb"
+            if ($LASTEXITCODE -ne 0) { throw "Decode failed: $species" }
+            npx --yes @gltf-transform/cli@4.2.1 weld "$path-decoded.glb" "$path-weld.glb"
+            if ($LASTEXITCODE -ne 0) { throw "Weld failed: $species" }
+            npx --yes @gltf-transform/cli@4.2.1 simplify "$path-weld.glb" "$path-optimized.glb" --ratio 0.4 --error 0.08
+            if ($LASTEXITCODE -ne 0) { throw "Simplify failed: $species" }
+            npx --yes @gltf-transform/cli@4.2.1 dequantize "$path-optimized.glb" "$path-final.glb"
+            if ($LASTEXITCODE -ne 0) { throw "Dequantization failed: $species" }
+            if ($species -eq 'carnotaurus') {
+              python scripts/creatures/vendor_carnotaurus.py --target world --finalize "$path-final.glb"
+            } else {
+              python scripts/creatures/vendor_pb_c02.py --species $species --target world --finalize "$path-final.glb"
+            }
+            if ($LASTEXITCODE -ne 0) { throw "Asset receipt mismatch: $species" }
+          }
+          Remove-Item -Force -Recurse build/creature-candidates
+      - name: Install verified Godot 4.7.2
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_win64.exe.zip -OutFile "$env:RUNNER_TEMP/godot.zip"
+          if ((Get-FileHash "$env:RUNNER_TEMP/godot.zip" -Algorithm SHA256).Hash.ToLowerInvariant() -ne '731980f9608d61333e5baf54a2ef17210acc7a538446c0cb9969f002aca1e953') { throw 'Godot verification hash mismatch' }
+          Expand-Archive "$env:RUNNER_TEMP/godot.zip" "$env:RUNNER_TEMP/godot"
+      - name: Import and visually inspect actual wildlife and named guardian actors
+        shell: pwsh
+        run: |
+          $engine = "$env:RUNNER_TEMP/godot/Godot_v4.7.2-stable_win64_console.exe"
+          & $engine --headless --path "$PWD" --editor --quit
+          if ($LASTEXITCODE -ne 0) { throw 'Godot import failed' }
+          & $engine --headless --path "$PWD" -- --pb-c03-visual-test
+          if ($LASTEXITCODE -ne 0) { throw 'PB-C03 encounter visual integration failed' }

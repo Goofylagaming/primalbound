@@ -1,7 +1,7 @@
 name: Primalbound World M36.7
 on:
   push:
-    branches: [ai/primalbound-world-m36-7, feature/pb-c02-windows-packaged-models-20261105]
+    branches: [ai/primalbound-world-m36-7, feature/pb-c02-windows-packaged-models-20261105, fix/pb-c03-encounter-model-visibility-20261105]
   workflow_dispatch:
 permissions:
   contents: read
@@ -111,6 +111,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Source verification failed' }
           & $engine --headless --path "$PWD" -- --pb-c02-embedded-test
           if ($LASTEXITCODE -ne 0) { throw 'Source GLB runtime smoke failed' }
+          & $engine --headless --path "$PWD" -- --pb-c03-visual-test
+          if ($LASTEXITCODE -ne 0) { throw 'Source actor visual integration failed' }
       - name: Export and verify the packaged Windows build
         shell: pwsh
         run: |
@@ -122,6 +124,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Packaged Windows verification failed' }
           & "$PWD/build/PrimalboundWorld.exe" --headless -- --pb-c02-embedded-test
           if ($LASTEXITCODE -ne 0) { throw 'Three creature GLBs are missing or invalid in the embedded Windows executable' }
+          & "$PWD/build/PrimalboundWorld.exe" --headless -- --pb-c03-visual-test
+          if ($LASTEXITCODE -ne 0) { throw 'Packaged actor visual integration failed' }
           python scripts/package_m36_7.py --finalize
           if ($LASTEXITCODE -ne 0) { throw 'Final packaging failed' }
       - uses: actions/upload-artifact@v4

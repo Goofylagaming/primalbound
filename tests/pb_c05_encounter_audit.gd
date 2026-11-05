@@ -39,7 +39,7 @@ func check_actor(enemy: FrontierEnemy, species_id: String, label: String) -> voi
 	check(is_instance_valid(actor), label + " has no ActorVisual")
 	if not is_instance_valid(actor):
 		return
-	var expected_role := CreatureVisualCatalog.role_for_species(species_id)
+	var expected_role := WorldSpeciesRoster.visual_role(species_id) if species_id in WorldSpeciesRoster.SPECIES_IDS else CreatureVisualCatalog.role_for_species(species_id)
 	check(actor.kind == expected_role, label + " has wrong visual role " + actor.kind + " instead of " + expected_role)
 	check(actor.scale.is_finite(), label + " has invalid scale")
 	check(actor.model != null, label + " has no visual root")

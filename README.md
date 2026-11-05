@@ -1,5 +1,6 @@
 # Primalbound World M36.7
 
+- PB-C05 encounter audit (private candidate): review all 10,000 expedition stages, correct seven named dinosaur guardians that previously used generic Alpha visuals and add five original stylised guardian species. Combat, rewards, saves and ordinary encounter identities are unchanged.
 - Restored the original stylised Primalbound creature appearances for Carnotaurus, Triceratops and Allosaurus across wild encounters and named guardians. The realistic licensed preview models are not shown during normal gameplay.
 - The licensed creature model library is retained for optional development previews only. Normal gameplay keeps its original visual silhouettes, effects and combat; hitboxes, stage rewards, local/cloud saves and profiles are unchanged.
 - Embedded Web recovery: a failed Web page stays hidden during window resizing; when the Microsoft WebView2 Runtime is missing, Primalbound offers an optional link to Microsoft's official download page or the existing external-browser fallback. Nothing is installed without the player's action.

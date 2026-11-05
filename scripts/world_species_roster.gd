@@ -16,6 +16,13 @@ const SPECIES_IDS: Array[String] = [
 # Ambiguous guardians and species without an authored model keep their existing art.
 const NAMED_GUARDIAN_SPECIES := {
 	"Alpha Carnotaurus": "carnotaurus",
+	"Prime Giganotosaurus": "giganotosaurus",
+	"Blazing Giganotosaurus": "giganotosaurus",
+	"Tidebreaker Giganotosaurus": "giganotosaurus",
+	"Firecrest Therizinosaurus": "therizinosaurus",
+	"Volcanic Ankylosaurus": "ankylosaurus",
+	"Sunken Suchomimus": "suchomimus",
+	"Deepwater Spinosaurus": "spinosaurus",
 	"Ancient Triceratops": "triceratops",
 	"Elder Allosaurus": "allosaurus",
 	"Infernal Allosaurus": "allosaurus",

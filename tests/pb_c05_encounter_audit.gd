@@ -50,6 +50,12 @@ func check_actor(enemy: FrontierEnemy, species_id: String, label: String) -> voi
 		if is_instance_valid(mesh) and mesh.visible and mesh.mesh != null:
 			visible = true
 	check(visible, label + " has no visible stylised mesh")
+	if species_id == "ankylosaurus":
+		check(not actor.model.find_children("TailClub", "MeshInstance3D", true, false).is_empty(), label + " missing distinctive tail club")
+	elif species_id == "spinosaurus":
+		check(not actor.model.find_children("DorsalSailSpine", "MeshInstance3D", true, false).is_empty(), label + " missing dorsal sail")
+	elif species_id == "therizinosaurus":
+		check(not actor.model.find_children("CurvedClaw", "MeshInstance3D", true, false).is_empty(), label + " missing elongated claws")
 
 func audit_actor_samples() -> void:
 	var holder := Node3D.new()

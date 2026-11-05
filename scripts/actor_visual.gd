@@ -280,6 +280,9 @@ func _build_registry_tail(dims:Vector3,body_y:float,hide_color:Color,accent:Colo
 	_dino_ellipsoid(tail,"TailTaper",Vector3(0.0,-0.04,length*0.66),Vector3(dims.x*0.22,dims.y*0.23,length*0.46),hide_color.darkened(0.08))
 	if "blade_tail" in features:
 		_dino_horn(tail,"TailBlade",Vector3(0.0,0.0,length*0.78),Vector3(0.0,0.28,length*1.15),0.28,accent)
+	if "tail_club" in features:
+		# Distinct low-poly Ankylosaurus mace, mounted at the tail tip.
+		_dino_ellipsoid(tail,"TailClub",Vector3(0.0,0.02,length*1.01),Vector3(dims.x*0.46,dims.y*0.38,length*0.33),accent.darkened(0.15))
 	if "thagomizer" in features:
 		for side in [-1.0,1.0]:_dino_horn(tail,"Thagomizer",Vector3(side*0.12,0.05,length*0.84),Vector3(side*0.5,0.48,length*1.08),0.14,accent)
 

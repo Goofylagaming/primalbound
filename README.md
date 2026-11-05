@@ -2,6 +2,7 @@
 
 - Play World opens your installed adventure directly and returns to the launcher when you quit. Play Current Version lets you keep playing offline or skip an offered update.
 - Check for Updates offers verified Windows updates, and Patch Notes opens the public release notes. Primalbound Web is available separately in your browser.
+- If an update stops before its backup is ready, the updater leaves the installed game files in place.
 - Named Carnotaurus, Triceratops, Allosaurus and Deinosuchus campaign guardians use their matching authored creature appearances. Their health, damage, titles and combat collision stay unchanged.
 - Companion appearances follow their creature species instead of being overridden by legacy companion metadata.
 - Mosswatch's Lodge, Nursery, Genetics Lab, Companion Armoury, Training Grounds, Archive and Herbalist now form connected town courtyards. Services sit away from combat camps and boundary hills; the Growth/Prime platform clears the houses. Existing Homestead plots and the village board keep their space.

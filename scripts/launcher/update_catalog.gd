@@ -157,6 +157,7 @@ $backup = %s
 $expected = %s
 $pidToWait = %d
 $files = @(%s)
+$backupReady = $false
 $log = Join-Path (Split-Path $backup -Parent) 'update.log'
 function Log([string]$m) { Add-Content -LiteralPath $log -Value ((Get-Date -Format o) + ' ' + $m) }
 try {
@@ -173,6 +174,7 @@ try {
     $src = Join-Path $install $name
     if (Test-Path -LiteralPath $src) { Copy-Item -LiteralPath $src -Destination (Join-Path $backup $name) -Force }
   }
+  $backupReady = $true
   foreach ($name in $files) {
     $src = Join-Path $stage $name
     if (-not (Test-Path -LiteralPath $src)) { throw ('Staged file missing: ' + $name) }
@@ -185,6 +187,7 @@ try {
   exit 0
 } catch {
   Log ('Update failed: ' + $_.Exception.Message)
+  if (-not $backupReady) { exit 1 }
   foreach ($name in $files) {
     $old = Join-Path $backup $name
     $dst = Join-Path $install $name

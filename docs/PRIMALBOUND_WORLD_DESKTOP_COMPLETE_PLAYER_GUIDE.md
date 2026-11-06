@@ -20,6 +20,8 @@ The public M36.7 release is a **development playtest**, not a finished Steam gam
 
 ## 2. Your first session — recommended route
 
+**M36.7 Mosswatch orientation:** The Expedition Lodge, Nursery, Genetics Lab, Companion Armoury, Training Grounds, Archive and Herbalist now connect through town courtyards rather than appearing as isolated stops. Follow the service paths, keeping the Growth/Prime platform separate from the houses. The Homestead plots and village board remain in their established areas; this is a layout change, not a reset of buildings, workers or progression.
+
 1. Choose a **Local Profile** and **PLAY OFFLINE** on the profile screen, or select a pre-existing profile. Up to eight independent profiles are supported.
 2. Enter **Mosswatch**, the starting settlement in Tier 1. Learn to move with WASD or click-to-move; rotate the camera with right mouse drag.
 3. Use **F5** outside combat to save an initial checkpoint. Open **J** to inspect Journal/Field Guide objectives.

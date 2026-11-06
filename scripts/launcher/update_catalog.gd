@@ -157,6 +157,7 @@ $backup = %s
 $expected = %s
 $pidToWait = %d
 $files = @(%s)
+$backupReady = $false
 $log = Join-Path (Split-Path $backup -Parent) 'update.log'
 function Log([string]$m) { Add-Content -LiteralPath $log -Value ((Get-Date -Format o) + ' ' + $m) }
 try {
@@ -173,6 +174,7 @@ try {
     $src = Join-Path $install $name
     if (Test-Path -LiteralPath $src) { Copy-Item -LiteralPath $src -Destination (Join-Path $backup $name) -Force }
   }
+  $backupReady = $true
   foreach ($name in $files) {
     $src = Join-Path $stage $name
     if (-not (Test-Path -LiteralPath $src)) { throw ('Staged file missing: ' + $name) }
@@ -181,10 +183,11 @@ try {
   $actual = (Get-Content -LiteralPath (Join-Path $install 'BUILD_COMMIT.txt') -Raw).Trim()
   if ($actual -ne $expected) { throw 'Installed build commit did not match verified update.' }
   Log ('Update installed: ' + $actual)
-  Start-Process -FilePath (Join-Path $install 'PrimalboundWorld.exe') -ArgumentList '--play','--updated'
+  Start-Process -FilePath (Join-Path $install 'PrimalboundWorld.exe') -ArgumentList '--','--play','--updated'
   exit 0
 } catch {
   Log ('Update failed: ' + $_.Exception.Message)
+  if (-not $backupReady) { exit 1 }
   foreach ($name in $files) {
     $old = Join-Path $backup $name
     $dst = Join-Path $install $name
@@ -192,7 +195,7 @@ try {
     elseif (Test-Path -LiteralPath $dst) { Remove-Item -LiteralPath $dst -Force }
   }
   if (Test-Path -LiteralPath (Join-Path $install 'PrimalboundWorld.exe')) {
-    Start-Process -FilePath (Join-Path $install 'PrimalboundWorld.exe') -ArgumentList '--launcher','--update-failed'
+    Start-Process -FilePath (Join-Path $install 'PrimalboundWorld.exe') -ArgumentList '--','--launcher','--update-failed'
   }
   exit 1
 }

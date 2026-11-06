@@ -1,8 +1,8 @@
-# Primalbound World/Desktop — Complete How to Play Guide (M36.6)
+# Primalbound World/Desktop — Complete How to Play Guide (M36.7)
 
-> **Player handbook for the published Primalbound World/Desktop M36.6 Windows playtest.** This is the 3D human-explorer RPG, **not** the browser auto-battler. The game, progression rules, currencies and save files differ from Primalbound Web. Last reviewed 28 October 2026 against the published M36.6 Windows package and source/release notes. Screens and exact unlock labels may still change during development.
+> **Player handbook for the published Primalbound World/Desktop M36.7 Windows playtest.** This is the 3D human-explorer RPG, **not** the browser auto-battler. The game, progression rules, currencies and save files differ from Primalbound Web. Last reviewed 6 November 2026 against the published M36.7 Windows release, verified release notes and SHA-256-labelled ZIP. This guide does not independently certify the binary. Screens and exact unlock labels may still change during development.
 
-[Download the M36.6 Windows playtest](https://github.com/Goofylagaming/primalbound-downloads/releases/tag/m36-6-build-40615216698)
+[Download the M36.7 Windows playtest](https://github.com/Goofylagaming/primalbound-downloads/releases/tag/m36-7-build-42133151186)
 
 _Use the numbered section headings below to navigate._
 
@@ -11,13 +11,16 @@ _Use the numbered section headings below to navigate._
 1. From the verified release above, download the release asset named `PrimalboundWorld-Windows.zip`.
 2. Extract the **entire ZIP** into a normal folder. Do not launch files directly from inside the ZIP.
 3. Run **PrimalboundLauncher.exe**. You do not need to install the Godot editor.
-4. Select **PLAY CURRENT VERSION** to keep playing the installed build.
-5. If the launcher offers a newer verified Stable build, **UPDATE & PLAY** is optional. The updater stages and verifies releases; it is not supposed to overwrite your local campaign saves.
-6. Read the included **PLAYTEST.txt** for the exact installed build's known limits and any version-specific control changes.
+4. Select **Play World** to open your installed adventure directly. Quitting the World game returns you to the launcher.
+5. Select **Play Current Version** if you want to play offline or skip an offered update. Updating remains optional.
+6. Use **Check for Updates** to review verified Windows updates; use **Patch Notes** for the published changes. If an update cannot finish before its backup is ready, the updater should leave installed game files in place. Preserve the original installation and local-save exports until you have verified a successful update.
+7. Read the included **PLAYTEST.txt** for the exact installed build's known limits and any version-specific control changes. The browser **Primalbound Web** is separate; launching World does not open or sync a Web campaign.
 
-The public M36.6 release is a **development playtest**, not a finished Steam game. Keep the entire extracted folder together and retain an exported JSON backup before testing upgrades or recovery actions.
+The public M36.7 release is a **development playtest**, not a finished Steam game. Keep the entire extracted folder together and retain an exported JSON backup before testing upgrades or recovery actions.
 
 ## 2. Your first session — recommended route
+
+**M36.7 Mosswatch orientation:** The Expedition Lodge, Nursery, Genetics Lab, Companion Armoury, Training Grounds, Archive and Herbalist now connect through town courtyards rather than appearing as isolated stops. Follow the service paths, keeping the Growth/Prime platform separate from the houses. The Homestead plots and village board remain in their established areas; this is a layout change, not a reset of buildings, workers or progression.
 
 1. Choose a **Local Profile** and **PLAY OFFLINE** on the profile screen, or select a pre-existing profile. Up to eight independent profiles are supported.
 2. Enter **Mosswatch**, the starting settlement in Tier 1. Learn to move with WASD or click-to-move; rotate the camera with right mouse drag.
@@ -78,6 +81,8 @@ World uses a large **ten-tier, 10,000-encounter** campaign alongside physical 3D
 - After a stage is cleared, you can use **×2, ×5 or ×10 stamina replays** from that stage's route marker when available. Each repeat uses one World stamina; first-clear rewards are not paid again.
 - **World stamina** recovers at **+1 every five minutes** to a maximum of **100**. This is deliberately different from Primalbound Web's stamina speed.
 
+**M36.7 World creature appearances:** Continue to enter ordinary stages through **R → route marker → Begin Encounter**. Seven expedition Guardians now have recognisable species appearances (including Ankylosaurus's clubbed tail, Therizinosaurus's long claws and Spinosaurus's sail). Carnotaurus, Triceratops and Allosaurus retain their original stylised looks in wild and Guardian encounters. Named Carnotaurus, Triceratops, Allosaurus and Deinosuchus campaign Guardians use matching authored creature visuals. These changes affect how you recognise an encounter, **not** its Guardian health, damage, title, collision, route progress or rewards. M36.6's procedural wild species still describe the earlier wildlife set; do not mistake new Guardian appearances for additional playable species.
+
 At the end of a tier, check its Guardian clear and tier rewards before pursuing the next tier.
 
 ## 5. Fighting as a human explorer
@@ -91,6 +96,8 @@ At the end of a tier, check its Guardian clear and tier rewards before pursuing 
 In every class, conserve healing supplies for remote routes, use physical town fires for free recovery where available, and remember that combat actions and inventory changes may be restricted until a fight ends.
 
 ## 6. Your dinosaurs: companions, summoning and mounts
+
+**M36.7 species appearance check:** Companion models now follow each creature's actual species, rather than a legacy companion-metadata override. When reviewing your squad or summoning a companion, identify the species from its creature record; this visual fix does not change ownership, abilities, Growth, equipment or saved formation.
 
 The Sanctuary and **Companion Armoury** control owned, active, reserve, away and downed companions. The active fighting party can include **up to three companions**, and saved party presets keep formation choices. A preview does not itself apply a party: use the explicit **Apply** action.
 
@@ -231,6 +238,9 @@ At Mosswatch, use the **physical Field Contract Board** for weekly activities sp
 
 ## 18. Settings, sound and performance
 
+**M36.7 closing panels:** Open **Music & Sound Settings**, **Mutant Set Collection** or **Quick Gear Guide**, then choose the single **Close** action or press **Escape** to return to the existing pause menu. **Save and Quit** stops sound effects as the game closes. The HUD and profile screen show the installed patch version; exploration guidance resumes after sound captions rather than showing an obsolete milestone. These are interface changes, not new game modes.
+
+
 Open **Esc → Graphics & Accessibility** for Low, Balanced or High graphics, frame cap, window mode, resolution, shadow/effect/model quality, HUD/text size, captions, camera shake and effect intensity. **Esc → Music & Sound Settings** separates Master, Music, Ambience, Effects and Interface volume/mute.
 
 **M34 audio and ambience:** Eight additional offline ambience loops cover settlements and biome families (forest, wetland, coast, volcanic, ice/crystal, ruins/bones and rift). Adjust Master, Music, Ambience, Effects and Interface volume/mute independently. Existing M24 music/SFX preferences migrate without changing campaign progress. Visual Guardian telegraphs remain available when muted.
@@ -243,7 +253,7 @@ Open **Esc → Graphics & Accessibility** for Low, Balanced or High graphics, fr
 
 ## 19. Local profiles, saves and safe recovery
 
-**M36.5 is offline-playable and does not yet offer verified live World cloud syncing.** The configured preview account service had not advertised the required M36 World-save capability at the audited release. **Do not assume logging into the Web game transfers a World character.**
+**M36.7 is offline-playable and does not yet offer verified live World cloud syncing.** The configured preview account service had not advertised the required M36 World-save capability at the audited release. **Do not assume logging into the Web game transfers a World character.**
 
 - M36 keeps **up to eight local profiles**, each with its own checked campaign-save envelope and existing milestone data.
 - **F5** saves locally outside restricted combat/transition states; use the pause-menu save/quit flow when ending a session.
@@ -255,7 +265,7 @@ Open **Esc → Graphics & Accessibility** for Low, Balanced or High graphics, fr
 
 Local profile data is stored under the Primalbound World application-data area on Windows (typically **%APPDATA%\\PrimalboundWorldPrototype**), separate from the installed game folder. Updating a ZIP/launcher should not require deleting this data.
 
-### Published World milestone save compatibility (M30–M36.6)
+### Published World milestone save compatibility (M30–M36.7)
 
 These entries apply only to the **World/Desktop Windows playtest**, not Web save formats or cloud accounts. Back up the current profile as JSON before updating. Let the newer game import a *copy* of an older verified save; do not rename `user://` files or overwrite the originals manually.
 
@@ -274,10 +284,16 @@ These entries apply only to the **World/Desktop Windows playtest**, not Web save
 - **M36.5 — schema 330 unchanged**: Mini Rex is an ordinary route encounter and graphics cleanup is a runtime fix. Existing M36.4 campaign progress, profiles, local recovery points, world settings, inventory, companions and cloud-sync gate are unchanged. Export a JSON backup before updating; no Web save migration or profile reset is required.
 - **M36.6 — schema 330 unchanged**: adds 19 cosmetic wildlife encounters plus a **local-save checksum fix**. For newly saved profiles, checksums are calculated on the JSON payload that can be read back after serialization. Older valid checksum envelopes, validated recovery points and cloud recovery checksums remain accepted; deliberately modified or corrupted payloads remain rejected. Existing campaigns, items, companions, homesteads, Coins/Bones, equipment, local profiles, preferences and launcher updater behavior are unchanged. Export a local JSON backup before an optional update; **World saves do not migrate into Web**.
 
+- **M36.7 — schema 330 unchanged:** updates launcher navigation, creature/companion appearances, Mosswatch's connected service courtyards, pause-panel closing, patch labels and Save and Quit audio. The published release explicitly retains campaign saves, up to eight local profiles and recovery history. Existing World progress and validated backups remain local; **no save conversion, migration or reset** is required, and Web saves/cloud accounts remain separate. Export a World JSON backup before optional updates and do not delete older recovery points.
+
 The [published Windows release archive](https://github.com/Goofylagaming/primalbound-downloads/releases) supplies the corresponding versioned ZIP, notes and checksums. None of these milestones establishes Web–World cloud or save sharing.
 
 
 ## 20. Common problems
+
+- **Launcher update stalls before backup:** M36.7 should keep the existing installed game files if a proposed update stops before its backup is ready. Use **Play Current Version** to continue offline, do not manually overwrite the install, and verify a newly downloaded ZIP and checksum before attempting a fresh install.
+- **Cannot find World or patch notes:** From the M36.7 launcher, use **Play World**, **Check for Updates**, or **Patch Notes**. The separate browser Web game does not load World saves.
+- **Pause panel does not return to the menu:** In Music & Sound Settings, Mutant Set Collection or Quick Gear Guide use the single **Close** option or **Escape**. On **Save and Quit**, audio should stop before exit.
 
 - **After upgrading, a checksum or local-profile verification error appears:** M36.6 fixes checksums generated on a pre-serialization payload. Try the verified M36.6 launcher, use the in-game validated recovery point or a known-good JSON export, and do not overwrite the original save with a damaged import. Older **valid** checksum formats are still supported; invalid or tampered saves are not accepted.
 - **Pause-menu labels appear vertical or are off-screen:** M36.6 keeps **Load checkpoint** and **Keyboard Controls** help inside the scrollable Esc pause menu; scroll to the bottom to reach **Account & Save Recovery** on smaller windows.
@@ -294,12 +310,14 @@ The [published Windows release archive](https://github.com/Goofylagaming/primalb
 - **Can't equip higher-tier gear:** Verify the exact required campaign-tier final clear and return to the correct physical service.
 - **An update appears but you want to keep playing:** Use **PLAY CURRENT VERSION**. Updating is optional.
 
-## 21. Features not included in M36.6
+## 21. Features not included in M36.7
 
-The following should **not** be advertised as already playable: shared Web–Desktop accounts/progression or automatic cross-save conversion; server-authoritative World multiplayer/co-op; final Steam distribution; and the proposed paid **Auto Rounds / automatic encounter-heal-next routine**. Those belong to later design/implementation work, not the current M36.6 public player guide.
+The following should **not** be advertised as already playable: shared Web–Desktop accounts/progression or automatic cross-save conversion; server-authoritative World multiplayer/co-op; final Steam distribution; and the proposed paid **Auto Rounds / automatic encounter-heal-next routine**. Those belong to later design/implementation work, not the current M36.7 public player guide.
 
 ## 22. Source and guide maintenance
 
+- [M36.7 published Windows playtest, ZIP, release notes and SHA-256](https://github.com/Goofylagaming/primalbound-downloads/releases/tag/m36-7-build-42133151186)
+- [M36.7 source and packaged Windows verification commit](https://github.com/Goofylagaming/primalbound/commit/75dccda4b0d1e1b2d08e19c42a54736aad375bd5)
 - [M36.6 published Windows release, ZIP and SHA-256](https://github.com/Goofylagaming/primalbound-downloads/releases/tag/m36-6-build-40615216698)
 - [M36.6 multi-species playtest and validation notes](https://github.com/Goofylagaming/primalbound/blob/f168991547de1b348a72f2810c8559f442171dd3/docs/PLAYTEST_M36_6.md)
 - [M36.5 published Windows release and PLAYTEST ZIP](https://github.com/Goofylagaming/primalbound-downloads/releases/tag/m36-5-build-40506051466)

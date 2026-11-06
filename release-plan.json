@@ -1,5 +1,14 @@
 {
   "schema": 1,
-  "last_public_release_at": "2026-10-28T01:47:27Z",
-  "desktop": null
+  "last_public_release_at": "2026-10-30T12:38:16.963120Z",
+  "desktop": {
+    "status": "ready",
+    "milestone": "36-7",
+    "run_id": 42133151186,
+    "commit": "75dccda4b0d1e1b2d08e19c42a54736aad375bd5",
+    "notes_sha256": "71fe0fa72e52215cbf15bf87c67003d1fd616147e232a03a26efa3ce8097ac08",
+    "handoff": "Owner approved PB-S01 and newer World changes together. Full source, packaged Windows, native menu, creature visibility and encounter audit passed: https://github.com/Goofylagaming/primalbound/actions/runs/42133151186",
+    "batch_summary": "World-only Windows launcher, optional verified updates and rollback, guardian appearances, Mosswatch layout and menu fixes.",
+    "not_before": "2026-11-06T00:17:31.616Z"
+  }
 }

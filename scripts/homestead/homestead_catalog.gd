@@ -1,18 +1,18 @@
 class_name HomesteadCatalog
 extends RefCounted
 ## Medieval fork: ten hidden economy slots back free world-space building placement.
-const PLOTS := 10
+const PLOTS := 48
 const BOARD := Vector3(0, 0, 0)
 const GOODS := ["Mosswood", "Mosswood Fibre", "Flint", "Ash Ore", "Field Dressing", "Ancient Fragment"]
 const STARTER_STOCK := {"Mosswood":32, "Mosswood Fibre":24, "Flint":20}
 const BUILD_ORDER := ["home", "cottage", "lumber", "garden", "quarry", "store"]
 const BUILDINGS := {
 	"home":{"name":"Manor House", "cost":{"Mosswood":12,"Mosswood Fibre":8,"Flint":6}, "beds":2, "limit":1, "note":"Your enterable home, resting bed and two villager beds. Build this first."},
-	"cottage":{"name":"Cottage", "cost":{"Mosswood":20,"Mosswood Fibre":12,"Flint":8}, "beds":2, "limit":2, "note":"Adds two villager beds. Maximum population: six."},
-	"lumber":{"name":"Lumber Camp", "cost":{"Mosswood":8,"Mosswood Fibre":4,"Flint":6}, "beds":0, "limit":2, "note":"Two logging jobs. Each worker gathers 2 Mosswood every 30 seconds."},
-	"garden":{"name":"Farm", "cost":{"Mosswood":8,"Mosswood Fibre":6,"Flint":4}, "beds":0, "limit":2, "note":"Two foraging jobs. Each worker gathers 3 Mosswood Fibre every 30 seconds."},
-	"quarry":{"name":"Quarry Camp", "cost":{"Mosswood":12,"Mosswood Fibre":4,"Flint":8}, "beds":0, "limit":2, "note":"Two quarry jobs. Each worker gathers 2 Flint every 30 seconds."},
-	"store":{"name":"Storehouse", "cost":{"Mosswood":18,"Mosswood Fibre":6,"Flint":12}, "beds":0, "limit":2, "note":"Adds 600 material units to the shared village stockpile (400 base)."}
+	"cottage":{"name":"Cottage", "cost":{"Mosswood":20,"Mosswood Fibre":12,"Flint":8}, "beds":2, "limit":24, "note":"Adds two villager beds. Maximum population: six."},
+	"lumber":{"name":"Lumber Camp", "cost":{"Mosswood":8,"Mosswood Fibre":4,"Flint":6}, "beds":0, "limit":6, "note":"Two logging jobs. Each worker gathers 2 Mosswood every 30 seconds."},
+	"garden":{"name":"Farm", "cost":{"Mosswood":8,"Mosswood Fibre":6,"Flint":4}, "beds":0, "limit":8, "note":"Two foraging jobs. Each worker gathers 3 Mosswood Fibre every 30 seconds."},
+	"quarry":{"name":"Quarry Camp", "cost":{"Mosswood":12,"Mosswood Fibre":4,"Flint":8}, "beds":0, "limit":6, "note":"Two quarry jobs. Each worker gathers 2 Flint every 30 seconds."},
+	"store":{"name":"Storehouse", "cost":{"Mosswood":18,"Mosswood Fibre":6,"Flint":12}, "beds":0, "limit":6, "note":"Adds 600 material units to the shared village stockpile (400 base)."}
 }
 const JOB_ORDER := ["idle", "logging", "foraging", "quarrying"]
 const JOBS := {
@@ -31,7 +31,7 @@ const TABLES := {
 const BONUS_NAMES := ["Extra materials", "Coin cache", "Field dressing", "Equipment", "Ancient fragments"]
 
 static func plot_position(index: int) -> Vector3:
-	return Vector3(-18+(index%5)*9, 0, 12+(index/5)*9)
+	return Vector3(-22.5 + float(index % 8) * 6.5, 0, 18.0 + float(index / 8) * 6.5)
 
 static func cost_text(kind: String) -> String:
 	if not BUILDINGS.has(kind): return "Unknown building"

@@ -21,23 +21,23 @@ func _run() -> void:
 		get_tree().quit(1)
 		return
 
-	var store := MedievalMapStore.new()
-	var fresh := store.fresh()
+	var store = MedievalMapStore.new()
+	var fresh = store.fresh()
 	if not MedievalMapStore.valid(fresh) or int(fresh.seed) < 1:
 		push_error("MEDIEVAL V0.2: procedural map seed validation failed")
 		get_tree().quit(1)
 		return
 
-	var packed := load("res://scenes/medieval_world.tscn") as PackedScene
-	var world := packed.instantiate() as MedievalWorld
+	var packed = load("res://scenes/medieval_world.tscn") as PackedScene
+	var world = packed.instantiate() as MedievalWorld
 	if world == null:
 		push_error("MEDIEVAL V0.2: world scene did not instantiate as MedievalWorld")
 		get_tree().quit(1)
 		return
-	root.add_child(world)
+	add_child(world)
 
-	for _frame in range(240):
-		await physics_frame
+	for _frame in range(720):
+		await get_tree().physics_frame
 		if world.ready_for_play:
 			break
 

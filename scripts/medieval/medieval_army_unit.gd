@@ -19,7 +19,7 @@ var move_speed: float = 3.8
 var attack_interval: float = 1.1
 var attack_clock: float = 0.0
 var dead: bool = false
-var visual: ActorVisual
+var visual: MedievalKnightVisual
 var label: Label3D
 var agent: NavigationAgent3D
 var _target_refresh: float = 0.0
@@ -91,26 +91,20 @@ func _create_collision() -> void:
 	add_child(collision)
 
 func _create_visual() -> void:
-	visual = ActorVisual.new()
+	visual = MedievalKnightVisual.new()
+	visual.name = "MedievalUnitVisual"
 	add_child(visual)
-	var tint: Color = Color("6f8fc5") if faction == "player" else Color("a95c4f")
-	visual.configure("human", tint)
+	visual.configure("human")
+	visual.configure_medieval(faction, unit_type, is_lord, false)
 	if unit_type == "cavalry":
 		visual.position.y = 1.05
 		_build_horse()
 
 func _build_horse() -> void:
-	var root: Node3D = Node3D.new()
-	root.name = "ArmyHorse"
-	add_child(root)
-	var coat: Color = Color("5b3b25")
-	VisualFactory.add_box(root, "Body", Vector3(0.78, 0.72, 1.55), Vector3(0, 0.95, 0), coat)
-	VisualFactory.add_box(root, "Neck", Vector3(0.45, 0.72, 0.45), Vector3(0, 1.42, -0.56), coat)
-	VisualFactory.add_box(root, "Head", Vector3(0.48, 0.40, 0.58), Vector3(0, 1.78, -0.78), coat.lightened(0.05))
-	for x_value in [-0.26, 0.26]:
-		for z_value in [-0.46, 0.46]:
-			VisualFactory.add_box(root, "Leg", Vector3(0.16, 0.95, 0.16), Vector3(float(x_value), 0.34, float(z_value)), coat.darkened(0.08))
-	VisualFactory.add_box(root, "Saddle", Vector3(0.62, 0.14, 0.72), Vector3(0, 1.35, 0.04), Color("3c281b"))
+	var horse := MedievalHorseVisual.new()
+	horse.name = "ArmyWarhorse"
+	add_child(horse)
+	horse.setup(faction, is_lord)
 
 func set_order(value: String, point: Vector3 = Vector3.ZERO) -> void:
 	order = value

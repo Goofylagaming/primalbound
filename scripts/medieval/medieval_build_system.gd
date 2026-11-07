@@ -1,8 +1,8 @@
 class_name MedievalBuildSystem
 extends Node
 
-const ORDER := ["home", "cottage", "lumber", "garden", "quarry", "store"]
-const TITLES := {
+const ORDER = ["home", "cottage", "lumber", "garden", "quarry", "store"]
+const TITLES = {
 	"home": "House",
 	"cottage": "Cottage",
 	"lumber": "Lumber Camp",
@@ -10,7 +10,7 @@ const TITLES := {
 	"quarry": "Quarry",
 	"store": "Storehouse"
 }
-const SIZES := {
+const SIZES = {
 	"home": Vector3(7.0, 3.0, 6.0),
 	"cottage": Vector3(6.0, 2.8, 5.0),
 	"lumber": Vector3(7.0, 2.6, 6.0),
@@ -23,16 +23,16 @@ var world: Node
 var store: MedievalMapStore
 var map_data: Dictionary = {}
 var records: Array = []
-var active := false
-var selected_index := 0
-var rotation_degrees_value := 0.0
+var active = false
+var selected_index = 0
+var rotation_degrees_value = 0.0
 var ghost: MeshInstance3D
 var overlay: CanvasLayer
 var panel: PanelContainer
 var label: Label
 var status: Label
-var current_point := Vector3.ZERO
-var current_valid := false
+var current_point = Vector3.ZERO
+var current_valid = false
 
 func setup(target: Node, map_store: MedievalMapStore, data: Dictionary) -> void:
 	world = target
@@ -88,7 +88,7 @@ func _create_overlay() -> void:
 	panel.offset_right = 415
 	panel.offset_bottom = 270
 	overlay.add_child(panel)
-	var box := VBoxContainer.new()
+	var box = VBoxContainer.new()
 	panel.add_child(box)
 	label = Label.new()
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -101,9 +101,9 @@ func _create_overlay() -> void:
 func _create_ghost() -> void:
 	ghost = MeshInstance3D.new()
 	ghost.name = "BuildingGhost"
-	var mesh := BoxMesh.new()
+	var mesh = BoxMesh.new()
 	ghost.mesh = mesh
-	var material := StandardMaterial3D.new()
+	var material = StandardMaterial3D.new()
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.albedo_color = Color(0.35, 0.85, 0.45, 0.42)
 	ghost.material_override = material
@@ -114,14 +114,14 @@ func _create_ghost() -> void:
 func _refresh_ghost_mesh() -> void:
 	if not is_instance_valid(ghost):
 		return
-	var mesh := ghost.mesh as BoxMesh
+	var mesh = ghost.mesh as BoxMesh
 	mesh.size = SIZES[ORDER[selected_index]]
 	_refresh_overlay()
 
 func _refresh_overlay() -> void:
 	if not is_instance_valid(label):
 		return
-	var kind := ORDER[selected_index]
+	var kind = ORDER[selected_index]
 	label.text = "BUILD [B]  /  %s\n1 House  2 Cottage  3 Lumber  4 Farm  5 Quarry  6 Storehouse  /  R rotate" % TITLES[kind]
 	status.text = ("Ready to place" if current_valid else "Move the cursor to clear ground") + "  /  Rotation %d°" % int(rotation_degrees_value)
 
@@ -151,19 +151,19 @@ func handle_input(event: InputEvent) -> bool:
 func _process(_delta: float) -> void:
 	if not active or not is_instance_valid(world.camera_controller):
 		return
-	var camera := world.camera_controller.get_camera()
+	var camera = world.camera_controller.get_camera()
 	if not is_instance_valid(camera):
 		return
-	var mouse := world.get_viewport().get_mouse_position()
-	var origin := camera.project_ray_origin(mouse)
-	var direction := camera.project_ray_normal(mouse)
+	var mouse = world.get_viewport().get_mouse_position()
+	var origin = camera.project_ray_origin(mouse)
+	var direction = camera.project_ray_normal(mouse)
 	var hit: Variant = Plane(Vector3.UP, 0.0).intersects_ray(origin, direction)
 	if hit == null:
 		current_valid = false
 		ghost.hide()
 		_refresh_overlay()
 		return
-	var p := hit as Vector3
+	var p = hit as Vector3
 	p.x = snappedf(clampf(p.x, -118.0, 118.0), 0.5)
 	p.z = snappedf(clampf(p.z, -118.0, 118.0), 0.5)
 	p.y = SIZES[ORDER[selected_index]].y * 0.5
@@ -172,7 +172,7 @@ func _process(_delta: float) -> void:
 	ghost.visible = true
 	ghost.global_position = p
 	ghost.rotation_degrees.y = rotation_degrees_value
-	var material := ghost.material_override as StandardMaterial3D
+	var material = ghost.material_override as StandardMaterial3D
 	material.albedo_color = Color(0.35, 0.85, 0.45, 0.42) if current_valid else Color(0.9, 0.25, 0.2, 0.42)
 	_refresh_overlay()
 
@@ -183,14 +183,14 @@ func _placement_clear(point: Vector3, kind: String) -> bool:
 		return false
 	var size: Vector3 = SIZES[kind]
 	for record in records:
-		var other_kind := str(record.kind)
+		var other_kind = str(record.kind)
 		var other_size: Vector3 = SIZES.get(other_kind, Vector3(6, 3, 6))
 		if absf(point.x - float(record.x)) < (size.x + other_size.x) * 0.5 + 1.0 and absf(point.z - float(record.z)) < (size.z + other_size.z) * 0.5 + 1.0:
 			return false
 	return true
 
 func _next_plot() -> int:
-	var state := world.fstate as SettlementState
+	var state = world.fstate as SettlementState
 	for plot in range(HomesteadCatalog.PLOTS):
 		if state.building_at(plot).is_empty() and not state.removed_plots.has(plot):
 			return plot
@@ -200,16 +200,22 @@ func _place_selected() -> void:
 	if not current_valid:
 		world.player.emit_status("That spot is blocked or outside the buildable world.")
 		return
-	var kind := ORDER[selected_index]
-	var state := world.fstate as SettlementState
-	var plot := _next_plot()
+	var kind: String = str(ORDER[selected_index])
+	var state: SettlementState = world.fstate as SettlementState
+	var plot: int = _next_plot()
 	if plot < 0:
 		world.player.emit_status("This prototype currently supports ten economy-linked buildings.")
 		return
+
+	var state_before: Dictionary = state.snapshot()
+	var records_before: Array = records.duplicate(true)
+	var map_before: Dictionary = map_data.duplicate(true)
+
 	if not state.build(plot, kind):
 		world.player.emit_status(state.last_result)
 		return
-	var record := {
+
+	var record: Dictionary = {
 		"kind": kind,
 		"plot": plot,
 		"x": current_point.x,
@@ -218,24 +224,34 @@ func _place_selected() -> void:
 	}
 	records.append(record)
 	map_data.buildings = records.duplicate(true)
+
 	if not store.write(map_data):
-		state.demolish(plot)
-		records.pop_back()
+		state.restore(state_before)
+		records = records_before
+		map_data = map_before
 		world.player.emit_status(store.last_error)
 		return
+
+	if not world.save_progress(false):
+		state.restore(state_before)
+		records = records_before
+		map_data = map_before
+		store.write(map_before)
+		world.player.emit_status("Building placement was rolled back because the settlement save could not be verified.")
+		return
+
 	_spawn_visual(record)
 	world.rebake_medieval_navigation()
-	world.save_progress(false)
 	world.player.emit_status("%s placed. %s" % [TITLES[kind], state.last_result])
 	current_valid = false
 
 func _spawn_visual(record: Dictionary) -> void:
 	if not is_instance_valid(world.scenery):
 		return
-	var kind := str(record.kind)
-	var pos := Vector3(float(record.x), 0.0, float(record.z))
-	var angle := deg_to_rad(float(record.rotation))
-	var root := Node3D.new()
+	var kind = str(record.kind)
+	var pos = Vector3(float(record.x), 0.0, float(record.z))
+	var angle = deg_to_rad(float(record.rotation))
+	var root = Node3D.new()
 	root.name = "Placed_%s_%d" % [kind, int(record.plot)]
 	root.position = pos
 	root.rotation.y = angle
@@ -273,20 +289,20 @@ func _lumber(root: Node3D) -> void:
 			world.scenery.post(root, Vector3(float(x_value), 1.4, float(z_value)), 0.12, 2.8, Color("4e3928"))
 	world.scenery.box(root, Vector3(0, 2.8, 0), Vector3(5.6, 0.25, 4.6), Color("40533a"))
 	for i in range(5):
-		var log := world.scenery.post(root, Vector3(-1.6 + i * 0.7, 0.55, 1.2), 0.22, 2.4, Color("5b402a"))
+		var log = world.scenery.post(root, Vector3(-1.6 + i * 0.7, 0.55, 1.2), 0.22, 2.4, Color("5b402a"))
 		log.rotation.z = PI / 2.0
 
 func _farm(root: Node3D) -> void:
 	world.scenery.box(root, Vector3(0, 0.04, 0), Vector3(8, 0.08, 8), Color("66563c"))
 	for row in range(6):
 		for col in range(7):
-			var x := -3.0 + col
-			var z := -2.5 + row
+			var x = -3.0 + col
+			var z = -2.5 + row
 			world.scenery.post(root, Vector3(x, 0.28, z), 0.035, 0.55, Color("6f8b4d"))
 
 func _quarry(root: Node3D) -> void:
 	for i in range(8):
-		var angle := TAU * float(i) / 8.0
+		var angle = TAU * float(i) / 8.0
 		world.scenery.rock(root, Vector3(cos(angle) * 2.2, 0, sin(angle) * 2.2), Vector3(0.9, 0.7, 0.8), Color("77766e"), 1700 + i)
 	world.scenery.box(root, Vector3(0, 0.12, 0), Vector3(2.0, 0.24, 2.0), Color("4e4941"))
 

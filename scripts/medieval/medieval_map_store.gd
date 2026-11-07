@@ -4,8 +4,10 @@ extends RefCounted
 const PATH := "user://medieval_world.json"
 const BACKUP_PATH := "user://medieval_world.json.bak"
 const VERSION := 1
-const BUILDING_LIMIT := 64
-const KINDS := ["home", "cottage", "lumber", "garden", "quarry", "store"]
+const BUILDING_LIMIT := 384
+const ECONOMY_KINDS := ["home", "cottage", "lumber", "garden", "quarry", "store"]
+const WORLD_KINDS := ["blacksmith", "barracks", "stable", "wall", "gate", "road"]
+const KINDS := ECONOMY_KINDS + WORLD_KINDS
 
 var last_error := ""
 
@@ -24,8 +26,12 @@ static func _valid_record(value: Variant) -> bool:
 	var record := value as Dictionary
 	if str(record.get("kind", "")) not in KINDS:
 		return false
+	var kind := str(record.get("kind", ""))
 	var plot := int(record.get("plot", -1))
-	if plot < 0 or plot >= HomesteadCatalog.PLOTS:
+	if kind in ECONOMY_KINDS:
+		if plot < 0 or plot >= HomesteadCatalog.PLOTS:
+			return false
+	elif plot != -1:
 		return false
 	for key in ["x", "z", "rotation"]:
 		var number := float(record.get(key, NAN))
@@ -52,9 +58,10 @@ static func valid(data: Variant) -> bool:
 		if not _valid_record(building):
 			return false
 		var plot := int((building as Dictionary).plot)
-		if plots.has(plot):
-			return false
-		plots.append(plot)
+		if plot >= 0:
+			if plots.has(plot):
+				return false
+			plots.append(plot)
 	return true
 
 func load_or_create() -> Dictionary:

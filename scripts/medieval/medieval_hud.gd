@@ -2,6 +2,7 @@ class_name MedievalHUD
 extends FrontierSiegeHUD
 
 var manage_button: Button
+var kingdom_button: Button
 
 func setup(world: Node) -> void:
 	super.setup(world)
@@ -12,7 +13,9 @@ func setup(world: Node) -> void:
 	var toolbar := village_button.get_parent()
 	manage_button = _button(toolbar, "TOWN [N]", open_village)
 	manage_button.focus_mode = Control.FOCUS_NONE
-	set_status("One procedural realm. B builds your town and fortifications; N manages residents, stock, guards and defence.")
+	kingdom_button = _button(toolbar, "KINGDOM [K]", open_kingdom)
+	kingdom_button.focus_mode = Control.FOCUS_NONE
+	set_status("B build / N town / K kingdom. Recruit a retinue, forge arms and conquer Ashcombe.")
 
 func _build_page(body: VBoxContainer, s: HomesteadState, near: bool) -> void:
 	_label(body, "WORLD-SPACE BUILDING", 18, PrimalPalette.AMBER)
@@ -23,6 +26,73 @@ func _build_page(body: VBoxContainer, s: HomesteadState, near: bool) -> void:
 	_label(body, "Economy structure capacity: %d slots / World pieces: %d of %d" % [HomesteadCatalog.PLOTS, adventure.build_system.records.size(), MedievalMapStore.BUILDING_LIMIT], 13)
 	if not s.buildings.is_empty():
 		_label(body, "Existing structures provide beds, worker capacity and storage exactly as shown on the Residents / Stock pages.", 12)
+
+func open_kingdom() -> void:
+	if not _may_open():
+		return
+	if is_instance_valid(adventure.build_system):
+		adventure.build_system.set_active(false)
+	var body := _service_title("KINGDOM / HOLLOW VALE")
+	var owner := str(adventure.map_data.get("ashcombe_owner", "ashcombe"))
+	var defeated := bool(adventure.map_data.get("ashcombe_defeated", false))
+	_label(body, "TERRITORY", 18, PrimalPalette.AMBER)
+	_label(body, "Hollow Vale / PLAYER", 13, Color("a9c9ff"))
+	if owner == "player":
+		_label(body, "Ashcombe Holding / PLAYER CONTROLLED", 13, Color("a9c9ff"))
+	elif defeated:
+		var claim_note := _label(body, "Ashcombe Holding / GARRISON DEFEATED / ride to the fort and interact with the claim marker.", 13, Color("e5c77f"))
+		claim_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	else:
+		_label(body, "Ashcombe Holding / LORD ASHCOMBE", 13, Color("e99a89"))
+
+	_label(body, "RETINUE", 18, PrimalPalette.AMBER)
+	_label(body, "Infantry %d / Archers %d / Cavalry %d / Total %d of 24" % [
+		adventure.army_count("infantry"),
+		adventure.army_count("archer"),
+		adventure.army_count("cavalry"),
+		adventure.total_army_count()
+	], 13, PrimalPalette.AMBER_PALE)
+	_label(body, "Forged military arms: %d" % adventure.blacksmith_arms(), 13)
+
+	var forge := _button(body, "Forge arms / 2 Ash Ore + 2 Flint + 1 Mosswood", _kingdom_forge)
+	forge.disabled = not adventure.has_world_building("blacksmith") or adventure.in_combat()
+	if not adventure.has_world_building("blacksmith"):
+		forge.tooltip_text = "Build a Blacksmith first."
+
+	var recruit_row := HBoxContainer.new()
+	body.add_child(recruit_row)
+	var infantry := _button(recruit_row, "Recruit Infantry / 18c + 1 arms", _kingdom_recruit.bind("infantry"))
+	var archer := _button(recruit_row, "Recruit Archer / 22c + 1 arms", _kingdom_recruit.bind("archer"))
+	var cavalry := _button(recruit_row, "Recruit Cavalry / 40c + 2 arms", _kingdom_recruit.bind("cavalry"))
+	infantry.disabled = not adventure.has_world_building("barracks") or adventure.total_army_count() >= 24
+	archer.disabled = infantry.disabled
+	cavalry.disabled = not adventure.has_world_building("stable") or adventure.total_army_count() >= 24
+
+	_label(body, "ARMY ORDERS", 18, PrimalPalette.AMBER)
+	var order_row := HBoxContainer.new()
+	body.add_child(order_row)
+	var rally := _button(order_row, "Rally at Hollow Vale", _kingdom_order.bind("hold"))
+	var follow := _button(order_row, "Follow Lord", _kingdom_order.bind("follow"))
+	var march := _button(order_row, "March to Ashcombe", _kingdom_order.bind("march"))
+	var empty := adventure.total_army_count() <= 0
+	rally.disabled = empty
+	follow.disabled = empty
+	march.disabled = empty
+
+	var requirements := _label(body, "Barracks recruits infantry/archers. Stable recruits cavalry. Blacksmith forges arms. Troops exist physically on the map and can intercept enemy warbands.", 12)
+	requirements.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+func _kingdom_forge() -> void:
+	adventure.forge_arms()
+	open_kingdom()
+
+func _kingdom_recruit(kind: String) -> void:
+	adventure.recruit_army_unit(kind)
+	open_kingdom()
+
+func _kingdom_order(order_name: String) -> void:
+	modal.hide()
+	adventure.order_player_army(order_name)
 
 func open_village() -> void:
 	if is_instance_valid(adventure.build_system):
@@ -42,6 +112,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			open_village()
 			get_viewport().set_input_as_handled()
 			return
+		if code == KEY_K:
+			open_kingdom()
+			get_viewport().set_input_as_handled()
+			return
 	super._unhandled_input(event)
 
 func refresh() -> void:
@@ -51,3 +125,5 @@ func refresh() -> void:
 	if is_instance_valid(manage_button):
 		var overlay := modal.visible or atlas_panel.visible or gear_panel.visible or pause_panel.visible
 		manage_button.visible = not overlay
+		if is_instance_valid(kingdom_button):
+			kingdom_button.visible = not overlay

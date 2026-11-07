@@ -234,7 +234,7 @@ func _build_ashcombe_holding() -> void:
 	root.add_child(ashcombe_label)
 
 func _spawn_army_unit(side: String, kind: String, id_value: String, position: Vector3, lord: bool = false, roster: bool = false, warband_unit: bool = false) -> MedievalArmyUnit:
-	var unit := MedievalArmyUnit.new()
+	var unit: MedievalArmyUnit = MedievalArmyUnit.new()
 	unit.configure(self, side, kind, id_value, lord, roster)
 	unit.warband = warband_unit
 	unit.position = position
@@ -245,12 +245,12 @@ func _spawn_army_unit(side: String, kind: String, id_value: String, position: Ve
 func _spawn_ashcombe_garrison() -> void:
 	if str(map_data.get("ashcombe_owner", "ashcombe")) == "player" or bool(map_data.get("ashcombe_defeated", false)):
 		return
-	var kinds := ["infantry","infantry","infantry","archer","archer","cavalry","infantry"]
+	var kinds: Array[String] = ["infantry","infantry","infantry","archer","archer","cavalry","infantry"]
 	for index in range(kinds.size()):
-		var row := int(index / 3)
-		var col := index % 3
-		var position := ASHCOMBE_CENTER + Vector3(-4.0 + float(col) * 4.0, 0, 1.5 - float(row) * 4.0)
-		var unit := _spawn_army_unit("ashcombe", str(kinds[index]), "ashcombe_garrison_%d" % index, position, index == kinds.size() - 1)
+		var row: int = int(index / 3)
+		var col: int = index % 3
+		var position: Vector3 = ASHCOMBE_CENTER + Vector3(-4.0 + float(col) * 4.0, 0, 1.5 - float(row) * 4.0)
+		var unit: MedievalArmyUnit = _spawn_army_unit("ashcombe", str(kinds[index]), "ashcombe_garrison_%d" % index, position, index == kinds.size() - 1)
 		unit.set_order("hold", position)
 
 func _spawn_ashcombe_claim_point() -> void:
@@ -297,7 +297,7 @@ func total_army_count() -> int:
 	return army_count("infantry") + army_count("archer") + army_count("cavalry")
 
 func _world_building_count(kind: String) -> int:
-	var total := 0
+	var total: int = 0
 	for value in build_system.records:
 		var record := value as Dictionary
 		if str(record.get("kind", "")) == kind:
@@ -317,14 +317,14 @@ func forge_arms() -> bool:
 	if in_combat() or raid_active:
 		player.emit_status("Finish combat before using the Blacksmith.")
 		return false
-	var state := fstate as FrontierSiegeState
-	var cost := {"Ash Ore":2, "Flint":2, "Mosswood":1}
+	var state: FrontierSiegeState = fstate as FrontierSiegeState
+	var cost: Dictionary = {"Ash Ore":2, "Flint":2, "Mosswood":1}
 	for item in cost:
 		if state.available_material(str(item)) < int(cost[item]):
 			player.emit_status("Forge arms needs 2 Ash Ore + 2 Flint + 1 Mosswood.")
 			return false
-	var state_before := state.snapshot()
-	var map_before := map_data.duplicate(true)
+	var state_before: Dictionary = state.snapshot()
+	var map_before: Dictionary = map_data.duplicate(true)
 	for item in cost:
 		state._spend_material(str(item), int(cost[item]))
 	map_data["blacksmith_arms"] = blacksmith_arms() + 1
@@ -352,20 +352,20 @@ func recruit_army_unit(kind: String) -> bool:
 	if total_army_count() >= 24:
 		player.emit_status("Your current retinue cap is 24 troops.")
 		return false
-	var arms_needed := 2 if kind == "cavalry" else 1
-	var coin_cost := {"infantry":18, "archer":22, "cavalry":40}[kind]
+	var arms_needed: int = 2 if kind == "cavalry" else 1
+	var coin_cost: int = int({"infantry":18, "archer":22, "cavalry":40}[kind])
 	if blacksmith_arms() < arms_needed:
 		player.emit_status("Need %d forged arms set%s." % [arms_needed, "" if arms_needed == 1 else "s"])
 		return false
-	var state := fstate as FrontierSiegeState
+	var state: FrontierSiegeState = fstate as FrontierSiegeState
 	if state.coins < int(coin_cost):
 		player.emit_status("Need %d coins to recruit this unit." % int(coin_cost))
 		return false
-	var state_before := state.snapshot()
-	var map_before := map_data.duplicate(true)
+	var state_before: Dictionary = state.snapshot()
+	var map_before: Dictionary = map_data.duplicate(true)
 	state.coins -= int(coin_cost)
 	map_data["blacksmith_arms"] = blacksmith_arms() - arms_needed
-	var army := _army_counts().duplicate(true)
+	var army: Dictionary = _army_counts().duplicate(true)
 	army[kind] = int(army.get(kind, 0)) + 1
 	map_data["army"] = army
 	if not map_store.write(map_data) or not save_progress(false):
@@ -374,24 +374,24 @@ func recruit_army_unit(kind: String) -> bool:
 		map_store.write(map_before)
 		player.emit_status("Recruitment rolled back because the save could not be verified.")
 		return false
-	var index := total_army_count()
-	var spawn := HOMESTEAD_TARGET + Vector3(-4.0 + float(index % 5) * 2.0, 0, 7.0 + float(index / 5) * 1.8)
-	var unit := _spawn_army_unit("player", kind, "player_%s_%d" % [kind, Time.get_ticks_msec()], spawn, false, true)
+	var index: int = total_army_count()
+	var spawn: Vector3 = HOMESTEAD_TARGET + Vector3(-4.0 + float(index % 5) * 2.0, 0, 7.0 + float(index / 5) * 1.8)
+	var unit: MedievalArmyUnit = _spawn_army_unit("player", kind, "player_%s_%d" % [kind, Time.get_ticks_msec()], spawn, false, true)
 	unit.set_order("hold", spawn)
 	player.emit_status("%s recruited. Retinue: %d/24." % [kind.capitalize(), total_army_count()])
 	return true
 
 func _spawn_player_roster() -> void:
-	var slot := 0
+	var slot: int = 0
 	for kind in ["infantry","archer","cavalry"]:
 		for index in range(army_count(kind)):
-			var spawn := HOMESTEAD_TARGET + Vector3(-5.0 + float(slot % 6) * 2.0, 0, 7.0 + float(slot / 6) * 1.8)
-			var unit := _spawn_army_unit("player", kind, "player_%s_%d" % [kind, index], spawn, false, true)
+			var spawn: Vector3 = HOMESTEAD_TARGET + Vector3(-5.0 + float(slot % 6) * 2.0, 0, 7.0 + float(slot / 6) * 1.8)
+			var unit: MedievalArmyUnit = _spawn_army_unit("player", kind, "player_%s_%d" % [kind, index], spawn, false, true)
 			unit.set_order("hold", spawn)
 			slot += 1
 
 func order_player_army(order_name: String) -> void:
-	var target := HOMESTEAD_TARGET + Vector3(0, 0, 7)
+	var target: Vector3 = HOMESTEAD_TARGET + Vector3(0, 0, 7)
 	if order_name == "march":
 		target = ASHCOMBE_CENTER + Vector3(0, 0, 14)
 	elif order_name == "follow":
@@ -403,14 +403,14 @@ func order_player_army(order_name: String) -> void:
 
 func army_unit_defeated(unit: MedievalArmyUnit) -> void:
 	if unit.persist_roster and unit.faction == "player":
-		var army := _army_counts().duplicate(true)
+		var army: Dictionary = _army_counts().duplicate(true)
 		army[unit.unit_type] = maxi(0, int(army.get(unit.unit_type, 0)) - 1)
 		map_data["army"] = army
 		map_store.write(map_data)
 		save_progress(false)
 		player.emit_status("%s has fallen. Retinue: %d/24." % [unit.display_name, total_army_count()])
 	if unit.faction == "ashcombe" and unit.unit_id.begins_with("ashcombe_garrison_"):
-		var remaining := 0
+		var remaining: int = 0
 		for candidate in army_units:
 			if is_instance_valid(candidate) and candidate != unit and not candidate.dead and candidate.faction == "ashcombe" and candidate.unit_id.begins_with("ashcombe_garrison_"):
 				remaining += 1
@@ -455,21 +455,21 @@ func _spawn_enemy_warband() -> void:
 	if is_instance_valid(warband_timer):
 		warband_timer.wait_time = WARBAND_INTERVAL
 	for index in range(4):
-		var kind := "archer" if index == 3 else "infantry"
-		var spawn := ASHCOMBE_CENTER + Vector3(-3.0 + float(index) * 2.0, 0, 14.0)
-		var unit := _spawn_army_unit("ashcombe", kind, "warband_%d_%d" % [Time.get_ticks_msec(), index], spawn, false, false, true)
+		var kind: String = "archer" if index == 3 else "infantry"
+		var spawn: Vector3 = ASHCOMBE_CENTER + Vector3(-3.0 + float(index) * 2.0, 0, 14.0)
+		var unit: MedievalArmyUnit = _spawn_army_unit("ashcombe", kind, "warband_%d_%d" % [Time.get_ticks_msec(), index], spawn, false, false, true)
 		unit.set_order("march", HOMESTEAD_TARGET)
 	player.emit_status("ASHCOMBE WARBAND ON THE ROAD / enemy troops are marching toward Hollow Vale.")
 
 func enemy_warband_arrived(unit: MedievalArmyUnit) -> void:
 	if not is_instance_valid(unit) or unit.dead:
 		return
-	var state := fstate as FrontierSiegeState
-	var stolen := 0
+	var state: FrontierSiegeState = fstate as FrontierSiegeState
+	var stolen: int = 0
 	for item in state.village_stock.keys():
 		if stolen >= 8:
 			break
-		var take := mini(int(state.village_stock[item]), 8 - stolen)
+		var take: int = mini(int(state.village_stock[item]), 8 - stolen)
 		if take > 0:
 			state.village_stock[item] = int(state.village_stock[item]) - take
 			stolen += take

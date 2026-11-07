@@ -1,3 +1,18 @@
+# Hollow Valley Medieval v0.2
+
+- The medieval fork is now one continuous 256×256 world instead of Primalbound expedition/region maps.
+- Every new game receives a stored procedural seed. The same seed rebuilds the same forests, rocks, roads and resource-node layout after loading.
+- Press B for free Build Mode. Place House, Cottage, Lumber Camp, Farm, Quarry and Storehouse structures directly on clear world ground instead of visible fixed plots.
+- Building placement still uses the inherited settlement economy underneath, so houses add beds, work buildings unlock jobs and storehouses increase stockpile capacity.
+- Press N for town management: residents, jobs, stockpile, guards and defence remain available without exposing the old fixed-plot construction screen.
+- Player-built structures are persisted separately in the Hollow Valley Medieval save directory and are restored into the generated world.
+- Navigation is rebaked after construction so placed structures participate in pathing.
+- Region travel, dungeon transitions and expedition-stage starts are disabled. The target direction is one persistent sandbox with AI lords, field armies and sieges.
+
+See `docs/HOLLOW_VALLEY_MEDIEVAL_V0_2.md`.
+
+---
+
 # Hollow Valley Medieval v0.1
 
 - Private medieval fork based on the verified Primalbound World M36.7 Godot foundation; the M36.7 source branch is unchanged.

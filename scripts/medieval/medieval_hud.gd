@@ -32,15 +32,15 @@ func open_kingdom() -> void:
 		return
 	if is_instance_valid(adventure.build_system):
 		adventure.build_system.set_active(false)
-	var body := _service_title("KINGDOM / HOLLOW VALE")
-	var owner := str(adventure.map_data.get("ashcombe_owner", "ashcombe"))
-	var defeated := bool(adventure.map_data.get("ashcombe_defeated", false))
+	var body: VBoxContainer = _service_title("KINGDOM / HOLLOW VALE")
+	var owner: String = str(adventure.map_data.get("ashcombe_owner", "ashcombe"))
+	var defeated: bool = bool(adventure.map_data.get("ashcombe_defeated", false))
 	_label(body, "TERRITORY", 18, PrimalPalette.AMBER)
 	_label(body, "Hollow Vale / PLAYER", 13, Color("a9c9ff"))
 	if owner == "player":
 		_label(body, "Ashcombe Holding / PLAYER CONTROLLED", 13, Color("a9c9ff"))
 	elif defeated:
-		var claim_note := _label(body, "Ashcombe Holding / GARRISON DEFEATED / ride to the fort and interact with the claim marker.", 13, Color("e5c77f"))
+		var claim_note: Label = _label(body, "Ashcombe Holding / GARRISON DEFEATED / ride to the fort and interact with the claim marker.", 13, Color("e5c77f"))
 		claim_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	else:
 		_label(body, "Ashcombe Holding / LORD ASHCOMBE", 13, Color("e99a89"))
@@ -54,32 +54,32 @@ func open_kingdom() -> void:
 	], 13, PrimalPalette.AMBER_PALE)
 	_label(body, "Forged military arms: %d" % adventure.blacksmith_arms(), 13)
 
-	var forge := _button(body, "Forge arms / 2 Ash Ore + 2 Flint + 1 Mosswood", _kingdom_forge)
+	var forge: Button = _button(body, "Forge arms / 2 Ash Ore + 2 Flint + 1 Mosswood", _kingdom_forge)
 	forge.disabled = not adventure.has_world_building("blacksmith") or adventure.in_combat()
 	if not adventure.has_world_building("blacksmith"):
 		forge.tooltip_text = "Build a Blacksmith first."
 
-	var recruit_row := HBoxContainer.new()
+	var recruit_row: HBoxContainer = HBoxContainer.new()
 	body.add_child(recruit_row)
-	var infantry := _button(recruit_row, "Recruit Infantry / 18c + 1 arms", _kingdom_recruit.bind("infantry"))
-	var archer := _button(recruit_row, "Recruit Archer / 22c + 1 arms", _kingdom_recruit.bind("archer"))
-	var cavalry := _button(recruit_row, "Recruit Cavalry / 40c + 2 arms", _kingdom_recruit.bind("cavalry"))
+	var infantry: Button = _button(recruit_row, "Recruit Infantry / 18c + 1 arms", _kingdom_recruit.bind("infantry"))
+	var archer: Button = _button(recruit_row, "Recruit Archer / 22c + 1 arms", _kingdom_recruit.bind("archer"))
+	var cavalry: Button = _button(recruit_row, "Recruit Cavalry / 40c + 2 arms", _kingdom_recruit.bind("cavalry"))
 	infantry.disabled = not adventure.has_world_building("barracks") or adventure.total_army_count() >= 24
 	archer.disabled = infantry.disabled
 	cavalry.disabled = not adventure.has_world_building("stable") or adventure.total_army_count() >= 24
 
 	_label(body, "ARMY ORDERS", 18, PrimalPalette.AMBER)
-	var order_row := HBoxContainer.new()
+	var order_row: HBoxContainer = HBoxContainer.new()
 	body.add_child(order_row)
-	var rally := _button(order_row, "Rally at Hollow Vale", _kingdom_order.bind("hold"))
-	var follow := _button(order_row, "Follow Lord", _kingdom_order.bind("follow"))
-	var march := _button(order_row, "March to Ashcombe", _kingdom_order.bind("march"))
-	var empty := adventure.total_army_count() <= 0
+	var rally: Button = _button(order_row, "Rally at Hollow Vale", _kingdom_order.bind("hold"))
+	var follow: Button = _button(order_row, "Follow Lord", _kingdom_order.bind("follow"))
+	var march: Button = _button(order_row, "March to Ashcombe", _kingdom_order.bind("march"))
+	var empty: bool = int(adventure.total_army_count()) <= 0
 	rally.disabled = empty
 	follow.disabled = empty
 	march.disabled = empty
 
-	var requirements := _label(body, "Barracks recruits infantry/archers. Stable recruits cavalry. Blacksmith forges arms. Troops exist physically on the map and can intercept enemy warbands.", 12)
+	var requirements: Label = _label(body, "Barracks recruits infantry/archers. Stable recruits cavalry. Blacksmith forges arms. Troops exist physically on the map and can intercept enemy warbands.", 12)
 	requirements.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 func _kingdom_forge() -> void:

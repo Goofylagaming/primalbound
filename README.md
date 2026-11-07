@@ -1,3 +1,17 @@
+# Hollow Valley Medieval v0.1
+
+- Private medieval fork based on the verified Primalbound World M36.7 Godot foundation; the M36.7 source branch is unchanged.
+- Runs as a separate application with its own `HollowValleyMedievalPrototype` save directory and `HollowValleyMedieval.exe` Windows export.
+- Reuses World movement, camera, equipment, crafting, settlement, villagers, riding, squads, guards, raids and save/backup systems.
+- The existing low-poly human rig becomes the player lord; human bandits and raiders replace creature combatants in the medieval scene.
+- The proven mount controller now drives a procedural low-poly warhorse, preserving the existing riding behaviour while changing the visible model.
+- Hollow Vale adds manor, palisade, banner and training-yard dressing around the inherited settlement system.
+- Remaining Primalbound-specific screens, gear names, expedition structure and companion terminology are intentionally retained only where they have not yet been converted; they are the next migration target.
+
+See `docs/HOLLOW_VALLEY_MEDIEVAL_V0_1.md` for the conversion map and next milestones.
+
+---
+
 # Primalbound World M36.7
 
 - Play World opens your installed adventure directly and returns to the launcher when you quit. Play Current Version lets you keep playing offline or skip an offered update.

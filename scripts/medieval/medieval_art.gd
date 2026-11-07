@@ -21,18 +21,18 @@ static func dress(world: Node) -> void:
 	art.box(root, center + Vector3(0, 3.10, 8), Vector3(7.4, 0.38, 5.2), timber_dark)
 
 	# Palisade frontage with a central approach.
-	for x: float in [-12.0, -9.0, -6.0, 6.0, 9.0, 12.0]:
-		art.box(root, center + Vector3(x, 1.4, -8), Vector3(2.7, 2.8, 0.42), timber)
-	for z: float in [-5.0, -2.0, 1.0, 4.0, 7.0, 10.0]:
-		art.box(root, center + Vector3(-13.4, 1.4, z), Vector3(0.42, 2.8, 2.7), timber)
-		art.box(root, center + Vector3(13.4, 1.4, z), Vector3(0.42, 2.8, 2.7), timber)
+	for x_value in [-12.0, -9.0, -6.0, 6.0, 9.0, 12.0]:
+		art.box(root, center + Vector3(float(x_value), 1.4, -8), Vector3(2.7, 2.8, 0.42), timber)
+	for z_value in [-5.0, -2.0, 1.0, 4.0, 7.0, 10.0]:
+		art.box(root, center + Vector3(-13.4, 1.4, float(z_value)), Vector3(0.42, 2.8, 2.7), timber)
+		art.box(root, center + Vector3(13.4, 1.4, float(z_value)), Vector3(0.42, 2.8, 2.7), timber)
 
 	# Gate posts and banners.
-	for x: float in [-3.7, 3.7]:
-		art.box(root, center + Vector3(x, 2.0, -8), Vector3(0.72, 4.0, 0.72), timber_dark)
-		art.box(root, center + Vector3(x, 3.3, -7.55), Vector3(1.0, 1.8, 0.12), cloth)
+	for x_value in [-3.7, 3.7]:
+		art.box(root, center + Vector3(float(x_value), 2.0, -8), Vector3(0.72, 4.0, 0.72), timber_dark)
+		art.box(root, center + Vector3(float(x_value), 3.3, -7.55), Vector3(1.0, 1.8, 0.12), cloth)
 
 	# Training yard props.
-	for x: float in [-5.0, 0.0, 5.0]:
-		art.box(root, center + Vector3(x, 0.45, 2.0), Vector3(0.34, 0.9, 0.34), timber_dark)
-		art.box(root, center + Vector3(x, 1.0, 2.0), Vector3(0.9, 0.18, 0.18), timber)
+	for x_value in [-5.0, 0.0, 5.0]:
+		art.box(root, center + Vector3(float(x_value), 0.45, 2.0), Vector3(0.34, 0.9, 0.34), timber_dark)
+		art.box(root, center + Vector3(float(x_value), 1.0, 2.0), Vector3(0.9, 0.18, 0.18), timber)

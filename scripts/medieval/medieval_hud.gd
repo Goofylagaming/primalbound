@@ -12,15 +12,15 @@ func setup(world: Node) -> void:
 	var toolbar := village_button.get_parent()
 	manage_button = _button(toolbar, "TOWN [N]", open_village)
 	manage_button.focus_mode = Control.FOCUS_NONE
-	set_status("One procedural realm. B builds freely; N manages residents, jobs, stock and defence.")
+	set_status("One procedural realm. B builds your town and fortifications; N manages residents, stock, guards and defence.")
 
 func _build_page(body: VBoxContainer, s: HomesteadState, near: bool) -> void:
 	_label(body, "WORLD-SPACE BUILDING", 18, PrimalPalette.AMBER)
 	var note := _label(body, "Construction is placed directly on the map instead of fixed plots. Close this panel and press B to enter Build Mode.", 13)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size.x = 620
-	_label(body, "1 House  /  2 Cottage  /  3 Lumber Camp  /  4 Farm  /  5 Quarry  /  6 Storehouse", 13, PrimalPalette.AMBER_PALE)
-	_label(body, "Placed economy-linked structures: %d / %d" % [adventure.build_system.records.size(), HomesteadCatalog.PLOTS], 13)
+	_label(body, "B: free build / 1-9 structures / 0 wall / G gate / T road / R rotate", 13, PrimalPalette.AMBER_PALE)
+	_label(body, "Economy structure capacity: %d slots / World pieces: %d of %d" % [HomesteadCatalog.PLOTS, adventure.build_system.records.size(), MedievalMapStore.BUILDING_LIMIT], 13)
 	if not s.buildings.is_empty():
 		_label(body, "Existing structures provide beds, worker capacity and storage exactly as shown on the Residents / Stock pages.", 12)
 

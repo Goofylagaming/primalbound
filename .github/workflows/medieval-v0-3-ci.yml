@@ -1,0 +1,78 @@
+name: Hollow Valley Medieval v0.3 Kingdom
+
+on:
+  push:
+    branches: [ai/hollow-valley-medieval-v0-3-kingdom]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hollow-valley-medieval-v0-3-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned Godot 4.7.2 and Windows templates
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Invoke-WebRequest https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_win64.exe.zip -OutFile "$env:RUNNER_TEMP/godot.zip"
+          if ((Get-FileHash "$env:RUNNER_TEMP/godot.zip" -Algorithm SHA256).Hash.ToLowerInvariant() -ne '731980f9608d61333e5baf54a2ef17210acc7a538446c0cb9969f002aca1e953') { throw 'Engine hash mismatch' }
+          Expand-Archive "$env:RUNNER_TEMP/godot.zip" "$env:RUNNER_TEMP/godot"
+
+          Invoke-WebRequest https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz -OutFile "$env:RUNNER_TEMP/templates.zip"
+          if ((Get-FileHash "$env:RUNNER_TEMP/templates.zip" -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011') { throw 'Template hash mismatch' }
+          Expand-Archive "$env:RUNNER_TEMP/templates.zip" "$env:RUNNER_TEMP/export"
+
+          $templateDir = Join-Path $env:APPDATA 'Godot\export_templates\4.7.2.stable'
+          New-Item -ItemType Directory -Force $templateDir | Out-Null
+          Copy-Item "$env:RUNNER_TEMP/export/templates/windows_debug_x86_64.exe" $templateDir -Force
+          Copy-Item "$env:RUNNER_TEMP/export/templates/windows_release_x86_64.exe" $templateDir -Force
+
+      - name: Strict source import
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $engine = "$env:RUNNER_TEMP/godot/Godot_v4.7.2-stable_win64_console.exe"
+          $log = "$env:RUNNER_TEMP/medieval-v03-import.log"
+          & $engine --headless --editor --path "$PWD" --quit *>&1 | Tee-Object -FilePath $log
+          if ($LASTEXITCODE -ne 0) { throw 'Godot source import failed' }
+          $errors = Select-String -Path $log -Pattern 'SCRIPT ERROR: Parse Error:|SCRIPT ERROR: Compile Error:|Failed to load script' -ErrorAction SilentlyContinue
+          if ($errors) {
+            $errors | Select-Object -First 20 | ForEach-Object { Write-Host $_.Line -ForegroundColor Red }
+            throw 'Godot reported script parse/compile errors during import'
+          }
+
+      - name: Run v0.3 kingdom smoke check
+        shell: pwsh
+        run: |
+          $engine = "$env:RUNNER_TEMP/godot/Godot_v4.7.2-stable_win64_console.exe"
+          & $engine --headless --path "$PWD" res://tests/medieval_v0_3_smoke.tscn -- --medieval-v0-2-smoke
+          if ($LASTEXITCODE -ne 0) { throw 'Medieval v0.3 runtime smoke check failed' }
+
+      - name: Export Windows build
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $engine = "$env:RUNNER_TEMP/godot/Godot_v4.7.2-stable_win64_console.exe"
+          New-Item -ItemType Directory -Force build | Out-Null
+          & $engine --headless --path "$PWD" --export-release "Windows Desktop" "$PWD/build/HollowValleyMedieval.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'Windows export failed' }
+          if (-not (Test-Path "$PWD/build/HollowValleyMedieval.exe")) { throw 'HollowValleyMedieval.exe was not created' }
+          $file = Get-Item "$PWD/build/HollowValleyMedieval.exe"
+          if ($file.Length -lt 1048576) { throw 'Exported executable is unexpectedly small' }
+          Write-Host "Verified Windows build: $($file.Length) bytes"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HollowValleyMedieval-v0.3-Kingdom-Windows
+          path: build/HollowValleyMedieval.exe
+          if-no-files-found: error
+          retention-days: 7

@@ -17,8 +17,25 @@ func fresh() -> Dictionary:
 	return {
 		"version": VERSION,
 		"seed": rng.randi_range(100000, 2147483000),
-		"buildings": []
+		"buildings": [],
+		"ashcombe_defeated": false,
+		"ashcombe_owner": "ashcombe",
+		"army": {"infantry":0, "archer":0, "cavalry":0},
+		"blacksmith_arms": 0,
+		"warband_clock": 0.0
 	}
+
+static func with_defaults(data: Dictionary) -> Dictionary:
+	var result := data.duplicate(true)
+	if not result.has("ashcombe_defeated"): result.ashcombe_defeated = false
+	if not result.has("ashcombe_owner"): result.ashcombe_owner = "ashcombe"
+	if not result.has("army"): result.army = {"infantry":0, "archer":0, "cavalry":0}
+	if not result.has("blacksmith_arms"): result.blacksmith_arms = 0
+	if not result.has("warband_clock"): result.warband_clock = 0.0
+	for unit_type in ["infantry","archer","cavalry"]:
+		if not (result.army as Dictionary).has(unit_type):
+			(result.army as Dictionary)[unit_type] = 0
+	return result
 
 static func _valid_record(value: Variant) -> bool:
 	if not value is Dictionary:
@@ -53,6 +70,25 @@ static func valid(data: Variant) -> bool:
 	var buildings: Variant = record.get("buildings")
 	if not buildings is Array or buildings.size() > BUILDING_LIMIT:
 		return false
+	if record.has("ashcombe_defeated") and not record.ashcombe_defeated is bool:
+		return false
+	if record.has("ashcombe_owner") and str(record.ashcombe_owner) not in ["ashcombe","player"]:
+		return false
+	if record.has("army"):
+		if not record.army is Dictionary:
+			return false
+		for unit_type in ["infantry","archer","cavalry"]:
+			var amount := int((record.army as Dictionary).get(unit_type, -1))
+			if amount < 0 or amount > 120:
+				return false
+	if record.has("blacksmith_arms"):
+		var arms := int(record.blacksmith_arms)
+		if arms < 0 or arms > 500:
+			return false
+	if record.has("warband_clock"):
+		var clock := float(record.warband_clock)
+		if not is_finite(clock) or clock < 0.0 or clock > 3600.0:
+			return false
 	var plots: Array[int] = []
 	for building in buildings:
 		if not _valid_record(building):
@@ -68,11 +104,15 @@ func load_or_create() -> Dictionary:
 	last_error = ""
 	var existing := _read(PATH)
 	if not existing.is_empty():
-		return existing
+		var upgraded := with_defaults(existing)
+		if upgraded != existing:
+			write(upgraded)
+		return upgraded
 	var backup := _read(BACKUP_PATH)
 	if not backup.is_empty():
-		write(backup)
-		return backup
+		var recovered := with_defaults(backup)
+		write(recovered)
+		return recovered
 	var created := fresh()
 	if not write(created):
 		last_error = "Could not create the medieval world file."

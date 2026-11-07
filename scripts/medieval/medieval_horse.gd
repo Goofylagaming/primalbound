@@ -32,10 +32,10 @@ func _build_horse() -> void:
 	art.box(horse_root, Vector3(0, 2.18, -0.90), Vector3(0.10, 0.34, 0.38), dark)
 	art.box(horse_root, Vector3(-0.25, 2.17, -0.94), Vector3(0.10, 0.32, 0.12), dark)
 	art.box(horse_root, Vector3(0.25, 2.17, -0.94), Vector3(0.10, 0.32, 0.12), dark)
-	for x: float in [-0.29, 0.29]:
-		for z: float in [-0.48, 0.48]:
-			art.box(horse_root, Vector3(x, 0.50, z), Vector3(0.19, 1.02, 0.19), coat.darkened(0.08))
-			art.box(horse_root, Vector3(x, 0.06, z - 0.05), Vector3(0.24, 0.16, 0.34), dark)
+	for x_value in [-0.29, 0.29]:
+		for z_value in [-0.48, 0.48]:
+			art.box(horse_root, Vector3(float(x_value), 0.50, float(z_value)), Vector3(0.19, 1.02, 0.19), coat.darkened(0.08))
+			art.box(horse_root, Vector3(float(x_value), 0.06, float(z_value) - 0.05), Vector3(0.24, 0.16, 0.34), dark)
 	art.box(horse_root, Vector3(0, 1.58, 0.08), Vector3(0.64, 0.16, 0.82), leather)
 	art.box(horse_root, Vector3(0, 1.69, 0.08), Vector3(0.46, 0.10, 0.62), Color("8d6746"))
 	art.box(horse_root, Vector3(0, 1.32, 0.78), Vector3(0.18, 0.18, 0.78), dark)

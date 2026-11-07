@@ -665,15 +665,20 @@ func new_expedition() -> void:
 		return
 	map_data = map_store.fresh()
 	map_seed = int(map_data.seed)
-	build_system.set_records([])
+	build_system.setup(self, map_store, map_data)
 	if is_instance_valid(warband_timer):
 		warband_timer.stop()
+		warband_timer.queue_free()
+		warband_timer = null
 	if is_instance_valid(warband_persist_timer):
 		warband_persist_timer.stop()
+		warband_persist_timer.queue_free()
+		warband_persist_timer = null
 	if not map_store.write(map_data):
 		player.emit_status(map_store.last_error)
 		return
 	await super.new_expedition()
+	_setup_warband_timers()
 
 func _medievalise_hud() -> void:
 	if not is_instance_valid(hud) or not is_instance_valid(hud.root_control):

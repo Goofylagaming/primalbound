@@ -190,13 +190,23 @@ func _companion_visible() -> bool:
 	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 func _physics_process(delta: float) -> void:
-	super._physics_process(delta)
-	if not ready_for_play or transitioning: return
-	if companion_menu_open and (not hud.modal.visible or not _near_companion() or in_combat() or fstate.active_companion!=menu_companion_id): close_companion_menu()
-	if mount_request.is_empty(): return
+	# Medieval fork compatibility: execute the retained SquadWorld command tick
+	# directly instead of relying on the older riding super-call chain.
+	if ready_for_play and not transitioning:
+		(fstate as SquadState).tick_commands(delta)
+		if command_queued:
+			command_queued=false
+			(companion as SquadCompanion).request_skill()
+	if not ready_for_play or transitioning:
+		return
+	if companion_menu_open and (not hud.modal.visible or not _near_companion() or in_combat() or fstate.active_companion!=menu_companion_id):
+		close_companion_menu()
+	if mount_request.is_empty():
+		return
 	var request:=mount_request
 	mount_request={}
-	if int(request.serial)!=zone_serial or str(request.id)!=fstate.active_companion: return
+	if int(request.serial)!=zone_serial or str(request.id)!=fstate.active_companion:
+		return
 	_execute_mount_action(str(request.action))
 
 func _execute_mount_action(action: String) -> void:

@@ -5,11 +5,18 @@ const MAP_HALF := 128.0
 const MEDIEVAL_SPAWN := Vector3(0, 0.3, 14)
 const ASHCOMBE_CENTER := Vector3(92, 0, -78)
 const ASHCOMBE_RESERVED_RADIUS := 24.0
+const HOMESTEAD_TARGET := Vector3(0, 0, 0)
+const WARBAND_INTERVAL := 90.0
 
 var map_store: MedievalMapStore
 var map_data: Dictionary = {}
 var map_seed := 1
 var build_system: MedievalBuildSystem
+var army_units: Array[MedievalArmyUnit] = []
+var ashcombe_claim_point: MedievalClaimPoint
+var ashcombe_label: Label3D
+var warband_timer: Timer
+var warband_persist_timer: Timer
 
 func _ready() -> void:
 	map_store = MedievalMapStore.new()
@@ -67,6 +74,9 @@ func _ready() -> void:
 	if not testing:
 		load_progress(false)
 	_spawn_ashcombe_garrison()
+	_spawn_player_roster()
+	_spawn_ashcombe_claim_point()
+	_setup_warband_timers()
 	build_system.activate_runtime()
 	_medievalise_hud()
 	if is_instance_valid(player):
@@ -212,48 +222,266 @@ func _build_ashcombe_holding() -> void:
 	for x_value in [-2.2, 2.2]:
 		scenery.box(root, Vector3(float(x_value), 2.5, 10.6), Vector3(1.2, 2.0, 0.10), red)
 
-	var label := Label3D.new()
-	label.text = "ASHCOMBE HOLDING"
-	label.position = Vector3(0, 6.2, 4)
-	label.font_size = 34
-	label.pixel_size = 0.014
-	label.outline_size = 7
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.modulate = Color("e5c79d")
-	root.add_child(label)
+	ashcombe_label = Label3D.new()
+	var owner: String = str(map_data.get("ashcombe_owner", "ashcombe"))
+	ashcombe_label.text = "HOLLOW VALE / ASHCOMBE" if owner == "player" else "ASHCOMBE HOLDING"
+	ashcombe_label.position = Vector3(0, 6.2, 4)
+	ashcombe_label.font_size = 34
+	ashcombe_label.pixel_size = 0.014
+	ashcombe_label.outline_size = 7
+	ashcombe_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	ashcombe_label.modulate = Color("a9c9ff") if owner == "player" else Color("e5c79d")
+	root.add_child(ashcombe_label)
+
+func _spawn_army_unit(side: String, kind: String, id_value: String, position: Vector3, lord: bool = false, roster: bool = false, warband_unit: bool = false) -> MedievalArmyUnit:
+	var unit := MedievalArmyUnit.new()
+	unit.configure(self, side, kind, id_value, lord, roster)
+	unit.warband = warband_unit
+	unit.position = position
+	zone_root.add_child(unit)
+	army_units.append(unit)
+	return unit
 
 func _spawn_ashcombe_garrison() -> void:
-	if bool(map_data.get("ashcombe_defeated", false)):
+	if str(map_data.get("ashcombe_owner", "ashcombe")) == "player" or bool(map_data.get("ashcombe_defeated", false)):
 		return
-	for index in range(7):
-		var enemy := MedievalEnemy.new()
-		enemy.adventure = self
-		enemy.enemy_id = "ashcombe_%d" % index
-		enemy.boss = index == 6
-		enemy.display_name = "Lord Ashcombe" if enemy.boss else "Ashcombe Guard"
-		enemy.configured_hp = 190 if enemy.boss else 82
-		enemy.hit_damage = 14 if enemy.boss else 7
+	var kinds := ["infantry","infantry","infantry","archer","archer","cavalry","infantry"]
+	for index in range(kinds.size()):
 		var row := int(index / 3)
 		var col := index % 3
-		enemy.position = ASHCOMBE_CENTER + Vector3(-4.0 + float(col) * 4.0, 0, 1.5 - float(row) * 4.0)
-		zone_root.add_child(enemy)
-		enemies.append(enemy)
+		var position := ASHCOMBE_CENTER + Vector3(-4.0 + float(col) * 4.0, 0, 1.5 - float(row) * 4.0)
+		var unit := _spawn_army_unit("ashcombe", str(kinds[index]), "ashcombe_garrison_%d" % index, position, index == kinds.size() - 1)
+		unit.set_order("hold", position)
+
+func _spawn_ashcombe_claim_point() -> void:
+	if str(map_data.get("ashcombe_owner", "ashcombe")) == "player" or not bool(map_data.get("ashcombe_defeated", false)):
+		return
+	if is_instance_valid(ashcombe_claim_point):
+		return
+	ashcombe_claim_point = MedievalClaimPoint.new()
+	ashcombe_claim_point.adventure = self
+	ashcombe_claim_point.position = ASHCOMBE_CENTER + Vector3(0, 0, 4)
+	zone_root.add_child(ashcombe_claim_point)
+
+func claim_ashcombe() -> void:
+	if str(map_data.get("ashcombe_owner", "ashcombe")) == "player":
+		player.emit_status("Ashcombe Holding already belongs to Hollow Vale.")
+		return
+	if not bool(map_data.get("ashcombe_defeated", false)):
+		player.emit_status("Defeat Lord Ashcombe and his garrison before claiming the holding.")
+		return
+	map_data["ashcombe_owner"] = "player"
+	if not map_store.write(map_data):
+		player.emit_status(map_store.last_error)
+		return
+	if is_instance_valid(ashcombe_claim_point):
+		ashcombe_claim_point.queue_free()
+	if is_instance_valid(ashcombe_label):
+		ashcombe_label.text = "HOLLOW VALE / ASHCOMBE"
+		ashcombe_label.modulate = Color("a9c9ff")
+	if is_instance_valid(warband_timer):
+		warband_timer.stop()
+	player.emit_status("ASHCOMBE HOLDING CLAIMED / its land is now yours to build on.")
+	save_progress(false)
 
 func player_building_forbidden(point: Vector3, _kind: String) -> bool:
-	return point.distance_to(ASHCOMBE_CENTER) < ASHCOMBE_RESERVED_RADIUS
+	return str(map_data.get("ashcombe_owner", "ashcombe")) != "player" and point.distance_to(ASHCOMBE_CENTER) < ASHCOMBE_RESERVED_RADIUS
 
-func encounter_defeated(enemy: FrontierEnemy) -> void:
-	if str(enemy.enemy_id).begins_with("ashcombe_"):
-		player.emit_status("Lord Ashcombe has fallen." if enemy.boss else "Ashcombe guard defeated.")
+func _army_counts() -> Dictionary:
+	return (map_data.get("army", {"infantry":0,"archer":0,"cavalry":0}) as Dictionary)
+
+func army_count(kind: String) -> int:
+	return int(_army_counts().get(kind, 0))
+
+func total_army_count() -> int:
+	return army_count("infantry") + army_count("archer") + army_count("cavalry")
+
+func _world_building_count(kind: String) -> int:
+	var total := 0
+	for value in build_system.records:
+		var record := value as Dictionary
+		if str(record.get("kind", "")) == kind:
+			total += 1
+	return total
+
+func has_world_building(kind: String) -> bool:
+	return _world_building_count(kind) > 0
+
+func blacksmith_arms() -> int:
+	return int(map_data.get("blacksmith_arms", 0))
+
+func forge_arms() -> bool:
+	if not has_world_building("blacksmith"):
+		player.emit_status("Build a Blacksmith before forging military arms.")
+		return false
+	if in_combat() or raid_active:
+		player.emit_status("Finish combat before using the Blacksmith.")
+		return false
+	var state := fstate as FrontierSiegeState
+	var cost := {"Ash Ore":2, "Flint":2, "Mosswood":1}
+	for item in cost:
+		if state.available_material(str(item)) < int(cost[item]):
+			player.emit_status("Forge arms needs 2 Ash Ore + 2 Flint + 1 Mosswood.")
+			return false
+	var state_before := state.snapshot()
+	var map_before := map_data.duplicate(true)
+	for item in cost:
+		state._spend_material(str(item), int(cost[item]))
+	map_data["blacksmith_arms"] = blacksmith_arms() + 1
+	if not map_store.write(map_data) or not save_progress(false):
+		state.restore(state_before)
+		map_data = map_before
+		map_store.write(map_before)
+		player.emit_status("Forging rolled back because the save could not be verified.")
+		return false
+	player.emit_status("Blacksmith forged one military arms set. Stock: %d." % blacksmith_arms())
+	return true
+
+func recruit_army_unit(kind: String) -> bool:
+	if kind not in ["infantry","archer","cavalry"]:
+		return false
+	if in_combat() or raid_active:
+		player.emit_status("Finish combat before recruiting troops.")
+		return false
+	if kind in ["infantry","archer"] and not has_world_building("barracks"):
+		player.emit_status("Build a Barracks before recruiting infantry or archers.")
+		return false
+	if kind == "cavalry" and not has_world_building("stable"):
+		player.emit_status("Build a Stable before recruiting cavalry.")
+		return false
+	if total_army_count() >= 24:
+		player.emit_status("Your current retinue cap is 24 troops.")
+		return false
+	var arms_needed := 2 if kind == "cavalry" else 1
+	var coin_cost := {"infantry":18, "archer":22, "cavalry":40}[kind]
+	if blacksmith_arms() < arms_needed:
+		player.emit_status("Need %d forged arms set%s." % [arms_needed, "" if arms_needed == 1 else "s"])
+		return false
+	var state := fstate as FrontierSiegeState
+	if state.coins < int(coin_cost):
+		player.emit_status("Need %d coins to recruit this unit." % int(coin_cost))
+		return false
+	var state_before := state.snapshot()
+	var map_before := map_data.duplicate(true)
+	state.coins -= int(coin_cost)
+	map_data["blacksmith_arms"] = blacksmith_arms() - arms_needed
+	var army := _army_counts().duplicate(true)
+	army[kind] = int(army.get(kind, 0)) + 1
+	map_data["army"] = army
+	if not map_store.write(map_data) or not save_progress(false):
+		state.restore(state_before)
+		map_data = map_before
+		map_store.write(map_before)
+		player.emit_status("Recruitment rolled back because the save could not be verified.")
+		return false
+	var index := total_army_count()
+	var spawn := HOMESTEAD_TARGET + Vector3(-4.0 + float(index % 5) * 2.0, 0, 7.0 + float(index / 5) * 1.8)
+	var unit := _spawn_army_unit("player", kind, "player_%s_%d" % [kind, Time.get_ticks_msec()], spawn, false, true)
+	unit.set_order("hold", spawn)
+	player.emit_status("%s recruited. Retinue: %d/24." % [kind.capitalize(), total_army_count()])
+	return true
+
+func _spawn_player_roster() -> void:
+	var slot := 0
+	for kind in ["infantry","archer","cavalry"]:
+		for index in range(army_count(kind)):
+			var spawn := HOMESTEAD_TARGET + Vector3(-5.0 + float(slot % 6) * 2.0, 0, 7.0 + float(slot / 6) * 1.8)
+			var unit := _spawn_army_unit("player", kind, "player_%s_%d" % [kind, index], spawn, false, true)
+			unit.set_order("hold", spawn)
+			slot += 1
+
+func order_player_army(order_name: String) -> void:
+	var target := HOMESTEAD_TARGET + Vector3(0, 0, 7)
+	if order_name == "march":
+		target = ASHCOMBE_CENTER + Vector3(0, 0, 14)
+	elif order_name == "follow":
+		target = player.global_position
+	for unit in army_units:
+		if is_instance_valid(unit) and not unit.dead and unit.faction == "player":
+			unit.set_order(order_name, target)
+	player.emit_status({"march":"Retinue ordered to march on Ashcombe.","follow":"Retinue ordered to follow your lord.","hold":"Retinue rallied at Hollow Vale."}.get(order_name, "Army order updated."))
+
+func army_unit_defeated(unit: MedievalArmyUnit) -> void:
+	if unit.persist_roster and unit.faction == "player":
+		var army := _army_counts().duplicate(true)
+		army[unit.unit_type] = maxi(0, int(army.get(unit.unit_type, 0)) - 1)
+		map_data["army"] = army
+		map_store.write(map_data)
+		save_progress(false)
+		player.emit_status("%s has fallen. Retinue: %d/24." % [unit.display_name, total_army_count()])
+	if unit.faction == "ashcombe" and unit.unit_id.begins_with("ashcombe_garrison_"):
 		var remaining := 0
-		for candidate in enemies:
-			if is_instance_valid(candidate) and str(candidate.enemy_id).begins_with("ashcombe_") and not candidate.dead:
+		for candidate in army_units:
+			if is_instance_valid(candidate) and candidate != unit and not candidate.dead and candidate.faction == "ashcombe" and candidate.unit_id.begins_with("ashcombe_garrison_"):
 				remaining += 1
 		if remaining == 0:
 			map_data["ashcombe_defeated"] = true
 			map_store.write(map_data)
-			player.emit_status("ASHCOMBE HOLDING CLEARED / the rival lord's garrison has been defeated.")
+			_spawn_ashcombe_claim_point()
+			player.emit_status("ASHCOMBE GARRISON DEFEATED / enter the holding and claim it.")
+
+func _setup_warband_timers() -> void:
+	if testing or str(map_data.get("ashcombe_owner", "ashcombe")) == "player":
 		return
+	warband_timer = Timer.new()
+	warband_timer.one_shot = false
+	warband_timer.wait_time = maxf(10.0, WARBAND_INTERVAL - float(map_data.get("warband_clock", 0.0)))
+	warband_timer.timeout.connect(_spawn_enemy_warband)
+	add_child(warband_timer)
+	warband_timer.start()
+	warband_persist_timer = Timer.new()
+	warband_persist_timer.wait_time = 10.0
+	warband_persist_timer.timeout.connect(_persist_warband_clock)
+	add_child(warband_persist_timer)
+	warband_persist_timer.start()
+
+func _persist_warband_clock() -> void:
+	if not is_instance_valid(warband_timer):
+		return
+	map_data["warband_clock"] = clampf(WARBAND_INTERVAL - warband_timer.time_left, 0.0, WARBAND_INTERVAL)
+	map_store.write(map_data)
+
+func _enemy_warband_active() -> bool:
+	for unit in army_units:
+		if is_instance_valid(unit) and not unit.dead and unit.faction == "ashcombe" and unit.warband:
+			return true
+	return false
+
+func _spawn_enemy_warband() -> void:
+	if str(map_data.get("ashcombe_owner", "ashcombe")) == "player" or _enemy_warband_active():
+		return
+	map_data["warband_clock"] = 0.0
+	map_store.write(map_data)
+	if is_instance_valid(warband_timer):
+		warband_timer.wait_time = WARBAND_INTERVAL
+	for index in range(4):
+		var kind := "archer" if index == 3 else "infantry"
+		var spawn := ASHCOMBE_CENTER + Vector3(-3.0 + float(index) * 2.0, 0, 14.0)
+		var unit := _spawn_army_unit("ashcombe", kind, "warband_%d_%d" % [Time.get_ticks_msec(), index], spawn, false, false, true)
+		unit.set_order("march", HOMESTEAD_TARGET)
+	player.emit_status("ASHCOMBE WARBAND ON THE ROAD / enemy troops are marching toward Hollow Vale.")
+
+func enemy_warband_arrived(unit: MedievalArmyUnit) -> void:
+	if not is_instance_valid(unit) or unit.dead:
+		return
+	var state := fstate as FrontierSiegeState
+	var stolen := 0
+	for item in state.village_stock.keys():
+		if stolen >= 8:
+			break
+		var take := mini(int(state.village_stock[item]), 8 - stolen)
+		if take > 0:
+			state.village_stock[item] = int(state.village_stock[item]) - take
+			stolen += take
+			if int(state.village_stock[item]) <= 0:
+				state.village_stock.erase(item)
+	state.changed.emit()
+	unit.dead = true
+	unit.queue_free()
+	save_progress(false)
+	player.emit_status("Ashcombe raiders reached Hollow Vale and stole %d material units." % stolen)
+
+func encounter_defeated(enemy: FrontierEnemy) -> void:
 	super.encounter_defeated(enemy)
 
 func _build_landscape() -> void:
@@ -395,6 +623,9 @@ func _switch_zone(_index: int, _dungeon: bool, persist: bool = true) -> void:
 	if is_instance_valid(zone_root):
 		remove_child(zone_root)
 		zone_root.free()
+	army_units.clear()
+	ashcombe_claim_point = null
+	ashcombe_label = null
 	region = 0
 	tier = 1
 	in_dungeon = false
@@ -404,6 +635,8 @@ func _switch_zone(_index: int, _dungeon: bool, persist: bool = true) -> void:
 		return
 	player.global_position = WorldNavigation.nearest(player, player.global_position) + Vector3(0, 0.15, 0)
 	_spawn_ashcombe_garrison()
+	_spawn_player_roster()
+	_spawn_ashcombe_claim_point()
 	player.set_physics_process(true)
 	companion.set_physics_process(true)
 	feedback.set_physics_process(true)
@@ -425,7 +658,7 @@ func village_near() -> bool:
 	return not transitioning and not in_dungeon and not in_combat()
 
 func direction_hint() -> String:
-	return "ONE REALM / seed %d\nB build / N town / Ashcombe Holding lies to the south-east." % map_seed
+	return "ONE REALM / seed %d\nB build / N town / K kingdom / Ashcombe lies south-east." % map_seed
 
 func new_expedition() -> void:
 	if transitioning:
@@ -433,6 +666,10 @@ func new_expedition() -> void:
 	map_data = map_store.fresh()
 	map_seed = int(map_data.seed)
 	build_system.set_records([])
+	if is_instance_valid(warband_timer):
+		warband_timer.stop()
+	if is_instance_valid(warband_persist_timer):
+		warband_persist_timer.stop()
 	if not map_store.write(map_data):
 		player.emit_status(map_store.last_error)
 		return

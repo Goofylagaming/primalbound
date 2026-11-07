@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/medieval_v0_5_art_smoke.gd" id="1"]
+
+[node name="MedievalV05ArtSmoke" type="Node"]
+script = ExtResource("1")

@@ -3,6 +3,8 @@ extends "res://scripts/frontier_siege/frontier_siege_world.gd"
 
 const MAP_HALF := 128.0
 const MEDIEVAL_SPAWN := Vector3(0, 0.3, 14)
+const ASHCOMBE_CENTER := Vector3(92, 0, -78)
+const ASHCOMBE_RESERVED_RADIUS := 24.0
 
 var map_store: MedievalMapStore
 var map_data: Dictionary = {}
@@ -64,6 +66,7 @@ func _ready() -> void:
 	ready_for_play = true
 	if not testing:
 		load_progress(false)
+	_spawn_ashcombe_garrison()
 	build_system.activate_runtime()
 	_medievalise_hud()
 	if is_instance_valid(player):
@@ -106,6 +109,7 @@ func _build_zone() -> void:
 	floor_rects.append(Rect2(Vector2(-MAP_HALF, -MAP_HALF), Vector2(MAP_HALF * 2.0, MAP_HALF * 2.0)))
 	_build_town()
 	_build_routes()
+	_build_ashcombe_holding()
 	_build_landscape()
 	if is_instance_valid(build_system):
 		build_system.rebind_zone()
@@ -160,8 +164,11 @@ func _build_routes() -> void:
 	_path([center, Vector3(42, 0, 0), Vector3(76, 0, -15)])
 	_path([center, Vector3(0, 0, -42), Vector3(-20, 0, -76)])
 	_path([center, Vector3(-42, 0, 0), Vector3(-78, 0, 18)])
+	_path([center, Vector3(42, 0, -20), Vector3(70, 0, -52), ASHCOMBE_CENTER + Vector3(0, 0, 14)])
 
 func _near_route(pos: Vector3) -> bool:
+	if pos.distance_to(ASHCOMBE_CENTER) < ASHCOMBE_RESERVED_RADIUS:
+		return true
 	if Vector2(pos.x, pos.z).length() < 31.0:
 		return true
 	for route in map_paths:
@@ -170,6 +177,84 @@ func _near_route(pos: Vector3) -> bool:
 			if pos.distance_to(closest) < 5.5:
 				return true
 	return false
+
+func _build_ashcombe_holding() -> void:
+	var root := Node3D.new()
+	root.name = "AshcombeHolding"
+	root.position = ASHCOMBE_CENTER
+	zone_root.add_child(root)
+
+	var timber := Color("4d3424")
+	var stone := Color("696760")
+	var red := Color("7d2c2b")
+
+	# Courtyard and manor.
+	scenery.box(root, Vector3(0, 0.02, 0), Vector3(22, 0.04, 22), Color("766f58"))
+	scenery.box(root, Vector3(0, 2.1, -4), Vector3(8.5, 4.2, 6.5), Color("81705a"))
+	scenery.box(root, Vector3(0, 4.45, -4), Vector3(9.2, 0.45, 7.2), timber)
+	scenery.block(ASHCOMBE_CENTER + Vector3(0, 2.1, -4), Vector3(8.5, 4.2, 6.5))
+
+	# Palisade with a front gate opening.
+	for x_value in [-7.0, 7.0]:
+		scenery.box(root, Vector3(float(x_value), 1.5, 11), Vector3(8, 3, 0.55), timber)
+		scenery.block(ASHCOMBE_CENTER + Vector3(float(x_value), 1.5, 11), Vector3(8, 3, 0.55))
+	scenery.box(root, Vector3(0, 1.5, -11), Vector3(22, 3, 0.55), timber)
+	scenery.block(ASHCOMBE_CENTER + Vector3(0, 1.5, -11), Vector3(22, 3, 0.55))
+	for x_value in [-11.0, 11.0]:
+		scenery.box(root, Vector3(float(x_value), 1.5, 0), Vector3(0.55, 3, 22), timber)
+		scenery.block(ASHCOMBE_CENTER + Vector3(float(x_value), 1.5, 0), Vector3(0.55, 3, 22))
+
+	# Towers, gate lintel and banners.
+	for x_value in [-10.0, 10.0]:
+		for z_value in [-10.0, 10.0]:
+			scenery.box(root, Vector3(float(x_value), 2.4, float(z_value)), Vector3(2.4, 4.8, 2.4), stone)
+	scenery.box(root, Vector3(0, 3.8, 11), Vector3(6.0, 0.45, 0.7), timber)
+	for x_value in [-2.2, 2.2]:
+		scenery.box(root, Vector3(float(x_value), 2.5, 10.6), Vector3(1.2, 2.0, 0.10), red)
+
+	var label := Label3D.new()
+	label.text = "ASHCOMBE HOLDING"
+	label.position = Vector3(0, 6.2, 4)
+	label.font_size = 34
+	label.pixel_size = 0.014
+	label.outline_size = 7
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.modulate = Color("e5c79d")
+	root.add_child(label)
+
+func _spawn_ashcombe_garrison() -> void:
+	if bool(map_data.get("ashcombe_defeated", false)):
+		return
+	for index in range(7):
+		var enemy := MedievalEnemy.new()
+		enemy.adventure = self
+		enemy.enemy_id = "ashcombe_%d" % index
+		enemy.boss = index == 6
+		enemy.display_name = "Lord Ashcombe" if enemy.boss else "Ashcombe Guard"
+		enemy.configured_hp = 190 if enemy.boss else 82
+		enemy.hit_damage = 14 if enemy.boss else 7
+		var row := int(index / 3)
+		var col := index % 3
+		enemy.position = ASHCOMBE_CENTER + Vector3(-4.0 + float(col) * 4.0, 0, 1.5 - float(row) * 4.0)
+		zone_root.add_child(enemy)
+		enemies.append(enemy)
+
+func player_building_forbidden(point: Vector3, _kind: String) -> bool:
+	return point.distance_to(ASHCOMBE_CENTER) < ASHCOMBE_RESERVED_RADIUS
+
+func encounter_defeated(enemy: FrontierEnemy) -> void:
+	if str(enemy.enemy_id).begins_with("ashcombe_"):
+		player.emit_status("Lord Ashcombe has fallen." if enemy.boss else "Ashcombe guard defeated.")
+		var remaining := 0
+		for candidate in enemies:
+			if is_instance_valid(candidate) and str(candidate.enemy_id).begins_with("ashcombe_") and not candidate.dead:
+				remaining += 1
+		if remaining == 0:
+			map_data["ashcombe_defeated"] = true
+			map_store.write(map_data)
+			player.emit_status("ASHCOMBE HOLDING CLEARED / the rival lord's garrison has been defeated.")
+		return
+	super.encounter_defeated(enemy)
 
 func _build_landscape() -> void:
 	var rng := RandomNumberGenerator.new()
@@ -318,6 +403,7 @@ func _switch_zone(_index: int, _dungeon: bool, persist: bool = true) -> void:
 	if not await _await_navigation():
 		return
 	player.global_position = WorldNavigation.nearest(player, player.global_position) + Vector3(0, 0.15, 0)
+	_spawn_ashcombe_garrison()
 	player.set_physics_process(true)
 	companion.set_physics_process(true)
 	feedback.set_physics_process(true)
@@ -339,7 +425,7 @@ func village_near() -> bool:
 	return not transitioning and not in_dungeon and not in_combat()
 
 func direction_hint() -> String:
-	return "ONE REALM / seed %d\nB build freely / N town management / ride or walk anywhere." % map_seed
+	return "ONE REALM / seed %d\nB build / N town / Ashcombe Holding lies to the south-east." % map_seed
 
 func new_expedition() -> void:
 	if transitioning:

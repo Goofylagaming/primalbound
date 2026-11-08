@@ -2,6 +2,8 @@ import React,{useState} from 'react';
 import {expeditionMapRegions} from './expeditionWorldMap.js';
 import {regionalOutlook} from './regionalConditions.js';
 import {regionalStanding,REGIONAL_PROJECTS} from './regionalResearch.js';
+import {ANCIENT_HUNTS} from './ancientHuntCatalog.js';
+import {fossilRecoverySpecies,reviewFossilRecovery} from './fossilRecovery.js';
 import './expeditionWorldMap.css';
 
 export default function ExpeditionWorldMap({save,tierIndex,biome,onRoute,onActivity}){
@@ -11,6 +13,8 @@ export default function ExpeditionWorldMap({save,tierIndex,biome,onRoute,onActiv
  if(!region)return null;
  const outlook=region.unlocked?regionalOutlook(save,region.biome.id):null;
  const standing=region.unlocked?regionalStanding(save,region.biome.id):null;
+ const hunts=ANCIENT_HUNTS.filter(hunt=>hunt.biomeId===region.biome.id);
+ const fossilSites=region.knownSpecies.filter(id=>reviewFossilRecovery(save,id,region.biome.id).ok);
  return <section className="panel expedition-map" aria-labelledby="expedition-map-title">
   <h2 id="expedition-map-title">Expedition World Map</h2>
   <p>Select a region to see its campaign progress and field activities.</p>
@@ -30,6 +34,12 @@ export default function ExpeditionWorldMap({save,tierIndex,biome,onRoute,onActiv
      {[['operations','Field Operations'],['archive','Fossil Archive'],['outlooks','Regional Outlook'],['ancients','Ancient Hunts'],['research','Outpost Research']].map(([view,label])=>
       <button type="button" key={view} onClick={()=>onActivity(region.biome.id,view)}>{label}</button>)}
     </div>
+    {hunts.length>0&&<section aria-label="Local Ancient Hunts"><h4>Local Ancient Hunts</h4>
+     {hunts.map(hunt=><button type="button" key={hunt.id} onClick={()=>onActivity(region.biome.id,'ancients',{huntId:hunt.id})}>{hunt.name}</button>)}
+    </section>}
+    {fossilSites.length>0&&<section aria-label="Local fossil targets"><h4>Local fossil targets</h4>
+     {fossilSites.map(id=><button type="button" key={id} onClick={()=>onActivity(region.biome.id,'archive',{speciesId:id})}>{fossilRecoverySpecies(id).name}</button>)}
+    </section>}
    </>:<p>Reach stage {region.first.toLocaleString('en-AU')} to unlock this region in the selected tier.</p>}
   </section>
  </section>;

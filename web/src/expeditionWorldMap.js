@@ -17,6 +17,7 @@ export function expeditionMapRegions(save,tierIndex){
    percent:cleared*100/STAGES_PER_BIOME,
    unlocked:save.stage>=first,
    frontier:save.stage<=encounters.length&&position.tierIndex===tierIndex&&position.biome===index,
+   knownSpecies:[...creatures].filter(id=>discovered.has(id)),
    undiscovered:[...creatures].filter(id=>!discovered.has(id)).length,
   };
  });

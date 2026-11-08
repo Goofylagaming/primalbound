@@ -3,6 +3,7 @@ import {formationOrder} from './packPresets.js';
 import {EQUIPMENT_SLOTS,gearDefinition} from './equipmentCatalog.js';
 import {talentRanks,validTalentRanks} from './talentState.js';
 import {BEHAVIOURS} from './behaviourState.js';
+import {missionAwayIds} from './missionState.js';
 
 const masteries=[null,'ward','mender','disruptor','riposte','triple-guard'];
 const prefix='PB49.';
@@ -36,4 +37,27 @@ export function readPackShareCode(value){
   }
   return {mastery:raw.mastery,members};
  }catch{return null;}
+}
+
+export function reviewSharedFormation(save,code){
+ const pack=readPackShareCode(code);
+ if(!pack)return {ok:false,reason:'Invalid or unsupported pack share code.'};
+ const active=formationOrder(save),away=missionAwayIds(save);
+ const available=save.dinos.filter(dino=>dino.owned&&!dino.retired&&!away.has(dino.id));
+ const candidates=[...active.map(id=>available.find(dino=>dino.id===id)).filter(Boolean),
+  ...available.filter(dino=>!active.includes(dino.id))];
+ const members=[];
+ for(const slot of pack.members){
+  const dino=candidates.find(candidate=>speciesForDino(candidate)?.id===slot.species&&!members.includes(candidate.id));
+  if(!dino)return {ok:false,reason:'You need another available '+speciesForDino({id:slot.species}).species+' to match this formation.'};
+  members.push(dino.id);
+ }
+ return {ok:true,members,token:JSON.stringify([code,active,members])};
+}
+
+export function applySharedFormation(save,code,token){
+ const review=reviewSharedFormation(save,code);
+ if(!review.ok)return review;
+ if(review.token!==token)return {ok:false,reason:'Your available pack changed. Review the shared formation again.'};
+ return {ok:true,save:{...save,active:review.members,formation:review.members}};
 }

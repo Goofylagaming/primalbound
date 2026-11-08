@@ -158,6 +158,7 @@ export default function App(){
  }
  function commitCheckedAction(apply){let result;flushSync(()=>setSave(previous=>{result=apply(previous);return result.ok?result.save:previous;}));return result;}
  function assignSanctuaryHabitat(id,habitat){if(currentCombatRef.current||battleStartLock.current)return {ok:false,reason:"Close the battle before changing habitats."};return commitCheckedAction(save=>assignHabitat(save,id,habitat));}
+ async function applyPackShare(code,token){const {applySharedFormation}=await import("./packShare.js");if(currentCombatRef.current||battleStartLock.current)return {ok:false,reason:"Finish the current battle before changing formation."};return commitCheckedAction(save=>applySharedFormation(save,code,token));}
  async function breedParents(planned){
   const {requestReviewedBreeding}=await import("./breedingController.js");
   return requestReviewedBreeding({planned,catalog:species,readSave:()=>dungeonSaveRef.current,readContext:()=>({battleActive:!!currentCombatRef.current,battlePreparing:battleStartLock.current}),showMessage,commit:commitCheckedAction});
@@ -538,7 +539,7 @@ export default function App(){
     {deviceSaveRecovery&&<React.Suspense fallback={<div className="device-save-recovery" role="alert">Protecting saved progress…</div>}><DeviceSaveRecoveryNotice recovery={deviceSaveRecovery} onDownload={exportUnreadableSave} onContinue={()=>setDeviceSaveRecovery(null)}/></React.Suspense>}
 
    <ActivityBoundary key={tab} label={tab==="training"?"Training Grounds":tab==="roster"?"Sanctuary":tab==="equipment"?"Armoury":tab==="camp"?"Homestead":tab==="journal"?"Expedition Journal":tab==="contracts"?"Field Contracts":tab==="operations"?"Expedition Operations":tab} onHome={()=>changeTab("overview")} onExport={exportSave}>
-   {tab==="profile"&&<ExpeditionProfile save={save}/>}
+   {tab==="profile"&&<ExpeditionProfile save={save} blocked={Boolean(combat)||battlePreparing} onApplyFormation={applyPackShare}/> }
    {tab==="overview"&&<OutpostOverview save={save} now={tick} cloud={cloud} party={party} packPower={packPower} onNavigate={changeTab} onContinue={()=>{chooseStage(Math.min(encounters.length,save.stage));changeTab("world");}} onCollect={claimIdle} onRecover={recoverEnergy} onClaimMission={claimMission} onClaimLogin={claimDailyLogin}/>}
    {tab==="resources"&&<ResourceGuidePage save={save} now={tick} selectedId={resourceView} onSelect={setResourceView} onNavigate={changeTab}/>}
    {tab==="operations"&&<React.Suspense fallback={<div role="status" className="toast">Opening expedition operations…</div>}><OperationsPage now={tick} initialBiomeId={journalTarget?.biomeId} initialTab={journalTarget?.view} initialSpeciesId={journalTarget?.speciesId} initialHuntId={journalTarget?.huntId} initialBranchId={journalTarget?.branchId} onAncientAction={manageAncient} save={save} onDispatch={dispatchFieldOperation} onStartNode={startOperationEncounter} onExtract={extractFieldOperation} onResearch={investResearch} onRegionalResearch={researchRegionalOutlook} onRecover={operations=>setSave(previous=>previous.operations?.active?.nodeStarted?{...previous,operations}:previous)} battleActive={Boolean(combat)||battlePreparing}/></React.Suspense>}

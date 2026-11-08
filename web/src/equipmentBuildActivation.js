@@ -1,9 +1,13 @@
 const list = value => Array.isArray(value) ? value : [];
 const fail = reason => ({ok:false, reason});
 
-/** Shared W60 equipment locks. Metadata-only save/remove actions do not use this gate. */
+/** Equipment/party locks. Saving or removing preset metadata never uses this gate. */
 export function equipmentBuildEditReason(save, crew, context = {}) {
   if (context.battleActive || context.battlePreparing) return 'Close the current battle before changing equipment.';
+  if (save.offlineJourney) return 'Resolve or cancel the prepared Offline Journey before changing equipment or battle builds.';
+  if (list(save.ancientRift?.active?.snapshot?.crew).some(id => crew.includes(id))) {
+    return 'Bank or finish this crew’s Ancient Rift run before changing equipment or battle builds.';
+  }
   if (list(save.missions?.active).some(job => list(job.members).some(id => crew.includes(id)))) {
     return 'Collect or recall this crew’s Sanctuary Mission first.';
   }
@@ -14,11 +18,7 @@ export function equipmentBuildEditReason(save, crew, context = {}) {
   return null;
 }
 
-/**
- * Review only: no save mutation, gear changes, rewards, or new persisted schema.
- * Existing equipment-build crew order supplies Frontline / Centre / Rear.
- * Both outgoing and incoming companions are checked before a combined switch.
- */
+/** Review only; recorded crew order supplies Frontline / Centre / Rear. */
 export function reviewBuildActivation(save, crew, context = {}) {
   if (!Array.isArray(crew) || crew.length < 1 || crew.length > 3 ||
       !crew.every(id => typeof id === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9-]{0,99}$/.test(id)) ||

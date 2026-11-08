@@ -1,11 +1,13 @@
 {
-  "title": "Buildcraft — W61 candidate",
+  "title": "Buildcraft Foundations — W61.1",
   "notes": [
-    "Activate a saved equipment build together with its recorded battle crew and Frontline, Centre and Rear order after one review.",
-    "Keep applying gear only when you do not want to switch your current party or formation.",
-    "Review before-and-after formation, individual equipment, gear stats and set effects before confirming a combined switch.",
-    "Missing gear, outside owners, retired companions, active battles and affected mission or frozen-assignment crews block combined activation.",
-    "Existing equipment presets work without recreation. Talents, abilities and Auto Journey rules stay unchanged."
+    "Activate a saved equipment build together with its battle crew and Frontline, Centre and Rear order after one review.",
+    "Keep applying equipment only when you do not want to switch your current party or formation.",
+    "Compare before-and-after formation, equipment, gear stats and set effects before confirming a combined switch.",
+    "Missing gear, outside owners, retired companions and active battles block activation without a partial change.",
+    "Prepared Offline Journeys and affected Sanctuary, expedition, dungeon, Ancient Hunt or Rift crews are protected from loadout changes.",
+    "Loadout confirmation now reports the result actually committed, including a battle or equipment change that happened during confirmation.",
+    "Existing equipment presets work without recreation. No currency is spent; talents, abilities and Auto Journey rules stay unchanged."
   ],
   "gameplay_manifest_sha256": null
 }

@@ -1,3 +1,4 @@
+import {flushSync} from 'react-dom';
 import {BUILD_SLOTS,EQUIPMENT_BUILD_LIMIT,normalizeEquipmentBuilds} from './equipmentBuildState.js';
 import {validCompanionName} from './companionName.js';
 import {gearDefinition,equipmentStats,equipmentSetBonuses} from './equipmentCatalog.js';
@@ -44,7 +45,6 @@ export function reviewEquipmentBuild(save,request,context={}){
  const inventory={...save.inventory,equipped};
  const rows=crew.map((id,i)=>({id,name:names[i],slots:BUILD_SLOTS.map(s=>({slot:s,before:describe(items.get(current[i][s])),after:describe(items.get(gear[i][s]))})),before:equipmentStats(id,save.inventory),after:equipmentStats(id,inventory),beforeSets:activeSetBonuses(equipmentSetBonuses(id,save.inventory).sets),afterSets:activeSetBonuses(equipmentSetBonuses(id,inventory).sets)}));
  const choice=kind==='save'?{kind,slot,name,crew:[...crew]}:{kind,slot};
- // Keep W60 gear-only review shape unchanged. Activation also binds the outgoing formation.
  const token=JSON.stringify(activation?[choice,old||null,names,current,details,rows,activation]:[choice,old||null,names,current,details,rows]);
  return {ok:true,review:{choice,build,rows,token,...(activation?{activation}:{})}};
 }
@@ -62,6 +62,9 @@ export function applyEquipmentBuild(save,planned,context={}){
  return {ok:true,review:latest.review,save:{...save,equipmentBuilds:{version:1,builds:(choice.kind==='save'?[...remaining,build]:remaining).sort((a,b)=>a.slot-b.slot)}}};
 }
 export function equipmentBuildAction({planned,readSave,readContext=()=>({}),setSave}){
- const result=applyEquipmentBuild(readSave(),planned,readContext());if(!result.ok)return result;
- setSave(previous=>{const next=applyEquipmentBuild(previous,planned,readContext());return next.ok?next.save:previous;});return result;
+ const initial=applyEquipmentBuild(readSave(),planned,readContext());if(!initial.ok)return initial;
+ let committed=fail('The equipment change did not commit. Review it again.');
+ // Confirmed user actions only: return the final result after current-state validation.
+ flushSync(()=>setSave(previous=>{committed=applyEquipmentBuild(previous,planned,readContext());return committed.ok?committed.save:previous;}));
+ return committed;
 }

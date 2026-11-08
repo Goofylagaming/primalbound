@@ -1,52 +1,32 @@
-# W61.1 — Buildcraft: reviewed gear + battle-party activation
+# W61.1 — Buildcraft Foundations
 
-Status: DEVELOPMENT CANDIDATE, NOT LIVE. First slice of W61, not the complete W61 feature set.
-Base: W60 commit `73db44a88f5473c5914a1ed305f383e982cdfdc9` on `ai/primalbound-independent-web`.
+Implementation branch: `feature/web-w61-buildcraft-loadout-activation`, PR #136.
+Base: W60 `73db44a88f5473c5914a1ed305f383e982cdfdc9`.
 
-## Implemented in this candidate
+## Scope
 
-The existing five equipment-build slots can now be activated as a battle build. This reuses the W60 record's exact item identities and recorded crew order; it does not add a second preset store. One reviewed state transition changes equipment, active party and formation. Gear-only applying remains separate and keeps the current party unchanged.
+The five existing equipment-build slots can activate exact gear, recorded companions and Frontline/Centre/Rear order in one reviewed state change. Gear-only apply remains separate. Presets reuse version 1; no new save schema, currency charge, item generation or talent reset.
 
-Activation validates incoming and outgoing companions against battles/preparation, Sanctuary Missions and frozen operation/dungeon/Ancient Hunt assignments. Missing or retired incoming companions, missing items and gear held outside the recorded crew block activation without a partial party or gear change. Confirmation recalculates the canonical review from current state, including outgoing party and formation. A stale or altered review is rejected. Wallet ticks do not invalidate it or overwrite earned currency.
+Both incoming and outgoing crews are checked against battles/preparation, missions and frozen assignments. A prepared Offline Journey must be resolved or cancelled before gear or battle-build changes, so its fingerprint is not invalidated. An affected Ancient Rift crew must bank/finish first. Unrelated Rift crews remain untouched. Saving/removing preset metadata remains safe and available.
 
-The UI shows Frontline / Centre / Rear before and after, individual gear/stat/set-effect comparisons, separate confirmations and an Escape-to-cancel review. It uses the existing wrapping/mobile equipment layout and adds a synchronous duplicate-confirm guard.
+Confirmation recalculates the canonical review against current state and now returns the final committed result rather than preliminary success. Relevant changes reject the whole action; wallet-only ticks preserve current earnings. The UI has a synchronous duplicate-confirm guard, before/after comparison and Escape-to-cancel.
 
-## Player guide draft — do not publish as live documentation yet
+## Player instructions
 
-Open Equipment & Inventory → Saved equipment builds → Manage equipment loadouts.
+Armoury → Saved equipment builds → Manage equipment loadouts.
 
-Choose a displayed pack, name a slot and review saving its gear. The displayed companion order is recorded as Frontline, Centre, then Rear. Saving does not change your party or move equipment.
+Save the currently displayed pack and its equipment in displayed Frontline/Centre/Rear order. Saving does not change your party. Choose “Review applying loadout” for gear only, or “Review gear + battle party” for the combined switch. Review formation and equipment, then confirm. Empty saved slots unequip items without deleting them. Old presets work without recreation.
 
-“Review applying loadout” applies only saved equipment. “Review gear + battle party” also restores the recorded crew and order. Check both the gear differences and the before/after formation, then confirm the combined switch. An empty saved gear slot unequips that slot; it does not delete its item.
+Talents, ability behaviour and Auto Journey stop rules remain unchanged. Lock gear separately to protect it from breakdown. A failed review explains the assignment or item that must be resolved first.
 
-Old equipment presets work without being recreated. Their recorded crew order becomes the formation shown in the new review. Talents, ability behaviour and Auto Journey rules are NOT stored or switched by this first slice. Lock gear separately to protect it from breakdown.
+## Verification and release gates
 
-## Save and deployment boundaries
+The original candidate's full game tests and Vite/budget step passed, but its normal release build failed because its notes fingerprint was deliberately null. That was an unfinished release step, not a request for owner approval.
 
-No save-version increment, migration, database changes, currency adjustments, new gear generation, combat rebalance, automatic publishing, Render configuration change, or deployment is included. Existing `equipmentBuilds` version 1, `active`, `formation` and `inventory.equipped` fields are reused. Web and World saves stay separate.
+The follow-up adds regression cases for Offline Journey/Rift preservation and commit-time feedback, plus real built-game browser acceptance on desktop Chromium and mobile WebKit. CI results, not this document, determine pass/fail. The additional acceptance workflow produces a reviewed notes fingerprint in its private evidence artifact but cannot commit, merge or deploy. The normal development workflow continues to require a committed fingerprint and full unmodified Web/server validation.
 
-W60 is the verified base, not an assertion that all future candidates are compatible. Production remains unchanged until the exact final candidate passes the complete release process.
+Release only after the final commit passes those checks and browser acceptance; publish matching wiki guidance, merge through the existing web branch, then verify Render, gateway assets and the single HerbyBot announcement. No new owner approval is needed merely to continue this already requested work.
 
-## Verification
+## Remaining W61 roadmap
 
-Locally executed: 35 dependency-free activation/lock tests; JavaScript syntax checks; TypeScript JSX syntax transpilation. These do not substitute for full game or browser testing.
-
-Added for the real repository: integration tests using `newSave`, `restore`, the live equipment calculator and the existing action controller. They cover atomic application, original gear-only semantics, old preset reuse, item identities, JSON/restore round trips, stale and forged reviews, mission/retirement locks, wallet preservation and a concurrent battle/formation change inside the updater. Their execution status must be recorded from CI; their presence is not a pass claim.
-
-The existing action-controller interface revalidates inside React's state updater, but returns its preliminary result before that update is scheduled. This candidate preserves that W60 interface. Browser acceptance must specifically check success/error feedback when a save or battle changes during confirmation; a commit-result callback may be needed before release.
-
-### Release gate checklist
-
-- Run `cd web && npm test` against the entire candidate, including existing equipment-build, formation, cloud/import and W60 regression cases.
-- Build Vite assets and pass `node scripts/bundle-budget.mjs`.
-- Review actual player notes, then run `node scripts/release-info.mjs --stamp` against those built assets; commit the resulting fingerprint. Do not bypass the freshness check. Candidate notes deliberately remain unstamped.
-- Run the normal unmodified `npm run build` on the final commit; run server/account regression tests.
-- Test a fresh guest, a W60 save and an older migrated save using non-production copies. Check export/import, account save restoration and save conflicts.
-- Browser checks at desktop and narrow mobile widths: existing loadout controls, gear-only action, combined activation, stale review, assignment locks, cancellation, focus, and feedback during a racing state update.
-- Review pending Offline Journey / live Auto Journey / Ancient Rift session interactions before allowing combined activation in a release. No automation integration is claimed here.
-- Add the verified player-guide section to the live wiki source and check its published route as part of the approved batch.
-- Only after the batch is verified, merge via the existing release path; confirm deployment and the single HerbyBot opt-in-role announcement. Never auto-merge this draft.
-
-## W61 work still planned
-
-Ability/behaviour and automation-rule integration; resisted damage/status specification and balanced implementation; status combinations; encounter modifiers; transparent build metrics; combat/run summaries. None of these are claimed as delivered by W61.1.
+This is the first completed loadout-focused slice, not all of W61. Ability/automation profile switching, resistances/status combinations, encounter modifiers, build metrics and combat summaries remain separate tested work. Keep Web and World saves separate.

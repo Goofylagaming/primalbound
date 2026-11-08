@@ -4,6 +4,7 @@ import {speciesForDino} from './game.js';
 import {companionFavourites} from './companionShortlist.js';
 import {isPrimeActive} from './growth.js';
 import './sanctuaryHabitats.css';
+import {habitatFamilies} from './habitatFamilies.js';
 
 export default function SanctuaryHabitats({save,blocked,onAssign,onFamily}){
  const [habitat,setHabitat]=useState('');
@@ -26,7 +27,9 @@ export default function SanctuaryHabitats({save,blocked,onAssign,onFamily}){
    <p>{decorated?'Decoration unlocked':`${residents.length}/${HABITAT_DECORATION_RESIDENTS} reserve residents to unlock this decoration`}</p>
   </div>}
   {!residents.length&&<p>No available companions in this group.</p>}
-  <ul>{residents.map(dino=>{
+  {habitatFamilies(residents).map(family=><section key={family[0].id} className="habitat-family" aria-label={family.length>1?'Family group':'Individual resident'}>
+   {family.length>1&&<h3>Family group · {family.length} residents</h3>}
+   <ul>{family.map(dino=>{
    const species=speciesForDino(dino),name=dino.name||species.name;
    return <li key={dino.id}>
     <strong>{favourites.has(dino.id)?'★ ':''}{name}</strong> · {species.species}
@@ -37,6 +40,7 @@ export default function SanctuaryHabitats({save,blocked,onAssign,onFamily}){
     }}>{['',...HABITATS].map(group=><option key={group} value={group}>{group||'Unassigned'}</option>)}</select></label>
     {dino.generation>0&&<button type="button" onClick={()=>onFamily(dino.id)}>View family</button>}
    </li>;
-  })}</ul>
+   })}</ul>
+  </section>)}
  </section>;
 }

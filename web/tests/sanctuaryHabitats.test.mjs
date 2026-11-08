@@ -2,6 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newSave,restore} from '../src/game.js';
 import {assignHabitat,habitatReserves} from '../src/sanctuaryHabitats.js';
+import {habitatFamilies} from '../src/habitatFamilies.js';
+
+test('resident parents and siblings share a family even when a shared parent is absent',()=>{
+ const residents=[{id:'young',parents:['parent','away']},{id:'unrelated'},{id:'parent'},{id:'sibling',parents:['away']}];
+ assert.deepEqual(habitatFamilies(residents).map(group=>group.map(dino=>dino.id)),[['young','parent','sibling'],['unrelated']]);
+});
 
 test('three available residents permanently unlock a habitat decoration',()=>{
  let save=newSave(0);

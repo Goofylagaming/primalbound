@@ -3,6 +3,7 @@
   "notes": [
     "Assign reserve companions to five Sanctuary habitats. Favourites appear first, with Prime, Hybrid and generation labels and links to family records.",
     "Three reserve residents unlock a permanent cosmetic decoration for their habitat.",
+    "Related residents who share a habitat appear together in family groups.",
     "Played campaign victories progress Species Mastery once per participating natural species. The Codex shows cosmetic titles and mastery borders.",
     "The Outpost overview loads on demand to keep the initial download smaller.",
     "The Expedition World Map shows region unlocks, campaign completion, the current frontier, local species discoveries and regional research.",
@@ -17,5 +18,5 @@
     "Guardian Outbreak ends in a Guardian fight. Clear all three nodes and extract for a one-time 500 Bones bonus per campaign.",
     "Outpost Journey and Weekly records load when you open Rewards & Records, keeping the initial download smaller."
   ],
-  "gameplay_manifest_sha256": "f2b2da7e5471c58fe4e769eb821ef5fd0501713ccd5d1107cba54506c7a38803"
+  "gameplay_manifest_sha256": "d5fc8b9125057baf3fb3722e79dc80df547d8db8d1fff31d2021011f14f9630d"
 }

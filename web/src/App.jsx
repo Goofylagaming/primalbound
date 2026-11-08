@@ -1,3 +1,4 @@
+import {saveBreedingProject} from './breedingProject.js';
 import {assignHabitat} from './sanctuaryHabitats.js';
 import "./browserVisit.js";
 import {flushSync} from 'react-dom';
@@ -546,7 +547,7 @@ export default function App(){
    </div>}
    {tab==="world"&&<WorldExpeditionPage battlePreparing={battlePreparing} biome={biome} changeBiome={changeBiome} changeTier={changeTier} claimReadyTierRewards={claimReadyTierRewards} claimTierReward={claimTierReward} current={current} currentBossDifficulty={currentBossDifficulty} expeditionTierIndex={expeditionTierIndex} group={group} openMapActivity={openMapActivity} openTraining={openTraining} packPower={packPower} readyTierCacheCount={readyTierCacheCount} recoverEnergy={recoverEnergy} save={save} setGroup={setGroup} setSave={setSave} setStage={setStage} stage={stage} stamina={stamina} staminaNext={staminaNext} startBattle={startBattle} sweepStage={sweepStage} tick={tick} tierCache={tierCache} tierCacheClaimed={tierCacheClaimed} tierCacheProgress={tierCacheProgress} tierCacheReady={tierCacheReady}/>}
    {tab==="growth"&&<GrowthPage key={growthView||"growth"} initialId={growthView} save={save} onTrain={train} onGrow={grow} onPrime={awaken} onPrimeGrow={growPrime}/>}
-   {tab==="hatchery"&&<HatcheryPage initialLineageId={journalTarget?.lineageId} save={save} onBreed={breedParents} onPairAction={manageBreedingPair} onHatch={manageHatcheryAction} onActivate={deployHatchling} onRename={manageHatcheryAction} onFavorite={favoriteBreeder} battleActive={Boolean(combat)||battlePreparing} now={tick}/>}
+   {tab==="hatchery"&&<HatcheryPage onProjectSave={project=>commitCheckedAction(save=>saveBreedingProject(save,project,species))} initialLineageId={journalTarget?.lineageId} save={save} onBreed={breedParents} onPairAction={manageBreedingPair} onHatch={manageHatcheryAction} onActivate={deployHatchling} onRename={manageHatcheryAction} onFavorite={favoriteBreeder} battleActive={Boolean(combat)||battlePreparing} now={tick}/>}
    {tab==="talents"&&<TalentPage initialId={journalTarget?.talentId} save={save} onTalent={investTalent} onBuildAction={manageTalentBuild} battleActive={Boolean(combat)||battlePreparing}/>}
    {tab==="hunts"&&<HuntsPage save={save} stamina={stamina} packPower={packPower} onSave={setSave} onMessage={showMessage} onClaim={claimBiomeMastery}/>}
    {tab==="codex"&&<CreatureCodex initialSearch={journalTarget?.search} save={save} onNavigate={changeTab} onOpenRecord={openJournalRecord}/>}

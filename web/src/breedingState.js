@@ -6,7 +6,7 @@ import {savedBehaviour} from './behaviourState.js';
  */
 const HATCHERY_EGG_CAP=2;
 const HATCHERY_OFFSPRING_CAP=20;
-const GENE_IDS=new Set(["apex","shell","adapt"]);
+export const GENE_IDS=new Set(["apex","shell","adapt"]);
 const isUid=id=>typeof id==="string"&&id.startsWith("bred-")&&id.length<=100;
 const validEggId=id=>typeof id==="string"&&id.startsWith("egg-")&&id.length<=100;
 const clamp=(value,limit)=>Math.min(limit,Math.max(0,Number.isFinite(Number(value))?Math.floor(Number(value)):0));

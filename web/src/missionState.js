@@ -28,7 +28,8 @@ export function normalizeMissions(raw){
    !Number.isSafeInteger(job.bonus)||job.bonus<0||job.bonus>(job.members.length===1?40:55)||job.bonus%5!==0||
    job.members.some(id=>crew.has(id))||active.length>=missionSlots(completed))continue;
   seen.add(job.id);job.members.forEach(id=>crew.add(id));
-  active.push({id:job.id,edition:job.edition,...(job.edition===2?{fieldRoles:[...job.fieldRoles]}:{}),missionId:job.missionId,members:[...job.members],startedAt:job.startedAt,readyAt:job.readyAt,bonus:job.bonus});
+  const supplyWeekend=job.supplyWeekend===true;
+  active.push({id:job.id,edition:job.edition,...(job.edition===2?{fieldRoles:[...job.fieldRoles]}:{}),missionId:job.missionId,members:[...job.members],startedAt:job.startedAt,readyAt:job.readyAt,bonus:job.bonus,...(supplyWeekend?{supplyWeekend}:{})});
  }
  return {version:1,completed,next:Math.max(1,int(raw?.next,1000000000),highest+1),routes,active};
 }

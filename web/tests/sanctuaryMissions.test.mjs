@@ -20,6 +20,18 @@ function send(s=fresh(),route='fernwood-foraging',crew=['raptor'],time=now){
  const r=dispatchMission(s,route,crew,q.token,species,time);assert.equal(r.ok,true,r.reason);return r;
 }
 function freeze(o){if(o&&typeof o==='object'){Object.freeze(o);for(const v of Object.values(o))freeze(v);}return o;}
+test('Supply Weekend mission terms survive reload and collection after the event',()=>{
+ const end=Date.parse('2026-12-06T14:00:00Z'),route='fernwood-foraging',crew=['raptor'];
+ const save=fresh(),during=quoteMission(save,route,crew,species,end-1),after=quoteMission(save,route,crew,species,end);
+ assert.ok(during.supplyWeekend);
+ assert.equal(dispatchMission(save,route,crew,during.token,species,end).ok,false);
+ const sent=send(save,route,crew,end-1),reloaded=roundtrip(sent.save);
+ assert.deepEqual(missionView(reloaded,end).jobs[0].reward,during.reward);
+ const collected=collectMissions(reloaded,sent.job.id,sent.job.readyAt);
+ assert.ok(collected.ok);
+ assert.deepEqual(collected.reward,Object.fromEntries(Object.entries(after.reward).map(([key,amount])=>[key,amount*2])));
+ assert.equal(collectMissions(collected.save,sent.job.id,sent.job.readyAt).ok,false);
+});
 test('four bounded routes retain original edition-one supply definitions',()=>{
  assert.equal(SANCTUARY_MISSIONS.length,8);assert.deepEqual(SANCTUARY_MISSIONS.map(m=>m.minutes),[15,30,60,120,240,480,240,480]);
  assert.deepEqual(SANCTUARY_MISSIONS.map(m=>m.stage),[1,51,251,1001,2001,4001,6001,8001]);

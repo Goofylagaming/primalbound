@@ -1,7 +1,8 @@
 {
   "title": "Living Events — W44",
   "notes": [
-    "Open the Expedition Event Calendar to see the active and upcoming weekend events in AEST."
+    "Open the Expedition Event Calendar to see the active and upcoming weekend events in AEST.",
+    "Sanctuary Missions dispatched during Supply Weekend earn double supplies, even when collected after the event ends."
   ],
-  "gameplay_manifest_sha256": "d4c0f536f384f28a8cfa853c1908d0f1671c9dd7f89700e5f27c77fd92f97dc2"
+  "gameplay_manifest_sha256": "fb1ab8269bdf03882ca37cc6b51a3acf16bc986e290e4009f6de05a77538bf3c"
 }

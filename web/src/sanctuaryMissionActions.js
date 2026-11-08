@@ -1,10 +1,11 @@
 import {SANCTUARY_MISSIONS} from './missionCatalog.js';
-import {fieldMissionReward} from './missionFieldRewards.js';
+import {missionPayout} from './missionFieldRewards.js';
+import {isSupplyWeekend} from './eventWeekend.js';
 import {FIELD_SPECIALISATIONS} from './fieldSpecialisationState.js';
 import {specialisationReason} from './specialisationState.js';
 import {recordCompanionDeed} from './companionChronicle.js';
 import {growthPercent} from './growth.js';
-import {MISSION_MAX_SLOTS,validCrew,timeOK,normalizeMissions,missionSlots,missionCrewReason,missionMastery,missionReward} from './missionState.js';
+import {MISSION_MAX_SLOTS,validCrew,timeOK,normalizeMissions,missionSlots,missionCrewReason,missionMastery} from './missionState.js';
 const catalogue=new Map(SANCTUARY_MISSIONS.map(m=>[m.id,m]));
 /** Pure preview; confirmation compares the reviewed terms against the latest save. */
 export function quoteMission(save,missionId,members,species,now=Date.now()){
@@ -26,14 +27,14 @@ export function quoteMission(save,missionId,members,species,now=Date.now()){
  }
  const growth=Math.floor(crew.reduce((n,d)=>n+d.growth,0)/crew.length/25)*5;
  const role=crew.filter(d=>d.specialist).length*5,team=crew.length===2?10:0,mastery=missionMastery(state,missionId),bonus=growth+role+team+mastery.bonus;
- const fieldRoles=crew.map(d=>d.fieldRole||null),hasFields=fieldRoles.some(Boolean),reward=fieldMissionReward(missionReward(mission,bonus),fieldRoles);
- const token=JSON.stringify([missionId,ids,crew.map(d=>[d.name,d.role,d.growth]),bonus,mastery.runs,state.completed,state.next,state.active.map(j=>j.id),missionSlots(state.completed),...(hasFields?[fieldRoles]:[])]);
- return {ok:true,...(hasFields?{fieldRoles}:{}),mission,crew,members:ids,bonus,mastery,breakdown:{growth,role,team,mastery:mastery.bonus},reward,durationMs:mission.minutes*60000,token};
+ const fieldRoles=crew.map(d=>d.fieldRole||null),hasFields=fieldRoles.some(Boolean),supplyWeekend=isSupplyWeekend(now),reward=missionPayout(mission,{bonus,fieldRoles,supplyWeekend,startedAt:now});
+ const token=JSON.stringify([missionId,ids,crew.map(d=>[d.name,d.role,d.growth]),bonus,mastery.runs,state.completed,state.next,state.active.map(j=>j.id),missionSlots(state.completed),...(hasFields?[fieldRoles]:[]),...(supplyWeekend?[supplyWeekend]:[])]);
+ return {ok:true,...(hasFields?{fieldRoles}:{}),mission,...(supplyWeekend?{supplyWeekend}:{}),crew,members:ids,bonus,mastery,breakdown:{growth,role,team,mastery:mastery.bonus},reward,durationMs:mission.minutes*60000,token};
 }
 export function dispatchMission(save,missionId,members,expected,species,now=Date.now()){
  const q=quoteMission(save,missionId,members,species,now);if(!q.ok)return q;
  if(typeof expected!=='string'||expected!==q.token)return {ok:false,reason:'The team or mission terms changed. Review the assignment again.'};
- const state=normalizeMissions(save.missions),job={id:`mission-${state.next}`,edition:q.fieldRoles?2:1,...(q.fieldRoles?{fieldRoles:q.fieldRoles}:{}),missionId,members:q.members,startedAt:now,readyAt:now+q.durationMs,bonus:q.bonus};
+ const state=normalizeMissions(save.missions),job={id:`mission-${state.next}`,edition:q.fieldRoles?2:1,...(q.fieldRoles?{fieldRoles:q.fieldRoles}:{}),missionId,members:q.members,startedAt:now,readyAt:now+q.durationMs,bonus:q.bonus,...(q.supplyWeekend?{supplyWeekend:q.supplyWeekend}:{})};
  return {ok:true,job,reward:q.reward,save:{...save,missions:{...state,next:state.next+1,active:[...state.active,job]}}};
 }
 export const missionJobToken=job=>JSON.stringify([job?.id,job?.missionId,job?.members,job?.startedAt,job?.readyAt,job?.bonus,...(job?.edition===2?[job.fieldRoles]:[])]);
@@ -51,7 +52,7 @@ export function collectMissions(save,selection,now=Date.now()){
  if(jobs.some(j=>!j))return {ok:false,reason:'A selected assignment was already collected or recalled. Nothing changed.'};
  if(jobs.some(j=>j.readyAt>now))return {ok:false,reason:'A selected team is still travelling. Nothing changed.'};
  if(jobs.some(j=>j.members.some(id=>!save.dinos?.some(d=>d.owned&&d.id===id)||(save.active||[]).includes(id))))return {ok:false,reason:'A mission companion is unavailable or conflicts with the active party. Nothing changed.'};
- const reward=jobs.reduce((r,j)=>{const payout=fieldMissionReward(missionReward(catalogue.get(j.missionId),j.bonus),j.fieldRoles);for(const key of Object.keys(r))r[key]+=payout[key];return r;},{bones:0,herbs:0,stones:0});
+ const reward=jobs.reduce((r,j)=>{const payout=missionPayout(catalogue.get(j.missionId),j);for(const key of Object.keys(r))r[key]+=payout[key];return r;},{bones:0,herbs:0,stones:0});
  for(const [key,value] of Object.entries(reward)){
   const balance=key==='bones'?save.bones:save.idle?.[key];
   if(!Number.isFinite(balance)||balance<0||balance+value>Number.MAX_SAFE_INTEGER)return {ok:false,reason:'Invalid resource balance. No rewards or companions were changed.'};

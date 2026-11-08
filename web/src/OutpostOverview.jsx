@@ -1,5 +1,5 @@
 import React,{lazy,Suspense,useState} from 'react';
-import {PawPrint,Swords,Shield,ArrowRight,Compass,Trophy,Check,Pickaxe,Coins,Leaf,Mountain,Backpack,Clock3,Gift,Flame,ChevronRight,FlaskConical,BookOpen,Hammer, Egg,Cloud,CloudOff,MapPin} from 'lucide-react';
+import {PawPrint,Swords,Shield,ArrowRight,ArrowUpRight,Compass,Trophy,Check,Pickaxe,Coins,Leaf,Mountain,Backpack,Clock3,Gift,Flame,ChevronRight,FlaskConical,BookOpen,Hammer,Egg,Cloud,CloudOff,MapPin} from 'lucide-react';
 import {art,biomes,encounters,money,species,speciesForDino} from './game.js';
 import {facilityTotal} from './facilityState.js';
 import {workshopSummary,loadWorkshopGoalSummary} from './workshopSummary.js';

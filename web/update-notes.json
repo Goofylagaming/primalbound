@@ -1,6 +1,8 @@
 {
-  "title": "Living Events — W44",
+  "title": "Expedition World Map & Living Events — W45",
   "notes": [
+    "The Expedition World Map shows region unlocks, campaign completion, the current frontier, local species discoveries and regional research.",
+    "Select a region to open its campaign route or jump to Operations, Fossil Archive, Regional Outlooks, Ancient Hunts or Outpost Research.",
     "Open the Expedition Event Calendar to see the active and upcoming weekend events in AEST.",
     "Sanctuary Missions dispatched during Supply Weekend earn double supplies, even when collected after the event ends.",
     "Gathering cycles that finish during Supply Weekend yield double resources, including offline work within the eight-hour limit.",
@@ -10,5 +12,5 @@
     "Guardian Outbreak ends in a Guardian fight. Clear all three nodes and extract for a one-time 500 Bones bonus per campaign.",
     "Outpost Journey and Weekly records load when you open Rewards & Records, keeping the initial download smaller."
   ],
-  "gameplay_manifest_sha256": "8c31b012707eef11c7fc04bf999b960231902e031cf8cee99b777e43ed1b98ad"
+  "gameplay_manifest_sha256": "52887b4eac462ae19e688c64af6f24880b4ef035cd8fdf12c03ed1bfd7c91dfd"
 }

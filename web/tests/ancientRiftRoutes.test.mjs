@@ -15,4 +15,5 @@ test('Rift routes are reproducible, branch without duplicates and force every fi
  assert.deepEqual([...found].sort(),['battle','elite','event','fossil','guardian','rest']);
  assert.ok(riftThreat(10,'guardian')>riftThreat(10,'elite'));
  assert.ok(riftThreat(10,'elite')>riftThreat(9,'elite'));
+ assert.ok(riftThreat(251,'battle')>riftThreat(250,'battle'));
 });

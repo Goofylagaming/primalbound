@@ -22,5 +22,6 @@ export function riftRoutes(seed,depth){
 
 export function riftThreat(depth,route){
  const multiplier=route==='guardian'?1.35:route==='elite'?1.18:1;
- return 1.06**Math.min(depth,250)*multiplier;
+ const deepScaling=1+Math.max(0,depth-250)/250;
+ return 1.06**Math.min(depth,250)*deepScaling*multiplier;
 }

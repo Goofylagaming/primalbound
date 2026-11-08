@@ -6,6 +6,36 @@ import {dispatchOperation,extractOperation,freshResearchArchive,normalizeOperati
 
 const context={biomes,encounters};
 const crew=save=>save.active.slice(0,2);
+test("Guardian Outbreak pays the fixed first-clear reward once, after a full extraction",()=>{
+ const start=Date.UTC(2026,10,27,14);
+ const config={modifierId:"guardian-outbreak",biomeId:biomes[0].id,crew:["rex","tri"]};
+ const plan=save=>operationReview(save,config,{...context,now:start});
+ const send=save=>dispatchOperation(save,plan(save),start).save;
+ const save={...newSave(start),stage:10};
+ assert.equal(plan({...save,stage:1}).ok,false);
+ assert.equal(plan(save).review.nodes.at(-1).encounter.boss,true);
+ let current=send(save);
+ function winNode(){
+  const active=current.operations.active;
+  const node=startOperationNode(current,active.id);
+  assert.ok(node.ok,node.reason);
+  current=resolveOperationNode(node.save,active.id,true,active.cleared,active.token).save;
+ }
+ function extract(){return extractOperation(current,current.operations.active.id);}
+ winNode();
+ const partial=extract();
+ assert.ok(partial.ok,partial.reason);
+ assert.equal(partial.rewards.outbreakBonus,undefined);
+ current=send(partial.save);
+ for(let i=0;i<3;i++)winNode();
+ const first=extract();
+ assert.ok(first.ok,first.reason);
+ assert.equal(first.rewards.outbreakBonus,500);
+ assert.equal(first.save.bones-current.bones,first.rewards.bones);
+ current=send(restore(JSON.parse(JSON.stringify(first.save)),start));
+ for(let i=0;i<3;i++)winNode();
+ assert.equal(extract().rewards.outbreakBonus,undefined);
+});
 test("weekend Operations enforce the dispatch window and preserve frozen runs after expiry",()=>{
  const save=newSave(),day=86400000,epoch=Date.UTC(2026,10,6,14);
  for(const [modifierId,week,type] of [["regional-invasion",2,"hunt"],["special-operation",5,"escort"]]){

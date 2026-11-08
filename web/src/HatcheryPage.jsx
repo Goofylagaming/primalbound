@@ -1,3 +1,4 @@
+import HatcheryFamilyTree from './HatcheryFamilyTree.jsx';
 import {eggToken,hatchlingNameToken} from './hatcheryReviews.js';
 import BreedingPairsPanel from './BreedingPairsPanel.jsx';
 import {pairParentName} from './breedingPairs.js';
@@ -7,7 +8,7 @@ import {nurseryReduction} from "./facilityState.js";
 import React,{useState,useEffect,useRef} from "react";
 import {Dna,Clock,Heart,Zap,Coins,ChevronRight,CheckCircle2,Shield,Users,Lock,ArrowUpCircle,Leaf} from "lucide-react";
 import {species,art,money,speciesForDino} from "./game.js";
-import {geneBonuses,heritableGeneDetails,GENES,BREED_GROWTH,BREED_COST_BONES,BREED_COST_HERBS,BREED_COOLDOWN_MS,HATCHERY_EGG_CAP,HATCHERY_OFFSPRING_CAP,lineageRecord} from "./breeding.js";
+import {geneBonuses,heritableGeneDetails,GENES,BREED_GROWTH,BREED_COST_BONES,BREED_COST_HERBS,BREED_COOLDOWN_MS,HATCHERY_EGG_CAP,HATCHERY_OFFSPRING_CAP} from "./breeding.js";
 import {growthPercent} from "./growth.js";
 import {hatchlingAttackBonus} from "./geneBonuses.js";
 import {breedingPlan} from "./breeding.js";
@@ -73,7 +74,7 @@ export default function HatcheryPage({save,onBreed,onHatch,onActivate,onRename,o
    <div className="nursery-gene-guide"><h3>INHERITABLE GENES</h3>{GENES.map(g=><div key={g.id}><Dna size={14}/><b>{g.name}</b><small>{g.description}</small></div>)}<p>Inherited gene effects stack with growth passives, talents, mutations and equipped gear.</p></div>
   </section></div>
   {nurseryError&&<p id="nursery-action-error" tabIndex={-1} className="nursery-note journal-focus-target" role="alert">{nurseryError}</p>}
-  <div hidden={workspace!=='lineage'}><label className="fw-family-choice">Family record<select aria-label="Choose family record" value={lineageId||''} onChange={e=>setLineageId(e.target.value||null)}><option value="">Choose an owned companion…</option>{save.dinos.filter(d=>d.owned).map(d=><option value={d.id} key={d.id}>{pairParentName(save,d.id)}</option>)}</select></label>  {lineageId&&(()=>{const record=lineageRecord(save,lineageId);if(!record)return null;const name=d=>d?.name||speciesForDino(d)?.name||"Unknown";return <section id="hatchery-lineage-record" aria-label="Family record" onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeLineage();}}} tabIndex={-1} className="lineage-panel journal-focus-target"><div className="lineage-heading"><div><span>FAMILY RECORD</span><h3>{name(record.dino)} · Generation {record.generation||"Founder"}</h3></div><button type="button" onClick={closeLineage}>Close</button></div><div className="lineage-grid"><div><small>PARENTS</small><strong>{record.parents.length?record.parents.map(name).join(" + "):"Founder / no recorded parents"}</strong></div><div><small>GRANDPARENTS</small><strong>{record.grandparents.length?record.grandparents.map(name).join(" · "):"No recorded grandparents"}</strong></div><div><small>SIBLINGS</small><strong>{record.siblings.length?record.siblings.map(name).join(" · "):"No recorded siblings"}</strong></div><div><small>OFFSPRING</small><strong>{record.children.length?record.children.map(name).join(" · "):"No offspring recorded"}</strong></div><div className="lineage-wide"><small>CLOSE RELATIVES · BREEDING BLOCKED</small><strong>{record.closeRelatives.length?record.closeRelatives.map(name).join(" · "):"No recorded close relatives"}</strong></div></div><p>Lineage is reconstructed from saved parent identities. Renaming a dinosaur does not break its family record.</p></section>})()}{!lineageId&&<p>Choose a companion to inspect their saved family relationships.</p>}</div>
+  {workspace==="lineage"&&<HatcheryFamilyTree save={save} selectedId={lineageId} onSelect={setLineageId} onClose={closeLineage}/>}
   <div hidden={workspace!=='offspring'}>  <section className="nursery-family"><div><span>THE ANCIENT BLOODLINES</span><h2>Hatchling Sanctuary</h2></div><small>{offspring.length} offspring collected · {hatchery.totalHatched} eggs hatched · {favorites.size} shared companion favourites</small></section>
   <p className="nursery-note">Each 10% Growth milestone grants hatchlings +2% Attack, up to +20% at full growth. This bonus stacks with inherited genes.</p>
 

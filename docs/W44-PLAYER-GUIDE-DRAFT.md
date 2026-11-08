@@ -7,3 +7,5 @@ During **Supply Weekend**, dispatch a Sanctuary Mission to double its Bones, her
 Homestead gathering also yields double resources for cycles that finish during Supply Weekend, including offline cycles. The regular eight-hour limit and skill XP rules apply. Collecting after the weekend keeps the bonus on qualifying cycles.
 
 During **Fossil Spotlight**, review a Targeted Fossil Recovery route in Operations. Each node gains up to 10 percentage points of rare specimen chance, within the existing 42% cap. Dispatch freezes the reviewed finds. If the weekend ends before dispatch, review the route again.
+
+During **Species Spotlight**, the calendar names the featured species. Win a new campaign stage before the event ends with at least one member of that species still standing to earn 25% more base Bones, rounded down. Replays and sweeps use their usual rewards. The combat results include the bonus.

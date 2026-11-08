@@ -1,5 +1,6 @@
 import React from 'react';
 import {livingEventCalendar} from './livingEvents.js';
+import {speciesForDino} from './game.js';
 
 const dateFormat=new Intl.DateTimeFormat('en-AU',{
  timeZone:'Australia/Brisbane',weekday:'short',day:'numeric',month:'short',
@@ -15,6 +16,7 @@ export default function LivingEventCalendar({now}){
    <time dateTime={new Date(event.startsAt).toISOString()}>{dateFormat.format(event.startsAt)}</time>
    {' – '}
    <time dateTime={new Date(event.endsAt).toISOString()}>{dateFormat.format(event.endsAt)}</time> AEST
+   {event.speciesId&&<p>Featured species: <strong>{speciesForDino({id:event.speciesId}).species}</strong>. Win a new campaign stage with one standing for 25% more base Bones.</p>}
   </li>)}</ul>
  </section>;
 }

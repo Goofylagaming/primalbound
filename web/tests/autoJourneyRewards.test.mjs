@@ -1,11 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newSave, encounters} from '../src/game.js';
-import {awardCampaignVictory} from '../src/campaignRewards.js';
+import {awardCampaignVictory,campaignSpotlightBones} from '../src/campaignRewards.js';
 import {campaignAutoNext} from '../src/combatV2.js';
 import {inventoryCapacity} from '../src/facilityState.js';
 
 const now=1793600000000;
+test('Species Spotlight pays one frontier bonus for a standing featured companion',()=>{
+ const start=Date.UTC(2026,10,13,14),end=start+2*86400000;
+ const save=newSave(start),encounter=encounters[0];
+ const battle={ended:true,victory:true,index:1,units:[{id:'rex',speciesId:'rex',hp:1}]};
+ const ordinary=awardCampaignVictory(save,encounter,battle,[],start-1);
+ const spotlight=awardCampaignVictory(save,encounter,battle,[],start);
+ const bonus=Math.floor(encounter.reward/4);
+ assert.ok(bonus>0);
+ assert.equal(spotlight.bones-ordinary.bones,bonus);
+ assert.equal(campaignSpotlightBones(encounter,battle,2,start),0);
+ assert.equal(campaignSpotlightBones(encounter,battle,1,end),0);
+ assert.equal(campaignSpotlightBones(encounter,{...battle,units:[{speciesId:'rex',hp:0}]},1,start),0);
+ assert.equal(campaignSpotlightBones(encounter,{...battle,units:[{id:'offspring',speciesId:'rex',hp:1}]},1,start),bonus);
+});
 function fixture(){
  const save=newSave(now);
  const encounter=encounters[0];

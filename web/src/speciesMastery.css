@@ -3,3 +3,7 @@
 .species-mastery[data-rank="3"], .species-mastery[data-rank="4"] { border-color: #d6a866; }
 .species-mastery[data-rank="5"] { border: 2px solid #efd188; }
 .species-mastery progress { max-width: 100%; }
+.codex-art[data-mastery="portrait"] { box-shadow: inset 0 0 0 3px #d6a866; }
+.codex-art[data-mastery="legend"] { box-shadow: inset 0 0 0 3px #efd188, 0 0 1rem #efd18866; }
+.codex-mastery-emblem { position: absolute; inset: auto .5rem .5rem auto; color: #efd188; }
+.codex-art:has(.codex-mastery-emblem) { position: relative; }

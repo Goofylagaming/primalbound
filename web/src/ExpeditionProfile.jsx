@@ -1,10 +1,15 @@
 import React,{useState} from 'react';
-import {speciesForDino,encounters} from './game.js';
+import {speciesForDino,species,encounters,expeditionAscension,money} from './game.js';
 import {companionFavourites} from './companionShortlist.js';
-import {FORMATION_POSITIONS} from './packPresets.js';
+import {FORMATION_POSITIONS,formationOrder} from './packPresets.js';
 import {gearDefinition} from './equipmentCatalog.js';
 import {packShareCode,packShareSnapshot,readPackShareCode,reviewSharedFormation} from './packShare.js';
 import {RIFT_TITLES} from './ancientRiftRoutes.js';
+import {combatPower} from './endgame.js';
+import {trophyHallView} from './trophyHall.js';
+
+const rarityOrder=['Common','Uncommon','Rare','Epic','Legendary'];
+const companionName=dino=>dino.name||speciesForDino(dino)?.name||dino.id;
 
 function PackCard({pack,label}){
  return <section className="panel" aria-label={label}>
@@ -26,13 +31,25 @@ export default function ExpeditionProfile({save,onApplyFormation,blocked}){
  const [message,setMessage]=useState('');
  const favourites=companionFavourites(save);
  const owned=save.dinos.filter(dino=>dino.owned);
+ const known=new Set(owned.map(dino=>dino.speciesId||dino.id));
+ const rarest=owned.reduce((best,dino)=>!best||rarityOrder.indexOf(speciesForDino(dino)?.rarity)>rarityOrder.indexOf(speciesForDino(best)?.rarity)?dino:best,null);
+ const byId=new Map(owned.map(dino=>[dino.id,dino]));
+ const active=formationOrder(save).map(id=>byId.get(id)).filter(Boolean);
+ const packPower=combatPower(active,save.idle,save.inventory,save.titans)*expeditionAscension(save.stage);
+ const trophies=trophyHallView(save);
  const riftDepth=save.ancientRift?.bestDepth??save.ancientRift?.weekly?.depth??0;
  const riftTitle=RIFT_TITLES.filter(entry=>riftDepth>=entry.depth).at(-1);
  return <div className="panel">
   <h1>Expedition Profile</h1>
   <p>{Math.min(save.stage-1,encounters.length).toLocaleString()} stages cleared · {save.wins.toLocaleString()} victories · {owned.length} companions</p>
-  <p>Favourites: {owned.filter(dino=>favourites.has(dino.id)).map(dino=>dino.name||speciesForDino(dino)?.name).join(', ')||'None selected'}</p>
-  <p>{save.trophyHall?.display?.length??0} Trophy Hall displays · {Object.values(save.speciesMastery??{}).filter(wins=>wins>=10).length} ranked species</p>
+  <p>Favourites: {owned.filter(dino=>favourites.has(dino.id)).map(companionName).join(', ')||'None selected'}</p>
+  {rarest&&<p>Rarest companion: {companionName(rarest)} · {speciesForDino(rarest)?.rarity}</p>}
+  <p>Active pack power: {money(packPower)}</p>
+  <p>Codex collection: {known.size}/{species.length} species · {Object.values(save.speciesMastery??{}).filter(wins=>wins>=10).length} ranked species</p>
+  <section aria-label="Trophy showcase"><h2>Trophy showcase</h2>
+   <p>{trophies.earned}/{trophies.total} trophies earned</p>
+   {trophies.display.length?<ul>{trophies.display.map(trophy=><li key={trophy.id}>{trophy.title}</li>)}</ul>:<p>Choose earned trophies in the Trophy Hall to display them here.</p>}
+  </section>
   {riftDepth>0&&<p>Best Rift depth: {riftDepth.toLocaleString()}{riftTitle?' · '+riftTitle.title:''}</p>}
   <PackCard pack={packShareSnapshot(save)} label="Your active pack"/>
   <label>Pack share code<textarea readOnly value={packShareCode(save)} onFocus={event=>event.target.select()}/></label>

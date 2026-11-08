@@ -1,6 +1,6 @@
 # W49 Profiles & Sharing player guide draft
 
-Open **Expedition Profile** from the main navigation to see campaign progress, favourite companions, ranked species and Trophy Hall display counts.
+Open **Expedition Profile** from the main navigation to see campaign progress, favourite companions, your rarest companion, active pack power and Codex collection progress. The Trophy showcase lists the earned exhibits you chose in the Trophy Hall.
 
 Copy **Pack share code** to share your current formation, species, behaviours, talent ranks, gear templates and Prime mastery. The code leaves out companion names, individual item IDs and account data. Paste a code and choose **Preview shared pack** to inspect the build without changing your save.
 

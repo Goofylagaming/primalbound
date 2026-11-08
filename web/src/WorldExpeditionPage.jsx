@@ -1,3 +1,4 @@
+import {captureJourneyLoadout,applyJourneyLoadout} from './journeyLoadout.js';
 import React,{useState} from 'react';
 import './expeditionWorkspace.css';
 import {art,biomes,encounters,species,EXPEDITION_TIERS,money,STAGES_PER_TIER,STAGES_PER_BIOME,expeditionAscension} from "./game.js";
@@ -10,7 +11,7 @@ import {EncounterSetLoot} from "./EncounterSetLoot.jsx";
 const ExpeditionWorldMap=React.lazy(()=>import("./ExpeditionWorldMap.jsx"));
 const LivingEventCalendar=React.lazy(()=>import("./LivingEventCalendar.jsx"));
 
-export default function WorldExpeditionPage({battlePreparing,biome,changeBiome,changeTier,claimReadyTierRewards,claimTierReward,current,currentBossDifficulty,expeditionTierIndex,group,openMapActivity,openTraining,packPower,readyTierCacheCount,recoverEnergy,save,setGroup,setSave,setStage,stage,stamina,staminaNext,startBattle,sweepStage,tick,tierCache,tierCacheClaimed,tierCacheProgress,tierCacheReady}){
+export default function WorldExpeditionPage({onOfflineJourney,battleActive,battlePreparing,biome,changeBiome,changeTier,claimReadyTierRewards,claimTierReward,current,currentBossDifficulty,expeditionTierIndex,group,openMapActivity,openTraining,packPower,readyTierCacheCount,recoverEnergy,save,setGroup,setSave,setStage,stage,stamina,staminaNext,startBattle,sweepStage,tick,tierCache,tierCacheClaimed,tierCacheProgress,tierCacheReady}){
  const [workspace,setWorkspace]=useState('route'),[query,setQuery]=useState('');
  const [plannedSweeps,setPlannedSweeps]=useState(null);
  const [sweeping,setSweeping]=useState(false);
@@ -41,6 +42,14 @@ export default function WorldExpeditionPage({battlePreparing,biome,changeBiome,c
       <label><input type="checkbox" checked={save.tierStop===true} onChange={event=>{const checked=event.target.checked;setSave(s=>{const next={...s};if(checked)next.tierStop=true;else delete next.tierStop;return next;});}}/> Stop before a new Expedition Tier</label>
       <label>Stop at or below this stamina (0 = off)<input type="number" min="0" max="100" step="1" value={save.staminaStop??0} onChange={event=>{const value=event.target.valueAsNumber;setSave(s=>{const next={...s};if(Number.isInteger(value)&&value>0&&value<=100)next.staminaStop=value;else delete next.staminaStop;return next;});}}/></label>
       <label><input type="checkbox" checked={save.storageStop===true} onChange={event=>{const checked=event.target.checked;setSave(s=>{const next={...s};if(checked)next.storageStop=true;else delete next.storageStop;return next;});}}/> Stop when gear storage is at least 90% full</label>
+      <label>Stop at or below this remaining pack Health % (0 = off)<input type="number" min="0" max="100" step="1" value={save.healthStop??0} onChange={event=>{const value=event.target.valueAsNumber;setSave(s=>({...s,healthStop:Number.isInteger(value)&&value>=0&&value<=100?value:0}));}}/></label>
+      <section aria-label="Offline Journey"><h3>Offline Journey</h3><p>Prepare your current frontier and pack. Resolve up to 20 fights when you return, one per elapsed minute. Changing the pack or rules invalidates the run.</p>
+       {save.offlineJourney?<><button type="button" disabled={battleActive||battlePreparing||tick-save.offlineJourney.at<60000} onClick={()=>onOfflineJourney('settle')}>Resolve offline fights</button><button type="button" onClick={()=>onOfflineJourney('cancel')}>Cancel offline Journey</button></>:<button type="button" disabled={battleActive||battlePreparing||!save.autoAdvance} onClick={()=>onOfflineJourney('arm')}>Prepare offline Journey</button>}
+      </section>
+      <p>{save.journeyLoadout?'A Journey loadout is saved. Applying it restores its formation and stop rules.':'Save the current formation and stop rules together.'}</p>
+      <button type="button" disabled={battlePreparing} onClick={()=>setSave(captureJourneyLoadout)}>Save Journey loadout</button>
+      <button type="button" disabled={battleActive||battlePreparing||!save.journeyLoadout||!applyJourneyLoadout(save).ok} onClick={()=>setSave(s=>{const applied=applyJourneyLoadout(s);return applied.ok?applied.save:s;})}>Apply Journey loadout</button>
+      {save.journeyLoadout&&!applyJourneyLoadout(save).ok&&<p>{applyJourneyLoadout(save).reason}</p>}
       <label><input type="checkbox" checked={save.journeyEquip===true} onChange={event=>{const checked=event.target.checked;setSave(s=>{const next={...s};if(checked)next.journeyEquip=true;else delete next.journeyEquip;return next;});}}/> Auto Equip after frontier victories</label>
       <label>Auto Growth Bones reserve (0 = off)<input type="number" min="0" step="1" value={save.journeyGrowthReserve??0} onChange={event=>{const reserve=event.target.valueAsNumber;setSave(s=>{const next={...s};if(Number.isSafeInteger(reserve)&&reserve>0)next.journeyGrowthReserve=reserve;else delete next.journeyGrowthReserve;return next;});}}/></label></section>
 </div><div hidden={workspace!=='rewards'} className="ew-rewards">    <section className="panel tier-cache" aria-label="Expedition tier completion cache">

@@ -1,3 +1,4 @@
+import ExpeditionChronicle from './ExpeditionChronicle.jsx';
 import React,{useState} from 'react';
 import {speciesForDino,species,encounters,expeditionAscension,money} from './game.js';
 import {companionFavourites} from './companionShortlist.js';
@@ -51,6 +52,7 @@ export default function ExpeditionProfile({save,onApplyFormation,blocked}){
    {trophies.display.length?<ul>{trophies.display.map(trophy=><li key={trophy.id}>{trophy.title}</li>)}</ul>:<p>Choose earned trophies in the Trophy Hall to display them here.</p>}
   </section>
   {riftDepth>0&&<p>Best Rift depth: {riftDepth.toLocaleString()}{riftTitle?' · '+riftTitle.title:''}</p>}
+  <ExpeditionChronicle save={save} share/>
   <PackCard pack={packShareSnapshot(save)} label="Your active pack"/>
   <label>Pack share code<textarea readOnly value={packShareCode(save)} onFocus={event=>event.target.select()}/></label>
   <p>Share this code to show formation, species, talents, behaviours, gear names and Prime mastery.</p>

@@ -83,6 +83,11 @@ export function operationReview(save,config,{biomes,encounters,now}){
  const type=OPERATION_TYPES.find(x=>x.id===(challenge?.typeId||eventRoute?.typeId||opportunity?.typeId||(recovery?"recover":config.typeId)));if(!type)return {ok:false,reason:"Choose an operation type."};
  if(type.id==="deep-route"&&(save.researchArchive?.projects?.logistics||0)<1)return {ok:false,reason:"Logistics research level 1 unlocks Deep Routes."};
  const region=chooseBiome(config,biomes,encounters,save.stage);if(!region)return {ok:false,reason:"This region is beyond your cleared frontier."};
+ if(type.id==="camp-expedition"){
+  const stage=biomes.indexOf(region.biome)*50+11;
+  if(save.stage<stage)return {ok:false,reason:"Reveal this region’s Survey Camp by clearing its first ten stages."};
+  if((save.researchArchive?.projects?.logistics||0)<1)return {ok:false,reason:"Logistics I unlocks Survey Camp Expeditions."};
+ }
  const outbreakGuardians=eventRoute?.id==='guardian-outbreak'?region.candidates.filter(encounter=>encounter.boss):null;
  if(outbreakGuardians&&!outbreakGuardians.length)return {ok:false,reason:"Reach a Guardian in this region before dispatching an Outbreak Hunt."};
  if(challenge&&config.modifierId==="regional-weather")return {ok:false,reason:"Regional weather cannot be combined with a Challenge expedition."};

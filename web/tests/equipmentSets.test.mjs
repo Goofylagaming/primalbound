@@ -211,3 +211,23 @@ test('battle freezes the set loadout at start and ended battles cannot reapply p
  assert.equal(battle.units.find(u=>u.id==='rex').setBonus.proc,'barrage');
  const ended={...fixture('bloom'),ended:true};assert.equal(advanceBattle(ended,enemy,half),ended);
 });
+
+test('a reviewed spare upgrade replaces Stone and consumes only the exact unprotected copy',async()=>{
+ const {duplicateSetUpgrade}=await import('../src/equipment.js');
+ const {newSave}=await import('../src/game.js');
+ const save={...newSave(0),stage:1002};
+ const baseId='set-twinfang-2-fang';
+ const target={uid:'target',baseId,level:1},spare={uid:'spare',baseId,level:1};
+ save.inventory.items.push(target,spare);
+ const apply=state=>duplicateSetUpgrade(state,'target','spare',1);
+ assert.equal(apply({...save,stage:1001}).ok,false);
+ assert.equal(apply({...save,inventory:{...save.inventory,items:[target,{...spare,locked:true}]}}).ok,false);
+ assert.equal(apply({...save,inventory:{...save.inventory,equipped:{rex:{fang:'spare'}}}}).ok,false);
+ const result=apply(save);
+ assert.ok(result.ok,result.reason);
+ assert.equal(result.save.inventory.items.find(item=>item.uid==='target').level,2);
+ assert.equal(result.save.inventory.items.some(item=>item.uid==='spare'),false);
+ assert.equal(result.save.bones,save.bones-120);
+ assert.deepEqual(result.save.idle,save.idle);
+ assert.equal(apply(result.save).ok,false);
+});

@@ -35,6 +35,7 @@ export default function BreedingPreview({plan,parents=[]}){
   {plan.reason&&<p className="bp-warning">{plan.reason}</p>}
    {plan.sharedAncestors?.length>0&&<p className="bp-warning" data-testid="breeding-shared-ancestors">Shared ancestors: {plan.sharedAncestors.map(ancestor=>ancestor.name).join(' · ')}.</p>}
   {plan.hasForecast&&<><div className="bp-facts"><strong>Generation {plan.generation}</strong><span>Incubation: {plan.duration/60000} minutes</span></div>
+   <p className="bp-note">Hatchling development adds +2% innate Attack every 10% natural Growth, plus +5% at 75% and another +5% at 100%, for up to +30%.</p>
    <h4>Possible species</h4><div className="bp-species">{plan.speciesOutcomes.map(s=><span key={s.id}><b>{s.name}</b><em>{pct(s.chance)}</em></span>)}</div>
    <p className="bp-note">The hatchling takes one parent’s species—not a new hybrid. DNA Lab hybrids remain a separate system.</p>
    <details><summary>Inherited gene combinations ({plan.geneOutcomes.length})</summary><div className="bp-outcomes">{plan.geneOutcomes.map(o=><div key={o.genes.join('|')}><span><strong>{o.genes.map(geneName).join(' + ')}</strong><small>+{Math.round((o.bonus.attack-1)*100)}% Attack · +{Math.round((o.bonus.hp-1)*100)}% Health</small></span><b>{pct(o.chance)}</b></div>)}</div></details>

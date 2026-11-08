@@ -42,7 +42,7 @@ test('permanent trophies retain completed preparation when equipment and team ch
 });
 test('shared operation planning catalog preserves the frozen pre-extraction values and exports',async()=>{
  const before=JSON.parse((await readFile(new URL('./fixtures/operationPlanningCatalog-b75.json',import.meta.url),'utf8')).replace(/^\uFEFF/,''));
- for(const key of['OPERATION_TYPES','OPERATION_MODIFIERS','RESEARCH_BRANCHES']){assert.deepEqual(catalog[key],before[key]);assert.equal(catalog[key],operations[key]);}
+ for(const key of['OPERATION_TYPES','OPERATION_MODIFIERS','RESEARCH_BRANCHES']){const legacy=key==='OPERATION_TYPES'?catalog[key].filter(type=>type.id!=='camp-expedition'):catalog[key];assert.deepEqual(legacy,before[key]);assert.equal(catalog[key],operations[key]);}
 });
 
 test('the first hunt needs three roles and a fully grown Prime, not just later proof items',()=>{

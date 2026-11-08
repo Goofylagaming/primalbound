@@ -20,6 +20,7 @@ export function trainingPacks(save){
  const roster=Array.isArray(save?.dinos)?save.dinos:[];
  const active=save?.active,currentIsValid=Array.isArray(active)&&active.length>=1&&active.length<=3&&active.every(validId)&&new Set(active).size===active.length;
  const choices=[{id:'current',name:'Current pack',members:currentIsValid?formationOrder(save):active},...normalizePackPresets(save?.packPresets).slots];
+ if(save?.trainingProject)choices.push({id:'project',name:'Sanctuary training project',members:[save.trainingProject.id]});
  return choices.map(choice=>{
   const members=Array.isArray(choice.members)?[...choice.members]:[];
   let reason='';
@@ -27,6 +28,7 @@ export function trainingPacks(save){
   else if(members.some(id=>roster.filter(d=>d?.id===id&&d.owned===true).length!==1))reason='A saved companion is missing or is no longer recruited.';
   else if(roster.some(d=>members.includes(d?.id)&&d.retired))reason='Return retired companions before practising with this pack.';
   else if(roster.some(d=>members.includes(d?.id)&&d.owned===true&&!speciesForDino(d)))reason='A companion species is unavailable.';
+  if(choice.id==='project'&&members.some(id=>missionAwayIds(save).has(id)))reason='Wait for the project companion to return before practising.';
   const party=reason?[]:members.map(id=>roster.find(d=>d?.owned===true&&d.id===id)).filter(Boolean);
   return {...choice,members,party,available:!reason,reason};
  });
@@ -35,7 +37,7 @@ export function trainingPacks(save){
 export function trainingStateKey(save){
  return JSON.stringify({stage:save?.stage,active:save?.active,formation:formationOrder(save),away:[...missionAwayIds(save)].sort(),dinos:(save?.dinos||[]).filter(d=>d?.owned),
   inventory:save?.inventory,claws:save?.idle?.claws,guard:save?.idle?.guard,titans:save?.titans,
-  presets:normalizePackPresets(save?.packPresets),primeMastery:save?.primeTrials?.activeMastery||null});
+  project:save?.trainingProject?.id,presets:normalizePackPresets(save?.packPresets),primeMastery:save?.primeTrials?.activeMastery||null});
 }
 export function trainingShortcuts(save){
  const frontier=Math.max(1,Math.min(encounters.length,Number.isSafeInteger(save?.stage)?save.stage:1));

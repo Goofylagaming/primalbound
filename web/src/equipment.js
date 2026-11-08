@@ -73,6 +73,16 @@ export function upgradeGear(save,uid){
  if((save.idle?.stones||0)<cost.stones)return {ok:false,reason:"Requires "+cost.stones+" Stone."};
  return {ok:true,cost,save:{...save,bones:save.bones-cost.bones,idle:{...save.idle,stones:save.idle.stones-cost.stones},inventory:{...inv,items:inv.items.map(x=>x.uid===uid?{...x,level:x.level+1}:x)}}};
 }
+export function duplicateSetUpgrade(save,targetUid,donorUid,expectedLevel){
+ const inv=save.inventory;
+ const target=inv?.items?.find(item=>item.uid===targetUid),donor=inv?.items?.find(item=>item.uid===donorUid);
+ const def=gearDefinition(target?.baseId),cost=target&&gearUpgradeCost(target.level);
+ const equipped=Object.values(inv?.equipped??{}).some(slots=>Object.values(slots).includes(donorUid));
+ if(!def?.setId||!donor||targetUid===donorUid||target.baseId!==donor.baseId||target.level!==expectedLevel||donor.level!==1||donor.locked||equipped||!cost)return {ok:false,reason:'The selected pieces changed or the spare is protected.'};
+ if(save.stage<=def.unlock)return {ok:false,reason:'Clear stage '+def.unlock+' before upgrading this set piece.'};
+ if(save.bones<cost.bones)return {ok:false,reason:'Requires '+cost.bones+' Bones.'};
+ return {ok:true,save:{...save,bones:save.bones-cost.bones,inventory:{...inv,items:inv.items.filter(item=>item.uid!==donorUid).map(item=>item.uid===targetUid?{...item,level:item.level+1}:item)}}};
+}
 export function awardGear(save,items){
  const inv=save.inventory||inventoryFresh();
  const remaining=Math.max(0,inventoryCapacity(save)-inv.items.length);

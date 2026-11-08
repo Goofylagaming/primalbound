@@ -5,7 +5,7 @@ import {missionAwayIds} from './missionState.js';
 import {createBattle,advanceBattle} from './combatV2.js';
 import {trainingRandom} from './trainingGrounds.js';
 import {weekStart} from './weeklyContracts.js';
-import {riftRoutes,riftThreat,RIFT_PERKS} from './ancientRiftRoutes.js';
+import {riftRoutes,riftThreat,riftRouteReward,riftEventPerk,riftGuardian,RIFT_PERKS} from './ancientRiftRoutes.js';
 
 const failure=reason=>({ok:false,reason});
 const success=(save,ancientRift,extra={})=>({ok:true,save:{...save,ancientRift},...extra});
@@ -31,11 +31,14 @@ export function enterRiftRoute(save,route,token){
  const next={...run,depth};
  if(route==='rest'){
   next.health=null;
- }else if(route==='fossil'||route==='event'){
-  next.heldBones+=route==='fossil'?60:90;
+ }else if(route==='fossil'){
+  next.heldBones+=riftRouteReward(route,depth);
+ }else if(route==='event'){
+  next.perks=[...run.perks,riftEventPerk(run.seed,depth)].slice(-24);
  }else{
   const source=encounters[route==='guardian'?9999:9988];
-  const encounter={...source,power:Math.round(source.power*riftThreat(depth,route))};
+  const guardian=route==='guardian'?riftGuardian(run.seed,depth):null;
+  const encounter={...source,...(guardian?{enemy:guardian.name,riftGuardian:guardian}:{}),power:Math.round(source.power*riftThreat(depth,route))};
   try{
    let battle=createBattle(encounter,run.snapshot.party,run.snapshot.save);
    battle.units=battle.units.map((unit,index)=>({...unit,
@@ -46,12 +49,24 @@ export function enterRiftRoute(save,route,token){
    }));
    battle.heroHP=battle.units.reduce((total,unit)=>total+unit.hp,0);
    const random=trainingRandom((run.seed^Math.imul(depth,0x9e3779b1))>>>0);
-   while(!battle.ended&&battle.turn<120)battle=advanceBattle(battle,encounter,random);
-   next.lastBattle={enemy:encounter.enemy,rounds:battle.turn,victory:battle.victory,feed:battle.feed.slice(-6)
+   let warning=null,strike=null,strikeCount=0;
+   while(!battle.ended&&battle.turn<120){
+    battle=advanceBattle(battle,encounter,random);
+    if(!guardian)continue;
+    if(battle.telegraph)warning='Round '+battle.turn+': '+battle.telegraphLabel+' warned '+battle.telegraphLead+' round(s) ahead.';
+    const event=battle.last?.mechanicEvent;
+    if(event){
+     strikeCount++;
+     const damage=event.hits.map(hit=>battle.units.find(unit=>unit.id===hit.targetId)?.name+' '+hit.damage+' damage');
+     strike='Round '+event.round+': '+event.name+(damage.length?' · '+damage.join(', '):'')+'.';
+    }
+   }
+   const breakdown=guardian?[guardian.mechanic.name+' · Weak to '+guardian.weakness+' · Resists '+guardian.resistance+'.',warning,strike,strikeCount+' signature strikes.'].filter(Boolean):[];
+   next.lastBattle={enemy:encounter.enemy,rounds:battle.turn,victory:battle.victory,feed:[...breakdown,...battle.feed.slice(breakdown.length-6)]
     .map(line=>line==='VICTORY — rewards collected!'?'VICTORY — Rift Bones held.':line)};
    next.health=battle.units.map(unit=>unit.hp);
    next.status=battle.victory?'perk':'defeated';
-   if(battle.victory)next.heldBones+=route==='guardian'?300:route==='elite'?150:100;
+   if(battle.victory)next.heldBones+=riftRouteReward(route,depth);
    else next.depth=run.depth;
   }catch{return failure('This frozen pack could not fight. No Rift progress changed.');}
  }

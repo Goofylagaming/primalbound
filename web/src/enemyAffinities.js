@@ -5,6 +5,7 @@ const affinities={
 };
 
 export function enemyAffinity(encounter){
+ if(encounter.riftGuardian)return encounter.riftGuardian;
  return Object.hasOwn(affinities,encounter.mutation?.special)?affinities[encounter.mutation.special]:null;
 }
 

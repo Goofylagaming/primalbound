@@ -1,5 +1,5 @@
 import React,{useState} from 'react';
-import {expeditionMapRegions} from './expeditionWorldMap.js';
+import {expeditionMapRegions,expeditionLandmarks} from './expeditionWorldMap.js';
 import {regionalOutlook} from './regionalConditions.js';
 import {regionalStanding,REGIONAL_PROJECTS} from './regionalResearch.js';
 import {ANCIENT_HUNTS} from './ancientHuntCatalog.js';
@@ -15,6 +15,7 @@ export default function ExpeditionWorldMap({save,tierIndex,biome,onRoute,onActiv
  const standing=region.unlocked?regionalStanding(save,region.biome.id):null;
  const hunts=ANCIENT_HUNTS.filter(hunt=>hunt.biomeId===region.biome.id);
  const fossilSites=region.knownSpecies.filter(id=>reviewFossilRecovery(save,id,region.biome.id).ok);
+ const landmarks=expeditionLandmarks(region,hunts,fossilSites);
  return <section className="panel expedition-map" aria-labelledby="expedition-map-title">
   <h2 id="expedition-map-title">Expedition World Map</h2>
   <p>Select a region to see its campaign progress and field activities.</p>
@@ -34,6 +35,11 @@ export default function ExpeditionWorldMap({save,tierIndex,biome,onRoute,onActiv
      {[['operations','Field Operations'],['archive','Fossil Archive'],['outlooks','Regional Outlook'],['ancients','Ancient Hunts'],['research','Outpost Research']].map(([view,label])=>
       <button type="button" key={view} onClick={()=>onActivity(region.biome.id,view)}>{label}</button>)}
     </div>
+    <section aria-label="Landmark discoveries"><h4>Landmark discoveries · {landmarks.filter(site=>site.discovered).length}/{landmarks.length}</h4>
+     <ul>{landmarks.map(site=><li key={site.id}>{site.discovered
+      ?<button type="button" onClick={()=>onActivity(region.biome.id,site.view,site.target)}>{site.name}{site.target?.speciesId?' · '+fossilRecoverySpecies(site.target.speciesId).name:''}</button>
+      :<><strong>Undiscovered · {site.at} regional clears</strong><p>{site.clue}</p></>}</li>)}</ul>
+    </section>
     {hunts.length>0&&<section aria-label="Local Ancient Hunts"><h4>Local Ancient Hunts</h4>
      {hunts.map(hunt=><button type="button" key={hunt.id} onClick={()=>onActivity(region.biome.id,'ancients',{huntId:hunt.id})}>{hunt.name}</button>)}
     </section>}

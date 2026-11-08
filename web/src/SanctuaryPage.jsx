@@ -14,7 +14,7 @@ import './sanctuaryWorkspace.css';
 import CompanionProfile from "./CompanionProfile.jsx";
 import {companionFavourites} from './companionShortlist.js';
 const SanctuaryHabitats=React.lazy(()=>import("./SanctuaryHabitats.jsx"));
-export default function SanctuaryPage({save,packPower,onHabitatAssign,onTrain,onToggle,onRecruit,onPresetAction,battleActive=false,now=Date.now(),onMissionAction,initialProfileId=null,onCompanionAction,onFamily,onFavorite,onTalents,initialWorkspace="collection"}){
+export default function SanctuaryPage({save,packPower,onHabitatAssign,onTrainingProject,onProjectPractice,onTrain,onToggle,onRecruit,onPresetAction,battleActive=false,now=Date.now(),onMissionAction,initialProfileId=null,onCompanionAction,onFamily,onFavorite,onTalents,initialWorkspace="collection"}){
  const [profileId,setProfileId]=useState(initialProfileId);
  const [filter,setFilter]=useState('All'),[query,setQuery]=useState(''),[sort,setSort]=useState('Unlock order'),[page,setPage]=useState(()=>initialProfileId?sanctuaryView(save,{focusId:initialProfileId}).page:1);
  const [workspace,setWorkspace]=useState(()=>['collection','pack','missions'].includes(initialWorkspace)?initialWorkspace:'collection'),[selectedId,setSelectedId]=useState(initialProfileId),browserRef=useRef(null);
@@ -30,7 +30,7 @@ export default function SanctuaryPage({save,packPower,onHabitatAssign,onTrain,on
  return <div className="sanctuary-page"><div className="page-title"><span>THE SANCTUARY · YOUR COMPANIONS</span><h1>Build the pack you need.</h1><p>Find a companion, prepare a team and return to the wilds. Your saved packs travel with your game save.</p></div>
   <div className="stats"><div><b>{view.owned}</b><small>CREATURES OWNED · {species.length} SPECIES</small></div><div><b>{save.active.length}/3</b><small>ACTIVE PARTY</small></div><div><b>{money(packPower)}</b><small>PACK POWER</small></div></div>
   <nav className="sw-workspaces" aria-label="Sanctuary workspaces">{[['collection','Collection'],['pack','Pack & presets'],['missions','Sanctuary missions'],['habitats','Habitats']].map(([id,label])=><button type="button" key={id} aria-pressed={workspace===id} aria-controls={'sanctuary-'+id} onClick={()=>chooseWorkspace(id)}>{label}{id==='missions'&&missions.ready.length>0?<small>{missions.ready.length} returned</small>:null}</button>)}</nav>
-  {profileId&&<CompanionProfile battleActive={battleActive} key={profileId} id={profileId} save={save} onAction={onCompanionAction} onClose={()=>setProfileId(null)} onFamily={onFamily} onFavorite={onFavorite} onTalents={onTalents}/> }
+  {profileId&&<CompanionProfile onTrainingProject={onTrainingProject} onProjectPractice={onProjectPractice} battleActive={battleActive} key={profileId} id={profileId} save={save} onAction={onCompanionAction} onClose={()=>setProfileId(null)} onFamily={onFamily} onFavorite={onFavorite} onTalents={onTalents}/> }
   {workspace==="habitats"&&<div id="sanctuary-habitats"><React.Suspense fallback={<p role="status">Loading habitats…</p>}><SanctuaryHabitats save={save} blocked={battleActive} onAssign={onHabitatAssign} onFamily={onFamily}/></React.Suspense></div>}
   <div id="sanctuary-missions" hidden={workspace!=='missions'}><SanctuaryMissionsPanel save={save} now={now} onAction={onMissionAction} disabled={battleActive}/></div>
   <div id="sanctuary-pack" hidden={workspace!=='pack'}><PackPresetsPanel save={save} onAction={onPresetAction} onToggle={onToggle} disabled={battleActive}/></div>

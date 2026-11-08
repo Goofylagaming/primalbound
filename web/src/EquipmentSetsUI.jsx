@@ -1,7 +1,7 @@
 import React,{useMemo,useState} from 'react';
 import {Swords,Shield,Droplets,Leaf,Check,Lock,ArrowUpRight,Info,Layers,Compass} from 'lucide-react';
 import {EQUIPMENT_SETS,setDefinition,setsForBoss,setSources} from './equipmentSets.js';
-import {equipmentSetBonuses,compareGear,gearDefinition,EQUIPMENT_SLOTS} from './equipment.js';
+import {equipmentSetBonuses,compareGear,gearDefinition,gearUpgradeCost,EQUIPMENT_SLOTS} from './equipment.js';
 import {encounters,biomes,money,speciesForDino} from './game.js';
 import {MUTANT_BOSSES} from './mutantBosses.js';
 import './equipmentSets.css';
@@ -23,8 +23,9 @@ export function GearComparison({save,dinoId,item}){
  {comparison.lost.map(b=><p className="negative" key={b.key}>Loses {b.name} {b.pieces}-piece · {b.text}</p>)}
  </div>;
 }
-export function SetFieldGuide({save,dinoId,onFindBoss,onSelectDino}){
+export function SetFieldGuide({save,dinoId,onFindBoss,onSelectDino,onDuplicateUpgrade,battleActive}){
  const [tier,setTier]=useState(Math.max(2,Math.min(10,Math.ceil(save.stage/1000))));
+ const [review,setReview]=useState(null);
  const equipped=equipmentSetBonuses(dinoId,save.inventory).sets;
  const owned=save.dinos.filter(d=>d.owned);
  const sources=useMemo(()=>Object.fromEntries(EQUIPMENT_SETS.map(s=>[s.id,setSources(encounters,s.id,tier)])),[tier]);
@@ -38,6 +39,21 @@ export function SetFieldGuide({save,dinoId,onFindBoss,onSelectDino}){
   return <article key={set.id} className={'es-set-card es-'+set.id}><div className="es-set-header"><span className="es-emblem"><Icon size={27}/></span><div><small>{set.role.toUpperCase()}</small><h3>{set.name}</h3></div><b>{count}/3<small>ON SELECTED</small></b></div>
    <div className="es-bonus-row"><span className={count>=2?'earned':''}>2</span><p>{set.two}</p></div><div className="es-bonus-row"><span className={count>=3?'earned':''}>3</span><p>{set.three}</p></div>
    <div className="es-owned-slots" aria-label={'Owned Tier '+tier+' '+set.name+' pieces'}>{EQUIPMENT_SLOTS.map(slot=><span className={ownedSlots.has(slot.id)?'owned':''} key={slot.id}>{ownedSlots.has(slot.id)?<Check size={13}/>:<Lock size={13}/>}T{tier} {slot.label}</span>)}</div>
+   <details><summary>Piece sources and upgrade paths</summary><p>Clear stage {(tier-1)*1000+1} to unlock this tier’s pieces. Win a listed Mutant Guardian fight to roll a piece.</p>
+    {EQUIPMENT_SLOTS.map(slot=>{
+     const baseId='set-'+set.id+'-'+tier+'-'+slot.id;
+     const items=(save.inventory?.items??[]).filter(item=>item.baseId===baseId).sort((a,b)=>b.level-a.level);
+     const item=items.find(item=>save.inventory.equipped?.[dinoId]?.[slot.id]===item.uid)??items[0];
+     const donor=items.find(spare=>spare.uid!==item?.uid&&spare.level===1&&!spare.locked&&!Object.values(save.inventory.equipped??{}).some(slots=>Object.values(slots).includes(spare.uid)));
+     const sample={uid:"set-preview-"+baseId,baseId,level:1};
+     const sampleSave={...save,inventory:{...save.inventory,items:[...(save.inventory?.items??[]),sample]}};
+     const cost=item&&gearUpgradeCost(item.level);
+     const confirming=review?.target===item?.uid&&review?.donor===donor?.uid&&review?.level===item?.level;
+     return <div key={slot.id}><strong>{gearDefinition(baseId).name}</strong>{item&&<><p>Owned · Lv {item.level}</p></> }<p>Level 1 fitting preview</p><GearComparison save={sampleSave} dinoId={dinoId} item={sample}/>
+      {donor&&cost&&(confirming?<><p>Consume the unlocked, unequipped Lv 1 spare and pay {money(cost.bones)} Bones?</p><button type="button" disabled={battleActive} onClick={()=>{setReview(null);onDuplicateUpgrade(item.uid,donor.uid,item.level);}}>Confirm spare upgrade</button><button type="button" onClick={()=>setReview(null)}>Cancel</button></>:<button type="button" disabled={battleActive||save.stage<=gearDefinition(baseId).unlock} onClick={()=>setReview({target:item.uid,donor:donor.uid,level:item.level})}>Review upgrade with spare</button>)}
+     </div>;
+    })}
+   </details>
    <div className="es-boss-names"><small>HUNT THESE MUTANTS</small>{set.bosses.map(id=><span key={id}>{MUTANT_BOSSES.find(b=>b.id===id)?.name.replace(/^THE /,'')} <em>{setsForBoss(id).length===1?'Dedicated set':'Shared loot table'}</em></span>)}</div>
    <button className="es-find" disabled={!target} onClick={()=>onFindBoss?.(target.global)}><Compass size={16}/>{target?target.global<save.stage?'Revisit source · '+target.global:target.global===save.stage?'Fight source · '+target.global:'Preview locked source · '+target.global:'No source this tier'}<ArrowUpRight size={15}/></button>
    <details><summary>All Tier {tier} sources ({locations.length})</summary><div className="es-source-list">{locations.map(e=><button key={e.global} onClick={()=>onFindBoss?.(e.global)}><span>Stage {e.global} · {biomes[e.biome].name}<small>{e.enemy.replace(/^THE /,'')}</small></span>{e.global<save.stage?<Check size={14}/>:e.global===save.stage?<Swords size={14}/>:<Lock size={14}/>}</button>)}</div></details>

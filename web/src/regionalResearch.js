@@ -5,7 +5,7 @@ export const REGIONAL_PROJECTS=Object.freeze([
  Object.freeze({id:'field-supplies',bit:1,name:'Field Supply Permit',cost:5,points:6,description:'Remove one extra weather-entry supply. Herbs first, otherwise Stone. Supply kits keep their original costs.'}),
  Object.freeze({id:'specimen-index',bit:2,name:'Specimen Index',cost:8,points:12,description:'Add 2 percentage points to regional-weather specimen chance, within the existing 42% ceiling.'})
 ]);
-const profiles=['fair','wet','dry','rough'],nodeCounts={survey:3,hunt:3,recover:3,escort:3,explore:3,'deep-route':5,'ancient-trail':5};
+const profiles=['fair','wet','dry','rough'],nodeCounts={survey:3,hunt:3,recover:3,escort:3,explore:3,'camp-expedition':2,'deep-route':5,'ancient-trail':5};
 export function regionalStanding(save,id){const record=regionalRecord(save,id),rank=[...REGIONAL_RANKS].reverse().find(r=>record.points>=r.points),next=REGIONAL_RANKS.find(r=>record.points<r.points);return {record,rank,next:next||null};}
 export function regionalBenefits(save,id){const projects=regionalRecord(save,id).projects;return {projects,supplyPermit:!!(projects&1),rareBonus:projects&2?.02:0};}
 export function regionalDispatchResearch(save,weather){

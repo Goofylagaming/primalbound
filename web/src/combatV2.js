@@ -282,7 +282,8 @@ export function advanceBattle(combat,encounter,random=Math.random){
 }
 
 
-export function campaignAutoNext(wonStage,next,packPower,save,now,lootCount=0){
+export function campaignAutoNext(wonStage,next,packPower,save,now,lootCount=0,units=[]){
+ if(save.healthStop&&units.length&&units.reduce((sum,unit)=>sum+unit.hp,0)*100<=units.reduce((sum,unit)=>sum+unit.max,0)*save.healthStop)return null;
  if(save.guardianStop&&next?.boss)return null;
  if(save.tierStop&&wonStage%STAGES_PER_TIER===0)return null;
  if(save.staminaStop&&settleStamina(save.stamina,now).value<=save.staminaStop)return null;

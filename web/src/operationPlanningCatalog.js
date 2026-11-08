@@ -5,6 +5,7 @@ export const OPERATION_TYPES=[
  {id:"recover",name:"Recover",nodes:3,modifier:.94,reward:.96,description:"Search old sites for fossils and lost supplies."},
  {id:"escort",name:"Escort",nodes:3,modifier:1.04,reward:1.08,description:"Protect a field team through hostile ground."},
  {id:"explore",name:"Explore",nodes:3,modifier:1,reward:1.02,description:"Follow signs of unfamiliar species."},
+ {id:"camp-expedition",name:"Survey Camp Expedition",nodes:2,modifier:1.08,reward:1.12,description:"Follow a surveyed trail through two local encounters and return with fossils and regional standing."},
  {id:"deep-route",name:"Deep Route",nodes:5,modifier:1.18,reward:1.28,description:"Push farther with a prepared crew."},
  {id:"ancient-trail",name:"Ancient Trail",nodes:5,modifier:1.28,reward:1.42,description:"Follow a fossil trail to a regional Trail Warden."}
 ];

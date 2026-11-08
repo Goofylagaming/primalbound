@@ -133,3 +133,28 @@ test("Research Insight unlocks the five-node Deep Route",()=>{
  const upgrade=researchProject(save,"logistics");assert.equal(upgrade.ok,true);assert.equal(upgrade.level,1);
  const deep=review(upgrade.save,{typeId:"deep-route"});assert.equal(deep.ok,true);assert.equal(deep.review.nodes.length,5);
 });
+
+test('Survey Camp Expeditions require local clears and Logistics I, and reward a completed return once',()=>{
+ const save={...newSave(0),stage:11};
+ const plan=state=>operationReview(state,{typeId:'camp-expedition',biomeId:biomes[0].id,crew:crew(state)},context);
+ assert.match(plan(save).reason,/Logistics I/);
+ save.researchArchive=freshResearchArchive(); save.researchArchive.projects.logistics=1;
+ assert.match(plan({...save,stage:10}).reason,/ten stages/);
+ const planned=plan(save);
+ assert.ok(planned.ok,planned.reason);
+ assert.equal(planned.review.nodes.length,2);
+ let current=dispatchOperation(save,planned,0).save;
+ current=restore(JSON.parse(JSON.stringify(current)),0);
+ for(let i=0;i<2;i++){
+  const active=current.operations.active;
+  const started=startOperationNode(current,active.id);
+  assert.ok(started.ok,started.reason);
+  current=resolveOperationNode(started.save,active.id,true,active.cleared,active.token).save;
+ }
+ const id=current.operations.active.id;
+ const returned=extractOperation(current,id);
+ assert.ok(returned.ok,returned.reason);
+ assert.equal(returned.rewards.fossils,2);
+ assert.equal(returned.save.regionalResearch.records[biomes[0].id].points,1);
+ assert.equal(extractOperation(returned.save,id).ok,false);
+});

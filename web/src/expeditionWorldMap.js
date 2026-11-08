@@ -22,3 +22,12 @@ export function expeditionMapRegions(save,tierIndex){
   };
  });
 }
+
+export function expeditionLandmarks(region,hunts,fossilSites){
+ if(!region.unlocked)return [];
+ const landmarks=[{id:'trail',name:region.biome.name+' Survey Camp',clue:'Old trail markers point to a field camp.',at:10,view:'operations',target:{operationType:'camp-expedition'}}];
+ if(fossilSites.length)landmarks.push({id:'fossil',name:region.biome.name+' Fossil Bed',clue:'Fragments are visible in a nearby outcrop.',at:25,view:'archive',target:{speciesId:fossilSites[0]}});
+ else landmarks.push({id:'fossil',name:region.biome.name+' Fossil Bed',clue:'Clear 25 stages and qualify for a local targeted fossil recovery.',at:25,view:'archive',requiresTarget:true});
+ if(hunts.length)landmarks.push({id:'hunt',name:hunts[0].name+' Trail',clue:'Tracks lead away from the region’s final encounter.',at:50,view:'ancients',target:{huntId:hunts[0].id}});
+ return landmarks.map(landmark=>({...landmark,discovered:region.cleared>=landmark.at&&!landmark.requiresTarget}));
+}

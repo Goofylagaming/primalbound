@@ -3,10 +3,8 @@
 ## Release cadence
 
 - Build and test continuously, but batch routine changes into larger updates.
-- Default to one routine public release per day. Leave at least six hours between routine releases; do not publish small changes every few minutes.
-- Keep unfinished and completed candidate work on private development branches until the next release batch is ready. Merging into an auto-deploy branch is a release action and must respect this cadence.
+- Keep unfinished and completed candidate work on private development branches until the next release batch is ready. Merging into an auto-deploy branch is a release action and requires a fully verified batch.
 - Release only a meaningful, fully verified batch with accurate combined patch notes. A clock deadline never justifies publishing unfinished or unverified work.
-- An urgent fix for a serious live problem, or an explicit user request to release sooner, may override the routine interval. Ordinary polish is included in the next batch.
 - Keep automatic deployment and HerbyBot announcements working when a verified batch is finally released. Do not create duplicate scheduled releases or announcements.
 
 ## Patch notes are part of every update

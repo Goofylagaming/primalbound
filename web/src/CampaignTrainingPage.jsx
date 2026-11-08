@@ -12,11 +12,11 @@ const percent=n=>`${Math.max(0,Math.min(100,n)).toFixed(1)}%`;
 function Meter({value,label,enemy=false}){
  return <div className={'tg-meter'+(enemy?' enemy':'')} role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value)}><span style={{width:Math.max(0,Math.min(100,value))+'%'}}/></div>;
 }
-export default function CampaignTrainingPage({save,initialStage,initialTrialId,onInspect,onNavigate}){
+export default function CampaignTrainingPage({save,initialStage,initialTrialId,initialPackId,onInspect,onNavigate}){
  const initialTrial=PRIME_TRIALS.find(trial=>trial.id===initialTrialId)||null;
  const [trialId,setTrialId]=useState(initialTrial?.id||null);
  const [stage,setStage]=useState(()=>initialTrial?.sourceStage||(trainingEncounter(initialStage)?initialStage:trainingShortcuts(save).frontier));
- const [draft,setDraft]=useState(String(stage)),[packId,setPackId]=useState('current');
+ const [draft,setDraft]=useState(String(stage)),[packId,setPackId]=useState(initialPackId||'current');
  const [workspace,setWorkspace]=useState('setup'),resultsRef=useRef(null),replayRef=useRef(null);
  const [result,setResult]=useState(null),[progress,setProgress]=useState(null),[error,setError]=useState('');
  const [reportId,setReportId]=useState('current'),[round,setRound]=useState(0),[playing,setPlaying]=useState(false);

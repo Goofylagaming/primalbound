@@ -4,6 +4,7 @@
     "Expedition Profile shows campaign progress, favourites, ranked species, Trophy Hall displays and your current formation.",
     "Generate or preview a pack share code with species, formation, talents, behaviours, gear templates and Prime mastery.",
     "Review and apply a shared formation using available companions you already own. Your gear and training stay in place.",
+    "Training Grounds can compare your pack against a shared build in the same 20 practice fights per pack.",
     "Hatchery family trees show clickable relatives and let you search companions or filter by generation.",
     "Compare selected parents side by side and see the odds, stat effects and bonus ranges for possible inherited mutations.",
     "Save a Breeding Project to track a target species and gene pair, matching hatchlings, and the selected pair’s chance per egg.",
@@ -25,5 +26,5 @@
     "Guardian Outbreak ends in a Guardian fight. Clear all three nodes and extract for a one-time 500 Bones bonus per campaign.",
     "Outpost Journey and Weekly records load when you open Rewards & Records, keeping the initial download smaller."
   ],
-  "gameplay_manifest_sha256": "c6002df0dbe299b909be27fe54e2217d84eb0a88dc67dec4d6872f91e2d1a06d"
+  "gameplay_manifest_sha256": "a61c42af183cecf015373736020cb5808330b5b9e961cb3fae27a546f27f3d46"
 }

@@ -2,6 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newSave} from '../src/game.js';
 import {packShareCode,packShareSnapshot,readPackShareCode,reviewSharedFormation,applySharedFormation} from '../src/packShare.js';
+import {prepareSharedTraining,runTraining} from '../src/trainingGrounds.js';
+
+test('shared training compares both formations without changing the save',async()=>{
+ const source=newSave(0),target=newSave(0);
+ source.formation=['tri','raptor','rex'];
+ source.dinos.find(dino=>dino.id==='tri').talents.ferocity=3;
+ const before=JSON.stringify(target);
+ const plan=prepareSharedTraining(target,1,packShareCode(source));
+ assert.ok(plan.ok,plan.reason);
+ assert.deepEqual(plan.packs.map(pack=>pack.id),['current','shared']);
+ assert.equal(plan.packs[1].initial.units[0].id,'tri');
+ const report=await runTraining(plan,{yieldControl:async()=>{}});
+ assert.deepEqual(report.reports.map(entry=>entry.trials),[20,20]);
+ assert.equal(JSON.stringify(target),before);
+});
 
 test('reviewed formation maps owned companions and leaves all gear and talents in place',()=>{
  const source=newSave(0),target=newSave(0);

@@ -5,6 +5,9 @@ import {bossDifficultyFor,bossMechanicFor} from './encounterMilestones.js';
 import {formationOrder,normalizePackPresets} from './packPresets.js';
 import {missionAwayIds} from './missionState.js';
 import {PRIME_TRIALS,primeTrialBoard,primeTrialEncounter} from './primeTrials.js';
+import {readPackShareCode,reviewSharedFormation} from './packShare.js';
+import {EQUIPMENT_SLOTS} from './equipmentCatalog.js';
+import {ranksToTalents} from './talentState.js';
 
 export const TRAINING_TRIALS=20;
 export const TRAINING_ROUND_CAP=120;
@@ -62,6 +65,31 @@ export function prepareTraining(save,stage,selection='current',trialId=null){
  const trialLocked=trialId?!primeTrialBoard(save,Date.now(),encounters.length).find(item=>item.id===trialId)?.unlocked:false;
  return {ok:true,stage,trialId:trialId||null,encounter:copy(encounter),locked:trialId?trialLocked:stage>save.stage,fingerprint:trainingStateKey(save),packs,skipped,
   trials:TRAINING_TRIALS,maxRounds:TRAINING_ROUND_CAP};
+}
+
+export function prepareSharedTraining(save,stage,code,trialId=null){
+ const plan=prepareTraining(save,stage,'current',trialId);
+ if(!plan.ok)return plan;
+ const review=reviewSharedFormation(save,code);
+ if(!review.ok)return review;
+ const shared=readPackShareCode(code);
+ const inventory={items:[],equipped:{}};
+ const party=review.members.map((id,index)=>{
+  const member=shared.members[index];
+  inventory.equipped[id]={};
+  member.gear.forEach((baseId,slot)=>{
+   if(!baseId)return;
+   const uid='practice-'+index+'-'+slot;
+   inventory.items.push({uid,baseId,level:1});
+   inventory.equipped[id][EQUIPMENT_SLOTS[slot].id]=uid;
+  });
+  return {...save.dinos.find(dino=>dino.id===id),behaviour:member.behaviour,talents:ranksToTalents(member.talents)};
+ });
+ try{
+  const initial=copy(createBattle(plan.encounter,party,{...save,inventory,primeTrials:{...save.primeTrials,activeMastery:shared.mastery}}));
+  if(!validInitial(initial))throw Error('Invalid battle statistics');
+  return {...plan,packs:[...plan.packs,{id:'shared',name:'Shared pack',members:review.members,initial}]};
+ }catch{return {ok:false,reason:'A shared behaviour is incompatible with your matched companions. Try another build.'};}
 }
 /** Repeatable samples use the same seed schedule for every pack, not live battle RNG. */
 export function trainingRandom(seed){

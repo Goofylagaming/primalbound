@@ -5,7 +5,7 @@ import {biomes,encounters,money} from './game.js';
 import PackPreview from './TrainingPackPreview.jsx';
 import PracticeWorkspaceNav from './PracticeWorkspaceNav.jsx';
 import {setsForBoss} from './equipmentSets.js';
-import {TRAINING_TRIALS,TRAINING_ROUND_CAP,trainingEncounter,trainingPacks,trainingStateKey,trainingShortcuts,prepareTraining,runTraining,trainingMechanics} from './trainingGrounds.js';
+import {TRAINING_TRIALS,TRAINING_ROUND_CAP,trainingEncounter,trainingPacks,trainingStateKey,trainingShortcuts,prepareTraining,prepareSharedTraining,runTraining,trainingMechanics} from './trainingGrounds.js';
 import {PRIME_TRIALS,primeTrialBoard,primeTrialEncounter} from './primeTrials.js';
 import './trainingGrounds.css';
 const percent=n=>`${Math.max(0,Math.min(100,n)).toFixed(1)}%`;
@@ -50,9 +50,10 @@ export default function CampaignTrainingPage({save,initialStage,initialTrialId,o
   if(trial){setStage(trial.sourceStage);setDraft(String(trial.sourceStage));}
   setError('');
  }
+ const [sharedCode,setSharedCode]=useState('');
  async function start(compare=false){
   request.current?.abort();const controller=new AbortController();request.current=controller;
-  const plan=prepareTraining(save,stage,compare?'all':packId,trialId);
+  const plan=compare==='shared'?prepareSharedTraining(save,stage,sharedCode,trialId):prepareTraining(save,stage,compare?'all':packId,trialId);
   if(!plan.ok){setError(plan.reason);return;}
   setResult(null);setError('');setPlaying(false);setRound(0);setProgress({done:0,total:plan.packs.length*TRAINING_TRIALS,pack:plan.packs[0].name});
   try{
@@ -82,6 +83,9 @@ export default function CampaignTrainingPage({save,initialStage,initialTrialId,o
    <PackPreview pack={preview.ok?preview.packs[0]:null}/>
    {!preview.ok&&<p className="tg-warning">{preview.reason}</p>}
    <div className="tg-run-controls"><button className="tg-button primary" disabled={!!progress||!preview.ok} onClick={()=>start()}><Play size={16}/>Run 20 practice fights</button><button className="tg-button" disabled={!!progress||!packs.some(p=>p.available)} onClick={()=>start(true)}><Users size={16}/>Compare current + saved packs</button></div>
+   <label className="tg-pack-select">Shared pack code<textarea value={sharedCode} maxLength={2500} onChange={event=>setSharedCode(event.target.value)}/></label>
+   <button className="tg-button" disabled={!!progress||!sharedCode.trim()} onClick={()=>start('shared')}>Compare current + shared pack</button>
+   <p className="tg-note">Shared practice uses your matched companions’ growth and level-one copies of the shared gear templates.</p>
    <p className="tg-note">Twenty repeatable samples per pack, using the real campaign battle engine and the same seed schedule. Results are not guaranteed live win odds. Fights stop after {TRAINING_ROUND_CAP} rounds; unfinished fights are not counted as wins.</p>
    <button className="tg-link" onClick={()=>onNavigate('equipment')}>Adjust equipment in the Armoury<ArrowUpRight size={14}/></button>
    {progress&&<div className="tg-progress" role="status"><strong>Testing {progress.pack} · {progress.done}/{progress.total}</strong><Meter value={progress.done/progress.total*100} label="Practice samples completed"/><button className="tg-button" onClick={cancel}><X size={14}/>Cancel practice</button></div>}

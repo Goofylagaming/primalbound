@@ -1,7 +1,76 @@
 # Primalbound Web — Complete Player Guide
 
-**Latest verified Web Preview: W50 (`da4a7c159cfe7241cd2361290a39bf1cea758668`, successfully LIVE on Render 9 November 2026, 07:14 AEST; Web save format 30).** The W50 deployment passed **1,063 gameplay tests** and attached the 28 ordered W50 notes matching the compiled gameplay-asset manifest SHA-256 `d783b3a4a148d5472eaeed1cf30e972fb4b6b64f9c79e99732b9750e98b62279`. W44–W49 describe mechanics included in the W50 batch, **not separately asserted LIVE releases**. The foundational chapters were originally audited through W22.3C; verified version-specific how-to instructions and save notes below now extend through W50. This is **Web only**: no World/Desktop save import, cross-platform migration, or account merge.
+**Latest verified LIVE Web Preview: W60 — Beyond the Rift**, deployed on **9 November 2026, 08:25 AEST** (8 November 2026, 22:25 UTC), commit [`73db44a`](https://github.com/Goofylagaming/primalbound/blob/73db44a88f5473c5914a1ed305f383e982cdfdc9/web/update-notes.json). Render build passed **1,074 tests with zero failures**, generated `dist/build-manifest.json`, and attached all **16 ordered W60 gameplay notes** matching the pinned [release archive](https://primalboundgame.com/web/patch-notes/) and gameplay manifest SHA-256 `1abcdee097891076375d07610bd4e69d0d9185b7e917f31baf356ca2ba8db58d`. The exact deployed [save-version source](https://github.com/Goofylagaming/primalbound/blob/73db44a88f5473c5914a1ed305f383e982cdfdc9/web/src/saveVersion.js) confirms **Web save format 30**. **W51–W59 were bundled into the verified W60 release**, not independently asserted LIVE releases. Older Web notes and all W27.1–W50 instructions below remain in force. This is the **browser dinosaur-pack game only**; World/Desktop uses distinct controls, saves, and release milestones.
 
+## Web W51–W60: Beyond the Rift (bundled in verified W60)
+
+These feature increments are documented individually because they change how you play, but only their combined **W60** build has been independently verified LIVE. Start with the activity listed for each feature; opening a preview does not itself claim rewards, spend resources, or merge campaigns.
+
+### W51 — Rift Route Choices
+
+Open Ancient Rift and read the outcome on each route button before choosing. Battle, Elite and Guardian routes hold the shown Bones on victory. Rest restores your pack. Fossil routes hold 60 Bones plus 5 per depth, up to 180, without a fight. Event routes grant the shown Fury, Ward or Renewal perk without a fight. Fossil and Event routes leave current Health as it is.
+
+### W52 — Rift Guardian Encounters
+
+Every fifth Rift depth is a Guardian fight. The route preview identifies the upcoming Guardian, its signature and its Bleed or Poison affinity. Faultkeeper uses Faultline, Sunderer uses Sunder Break, and Packbreaker uses Packbreaker Cleave.
+
+The result keeps the most recent warning and signature strike, including damage to your companions, plus the number of signature strikes recorded. A fight that ends early may have no signature strike.
+
+### W53 — World Map Discoveries
+
+Open **Expedition → World Map**, select a tier and region, then check Landmark discoveries. Clear 10 stages in the selected region to reveal its Survey Camp and open local Operations. At 25 clears, the Fossil Bed opens the record of an eligible local fossil target. You need a known local species and the usual targeted recovery requirements. Regions with an Ancient Hunt reveal its trail after all 50 stages are cleared.
+
+The map tracks each tier separately from your saved campaign progress. Opening a landmark takes you to its activity review without starting a fight or spending supplies.
+
+### W54 — Regional Expeditions
+
+Select a revealed **Survey Camp** on the World Map to open its local Survey Camp Expedition. The route requires Logistics I and ten campaign clears in that region. You can also select it from the Operation type menu.
+
+Review the crew, supply cost and cargo before dispatch. Clear two local encounters and extract to collect Bones and fossils and earn one regional standing point. A partial extraction pays only its cleared cargo.
+
+### W55 — Hatchling Development
+
+Before breeding, check the Hatchery outcome preview for the hatchling Attack schedule. Bred companions earn +2% innate Attack every 10% natural Growth, plus another +5% at 75% and +5% at 100%. The total caps at +30% and applies before flat gear Attack. Prime Growth does not raise this cap.
+
+Open an individual companion record in Sanctuary to see its earned hatchling bonus. Existing hatchlings qualify based on their saved natural Growth.
+
+### W56 — Sanctuary Training Projects
+
+Open an individual companion record in Sanctuary. Set a natural Growth target and the number of gear slots you want to fill. Save the training project to track both targets. Saving another project replaces the previous one.
+
+Choose **Practise with this companion** to open Campaign and Prime Trial practice with that individual selected as a solo practice pack. Retired or away companions cannot practise. Training Grounds practice leaves the live pack, equipment and campaign progress intact.
+
+### W57 — Gear Sets and Upgrade Paths
+
+Open Armoury → Set Field Guide and choose a companion and reward tier. Expand **Piece sources and upgrade paths** to see each slot, the tier clear requirement and a level-one fitting preview, including equipment stat changes and set effects. The source list shows the Mutant Guardians that can drop the set.
+
+When you have an identical, unlocked and unequipped level-one spare, choose **Review upgrade with spare**. Confirm to consume that copy and pay the usual Bones in place of the Stone requirement. The target gains one gear level.
+
+### W58 — Auto Journey Loadout Rules
+
+In Expedition → Journey, set your Guardian, tier, stamina, gear storage and remaining pack Health stops. The Health stop checks the pack after a victory and pauses before the next automatic fight when remaining Health is at or below the threshold. Zero disables it.
+
+Save Journey loadout captures the current formation, Auto Advance setting, mode and those stops. Apply it to restore them when the saved companions are available.
+
+Prepare **Offline Journey** with Auto Advance enabled. Return and choose **Resolve offline fights** after one minute. The run attempts one frontier fight per elapsed minute, up to 20, and uses the live stop rules between fights. Changes to the frontier, pack setup or rules require cancelling and preparing again.
+
+### W59 — Expedition Chronicle
+
+Open the Journal overview or Expedition Profile to see your discovered landmarks, campaign Guardian clears and best settled Ancient Rift depth. The standout companion is the owned companion with the most recorded Guardian battles.
+
+In Expedition Profile, tick the achievements you want to include in a shareable text card and copy its contents. Nothing is included until you select it. Selecting the standout companion includes its display name.
+
+### W60 — Beyond the Rift
+
+Start with **Expedition → World Map** to follow regional clues to Survey Camps, Fossil Beds and Ancient Hunt trails. Track discoveries and Guardian clears in the Journal or Expedition Profile. After Stage 10,000, open **Ancient Rift** and review each branch and upcoming Guardian before choosing.
+
+Existing campaigns retain their progression and equipment. If you prepare an Offline Journey and return after a contract period ends, its victories still advance your campaign. The daily and weekly objectives only count fights completed within their own periods.
+
+### W51–W60 — Web save and account compatibility
+
+The successfully deployed W60 source still sets `SAVE_FORMAT_VERSION=30`; **W51–W60 introduce no new integer Web save-format migration** beyond W50. Keep independent **Device** and **Account** campaigns distinct; there is no automatic account merge or Web↔World migration. Older supported saves are validated before loading; a future-format save is rejected rather than downgraded. The existing format-backup mechanism preserves original pre-update device bytes on the first write after a supported format upgrade. Before importing or switching accounts, use the in-game export/recovery controls and retain a JSON backup and a verified cloud revision where applicable. W60's Offline Journey can progress the campaign, but only fights actually completed during the current daily/weekly contract window count toward that contract. Existing pack equipment, unlocks, Guardians, operations, fossils, hatchlings, and Rift progress remain tied to their correct Web campaign; the newly documented features do not imply invented retroactive rewards.
+
+---
 
 ## Newer Web Preview features: W44–W50 (bundled in W50)
 

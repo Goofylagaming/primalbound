@@ -4,6 +4,18 @@ import {newSave,restore} from '../src/game.js';
 import {ACTIVITIES,SKILLS,SKILL_CAP,OFFLINE_CAP_MS,freshCampSkills,normalizeCampSkills,skillProgress,masteryProgress,gatheringPreview,collectGathering,selectGatheringActivity,xpForLevel} from '../src/campSkills.js';
 const now=Date.UTC(2026,9,21,10),minute=60000;
 const fresh=()=>newSave(now);
+test('Supply Weekend doubles only cycles completed inside the event, even when collected later',()=>{
+ const end=Date.parse('2026-12-06T14:00:00Z');
+ const save=newSave(end-2*minute);
+ const full=collectGathering(save,end+minute);
+ assert.equal(full.preview.cycles,3);
+ assert.equal(full.preview.reward.bones,40);
+ assert.equal(full.preview.xp,30);
+ const early=collectGathering(save,end-minute);
+ const later=collectGathering(early.save,end+minute);
+ assert.equal(later.save.bones,full.save.bones);
+ assert.deepEqual(later.save.campSkills,full.save.campSkills);
+});
 test('four skills and nine real locations have bounded unlocks and valid outputs',()=>{
  assert.equal(SKILLS.length,4);assert.equal(ACTIVITIES.length,9);
  assert.equal(new Set(ACTIVITIES.map(a=>a.id)).size,9);

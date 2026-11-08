@@ -2,7 +2,9 @@
   "title": "Living Events — W44",
   "notes": [
     "Open the Expedition Event Calendar to see the active and upcoming weekend events in AEST.",
-    "Sanctuary Missions dispatched during Supply Weekend earn double supplies, even when collected after the event ends."
+    "Sanctuary Missions dispatched during Supply Weekend earn double supplies, even when collected after the event ends.",
+    "Gathering cycles that finish during Supply Weekend yield double resources, including offline work within the eight-hour limit.",
+    "Outpost Journey and Weekly records load when you open Rewards & Records, keeping the initial download smaller."
   ],
-  "gameplay_manifest_sha256": "fb1ab8269bdf03882ca37cc6b51a3acf16bc986e290e4009f6de05a77538bf3c"
+  "gameplay_manifest_sha256": "5b4233fe4d0077cfd6134a391ca5ec8ad1f108ae47f86297dc0110e625194c23"
 }

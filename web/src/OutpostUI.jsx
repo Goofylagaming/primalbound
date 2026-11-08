@@ -1,7 +1,6 @@
 import {facilityTotal} from "./facilityState.js";
 import {workshopSummary,loadWorkshopGoalSummary} from "./workshopSummary.js";
 import {missionSummary} from "./missionState.js";
-import {JourneySummary} from "./OutpostSummaries.jsx";
 import {journeyView} from "./journey.js";
 import React, {lazy, Suspense, useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {LayoutDashboard,Compass,Pickaxe,Castle,Swords,PawPrint,Sprout,Shield,Egg,Star,Dna,FlaskConical,Flame,BookOpen,Menu,X,ChevronRight,ArrowUpRight,ArrowRight,Coins,Zap,Leaf,Mountain,Clock3,Trophy,Check,Backpack,Cloud,CloudOff,MapPin,CalendarDays,Target,Hammer,Gift} from 'lucide-react';
@@ -12,7 +11,6 @@ import {AccountButton} from './AccountButton.jsx';
 import {cloudStatus} from './cloudStatus.js';
 import {OUTPOST_NAV, outpostView, formatWait} from './outpostView.js';
 import {weeklyView} from "./weeklyContracts.js";
-import {WeeklySummary} from "./OutpostSummaries.jsx";
 import {loginRewardView} from "./dailyLogin.js";
 import './outpostWorkspace.css';
 import SpeciesArtwork from './SpeciesArtwork.jsx';
@@ -29,6 +27,8 @@ function CreatureImage({dino}) {
  return <div className="op-creature-image">{creatureArtworkSources(id,art)&&!failed?<SpeciesArtwork id={id} name={s?.species||'Dinosaur'} onError={()=>setFailed(true)}/>:<PawPrint size={38} aria-label={s?.species||'Dinosaur'}/>}</div>;
 }
 const CraftingGoalSummary=lazy(loadWorkshopGoalSummary);
+const JourneySummary=lazy(()=>import("./OutpostSummaries.jsx").then(module=>({default:module.JourneySummary})));
+const WeeklySummary=lazy(()=>import("./OutpostSummaries.jsx").then(module=>({default:module.WeeklySummary})));
 export function OutpostSidebar({tab,save,now,open,onClose,onNavigate}) {
  const panel=useRef(null),view=outpostView(save,now);
  useEffect(()=>{
@@ -121,8 +121,8 @@ export function OutpostOverview({save,now,cloud,party,packPower,onNavigate,onCon
     <section hidden={workspace!=='services'} className="op-panel op-outpost-status"><PanelTitle Icon={BookOpen} title="Around the outpost"/><button onClick={()=>onNavigate('facilities')}><Mountain size={19}/><span><strong>Outpost facilities</strong><small>{facilityTotal(save)} / 9 upgrades · storage, crafting &amp; incubation</small></span><ChevronRight size={15}/></button><button onClick={()=>onNavigate('camp')}><Hammer size={19}/><span><strong>Homestead & Workshop</strong><small>{workshopStatus}</small></span><ChevronRight size={15}/></button><button onClick={()=>onNavigate('roster:missions')}><Compass size={19}/><span><strong>Sanctuary Missions</strong><small>{missionSummary(save,now).ready.length?missionSummary(save,now).ready.length+" team(s) ready to collect":missionSummary(save,now).jobs.length+" team(s) away · send reserve companions"}</small></span><ChevronRight size={15}/></button><button onClick={()=>onNavigate('hatchery')}><Egg size={19}/><span><strong>Hatchery</strong><small>{v.readyEggs?`${v.readyEggs} ready to hatch`:v.eggs?`Next hatch in ${formatWait(v.nextEgg)}`:'No eggs incubating'}</small></span><ChevronRight size={15}/></button><button onClick={()=>onNavigate('equipment')}><Shield size={19}/><span><strong>Armoury</strong><small>{v.gearCount} / {v.gearCap} gear slots · break down extras</small></span><ChevronRight size={15}/></button><button onClick={()=>onNavigate('legacy')}><BookOpen size={19}/><span><strong>Legacy &amp; save tools</strong><small>{money(v.cleared)} stages cleared · {money(save.wins)} wins</small></span><ChevronRight size={15}/></button></section>
    </div>
   </div>
-  <div hidden={workspace!=='rewards'} className="op-overview-records"><JourneySummary save={save} onOpen={()=>onNavigate("milestones")}/>
-  <WeeklySummary save={save} now={now} onOpen={()=>onNavigate("contracts")}/></div>
+  {workspace==='rewards'&&<Suspense fallback={<p role="status">Loading records…</p>}><div className="op-overview-records"><JourneySummary save={save} onOpen={()=>onNavigate("milestones")}/>
+  <WeeklySummary save={save} now={now} onOpen={()=>onNavigate("contracts")}/></div></Suspense>}
   <footer className="op-overview-footer"><span>{biomes.length} biomes <i>·</i> {money(encounters.length)} encounters <i>·</i> {species.length} species</span><button className={'op-text-button'+(cloud.sync==='error'?' op-save-error':'')} onClick={()=>cloud.availability==='available'?cloud.setOpen(true):onNavigate('legacy')} title={cloud.connected?sync.detail:'Save tools and backups'}>{cloud.connected&&cloud.sync==='saved'?<Cloud size={14}/>:<CloudOff size={14}/>} {cloudLabel}</button></footer>
  </div>;
 }

@@ -62,7 +62,8 @@ export function gatheringPreview(save,now=Date.now()){
  if(!Number.isSafeInteger(now)||now<0)throw new TypeError('Invalid gathering timestamp.');
  const {state,activity}=activeGathering(save),current={...state.skills[activity.skill]};
  const stamp=Number.isSafeInteger(save.idle?.last)&&save.idle.last>=0?save.idle.last:now;
- const elapsed=Math.max(0,now-stamp),worked=Math.min(OFFLINE_CAP_MS,elapsed)+(state.partial[activity.id]||0);
+ const partial=state.partial[activity.id]||0;
+ const elapsed=Math.max(0,now-stamp),worked=Math.min(OFFLINE_CAP_MS,elapsed)+partial;
  const cycles=Math.floor(worked/activity.ms),remainder=worked%activity.ms,fromLevel=skillProgress(current).level;
  let amount=0;
  // Bounded at 480 cycles. Applying mastery per action makes one long claim
@@ -70,7 +71,7 @@ export function gatheringPreview(save,now=Date.now()){
  for(let i=0;i<cycles;i++){
   const rank=masteryProgress(current).rank;
   const units=activity.amount*(10+rank)+current.carry;
-  amount+=Math.floor(units/10);current.carry=units%10;
+  amount+=Math.floor(units/10)*(isSupplyWeekend(stamp+(i+1)*activity.ms-partial)?2:1);current.carry=units%10;
   current.actions=Math.min(MAX_ACTIONS,current.actions+1);
   current.xp=Math.min(xpForLevel(SKILL_CAP),current.xp+activity.xp);
  }
@@ -81,3 +82,4 @@ export function gatheringPreview(save,now=Date.now()){
   nextMs:elapsed>=OFFLINE_CAP_MS?0:activity.ms-remainder};
 }
 export {collectGathering, selectGatheringActivity} from './gatheringActions.js';
+import {isSupplyWeekend} from './eventWeekend.js';

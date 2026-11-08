@@ -3,7 +3,7 @@
 **Latest verified Web Preview: W50 (`da4a7c159cfe7241cd2361290a39bf1cea758668`, successfully LIVE on Render 9 November 2026, 07:14 AEST; Web save format 30).** The W50 deployment passed **1,063 gameplay tests** and attached the 28 ordered W50 notes matching the compiled gameplay-asset manifest SHA-256 `d783b3a4a148d5472eaeed1cf30e972fb4b6b64f9c79e99732b9750e98b62279`. W44–W49 describe mechanics included in the W50 batch, **not separately asserted LIVE releases**. The foundational chapters were originally audited through W22.3C; verified version-specific how-to instructions and save notes below now extend through W50. This is **Web only**: no World/Desktop save import, cross-platform migration, or account merge.
 
 
-## Newest Web Preview gameplay: W44–W50, shipped together in verified W50
+## Newer Web Preview features: W44–W50 (bundled in W50)
 
 **Release verification:** The latest successful Render deployment on the Web Preview service used [commit `da4a7c1`](https://github.com/Goofylagaming/primalbound/blob/da4a7c159cfe7241cd2361290a39bf1cea758668/web/update-notes.json), completed on **9 November 2026 at 07:14 AEST** (8 November 21:14 UTC). Its build passed **1,063 tests with zero failures**, generated `dist/build-manifest.json`, and attached the reviewed **28-note W50 gameplay manifest** after a SHA-256 equality check. The historical release archive retains W27.1 through W43 and the earlier full guide below. W44–W49 here are feature increments **bundled in W50**, not unverified standalone deployments. These instructions apply to **Primalbound Web**, never to the separate Godot World/Desktop game.
 

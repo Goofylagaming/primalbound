@@ -3,6 +3,18 @@ import assert from 'node:assert/strict';
 import {newSave,restore} from '../src/game.js';
 import {assignHabitat,habitatReserves} from '../src/sanctuaryHabitats.js';
 
+test('three available residents permanently unlock a habitat decoration',()=>{
+ let save=newSave(0);
+ save.active=['raptor'];
+ save.dinos.find(dino=>dino.id==='dilo').owned=true;
+ for(const id of ['rex','tri','dilo'])save=assignHabitat(save,id,'Wetlands').save;
+ assert.deepEqual(save.habitatDecorations,['Wetlands']);
+ save=assignHabitat(save,'rex','').save;
+ const loaded=restore(JSON.parse(JSON.stringify(save)),0);
+ assert.deepEqual(loaded.habitatDecorations,['Wetlands']);
+ assert.equal(loaded.sanctuaryHabitats.rex,undefined);
+});
+
 test('habitats keep reserve assignments on reload and hide deployed or retired residents',()=>{
  const save=newSave(0);
  save.active=['tri'];

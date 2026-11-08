@@ -1,8 +1,9 @@
 import React,{useState} from 'react';
-import {HABITATS,habitatReserves} from './sanctuaryHabitats.js';
+import {HABITATS,HABITAT_DECORATIONS,HABITAT_DECORATION_RESIDENTS,habitatReserves} from './sanctuaryHabitats.js';
 import {speciesForDino} from './game.js';
 import {companionFavourites} from './companionShortlist.js';
 import {isPrimeActive} from './growth.js';
+import './sanctuaryHabitats.css';
 
 export default function SanctuaryHabitats({save,blocked,onAssign,onFamily}){
  const [habitat,setHabitat]=useState('');
@@ -11,6 +12,7 @@ export default function SanctuaryHabitats({save,blocked,onAssign,onFamily}){
  const assignments=save.sanctuaryHabitats??{};
  const reserves=habitatReserves(save).sort((a,b)=>Number(favourites.has(b.id))-Number(favourites.has(a.id)));
  const residents=reserves.filter(dino=>(assignments[dino.id]??'')===habitat);
+ const decorated=save.habitatDecorations?.includes(habitat);
  return <section className="panel" aria-labelledby="habitats-title">
   <h2 id="habitats-title">Sanctuary Habitats</h2>
   <p>Place reserve companions in habitats. Assignments stay saved when companions deploy, travel or retire. They return to the habitat when available again.</p>
@@ -19,6 +21,10 @@ export default function SanctuaryHabitats({save,blocked,onAssign,onFamily}){
     {group||'Unassigned'} · {reserves.filter(dino=>(assignments[dino.id]??'')===group).length}
    </button>)}</nav>
   <p role="status">{message}</p>
+  {habitat&&<div className="habitat-decoration" data-habitat={habitat} data-unlocked={Boolean(decorated)}>
+   <strong>{decorated?'✦ ':''}{HABITAT_DECORATIONS[habitat]}</strong>
+   <p>{decorated?'Decoration unlocked':`${residents.length}/${HABITAT_DECORATION_RESIDENTS} reserve residents to unlock this decoration`}</p>
+  </div>}
   {!residents.length&&<p>No available companions in this group.</p>}
   <ul>{residents.map(dino=>{
    const species=speciesForDino(dino),name=dino.name||species.name;

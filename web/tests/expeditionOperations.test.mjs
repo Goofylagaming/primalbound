@@ -6,6 +6,24 @@ import {dispatchOperation,extractOperation,freshResearchArchive,normalizeOperati
 
 const context={biomes,encounters};
 const crew=save=>save.active.slice(0,2);
+test("weekend Operations enforce the dispatch window and preserve frozen runs after expiry",()=>{
+ const save=newSave(),day=86400000,epoch=Date.UTC(2026,10,6,14);
+ for(const [modifierId,week,type] of [["regional-invasion",2,"hunt"],["special-operation",5,"escort"]]){
+  const start=epoch+week*7*day,end=start+2*day;
+  const config={modifierId,biomeId:biomes[0].id,crew:crew(save)};
+  assert.equal(operationReview(save,config,{...context,now:start-1}).ok,false);
+  const plan=operationReview(save,config,{...context,now:start});
+  assert.ok(plan.ok,plan.reason);
+  assert.equal(plan.review.type.id,type);
+  assert.equal(dispatchOperation(save,plan,end).ok,false);
+  assert.equal(dispatchOperation(save,plan,start+42*day).ok,false);
+  const sent=dispatchOperation(save,plan,start);
+  assert.ok(sent.ok,sent.reason);
+  const reloaded=restore(JSON.parse(JSON.stringify(sent.save)),end);
+  assert.equal(reloaded.operations.active.modifierId,modifierId);
+  assert.ok(startOperationNode(reloaded,sent.save.operations.active.id).ok);
+ }
+});
 function review(save,overrides={}){return operationReview(save,{typeId:"survey",biomeId:biomes[0].id,modifierId:"none",supply:"none",crew:crew(save),...overrides},context);}
 
 test("schema 10 migration adds formation order without changing campaign progress",()=>{

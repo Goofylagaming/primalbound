@@ -1,4 +1,5 @@
 import {isFossilSpotlight} from './eventWeekend.js';
+import {EVENT_OPERATION_ROUTES,eventRouteStart} from './eventOperationRoutes.js';
 import {OPERATION_TYPES,OPERATION_MODIFIERS,RESEARCH_BRANCHES} from './operationPlanningCatalog.js';
 export {OPERATION_TYPES,OPERATION_MODIFIERS,RESEARCH_BRANCHES} from './operationPlanningCatalog.js';
 import {strongestPackBond} from './packBonds.js';
@@ -67,6 +68,9 @@ export function operationRareChance(save,{supply="none",typeId="survey",rareBonu
 }
 export function operationReview(save,config,{biomes,encounters,now}){
  const challenge=config.challengeId?challengeById(config.challengeId):null;
+ const eventRoute=EVENT_OPERATION_ROUTES.find(route=>route.id===config.modifierId);
+ const eventStartsAt=eventRoute?eventRouteStart(eventRoute,now):null;
+ if(eventRoute&&(challenge||eventStartsAt===null))return {ok:false,reason:"This event route is available only during its weekend and cannot be combined with a Challenge."};
  if(config.challengeId&&!challenge)return {ok:false,reason:"Choose a valid challenge expedition."};
  if(challenge&&save.stage<challenge.minStage)return {ok:false,reason:`${challenge.name} unlocks at stage ${challenge.minStage.toLocaleString("en-AU")}.`};
  const crew=eligibleDinos(save,config.crew);if(!crew.ok)return crew;
@@ -76,11 +80,11 @@ export function operationReview(save,config,{biomes,encounters,now}){
  if(challenge&&config.modifierId==="fossil-recovery")return {ok:false,reason:"Targeted fossil recovery cannot combine with Challenges."};
  const dig=config.modifierId==="fossil-recovery"?reviewFossilRecovery(save,config.fossilSpeciesId,config.biomeId):null;if(dig&&!dig.ok)return dig;
  const recovery=dig?.recovery||null;
- const type=OPERATION_TYPES.find(x=>x.id===(challenge?.typeId||opportunity?.typeId||(recovery?"recover":config.typeId)));if(!type)return {ok:false,reason:"Choose an operation type."};
+ const type=OPERATION_TYPES.find(x=>x.id===(challenge?.typeId||eventRoute?.typeId||opportunity?.typeId||(recovery?"recover":config.typeId)));if(!type)return {ok:false,reason:"Choose an operation type."};
  if(type.id==="deep-route"&&(save.researchArchive?.projects?.logistics||0)<1)return {ok:false,reason:"Logistics research level 1 unlocks Deep Routes."};
  const region=chooseBiome(config,biomes,encounters,save.stage);if(!region)return {ok:false,reason:"This region is beyond your cleared frontier."};
  if(challenge&&config.modifierId==="regional-weather")return {ok:false,reason:"Regional weather cannot be combined with a Challenge expedition."};
- const modifier=recovery?FOSSIL_RECOVERY_MODIFIER:opportunity?{id:"regional-opportunity",name:opportunity.name,power:opportunity.power,reward:opportunity.reward,rareBonus:opportunity.rareBonus,herbs:opportunity.herbs,stones:opportunity.stones}:!challenge&&config.modifierId==="regional-weather"?regionalModifier(save,region.biome.id):OPERATION_MODIFIERS.find(x=>x.id===(challenge?.modifierId||config.modifierId||"none"));if(!modifier)return {ok:false,reason:"Choose a route condition."};
+ const modifier=eventRoute||(recovery?FOSSIL_RECOVERY_MODIFIER:opportunity?{id:"regional-opportunity",name:opportunity.name,power:opportunity.power,reward:opportunity.reward,rareBonus:opportunity.rareBonus,herbs:opportunity.herbs,stones:opportunity.stones}:!challenge&&config.modifierId==="regional-weather"?regionalModifier(save,region.biome.id):OPERATION_MODIFIERS.find(x=>x.id===(challenge?.modifierId||config.modifierId||"none")));if(!modifier)return {ok:false,reason:"Choose a route condition."};
  if(modifier.id==="guardian-presence"&&(save.researchArchive?.projects?.["guardian-studies"]||0)<1)return {ok:false,reason:"Guardian Studies level 1 reveals this route condition."};
  if(modifier.id==="prime-territory"&&(save.researchArchive?.projects?.["ancient-studies"]||0)<2)return {ok:false,reason:"Ancient Studies level 2 reveals Prime Territory."};
  if(type.id==="ancient-trail"&&(save.researchArchive?.projects?.["ancient-studies"]||0)<1)return {ok:false,reason:"Ancient Studies level 1 unlocks Ancient Trails."};
@@ -93,7 +97,7 @@ export function operationReview(save,config,{biomes,encounters,now}){
  if(costs.herbs>(save.idle?.herbs||0)||costs.stones>(save.idle?.stones||0))return {ok:false,reason:"Collect the Herbs or Stone required by this route and kit."};
  const digest=loadoutDigest(save,config.crew),ruleError=challengeRuleError(challenge,crew.members,digest.snapshot);if(ruleError)return {ok:false,reason:ruleError};
  const packBond=challenge||modifier.id==='prime-territory'?null:strongestPackBond(save,config.crew);
- const challengeId=challenge?.id||null,token=(recovery?"dig-v1-":"")+(packBond?"bond-v1-":"")+hash(JSON.stringify({type:type.id,biome:region.biome.id,modifier:modifier.id,supply,crew:config.crew,challengeId,...(modifier.weather?{weather:modifier.weather}:{}),...(research?{researchBenefits:research}:{}),...(opportunity?{fieldOpportunity:opportunity}:{}),...(recovery?{fossilRecovery:recovery}:{}),...(packBond?{packBond}:{}),loadout:digest.token,stage:save.stage,herbs:save.idle?.herbs||0,stones:save.idle?.stones||0,nextId:save.operations?.nextId||1})).toString(36);
+ const challengeId=challenge?.id||null,token=(recovery?"dig-v1-":"")+(packBond?"bond-v1-":"")+hash(JSON.stringify({type:type.id,biome:region.biome.id,modifier:modifier.id,supply,crew:config.crew,challengeId,...(eventRoute?{eventStartsAt}:{}),...(modifier.weather?{weather:modifier.weather}:{}),...(research?{researchBenefits:research}:{}),...(opportunity?{fieldOpportunity:opportunity}:{}),...(recovery?{fossilRecovery:recovery}:{}),...(packBond?{packBond}:{}),loadout:digest.token,stage:save.stage,herbs:save.idle?.herbs||0,stones:save.idle?.stones||0,nextId:save.operations?.nextId||1})).toString(36);
  const fossilSpotlight=Boolean(recovery&&isFossilSpotlight(now));
  const rareChance=operationRareChance(save,{supply,typeId:type.id,rareBonus:(modifier.rareBonus||0)+(research?.rareBonus||0)+(packBond?.rareBonus||0)+(fossilSpotlight ? .10 : 0)});
  const count=type.nodes,seed=opportunity?fieldOpportunitySeed(opportunity.biomeId,opportunity.step):challenge?hash(`primalbound-challenge-v1:${challengeId}:${region.biome.id}:${save.stage}`):hash(token+":"+(save.operations?.nextId||1)),rewards=[];

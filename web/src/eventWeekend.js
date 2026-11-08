@@ -7,3 +7,8 @@ export function isSupplyWeekend(now){
  const elapsed=now-firstSaturday;
  return Math.floor(elapsed/(7*day))%rotationLength===supplyWeekendIndex&&elapsed%(7*day)<2*day;
 }
+
+export function isFossilSpotlight(now){
+ const elapsed=now-firstSaturday;
+ return elapsed>=0&&elapsed%(rotationLength*7*day)<2*day;
+}

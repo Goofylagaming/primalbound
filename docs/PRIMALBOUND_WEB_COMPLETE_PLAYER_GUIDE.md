@@ -1,10 +1,45 @@
 # Primalbound Web — Complete Player Guide
 
-**Latest verified Web Preview: W42 (`b4254da2a8fc229523c60751a60d05fc60c4ba74`, Render LIVE on 30 October 2026, 22:38 AEST).** The foundational gameplay chapters were originally audited through W22.3C; verified release-specific instructions and save migrations below extend coverage through W42. This is not a separate production game deploy or cross-platform save migration.
+**Latest verified Web Preview: W43 (`0331298fecaee1f2a35b71769021deaa3a3512b7`, Render LIVE on 8 November 2026, 22:08 AEST; Web save format 30).** The foundational gameplay chapters were originally audited through W22.3C; verified release-specific instructions and save migrations below extend coverage through W43. This is not a separate World/Desktop release, cross-platform save migration or account merge.
 
-## Newer Web Preview features: W27.1–W42
+## Newer Web Preview features: W27.1–W43
 
-**Earlier verified Web Preview W38.0** was LIVE on Render at deployed commit `cd879109f7be66d6d600a16d5ed01cecf16b1974` (27 October 2026, 19:09 AEST). The successful Render build ran **728 gameplay tests**, wrote `build-manifest.json` and attached exact-commit `web/update-notes.json` through the required `release-info.mjs` matching gameplay manifest SHA-256 `3b3a5cd8b470bed5f9aa9e7e4d804607f3b6c3092af76deb27df7f167df9b2bf`; source candidate notes also record 33 cloud tests. The merged batch included W37 companion features but **no separate LIVE W37 release**. These **Web-only** rules remain independent of World/Desktop. This section documents W27.1–W42 gameplay and save compatibility, not just patch notes.
+**Earlier verified Web Preview W38.0** was LIVE on Render at deployed commit `cd879109f7be66d6d600a16d5ed01cecf16b1974` (27 October 2026, 19:09 AEST). The successful Render build ran **728 gameplay tests**, wrote `build-manifest.json` and attached exact-commit `web/update-notes.json` through the required `release-info.mjs` matching gameplay manifest SHA-256 `3b3a5cd8b470bed5f9aa9e7e4d804607f3b6c3092af76deb27df7f167df9b2bf`; source candidate notes also record 33 cloud tests. The merged batch included W37 companion features but **no separate LIVE W37 release**. These **Web-only** rules remain independent of World/Desktop. This section documents W27.1–W43 gameplay and save compatibility, not just patch notes.
+
+### W43 — Combat, Auto Journey & Prime Ascent
+
+**Verified LIVE Web-only release.** Render deployed [W43 at commit `0331298fecaee1f2a35b71769021deaa3a3512b7`](https://github.com/Goofylagaming/primalbound/blob/0331298fecaee1f2a35b71769021deaa3a3512b7/web/update-notes.json) on **8 November 2026 at 22:08 AEST**. Its successful build ran **1,042 gameplay tests with zero failures**, generated `dist/build-manifest.json`, and attached **32 exact-deployed-commit gameplay notes** after the mandatory gameplay-manifest match (SHA-256 `22acae1c0670038f317aba2a969785147ec593591b65ceddd74e7774ea931726`). This is a **Web release only**. The preceding W42 instructions and W27.1–W31.2 history below remain in force except where W43 explicitly changes the flow.
+
+#### Read status damage, Guardian warnings and battle replays
+
+1. **Watch the enemy status panel in combat.** **Bleed** and **Poison** each inflict damage at the start of the following **three rounds**; they can coexist. Applying the *same* effect again refreshes its duration, rather than stacking extra copies. The enemy panel shows remaining rounds and the combat log records the ticks.
+2. **Use Armour Break to apply Vulnerable** for the next **two rounds**. While the timer lasts, the pack deals **15% more strike damage**; this is separate from existing Bleed or Poison ticks. Look for named Armour Break events in the log.
+3. **Check enemy affinities before relying on status damage.** **Iron Carapace** and **Frost Howl** enemies are weak to Poison and resist Bleed; **Venom Flood** enemies are weak to Bleed and resist Poison. A weakness increases matching status damage by **50%**, while a resistance halves it. These rules affect those status effects, not every ordinary strike.
+4. **Read Guardian warning countdowns rather than assuming a strike already happened.** Warnings appear ahead of a scheduled signature strike and continue to count down, even when the Guardian is stunned. The battle log identifies companions actually hit and their damage; skipped Stun attacks are explained. Results report the rounds fought and, depending on outcome, surviving companions or remaining enemy Health.
+5. **Replay safely in Training Grounds or dungeon practice.** New practice replays distinguish a warning for an *upcoming* signature attack from a recorded strike, including its round, affected companions and damage. Older replay records still display when detailed timing or targets were never saved. A replay does not retroactively change the campaign or award combat rewards.
+
+#### Configure and stop Auto Journey deliberately
+
+1. Open **Expedition → Journey settings** before enabling Auto Journey. Choose whether to **pause before a campaign Guardian** and/or **stop at the end of an Expedition Tier** so you can manually review the next fight or tier. Both Cautious and Continuous journeys still end on defeat.
+2. Set a **minimum stamina stop threshold**. Auto Journey stops when available stamina is **at or below** the chosen amount; use **0** to turn this rule off. Optionally stop when **gear storage reaches 90%**, including gear earned from the most recent win. Confirm the selected conditions before starting.
+3. With Auto Journey enabled, optionally turn on **Auto Equip after frontier victories**. It preserves active set bonuses and does **not** take equipment from another companion. **Auto Growth** can give participating companions **1% training after a frontier victory** only when the entire proposed Bones spend leaves the **Bones reserve you set** intact; no partial purchase bypasses that limit.
+4. If the next encounter cannot safely start (for example, a mutant Guardian requires additional gear slots), automation returns to **Continue Journey**. Clear the underlying obstacle and start the next encounter manually as needed; already-earned victories remain saved. Replaying a **cleared stage** does not start frontier automation.
+5. On a **previously cleared stage**, choose **Plan a sweep queue**. Schedule up to **five batches**, each **2×, 5× or 10×**, and review the **combined stamina quote** before confirming. If a batch is blocked, the entire queue is cancelled **without spending stamina or granting rewards**. Do not confuse repeat sweeps with fresh frontier progression.
+
+#### Review offline work without claiming anything automatically
+
+1. Open **Homestead → Offline activity** to review pending gathering, completed Workshop orders, eggs ready to hatch and Sanctuary Missions ready to collect. Use the linked activity to actually collect or hatch; being listed as ready is **not itself a claim**.
+2. When this browser has a recorded earlier visit, the report distinguishes work completed **between visits**. Inspect gathering cycles, earned skill XP, the **eight-hour gathering cap**, and Workshop batch counts **by recipe**. A missing earlier-visit record is not evidence that rewards were lost.
+3. New on-demand loading of gathering tools, Workshop or training actions reduces startup work; it does **not** change the existing prices, locks, queue rules or entitlement to rewards.
+
+#### Enter optional Prime Ascent and protect your rank records
+
+1. Complete **all five original Prime Frontier trophies**, then open **Prime Forge → Ascent**. It offers **15 optional challenges**: **Initiate, Veteran and Apex** for each of the five Frontier families. This is *after* Frontier, not a new campaign stage or a World/Desktop feature.
+2. Before free entry, review each companion's **identity, role, position, Attack and Health** in the formation preview. The chosen formation and encounter are **frozen** for that attempt. The entry screen flags gear on reserve companions and links to the **Armoury**, but equipment transfers remain **manual**.
+3. Progress the fight **round by round**. The attempt saves between rounds so you can resume or leave without erasing earlier trophies. **Veteran** introduces the family's mutation; **Apex** increases attack pressure and speeds up signature cycles. Warnings remain visible through Stun, so examine the next scheduled strike before continuing.
+4. The **first victory** at each rank earns its rank trophy. **Repeat victories** improve your **clear count, rounds and survivor records**, but grant **no additional currency or stat rewards**. Prime Growth's existing cap is unchanged; Ascent is not another Growth tier.
+
+**W43 save compatibility — Web format 30:** The deployed [`web/src/saveVersion.js`](https://github.com/Goofylagaming/primalbound/blob/0331298fecaee1f2a35b71769021deaa3a3512b7/web/src/saveVersion.js) sets `SAVE_FORMAT_VERSION=30` (up from W42's historical format **29**). Existing Web campaigns and prior trophies remain preserved; invalid Ascent records are rejected rather than silently reset or turned into rewards. Keep a downloaded **Device Save** and, for signed-in progress, a confirmed **Cloud History** copy before replacing or importing progress. Do not open **format-30** Web saves with older Web builds: unsupported future formats must be rejected without overwriting data. Device and Account campaigns remain separate, and **Web saves cannot be imported into World/Desktop's independent local profile/schema-330 system**. W27.1–W31.2 migrations, older patch notes, earned activity and save-safety instructions remain preserved below.
 
 ### W42 — Connected Workspaces & Frontier Preparation
 

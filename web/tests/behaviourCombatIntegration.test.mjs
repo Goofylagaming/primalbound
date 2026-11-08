@@ -17,6 +17,11 @@ test('Instinctive matches twelve independent previous-engine traces across early
  const fixture=JSON.parse(readFileSync(new URL('./fixtures/instinctive-combat-goldens.json',import.meta.url),'utf8'));assert.equal(fixture.sourceCommit,'9069666685a89ba678ab0dc84437f70bcef34436');assert.equal(fixture.cases.length,12);
  for(const {stage,seed,trace} of fixture.cases){const s=newSave(fixture.now);s.stage=stage;s.dinos=s.dinos.map(d=>({...d,level:100,prime:true,behaviour:'instinctive'}));let value=seed>>>0;const random=()=>{value=(Math.imul(value,1664525)+1013904223)>>>0;return value/4294967296;};let b=createBattle(encounters[stage-1],s.dinos.filter(d=>d.owned),s);assert.deepEqual(b,trace[0]);for(const expected of trace.slice(1)){b=advanceBattle(b,encounters[stage-1],random);const comparable=structuredClone(b),event=comparable.last?.mechanicEvent;
  if(expected.last.mechanicAbility){assert.ok(event);assert.equal(event.name,expected.last.mechanicAbility);assert.equal(event.round,expected.turn);assert.ok(event.hits.length>0);for(const hit of event.hits){assert.ok(expected.units.some(u=>u.id===hit.targetId&&u.position===hit.position));assert.ok(Number.isSafeInteger(hit.damage)&&hit.damage>0);}assert.ok(event.hits.reduce((sum,h)=>sum+h.damage,0)<=expected.last.reply);}else assert.equal(event,undefined);
+ const previous=trace[expected.turn-1];
+ const forecast=expected.telegraph?{label:expected.telegraphLabel,rounds:expected.telegraphLead}:
+  previous?.telegraphLead===2?{label:previous.telegraphLabel,rounds:1}:null;
+ assert.deepEqual(comparable.signatureForecast,forecast);
+ delete comparable.signatureForecast;
  delete comparable.last.mechanicEvent;assert.deepEqual(comparable,expected);}}
 });
 function durable(e){const s=newSave(now),b=createBattle(e,s.dinos.filter(d=>d.owned),s);return {...b,enemyHP:1e8,enemyMax:1e8,heroHP:3000000000000,heroMax:3000000000000,units:b.units.map(u=>({...u,hp:1000000000000,max:1000000000000,attack:100,skill:'',setBonus:{}}))};}

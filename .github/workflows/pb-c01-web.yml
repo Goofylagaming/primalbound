@@ -35,7 +35,7 @@ jobs:
           cd web
           npm install --no-audit --no-fund
           npm test
-          npx vite build
+          VITE_PRIVATE_CREATURE_PREVIEWS=1 npx vite build
           test -s dist/creatures/carnotaurus/model.glb
       - uses: actions/upload-artifact@v4
         with:

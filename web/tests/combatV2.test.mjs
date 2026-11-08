@@ -4,6 +4,45 @@ import {encounters,newSave} from "../src/game.js";
 import {createBattle,advanceBattle,packSynergies,formationPositionBonus,formationSynergyFor} from "../src/combatV2.js";
 const half=()=>0.5;
 const prep=()=>{const save=newSave(1000);return {save,party:save.dinos.filter(d=>save.active.includes(d.id))};};
+test("Armour Break opens two rounds of extra strike damage without amplifying status ticks",()=>{
+ const {save,party}=prep(),encounter=encounters[0];
+ const battle=createBattle(encounter,party,save);
+ battle.units=[{...battle.units[0],attack:30,skill:"armorBreak"}];
+ const applied=advanceBattle(battle,encounter,half);
+ assert.equal(applied.vulnerableRounds,2);
+ let next={...applied,units:applied.units.map(unit=>({...unit,skill:""})),enemyStatuses:{Bleed:{damage:9,rounds:3}}};
+ for(const remaining of [1,0]){
+  const normal=advanceBattle({...next,vulnerableRounds:0},encounter,half);
+  next=advanceBattle(next,encounter,half);
+  assert.equal(next.vulnerableRounds,remaining);
+  assert.ok(next.last.attacks[0].damage>normal.last.attacks[0].damage);
+  assert.equal(next.last.damage-next.last.attacks[0].damage,3);
+ }
+});
+test("enemy weakness and resistance modify the matching timed damage budget",()=>{
+ const {save,party}=prep(),encounter={...encounters[0],mutation:{special:"venom-flood",name:"Venom Guardian"}};
+ const battle=createBattle(encounter,party,save);
+ battle.units=battle.units.slice(0,2).map((unit,index)=>({...unit,attack:1,skill:index?"venom":"bleed"}));
+ const next=advanceBattle(battle,encounter,half);
+ assert.deepEqual(next.enemyStatuses,{Bleed:{damage:12,rounds:3},Poison:{damage:6,rounds:3}});
+});
+test("Bleed and Poison tick on later rounds and expire independently without mutating the prior battle",()=>{
+ const {save,party}=prep(),encounter=encounters[0];
+ const battle=createBattle(encounter,party,save);
+ battle.units=battle.units.slice(0,2).map((unit,index)=>({...unit,attack:1,skill:index?"venom":"bleed"}));
+ let next=advanceBattle(battle,encounter,half);
+ assert.deepEqual(next.enemyStatuses,{Bleed:{damage:8,rounds:3},Poison:{damage:11,rounds:3}});
+ const applied=next.enemyStatuses;
+ next={...next,units:next.units.map(unit=>({...unit,skill:""}))};
+ for(const [rounds,damage] of [[2,7],[1,7],[0,5]]){
+  const before=next.enemyHP;
+  next=advanceBattle(next,encounter,half);
+  assert.equal(before-next.enemyHP,damage+2);
+  assert.equal(next.enemyStatuses.Bleed?.rounds??0,rounds);
+  assert.equal(next.enemyStatuses.Poison?.rounds??0,rounds);
+ }
+ assert.deepEqual(applied,{Bleed:{damage:8,rounds:3},Poison:{damage:11,rounds:3}});
+});
 test("combat initializes distinct health pools, frozen attack, team synergies without modifying save",()=>{
  const {save,party}=prep(),before=JSON.stringify(save);
  const battle=createBattle(encounters[0],party,save);
@@ -42,6 +81,12 @@ test("frontline guards draw normal attacks and Scouts reveal boss signatures two
  ordinaryWarning=advanceBattle(ordinaryWarning,encounter,half);
  assert.equal(scoutWarning.telegraph,true);assert.equal(scoutWarning.telegraphLead,2);
  assert.match(scoutWarning.feed.at(-1),/incoming in 2 rounds/);
+ assert.equal(scoutWarning.signatureForecast.rounds,2);
+ const finalWarning=advanceBattle(scoutWarning,encounter,half);
+ assert.equal(finalWarning.telegraph,false);
+ assert.equal(finalWarning.signatureForecast.rounds,1);
+ assert.equal(finalWarning.signatureForecast.label,scoutWarning.telegraphLabel);
+ assert.equal(advanceBattle(finalWarning,encounter,half).signatureForecast,null);
  assert.equal(ordinaryWarning.telegraph,false);
 });
 test("every living dinosaur attacks individually; enemy targets one dinosaur",()=>{

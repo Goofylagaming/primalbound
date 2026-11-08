@@ -1,14 +1,13 @@
+import "./browserVisit.js";
 import {flushSync} from 'react-dom';
-import {requestMissionAction} from "./missionController.js";
 import ActivityBoundary from "./ActivityBoundary.jsx";
 import Portrait from "./CreaturePortrait.jsx";
 import {observeJourney} from "./journey.js";
 import {creditWeekly,creditGatheringContracts,claimAllWeekly} from "./weeklyContracts.js";
-import {collectGathering,selectGatheringActivity} from "./campSkills.js";
 import React,{lazy,useCallback,useEffect,useRef,useState} from "react";
 import {Swords,Map,Users,Pickaxe,Flame,Trophy,Menu,X,Shield,Zap,Heart,Coins,Gift,ChevronRight,ChevronLeft,Lock,CheckCircle2,Search,Download,Upload,Play,Pause,RotateCcw,Crown,Star,ArrowUpCircle,Leaf,Dna,Castle} from "lucide-react";
 import {species,art,biomes,encounters,EXPEDITION_TIERS,STAGES_PER_TIER,STAGES_PER_BIOME,campaignPosition,expeditionAscension,money,newSave,idleYield,speciesForDino} from "./game.js";
-import {settleStamina,staminaNextIn,repeatStage,canAutoAdvance,autoJourneyNext,DAILY_MISSIONS,dailyForNow,creditDaily,STAMINA_REGEN_MS,SWEEP_COUNTS} from "./progression.js";
+import {settleStamina,staminaNextIn,DAILY_MISSIONS,dailyForNow,STAMINA_REGEN_MS,SWEEP_COUNTS} from "./progression.js";
 import {expeditionCacheForTier,expeditionCacheProgress} from "./expeditionRewards.js";
 import {brewReadyIn,REST_AMOUNT,BREW_AMOUNT,BREW_HERBS,BREW_BONES} from './staminaRecovery.js';
 import {dnaAmount,HYBRID_SPECIES} from "./genetics.js";
@@ -16,7 +15,7 @@ import {mutationBonus,combatPower} from "./endgame.js";
 import {EncounterSetLoot} from "./EncounterSetLoot.jsx";
 import {hasMutantLootCapacity} from "./equipmentCatalog.js";
 import {growthBonuses,growthPercent,isPrimeActive,growthCost,MAX_GROWTH,PRIME_GROWTH,nextGrowthReward,effectiveGrowthStats} from './growth.js';
-import {talentBonuses,talentRegen,recordMastery,titanPowerBonus} from "./legacySystems.js";
+import {talentBonuses,talentRegen,titanPowerBonus} from "./legacySystems.js";
 import {useCloudAccount} from "./cloudAccounts.js";
 
 import {OutpostSidebar,OutpostHeader,OutpostOverview} from "./OutpostUI.jsx";
@@ -185,7 +184,10 @@ export default function App(){
   if(save.active.includes(id))return;
   toggle(id);
  }
- function manageMission(action){return requestMissionAction({action:{...action,species},readSave:()=>dungeonSaveRef.current,readContext:()=>({battleActive:!!currentCombatRef.current,battlePreparing:battleStartLock.current}),setSave,showMessage});}
+ async function manageMission(action){
+  const {requestMissionAction}=await import("./missionController.js").catch(()=>({}));
+  if(!requestMissionAction){showMessage("Unable to load Sanctuary Missions.");return false;}
+  return requestMissionAction({action:{...action,species},readSave:()=>dungeonSaveRef.current,readContext:()=>({battleActive:!!currentCombatRef.current,battlePreparing:battleStartLock.current}),setSave,showMessage});}
 
  async function runGrowthAction(kind,...args){
   try{const {applyGrowthAction}=await import("./growthController.js");return applyGrowthAction({kind,args,readSave:()=>dungeonSaveRef.current,setSave,showMessage,formatMoney:money});}
@@ -245,17 +247,19 @@ export default function App(){
   showMessage(id?"Prime Mastery equipped for Prime Trials.":"Prime Mastery unequipped.");
  }
  async function sweepStage(runs){
-  const now=Date.now();
-  const gear=await loadActionModule("equipment");
-  if(!gear)return;
-  const result=repeatStage(save,current,runs,now);
-  const drops=result.ok?gear.rollEncounterLoot(current,runs):[];
-  if(!result.ok){showMessage(result.reason);return;}
-  setSave(previous=>{
-    const applied=repeatStage(previous,current,runs,now);
-    return applied.ok?creditWeekly({...recordMastery(gear.awardGear(applied.save,drops),biomes[current.biome].id,runs),daily:creditDaily(previous.daily,{wins:runs,sweeps:runs})},{type:"battle",count:runs,biome:current.biome,mutant:!!current.mutation},now):previous;
-  });
-  showMessage(runs+"× CLEARED! +"+money(result.reward.bones)+" Bones"+(drops.length?" · "+drops.length+" gear drop"+(drops.length===1?"":"s"):""));
+  try{
+   const api=await import("./sweepQueue.js"),now=Date.now();
+   if(currentCombatRef.current||battleStartLock.current)return false;
+   const batches=api.prepareSweepQueue(current,Array.isArray(runs)?runs:[runs],now);
+   const result=api.settleSweepQueue(dungeonSaveRef.current,current,batches,now);
+   if(!result.ok){showMessage(result.reason);return false;}
+   setSave(previous=>{
+    const applied=api.settleSweepQueue(previous,current,batches,now);
+    return applied.ok?applied.save:previous;
+   });
+   showMessage(result.runs+"x cleared. +"+money(result.bones)+" Bones");
+   return true;
+  }catch{showMessage("Could not run sweeps. Please try again.");return false;}
  }
  async function equipToDino(dinoId,uid){
   const gear=await loadActionModule("equipment");if(!gear)return;
@@ -356,7 +360,9 @@ export default function App(){
   try{
    if(!await loadActionModule("equipment"))return;
    const engine=await loadCombatEngine();
-   setCombat(engine.createBattle(encounters[index-1],party,save));setPaused(false);
+   const battle=engine.createBattle(encounters[index-1],party,save);
+   setCombat(previous=>!autoFromVictory||previous===autoFromVictory?battle:previous);setPaused(false);
+   return true;
   }catch(error){showMessage(error.message||"Unable to start battle");}
   finally{battleStartLock.current=false;setBattlePreparing(false);}
  }
@@ -409,9 +415,9 @@ export default function App(){
     if(!gear){showMessage("Gear rewards are not ready. Please restart this fight.");setCombat({...progressed,autoNext:null});return;}
     const completedAt=Date.now();
     const next=encounters[combat.index];
-    const nextAuto=autoJourneyNext(combat.index,save.stage,next,packPower,save.autoAdvance,save.autoMode);
     const firstClear=e.global>=save.stage;
     const drops=[...gear.rollEncounterLoot(e,1),...(firstClear?gear.firstClearGuardianGear(e):[])];
+    const nextAuto=combatEngineModule.campaignAutoNext(combat.index,next,packPower,save,completedAt,drops.length);
     const reward=firstClear?e.firstClear:{bones:0,essence:0,shards:0};
     const lines=[...progressed.feed];
     if(firstClear&&e.mutation)lines.push("DNA RESEARCH: +"+dnaAmount(e)+" fragments (first clear only)");
@@ -423,12 +429,13 @@ export default function App(){
    }else{setCombat(progressed);}
   },speed===4?240:speed===2?450:940);
   return()=>clearTimeout(timer);
- },[combat,paused,speed,packPower,save.autoAdvance,save.autoMode,save.stage,save.inventory,save.titans]);
+ },[combat,paused,speed,packPower,save.autoAdvance,save.autoMode,save.guardianStop,save.tierStop,save.staminaStop,save.storageStop,save.facilities,save.stamina,save.stage,save.inventory,save.titans]);
  useEffect(()=>{
   if(!combat?.ended||!combat.victory||!combat.autoNext)return;
-  const timer=setTimeout(()=>{
+  const timer=setTimeout(async()=>{
    const next=combat.autoNext;
-   chooseStage(next);startBattle(next,true);
+   chooseStage(next);
+   if(!await startBattle(next,combat))setCombat(previous=>previous===combat?{...previous,autoNext:null}:previous);
   },1750);
   return()=>clearTimeout(timer);
  },[combat]);
@@ -440,8 +447,9 @@ export default function App(){
   setTick(Date.now());showMessage(message(outcome));
  }
  function buildFacility(operation){if(combat){showMessage("Close the battle before building.");return;}applyCampOperation(operation,r=>r.facility.name+" upgraded to tier "+r.level+".");}
- function claimIdle(){const now=Date.now();applyCampOperation(s=>creditGatheringContracts(s,collectGathering(s,now),now),r=>"Collected "+r.preview.cycles+" cycles · +"+r.preview.xp+" skill XP.");}
- function chooseActivity(id){const now=Date.now();applyCampOperation(s=>creditGatheringContracts(s,selectGatheringActivity(s,id,now),now),()=>"Gathering assigned. Earned supplies and partial progress kept.");}
+ function loadGathering(){return import("./gatheringActions.js").catch(()=>{showMessage("Gathering tools could not load.");return {};});}
+ async function claimIdle(){const {collectGathering}=await loadGathering();if(!collectGathering)return;const now=Date.now();applyCampOperation(s=>creditGatheringContracts(s,collectGathering(s,now),now),r=>"Collected "+r.preview.cycles+" cycles · +"+r.preview.xp+" skill XP.");}
+ async function chooseActivity(id){const {selectGatheringActivity}=await loadGathering();if(!selectGatheringActivity)return;const now=Date.now();applyCampOperation(s=>creditGatheringContracts(s,selectGatheringActivity(s,id,now),now),()=>"Gathering assigned. Earned supplies and partial progress kept.");}
  async function queueCraft(id,quantity,review=null){
   const now=Date.now(),serial=save.workshop?.serial??0;
   const crafting=await loadActionModule("crafting");if(!crafting)return;

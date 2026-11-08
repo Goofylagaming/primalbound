@@ -1,13 +1,16 @@
+import {autoJourneyNext,settleStamina} from "./progression.js";
+import {inventoryCapacity} from "./facilityState.js";
 import {savedBehaviour} from './behaviourState.js';
 import {combatSpecialisationReason,behaviourIncomingMultiplier,behaviourOutgoingMultiplier,behaviourHealingMultiplier,behaviourHealingTarget} from './companionBehaviours.js';
 import {ancientCombatContext,ancientSignature} from './ancientCombat.js';
 import {missionAwayIds,missionPartyConflict} from "./missionState.js";
+import {enemyAffinity,statusAffinityMultiplier} from "./enemyAffinities.js";
 /**
  * Primalbound Combat V2: individual dinosaur health, ability turns, team synergy,
  * targeted retaliation, guardian telegraphs and enrage. Combat state is ephemeral:
  * behaviour choices are copied into each battle; base equipment statistics remain unchanged.
  */
-import {speciesForDino,abilityEffect,expeditionAscension} from "./game.js";
+import {speciesForDino,abilityEffect,expeditionAscension,STAGES_PER_TIER} from "./game.js";
 import {bossDifficultyFor,bossMechanicFor} from "./encounterMilestones.js";
 import {growthBonuses,effectiveGrowthStats,isPrimeActive} from "./growth.js";
 import {mutationBonus} from "./endgame.js";
@@ -89,6 +92,18 @@ export function advanceBattle(combat,encounter,random=Math.random){
  let units=combat.units.map(u=>({...u}));
  let enemyHP=combat.enemyHP,damage=0,heal=0,stunned=false;
  const log=[],attacks=[],mechanicHits=[];
+ const enemyStatuses={...combat.enemyStatuses};
+ const vulnerableRounds=combat.vulnerableRounds??0;
+ let nextVulnerableRounds=Math.max(0,vulnerableRounds-1);
+ const affinity=enemyAffinity(encounter);
+ for(const [kind,status] of Object.entries(enemyStatuses)){
+  const tick=Math.min(enemyHP,Math.ceil(status.damage/status.rounds));
+  enemyHP-=tick;
+  damage+=tick;
+  if(tick)log.push(kind+" dealt "+tick+" damage.");
+  if(status.rounds===1||enemyHP===0)delete enemyStatuses[kind];
+  else enemyStatuses[kind]={damage:status.damage-tick,rounds:status.rounds-1};
+ }
  const attackBonus=(combat.synergies||[]).reduce((n,x)=>n+(x.attack||0),0);
  const formationAttackBonus=combat.formationSynergy?.attack||0;
  const riposteBonus=encounter?.primeTrial&&combat.primeMastery==='riposte'&&combat.telegraph?0.15:0;
@@ -109,12 +124,21 @@ export function advanceBattle(combat,encounter,random=Math.random){
   const openingAttack=turn===0?(u.positionBonus?.openingAttack||0):0;
   const weakenedAttack=u.positionBonus?.woundedAttack&&enemyHP/combat.enemyMax<=.5?u.positionBonus.woundedAttack:0;
   const rallyBuff=units.some(support=>support.hp>0&&support.position==="centre"&&support.role==="Support"&&support.skill==="rally"&&(abilityEffect(support.skill,turn,enemyHP/combat.enemyMax).bonus||0)>0)?.04:0;
-  const dealt=Math.max(1,integer((u.attack*(1+(effect.bonus||0)+attackBonus+formationAttackBonus+rallyBuff+openingAttack+weakenedAttack+setEffect.bonus+riposteBonus+(u.ancientRelic==='ash'&&combat.telegraph?.08:0)+(u.ancientRelic==='rift'&&combat.bossPhase==='ENRAGED'?.06:0))*roll+(effect.dot||0)+setEffect.venom)*(camouflage?.64:carapace?.8:1)*ancientContext.outgoing*behaviourOutgoingMultiplier(u,enemyHP/combat.enemyMax)));
+  const statusKind=u.skill==="bleed"?"Bleed":u.skill==="venom"||u.skill==="venom-flood"?"Poison":null;
+  const modifier=(camouflage?.64:carapace?.8:1)*ancientContext.outgoing*behaviourOutgoingMultiplier(u,enemyHP/combat.enemyMax);
+  const dealt=Math.max(1,integer((u.attack*(1+(effect.bonus||0)+attackBonus+formationAttackBonus+rallyBuff+openingAttack+weakenedAttack+setEffect.bonus+riposteBonus+(u.ancientRelic==='ash'&&combat.telegraph?.08:0)+(u.ancientRelic==='rift'&&combat.bossPhase==='ENRAGED'?.06:0))*roll+(statusKind?0:effect.dot||0)+setEffect.venom)*modifier*(vulnerableRounds?1.15:1)));
   enemyHP=Math.max(0,enemyHP-dealt);
   damage+=dealt;
-  const useAbility=Boolean(effect.stun||effect.heal||(effect.bonus||0)>.19||(effect.dot||0)>0||(turn%3===0&&["guard","rally","thorns","dodge","regen"].includes(u.skill)));
+  const useAbility=Boolean(effect.stun||effect.heal||(effect.bonus||0)>.19||(effect.dot||0)>0||u.skill==="armorBreak"||(turn%3===0&&["guard","rally","thorns","dodge","regen"].includes(u.skill)));
   attacks.push({id:u.id,name:u.name,damage:dealt,ability:useAbility?u.ability:null});
-  log.push(u.name+(useAbility?" used "+u.ability:" strikes")+" · "+dealt+" damage"+(setEffect.bonus?" · TWINFANG BARRAGE":setEffect.venom?" · VENOMHEART":""));
+  const statusDamage=statusKind?integer(effect.dot*modifier*statusAffinityMultiplier(affinity,statusKind)):0;
+  if(statusDamage>0&&enemyHP>0){
+   enemyStatuses[statusKind]={damage:Math.max(statusDamage,enemyStatuses[statusKind]?.damage??0),rounds:3};
+  }
+  const appliesVulnerable=u.skill==="armorBreak"&&enemyHP>0;
+  if(appliesVulnerable)nextVulnerableRounds=2;
+  const damageEffect=statusDamage>0&&enemyHP>0?" · "+statusKind+" for 3 rounds":appliesVulnerable?" · Vulnerable for 2 rounds":"";
+  log.push(u.name+(useAbility?" used "+u.ability:" strikes")+" · "+dealt+" damage"+damageEffect+(setEffect.bonus?" · TWINFANG BARRAGE":setEffect.venom?" · VENOMHEART":""));
   if(effect.stun&&enemyHP>0)stunned=true;
   const baseHealing=(u.ancientRelic==='moss'&&turn%4===3?u.max*.025:0)+setEffect.heal+(effect.heal||0)+(turn%4===3?(u.talentRegen||0):0);
   const healing=integer(baseHealing*(1+(u.positionBonus?.healing||0))*(encounter?.primeTrial&&combat.primeMastery==='mender'?1.2:1));
@@ -244,12 +268,24 @@ export function advanceBattle(combat,encounter,random=Math.random){
   if(telegraph)log.push("WARNING: "+mechanic.warning+" incoming in "+telegraphLead+" round"+(telegraphLead===1?"!":"s!"));
  }
  const heroHP=units.reduce((n,u)=>n+u.hp,0),won=enemyHP===0,lost=heroHP===0;
+ if(won||lost)for(const kind of Object.keys(enemyStatuses))delete enemyStatuses[kind];
  if(won)log.push("VICTORY — rewards collected!");
  if(lost)log.push("DEFEAT — upgrade your party");
  const bossPhaseLabel=apex?(phase==="ASCENDED"?"APEX ASCENDED":phase==="ENRAGED"?"ENRAGED APEX":"APEX NORMAL"):
   phase==="ENRAGED"?"ENRAGED BOSS":"NORMAL";
  return {...combat,turn:turn+1,units,heroHP,enemyHP,ended:won||lost,victory:won,bossPhase:phase,bossPhaseLabel:ancientContext.label?(phase==='ENRAGED'?'ENRAGED · ':'')+ancientContext.label:bossPhaseLabel,...(encounter.ancient?{ancientPhase:ancientContext.label,ancientDisorientation}:{}),mutationPhase,telegraph,telegraphLead,telegraphLabel,groundHazardTurns,
+   ...(Object.keys(enemyStatuses).length||combat.enemyStatuses?{enemyStatuses}:{}),
+   ...(nextVulnerableRounds||vulnerableRounds?{vulnerableRounds:won||lost?0:nextVulnerableRounds}:{}),
+   signatureForecast:telegraph?{label:telegraphLabel,rounds:telegraphLead}:combat.signatureForecast?.rounds>1?{...combat.signatureForecast,rounds:combat.signatureForecast.rounds-1}:null,
    feed:[...combat.feed,...log].slice(-8),
    last:{...(mechanicAbility?{mechanicEvent:{name:mechanicAbility,round:turn+1,hits:mechanicHits}}:{}),damage,reply,heal,stunned,lead:attacks.at(-1)?.id||null,targetId,aoe,attacks,telegraph,telegraphLabel,phase,mutationAbility,mechanicAbility,groundHazardTurns}};
 }
 
+
+export function campaignAutoNext(wonStage,next,packPower,save,now,lootCount=0){
+ if(save.guardianStop&&next?.boss)return null;
+ if(save.tierStop&&wonStage%STAGES_PER_TIER===0)return null;
+ if(save.staminaStop&&settleStamina(save.stamina,now).value<=save.staminaStop)return null;
+ if(save.storageStop&&(save.inventory?.items?.length??0)+lootCount>=Math.ceil(inventoryCapacity(save)*0.9))return null;
+ return autoJourneyNext(wonStage,save.stage,next,packPower,save.autoAdvance,save.autoMode);
+}

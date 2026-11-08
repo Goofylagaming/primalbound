@@ -1,4 +1,5 @@
 import {battleResultView} from './battleResultView.js';
+import EnemyCombatEffects from './EnemyCombatEffects.jsx';
 import './battleResults.css';
 import {COMPANION_BEHAVIOURS} from './companionBehaviours.js';
 import React,{useState,useEffect,useRef} from "react";
@@ -95,6 +96,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
           {combat.mechanic&&<div className="pb-rank-mechanic" title={combat.mechanic.description}>✦ {combat.mechanic.name} · HP ×{combat.difficulty?.healthMultiplier?.toFixed(2)} · ATK ×{combat.difficulty?.attackMultiplier?.toFixed(2)}</div>}
           {encounter.mutation&&<div className="pb-mutant-warning">☣ {encounter.mutation.kind} · {encounter.mutation.attackName} <strong>{combat.mutationPhase||"GUARDING"}</strong></div>}
           <HealthBar enemy value={combat.enemyHP} max={combat.enemyMax}/>
+          <EnemyCombatEffects combat={combat} encounter={encounter}/>
         </div>
 
         <div className="pb-combat-actors">
@@ -114,7 +116,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
           {event?.stunned&&<div className="pb-status-stun"><Zap size={14}/> STUNNED</div>}{event?.mechanicAbility&&<div className="pb-mutant-hit">✦ {event.mechanicAbility}</div>}{event?.mutationAbility&&<div className="pb-mutant-hit">☣ {event.mutationAbility}</div>}
         </div>}
 
-        {combat.telegraph&&!combat.ended&&<div className="pb-guardian-warning"><Zap size={15}/> {combat.telegraphLabel||"BOSS SIGNATURE"} INCOMING {combat.telegraphLead>1?"IN "+combat.telegraphLead+" ROUNDS":"NEXT ROUND"}</div>}
+        {combat.signatureForecast&&!combat.ended&&<div className="pb-guardian-warning"><Zap size={15}/> {combat.signatureForecast.label||"BOSS SIGNATURE"} INCOMING {combat.signatureForecast.rounds>1?"IN "+combat.signatureForecast.rounds+" ROUNDS":"NEXT ROUND"}</div>}
         {combat.groundHazardTurns>0&&!combat.ended&&<div className="pb-ground-hazard">UNSTABLE GROUND · {combat.groundHazardTurns} TURNS</div>}
         {combat.bossPhase!=="NORMAL"&&!combat.ended&&<div className="pb-guardian-enraged">{combat.bossPhaseLabel||"ENRAGED BOSS"}</div>}
         {paused&&<div className="pb-arena-paused"><Pause size={21}/><span>BATTLE PAUSED</span></div>}
@@ -132,6 +134,10 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
           {combat.formationSynergy&&<div className="pb-synergy-bar pb-formation-synergy"><Shield size={12}/> {combat.formationSynergy.name} · {combat.formationSynergy.description}</div>}
           {units.some(u=>u.setBonus?.sets?.some(s=>s.count>=2))&&<div className="es-battle-sets">ACTIVE SETS · {units.flatMap(u=>(u.setBonus?.sets||[]).filter(s=>s.count>=2).map(s=>u.name+": "+s.name+" "+s.count+"/3")).join(" · ")}</div>}
           {event?.attacks?.length>0&&<div className="pb-attack-summary">{event.attacks.map(a=><span key={a.id}><b>{a.name}</b> +{money(a.damage)} DMG{a.ability&&<em> · {a.ability}</em>}</span>)}</div>}
+          {event?.mechanicEvent?.hits?.length>0&&<div className="pb-attack-summary" aria-label="Guardian signature damage">
+            {event.mechanicEvent.hits.map(hit=><span key={hit.targetId}><b>{units.find(unit=>unit.id===hit.targetId)?.name||hit.position}</b> took {money(hit.damage)} damage</span>)}
+          </div>}
+          {event?.stunned&&<p className="pb-synergy-bar">Stunned: the enemy skipped its attack this round.</p>}
           <div className="pb-chronicle-title"><Zap size={13}/> LIVE COMBAT LOG <span>ROUND {displayRound}</span></div>
           <div className="pb-chronicle-messages" role="log" aria-live="off">{combat.feed.slice(-4).map((line,i)=><p key={i}>{line}</p>)}</div>
         </div>
@@ -140,6 +146,9 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
             <small>{combat.victory?"ENCOUNTER CLEARED":"ENCOUNTER FAILED"}</small>
             <h3>{combat.victory?'VICTORY':'DEFEAT'}</h3><strong>{result.title}</strong>
             {result.reward&&<p>{money(result.reward.bones)} Bones · {result.reward.essence} Prime Essence{result.showShards?' · '+result.reward.shards+' Shards':''}{result.loot.length?' · '+result.loot.map(item=>gearDefinition(item.baseId)?.name).filter(Boolean).join(' · '):''}</p>}
+            <p>{combat.victory
+              ? <>{units.filter(unit=>unit.hp>0).length} of {units.length} companions still standing after {combat.turn} rounds.</>
+              : <>Your pack fell after {combat.turn} rounds. {encounter.enemy} had {money(combat.enemyHP)} health remaining.</>}</p>
             {result.heldCargo&&<p>{money(result.heldCargo.bones)} Bones · {result.heldCargo.fossils} fossil find</p>}{result.note&&<p>{result.note}</p>}
             <button className="pb-continue" onClick={onContinue}>{combat.ancientRunId?"RETURN TO ANCIENT HUNTS":combat.dungeonRunId?"RETURN TO DUNGEON":combat.operationId?"RETURN TO OPERATION":combat.primeTrialId||combat.primeFrontierId?"RETURN TO PRIME FORGE":combat.autoNext?"AUTO-ADVANCE STARTING…":combat.victory?"CONTINUE JOURNEY":"RETURN TO EXPEDITION"} <ChevronRight size={16}/></button>
             {combat.autoNext&&<button className="pb-stop-auto" onClick={onStopAuto}>STOP AUTO-ADVANCE</button>}

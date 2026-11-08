@@ -20,6 +20,8 @@ export function readAscentCheckpoint(raw){
   const b=raw.battle,e=raw.encounter;
   if(!object(b)||!object(e)||typeof e.enemy!=='string'||typeof e.name!=='string'||!Number.isFinite(e.power)||e.power<=0||!integer(b.turn,0,ASCENT_ROUND_LIMIT)||!integer(b.enemyMax,1)||!integer(b.enemyHP,0,b.enemyMax)||!integer(b.enemyPower,1)||typeof b.ended!=='boolean'||typeof b.victory!=='boolean'||!Array.isArray(b.units)||b.units.length<1||b.units.length>3)invalid();
   const ids=new Set();
+  if(b.vulnerableRounds!==undefined&&!integer(b.vulnerableRounds,0,2))invalid();
+  if(b.enemyStatuses!==undefined&&(!object(b.enemyStatuses)||Object.entries(b.enemyStatuses).some(([kind,status])=>!['Bleed','Poison'].includes(kind)||!object(status)||!integer(status.rounds,1,3)||!integer(status.damage,0,100))))invalid();
   for(const [i,u] of b.units.entries()){
    if(!object(u)||typeof u.id!=='string'||!u.id||ids.has(u.id)||u.position!==['frontline','centre','rear'][i]||!integer(u.max,1)||!integer(u.hp,0,u.max)||!integer(u.attack,1))invalid();ids.add(u.id);
   }

@@ -48,7 +48,7 @@ jobs:
           cd web
           npm install --no-audit --no-fund
           npm test
-          npx vite build
+          VITE_PRIVATE_CREATURE_PREVIEWS=1 npx vite build
           test -s dist/creatures/carnotaurus/model.glb
           test -s dist/creatures/triceratops/model.glb
           test -s dist/creatures/allosaurus/model.glb

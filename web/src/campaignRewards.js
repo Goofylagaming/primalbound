@@ -5,7 +5,8 @@ import {grantMutantDNA} from './genetics.js';
 import {creditWeekly} from './weeklyContracts.js';
 import {recordMastery} from './legacySystems.js';
 import {creditDaily} from './progression.js';
-import {biomes} from './game.js';
+import {biomes,species} from './game.js';
+import {recordSpeciesVictory} from './speciesMastery.js';
 import {livingEventCalendar} from './livingEvents.js';
 
 export function campaignSpotlightBones(encounter,battle,frontier,now){
@@ -19,7 +20,7 @@ export function awardCampaignVictory(save,e,battle,drops,at){
  if(!battle?.ended||!battle.victory||battle.index!==e.global||e.global>save.stage)return save;
  const first=e.global===save.stage,bonus=first?e.firstClear:{bones:0,essence:0,shards:0};
  const spotlightBones=campaignSpotlightBones(e,battle,save.stage,at);
- const rewarded=awardGear({...save,wins:save.wins+1,stage:Math.max(save.stage,e.global+1),bones:save.bones+e.reward+bonus.bones+spotlightBones,essence:save.essence+e.essence+bonus.essence,shards:(save.shards||0)+e.shards+bonus.shards,daily:creditDaily(save.daily,{wins:1})},drops);
+ const rewarded=awardGear({...save,speciesMastery:recordSpeciesVictory(save.speciesMastery,battle.units,species),wins:save.wins+1,stage:Math.max(save.stage,e.global+1),bones:save.bones+e.reward+bonus.bones+spotlightBones,essence:save.essence+e.essence+bonus.essence,shards:(save.shards||0)+e.shards+bonus.shards,daily:creditDaily(save.daily,{wins:1})},drops);
  const dna=first?grantMutantDNA(rewarded,e):{ok:false};
  const settled=recordCompanionDeed(creditWeekly(recordMastery(dna.ok?dna.save:rewarded,biomes[e.biome].id,1),{type:'battle',count:1,biome:e.biome,mutant:!!e.mutation},at),{kind:'campaign',sourceId:e.global+':'+(save.wins+1),target:e.enemy,crew:battle.units.map(u=>u.id),guardian:!!e.boss,bonded:first,at});
  if(!first||!save.autoAdvance)return settled;

@@ -18,11 +18,12 @@ import {growthBonuses,growthPercent,isPrimeActive,growthCost,MAX_GROWTH,PRIME_GR
 import {talentBonuses,talentRegen,titanPowerBonus} from "./legacySystems.js";
 import {useCloudAccount} from "./cloudAccounts.js";
 
-import {OutpostSidebar,OutpostHeader,OutpostOverview} from "./OutpostUI.jsx";
+import {OutpostSidebar,OutpostHeader} from "./OutpostUI.jsx";
 import {bossDifficultyFor} from "./encounterMilestones.js";
 import "./expeditionTiers.css";
 import {loadDeviceSave,safeLocalStorage} from "./deviceSaveRecovery.js";
 
+const OutpostOverview=lazy(()=>import("./OutpostOverview.jsx"));
 const WorldExpeditionPage=lazy(()=>import("./WorldExpeditionPage.jsx"));
 const BattlePresentation=lazy(()=>import("./BattlePresentation.jsx"));
 const DeviceSaveRecoveryNotice=lazy(()=>import("./DeviceSaveRecoveryNotice.jsx"));

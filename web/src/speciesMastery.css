@@ -1,0 +1,5 @@
+.species-mastery { margin: .75rem 0; padding: .75rem; border: 1px solid currentColor; border-radius: .5rem; }
+.species-mastery[data-rank="1"], .species-mastery[data-rank="2"] { border-color: #8cb388; }
+.species-mastery[data-rank="3"], .species-mastery[data-rank="4"] { border-color: #d6a866; }
+.species-mastery[data-rank="5"] { border: 2px solid #efd188; }
+.species-mastery progress { max-width: 100%; }

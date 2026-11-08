@@ -1,6 +1,8 @@
 {
-  "title": "Expedition World Map & Living Events — W45",
+  "title": "Species Mastery, World Map & Living Events — W46",
   "notes": [
+    "Played campaign victories progress Species Mastery once per participating natural species. The Codex shows cosmetic titles and mastery borders.",
+    "The Outpost overview loads on demand to keep the initial download smaller.",
     "The Expedition World Map shows region unlocks, campaign completion, the current frontier, local species discoveries and regional research.",
     "Select a region to open its campaign route or jump to Operations, Fossil Archive, Regional Outlooks, Ancient Hunts or Outpost Research.",
     "Open named local Ancient Hunts and eligible fossil targets directly from a region on the map.",
@@ -13,5 +15,5 @@
     "Guardian Outbreak ends in a Guardian fight. Clear all three nodes and extract for a one-time 500 Bones bonus per campaign.",
     "Outpost Journey and Weekly records load when you open Rewards & Records, keeping the initial download smaller."
   ],
-  "gameplay_manifest_sha256": "da6ae24b76c2293197c05dfabb94b864017dc5b1fccce75844b2b32d31921250"
+  "gameplay_manifest_sha256": "68ae8b8682e2ac373f4ebf53897cf5b598a52780f59f1daf583cf9f901914227"
 }

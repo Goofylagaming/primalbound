@@ -1,6 +1,68 @@
 # Primalbound Web — Complete Player Guide
 
-**Latest verified Web Preview: W43 (`0331298fecaee1f2a35b71769021deaa3a3512b7`, Render LIVE on 8 November 2026, 22:08 AEST; Web save format 30).** The foundational gameplay chapters were originally audited through W22.3C; verified release-specific instructions and save migrations below extend coverage through W43. This is not a separate World/Desktop release, cross-platform save migration or account merge.
+**Latest verified Web Preview: W50 (`da4a7c159cfe7241cd2361290a39bf1cea758668`, successfully LIVE on Render 9 November 2026, 07:14 AEST; Web save format 30).** The W50 deployment passed **1,063 gameplay tests** and attached the 28 ordered W50 notes matching the compiled gameplay-asset manifest SHA-256 `d783b3a4a148d5472eaeed1cf30e972fb4b6b64f9c79e99732b9750e98b62279`. W44–W49 describe mechanics included in the W50 batch, **not separately asserted LIVE releases**. The foundational chapters were originally audited through W22.3C; verified version-specific how-to instructions and save notes below now extend through W50. This is **Web only**: no World/Desktop save import, cross-platform migration, or account merge.
+
+
+## Newest Web Preview gameplay: W44–W50, shipped together in verified W50
+
+**Release verification:** The latest successful Render deployment on the Web Preview service used [commit `da4a7c1`](https://github.com/Goofylagaming/primalbound/blob/da4a7c159cfe7241cd2361290a39bf1cea758668/web/update-notes.json), completed on **9 November 2026 at 07:14 AEST** (8 November 21:14 UTC). Its build passed **1,063 tests with zero failures**, generated `dist/build-manifest.json`, and attached the reviewed **28-note W50 gameplay manifest** after a SHA-256 equality check. The historical release archive retains W27.1 through W43 and the earlier full guide below. W44–W49 here are feature increments **bundled in W50**, not unverified standalone deployments. These instructions apply to **Primalbound Web**, never to the separate Godot World/Desktop game.
+
+### W44 — Weekend event calendar and changing expedition rewards
+
+1. Open **Expedition → Event Calendar** to review the active and upcoming event. The calendar uses **AEST year-round**, with events beginning **Saturday at midnight** and ending **Monday at midnight** on that clock. The event named on the calendar—not the current weekday alone—determines whether a bonus applies.
+2. During **Supply Weekend**, dispatch a **Sanctuary Mission** while its boosted preview is active. Its **Bones, herbs and stones** are doubled after crew/mastery bonuses, and those dispatch terms remain locked even if you collect after the event ends. If the event expires while the review is open, review the mission again **before dispatch**.
+3. **Homestead gathering** cycles that finish during Supply Weekend yield double resources, including qualifying offline cycles. The existing **eight-hour offline limit** still applies; skill XP and unrelated rewards are not silently multiplied. Collection after the event does not remove a correctly earned bonus.
+4. During **Fossil Spotlight**, open **Operations → Targeted Fossil Recovery** and review a route. Eligible nodes may gain up to **10 percentage points** of rare-find chance, but never exceed the existing **42% cap**. The reviewed chances are locked on dispatch; re-review when a bonus expires before dispatch.
+5. During **Species Spotlight**, put the featured species into the pack and win a **new campaign stage** with at least one of that species **still standing**. Eligible clears earn **25% more base Bones, rounded down**. Practice, replays and sweeps do not substitute for a new clear.
+6. **Regional Invasion** and **Special Operation** weekends unlock tougher three-node **Hunt** or **Escort** routes in regions you have reached. Review threat and Bones cargo in **Operations → Route condition**. Dispatch while active; the run can finish after the calendar window closes. A **Guardian Outbreak** Hunt ends with a Guardian: clear all **three** nodes and extract for a **one-time 500 Bones bonus per campaign**, rather than expecting it on repeat or partial extracts.
+
+### W45 — Expedition World Map and regional shortcuts
+
+1. Open **Expedition → World Map** and use the tier selector to browse **20 regions**. Select a region to inspect its stage range, completed stages, current frontier marker and region unlock requirements.
+2. For unlocked regions, inspect **local species discoveries**, outstanding fossil/species finds, **Regional Outlooks** and research progress. Locked regions display the stage required; the map does not bypass progression or award finds automatically.
+3. From a selected region, open its campaign route or jump to **Operations, Fossil Archive, Regional Outlooks, Ancient Hunts** or **Outpost Research**. Named local Ancient Hunts open their normal prerequisites; eligible fossil targets appear only for known regional species and when the targeted recovery requirements have been met.
+
+### W46 — Species Mastery and cosmetic Codex milestones
+
+1. In **Creature Codex**, select a **natural species** and inspect its individual Species Mastery record. Each **played campaign victory** counts once for every participating natural species, even if multiple companions of that species took part or one fell during combat.
+2. Played replay battles may count as played victories. **Sweeps, practice runs and previously completed historical fights do not retroactively grant mastery**. Mastery progress is not a new raw-stat training or purchased power multiplier.
+3. Progress through cosmetic title/border milestones at **10, 25, 50, 100 and 250 victories**. At **50**, the Codex portrait gains a **gold frame**; at **250**, it gains a **Legend emblem** and enhanced frame. Verify the record in Codex after a qualifying battle.
+
+### W47 — Five cosmetic Sanctuary habitats
+
+1. Open **Sanctuary → Habitats**, then **Unassigned** or a specific habitat. Choose an available reserve companion and assign it to **Forest, Wetlands, Plains, Desert** or **Alpine**, or return it to **Unassigned**. Favourites appear first; the roster includes relevant **Prime, Hybrid and generation** labels.
+2. Choose **View family** for a bred companion to jump to its Hatchery family record. Related residents sharing a habitat appear together in family groups; siblings may group even if a parent is away.
+3. A habitat assignment is **cosmetic**, and does not add combat stats, new owned slots or new species. Assign **three available reserve residents to the same habitat** to unlock its **permanent decoration**. The decoration stays unlocked if companions move away.
+4. A companion's saved assignment persists when it leaves reserve for an active pack or mission, or is retired. It is shown as a resident again when it becomes an available reserve companion; do not assume a temporarily unavailable companion still counts toward the three-present unlock.
+
+### W48 — Family trees, mutation forecasts and Breeding Projects
+
+1. Open **Hatchery → Family records**; search by companion/species, or filter by **generation**. Select an individual to inspect its saved **grandparents, parents, children and siblings**. Select any recorded relative to navigate their tree. Renaming a companion does not break its identity or relationship; ineligible close relatives are shown as **unable to breed together**.
+2. Under **Hatchery → Breeding pair**, select the two intended parents and compare species, diet, growth, generation and mutations before spending. Open **Mutation inheritance** to see per-mutation probabilities and stat effects plus the expected **Attack/Health ranges from inheritance alone**. The **gene-combination chance is separate** from those mutation outcomes; a forecast is not a guarantee of the next egg.
+3. In **Breeding Project**, save a desired species and **two genes**. Check which owned hatchlings already match and the selected pair's **per-egg chance**, when available. Saving or clearing this planning record costs nothing and does **not** breed an egg, alter the chosen parents or award a mutation.
+4. Eggs can display a **rare cosmetic pattern**. A parental pattern has a **25% inheritance chance** where applicable; if no pattern was inherited, a **4% discovery chance** may apply. The result belongs to the egg, persists on its hatchling, and grants **no combat bonus**. Review it in Hatchery rather than assuming it will transfer to World/Desktop.
+
+### W49 — Expedition Profile, share codes and safe formation import
+
+1. Open **Expedition Profile** from the Web navigation to review campaign progress, favourites, rarest companion, active pack power, Codex collection and selected earned trophies from the **Trophy Hall**.
+2. Choose **Copy Pack share code** to export a build description containing species, formation, behaviours, talent ranks, equipment **templates** and Prime mastery. Codes omit companion names, unique item IDs and account data. Previewing or sharing a code does **not** send the owner's live save to another player.
+3. Paste another code and choose **Preview shared pack** first. Then select **Review formation import** to see which of **your already-owned and available** companions would fill each role. Confirming changes the **formation only**; it does **not** overwrite the matched companions' existing gear, training, talents, behaviours or Prime mastery, create companions or bypass availability rules.
+4. In **Training Grounds**, paste a code in **Shared pack code** and choose **Compare current + shared pack**. Both builds fight the **same 20 practice samples**. Shared simulations use eligible matched companions, imported build behaviours/talents and **level-one copies** of equipment templates; Prime mastery is applied for Prime Trial practice. Practice changes neither campaign progression nor real inventory. Treat results as comparisons, not reward claims.
+
+### W50 — Ancient Rift beyond Stage 10,000
+
+1. **Clear all 10,000 Web campaign stages** to unlock **Ancient Rift** in the main navigation. Before entry, bring **three available companions**, review their equipment and formation and deliberately start the Rift run. The selected formation and equipment are **frozen for that run**; it is not an open-ended World/Desktop map.
+2. At each **depth**, choose a **branching route**. **Battle** and **Elite** routes fight for held **Bones**; **Rest** restores the pack, while **Fossil** and **Event** routes provide smaller Bones cargo. A **Guardian** appears at **every fifth depth**. Difficulty grows with depth, with additional Elite/Guardian pressure.
+3. The Rift uses Web campaign combat, but the party's **remaining Health carries between encounters** until a Rest route or another recovery effect restores it. After a victory, select a **temporary Fury, Ward or Renewal perk**; these are for the current run, not permanent companion training.
+4. A run **saves after route and perk choices**. Return to **Ancient Rift** to resume after a reload rather than starting over by assumption. **Bank** the Bones you currently hold to settle safely; **defeat returns half**. Review the outcome before leaving, because a settled run updates weekly depth records.
+5. A settled run begun in the relevant week records its **deepest settled depth** for that week. Settle runs at depths **5, 15 and 30** to unlock the cosmetic **Rift Delver, Rift Vanguard and Rift Legend** titles. The **Expedition Profile** shows your best depth and highest earned title. Reaching a depth without settling is not equivalent to a recorded settled finish.
+
+### W50 Web save and compatibility guidance (format 30)
+
+- The exact deployed W50 source still defines **`SAVE_FORMAT_VERSION=30`** in [`web/src/saveVersion.js`](https://github.com/Goofylagaming/primalbound/blob/da4a7c159cfe7241cd2361290a39bf1cea758668/web/src/saveVersion.js). **W50 did not introduce a new integer save format** beyond W43's 30. The new Rift/Expedition, habitat, mastery, breeding and sharing data live in Web's own campaign/save system. Earlier format-29 and older migration histories remain documented in the W43-and-earlier chapters.
+- Before replacing a campaign, importing a file or changing devices, export a **Device Save** and, for signed-in campaigns, confirm an independent **Cloud History** recovery copy. A saved Rift run or earned records are not a reason to merge distinct **Device** and **Account** campaigns. Keep them separate unless the game's explicit review and confirmation flow says otherwise.
+- A build that encounters an **unsupported future save format must stop without overwriting progress**. Do not assume an older Web build can interpret every W50 feature just because it accepts the same integer format. Do not manually edit or invent migration fields. **No Web save transfers into World/Desktop's separate local profiles and schema-330 system.**
+- This W50 section supplements, and does not replace, the historical **W27.1–W31.2** substantive how-to/backfill, W42 format-29 guidance, W43 format-30 recovery steps or earlier archived patch notes.
 
 ## Newer Web Preview features: W27.1–W43
 

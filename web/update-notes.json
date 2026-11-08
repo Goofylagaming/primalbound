@@ -2,6 +2,7 @@
   "title": "Genetics, Sanctuary & Expedition Updates — W48",
   "notes": [
     "Hatchery family trees show clickable relatives and let you search companions or filter by generation.",
+    "Compare selected parents side by side and see the odds, stat effects and bonus ranges for possible inherited mutations.",
     "Assign reserve companions to five Sanctuary habitats. Favourites appear first, with Prime, Hybrid and generation labels and links to family records.",
     "Three reserve residents unlock a permanent cosmetic decoration for their habitat.",
     "Related residents who share a habitat appear together in family groups.",
@@ -19,5 +20,5 @@
     "Guardian Outbreak ends in a Guardian fight. Clear all three nodes and extract for a one-time 500 Bones bonus per campaign.",
     "Outpost Journey and Weekly records load when you open Rewards & Records, keeping the initial download smaller."
   ],
-  "gameplay_manifest_sha256": "c08ec2fb647ba193256e064dacafca4f334afd74d263e9da184aef2bb16648bd"
+  "gameplay_manifest_sha256": "e4f5d7b90f9e8241061ec92ec58b8208533abd7ae15d7dde903ca725053b9217"
 }

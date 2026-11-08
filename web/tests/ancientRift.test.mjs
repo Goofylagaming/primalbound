@@ -4,6 +4,21 @@ import {newSave,restore} from '../src/game.js';
 import {beginRift,enterRiftRoute,chooseRiftPerk,bankRift,riftToken} from '../src/ancientRift.js';
 import {riftRoutes} from '../src/ancientRiftRoutes.js';
 
+test('defeat pays half the held cargo without overwriting a deeper record',()=>{
+ const save=newSave(0);save.stage=10001;
+ const seed=Array.from({length:100},(_,i)=>i).find(i=>riftRoutes(i,0).includes('fossil')&&riftRoutes(i,1).includes('battle'));
+ const entered=beginRift(save,0,seed).save;
+ const excavated=enterRiftRoute(entered,'fossil',riftToken(entered.ancientRift.active)).save;
+ const lost=enterRiftRoute(excavated,'battle',riftToken(excavated.ancientRift.active)).save;
+ assert.equal(lost.ancientRift.active.status,'defeated');
+ const week=lost.ancientRift.active.week;
+ lost.ancientRift.weekly={week,depth:5};
+ const result=bankRift(lost,riftToken(lost.ancientRift.active));
+ assert.equal(result.bones,30);
+ assert.deepEqual(result.save.ancientRift.weekly,{week,depth:5});
+ assert.equal(result.save.ancientRift.bestDepth,5);
+});
+
 test('Rift uses a frozen pack and deterministic fights, then banks held Bones once',()=>{
  const save=newSave(0);
  assert.equal(beginRift(save,0,1).ok,false);

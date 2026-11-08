@@ -71,5 +71,5 @@ export function bankRift(save,token){
  if(!Number.isSafeInteger(save.bones+bones))return failure('Your Rift rewards are still held. Make room in Bones first.');
  const weekly=state.weekly;
  const best=!weekly||weekly.week<run.week?{week:run.week,depth:run.depth}:weekly.week===run.week?{...weekly,depth:Math.max(weekly.depth,run.depth)}:weekly;
- return success({...save,bones:save.bones+bones},{...state,active:null,weekly:best},{bones});
+ return success({...save,bones:save.bones+bones},{...state,active:null,weekly:best,bestDepth:Math.max(state.bestDepth??weekly?.depth??0,run.depth)},{bones});
 }

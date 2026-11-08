@@ -1,5 +1,10 @@
 const ROUTES=['battle','elite','rest','fossil','event'];
 export const RIFT_PERKS=['fury','ward','renewal'];
+export const RIFT_TITLES=[
+ {depth:5,title:'Rift Delver'},
+ {depth:15,title:'Rift Vanguard'},
+ {depth:30,title:'Rift Legend'},
+];
 
 function mix(seed,depth){
  let value=(seed^Math.imul(depth,0x9e3779b1))>>>0;

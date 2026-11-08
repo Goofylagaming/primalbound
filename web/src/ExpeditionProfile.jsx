@@ -4,6 +4,7 @@ import {companionFavourites} from './companionShortlist.js';
 import {FORMATION_POSITIONS} from './packPresets.js';
 import {gearDefinition} from './equipmentCatalog.js';
 import {packShareCode,packShareSnapshot,readPackShareCode,reviewSharedFormation} from './packShare.js';
+import {RIFT_TITLES} from './ancientRiftRoutes.js';
 
 function PackCard({pack,label}){
  return <section className="panel" aria-label={label}>
@@ -25,11 +26,14 @@ export default function ExpeditionProfile({save,onApplyFormation,blocked}){
  const [message,setMessage]=useState('');
  const favourites=companionFavourites(save);
  const owned=save.dinos.filter(dino=>dino.owned);
+ const riftDepth=save.ancientRift?.bestDepth??save.ancientRift?.weekly?.depth??0;
+ const riftTitle=RIFT_TITLES.filter(entry=>riftDepth>=entry.depth).at(-1);
  return <div className="panel">
   <h1>Expedition Profile</h1>
   <p>{Math.min(save.stage-1,encounters.length).toLocaleString()} stages cleared · {save.wins.toLocaleString()} victories · {owned.length} companions</p>
   <p>Favourites: {owned.filter(dino=>favourites.has(dino.id)).map(dino=>dino.name||speciesForDino(dino)?.name).join(', ')||'None selected'}</p>
   <p>{save.trophyHall?.display?.length??0} Trophy Hall displays · {Object.values(save.speciesMastery??{}).filter(wins=>wins>=10).length} ranked species</p>
+  {riftDepth>0&&<p>Best Rift depth: {riftDepth.toLocaleString()}{riftTitle?' · '+riftTitle.title:''}</p>}
   <PackCard pack={packShareSnapshot(save)} label="Your active pack"/>
   <label>Pack share code<textarea readOnly value={packShareCode(save)} onFocus={event=>event.target.select()}/></label>
   <p>Share this code to show formation, species, talents, behaviours, gear names and Prime mastery.</p>

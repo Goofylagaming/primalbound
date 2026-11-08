@@ -160,6 +160,7 @@ export default function App(){
  function commitCheckedAction(apply){let result;flushSync(()=>setSave(previous=>{result=apply(previous);return result.ok?result.save:previous;}));return result;}
  function assignSanctuaryHabitat(id,habitat){if(currentCombatRef.current||battleStartLock.current)return {ok:false,reason:"Close the battle before changing habitats."};return commitCheckedAction(save=>assignHabitat(save,id,habitat));}
  async function manageRift({type,value,token}){
+  if(!["begin","route","perk","bank"].includes(type))return {ok:false,reason:"Unknown Rift action."};
   const api=await import("./ancientRift.js");
   if(currentCombatRef.current||battleStartLock.current)return {ok:false,reason:"Finish the current battle before managing the Rift."};
   const now=Date.now(),seed=globalThis.crypto.getRandomValues(new Uint32Array(1))[0];

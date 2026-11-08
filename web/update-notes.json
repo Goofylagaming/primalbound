@@ -3,6 +3,7 @@
   "notes": [
     "Ancient Rift opens after Stage 10,000 with branching routes, temporary perks, carried Health and a Guardian every fifth depth.",
     "Resume a saved Rift run or bank all held Bones when leaving. Recover half after defeat. Settled runs update the weekly depth record.",
+    "Settled Rift runs unlock cosmetic titles at depths 5, 15 and 30. Expedition Profile shows your best depth and highest earned title.",
     "Expedition Profile shows campaign progress, favourites, ranked species, Trophy Hall displays and your current formation.",
     "Generate or preview a pack share code with species, formation, talents, behaviours, gear templates and Prime mastery.",
     "Review and apply a shared formation using available companions you already own. Your gear and training stay in place.",
@@ -28,5 +29,5 @@
     "Guardian Outbreak ends in a Guardian fight. Clear all three nodes and extract for a one-time 500 Bones bonus per campaign.",
     "Outpost Journey and Weekly records load when you open Rewards & Records, keeping the initial download smaller."
   ],
-  "gameplay_manifest_sha256": "dc7cf21dad504219f1808e6662320c8680b8d7ba1d8a1f92683691cd92a59ac8"
+  "gameplay_manifest_sha256": "54d034ed1edf00364f6133e4c170db49a07e4239150f43da0d3f2e216b61221c"
 }

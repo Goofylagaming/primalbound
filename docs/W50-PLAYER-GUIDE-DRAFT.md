@@ -6,4 +6,6 @@ Choose a route at each depth. Battle and Elite routes hold Bones on victory. Res
 
 Bank to keep all held Bones, or recover half after a defeat. The weekly record tracks the deepest settled run started that week.
 
+Settle a run at depth 5, 15 or 30 to unlock the Rift Delver, Rift Vanguard or Rift Legend title. Your best depth and highest earned title also appear in Expedition Profile.
+
 The run saves after each route and perk choice. Return to **Ancient Rift** to continue after a reload.

@@ -1,7 +1,7 @@
 import React,{useState} from 'react';
 import {encounters,money,speciesForDino} from './game.js';
 import {riftToken} from './ancientRift.js';
-import {riftRoutes,RIFT_PERKS} from './ancientRiftRoutes.js';
+import {riftRoutes,RIFT_PERKS,RIFT_TITLES} from './ancientRiftRoutes.js';
 import {weekStart} from './weeklyContracts.js';
 
 const routes={battle:'Battle',elite:'Elite',rest:'Rest',fossil:'Fossil',event:'Event',guardian:'Guardian'};
@@ -27,6 +27,8 @@ export default function AncientRiftPage({save,now,onAction,blocked}){
   <h1>Ancient Rift</h1>
   <p>Carry your pack through branching routes. Every fifth depth ends in a Guardian fight.</p>
   <p>This week’s deepest settled run: {state?.weekly?.week===weekStart(now)?money(state.weekly.depth):'0'}</p>
+  <p>All-time best depth: {money(state?.bestDepth??state?.weekly?.depth??0)}</p>
+  <ul aria-label="Rift titles">{RIFT_TITLES.map(({depth,title})=><li key={depth}>{title} · Depth {depth} · {(state?.bestDepth??state?.weekly?.depth??0)>=depth?'Unlocked':'Locked'}</li>)}</ul>
   {!run?<><p>{save.stage<=encounters.length?'Clear Stage 10,000 to enter.':'Enter with three available companions. Your formation and equipment are frozen for the run.'}</p>
    <button type="button" disabled={busy||blocked||save.stage<=encounters.length} onClick={()=>act('begin')}>Enter Ancient Rift</button></>:<>
    <h2>Depth {money(run.depth)} · {money(run.heldBones)} Bones held</h2>

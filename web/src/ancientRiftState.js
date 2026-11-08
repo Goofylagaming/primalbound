@@ -7,8 +7,9 @@ export function readAncientRift(value){
  if(value===undefined)return undefined;
  const fail=()=>{throw Error('Invalid Ancient Rift data. The original save was kept.');};
  if(!value||!int(value.next,1,1e9))return fail();
- const {active,weekly,next}=value;
+ const {active,weekly,next,bestDepth}=value;
  if(weekly&&(!week(weekly.week)||!int(weekly.depth,0,1e6)))return fail();
+ if(bestDepth!==undefined&&!int(bestDepth,0,1e6))return fail();
  if(active!==null){
   if(!active||!int(active.id,1,next-1)||!week(active.week)||!int(active.seed,0,0xffffffff)
    ||!int(active.depth,0,1e6)||!int(active.heldBones,0,active.depth*300)
@@ -25,5 +26,5 @@ export function readAncientRift(value){
     ||!Array.isArray(battle.feed)||battle.feed.length>6||!battle.feed.every(line=>typeof line==='string')))
    ||JSON.stringify(active).length>48000)return fail();
  }
- return {next,active,...(weekly?{weekly:{week:weekly.week,depth:weekly.depth}}:{})};
+ return {next,active,...(weekly?{weekly:{week:weekly.week,depth:weekly.depth}}:{}),...(bestDepth!==undefined?{bestDepth}:{})};
 }

@@ -1,6 +1,6 @@
 import {hatchEgg,renameOffspring,speciesIdOf} from './breeding.js';
 import {creditWeekly} from './weeklyContracts.js';
-export const eggToken=egg=>egg?JSON.stringify([egg.id,egg.parentA,egg.parentB,egg.speciesId,egg.startedAt,egg.readyAt,egg.genes,egg.inheritedMutation??null,egg.generation]):null;
+export const eggToken=egg=>egg?JSON.stringify([egg.id,egg.parentA,egg.parentB,egg.speciesId,egg.startedAt,egg.readyAt,egg.genes,egg.inheritedMutation??null,egg.generation,...(egg.pattern?[egg.pattern]:[])]):null;
 export const hatchlingNameToken=d=>d?JSON.stringify([d.id,speciesIdOf(d),d.name,d.parents,d.generation,d.hatchedAt]):null;
 /** Recheck the exact displayed target inside the synchronous save commit. */
 export function hatcheryAction({action,catalog,readSave,commit,clock=Date.now}){

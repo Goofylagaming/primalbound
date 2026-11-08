@@ -4,6 +4,7 @@
     "Hatchery family trees show clickable relatives and let you search companions or filter by generation.",
     "Compare selected parents side by side and see the odds, stat effects and bonus ranges for possible inherited mutations.",
     "Save a Breeding Project to track a target species and gene pair, matching hatchlings, and the selected pair’s chance per egg.",
+    "New eggs can discover or inherit rare cosmetic patterns, shown on hatchlings in the Hatchery.",
     "Assign reserve companions to five Sanctuary habitats. Favourites appear first, with Prime, Hybrid and generation labels and links to family records.",
     "Three reserve residents unlock a permanent cosmetic decoration for their habitat.",
     "Related residents who share a habitat appear together in family groups.",
@@ -21,5 +22,5 @@
     "Guardian Outbreak ends in a Guardian fight. Clear all three nodes and extract for a one-time 500 Bones bonus per campaign.",
     "Outpost Journey and Weekly records load when you open Rewards & Records, keeping the initial download smaller."
   ],
-  "gameplay_manifest_sha256": "3f21c6d7f9ac5c63a775ab39432f1ca6a02aca45f222c092d6784623eeecd1ea"
+  "gameplay_manifest_sha256": "a89bbd97d40cd82731301b41e58937279e16152ba6a97d037a099955f7b0da71"
 }

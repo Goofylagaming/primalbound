@@ -1,4 +1,5 @@
 import {savedRetirement} from './retirementState.js';
+import {hatchlingPattern,inheritedPattern,savedPattern} from './hatchlingPatterns.js';
 import {nurseryReduction} from "./facilityState.js";
 import {missionAwayIds} from "./missionState.js";
 /**
@@ -172,9 +173,10 @@ export function breedEgg(save,parentAId,parentBId,speciesCatalog,now=Date.now(),
  const compatibleMutations=[...(a.mutations||[]),...(b.mutations||[])].filter((id)=>typeof id==="string");
  const inheritedMutation=compatibleMutations.length&&random()<.28?pick(compatibleMutations):null;
  const duration=plan.duration;
- const egg={id:newId("egg-"),parentA:a.id,parentB:b.id,speciesId:offspringSpecies.id,
+ const eggId=newId("egg-c1-");
+ const egg={id:eggId,parentA:a.id,parentB:b.id,speciesId:offspringSpecies.id,
   startedAt:now,readyAt:now+duration,genes,inheritedMutation,
-  generation:Math.min(20,Math.max(a.generation||0,b.generation||0)+1)};
+  generation:Math.min(20,Math.max(a.generation||0,b.generation||0)+1),...savedPattern(inheritedPattern(eggId,[a,b]))};
  return {ok:true,egg,save:commitBreedingEgg(save,egg)};
 }
 /** Internal commit: callers must first validate the current breeding plan. */
@@ -196,6 +198,7 @@ export function hatchEgg(save,eggId,speciesCatalog,now=Date.now(),reservedChildI
  const child={id:childId,speciesId:s.id,name:s.name+" Gen "+egg.generation,
   level:1,primeGrowth:0,atk:s.atk,hp:s.hp,owned:true,prime:false,
   genes:egg.genes,generation:egg.generation,parents:[egg.parentA,egg.parentB],hatchedAt:now,
+  ...savedPattern(hatchlingPattern(egg)),
   mutations:egg.inheritedMutation?[egg.inheritedMutation]:[],talents:{ferocity:0,fortitude:0,instinct:0}};
  const next={...save,dinos:[...save.dinos,child],hatchery:{...hatchery,
    eggs:hatchery.eggs.filter(e=>e.id!==eggId),totalHatched:hatchery.totalHatched+1}};

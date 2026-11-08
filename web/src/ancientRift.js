@@ -26,6 +26,7 @@ export function beginRift(save,now,seed){
 export function enterRiftRoute(save,route,token){
  const state=save.ancientRift,run=state?.active;
  if(!run||run.status!=='route'||token!==riftToken(run)||!riftRoutes(run.seed,run.depth).includes(route))return failure('Choose a current Rift route.');
+ if(run.depth>=1e6)return failure('The Rift record limit is reached. Bank this run.');
  const depth=run.depth+1;
  const next={...run,depth};
  if(route==='rest'){
@@ -46,7 +47,8 @@ export function enterRiftRoute(save,route,token){
    battle.heroHP=battle.units.reduce((total,unit)=>total+unit.hp,0);
    const random=trainingRandom((run.seed^Math.imul(depth,0x9e3779b1))>>>0);
    while(!battle.ended&&battle.turn<120)battle=advanceBattle(battle,encounter,random);
-   next.lastBattle={enemy:encounter.enemy,rounds:battle.turn,victory:battle.victory,feed:battle.feed.slice(-6)};
+   next.lastBattle={enemy:encounter.enemy,rounds:battle.turn,victory:battle.victory,feed:battle.feed.slice(-6)
+    .map(line=>line==='VICTORY — rewards collected!'?'VICTORY — Rift Bones held.':line)};
    next.health=battle.units.map(unit=>unit.hp);
    next.status=battle.victory?'perk':'defeated';
    if(battle.victory)next.heldBones+=route==='guardian'?300:route==='elite'?150:100;

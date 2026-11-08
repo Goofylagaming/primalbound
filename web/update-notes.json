@@ -1,6 +1,8 @@
 {
-  "title": "Profiles, Genetics & Expedition Updates — W49",
+  "title": "Ancient Rift & Expedition Updates — W50",
   "notes": [
+    "Ancient Rift opens after Stage 10,000 with branching routes, temporary perks, carried Health and a Guardian every fifth depth.",
+    "Resume a saved Rift run or bank all held Bones when leaving. Recover half after defeat. Settled runs update the weekly depth record.",
     "Expedition Profile shows campaign progress, favourites, ranked species, Trophy Hall displays and your current formation.",
     "Generate or preview a pack share code with species, formation, talents, behaviours, gear templates and Prime mastery.",
     "Review and apply a shared formation using available companions you already own. Your gear and training stay in place.",
@@ -26,5 +28,5 @@
     "Guardian Outbreak ends in a Guardian fight. Clear all three nodes and extract for a one-time 500 Bones bonus per campaign.",
     "Outpost Journey and Weekly records load when you open Rewards & Records, keeping the initial download smaller."
   ],
-  "gameplay_manifest_sha256": "a61c42af183cecf015373736020cb5808330b5b9e961cb3fae27a546f27f3d46"
+  "gameplay_manifest_sha256": "dc7cf21dad504219f1808e6662320c8680b8d7ba1d8a1f92683691cd92a59ac8"
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newSave} from '../src/game.js';
+import {newSave,restore} from '../src/game.js';
 import {beginRift,enterRiftRoute,chooseRiftPerk,bankRift,riftToken} from '../src/ancientRift.js';
 import {riftRoutes} from '../src/ancientRiftRoutes.js';
 
@@ -19,6 +19,9 @@ test('Rift uses a frozen pack and deterministic fights, then banks held Bones on
  assert.deepEqual(won.save.ancientRift.active,enterRiftRoute(started.save,'battle',token).save.ancientRift.active);
  assert.equal(won.save.ancientRift.active.status,'perk');
  assert.equal(won.save.bones,save.bones);
+ const reloaded=restore(JSON.parse(JSON.stringify(won.save)),0);
+ assert.deepEqual(reloaded.ancientRift,won.save.ancientRift);
+ assert.throws(()=>restore({...won.save,ancientRift:{...won.save.ancientRift,active:{...won.save.ancientRift.active,heldBones:-1}}},0),/Invalid Ancient Rift/);
  assert.equal(enterRiftRoute(won.save,'battle',token).ok,false);
  const perk=chooseRiftPerk(won.save,'fury',riftToken(won.save.ancientRift.active));
  assert.ok(perk.ok);

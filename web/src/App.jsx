@@ -25,6 +25,7 @@ import {bossDifficultyFor} from "./encounterMilestones.js";
 import "./expeditionTiers.css";
 import {loadDeviceSave,safeLocalStorage} from "./deviceSaveRecovery.js";
 
+const AncientRiftPage=lazy(()=>import("./AncientRiftPage.jsx"));
 const ExpeditionProfile=lazy(()=>import("./ExpeditionProfile.jsx"));
 const OutpostOverview=lazy(()=>import("./OutpostOverview.jsx"));
 const WorldExpeditionPage=lazy(()=>import("./WorldExpeditionPage.jsx"));
@@ -158,6 +159,12 @@ export default function App(){
  }
  function commitCheckedAction(apply){let result;flushSync(()=>setSave(previous=>{result=apply(previous);return result.ok?result.save:previous;}));return result;}
  function assignSanctuaryHabitat(id,habitat){if(currentCombatRef.current||battleStartLock.current)return {ok:false,reason:"Close the battle before changing habitats."};return commitCheckedAction(save=>assignHabitat(save,id,habitat));}
+ async function manageRift({type,value,token}){
+  const api=await import("./ancientRift.js");
+  if(currentCombatRef.current||battleStartLock.current)return {ok:false,reason:"Finish the current battle before managing the Rift."};
+  const now=Date.now(),seed=globalThis.crypto.getRandomValues(new Uint32Array(1))[0];
+  return commitCheckedAction(save=>type==="begin"?api.beginRift(save,now,seed):type==="route"?api.enterRiftRoute(save,value,token):type==="perk"?api.chooseRiftPerk(save,value,token):api.bankRift(save,token));
+ }
  async function applyPackShare(code,token){const {applySharedFormation}=await import("./packShare.js");if(currentCombatRef.current||battleStartLock.current)return {ok:false,reason:"Finish the current battle before changing formation."};return commitCheckedAction(save=>applySharedFormation(save,code,token));}
  async function breedParents(planned){
   const {requestReviewedBreeding}=await import("./breedingController.js");
@@ -539,6 +546,7 @@ export default function App(){
     {deviceSaveRecovery&&<React.Suspense fallback={<div className="device-save-recovery" role="alert">Protecting saved progress…</div>}><DeviceSaveRecoveryNotice recovery={deviceSaveRecovery} onDownload={exportUnreadableSave} onContinue={()=>setDeviceSaveRecovery(null)}/></React.Suspense>}
 
    <ActivityBoundary key={tab} label={tab==="training"?"Training Grounds":tab==="roster"?"Sanctuary":tab==="equipment"?"Armoury":tab==="camp"?"Homestead":tab==="journal"?"Expedition Journal":tab==="contracts"?"Field Contracts":tab==="operations"?"Expedition Operations":tab} onHome={()=>changeTab("overview")} onExport={exportSave}>
+   {tab==="rift"&&<AncientRiftPage save={save} now={tick} blocked={Boolean(combat)||battlePreparing} onAction={manageRift}/>}
    {tab==="profile"&&<ExpeditionProfile save={save} blocked={Boolean(combat)||battlePreparing} onApplyFormation={applyPackShare}/> }
    {tab==="overview"&&<OutpostOverview save={save} now={tick} cloud={cloud} party={party} packPower={packPower} onNavigate={changeTab} onContinue={()=>{chooseStage(Math.min(encounters.length,save.stage));changeTab("world");}} onCollect={claimIdle} onRecover={recoverEnergy} onClaimMission={claimMission} onClaimLogin={claimDailyLogin}/>}
    {tab==="resources"&&<ResourceGuidePage save={save} now={tick} selectedId={resourceView} onSelect={setResourceView} onNavigate={changeTab}/>}

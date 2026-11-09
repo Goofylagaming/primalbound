@@ -9,34 +9,55 @@ permissions:
 jobs:
   public-release:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Diagnose public release and actual entrypoint asset consistency
+      - name: Verify W61.2 public release and current comparison assets
         run: |
           node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
           import {createHash} from 'node:crypto';
+          import {setTimeout as delay} from 'node:timers/promises';
+          const expected='d4d394c034014a2a88114208ab40114299065cc8';
+          const fingerprint='1930071fd3f7ace18ed76f78fc29e81d803525fd3b3316dce9dd279f699d540f';
           const bases=['https://primalbound-web-preview.onrender.com','https://primalbound-cloud-preview.onrender.com','https://primalboundgame.com/web'];
-          const nonce='w61-'+Date.now(),reports=[];
-          async function get(url){const response=await fetch(url,{signal:AbortSignal.timeout(30000),headers:{'Cache-Control':'no-cache'}});const text=await response.text();return {url:response.url,status:response.status,type:response.headers.get('content-type'),headers:Object.fromEntries(['cache-control','age','cf-cache-status','server','x-render-origin-server'].map(k=>[k,response.headers.get(k)])),text};}
-          for(const base of bases){
-            const report={base,metadata:[],assets:[]};
-            for(const name of ['release-info.json','build-manifest.json']){
-              for(const query of ['', '?probe='+nonce]){
-                try{const r=await get(base+'/'+name+query),data=JSON.parse(r.text);report.metadata.push({name,query,status:r.status,url:r.url,headers:r.headers,sha256:createHash('sha256').update(r.text).digest('hex'),value:name==='release-info.json'?data:Object.entries(data).filter(([key])=>/sanctuaryMissionActions|index.html/.test(key))});}catch(error){report.metadata.push({name,query,error:String(error)});}
-              }
-            }
-            const html=await get(base+'/?probe='+nonce);
-            const entry=[...html.text.matchAll(/<script[^>]+src=["']([^"']+)["']/g)].map(m=>new URL(m[1],base+'/').href).filter(url=>url.endsWith('.js'));
-            report.html={status:html.status,url:html.url,headers:html.headers,entry};
-            const files=[...entry,base+'/assets/sanctuaryMissionActions-t4aHU7G_.js',base+'/assets/sanctuaryMissionActions-BMdWAX-0.js'];
-            for(const url of [...new Set(files)]){
-              const r=await get(url+'?probe='+nonce);report.assets.push({url:r.url,status:r.status,type:r.type,headers:r.headers,bytes:Buffer.byteLength(r.text),references:r.status===200?[...new Set(r.text.match(/sanctuaryMissionActions-[A-Za-z0-9_-]+\.js/g)||[])]:[],error:r.status!==200?r.text.slice(0,200):undefined});
-            }
-            reports.push(report);
+          async function get(url){
+            const r=await fetch(url,{signal:AbortSignal.timeout(20000),headers:{'Cache-Control':'no-cache'}});
+            assert.equal(r.status,200,url+' HTTP '+r.status);
+            return {text:await r.text(),type:r.headers.get('content-type')||''};
           }
-          console.log(JSON.stringify({checkedAt:new Date().toISOString(),readOnly:true,reports},null,2));
+          async function check(base){
+            const suffix='?verify=w61-2-'+Date.now();
+            const info=JSON.parse((await get(base+'/release-info.json'+suffix)).text);
+            assert.equal(info.version,expected,'Build not yet current at '+base+': '+info.version);
+            assert.equal(info.title,'Buildcraft Comparisons — W61.2');
+            assert.equal(info.notes.length,6);assert.equal(info.manifest_sha256,fingerprint);
+            const manifest=await get(base+'/build-manifest.json'+suffix);
+            assert.equal(createHash('sha256').update(manifest.text).digest('hex'),fingerprint,'Manifest bytes differ at '+base);
+            const entries=JSON.parse(manifest.text),keys=['index.html','src/EquipmentPage.jsx','src/equipmentBuildComparison.js'];
+            const paths=new Set();
+            for(const key of keys){const record=entries[key];assert.ok(record?.file,'Missing manifest entry '+key);paths.add(record.file);for(const css of record.css||[])paths.add(css);}
+            const html=(await get(base+'/'+suffix)).text;assert.ok(html.includes(entries['index.html'].file),'HTML entrypoint does not match its manifest');
+            const assets=[];
+            for(const path of paths){
+              assert.match(path,/^assets\/[A-Za-z0-9_.-]+\.(js|css)$/);
+              const asset=await get(base+'/'+path+suffix);
+              assert.match(asset.type,path.endsWith('.js')?/javascript|ecmascript/:/text\/css/);
+              assert.ok(!/^\s*<!doctype/i.test(asset.text));assets.push({path,bytes:Buffer.byteLength(asset.text)});
+            }
+            return {base,ok:true,version:info.version,title:info.title,notes:info.notes.length,notesCommit:info.notes_commit,manifest:info.manifest_sha256,assets};
+          }
+          const pending=new Set(bases),verified=[];let lastErrors=[];
+          for(let attempt=1;attempt<=16&&pending.size;attempt++){
+            lastErrors=[];
+            for(const base of [...pending]){try{verified.push(await check(base));pending.delete(base);}catch(error){lastErrors.push({base,error:String(error)});}}
+            console.log(JSON.stringify({attempt,pending:[...pending],errors:lastErrors}));
+            if(pending.size&&attempt<16)await delay(15000);
+          }
+          console.log(JSON.stringify({checkedAt:new Date().toISOString(),readOnly:true,verified,lastErrors},null,2));
+          assert.equal(pending.size,0,'Public release verification did not finish successfully');
           JS
-# Isolated read-only diagnostic; no account writes, credentials or deployment.
+# Isolated, bounded GET-only verification. No publishing, account writes,
+# credentials, live service configuration, restart or deployment mutation.

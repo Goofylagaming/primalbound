@@ -16,7 +16,6 @@ import {brewReadyIn,REST_AMOUNT,BREW_AMOUNT,BREW_HERBS,BREW_BONES} from './stami
 import {dnaAmount,HYBRID_SPECIES} from "./genetics.js";
 import {mutationBonus,combatPower} from "./endgame.js";
 import {EncounterSetLoot} from "./EncounterSetLoot.jsx";
-import {hasMutantLootCapacity} from "./equipmentCatalog.js";
 import {growthBonuses,growthPercent,isPrimeActive,growthCost,MAX_GROWTH,PRIME_GROWTH,nextGrowthReward,effectiveGrowthStats} from './growth.js';
 import {talentBonuses,talentRegen,titanPowerBonus} from "./legacySystems.js";
 import {useCloudAccount} from "./cloudAccounts.js";
@@ -375,29 +374,12 @@ export default function App(){
  async function researchRegionalOutlook(review){try{const api=await loadOperationsController();if(currentCombatRef.current||battleStartLock.current){showMessage("Finish the current battle before researching.");return;}api.researchRegionalOutlook(dungeonSaveRef.current,review,setSave,showMessage);}catch(error){showMessage(error.message||"Could not research this region.");}}
  async function investResearch(id){try{const api=await loadOperationsController();api.investResearch(save,id,setSave,showMessage);}catch(error){showMessage(error.message||"Could not complete research.");}}
  async function manageOfflineJourney(action){
-  if(currentCombatRef.current||battleStartLock.current)return showMessage("Close the battle before managing Offline Journey.");
-  const api=await import('./offlineJourney.js');
-  if(currentCombatRef.current||battleStartLock.current)return;
-  const now=Date.now();
-  const result=commitCheckedAction(save=>{
-   if(action==='cancel'){const {offlineJourney,...rest}=save;return {ok:true,save:rest};}
-   return action==='arm'?api.armOfflineJourney(save,now):api.settleOfflineJourney(save,now);
-  });
-  showMessage(!result.ok?result.reason:action==='arm'?'Offline Journey prepared.':action==='cancel'?'Offline Journey cancelled.':result.wins+' offline victories. '+result.reason);
+  try{const api=await import('./offlineJourney.js');return api.requestOfflineJourney({action,readContext:()=>({battleActive:!!currentCombatRef.current,battlePreparing:battleStartLock.current}),commit:commitCheckedAction,showMessage});}
+  catch(error){showMessage(error.message||"Unable to manage Offline Journey.");}
  }
  async function startBattle(index,autoFromVictory=false){
-  if(!Number.isInteger(index)||index<1||index>encounters.length||(index>save.stage&&!autoFromVictory)){showMessage("Clear the previous stage first");return;}
-  if(!hasMutantLootCapacity(save,encounters[index-1])){showMessage("Free gear space before this mutant fight: two slots for a first clear, one for a replay. Your set drops need room.");return;}
-  if(battleStartLock.current)return;
-  battleStartLock.current=true;setBattlePreparing(true);
-  try{
-   if(!await loadActionModule("equipment"))return;
-   const engine=await loadCombatEngine();
-   const battle=engine.createBattle(encounters[index-1],party,save);
-   setCombat(previous=>!autoFromVictory||previous===autoFromVictory?battle:previous);setPaused(false);
-   return true;
-  }catch(error){showMessage(error.message||"Unable to start battle");}
-  finally{battleStartLock.current=false;setBattlePreparing(false);}
+  try{const api=await import('./campaignBattleController.js');return await api.launchCampaignBattle({index,autoFromVictory,battleStartLock,readSave:()=>dungeonSaveRef.current,readCombat:()=>currentCombatRef.current,setBattlePreparing,loadActionModule,loadCombatEngine,setCombat,setPaused,showMessage});}
+  catch(error){showMessage(error.message||"Unable to prepare campaign combat.");return false;}
  }
  async function startPrimeTrial(id){
   if(battleStartLock.current)return;
@@ -450,7 +432,8 @@ export default function App(){
     const next=encounters[combat.index];
     const firstClear=e.global>=save.stage;
     const drops=[...gear.rollEncounterLoot(e,1),...(firstClear?gear.firstClearGuardianGear(e):[])];
-    const nextAuto=combatEngineModule.campaignAutoNext(combat.index,next,packPower,save,completedAt,drops.length,progressed.units);
+    const decision=combatEngineModule.campaignJourneyDecision(combat.index,next,packPower,save,completedAt,drops.length,progressed.units,combat.journeyCount||1);
+    const nextAuto=decision.next;
     const reward=firstClear?e.firstClear:{bones:0,essence:0,shards:0};
     const spotlightBones=gear.campaignSpotlightBones(e,progressed,save.stage,completedAt);
     const lines=[...progressed.feed];
@@ -460,17 +443,17 @@ export default function App(){
     if(drops.length)lines.push("Found "+drops.map(x=>gear.gearDefinition(x.baseId)?.name).join(", ")+"!");
     if(nextAuto)lines.push("Auto-advance: next stage ready!");
     setSave(prev=>gear.awardCampaignVictory(prev,e,progressed,drops,completedAt));
-    setCombat({...progressed,feed:lines.slice(-8),autoNext:nextAuto,lootDrops:drops,firstClearReward:reward,spotlightBones});
+    setCombat({...progressed,feed:lines.slice(-8),autoNext:nextAuto,autoStopReason:nextAuto?null:decision.reason,lootDrops:drops,firstClearReward:reward,spotlightBones});
    }else{setCombat(progressed);}
   },speed===4?240:speed===2?450:940);
   return()=>clearTimeout(timer);
- },[combat,paused,speed,packPower,save.autoAdvance,save.autoMode,save.guardianStop,save.tierStop,save.staminaStop,save.storageStop,save.healthStop,save.facilities,save.stamina,save.stage,save.inventory,save.titans]);
+ },[combat,paused,speed,packPower,save.autoAdvance,save.autoMode,save.guardianStop,save.tierStop,save.staminaStop,save.storageStop,save.healthStop,save.journeyStopStage,save.journeyPowerMargin,save.journeyRunLimit,save.journeyStoragePercent,save.facilities,save.stamina,save.stage,save.inventory,save.titans]);
  useEffect(()=>{
   if(!combat?.ended||!combat.victory||!combat.autoNext)return;
   const timer=setTimeout(async()=>{
    const next=combat.autoNext;
-   chooseStage(next);
-   if(!await startBattle(next,combat))setCombat(previous=>previous===combat?{...previous,autoNext:null}:previous);
+   if(await startBattle(next,combat))chooseStage(next);
+   else setCombat(previous=>previous===combat?{...previous,autoNext:null}:previous);
   },1750);
   return()=>clearTimeout(timer);
  },[combat]);

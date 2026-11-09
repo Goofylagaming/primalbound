@@ -1,5 +1,6 @@
-import {autoJourneyNext,settleStamina} from "./progression.js";
-import {inventoryCapacity} from "./facilityState.js";
+import {bossPhaseAtHealth} from './bossPhase.js';
+import {campaignJourneyDecision,reviewJourneyContinuation} from "./journeyAutomation.js";
+export {campaignJourneyDecision,reviewJourneyContinuation};
 import {savedBehaviour} from './behaviourState.js';
 import {combatSpecialisationReason,behaviourIncomingMultiplier,behaviourOutgoingMultiplier,behaviourHealingMultiplier,behaviourHealingTarget} from './companionBehaviours.js';
 import {ancientCombatContext,ancientSignature} from './ancientCombat.js';
@@ -149,8 +150,7 @@ export function advanceBattle(combat,encounter,random=Math.random){
  }
  const hpRatio=enemyHP/combat.enemyMax;
  const apex=mechanic?.pattern==="apex";
- const phase=enemyHP<=0?(combat.bossPhase||"NORMAL"):apex?(hpRatio<=.25?"ENRAGED":hpRatio<=.60?"ASCENDED":"NORMAL"):
-  encounter.boss&&hpRatio<=.4?"ENRAGED":"NORMAL";
+ const phase=bossPhaseAtHealth(encounter.boss,mechanic?.pattern,enemyHP,combat.enemyMax,combat.bossPhase||"NORMAL");
  const phaseDamage=phase==="ENRAGED"?(apex?1.45:1.35):phase==="ASCENDED"?1.16:1;
  const mutationPhase=mutation?(hpRatio>.70?"GUARDING":hpRatio>.40?"FRACTURED":"ENRAGED"):null;
  if(mutationPhase&&combat.mutationPhase!==mutationPhase)log.push(encounter.enemy+" mutation phase: "+mutationPhase+"!");
@@ -282,11 +282,6 @@ export function advanceBattle(combat,encounter,random=Math.random){
 }
 
 
-export function campaignAutoNext(wonStage,next,packPower,save,now,lootCount=0,units=[]){
- if(save.healthStop&&units.length&&units.reduce((sum,unit)=>sum+unit.hp,0)*100<=units.reduce((sum,unit)=>sum+unit.max,0)*save.healthStop)return null;
- if(save.guardianStop&&next?.boss)return null;
- if(save.tierStop&&wonStage%STAGES_PER_TIER===0)return null;
- if(save.staminaStop&&settleStamina(save.stamina,now).value<=save.staminaStop)return null;
- if(save.storageStop&&(save.inventory?.items?.length??0)+lootCount>=Math.ceil(inventoryCapacity(save)*0.9))return null;
- return autoJourneyNext(wonStage,save.stage,next,packPower,save.autoAdvance,save.autoMode);
+export function campaignAutoNext(wonStage,next,packPower,save,now,lootCount=0,units=[],runCount=1){
+ return campaignJourneyDecision(wonStage,next,packPower,save,now,lootCount,units,runCount).next;
 }

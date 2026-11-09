@@ -1,5 +1,5 @@
 import {missionSummary} from "./missionState.js";
-import {journeyView} from "./journey.js";
+import {journeyStateView as journeyView} from "./journeyState.js";
 import React, {useEffect, useLayoutEffect, useRef} from 'react';
 import {LayoutDashboard,Compass,Pickaxe,Castle,Swords,PawPrint,Sprout,Shield,Egg,Star,Dna,FlaskConical,Flame,BookOpen,Menu,X,ChevronRight,Coins,Zap,Leaf,Mountain,Trophy,CalendarDays,Target} from 'lucide-react';
 import {money} from './game.js';

@@ -1,3 +1,4 @@
+import {progressionTransitionProblem} from './progression-transition.mjs';
 import {difficultyTransitionProblem} from './difficulty-transition.mjs';
 import {validateCloudSaveVersionTransition,shouldCreateCloudHistoryCheckpoint} from "./account-core.mjs";
 
@@ -12,7 +13,7 @@ export async function persistCloudSave(pool,userId,revision,data,{alwaysArchiveH
    const before=await client.query("SELECT revision,save_data FROM pb_saves WHERE user_id=$1 FOR UPDATE",[userId]);
    if(!before.rowCount||before.rows[0].revision!==revision){await client.query("ROLLBACK");return null;}
    if(!alwaysArchiveHistory){
-    const versionProblem=validateCloudSaveVersionTransition(before.rows[0].save_data,data)||difficultyTransitionProblem(before.rows[0].save_data,data);
+    const versionProblem=validateCloudSaveVersionTransition(before.rows[0].save_data,data)||difficultyTransitionProblem(before.rows[0].save_data,data)||progressionTransitionProblem(before.rows[0].save_data,data);
     if(versionProblem){await client.query("ROLLBACK");return {blocked:true,message:versionProblem};}
    }
    saved=await client.query("UPDATE pb_saves SET save_data=$3::jsonb,revision=revision+1,updated_at=now() WHERE user_id=$1 AND revision=$2 RETURNING revision,updated_at",[userId,revision,JSON.stringify(data)]);

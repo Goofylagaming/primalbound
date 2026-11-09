@@ -23,7 +23,7 @@ import {freshAncientHunts,normalizeAncientHunts} from './ancientHuntState.js';
 import {freshFacilities,normalizeFacilities,inventoryCapacity} from "./facilityState.js";
 import {freshMissions,restoreMissions} from "./missionState.js";
 import {freshPackPresets,normalizePackPresets} from "./packPresetState.js";
-import {freshJourney,normalizeJourney} from "./journey.js";
+import {freshJourney,normalizeJourney} from "./journeyState.js";
 import {freshWeekly,normalizeWeekly} from "./weeklyContracts.js";
 import {freshCampSkills,normalizeCampSkills} from "./campSkills.js";
 import {freshWorkshop,normalizeWorkshop} from "./workshopState.js";

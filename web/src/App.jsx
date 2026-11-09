@@ -5,7 +5,7 @@ import "./browserVisit.js";
 import {flushSync} from 'react-dom';
 import ActivityBoundary from "./ActivityBoundary.jsx";
 import Portrait from "./CreaturePortrait.jsx";
-import {observeJourney} from "./journey.js";
+import {observeJourney} from "./journeyState.js";
 import {creditWeekly,creditGatheringContracts,claimAllWeekly} from "./weeklyContracts.js";
 import React,{lazy,useCallback,useEffect,useRef,useState} from "react";
 import {Swords,Map,Users,Pickaxe,Flame,Trophy,Menu,X,Shield,Zap,Heart,Coins,Gift,ChevronRight,ChevronLeft,Lock,CheckCircle2,Search,Download,Upload,Play,Pause,RotateCcw,Crown,Star,ArrowUpCircle,Leaf,Dna,Castle} from "lucide-react";

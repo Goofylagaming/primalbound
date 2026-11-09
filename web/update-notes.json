@@ -1,14 +1,15 @@
 {
-  "title": "W65 — Difficulty Ladder",
+  "title": "Legacy & Collections — W66–W70 foundations",
   "notes": [
-    "Open Expedition → Difficulty Ladder for opt-in Normal, Veteran and Apex tracks. Existing Normal campaign progress is unchanged.",
-    "Clear a Normal stage before its Veteran challenge, then clear Veteran before Apex. Each harder ladder progresses in order from stage 1.",
-    "Veteran enemies gain 35% Health and 20% Attack; Apex gains 80% Health and 50% Attack on top of existing encounter difficulty.",
-    "Review actual enemy stats, your formation and exact first-clear Bones and Prime before confirming. There is no entry cost.",
-    "First Veteran clears award 1.5× base Bones and Prime; Apex awards 2.5×. Replays give no rewards. No extra gear, DNA or Shards.",
-    "Ladder victories do not advance Normal or start Auto Journey. Defeats and the 120-round limit leave progress and currency unchanged.",
-    "Existing battle, assignment and Offline Journey protections apply. Changed reviews and duplicate results cannot partially apply or pay twice.",
-    "Existing saves stay compatible. Cloud saving blocks older tabs from removing ladder progress; explicit backup recovery remains available."
+    "Open Legacy & Collections in the Expedition Journal for mastery, habitat, breeding and collection planning.",
+    "Track 15 new permanent Journey milestones across Legacy, Species Mastery, Sanctuary habitats, lineage and species collections.",
+    "Claim milestone Bones, Prime Essence and Shards once per save. Existing recorded progress counts; viewing goals does not pay rewards.",
+    "Earn Legacy record titles without resetting your campaign, spending points or changing combat stats.",
+    "See each species' mastery rank, recorded wins and next rank. Duplicate companions share the same species record.",
+    "Plan habitat decorations using available residents, saved assignments and unassigned reserves without moving companions.",
+    "Compare partners for a chosen parent, offspring species and one- or two-copy gene target using the existing breeding forecast.",
+    "Browse distinct species by ownership, group and search. Retired companions and same-species hatchlings are counted explicitly.",
+    "Save format 31 preserves existing progress and new claims. Ordinary cloud uploads cannot erase earned progression milestones."
   ],
-  "gameplay_manifest_sha256": "ff3d6bf61f0efb1371619a0dce6df94dfea36a4f7faf8b57085abf7caa8d3402"
+  "gameplay_manifest_sha256": "56bd95efb52d41c0261681ff56dce72b7ae0ac0edbfa82f2d1571ee46320b5a9"
 }

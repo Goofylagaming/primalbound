@@ -1,5 +1,5 @@
 import {assignTalent,claimMastery} from './legacySystems.js';
-import {claimJourney,pinJourney} from './journey.js';
+import {claimJourney,pinJourney} from './journeyState.js';
 import {claimLoginReward} from './dailyLogin.js';
 import {claimWeekly,claimAllWeekly} from './weeklyContracts.js';
 import {claimDaily,claimAllDaily} from './progression.js';

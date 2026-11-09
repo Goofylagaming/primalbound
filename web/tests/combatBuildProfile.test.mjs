@@ -40,8 +40,12 @@ test('saved-loadout comparison uses the exact atomic equipment and formation res
 for(const crew of [[],['rex','rex'],['rex','tri','raptor','stego'],['not-owned'],[17],null])test('invalid crew rejected '+JSON.stringify(crew),()=>{
  const s=fresh(),before=JSON.stringify(s);assert.equal(inspectCombatBuild(s,crew).ok,false);assert.equal(JSON.stringify(s),before);
 });
-test('retirement and mission eligibility are taken from the live combat engine',()=>{
- for(const edit of [s=>s.dinos.find(d=>d.id==='rex').retired=true,s=>s.missions.active=[{members:['rex']}]] ){
+test('retirement and valid mission eligibility are taken from the live combat engine',()=>{
+ const assignments=[
+  s=>s.dinos.find(d=>d.id==='rex').retired=true,
+  s=>{s.active=['tri','raptor'];s.formation=['tri','raptor'];s.missions.active=[{id:'mission-1',edition:1,missionId:'fernwood-foraging',members:['rex'],startedAt:now,readyAt:now+15*60000,bonus:0}];}
+ ];
+ for(const edit of assignments){
   const s=fresh();edit(s);const before=JSON.stringify(s);assert.equal(inspectCombatBuild(s,['rex']).ok,false);assert.equal(JSON.stringify(s),before);
  }
 });

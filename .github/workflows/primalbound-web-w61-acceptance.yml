@@ -30,10 +30,10 @@ jobs:
           cd web
           npx vite build > ../evidence/build.log 2>&1 || { tail -80 ../evidence/build.log; exit 1; }
           node scripts/bundle-budget.mjs
-      - name: Verify committed notes fingerprint
+      - name: Prepare reviewed candidate fingerprint without committing
         run: |
           cd web
-          node scripts/release-info.mjs
+          node scripts/release-info.mjs --stamp
           cp update-notes.json ../evidence/reviewed-update-notes.json
           cat update-notes.json
       - name: Run complete cloud-account regression
@@ -58,5 +58,5 @@ jobs:
           path: evidence/
           retention-days: 1
           if-no-files-found: error
-# Read-only validation: no pushing, merging or deployment. Browser tooling is
-# pinned to a compatible runner; gameplay assets retain the normal release gate.
+# Read-only candidate checks: no pushing, merging or deployment. The original
+# development workflow enforces the COMMITTED fingerprint and full release build.

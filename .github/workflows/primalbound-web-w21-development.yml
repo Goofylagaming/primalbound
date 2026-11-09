@@ -24,24 +24,31 @@ jobs:
       - name: Install web dependencies
         working-directory: web
         run: npm install --no-audit --no-fund
-      - name: Run all browser game regression tests
-        working-directory: web
-        run: npm test
-      - name: Produce Vite assets and check bundle budget
+      - name: Full unmodified Web regression, assets, budget and committed fingerprint
         working-directory: web
         run: |
-          npx vite build
-          node scripts/bundle-budget.mjs
+          mkdir -p ../verification
+          npm run build > ../verification/web-build.log 2>&1 || { tail -100 ../verification/web-build.log; exit 1; }
+          grep -E '^# (tests|pass|fail|skipped)|BUNDLE BUDGET|Player update notes attached' ../verification/web-build.log
           sha256sum dist/build-manifest.json
-      - name: Verify full unmodified Web release build and committed notes fingerprint
-        working-directory: web
-        run: npm run build
       - name: Install cloud account API dependencies
         working-directory: server
         run: npm install --no-audit --no-fund
       - name: Run cloud account regression tests
         working-directory: server
-        run: npm test
+        run: |
+          npm test > ../verification/cloud-tests.log 2>&1 || { tail -100 ../verification/cloud-tests.log; exit 1; }
+          tail -12 ../verification/cloud-tests.log
+      - name: Preserve private verification logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-release-verification-${{ github.sha }}
+          path: verification/
+          retention-days: 1
+          if-no-files-found: ignore
 
-# Development validation only. This workflow never deploys or changes source files.
-# The normal build enforces that reviewed notes match the committed asset manifest.
+# npm run build already runs ALL Web tests, Vite, bundle-budget and release-info.
+# Run the same complete production command once instead of duplicating it.
+# Never stamp or modify notes here: the committed fingerprint is a release gate.
+# This workflow cannot push, merge or deploy.

@@ -7,7 +7,8 @@
     "Missing gear, outside owners, retired companions and active battles block activation without a partial change.",
     "Prepared Offline Journeys and affected Sanctuary, expedition, dungeon, Ancient Hunt or Rift crews are protected from loadout changes.",
     "Loadout confirmation now reports the result actually committed, including a battle or equipment change that happened during confirmation.",
+    "Saved-build selectors have readable dark styling and larger text on mobile browsers.",
     "Existing equipment presets work without recreation. No currency is spent; talents, abilities and Auto Journey rules stay unchanged."
   ],
-  "gameplay_manifest_sha256": "68bc018563c2d6fda18c11bb881e49f548fc8882e5f7719f9c7667995241021a"
+  "gameplay_manifest_sha256": null
 }

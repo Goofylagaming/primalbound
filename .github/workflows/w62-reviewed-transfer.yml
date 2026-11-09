@@ -4,118 +4,52 @@ on:
     branches: ['verification/w62-reviewed-transfer']
     paths: ['.github/workflows/w62-reviewed-transfer.yml']
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: w62-reviewed-transfer
   cancel-in-progress: false
 jobs:
   verified-development:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: '9570b9ff7f68a5adb86a1c88c7555d2122a2ed58'
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Apply checksum-bound edits to the exact development parent
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Record exact reviewed source
         run: |
-          git fetch origin feature/web-w62-automation-release
-          test "$(git rev-parse FETCH_HEAD)" = '1a5ba339e8d9facfb78657a45fedb39d23689dda'
-          git checkout -B feature/web-w62-automation-release FETCH_HEAD
-          python3 - <<'PY'
-          import base64,gzip,hashlib,json,os,subprocess,urllib.request
-          from pathlib import Path
-          blobs=['583ecaa0121808552ef9697e960be9ee4f25b304','2f4217ea3978f6a06f29b1f9b50828d18628c05a','689fa92e4e610c27174f4c50f587243f7bd00cfa','04269e1bff3f2e9a2c0d999b96e0f73dc37b8c5d']
-          allowed=set('''docs/W62-W63-PLAYER-GUIDE.md
-          web/scripts/w62-browser-acceptance.mjs
-          web/src/App.jsx
-          web/src/BattlePresentation.jsx
-          web/src/BossTacticsPanel.jsx
-          web/src/JourneyAutomationPanel.jsx
-          web/src/WorldExpeditionPage.jsx
-          web/src/bossPhase.js
-          web/src/bossTactics.css
-          web/src/bossTactics.js
-          web/src/campaignBattleController.js
-          web/src/combatV2.js
-          web/src/game.js
-          web/src/journeyAutomation.css
-          web/src/journeyAutomation.js
-          web/src/journeyAutomationState.js
-          web/src/journeyLoadout.js
-          web/src/journeyLoadoutState.js
-          web/src/journeyProfiles.js
-          web/src/offlineJourney.js
-          web/tests/bossTactics.test.mjs
-          web/tests/campaignBattleController.test.mjs
-          web/tests/journeyAutomation.test.mjs
-          web/update-notes.json'''.splitlines())
-          pieces=[]
-          for sha in blobs:
-              request=urllib.request.Request('https://api.github.com/repos/Goofylagaming/primalbound/git/blobs/'+sha,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'})
-              with urllib.request.urlopen(request,timeout=30) as response: blob=json.load(response)
-              assert blob['encoding']=='base64'
-              pieces.append(base64.b64decode(blob['content']))
-          raw=gzip.decompress(b''.join(pieces))
-          assert hashlib.sha256(raw).hexdigest()=='5d087677e558016eca80bcd553155e83c9797e618efe98cf432cfd238a1e9f84'
-          bundle=json.loads(raw)
-          assert bundle['base']==subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
-          assert len(bundle['files'])==24 and {row['path'] for row in bundle['files']}==allowed
-          digest=lambda value:hashlib.sha256(value.encode()).hexdigest()
-          outputs=[]
-          for row in bundle['files']:
-              target=Path(row['path']);assert not target.is_symlink()
-              if row['before'] is None:
-                  assert not target.exists(),row['path'];value=row['content']
-              else:
-                  value=target.read_text();assert digest(value)==row['before'],row['path']+' baseline mismatch'
-                  prior_end=0
-                  for start,end,replacement in row['edits']:
-                      assert isinstance(start,int) and prior_end<=start<=end<=len(value)
-                      prior_end=end
-                  for start,end,replacement in reversed(row['edits']):value=value[:start]+replacement+value[end:]
-              assert digest(value)==row['after'],row['path']+' output mismatch'
-              outputs.append((target,value))
-          for target,value in outputs:target.parent.mkdir(parents=True,exist_ok=True);target.write_text(value)
-          subprocess.run(['git','add','--',*sorted(allowed)],check=True)
-          assert set(subprocess.check_output(['git','diff','--cached','--name-only'],text=True).splitlines())==allowed
-          subprocess.run(['git','diff','--cached','--check'],check=True)
-          print('Verified all 24 source, test, guide and notes files against their local checksums.')
-          PY
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Build W62 Automation 2.0 and W63.1 Boss Tactics with save-safe limits and live continuation checks'
-          git push origin HEAD:refs/heads/feature/web-w62-automation-release
           mkdir -p evidence
           git rev-parse HEAD | tee evidence/tested-commit.txt
-          git diff HEAD^ HEAD --stat > evidence/change-summary.txt
       - name: Install existing Web dependencies
         run: cd web && npm install --no-audit --no-fund
-      - name: Full unchanged production build and committed notes check
+      - name: Build assets and check original budget and committed notes
         run: |
           cd web
-          npm run build > ../evidence/web-build.log 2>&1 || { tail -100 ../evidence/web-build.log; exit 1; }
-          grep -E '^# (tests|pass|fail|skipped)|BUNDLE BUDGET|Player update notes attached' ../evidence/web-build.log
+          node --test tests/journeyAutomation.test.mjs tests/campaignBattleController.test.mjs tests/bossTactics.test.mjs > ../evidence/focused-tests.log 2>&1 || { tail -100 ../evidence/focused-tests.log; exit 1; }
+          tail -12 ../evidence/focused-tests.log
+          npx vite build > ../evidence/build.log 2>&1 || { tail -100 ../evidence/build.log; exit 1; }
+          node scripts/bundle-budget.mjs
+          node scripts/release-info.mjs
           cp update-notes.json ../evidence/verified-update-notes.json
-      - name: Complete cloud-account regression
-        run: |
-          cd server && npm install --no-audit --no-fund
-          npm test > ../evidence/cloud-tests.log 2>&1 || { tail -100 ../evidence/cloud-tests.log; exit 1; }
-          tail -12 ../evidence/cloud-tests.log
       - name: Install isolated browser tools
         run: |
           npm install --prefix "$RUNNER_TEMP/w62-browser" playwright@1.56.1 --no-audit --no-fund
           "$RUNNER_TEMP/w62-browser/node_modules/.bin/playwright" install --with-deps chromium webkit > evidence/browser-install.log 2>&1 || { tail -60 evidence/browser-install.log; exit 1; }
-      - name: Verify existing build reviews and new Journey and boss screens
+      - name: Verify Journey profiles, persistence, run limits and boss screens
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/w62-browser/node_modules/playwright/index.mjs
+        run: cd web && node scripts/w62-browser-acceptance.mjs
+      - name: Verify existing gear activation and comparison screens
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/w62-browser/node_modules/playwright/index.mjs
         run: |
           cd web
           node scripts/w61-browser-acceptance.mjs
           node scripts/w61-2-browser-acceptance.mjs
-          node scripts/w62-browser-acceptance.mjs
       - name: Preserve private verification evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -124,6 +58,5 @@ jobs:
           path: evidence/
           retention-days: 1
           if-no-files-found: error
-# Isolated verification branch only. The write permission is used exclusively
-# for the checksum-bound, non-force development commit. This job never merges,
-# deploys, edits player data, or posts public announcements.
+# Read-only acceptance only. Normal development validation independently executes
+# the full unmodified production build and cloud tests on the same final commit.

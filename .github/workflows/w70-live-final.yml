@@ -1,0 +1,52 @@
+name: W70 final public guide verification
+on:
+  push:
+    branches: ['dev/w66-w70-local-verification']
+    paths: ['.github/workflows/w70-live-final.yml']
+permissions:
+  contents: read
+jobs:
+  verify-public:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Read the published game, wiki and complete fourteen-note archive
+        run: |
+          mkdir -p evidence
+          python - <<'PY'
+          import urllib.request,json,re,html,datetime,pathlib,time
+          def get(url):
+              request=urllib.request.Request(url,headers={'Cache-Control':'no-cache','User-Agent':'Primalbound-readonly-release-verification'})
+              with urllib.request.urlopen(request,timeout=60) as r:
+                  assert r.status==200,url
+                  return r.read().decode()
+          expected='5ebfccaaad8d0751e16c1d1b61d1664836732999'
+          release=json.loads(get('https://primalboundgame.com/web/release-info.json'))
+          assert release['version']==expected and len(release['notes'])==14
+          assert release['manifest_sha256']=='eebdbfbd252ad046be6a3152bd4dd893212a1a74137bb0687b230e73e69d47ee'
+          assert release['notes_commit']=='c95cc19f22a5d665c268731f11a7c18232a2cb25'
+          checks=[]
+          for base in ['https://primalboundgame.com','https://primalbound-site.onrender.com']:
+              wiki=get(base+'/web/wiki/')
+              assert expected in wiki and 'Latest verified Web Preview: W70' in wiki
+              assert not re.search(r'<meta[^>]+name="robots"[^>]+noindex',wiki)
+              for number in range(65,71):
+                  assert f'id="w{number}-player-guide"' in wiki,(base,number)
+                  assert f'href="#w{number}-player-guide"' in wiki,(base,number)
+              notes=get(base+'/web/patch-notes/')
+              card=re.search(r'<article[^>]*id="release-w70"[^>]*>(.*?)</article>',notes,re.S)
+              assert card,base
+              bullets=[html.unescape(re.sub('<[^>]+>','',s)) for s in re.findall(r'<li>(.*?)</li>',card.group(1),re.S)]
+              assert bullets==release['notes'],(base,'ordered notes mismatch')
+              checks.append({'base':base,'wiki':'W70','newSections':5,'oldW65Retained':True,'exactNotes':len(bullets)})
+          result={'verifiedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'game':release,'checks':checks}
+          pathlib.Path('evidence/w70-published-guide-verification.json').write_text(json.dumps(result,indent=2))
+          print(json.dumps({'commit':expected,'checks':checks},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: w70-final-public-guide-verification
+          path: evidence/
+          retention-days: 3
+# Public GET requests only. No credentials, sessions, deployment or player writes.

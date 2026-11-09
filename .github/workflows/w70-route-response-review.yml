@@ -1,0 +1,35 @@
+name: W70 public route response review
+on:
+  push:
+    branches: ['dev/w66-w70-local-verification']
+    paths: ['.github/workflows/w70-route-response-review.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Read published routes and retain errors rather than hide them
+        run: |
+          mkdir -p evidence
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const results=[];
+          for(const base of ['https://primalboundgame.com','https://primalbound-site.onrender.com'])for(const path of ['/web/wiki/','/web/patch-notes/']){
+            const r=await fetch(base+path,{signal:AbortSignal.timeout(60000),headers:{'Cache-Control':'no-cache','User-Agent':'Primalbound-readonly-release-verification'}}),text=await r.text();
+            const result={url:base+path,resolved:r.url,status:r.status,title:text.match(/<title>(.*?)<\/title>/)?.[1],cards:[...text.matchAll(/id="release-[^"]+"/g)].slice(0,5).map(x=>x[0]),w70:text.includes('w70-player-guide'),headers:Object.fromEntries(r.headers)};
+            fs.writeFileSync('evidence/'+results.length+'.html',text);results.push(result);console.log(JSON.stringify(result));
+          }
+          fs.writeFileSync('evidence/responses.json',JSON.stringify(results,null,2));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: w70-public-route-responses
+          path: evidence/
+          retention-days: 1
+# Read-only public HTTP diagnostics. No service, account, security or DNS changes.

@@ -1,3 +1,4 @@
+import {savedGearIds} from './gearProtection.js';
 /** Pure salvage calculations shared by the UI and the save updater.
  * No randomness, network calls or mutations: confirmation never spends anything.
  */
@@ -23,6 +24,7 @@ export function quoteGearSalvage(save,selection,catalog){
  const ids=[...new Set(input)];
  const inventory=save?.inventory;
  if(!Array.isArray(inventory?.items)||!Array.isArray(catalog))return {ok:false,reason:"Equipment inventory is unavailable."};
+ const protectedBuilds=savedGearIds(save);
  const equipped=equippedGearIds(inventory),definitions=new Map(catalog.map(d=>[d.id,d]));
  const items=[];let bones=0,stones=0,legendary=0;
  for(const uid of ids){
@@ -30,6 +32,7 @@ export function quoteGearSalvage(save,selection,catalog){
   if(matches.length!==1)return {ok:false,reason:"An item changed or is no longer in your inventory. Review your selection."};
   if(equipped.has(uid))return {ok:false,reason:"Unequip selected gear before breaking it down. Nothing was removed."};
   if(matches[0].locked===true)return {ok:false,reason:"A selected item is locked. Unlock it in the Armoury first. Nothing was removed."};
+  if(protectedBuilds.has(uid))return {ok:false,reason:"A selected item is used by a saved equipment build. Replace or remove that preset first. Nothing was removed."};
   const item=matches[0],definition=definitions.get(item.baseId),reward=salvageValue(item,definition);
   if(!reward)return {ok:false,reason:"An item has invalid equipment data. Nothing was removed."};
   items.push({uid,name:definition.name,rarity:definition.rarity,level:item.level,reward});

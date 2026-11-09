@@ -14,14 +14,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verify W62 and W63.1 public release and current assets
+      - name: Verify W64 public release and current Gear Forge assets
         run: |
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
           import {createHash} from 'node:crypto';
           import {setTimeout as delay} from 'node:timers/promises';
-          const expected='ab01ecd3aab3c87639fb54c2231e4be7e0e903b2';
-          const fingerprint='cb4ab4c65022e482507adac79212272fe82c67ca350ad26576642c1a1444f71d';
+          const expected='7cd7f1d52d1a452d889d6925d3f1b5e3c38e431e';
+          const fingerprint='9839b909f2258a2594db4751c439da2d2ae57dc9219677d56fb227050449ac7b';
           const bases=['https://primalbound-web-preview.onrender.com','https://primalbound-cloud-preview.onrender.com','https://primalboundgame.com/web'];
           async function get(url){
             const r=await fetch(url,{signal:AbortSignal.timeout(20000),headers:{'Cache-Control':'no-cache'}});
@@ -29,24 +29,27 @@ jobs:
             return {text:await r.text(),type:r.headers.get('content-type')||''};
           }
           async function check(base){
-            const suffix='?verify=w62-w63-'+Date.now();
+            const suffix='?verify=w64-'+Date.now();
             const info=JSON.parse((await get(base+'/release-info.json'+suffix)).text);
             assert.equal(info.version,expected,'Build not yet current at '+base+': '+info.version);
-            assert.equal(info.title,'W62 Automation 2.0 + W63.1 Boss Tactics');
-            assert.equal(info.notes.length,8);assert.equal(info.manifest_sha256,fingerprint);
-            assert.equal(info.notes_commit,'772a345d973229afa1ea590fb58de39c6d0f479a');
+            assert.equal(info.title,'W64 — Gear Forge');
+            assert.equal(info.notes.length,7);assert.equal(info.manifest_sha256,fingerprint);
+            assert.equal(info.notes_commit,'5a65932b5e36b13ca8d938056ab460a051f13a23');
             const manifest=await get(base+'/build-manifest.json'+suffix);
             assert.equal(createHash('sha256').update(manifest.text).digest('hex'),fingerprint,'Manifest bytes differ at '+base);
-            const entries=JSON.parse(manifest.text),keys=['index.html','src/WorldExpeditionPage.jsx','src/campaignBattleController.js','src/offlineJourney.js','src/BattlePresentation.jsx'];
+            const entries=JSON.parse(manifest.text),keys=['index.html','src/EquipmentPage.jsx','src/equipmentBuilds.js','src/WorldExpeditionPage.jsx'];
             const paths=new Set();
             for(const key of keys){const record=entries[key];assert.ok(record?.file,'Missing manifest entry '+key);paths.add(record.file);for(const css of record.css||[])paths.add(css);}
+            for(const key of entries['src/EquipmentPage.jsx'].imports||[]){assert.ok(entries[key]?.file);paths.add(entries[key].file);}
             const html=(await get(base+'/'+suffix)).text;assert.ok(html.includes(entries['index.html'].file),'HTML entrypoint does not match its manifest');
             const assets=[];
             for(const path of paths){
               assert.match(path,/^assets\/[A-Za-z0-9_.-]+\.(js|css)$/);
               const asset=await get(base+'/'+path+suffix);
               assert.match(asset.type,path.endsWith('.js')?/javascript|ecmascript/:/text\/css/);
-              assert.ok(!/^\s*<!doctype/i.test(asset.text));assets.push({path,bytes:Buffer.byteLength(asset.text)});
+              assert.ok(!/^\s*<!doctype/i.test(asset.text));
+              if(path===entries['src/EquipmentPage.jsx'].file)assert.ok(asset.text.includes('Gear Forge')&&asset.text.includes('Review forge changes'),'Forge screen missing from Equipment bundle');
+              assets.push({path,bytes:Buffer.byteLength(asset.text)});
             }
             return {base,ok:true,version:info.version,title:info.title,notes:info.notes.length,notesCommit:info.notes_commit,manifest:info.manifest_sha256,assets};
           }

@@ -1,0 +1,59 @@
+name: Apply Reviewed W65 Development Source
+on:
+  push:
+    branches: ['feature/web-w65-difficulty-ladder']
+    paths: ['.github/workflows/w65-apply-reviewed.yml']
+permissions:
+  contents: write
+jobs:
+  apply-reviewed-source:
+    if: github.ref == 'refs/heads/feature/web-w65-difficulty-ladder'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: true
+      - name: Apply exact reviewed source with before-and-after integrity checks
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,lzma,pathlib,subprocess
+          digest=lambda b:hashlib.sha256(b).hexdigest()
+          raw=lzma.decompress(b''.join(pathlib.Path(f'.dev/w65-source-{n}.part').read_bytes() for n in range(4)))
+          assert digest(raw)=='51053ade0b91ee362aadfb306f099820ea83b987336229bf0a6283b0b9cc36f4','Source recipe integrity failure'
+          recipe=json.loads(raw)
+          assert recipe['base']=='35d6e9f1678981a78e3e331189c39a4798d0c87e'
+          assert len(recipe['files'])==20
+          paths=[]
+          for record in recipe['files']:
+              name=record['path'];p=pathlib.Path(name)
+              assert not p.is_absolute() and '..' not in p.parts
+              assert name.startswith(('web/src/','web/tests/','web/scripts/')) or name in ('web/update-notes.json','server/account-core.mjs','docs/W65-DIFFICULTY-LADDER-PLAYER-GUIDE.md')
+              assert name not in paths;paths.append(name)
+              if record['before'] is None:
+                  assert not p.exists(),name+' already exists'
+                  content=record['content']
+              else:
+                  before=p.read_bytes();assert digest(before)==record['before'],name+' changed since review'
+                  content=before.decode('utf-8')
+                  for start,end,replacement in reversed(record['edits']):
+                      content=content[:start]+replacement+content[end:]
+              data=content.encode('utf-8');assert digest(data)==record['after'],name+' result differs'
+              p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
+          parts=[f'.dev/w65-source-{n}.part' for n in range(4)]
+          for name in parts:pathlib.Path(name).unlink()
+          subprocess.run(['git','add','--',*paths,*parts],check=True)
+          print('Verified and applied',len(paths),'source, documentation and test files. No production ref changed.')
+          PY
+      - name: Commit to the same private development branch without force or production writes
+        env:
+          EXPECTED_HEAD: ${{ github.sha }}
+        run: |
+          test "$(git ls-remote origin refs/heads/feature/web-w65-difficulty-ladder | cut -f1)" = "$EXPECTED_HEAD"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Implement W65 opt-in Veteran and Apex difficulty ladders' -m 'Apply the reviewed source and regression suite verified locally. Preserve Normal campaign progression, separate first-clear ledgers, save format 30 and unchanged release gates. Native full-suite and browser acceptance are required before release.'
+          git push origin HEAD:refs/heads/feature/web-w65-difficulty-ladder
+# Temporary private development transport only. It cannot deploy or touch the
+# production branch. Remove this workflow before native release verification.

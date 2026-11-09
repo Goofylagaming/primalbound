@@ -1,11 +1,54 @@
 # Primalbound Web — Complete Player Guide
 
-**Latest verified Web Preview: W64 — Gear Forge**, successfully LIVE on **9 November 2026, 19:23 AEST** (09:23 UTC), commit [`7cd7f1d5`](https://github.com/Goofylagaming/primalbound/blob/7cd7f1d52d1a452d889d6925d3f1b5e3c38e431e/web/update-notes.json). Render's exact final build passed **1,373 Web tests (0 failures)**, generated `dist/build-manifest.json`, passed startup bundle-budget checks and attached **seven ordered gameplay notes** tied to manifest SHA-256 `9839b909f2258a2594db4751c439da2d2ae57dc9219677d56fb227050449ac7b`. W64 adds reviewed multi-level upgrades, exact duplicate consumption, same-set/tier deterministic slot reforging and protected salvage in Armoury → Gear Forge.
+**Latest verified Web Preview: W65 — Difficulty Ladder**, successfully LIVE on **9 November 2026, 20:38 AEST** (10:38 UTC), commit [`c4a89d4a`](https://github.com/Goofylagaming/primalbound/blob/c4a89d4a28fec23e1686b035491414f6b0655f77/web/update-notes.json). Render's successful production build passed **1,458 Web tests (zero failures; zero skipped)**, generated `dist/build-manifest.json`, passed the unchanged startup bundle budget and attached **eight reviewed gameplay notes** to manifest SHA-256 `ff3d6bf61f0efb1371619a0dce6df94dfea36a4f7faf8b57085abf7caa8d3402`. W65 adds opt-in, sequential Veteran and Apex challenge tracks to Expedition → Difficulty Ladder without changing the existing Normal campaign.
 
-**Also verified:** **W62 Automation 2.0 + W63.1 Boss Tactics** shipped together (not separate LIVE W62 and W63.1 deployments) at commit [`ab01ecd3`](https://github.com/Goofylagaming/primalbound/blob/ab01ecd3aab3c87639fb54c2231e4be7e0e903b2/web/update-notes.json), LIVE **9 November 2026, 18:19 AEST**; 1,283 Web tests, eight reviewed notes and manifest `cb4ab4c65022e482507adac79212272fe82c67ca350ad26576642c1a1444f71d`. Their automation profile/stop-rule and boss tactics instructions are immediately below.
+**Previously verified: W64 — Gear Forge**, LIVE 9 November 2026 at 19:23 AEST, commit [`7cd7f1d5`](https://github.com/Goofylagaming/primalbound/blob/7cd7f1d52d1a452d889d6925d3f1b5e3c38e431e/web/update-notes.json), 1,373 Web tests, seven ordered notes, gameplay manifest `9839b909f2258a2594db4751c439da2d2ae57dc9219677d56fb227050449ac7b`. Its detailed upgrading, duplicate, slot reforging and salvage instructions remain below.
 
-**Save safety:** Web save format stays **30** across W62–W64. Existing Journey and gear builds remain compatible. No automatic salvaging, unreviewed purchases, new account API or World-save conversion was added. Keep Web Device and Account campaigns separate; export a Web recovery copy before risky imports. World/Desktop is an independent schema-330 Windows game—**never import its saves into Web**. Earlier detailed W27.1–W61.2 chapters and historical patch notes remain below.
+**Earlier verified:** W62 Automation 2.0 + W63.1 Boss Tactics shipped **together** (not two separate LIVE releases), commit [`ab01ecd3`](https://github.com/Goofylagaming/primalbound/blob/ab01ecd3aab3c87639fb54c2231e4be7e0e903b2/web/update-notes.json), LIVE 9 November 2026 at 18:19 AEST; 1,283 Web tests and eight reviewed notes matched manifest `cb4ab4c65022e482507adac79212272fe82c67ca350ad26576642c1a1444f71d`. Earlier W27.1–W61.2 instructions and the full historical release archive are preserved.
 
+**Save safety:** Web save format stays **30** through W65. The optional version-1 Veteran/Apex progress record is saved on first ladder completion; old saves are compatible. Ordinary cloud saving blocks outdated tabs from silently discarding earned ladder progress; explicit archived-history recovery remains available. Web device/account and World/Desktop schema-330 saves are **different and never interchangeable**. Export a recovery copy before imports.
+
+---
+
+## W65 — Difficulty Ladder (verified LIVE)
+
+## Open the ladder
+
+Open **Expedition → Difficulty Ladder**. Normal is the existing campaign: its stage, completion rewards, sweeps and Auto Journey are unchanged. There is no reset or automatic difficulty increase.
+
+Veteran and Apex are parallel, sequential challenge tracks using the campaign encounters. Each starts at stage 1. Clear the matching stage in Normal before entering Veteran; clear it in Veteran before entering Apex. Clear each track in order. Returning players keep all Normal clears and can immediately begin Veteran stage 1; past Normal clears are not relabelled as Veteran victories.
+
+| Track | Enemy Health | Enemy Attack | First-clear Bones / Prime |
+| --- | --- | --- | --- |
+| Normal | Unchanged | Unchanged | Existing campaign rules |
+| Veteran | ×1.35 | ×1.20 | ×1.50 base encounter reward |
+| Apex | ×1.80 | ×1.50 | ×2.50 base encounter reward |
+
+Enemy multipliers stack with the existing encounter's boss/tier difficulty. Individual stats are rounded by the existing battle engine, and the preview shows the actual resulting numbers. Bones are rounded down; Prime is rounded up. No minimum Prime is invented where the base reward is zero.
+
+## Review and fight
+
+Select Veteran or Apex, use **Next Veteran/Apex stage**, or enter a previously cleared stage number. The panel shows the enemy, actual Health and Attack compared with Normal, your pack's starting stats, and the exact reward. Boss tactics retain their existing signatures and affinity information. Starting stats are not a victory prediction.
+
+Choose **Review Veteran/Apex battle**, inspect the stage and pack, and explicitly confirm. Previewing, cancelling and changing the selected track spend nothing and do not start combat. A changed pack, gear, growth or ladder record invalidates the review. Wallet-only accrual is preserved. There is no entry cost or stamina charge.
+
+The battle uses the current available formation and equipment. Existing battles, prepared Offline Journeys and affected mission, operation, dungeon, Ancient Hunt or Rift crews block entry. Normal fights and other activities do not silently become harder.
+
+## Progress and rewards
+
+A first victory advances only the selected ladder by one stage and awards the displayed Bones and Prime once. It does not advance Normal, award Normal first-clear bonuses, gear, DNA, Shards, daily/weekly battle credit or a second campaign win. The reward panel shows only the actual committed ladder receipt. Duplicate or stale claims cannot award again.
+
+Previously cleared ladder stages are **practice replays with zero rewards**. Defeat or the 120-round limit changes neither ladder progress nor currency. There is no automatic next fight; return to the ladder and review another attempt. Auto Journey, Offline Journey and sweeps remain Normal-only.
+
+Each ladder ends at stage 10,000. Completed stages remain available for no-reward replay. Switching to Normal returns to the existing campaign without changing its selected difficulty, equipment or save data.
+
+## Save compatibility
+
+Ladder progress is a small optional version-1 record within existing Web save format 30, written on the first successful clear. Old saves remain valid and start with no Veteran/Apex clears. Device export/import, compact saves and cloud backups preserve the two progress counters. Invalid or unsupported ladder records are rejected rather than silently reset and re-rewarded. Battle attempts are not persisted: reloading during a fight abandons that attempt with no cost or reward.
+
+Ordinary cloud saving rejects a missing or regressed ladder record after a first clear, protecting it from older browser tabs. Reload the current game and cloud save before continuing. Deliberate cloud-history recovery remains available through the existing explicit, archived recovery flow; this is not an automatic merge of two campaigns.
+
+World/Desktop saves remain separate. This guide describes W65 only, not W66 or later milestones.
 ---
 
 ## W64 — Gear Forge (verified LIVE)

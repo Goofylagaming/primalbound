@@ -4,9 +4,9 @@
     "Review gear + battle party now compares your current combat build with the saved build before you confirm a switch.",
     "See starting Attack and Health before and after, with signed changes calculated by the existing campaign battle engine.",
     "Compare team and formation effects, then expand each side to inspect companions, abilities, behaviours and active equipment-set bonuses.",
-    "The comparison distinguishes starting stats from conditional combat effects; it is not a win prediction or a preview of frozen Rift and expedition crews.",
-    "The comparison is read-only and loads only when reviewing a combined switch. A failed comparison download leaves the existing gear review and cancellation controls usable.",
-    "Existing saved builds, gear-only applying, assignment protection and saves are preserved. No combat balance, currency costs or save-format changes are introduced."
+    "Starting stats are not a win prediction or a preview of frozen Rift and expedition crews. Conditional combat effects are listed separately.",
+    "The comparison is read-only and loads on demand. A failed download leaves the existing gear review and cancellation controls usable.",
+    "Saved builds, gear-only applying and assignment protection are preserved. No combat balance, currency costs or save-format changes are introduced."
   ],
   "gameplay_manifest_sha256": null
 }

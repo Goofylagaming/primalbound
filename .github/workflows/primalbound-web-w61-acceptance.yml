@@ -1,0 +1,62 @@
+name: Primalbound W61 Additional Acceptance
+on:
+  push:
+    branches:
+      - 'feature/web-w61-*'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-cloud-and-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install web dependencies
+        run: cd web && npm install --no-audit --no-fund
+      - name: Run focused loadout and save-safety tests
+        run: |
+          mkdir -p evidence
+          cd web
+          node --test tests/equipmentBuild*.test.mjs > ../evidence/loadout-tests.log 2>&1 || { tail -100 ../evidence/loadout-tests.log; exit 1; }
+          tail -12 ../evidence/loadout-tests.log
+      - name: Build assets and enforce bundle budget
+        run: |
+          cd web
+          npx vite build > ../evidence/build.log 2>&1 || { tail -80 ../evidence/build.log; exit 1; }
+          node scripts/bundle-budget.mjs
+      - name: Prepare reviewed candidate fingerprint without committing
+        run: |
+          cd web
+          node scripts/release-info.mjs --stamp
+          cp update-notes.json ../evidence/reviewed-update-notes.json
+          cat update-notes.json
+      - name: Run complete cloud-account regression
+        run: |
+          cd server
+          npm install --no-audit --no-fund
+          npm test > ../evidence/cloud-tests.log 2>&1 || { tail -100 ../evidence/cloud-tests.log; exit 1; }
+          tail -15 ../evidence/cloud-tests.log
+      - name: Install isolated browser test runtime
+        run: |
+          npm install --prefix "$RUNNER_TEMP/w61-browser" playwright@1.56.1 --no-audit --no-fund
+          "$RUNNER_TEMP/w61-browser/node_modules/.bin/playwright" install --with-deps chromium webkit > evidence/browser-install.log 2>&1 || { tail -60 evidence/browser-install.log; exit 1; }
+      - name: Test built game on desktop Chromium and mobile WebKit
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/w61-browser/node_modules/playwright/index.mjs
+        run: cd web && node scripts/w61-browser-acceptance.mjs
+      - name: Keep small private verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: w61-acceptance-${{ github.sha }}
+          path: evidence/
+          retention-days: 1
+          if-no-files-found: error
+# Read-only candidate checks: no pushing, merging or deployment. The original
+# development workflow enforces the COMMITTED fingerprint and full release build.

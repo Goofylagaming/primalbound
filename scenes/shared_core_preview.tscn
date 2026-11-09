@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/shared_core/launcher_entry.gd" id="1"]
+
+[node name="SharedCorePreview" type="CanvasLayer"]
+layer = 20
+script = ExtResource("1")
+start_open = true

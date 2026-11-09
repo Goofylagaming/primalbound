@@ -1,0 +1,26 @@
+name: W64 Private Development Source
+on:
+  push:
+    branches: ['feature/web-w64-gear-forge']
+    paths: ['.github/workflows/w64-private-source.yml']
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Archive tracked source without credentials or player data
+        run: |
+          mkdir -p private-source
+          git archive --format=tar HEAD AGENTS.md web server tools docs .github | gzip > private-source/source.tar.gz
+          git rev-parse HEAD > private-source/commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: w64-private-source
+          path: private-source/
+          retention-days: 1
+# Development-only snapshot, never a public release or a deployment.

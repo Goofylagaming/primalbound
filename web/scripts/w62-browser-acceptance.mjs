@@ -14,6 +14,8 @@ const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','
 let serverLog='';server.stdout.on('data',x=>serverLog+=x);server.stderr.on('data',x=>serverLog+=x);
 const results=[];
 const read=page=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+// Device saves serialize through the Web Locks API; state commit is not disk completion.
+const waitSaved=(page,expected)=>page.waitForFunction(({key,expected})=>{const s=JSON.parse(localStorage.getItem(key));return Object.entries(expected).every(([k,v])=>s?.[k]===v);},{key,expected});
 const protectedFields=s=>Object.fromEntries(['stage','dinos','inventory','active','formation','bones','essence','shards','wins'].map(k=>[k,s[k]]));
 const strong=()=>{const s=newSave(Date.now());s.dinos=s.dinos.map(d=>d.owned?{...d,atk:1e6,hp:1e6}:d);return s;};
 async function expedition(page,settings=true){const menu=page.getByRole('button',{name:'Open navigation',exact:true});if(await menu.isVisible())await menu.click();await page.getByRole('button',{name:'Expedition',exact:true}).click();if(settings)await page.getByRole('button',{name:'Journey settings',exact:true}).click();}
@@ -23,7 +25,7 @@ async function check(browser,label,viewport,name,seed,run){
  if(seed)await context.addInitScript(({key,seed})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(seed));},{key,seed});
  const page=await context.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));page.setDefaultTimeout(15000);
  try{await page.goto(origin,{waitUntil:'domcontentloaded'});await run(page);assert.deepEqual(errors,[]);results.push({browser:label,test:name,ok:true});console.log('PASS '+label+' '+name);}
- catch(error){results.push({browser:label,test:name,ok:false,error:String(error)});fs.writeFileSync(new URL(label+'-'+name+'-error.txt',evidence),String(error.stack)+'\n'+(await page.locator('body').innerText()).slice(0,20000));await page.screenshot({path:new URL(label+'-'+name+'-failure.png',evidence).pathname,fullPage:true});throw error;}
+ catch(error){results.push({browser:label,test:name,ok:false,error:String(error)});const diagnostic=await page.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));return {inputs:[...document.querySelectorAll('input[aria-label]')].map(x=>[x.getAttribute('aria-label'),x.value]),limit:s?.journeyRunLimit,target:s?.journeyStopStage,loadout:s?.journeyLoadout};},key);fs.writeFileSync(new URL(label+'-'+name+'-error.txt',evidence),String(error.stack)+'\n'+JSON.stringify(diagnostic,null,2)+'\n'+(await page.locator('body').innerText()).slice(0,20000));await page.screenshot({path:new URL(label+'-'+name+'-failure.png',evidence).pathname,fullPage:true});throw error;}
  finally{await context.close();}
 }
 try{
@@ -35,13 +37,21 @@ try{
     await page.getByLabel('Journey profile',{exact:true}).selectOption('safe');assert.deepEqual(protectedFields(await read(page)),protectedFields(before));
     await page.getByRole('button',{name:'Apply Journey profile',exact:true}).click();
     await page.getByText('Profile applied. Auto Advance, target stage, pack, Auto Equip and paid Growth settings were kept.',{exact:true}).waitFor();
+    await waitSaved(page,{journeyPowerMargin:25,journeyRunLimit:10});
     let s=await read(page);assert.equal(s.autoAdvance,false);assert.equal(s.journeyPowerMargin,25);assert.equal(s.journeyRunLimit,10);assert.equal(s.journeyStopStage,50);assert.deepEqual(protectedFields(s),protectedFields(before));
     await page.getByLabel('Maximum fights per Journey',{exact:true}).fill('3');
     await page.getByLabel('Stop after clearing stage',{exact:true}).fill('20');
+    assert.equal(await page.getByLabel('Maximum fights per Journey',{exact:true}).inputValue(),'3');
     await page.getByRole('button',{name:'Save Journey loadout',exact:true}).click();
+    await page.getByText('Journey loadout saved without changing your pack.',{exact:true}).waitFor();
+    await page.waitForFunction(k=>{const s=JSON.parse(localStorage.getItem(k));return s?.journeyLoadout?.journeyRunLimit===3&&s.journeyLoadout.journeyStopStage===20;},key);
     await page.getByLabel('Maximum fights per Journey',{exact:true}).fill('1');
+    await waitSaved(page,{journeyRunLimit:1});
     await page.getByRole('button',{name:'Apply Journey loadout',exact:true}).click();
-    assert.equal((await read(page)).journeyRunLimit,3);
+    await page.getByText('Journey loadout applied.',{exact:true}).waitFor();
+    assert.equal(await page.getByLabel('Maximum fights per Journey',{exact:true}).inputValue(),'3');
+    await waitSaved(page,{journeyRunLimit:3,journeyStopStage:20});
+    assert.equal((await read(page)).journeyRunLimit,3);assert.deepEqual(protectedFields(await read(page)),protectedFields(before));
     const panel=page.getByRole('region',{name:'Auto Journey profiles and rules'}),box=await panel.boundingBox();assert.ok(box.x>=-1&&box.x+box.width<=viewport.width+1,'Journey panel overflows viewport');
     await panel.screenshot({path:new URL(label+'-journey-profiles.png',evidence).pathname});
     await page.reload({waitUntil:'domcontentloaded'});await expedition(page);assert.equal(await page.getByLabel('Maximum fights per Journey',{exact:true}).inputValue(),'3');assert.equal(await page.getByLabel('Stop after clearing stage',{exact:true}).inputValue(),'20');

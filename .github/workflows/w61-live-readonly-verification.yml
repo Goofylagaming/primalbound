@@ -1,0 +1,45 @@
+name: W61 Live Read-Only Verification
+on:
+  push:
+    branches:
+      - verification/w61-live-readonly
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify public release metadata, manifest and previously missing asset
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          const expected='a806169d8cd2503d4453fc3f38c7bf7890bdc1c0';
+          const manifest='ec5b568c8a576a5a5986f9e0bbb87d8db4fdf34d01c4f908e53f1197777873d9';
+          const bases=['https://primalbound-web-preview.onrender.com','https://primalbound-cloud-preview.onrender.com','https://primalboundgame.com/web'];
+          const results=[];
+          async function get(url){const response=await fetch(url,{signal:AbortSignal.timeout(30000),headers:{'Cache-Control':'no-cache'}});assert.equal(response.status,200,url+' HTTP '+response.status);return {text:await response.text(),type:response.headers.get('content-type')||''};}
+          for(const base of bases){
+            try{
+              const info=JSON.parse((await get(base+'/release-info.json')).text);
+              assert.equal(info.version,expected,base+' build mismatch');
+              assert.equal(info.manifest_sha256,manifest,base+' manifest identity mismatch');
+              assert.equal(info.notes.length,8,base+' notes mismatch');
+              const built=await get(base+'/build-manifest.json');
+              assert.equal(createHash('sha256').update(built.text).digest('hex'),manifest,base+' built manifest mismatch');
+              const asset=await get(base+'/assets/sanctuaryMissionActions-t4aHU7G_.js');
+              assert.ok(/javascript|ecmascript/.test(asset.type),base+' asset content type '+asset.type);
+              assert.ok(!/^\s*<!doctype/i.test(asset.text),base+' returned HTML instead of JavaScript');
+              results.push({base,ok:true,version:info.version,title:info.title,notes:info.notes.length,manifest:info.manifest_sha256,assetBytes:Buffer.byteLength(asset.text)});
+            }catch(error){results.push({base,ok:false,error:String(error)});}
+          }
+          console.log(JSON.stringify({checkedAt:new Date().toISOString(),readOnly:true,results},null,2));
+          assert.ok(results.every(result=>result.ok),'One or more public release checks failed');
+          JS
+# Isolated verification branch only; no credentials, account writes, database
+# access, publishing, deployment, announcements or changes to any live service.

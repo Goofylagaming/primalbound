@@ -26,7 +26,9 @@ jobs:
           mkdir -p evidence
           node tools/w66-w70/apply.mjs
           node tools/w66-w70/update-contract-tests.mjs
+          git diff --check
           git diff --stat
+          git diff --binary > evidence/integration.patch
           git grep -n 'journey.js' -- web/src > evidence/journey-imports.txt
           cat evidence/journey-imports.txt
       - name: Web regression, production assets and unchanged startup limits
@@ -40,6 +42,8 @@ jobs:
           npm test > ../evidence/web-tests.log 2>&1 || { grep -A35 -B5 "not ok" ../evidence/web-tests.log; tail -20 ../evidence/web-tests.log; exit 1; }
           tail -12 ../evidence/web-tests.log
           node scripts/release-info.mjs --stamp
+          cp update-notes.json ../evidence/reviewed-notes.json
+          sha256sum dist/build-manifest.json | tee ../evidence/manifest.sha256
           cat update-notes.json
       - name: Cloud regression and claim-retention checks
         run: |
@@ -75,6 +79,7 @@ jobs:
           cd web
           npm run build > ../evidence/final-build.log 2>&1 || { tail -120 ../evidence/final-build.log; exit 1; }
           tail -8 ../evidence/final-build.log
+          cp dist/release-info.json ../evidence/release-info.json
           cd ..
           git rev-parse HEAD | tee evidence/tested-commit.txt
           git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push origin HEAD:refs/heads/feature/web-w66-w70-foundations
@@ -86,5 +91,5 @@ jobs:
           path: evidence/
           retention-days: 3
           if-no-files-found: error
-# This workflow cannot publish, merge, deploy or touch the live branch.
-# Its only write target is the named private development branch, after all gates pass.
+# The only push target is the named private development branch, after all gates pass.
+# No merge, deployment, public publication or production-player writes are performed.

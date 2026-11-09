@@ -45,7 +45,9 @@ journal=replaceOnce(journal,"const TrophyHall=lazy", "const ProgressionHub=lazy(
 journal=replaceOnce(journal,'<option value="hall">Trophy Hall</option>','<option value="progression">Legacy & Collections</option><option value="hall">Trophy Hall</option>','Journal mobile section');
 journal=replaceOnce(journal,"<button type=\"button\" aria-pressed={view==='hall'}", "<button type=\"button\" aria-pressed={view==='progression'} onClick={()=>select('progression')}>Legacy & Collections</button><button type=\"button\" aria-pressed={view==='hall'}",'Journal navigation');
 journal=replaceOnce(journal,"{view==='hall'?", "{view==='progression'?<Suspense fallback={<p role=\"status\">Opening Legacy & Collections…</p>}><ProgressionHub save={save} now={now} onClaim={onClaim} onPin={onPin} onNavigate={onNavigate}/></Suspense>:view==='hall'?",'Journal view');
-write('web/src/ExpeditionJournal.jsx',journal);
+// The inspected Journal mixes CRLF and LF. Emit one line-ending convention;
+// keep git's whitespace gate enabled rather than treating CR as acceptable.
+write('web/src/ExpeditionJournal.jsx',journal.replace(/\r\n/g,'\n'));
 write('web/src/JourneyJournal.jsx',replaceOnce(read('web/src/JourneyJournal.jsx'),'Thirty lasting goals. Five chapters.','{v.total} lasting goals. {JOURNEY_CHAPTERS.length} chapters.','dynamic goal count'));
 write('web/src/saveVersion.js',replaceOnce(read('web/src/saveVersion.js'),'SAVE_FORMAT_VERSION=30','SAVE_FORMAT_VERSION=31','save format upgrade'));
 let store=read('server/cloud-save-store.mjs');

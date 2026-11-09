@@ -22,6 +22,7 @@ try{
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(15000);
   try{
    await page.goto(origin,{waitUntil:'domcontentloaded'});await navigate(page,'Sanctuary');
+   await page.getByRole('button',{name:'Inspect Ragnar',exact:true}).click();
    await page.getByRole('button',{name:'View Ragnar companion record',exact:true}).click();
    const project=page.getByRole('region',{name:'Sanctuary training project',exact:true});
    await project.getByLabel('Natural Growth target (%)',{exact:true}).fill('75');

@@ -4,7 +4,7 @@ export function reviewBreeding(save,first,second,catalog,context={},now=Date.now
  if(!Number.isSafeInteger(now)||now<0||now>1e14)return {ok:false,reason:'The breeding clock is unavailable.'};
  if(context.battleActive||context.battlePreparing)return {ok:false,reason:'Close the current battle before breeding.'};
  const plan=breedingPlan(save,first,second,catalog,now);if(!plan.ok)return {ok:false,reason:plan.reason};
- const parents=plan.parents.map(d=>[d.id,speciesIdOf(d),d.name,d.level,d.genes,d.mutations,d.generation,d.parents,...(d.pattern?[d.pattern]:[]),save.hatchery?.cooldowns?.[d.id]||0]);
+ const parents=plan.parents.map(d=>[d.id,speciesIdOf(d),d.name,d.level,d.genes,d.mutations,d.generation,d.parents,...(d.recessiveGenome!==undefined?[d.recessiveGenome]:[]),...(d.pattern?[d.pattern]:[]),save.hatchery?.cooldowns?.[d.id]||0]);
  return {ok:true,review:{first,second,token:JSON.stringify([parents,plan.cost,plan.restMs,plan.duration,plan.speciesOutcomes,plan.geneOutcomes,plan.mutations,plan.noMutationChance,plan.generation])}};
 }
 export function reviewedBreedingAction({planned,catalog,readSave,readContext=()=>({}),commit,clock=Date.now,random=Math.random}){

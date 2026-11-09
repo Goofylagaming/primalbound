@@ -1,3 +1,4 @@
+import {progressionBonuses} from './progressionPerkState.js';
 import {bossPhaseAtHealth} from './bossPhase.js';
 import {campaignJourneyDecision,reviewJourneyContinuation} from "./journeyAutomation.js";
 export {campaignJourneyDecision,reviewJourneyContinuation};
@@ -58,9 +59,9 @@ export function createBattle(encounter,party,save){
  const ascension=expeditionAscension(save.stage);
  const positions=["frontline","centre","rear"];
  const units=party.filter(d=>d.owned).slice(0,3).map((d,index)=>{
-  const species=speciesForDino(d),growth=growthBonuses(d),mutations=mutationBonus(d),genes=geneBonuses(d),talents=talentBonuses(d),base=effectiveGrowthStats(d),equipment=equipmentStats(d.id,save.inventory);
-  const max=Math.max(1,integer((base.hp*growth.hp*mutations.hp*genes.hp*talents.hp+equipment.hp)*.55*(1+(save.idle?.guard||0)*.12)*ascension));
-  const attack=Math.max(1,integer((base.atk*growth.attack*mutations.attack*genes.attack*talents.attack*titanPowerBonus(save.titans)*(1+hatchlingAttackBonus(d))+equipment.attack)*(isPrimeActive(d)?1.35:1)*(1+(save.idle?.claws||0)*.1)*ascension));
+  const perks=progressionBonuses(d,save),species=speciesForDino(d),growth=growthBonuses(d),mutations=mutationBonus(d),genes=geneBonuses(d),talents=talentBonuses(d),base=effectiveGrowthStats(d),equipment=equipmentStats(d.id,save.inventory);
+  const max=Math.max(1,integer((base.hp*growth.hp*mutations.hp*genes.hp*talents.hp*perks.hp+equipment.hp)*.55*(1+(save.idle?.guard||0)*.12)*ascension));
+  const attack=Math.max(1,integer((base.atk*growth.attack*mutations.attack*genes.attack*talents.attack*perks.attack*titanPowerBonus(save.titans)*(1+hatchlingAttackBonus(d))+equipment.attack)*(isPrimeActive(d)?1.35:1)*(1+(save.idle?.claws||0)*.1)*ascension));
   const role=species?.role||"Fighter",position=positions[index];
   return {id:d.id,name:d.name||species?.name||d.id,speciesId:d.speciesId||d.id,role,diet:species?.diet||"Unknown",position,
    ...savedBehaviour(d),...(equipment.ancientRelic?{ancientRelic:equipment.ancientRelic}:{}),positionBonus:formationPositionBonus(role,position),skill:species?.skill||"",ability:species?.ability||"Basic Attack",hp:max,max,attack,prime:isPrimeActive(d),talentRegen:talents.regen||0,setBonus:equipmentSetBonuses(d.id,save.inventory)};

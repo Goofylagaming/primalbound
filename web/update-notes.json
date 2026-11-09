@@ -1,14 +1,20 @@
 {
-  "title": "W65 — Difficulty Ladder",
+  "title": "Legacy, Mastery & Bloodlines — W66–W70",
   "notes": [
-    "Open Expedition → Difficulty Ladder for opt-in Normal, Veteran and Apex tracks. Existing Normal campaign progress is unchanged.",
-    "Clear a Normal stage before its Veteran challenge, then clear Veteran before Apex. Each harder ladder progresses in order from stage 1.",
-    "Veteran enemies gain 35% Health and 20% Attack; Apex gains 80% Health and 50% Attack on top of existing encounter difficulty.",
-    "Review actual enemy stats, your formation and exact first-clear Bones and Prime before confirming. There is no entry cost.",
-    "First Veteran clears award 1.5× base Bones and Prime; Apex awards 2.5×. Replays give no rewards. No extra gear, DNA or Shards.",
-    "Ladder victories do not advance Normal or start Auto Journey. Defeats and the 120-round limit leave progress and currency unchanged.",
-    "Existing battle, assignment and Offline Journey protections apply. Changed reviews and duplicate results cannot partially apply or pay twice.",
-    "Existing saves stay compatible. Cloud saving blocks older tabs from removing ladder progress; explicit backup recovery remains available."
+    "Open Legacy & Collections in the Expedition Journal for 15 new permanent milestones and a searchable species collection.",
+    "Earn up to 15 Legacy points and invest them in capped Attack, Health or Nursery Knowledge tracks. Reviewed respec is free.",
+    "Spend species mastery points across nine nodes in Predator, Warden and Adaptation branches. Individuals of a species share one tree.",
+    "Mastery ranks at 10, 25, 50, 100 and 250 wins grant one point each. Respec preserves recorded wins.",
+    "Upgrade each of five habitats through three levels with a Bones and Stone preview before spending.",
+    "Habitat levels shorten new-egg incubation while three eligible reserve residents are present. Existing egg ready times do not change.",
+    "Sequence companions at 25% Growth to record fixed dominant or carrier alleles for Keen Instinct and Deep Vitality. Sequencing is free.",
+    "New eggs inherit recessive alleles from both parents. Expressed traits grant +2% innate Attack or +3% innate Health.",
+    "Preview dominant, carrier and expressed offspring odds. Partner advice can target a species, gene pair and recessive trait together.",
+    "Genomes are saved when eggs are created and never reroll on hatching or reload. Original genes and mutation inheritance remain intact.",
+    "Reviewed progression changes reject stale confirmations and are blocked during active battles, held assignments or prepared Offline Journeys.",
+    "Save format 32 preserves old progress. Cloud saving protects new milestone claims, purchased habitats and recorded genomes from erasure.",
+    "Legacy and mastery bonuses use real combat calculations and new expedition snapshots without rewriting base creature or gear stats.",
+    "Claim the new milestone rewards once per save. Browsing, planning and respec never pay duplicate currency."
   ],
-  "gameplay_manifest_sha256": "ff3d6bf61f0efb1371619a0dce6df94dfea36a4f7faf8b57085abf7caa8d3402"
+  "gameplay_manifest_sha256": "eebdbfbd252ad046be6a3152bd4dd893212a1a74137bb0687b230e73e69d47ee"
 }

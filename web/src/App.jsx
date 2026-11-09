@@ -1,11 +1,8 @@
-import {saveTrainingProject} from './trainingProject.js';
-import {saveBreedingProject} from './breedingProject.js';
-import {assignHabitat} from './sanctuaryHabitats.js';
 import "./browserVisit.js";
 import {flushSync} from 'react-dom';
 import ActivityBoundary from "./ActivityBoundary.jsx";
 import Portrait from "./CreaturePortrait.jsx";
-import {observeJourney} from "./journey.js";
+import {observeJourney} from "./journeyState.js";
 import {creditWeekly,creditGatheringContracts,claimAllWeekly} from "./weeklyContracts.js";
 import React,{lazy,useCallback,useEffect,useRef,useState} from "react";
 import {Swords,Map,Users,Pickaxe,Flame,Trophy,Menu,X,Shield,Zap,Heart,Coins,Gift,ChevronRight,ChevronLeft,Lock,CheckCircle2,Search,Download,Upload,Play,Pause,RotateCcw,Crown,Star,ArrowUpCircle,Leaf,Dna,Castle} from "lucide-react";
@@ -123,7 +120,7 @@ export default function App(){
   if(tab==="world"||tab==="dungeons"||tab==="equipment")void loadActionModule("equipment");
  },[tab]);
  const party=(save.formation||save.active).map(id=>save.dinos.find(d=>d.id===id&&d.owned)).filter(Boolean);
- const packPower=combatPower(party,save.idle,save.inventory,save.titans)*expeditionAscension(save.stage);
+ const packPower=combatPower(party,save.idle,save.inventory,save.titans,save)*expeditionAscension(save.stage);
  const owned=save.dinos.filter(d=>d.owned).length;
  const current=encounters[Math.max(0,Math.min(encounters.length-1,stage-1))];
  const currentBossDifficulty=bossDifficultyFor(current);
@@ -158,7 +155,11 @@ export default function App(){
   setStage(position.global);setGroup(position.group);setBiome(position.biome);setExpeditionTierIndex(position.tierIndex);
  }
  function commitCheckedAction(apply){let result;flushSync(()=>setSave(previous=>{result=apply(previous);return result.ok?result.save:previous;}));return result;}
- function assignSanctuaryHabitat(id,habitat){if(currentCombatRef.current||battleStartLock.current)return {ok:false,reason:"Close the battle before changing habitats."};return commitCheckedAction(save=>assignHabitat(save,id,habitat));}
+ async function assignSanctuaryHabitat(id,habitat){try{const {assignHabitat}=await import("./sanctuaryHabitats.js");if(currentCombatRef.current||battleStartLock.current)return {ok:false,reason:"Close the battle before changing habitats."};return commitCheckedAction(save=>assignHabitat(save,id,habitat));}catch{return {ok:false,reason:"Unable to load habitat controls. Nothing changed."};}}
+ async function manageProgression(planned){
+  try{const {applyProgressionAction}=await import('./progressionPerks.js');return commitCheckedAction(current=>applyProgressionAction(current,planned,{battleActive:!!currentCombatRef.current,battlePreparing:battleStartLock.current}));}
+  catch{return {ok:false,reason:'Unable to update progression. No progress changed.'};}
+ }
  async function manageRift({type,value,token}){
   if(!["begin","route","perk","bank"].includes(type))return {ok:false,reason:"Unknown Rift action."};
   const api=await import("./ancientRift.js");
@@ -551,13 +552,13 @@ export default function App(){
    </div>}
    {tab==="world"&&<WorldExpeditionPage onDifficultyBattle={startDifficultyBattle} onOfflineJourney={manageOfflineJourney} battleActive={Boolean(combat)} battlePreparing={battlePreparing} biome={biome} changeBiome={changeBiome} changeTier={changeTier} claimReadyTierRewards={claimReadyTierRewards} claimTierReward={claimTierReward} current={current} currentBossDifficulty={currentBossDifficulty} expeditionTierIndex={expeditionTierIndex} group={group} openMapActivity={openMapActivity} openTraining={openTraining} packPower={packPower} readyTierCacheCount={readyTierCacheCount} recoverEnergy={recoverEnergy} save={save} setGroup={setGroup} setSave={setSave} setStage={setStage} stage={stage} stamina={stamina} staminaNext={staminaNext} startBattle={startBattle} sweepStage={sweepStage} tick={tick} tierCache={tierCache} tierCacheClaimed={tierCacheClaimed} tierCacheProgress={tierCacheProgress} tierCacheReady={tierCacheReady}/>}
    {tab==="growth"&&<GrowthPage key={growthView||"growth"} initialId={growthView} save={save} onTrain={train} onGrow={grow} onPrime={awaken} onPrimeGrow={growPrime}/>}
-   {tab==="hatchery"&&<HatcheryPage onProjectSave={project=>commitCheckedAction(save=>saveBreedingProject(save,project,species))} initialLineageId={journalTarget?.lineageId} save={save} onBreed={breedParents} onPairAction={manageBreedingPair} onHatch={manageHatcheryAction} onActivate={deployHatchling} onRename={manageHatcheryAction} onFavorite={favoriteBreeder} battleActive={Boolean(combat)||battlePreparing} now={tick}/>}
+   {tab==="hatchery"&&<HatcheryPage onProjectSave={commitCheckedAction} initialLineageId={journalTarget?.lineageId} save={save} onBreed={breedParents} onPairAction={manageBreedingPair} onHatch={manageHatcheryAction} onActivate={deployHatchling} onRename={manageHatcheryAction} onFavorite={favoriteBreeder} battleActive={Boolean(combat)||battlePreparing} now={tick}/>}
    {tab==="talents"&&<TalentPage initialId={journalTarget?.talentId} save={save} onTalent={investTalent} onBuildAction={manageTalentBuild} battleActive={Boolean(combat)||battlePreparing}/>}
    {tab==="hunts"&&<HuntsPage save={save} stamina={stamina} packPower={packPower} onSave={setSave} onMessage={showMessage} onClaim={claimBiomeMastery}/>}
    {tab==="codex"&&<CreatureCodex initialSearch={journalTarget?.search} save={save} onNavigate={changeTab} onOpenRecord={openJournalRecord}/>}
-   {tab==="roster"&&<SanctuaryPage onTrainingProject={project=>commitCheckedAction(save=>saveTrainingProject(save,project))} onProjectPractice={()=>{openTraining(null);setJournalTarget({practicePack:'project'});}} onHabitatAssign={assignSanctuaryHabitat} initialWorkspace={journalTarget?.focus==="missions"?"missions":undefined} onTalents={openCompanionTalents} initialProfileId={journalTarget?.profileId} onCompanionAction={updateCompanionRecord} onFamily={openCompanionFamily} onFavorite={favoriteBreeder} save={save} packPower={packPower} onTrain={train} onToggle={toggle} onRecruit={recruit} onPresetAction={managePreset} battleActive={Boolean(combat)} now={tick} onMissionAction={manageMission}/>}
+   {tab==="roster"&&<SanctuaryPage onTrainingProject={commitCheckedAction} onProjectPractice={()=>{openTraining(null);setJournalTarget({practicePack:'project'});}} onHabitatAssign={assignSanctuaryHabitat} initialWorkspace={journalTarget?.focus==="missions"?"missions":undefined} onTalents={openCompanionTalents} initialProfileId={journalTarget?.profileId} onCompanionAction={updateCompanionRecord} onFamily={openCompanionFamily} onFavorite={favoriteBreeder} save={save} packPower={packPower} onTrain={train} onToggle={toggle} onRecruit={recruit} onPresetAction={managePreset} battleActive={Boolean(combat)} now={tick} onMissionAction={manageMission}/>}
    {tab==="training"&&<TrainingGroundsPage initialPackId={journalTarget?.practicePack} save={save} initialStage={trainingStage} initialTrialId={trainingTrialId} initialDungeonId={trainingDungeonId} onInspect={n=>{chooseStage(n);changeTab("world");}} onNavigate={changeTab}/>}
-   {tab==="journal"&&<ExpeditionJournal onTrophyDisplay={manageTrophyDisplay} save={save} now={tick} onClaim={claimJourneyRewards} onPin={trackJourney} onNavigate={changeTab} view={journalView} onView={setJournalView} filters={journalFilters} onFilters={setJournalFilters} onOpenRecord={openJournalRecord}/>}
+   {tab==="journal"&&<ExpeditionJournal onProgression={manageProgression} battleActive={!!combat||battlePreparing} onTrophyDisplay={manageTrophyDisplay} save={save} now={tick} onClaim={claimJourneyRewards} onPin={trackJourney} onNavigate={changeTab} view={journalView} onView={setJournalView} filters={journalFilters} onFilters={setJournalFilters} onOpenRecord={openJournalRecord}/>}
    {tab==="contracts"&&<FieldContractsPage save={save} now={tick} onClaim={claimContract} onClaimAll={claimContracts} onNavigate={changeTab} onSurvey={n=>{chooseStage(n);changeTab("world");}}/>}
    {tab==="camp"&&<CampPage save={save} now={tick} view={campView} onView={setCampView} onBuild={buildFacility} onSelect={chooseActivity} onCollect={claimIdle} onQueue={queueCraft} onGoal={trackCraft} onClaim={claimCraft} onCancel={cancelCraft} onTonic={drinkStoredTonic}/>}
    {tab==="equipment"&&<EquipmentPage onForgeCommit={commitCheckedAction} onForgeContext={()=>({battleActive:!!currentCombatRef.current||battleStartLock.current})} onDuplicateUpgrade={upgradeSetDuplicate} onBuildAction={manageEquipmentBuild} battleActive={!!combat||battlePreparing} onOpenWorkshop={()=>{changeTab("camp");setCampView("crafting:razor-claws");}} save={save} onEquip={equipToDino} onAutoEquip={autoEquip} onUnequip={removeFromDino} onUpgrade={upgradeItem} onSalvage={salvageItem} onSetLock={lockItem} onNavigate={changeTab} onFindBoss={n=>{chooseStage(n);changeTab("world");}}/>}

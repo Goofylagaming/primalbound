@@ -1,9 +1,10 @@
+import {SAVE_FORMAT_VERSION as EXPECTED_CURRENT_FORMAT} from '../src/saveVersion.js';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {newSave,restore,encounters} from '../src/game.js';import {encodeSave} from '../src/saveEncoding.js';
 import {freshAscentSession,prepareAscentStart,applyAscentStart} from '../src/primeAscentSession.js';import {validateCloudSave,validateCloudSaveVersionTransition} from '../../server/account-core.mjs';
-test('format 29 migrates to 30 with empty Ascent and preserves source data',()=>{
+test('format 29 migrates to current format with empty Ascent and preserves source data',()=>{
  const old={...newSave(1),version:29};delete old.primeAscent;const before=structuredClone(old),loaded=restore(old,1);
- assert.equal(loaded.version,30);assert.deepEqual(loaded.primeAscent,freshAscentSession());assert.deepEqual(old,before);assert.equal(validateCloudSave(encodeSave(loaded)),null);assert.ok(validateCloudSaveVersionTransition(loaded,old));
+ assert.equal(loaded.version,EXPECTED_CURRENT_FORMAT);assert.deepEqual(loaded.primeAscent,freshAscentSession());assert.deepEqual(old,before);assert.equal(validateCloudSave(encodeSave(loaded)),null);assert.ok(validateCloudSaveVersionTransition(loaded,old));
 });
 test('active Ascent snapshots survive campaign encoding and restoration; malformed versions reject',async()=>{
  const save={...newSave(1),primeFrontier:31},state=freshAscentSession(),review=await prepareAscentStart(save,state,'frontier-crown-of-ash','initiate',123,encounters);assert.equal(review.ok,true);

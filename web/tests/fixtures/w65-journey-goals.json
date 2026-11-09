@@ -1,0 +1,422 @@
+[
+  {
+    "id": "first-trail",
+    "chapter": "frontier",
+    "name": "First Trail",
+    "metric": "stages",
+    "target": 10,
+    "description": "Clear 10 campaign stages.",
+    "activity": "world",
+    "reward": {
+      "bones": 150,
+      "essence": 0,
+      "shards": 0
+    }
+  },
+  {
+    "id": "beyond-canopy",
+    "chapter": "frontier",
+    "name": "Beyond the Canopy",
+    "metric": "stages",
+    "target": 50,
+    "description": "Clear the first 50 campaign stages.",
+    "activity": "world",
+    "reward": {
+      "bones": 450,
+      "essence": 1,
+      "shards": 0
+    }
+  },
+  {
+    "id": "long-road",
+    "chapter": "frontier",
+    "name": "The Long Road",
+    "metric": "stages",
+    "target": 250,
+    "description": "Clear 250 campaign stages.",
+    "activity": "world",
+    "reward": {
+      "bones": 1200,
+      "essence": 2,
+      "shards": 0
+    }
+  },
+  {
+    "id": "expedition-veteran",
+    "chapter": "frontier",
+    "name": "Expedition Veteran",
+    "metric": "stages",
+    "target": 1000,
+    "description": "Complete the first 1,000-stage expedition.",
+    "activity": "world",
+    "reward": {
+      "bones": 3000,
+      "essence": 5,
+      "shards": 3
+    }
+  },
+  {
+    "id": "horizon-seeker",
+    "chapter": "frontier",
+    "name": "Horizon Seeker",
+    "metric": "stages",
+    "target": 5000,
+    "description": "Clear five full expeditions.",
+    "activity": "world",
+    "reward": {
+      "bones": 8000,
+      "essence": 10,
+      "shards": 6
+    }
+  },
+  {
+    "id": "wildlands-legend",
+    "chapter": "frontier",
+    "name": "Wildlands Legend",
+    "metric": "stages",
+    "target": 10000,
+    "description": "Clear every stage across all ten expeditions.",
+    "activity": "world",
+    "reward": {
+      "bones": 15000,
+      "essence": 15,
+      "shards": 10
+    }
+  },
+  {
+    "id": "new-faces",
+    "chapter": "sanctuary",
+    "name": "New Faces",
+    "metric": "species",
+    "target": 5,
+    "description": "Own five different species; hatchlings of the same species count once.",
+    "activity": "roster",
+    "reward": {
+      "bones": 200,
+      "essence": 0,
+      "shards": 0
+    }
+  },
+  {
+    "id": "sanctuary-keeper",
+    "chapter": "sanctuary",
+    "name": "Sanctuary Keeper",
+    "metric": "species",
+    "target": 15,
+    "description": "Own 15 different species.",
+    "activity": "roster",
+    "reward": {
+      "bones": 650,
+      "essence": 1,
+      "shards": 0
+    }
+  },
+  {
+    "id": "living-collection",
+    "chapter": "sanctuary",
+    "name": "A Living Collection",
+    "metric": "species",
+    "target": 30,
+    "description": "Own 30 different species.",
+    "activity": "roster",
+    "reward": {
+      "bones": 1500,
+      "essence": 3,
+      "shards": 0
+    }
+  },
+  {
+    "id": "fully-grown",
+    "chapter": "sanctuary",
+    "name": "Room to Grow",
+    "metric": "adults",
+    "target": 1,
+    "description": "Raise an owned creature to 100% growth.",
+    "activity": "growth",
+    "reward": {
+      "bones": 400,
+      "essence": 1,
+      "shards": 0
+    }
+  },
+  {
+    "id": "grown-pack",
+    "chapter": "sanctuary",
+    "name": "A Grown Pack",
+    "metric": "adults",
+    "target": 3,
+    "description": "Raise three owned creatures to 100% growth.",
+    "activity": "growth",
+    "reward": {
+      "bones": 1000,
+      "essence": 3,
+      "shards": 0
+    }
+  },
+  {
+    "id": "first-hatchling",
+    "chapter": "sanctuary",
+    "name": "A New Beginning",
+    "metric": "offspring",
+    "target": 1,
+    "description": "Hatch and collect your first offspring.",
+    "activity": "hatchery",
+    "reward": {
+      "bones": 500,
+      "essence": 1,
+      "shards": 0
+    }
+  },
+  {
+    "id": "field-apprentice",
+    "chapter": "fieldwork",
+    "name": "Field Apprentice",
+    "metric": "gathered",
+    "target": 50,
+    "description": "Collect 50 completed gathering actions across your skills.",
+    "activity": "camp",
+    "reward": {
+      "bones": 200,
+      "essence": 0,
+      "shards": 0
+    }
+  },
+  {
+    "id": "steady-hands",
+    "chapter": "fieldwork",
+    "name": "Steady Hands",
+    "metric": "gathered",
+    "target": 250,
+    "description": "Collect 250 completed gathering actions.",
+    "activity": "camp",
+    "reward": {
+      "bones": 600,
+      "essence": 1,
+      "shards": 0
+    }
+  },
+  {
+    "id": "seasoned-gatherer",
+    "chapter": "fieldwork",
+    "name": "Seasoned Gatherer",
+    "metric": "gathered",
+    "target": 1000,
+    "description": "Collect 1,000 completed gathering actions.",
+    "activity": "camp",
+    "reward": {
+      "bones": 1500,
+      "essence": 3,
+      "shards": 0
+    }
+  },
+  {
+    "id": "skill-ten",
+    "chapter": "fieldwork",
+    "name": "Know Your Craft",
+    "metric": "highestSkill",
+    "target": 10,
+    "description": "Reach level 10 in any Outpost skill.",
+    "activity": "camp",
+    "reward": {
+      "bones": 400,
+      "essence": 1,
+      "shards": 0
+    }
+  },
+  {
+    "id": "skill-twenty-five",
+    "chapter": "fieldwork",
+    "name": "Outpost Specialist",
+    "metric": "highestSkill",
+    "target": 25,
+    "description": "Reach level 25 in any Outpost skill.",
+    "activity": "camp",
+    "reward": {
+      "bones": 1200,
+      "essence": 3,
+      "shards": 0
+    }
+  },
+  {
+    "id": "skill-fifty",
+    "chapter": "fieldwork",
+    "name": "Master of the Outpost",
+    "metric": "highestSkill",
+    "target": 50,
+    "description": "Reach level 50 in any Outpost skill.",
+    "activity": "camp",
+    "reward": {
+      "bones": 3000,
+      "essence": 5,
+      "shards": 3
+    }
+  },
+  {
+    "id": "first-order",
+    "chapter": "workshop",
+    "name": "Made by Hand",
+    "metric": "crafted",
+    "target": 1,
+    "description": "Complete and collect one crafted item.",
+    "activity": "camp",
+    "reward": {
+      "bones": 100,
+      "essence": 0,
+      "shards": 0
+    }
+  },
+  {
+    "id": "working-workshop",
+    "chapter": "workshop",
+    "name": "A Working Workshop",
+    "metric": "crafted",
+    "target": 10,
+    "description": "Collect 10 crafted items or upgrade units.",
+    "activity": "camp",
+    "reward": {
+      "bones": 350,
+      "essence": 1,
+      "shards": 0
+    }
+  },
+  {
+    "id": "outpost-supplier",
+    "chapter": "workshop",
+    "name": "Outpost Supplier",
+    "metric": "crafted",
+    "target": 50,
+    "description": "Collect 50 crafted items or upgrade units.",
+    "activity": "camp",
+    "reward": {
+      "bones": 1200,
+      "essence": 3,
+      "shards": 0
+    }
+  },
+  {
+    "id": "honed-gear",
+    "chapter": "workshop",
+    "name": "A Sharper Edge",
+    "metric": "gearLevel",
+    "target": 5,
+    "description": "Keep an equipment item upgraded to level 5.",
+    "activity": "equipment",
+    "reward": {
+      "bones": 400,
+      "essence": 1,
+      "shards": 0
+    }
+  },
+  {
+    "id": "masterwork",
+    "chapter": "workshop",
+    "name": "Masterwork",
+    "metric": "gearLevel",
+    "target": 10,
+    "description": "Keep an equipment item upgraded to level 10.",
+    "activity": "equipment",
+    "reward": {
+      "bones": 1200,
+      "essence": 3,
+      "shards": 0
+    }
+  },
+  {
+    "id": "careful-keeper",
+    "chapter": "workshop",
+    "name": "Careful Keeper",
+    "metric": "lockedGear",
+    "target": 3,
+    "description": "Protect three different equipment items with gear locks.",
+    "activity": "equipment",
+    "reward": {
+      "bones": 150,
+      "essence": 0,
+      "shards": 0
+    }
+  },
+  {
+    "id": "battle-tested",
+    "chapter": "guardians",
+    "name": "Battle Tested",
+    "metric": "wins",
+    "target": 100,
+    "description": "Win 100 campaign encounters; cleared-stage sweeps count.",
+    "activity": "world",
+    "reward": {
+      "bones": 800,
+      "essence": 2,
+      "shards": 0
+    }
+  },
+  {
+    "id": "dungeon-delver",
+    "chapter": "guardians",
+    "name": "Dungeon Delver",
+    "metric": "dungeons",
+    "target": 5,
+    "description": "Record five successful dungeon clears.",
+    "activity": "dungeons",
+    "reward": {
+      "bones": 1000,
+      "essence": 2,
+      "shards": 2
+    }
+  },
+  {
+    "id": "titan-slayer",
+    "chapter": "guardians",
+    "name": "Titan Slayer",
+    "metric": "titans",
+    "target": 1,
+    "description": "Defeat your first distinct biome Titan.",
+    "activity": "hunts",
+    "reward": {
+      "bones": 800,
+      "essence": 2,
+      "shards": 2
+    }
+  },
+  {
+    "id": "titan-tracker",
+    "chapter": "guardians",
+    "name": "Titan Tracker",
+    "metric": "titans",
+    "target": 5,
+    "description": "Defeat Titans in five different biomes.",
+    "activity": "hunts",
+    "reward": {
+      "bones": 2200,
+      "essence": 4,
+      "shards": 5
+    }
+  },
+  {
+    "id": "anomaly-ally",
+    "chapter": "guardians",
+    "name": "An Unlikely Ally",
+    "metric": "hybrids",
+    "target": 1,
+    "description": "Own a playable hybrid evolved through the DNA Lab.",
+    "activity": "genetics",
+    "reward": {
+      "bones": 1500,
+      "essence": 3,
+      "shards": 3
+    }
+  },
+  {
+    "id": "complete-set",
+    "chapter": "guardians",
+    "name": "The Whole Set",
+    "metric": "completeSets",
+    "target": 1,
+    "description": "Equip a full three-piece set on one owned creature.",
+    "activity": "equipment",
+    "reward": {
+      "bones": 1500,
+      "essence": 3,
+      "shards": 3
+    }
+  }
+]

@@ -17,7 +17,7 @@ export async function launchCampaignBattle({index,autoFromVictory=false,battleSt
    if(index>latest.stage){showMessage("Clear the previous stage first");return false;}
    const members=(latest.formation||latest.active),liveParty=members.map(id=>latest.dinos.find(d=>d.id===id&&d.owned)).filter(Boolean);
    if(autoFromVictory){
-    const livePower=combatPower(liveParty,latest.idle,latest.inventory,latest.titans)*expeditionAscension(latest.stage);
+    const livePower=combatPower(liveParty,latest.idle,latest.inventory,latest.titans,latest)*expeditionAscension(latest.stage);
     const decision=engine.reviewJourneyContinuation(latest,autoFromVictory,encounters[index-1],livePower,Date.now(),members);
     if(!decision.next){setCombat(previous=>previous===autoFromVictory?{...previous,autoNext:null,autoStopReason:decision.reason}:previous);showMessage(decision.reason);return false;}
    }

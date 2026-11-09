@@ -1,0 +1,64 @@
+name: W66-W70 Complete Release Acceptance
+on:
+  push:
+    branches: ['feature/web-w66-w70-foundations']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: w66-w70-acceptance-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser-and-manifest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify committed completion source, notes and original budgets
+        run: |
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/tested-commit.txt
+          cd web
+          npm ci --no-audit --no-fund
+          node --test tests/progressionPlanning.test.mjs tests/progression.integration.test.mjs tests/progressionCompletion.test.mjs > ../evidence/focused-tests.log 2>&1 || { cat ../evidence/focused-tests.log; exit 1; }
+          npx vite build > ../evidence/build.log 2>&1 || { tail -80 ../evidence/build.log; exit 1; }
+          node scripts/bundle-budget.mjs | tee ../evidence/bundle-budget.log
+          node scripts/release-info.mjs
+          cp update-notes.json ../evidence/reviewed-notes.json
+          cp dist/release-info.json ../evidence/release-info.json
+          sha256sum dist/build-manifest.json > ../evidence/manifest.sha256
+      - name: Install isolated desktop and mobile browsers
+        run: |
+          npm install --prefix "$RUNNER_TEMP/w66-browser" playwright@1.56.1 --no-audit --no-fund
+          "$RUNNER_TEMP/w66-browser/node_modules/.bin/playwright" install --with-deps chromium webkit > evidence/browser-install.log 2>&1 || { tail -60 evidence/browser-install.log; exit 1; }
+      - name: Verify retained project and habitat action compatibility first
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/w66-browser/node_modules/playwright/index.mjs
+        run: cd web && node scripts/w70-compatibility-browser-acceptance.mjs
+      - name: Existing and completion browser acceptance
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/w66-browser/node_modules/playwright/index.mjs
+        run: |
+          cd web
+          node scripts/w61-browser-acceptance.mjs
+          node scripts/w61-2-browser-acceptance.mjs
+          node scripts/w62-browser-acceptance.mjs
+          node scripts/w64-browser-acceptance.mjs
+          node scripts/w65-browser-acceptance.mjs
+          node scripts/w66-w70-browser-acceptance.mjs
+          node scripts/w66-completion-browser-acceptance.mjs
+      - name: Preserve private verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: w66-w70-acceptance-${{ github.sha }}
+          path: evidence/
+          retention-days: 3
+          if-no-files-found: error
+# Read-only exact-head acceptance. No source generation, stamping, commits or pushes.
+# Full unmodified production Web build and cloud tests run in Development Validation.

@@ -1,9 +1,11 @@
+import {validateProgressionPerks} from '../web/src/progressionPerkState.js';
+import {validateRecessiveSave} from '../web/src/recessiveState.js';
 import {readDifficultyLadder} from '../web/src/difficultyLadderState.js';
 import {readAncientRift} from '../web/src/ancientRiftState.js';
 import {readAscentSession} from '../web/src/primeAscentSessionState.js';
 import {validateBreedingPairs} from '../web/src/breedingPairState.js';
 import {validateSpecialisations} from '../web/src/specialisationState.js';
-import {speciesForDino} from '../web/src/game.js';
+import {species,speciesForDino} from '../web/src/game.js';
 import {validateRetirementState} from '../web/src/retirementState.js';
 import {savedBehaviour} from '../web/src/behaviourState.js';
 import {normalizePackBonds} from '../web/src/packBondState.js';
@@ -84,7 +86,7 @@ export function validateCloudSave(save,expectedVersion=ALLOWED_SAVE_VERSION){
  if(typeof save.bones!=="number"||!Number.isFinite(save.bones)||save.bones<0)return "Invalid Bones balance.";
  const serialized=JSON.stringify(save);
  if(Buffer.byteLength(serialized,"utf8")>MAX_SAVE_BYTES)return "Cloud save exceeds 250 KB.";
- try{const plain=decodeSave(save);readDifficultyLadder(plain.difficultyLadder,plain.stage);readAncientRift(plain.ancientRift);if(!readAscentSession(plain.primeAscent).ok)throw Error('Invalid Ascent session');normalizePackBonds(plain.packBonds,plain.dinos);plain.dinos.forEach(savedBehaviour);validateBreedingPairs(plain);validateRetirementState(plain);validateSpecialisations(plain,speciesForDino);}catch{return "Save has invalid compact data. The current cloud save was not changed.";}
+ try{const plain=decodeSave(save);validateProgressionPerks(plain,species);validateRecessiveSave(plain);readDifficultyLadder(plain.difficultyLadder,plain.stage);readAncientRift(plain.ancientRift);if(!readAscentSession(plain.primeAscent).ok)throw Error('Invalid Ascent session');normalizePackBonds(plain.packBonds,plain.dinos);plain.dinos.forEach(savedBehaviour);validateBreedingPairs(plain);validateRetirementState(plain);validateSpecialisations(plain,speciesForDino);}catch{return "Save has invalid compact data. The current cloud save was not changed.";}
  return null;
 }
 export function validateCloudSaveVersionTransition(currentSave,nextSave){

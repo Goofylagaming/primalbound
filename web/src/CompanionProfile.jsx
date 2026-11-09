@@ -1,4 +1,4 @@
-import {trainingProjectProgress} from './trainingProject.js';
+import {trainingProjectProgress,saveTrainingProject} from './trainingProject.js';
 import CompanionRetirementPanel from './CompanionRetirementPanel.jsx';
 import CompanionBehaviourPanel from './CompanionBehaviourPanel.jsx';
 import PackBondsPanel from './PackBondsPanel.jsx';
@@ -28,12 +28,12 @@ export default function CompanionProfile({save,id,onAction,onClose,onFamily,onFa
   <div hidden={section!=='identity'}><div className="cp-identity"><Portrait id={member.speciesId||id} name={sp.species||sp.name}/><div><p>{growthPercent(member)}% natural Growth · {totalGrowthPercent(member)}% total Growth</p><p>{stats.attack.toLocaleString()} Attack · {stats.hp.toLocaleString()} Health</p>{id.startsWith('bred-')&&<p>Hatchling development · +{Math.round(hatchlingAttackBonus(member)*100)}% innate Attack · up to +30% at full natural Growth</p>}<small>Individual ID: {id}</small><form onSubmit={e=>{e.preventDefault();act({type:'rename',name});}}><label>Companion name<input aria-label="Companion name" value={name} maxLength={24} minLength={2} onChange={e=>setName(e.target.value)} required/></label><button disabled={busy} type="submit">Save companion name</button></form><div className="cp-actions"><button type="button" onClick={()=>onTalents(id)}>Manage this companion’s talents</button><button type="button" onClick={()=>onFamily(id)}>View family record</button><button type="button" disabled={busy} onClick={async()=>{setBusy(true);try{const ok=await onFavorite(id);setMessage(ok?'Companion favourites updated.':'Unable to change this favourite.');}catch{setMessage('Unable to change this favourite. Please try again.');}finally{setBusy(false);}}}>{favorite?'Remove companion favourite':'Mark as companion favourite'}</button></div></div></div>
   <section aria-label="Sanctuary training project"><h3>Training project</h3>
   {project?.id===id&&<p>{trainingProjectProgress(save,member).growth}% / {project.growth}% natural Growth · {trainingProjectProgress(save,member).gear} / {project.gear} equipped gear slots</p>}
-  <form onSubmit={e=>{e.preventDefault();const result=onTrainingProject({id,growth:Number(goalGrowth),gear:Number(goalGear)});setMessage(result.ok?'Training project saved.':result.reason);}}>
+  <form onSubmit={e=>{e.preventDefault();const result=onTrainingProject(current=>saveTrainingProject(current,{id,growth:Number(goalGrowth),gear:Number(goalGear)}));setMessage(result.ok?'Training project saved.':result.reason);}}>
    <label>Natural Growth target (%)<input type="number" min="1" max="100" required value={goalGrowth} onChange={e=>setGoalGrowth(e.target.value)}/></label>
    <label>Equipped gear slots target<input type="number" min="0" max="3" required value={goalGear} onChange={e=>setGoalGear(e.target.value)}/></label>
    <button type="submit">{project&&project.id!==id?'Replace training project':'Save training project'}</button>
   </form>
-  {project?.id===id&&<><button type="button" onClick={onProjectPractice}>Practise with this companion</button><button type="button" onClick={()=>onTrainingProject(null)}>Clear training project</button></>}
+  {project?.id===id&&<><button type="button" onClick={onProjectPractice}>Practise with this companion</button><button type="button" onClick={()=>onTrainingProject(current=>saveTrainingProject(current,null))}>Clear training project</button></>}
  </section><p className="cp-note">Names and titles are cosmetic. Records begin with actions completed after this update; past individual participation is not guessed. Your 12 companion favourites are shared with Hatchery favourite breeders and Sanctuary mission planning; they add no stats or breeding bonuses.</p></div><p role="status">{message}</p>
   <div hidden={section!=='retirement'}><CompanionRetirementPanel save={save} id={id} onAction={onAction} battleActive={battleActive}/></div>
   <div hidden={section!=='behaviour'}><CompanionBehaviourPanel save={save} id={id} onAction={onAction} battleActive={battleActive}/></div>

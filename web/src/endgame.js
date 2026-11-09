@@ -1,3 +1,4 @@
+import {progressionBonuses} from './progressionPerkState.js';
 /**
  * Primalbound endgame systems.
  * All calculations are deterministic/pure to allow future server-side enforcement.
@@ -21,9 +22,9 @@ export function mutationBonus(dino){
  }
  return {attack,hp};
 }
-export function combatPower(team,gear={claws:0,guard:0},inventory=null,titans=null){
+export function combatPower(team,gear={claws:0,guard:0},inventory=null,titans=null,context=null){
  return team.reduce((sum,d)=>{
-  const bonuses=mutationBonus(d),growth=growthBonuses(d),genes=geneBonuses(d),talent=talentBonuses(d),base=effectiveGrowthStats(d),equipment=equipmentStats(d.id,inventory);
-  return sum+((base.atk*bonuses.attack*growth.attack*genes.attack*talent.attack*titanPowerBonus(titans)*(1+hatchlingAttackBonus(d))+equipment.attack)*2)+((base.hp*bonuses.hp*growth.hp*genes.hp*talent.hp+equipment.hp)*.1)+(d.level-1)*9+(isPrimeActive(d)?65:0)+(gear.claws||0)*12+(gear.guard||0)*14;
+  const perks=progressionBonuses(d,context),bonuses=mutationBonus(d),growth=growthBonuses(d),genes=geneBonuses(d),talent=talentBonuses(d),base=effectiveGrowthStats(d),equipment=equipmentStats(d.id,inventory);
+  return sum+((base.atk*bonuses.attack*growth.attack*genes.attack*talent.attack*perks.attack*titanPowerBonus(titans)*(1+hatchlingAttackBonus(d))+equipment.attack)*2)+((base.hp*bonuses.hp*growth.hp*genes.hp*talent.hp*perks.hp+equipment.hp)*.1)+(d.level-1)*9+(isPrimeActive(d)?65:0)+(gear.claws||0)*12+(gear.guard||0)*14;
  },0);
 }

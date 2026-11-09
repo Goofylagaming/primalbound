@@ -1,7 +1,7 @@
 import React,{useState} from 'react';
 import {GENES} from './breeding.js';
 import {species,speciesForDino} from './game.js';
-import {breedingProjectChance,breedingProjectMatches} from './breedingProject.js';
+import {breedingProjectChance,breedingProjectMatches,saveBreedingProject} from './breedingProject.js';
 
 export default function BreedingProjectPanel({save,plan,onSave,disabled}){
  const project=save.breedingProject;
@@ -11,7 +11,7 @@ export default function BreedingProjectPanel({save,plan,onSave,disabled}){
  const matches=project?breedingProjectMatches(save,project):[];
  const chance=project?breedingProjectChance(plan,project):null;
  function update(next){
-  const result=onSave(next);
+  const result=onSave(current=>saveBreedingProject(current,next,species));
   setMessage(result.ok?(next?'Breeding project saved.':'Breeding project cleared.'):result.reason);
  }
  return <section className="panel breeding-plan" aria-label="Breeding project">

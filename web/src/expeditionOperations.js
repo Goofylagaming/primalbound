@@ -1,3 +1,4 @@
+import {snapshotProgression} from './progressionPerkState.js';
 import {isFossilSpotlight} from './eventWeekend.js';
 import {EVENT_OPERATION_ROUTES,eventRouteStart,OUTBREAK_REWARD} from './eventOperationRoutes.js';
 import {OPERATION_TYPES,OPERATION_MODIFIERS,RESEARCH_BRANCHES} from './operationPlanningCatalog.js';
@@ -46,8 +47,8 @@ function loadoutDigest(save,crew){
  const ids=[...crew].sort(),dinos=ids.map(id=>(save.dinos||[]).find(d=>d.id===id)).filter(Boolean),equipped=save.inventory?.equipped||{};
  const gearIds=[...new Set(dinos.flatMap(d=>Object.values(equipped[d.id]||{}).filter(Boolean)))].sort();
  const gear=gearIds.map(uid=>(save.inventory?.items||[]).find(x=>x.uid===uid)).filter(Boolean).sort((a,b)=>a.uid.localeCompare(b.uid));
- const fields={stage:save.stage,crew:ids,dinos,equipped:Object.fromEntries(ids.map(id=>[id,equipped[id]||{}])),gear,titans:save.titans,idle:save.idle};
- return {token:hash(JSON.stringify(fields)).toString(36),snapshot:{crew:[...crew],party:crew.map(id=>({...dinos.find(d=>d.id===id)})),save:{stage:save.stage,active:[...crew],formation:[...crew],missions:{assignments:[]},inventory:{items:gear,equipped:Object.fromEntries(ids.map(id=>[id,equipped[id]||{}]))},titans:save.titans,idle:{claws:save.idle?.claws||0,guard:save.idle?.guard||0},primeTrials:save.primeTrials}}};
+ const fields={...snapshotProgression(save,crew),stage:save.stage,crew:ids,dinos,equipped:Object.fromEntries(ids.map(id=>[id,equipped[id]||{}])),gear,titans:save.titans,idle:save.idle};
+ return {token:hash(JSON.stringify(fields)).toString(36),snapshot:{crew:[...crew],party:crew.map(id=>({...dinos.find(d=>d.id===id)})),save:{...snapshotProgression(save,crew),stage:save.stage,active:[...crew],formation:[...crew],missions:{assignments:[]},inventory:{items:gear,equipped:Object.fromEntries(ids.map(id=>[id,equipped[id]||{}]))},titans:save.titans,idle:{claws:save.idle?.claws||0,guard:save.idle?.guard||0},primeTrials:save.primeTrials}}};
 }
 function challengeRuleError(challenge,members,snapshot){
  if(!challenge)return null;

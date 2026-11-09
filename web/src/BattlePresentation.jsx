@@ -1,3 +1,4 @@
+import BossTacticsPanel from './BossTacticsPanel.jsx';
 import {battleResultView} from './battleResultView.js';
 import EnemyCombatEffects from './EnemyCombatEffects.jsx';
 import './battleResults.css';
@@ -130,6 +131,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
 
       <div className="pb-battle-bottom">
         <div hidden={combat.ended&&!showDetails} className="pb-chronicle">
+          <BossTacticsPanel encounter={encounter} combat={combat}/>
           {combat.synergies?.length>0&&<div className="pb-synergy-bar"><Shield size={12}/> {combat.synergies.map(x=>x.name).join(" · ")}</div>}
           {combat.formationSynergy&&<div className="pb-synergy-bar pb-formation-synergy"><Shield size={12}/> {combat.formationSynergy.name} · {combat.formationSynergy.description}</div>}
           {units.some(u=>u.setBonus?.sets?.some(s=>s.count>=2))&&<div className="es-battle-sets">ACTIVE SETS · {units.flatMap(u=>(u.setBonus?.sets||[]).filter(s=>s.count>=2).map(s=>u.name+": "+s.name+" "+s.count+"/3")).join(" · ")}</div>}
@@ -150,6 +152,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
               ? <>{units.filter(unit=>unit.hp>0).length} of {units.length} companions still standing after {combat.turn} rounds.</>
               : <>Your pack fell after {combat.turn} rounds. {encounter.enemy} had {money(combat.enemyHP)} health remaining.</>}</p>
             {result.heldCargo&&<p>{money(result.heldCargo.bones)} Bones · {result.heldCargo.fossils} fossil find</p>}{result.note&&<p>{result.note}</p>}
+            {combat.autoStopReason&&<p role="status" className="journey-stop-reason">Auto Journey: {combat.autoStopReason}</p>}
             <button className="pb-continue" onClick={onContinue}>{combat.ancientRunId?"RETURN TO ANCIENT HUNTS":combat.dungeonRunId?"RETURN TO DUNGEON":combat.operationId?"RETURN TO OPERATION":combat.primeTrialId||combat.primeFrontierId?"RETURN TO PRIME FORGE":combat.autoNext?"AUTO-ADVANCE STARTING…":combat.victory?"CONTINUE JOURNEY":"RETURN TO EXPEDITION"} <ChevronRight size={16}/></button>
             {combat.autoNext&&<button className="pb-stop-auto" onClick={onStopAuto}>STOP AUTO-ADVANCE</button>}
           </>:<>

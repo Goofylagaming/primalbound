@@ -1,6 +1,95 @@
 # Primalbound Web — Complete Player Guide
 
-**Latest verified Web Preview: W61.2 — Buildcraft Comparisons**, successfully LIVE on **9 November 2026, 14:48 AEST** (04:48 UTC), commit [`d4d394c`](https://github.com/Goofylagaming/primalbound/blob/d4d394c034014a2a88114208ab40114299065cc8/web/update-notes.json). The exact Render build passed **1,170 Web tests with zero failures**, produced `dist/build-manifest.json` and attached all **six ordered W61.2 gameplay notes** against gameplay manifest SHA-256 `1930071fd3f7ace18ed76f78fc29e81d803525fd3b3316dce9dd279f699d540f`. W61.2 adds an on-demand, read-only comparison of the current and saved battle builds before confirmation. **Web save format remains 30**; no combat balance, account API or player-save migration changes were released. W61.1 equipment/preset activation remains available; earlier W27.1–W61.1 how-to sections and patch notes remain below. This is **Primalbound Web only**; the World/Desktop Windows playtest has its own mechanics and independent saves.
+**Latest verified Web Preview: W64 — Gear Forge**, successfully LIVE on **9 November 2026, 19:23 AEST** (09:23 UTC), commit [`7cd7f1d5`](https://github.com/Goofylagaming/primalbound/blob/7cd7f1d52d1a452d889d6925d3f1b5e3c38e431e/web/update-notes.json). Render's exact final build passed **1,373 Web tests (0 failures)**, generated `dist/build-manifest.json`, passed startup bundle-budget checks and attached **seven ordered gameplay notes** tied to manifest SHA-256 `9839b909f2258a2594db4751c439da2d2ae57dc9219677d56fb227050449ac7b`. W64 adds reviewed multi-level upgrades, exact duplicate consumption, same-set/tier deterministic slot reforging and protected salvage in Armoury → Gear Forge.
+
+**Also verified:** **W62 Automation 2.0 + W63.1 Boss Tactics** shipped together (not separate LIVE W62 and W63.1 deployments) at commit [`ab01ecd3`](https://github.com/Goofylagaming/primalbound/blob/ab01ecd3aab3c87639fb54c2231e4be7e0e903b2/web/update-notes.json), LIVE **9 November 2026, 18:19 AEST**; 1,283 Web tests, eight reviewed notes and manifest `cb4ab4c65022e482507adac79212272fe82c67ca350ad26576642c1a1444f71d`. Their automation profile/stop-rule and boss tactics instructions are immediately below.
+
+**Save safety:** Web save format stays **30** across W62–W64. Existing Journey and gear builds remain compatible. No automatic salvaging, unreviewed purchases, new account API or World-save conversion was added. Keep Web Device and Account campaigns separate; export a Web recovery copy before risky imports. World/Desktop is an independent schema-330 Windows game—**never import its saves into Web**. Earlier detailed W27.1–W61.2 chapters and historical patch notes remain below.
+
+---
+
+## W64 — Gear Forge (verified LIVE)
+
+Open **Armoury → Gear Forge**. Select a mode, choose exact owned items, review the price and result, then confirm. Choosing an item, reviewing and cancelling never spend resources or change equipment. The forge does not start battles or enable automation. Web and World saves remain separate.
+
+### Upgrade levels
+
+Choose any valid item and a target level above its current level, up to level 10. The total cost is exactly the sum of existing single-level costs: for each current level L, 120 × L Bones and 3 × L Stone. Going from level 1 to level 5 costs 1,200 Bones and 30 Stone. No surcharge or discount is added. Locked or saved-build items may be upgraded; their identities and protections remain. The review shows individual item stats and, when worn, the wearer's equipment contribution. Those values are not a predicted win chance.
+
+### Use duplicate
+
+Choose a set piece below level 10, then the exact spare to consume. The spare must be level 1, the same set, tier and equipment slot, unlocked, unequipped and absent from saved equipment builds. Clear the set tier's unlock stage first. The target gains one level at the normal Bones cost, without spending Stone. The spare is permanently removed only after acknowledgement and confirmation. The target UID and obtained date are preserved.
+
+### Reforge set slot
+
+An unused level-one set piece can be converted to another slot in the **same set and tier**. The outcome is chosen, not random. Reforging costs **600 Bones and 15 Stone per tier**: for example, a Tier 2 piece costs 1,200 Bones and 30 Stone. The relevant unlock stage must already be cleared. A Tier 2 piece cannot become Tier 3 or change sets.
+
+The item retains its UID, obtained date and level 1, and occupies the same inventory space. Upgraded gear, standard non-set equipment and Ancient relics cannot be reforged. Locked, worn and saved-build pieces are blocked. This does not add affixes, random rerolls, paid chance rewards or a new save schema.
+
+### Salvage spares
+
+Select exact items, review their individual identities and the combined returns, acknowledge permanent consumption and confirm. Returns use the existing rarity/level salvage values. Quick selection includes only eligible level-one Common gear; selecting upgraded or higher-rarity items must be deliberate. Search and paging do not clear selections; the selected count includes all pages.
+
+Equipped, locked and saved-build items are protected, including in the existing Bulk breakdown and duplicate-upgrade tools. To consume an item referenced by a saved build, replace or remove that saved preset first. Merely selecting or removing a preset never deletes equipment.
+
+### Safety and save compatibility
+
+The new forge rechecks the current state when committing. Missing, upgraded, newly protected or otherwise changed selected items invalidate the old review. Resource earnings do not invalidate a review and are not overwritten, but insufficient funds abort the entire action. No partial upgrades, partial salvage or duplicate rewards occur on a rejected action.
+
+Close current/preparing battles and resolve or cancel prepared Offline Journeys first. Upgrading worn gear is blocked when its wearer belongs to an affected mission, operation, dungeon, Ancient Hunt or Rift assignment. Unrelated reserve work remains intact. Cancel returns without changes; Escape also cancels the focused review. Desktop and narrow mobile controls have the same confirmation rules.
+
+No account API, campaign rewards, boss balance, Web save-version bump or World-save conversion is introduced. Existing presets and item identities remain compatible. These W64 gameplay instructions were verified against LIVE Web commit `7cd7f1d52d1a452d889d6925d3f1b5e3c38e431e` and its reviewed build notes.
+
+---
+
+## W62 Automation 2.0 + W63.1 Boss Tactics (bundled in one verified LIVE release)
+
+This batch extends W61.2; Web save format remains 30. World/Desktop stays separate.
+
+## W62 — profiles, limits and reliable continuation
+
+Open **Expedition → Journey settings → Auto Journey 2.0**.
+
+Choose a profile and read its preview, then select **Apply Journey profile**. Merely selecting a profile changes nothing. Applying one changes only the documented safety rules: it does not start a fight, turn on Auto Advance, move companions/equipment, spend Bones, change the target stage, or enable paid Growth.
+
+| Profile | Mode | Power margin | Health stop | Stamina stop | Gear storage | Fight limit | Stops before bosses / tiers |
+|---|---|---:|---:|---:|---:|---:|---|
+| Safe | Cautious | 25% | 60% | 20 | 90% | 10 | Both |
+| Balanced | Cautious | 10% | 30% | 10 | 90% | 20 | Tiers |
+| Aggressive | Continuous | Off | Off | Off | 90% | 50 | Neither |
+| Boss checkpoint | Continuous | Off | 30% | 10 | 90% | 20 | Both |
+| Short session | Cautious | Normal cautious gate | 30% | 10 | 90% | 5 | Tiers |
+| Gear care | Cautious | 15% | 50% | 20 | 75% | 10 | Tiers |
+
+A custom edit is shown as **Custom** when it no longer matches a profile. The optional target stage is independent of profile matching.
+
+**Stop after clearing stage** is an inclusive global stage from 1–10,000: target 250 allows the target fight but does not automatically enter 251. Zero disables it. Manually starting another battle is explicit player action; a prepared Offline Journey cannot begin beyond an already-cleared target.
+
+**Maximum fights per Journey** includes the fight you start manually. A limit of five means no sixth automatic battle. The live counter belongs to that battle chain, not your permanent save; a new manual start begins a new chain. Offline runs start their own counter and retain the existing 20-fight/time ceiling. Zero removes only this additional limit.
+
+**Required power margin** is strict: with a 25% margin, Pack Power must be greater than 1.25 times the next threat. It also applies to Continuous mode when nonzero. It is not a win prediction. Cautious with zero still requires Pack Power above threat; Continuous with zero has no power gate.
+
+Health and stamina stops are inclusive: at or below the chosen value stops continuation. Health checks the surviving pack after a victory; this is not automatic healing. Campaign battles do not spend stamina, so the stamina rule preserves a chosen reserve for other activities. Gear storage thresholds count newly awarded drops, and zero uses the previous 90% default. No automatic salvage or item deletion is introduced.
+
+The result screen explains why progression stopped. Before a delayed automatic fight launches, the game rechecks current Auto Advance settings, target, limit, Health, stamina, storage, power, frontier and crew. Cancelling or replacing the battle during loading cannot resurrect it. Manual battles also require prepared offline work to be resolved or cancelled first.
+
+**Saved Journey setup** continues using the existing single Journey loadout. It now includes the optional limits. Old loadouts remain valid and clear newer limits they never recorded. Applying one is blocked for prepared Offline Journeys or affected frozen assignments. Equipment-only and combined Battlecraft gear builds are separate systems and are unchanged.
+
+**Offline Journey** uses the same post-victory decisions and provides the actual stop reason after settlement. Existing prepared runs without new limits keep the legacy fingerprint. Prepared rules are locked in the UI; changing combat-relevant data elsewhere still causes the existing fingerprint check to reject settlement rather than silently using different terms. Cancelling does not award fights. A settled run cannot be claimed again.
+
+**Auto Equip and paid Auto Growth** remain separate opt-ins under the expandable automation section. Profiles do not modify them. There are no new automatic purchases, potions, salvage rules, repeat-farming rewards or Rift automation in this batch.
+
+## W63.1 — boss tactics and phase tracking
+
+Select an Elite or boss on **Expedition → Route & encounter**, then open **Boss tactics & phase plan**. It shows the signature schedule, the existing phase thresholds, preparation advice and applicable Bleed/Poison affinity multipliers.
+
+During a boss battle the same briefing includes the current phase and rounds until the next scheduled signature. A countdown is not a guaranteed hit: stun or defeating the enemy can prevent the strike. The phase helper is shared with the combat engine, with regression coverage at exact boundaries; this release does not rebalance attacks or create new boss encounters.
+
+Ordinary boss enrage begins at or below 40% enemy Health. Apex bosses enter Ascended at or below 60%, then Enraged at or below 25%. The displayed attack multipliers precede mitigation and other encounter effects. A boss killed before a transition retains its last actual phase; finished fights have no upcoming strike.
+
+Campaign practice remains free. Viewing a briefing starts no fight and changes no save.
+
+---
 
 ## W61.2 — Buildcraft Comparisons: review starting combat stats before switching (verified LIVE)
 

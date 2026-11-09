@@ -14,12 +14,32 @@ const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','
 let log='';server.stdout.on('data',b=>log+=b);server.stderr.on('data',b=>log+=b);const results=[];
 const read=page=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
 const protect=s=>Object.fromEntries(['stage','wins','dinos','inventory','active','formation','bones','essence','shards','hatchery','sanctuaryHabitats','speciesMastery'].map(k=>[k,s[k]]));
-async function hub(page){const menu=page.getByRole('button',{name:'Open navigation',exact:true});if(await menu.isVisible())await menu.click();await page.getByRole('button',{name:'Expedition Journal',exact:true}).click();const section=page.getByLabel('Journal section',{exact:true});if(await section.isVisible())await section.selectOption('progression');else await page.getByRole('button',{name:'Legacy & Collections',exact:true}).click();const panel=page.getByRole('region',{name:'Legacy & Collections',exact:true});await panel.waitFor();return panel;}
+async function hub(page){
+ const menu=page.getByRole('button',{name:'Open navigation',exact:true});
+ if(await menu.isVisible())await menu.click();
+ await page.getByRole('button',{name:'Expedition Journal',exact:true}).click();
+ const section=page.getByLabel('Journal section',{exact:true});
+ // isVisible returns immediately. Wait for this lazy screen to mount before
+ // selecting its mobile dropdown or the desktop-only navigation button.
+ await section.waitFor({state:'attached'});
+ if(await section.isVisible())await section.selectOption('progression');
+ else await page.getByRole('button',{name:'Legacy & Collections',exact:true}).click();
+ const panel=page.getByRole('region',{name:'Legacy & Collections',exact:true});
+ await panel.waitFor();return panel;
+}
 async function check(browser,label,viewport,name,seed,run){
- const context=await browser.newContext({viewport});await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+ const context=await browser.newContext({viewport});let delayedJournalLoads=0;
+ await context.route('**/*',async r=>{
+  const url=new URL(r.request().url());
+  if(url.origin!==origin)return r.abort();
+  if(name==='old-save-and-planning'&&/\/assets\/ExpeditionJournal-[^/]+\.js$/.test(url.pathname)){
+   delayedJournalLoads++;await delay(250);
+  }
+  return r.continue();
+ });
  await context.addInitScript(({key,seed})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(seed));},{key,seed});
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(15000);
- try{await page.goto(origin,{waitUntil:'domcontentloaded'});const panel=await hub(page);await run(page,panel);assert.deepEqual(errors,[]);results.push({browser:label,test:name,ok:true});console.log('PASS '+label+' '+name);}
+ try{await page.goto(origin,{waitUntil:'domcontentloaded'});const panel=await hub(page);await run(page,panel);assert.deepEqual(errors,[]);if(name==='old-save-and-planning')assert.ok(delayedJournalLoads>0,'The lazy Journal chunk must be delayed to exercise navigation readiness.');results.push({browser:label,test:name,ok:true,...(delayedJournalLoads?{delayedJournalLoads}:{})});console.log('PASS '+label+' '+name);}
  catch(error){results.push({browser:label,test:name,ok:false,error:String(error)});fs.writeFileSync(new URL(label+'-progression-'+name+'-failure.txt',evidence),String(error.stack)+'\n'+(await page.locator('body').innerText()).slice(0,20000));await page.screenshot({path:new URL(label+'-progression-'+name+'-failure.png',evidence).pathname,fullPage:true});throw error;}
  finally{await context.close();}
 }

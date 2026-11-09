@@ -1,3 +1,6 @@
+import {recessiveForecast,inheritedRecessives} from './recessiveGenetics.js';
+import {savedRecessiveGenome,recessiveBonuses} from './recessiveState.js';
+import {sanctuaryCareReduction} from './sanctuaryHabitats.js';
 import {savedRetirement} from './retirementState.js';
 import {hatchlingPattern,inheritedPattern,savedPattern} from './hatchlingPatterns.js';
 import {nurseryReduction} from "./facilityState.js";
@@ -74,12 +77,13 @@ export function areCloseBreedingRelatives(roster,first,second){
  return sharedBreedingAncestors(roster,first,second).length>0;
 }
 export function geneBonuses(dino){
+ const inherited=recessiveBonuses(dino);
  const genes=Array.isArray(dino?.genes)?dino.genes:[];
  return genes.reduce((acc,geneId)=>{
   const g=GENES.find(x=>x.id===geneId);
   if(g){acc.attack+=g.attack;acc.hp+=g.hp;}
   return acc;
- },{attack:1,hp:1});
+ },{attack:1+inherited.attack,hp:1+inherited.hp});
 }
 export const freshHatchery=()=>({eggs:[],cooldowns:{},totalHatched:0,favorites:[]});
 export function normalizeHatchery(raw,validDinoIds){
@@ -90,7 +94,7 @@ export function normalizeHatchery(raw,validDinoIds){
   if(!egg||!validEggId(egg.id)||seen.has(egg.id)||!validDinoIds.has(egg.parentA)||!validDinoIds.has(egg.parentB)||egg.parentA===egg.parentB)return false;
   seen.add(egg.id);return true;
  }).slice(0,HATCHERY_EGG_CAP).map(egg=>({
-   id:egg.id,parentA:egg.parentA,parentB:egg.parentB,
+   id:egg.id,parentA:egg.parentA,parentB:egg.parentB,...savedRecessiveGenome(egg),
    speciesId:typeof egg.speciesId==="string"?egg.speciesId:"",
    startedAt:clamp(egg.startedAt,1e15),readyAt:clamp(egg.readyAt,1e15),
    genes:Array.isArray(egg.genes)?egg.genes.filter(x=>ids.has(x)).slice(0,2):[],
@@ -109,7 +113,7 @@ export function normalizeOffspring(rawDinos,speciesCatalog,allowedMutationIds=[]
    const rawLevel=Math.min(100,Math.max(1,clamp(d.level,100)));
    const genes=Array.isArray(d.genes)?d.genes.filter(g=>ids.has(g)).slice(0,2):[];
    const inheritedMutation=Array.isArray(d.mutations)?[...new Set(d.mutations.filter(id=>allowedMutationIds.includes(id)))].slice(0,3):[];
-   return {id:d.id,speciesId:s.id,name:typeof d.name==="string"&&d.name.trim()?d.name.slice(0,40):s.name+" Hatchling",level:rawLevel,primeGrowth:!!d.prime&&rawLevel===100?clamp(d.primeGrowth,primeGrowthCap):0,
+   return {id:d.id,speciesId:s.id,...savedRecessiveGenome(d),name:typeof d.name==="string"&&d.name.trim()?d.name.slice(0,40):s.name+" Hatchling",level:rawLevel,primeGrowth:!!d.prime&&rawLevel===100?clamp(d.primeGrowth,primeGrowthCap):0,
     atk:Math.max(s.atk,Math.min(50000,clamp(d.atk,50000))),hp:Math.max(s.hp,Math.min(500000,clamp(d.hp,500000))),
     owned:true,prime:!!d.prime,mutations:inheritedMutation,
     talents:typeof d.talents==="object"&&d.talents?d.talents:{},genes,
@@ -143,7 +147,7 @@ export function breedingPlan(save,parentAId,parentBId,speciesCatalog,now=Date.no
  if((save.idle?.herbs||0)<BREED_COST_HERBS)issues.push("Need "+BREED_COST_HERBS+" Herbs from the Homestead.");
  const parentGrowth=Math.floor((a.level+b.level)/2);
  const baseDuration=Math.max(15*60*1000,INCUBATION_MS-Math.floor(parentGrowth/25)*5*60*1000);
- const facilityPercent=nurseryReduction(save),duration=Math.max(15*60*1000,Math.ceil(baseDuration*(100-facilityPercent)/100));
+ const facilityPercent=nurseryReduction(save),carePercent=sanctuaryCareReduction(save),duration=Math.max(15*60*1000,Math.ceil(baseDuration*(100-facilityPercent)/100*(100-carePercent)/100));
  const poolA=heritableGenePool(a,speciesCatalog),poolB=heritableGenePool(b,speciesCatalog),pairs=new Map(),outcomes=new Map();
  for(const ga of poolA)for(const gb of poolB){
   const genes=[ga,gb].sort(),key=genes.join('|');
@@ -157,7 +161,7 @@ export function breedingPlan(save,parentAId,parentBId,speciesCatalog,now=Date.no
  const pool=[...(a.mutations||[]),...(b.mutations||[])].filter(id=>typeof id==='string');
  const mutations=[...new Set(pool)].map(id=>({id,chance:.28*pool.filter(x=>x===id).length/pool.length}));
   return {...base,ok:issues.length===0,hasForecast:true,reason:issues[0]||"",issues,parents:[a,b],sharedAncestors,speciesOutcomes:[...outcomes.values()],geneOutcomes:[...pairs.values()],
-  mutations,noMutationChance:pool.length?.72:1,duration,baseDuration,facilityPercent,readyAt:now+duration,
+  mutations,noMutationChance:pool.length?.72:1,recessiveOutcomes:recessiveForecast(a,b),carePercent,duration,baseDuration,facilityPercent,readyAt:now+duration,
   generation:Math.min(20,Math.max(a.generation||0,b.generation||0)+1),
   eggSlots:HATCHERY_EGG_CAP-hatchery.eggs.length,offspringSlots:HATCHERY_OFFSPRING_CAP-babies.length-hatchery.eggs.length};
 }
@@ -176,7 +180,7 @@ export function breedEgg(save,parentAId,parentBId,speciesCatalog,now=Date.now(),
  const eggId=newId("egg-c1-");
  const egg={id:eggId,parentA:a.id,parentB:b.id,speciesId:offspringSpecies.id,
   startedAt:now,readyAt:now+duration,genes,inheritedMutation,
-  generation:Math.min(20,Math.max(a.generation||0,b.generation||0)+1),...savedPattern(inheritedPattern(eggId,[a,b]))};
+  generation:Math.min(20,Math.max(a.generation||0,b.generation||0)+1),...savedPattern(inheritedPattern(eggId,[a,b])),...inheritedRecessives(a,b,random)};
  return {ok:true,egg,save:commitBreedingEgg(save,egg)};
 }
 /** Internal commit: callers must first validate the current breeding plan. */
@@ -198,7 +202,7 @@ export function hatchEgg(save,eggId,speciesCatalog,now=Date.now(),reservedChildI
  const child={id:childId,speciesId:s.id,name:s.name+" Gen "+egg.generation,
   level:1,primeGrowth:0,atk:s.atk,hp:s.hp,owned:true,prime:false,
   genes:egg.genes,generation:egg.generation,parents:[egg.parentA,egg.parentB],hatchedAt:now,
-  ...savedPattern(hatchlingPattern(egg)),
+  ...savedPattern(hatchlingPattern(egg)),...savedRecessiveGenome(egg),
   mutations:egg.inheritedMutation?[egg.inheritedMutation]:[],talents:{ferocity:0,fortitude:0,instinct:0}};
  const next={...save,dinos:[...save.dinos,child],hatchery:{...hatchery,
    eggs:hatchery.eggs.filter(e=>e.id!==eggId),totalHatched:hatchery.totalHatched+1}};

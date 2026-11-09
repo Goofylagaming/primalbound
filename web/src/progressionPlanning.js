@@ -46,12 +46,13 @@ export function habitatPlan(save,reserves,habitats,decorations,threshold){
   })};
 }
 /** Exact joint species/gene chance from the current breeding engine's independent rolls. */
-export function breedingTargetChance(plan,{speciesId,geneId,copies=1}){
+export function breedingTargetChance(plan,{speciesId,geneId,copies=1,recessiveId=''}){
   if(!plan?.hasForecast||![1,2].includes(copies))return 0;
   const speciesChance=list(plan.speciesOutcomes).find(s=>s.id===speciesId)?.chance||0;
   const geneChance=list(plan.geneOutcomes).filter(outcome=>!geneId||list(outcome.genes).filter(id=>id===geneId).length>=copies)
     .reduce((sum,outcome)=>sum+(Number.isFinite(outcome.chance)&&outcome.chance>=0?outcome.chance:0),0);
-  return Math.max(0,Math.min(1,speciesChance*geneChance));
+  const traitChance=recessiveId?(list(plan.recessiveOutcomes).find(t=>t.id===recessiveId)?.outcomes?.find(o=>o.copies===2)?.chance||0):1;
+  return Math.max(0,Math.min(1,speciesChance*geneChance*traitChance));
 }
 export function rankBreedingPartners(forecasts,target,limit=6){
   const maximum=Number.isSafeInteger(limit)?Math.max(1,Math.min(20,limit)):6;

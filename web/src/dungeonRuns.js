@@ -1,3 +1,4 @@
+import {snapshotProgression} from './progressionPerkState.js';
 import {recordCompanionDeed} from "./companionChronicle.js";
 import {encounters as campaignEncounters} from "./game.js";
 import {dungeonOf,dungeonFloors} from "./dungeonCatalog.js";
@@ -17,7 +18,7 @@ export function dungeonCrewSnapshot(save){
  if(crew.length<1||crew.length>3||new Set(crew).size!==crew.length||party.some(d=>!d))return null;
  const equipped=Object.fromEntries(crew.map(id=>[id,save.inventory?.equipped?.[id]||{}]));
  const uids=new Set(Object.values(equipped).flatMap(slots=>Object.values(slots)));
- return clone({crew,party,save:{stage:save.stage,active:crew,formation:crew,inventory:{items:(save.inventory?.items||[]).filter(item=>uids.has(item.uid)),equipped},titans:save.titans,idle:{claws:save.idle?.claws||0,guard:save.idle?.guard||0},missions:{active:[]}}});
+ return clone({crew,party,save:{...snapshotProgression(save,crew),stage:save.stage,active:crew,formation:crew,inventory:{items:(save.inventory?.items||[]).filter(item=>uids.has(item.uid)),equipped},titans:save.titans,idle:{claws:save.idle?.claws||0,guard:save.idle?.guard||0},missions:{active:[]}}});
 }
 function reviewToken(save,id,snapshot){
  return hash(JSON.stringify({id,snapshot,stamina:save.stamina,nextId:save.dungeons?.nextId||1,clears:save.dungeons?.clears?.[id]||0}));

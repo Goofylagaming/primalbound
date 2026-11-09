@@ -5,6 +5,7 @@ import {spawn} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
 import {pathToFileURL} from 'node:url';
 import {newSave} from '../src/game.js';
+import {SAVE_FORMAT_VERSION} from '../src/saveVersion.js';
 import {PROGRESSION_GOALS} from '../src/progressionMilestones.js';
 import {HABITATS} from '../src/sanctuaryHabitats.js';
 const {chromium,webkit}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
@@ -49,7 +50,7 @@ try{
   const browser=await type.launch();try{
    const old=newSave(Date.now());old.version=30;
    await check(browser,label,viewport,'old-save-and-planning',old,async(page,panel)=>{
-    const before=await read(page);assert.equal(before.version,31);assert.equal(await panel.getByRole('button',{name:'Claim ready progression rewards',exact:true}).isDisabled(),true);
+    const before=await read(page);assert.equal(before.version,SAVE_FORMAT_VERSION);assert.equal(await panel.getByRole('button',{name:'Claim ready progression rewards',exact:true}).isDisabled(),true);
     for(const name of ['Species Mastery','Habitats','Genetics','Collection','Legacy']){
      await panel.getByRole('button',{name,exact:true}).click();await panel.scrollIntoViewIfNeeded();const box=await panel.boundingBox();assert.ok(box.x>=-1&&box.x+box.width<=viewport.width+1,'Progression panel overflows viewport');assert.ok(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Planning content overflows panel');
     }

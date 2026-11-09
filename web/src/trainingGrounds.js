@@ -35,7 +35,7 @@ export function trainingPacks(save){
 }
 /** Ignore resource accrual and timestamps; invalidate reports for combat-relevant changes. */
 export function trainingStateKey(save){
- return JSON.stringify({stage:save?.stage,active:save?.active,formation:formationOrder(save),away:[...missionAwayIds(save)].sort(),dinos:(save?.dinos||[]).filter(d=>d?.owned),
+ return JSON.stringify({...(save?.progressionPerks?{progressionPerks:save.progressionPerks}:{}),stage:save?.stage,active:save?.active,formation:formationOrder(save),away:[...missionAwayIds(save)].sort(),dinos:(save?.dinos||[]).filter(d=>d?.owned),
   inventory:save?.inventory,claws:save?.idle?.claws,guard:save?.idle?.guard,titans:save?.titans,
   project:save?.trainingProject?.id,presets:normalizePackPresets(save?.packPresets),primeMastery:save?.primeTrials?.activeMastery||null});
 }

@@ -36,7 +36,7 @@ export default function ExpeditionProfile({save,onApplyFormation,blocked}){
  const rarest=owned.reduce((best,dino)=>!best||rarityOrder.indexOf(speciesForDino(dino)?.rarity)>rarityOrder.indexOf(speciesForDino(best)?.rarity)?dino:best,null);
  const byId=new Map(owned.map(dino=>[dino.id,dino]));
  const active=formationOrder(save).map(id=>byId.get(id)).filter(Boolean);
- const packPower=combatPower(active,save.idle,save.inventory,save.titans)*expeditionAscension(save.stage);
+ const packPower=combatPower(active,save.idle,save.inventory,save.titans,save)*expeditionAscension(save.stage);
  const trophies=trophyHallView(save);
  const riftDepth=save.ancientRift?.bestDepth??save.ancientRift?.weekly?.depth??0;
  const riftTitle=RIFT_TITLES.filter(entry=>riftDepth>=entry.depth).at(-1);

@@ -1,4 +1,4 @@
-import React,{useState} from 'react';
+import React,{useRef,useState} from 'react';
 import {HABITATS,HABITAT_DECORATIONS,HABITAT_DECORATION_RESIDENTS,habitatReserves} from './sanctuaryHabitats.js';
 import {speciesForDino} from './game.js';
 import {companionFavourites} from './companionShortlist.js';
@@ -8,7 +8,7 @@ import {habitatFamilies} from './habitatFamilies.js';
 
 export default function SanctuaryHabitats({save,blocked,onAssign,onFamily}){
  const [habitat,setHabitat]=useState('');
- const [message,setMessage]=useState('');
+ const [message,setMessage]=useState(''),[busy,setBusy]=useState(false),lock=useRef(false);
  const favourites=companionFavourites(save);
  const assignments=save.sanctuaryHabitats??{};
  const reserves=habitatReserves(save).sort((a,b)=>Number(favourites.has(b.id))-Number(favourites.has(a.id)));
@@ -34,9 +34,10 @@ export default function SanctuaryHabitats({save,blocked,onAssign,onFamily}){
    return <li key={dino.id}>
     <strong>{favourites.has(dino.id)?'★ ':''}{name}</strong> · {species.species}
     {isPrimeActive(dino)&&' · Prime'}{species.group==='Hybrids'&&' · Hybrid'}{dino.generation>0&&' · Gen '+dino.generation}
-    <label> Habitat for {name}<select value={habitat} disabled={blocked} onChange={event=>{
-     const result=onAssign(dino.id,event.target.value);
-     setMessage(result.ok?'Habitat updated for '+name+'.':result.reason);
+    <label> Habitat for {name}<select value={habitat} disabled={blocked||busy} onChange={async event=>{
+     if(lock.current)return;const target=event.target.value;lock.current=true;setBusy(true);
+     try{const result=await onAssign(dino.id,target);setMessage(result.ok?'Habitat updated for '+name+'.':result.reason);}
+     catch{setMessage('Unable to update the habitat. Please try again.');}finally{lock.current=false;setBusy(false);}
     }}>{['',...HABITATS].map(group=><option key={group} value={group}>{group||'Unassigned'}</option>)}</select></label>
     {dino.generation>0&&<button type="button" onClick={()=>onFamily(dino.id)}>View family</button>}
    </li>;

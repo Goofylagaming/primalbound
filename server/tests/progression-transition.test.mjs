@@ -36,3 +36,14 @@ test('save format 31 is accepted and older clients cannot replace it',()=>{asser
 test('real persistence path rolls back a lost claim at matching revision',async()=>{const before=state(),pool=poolFor(before),after=structuredClone(before);after.journey.claimed=[];const r=await persistCloudSave(pool,'test-user',4,after);assert.equal(r.blocked,true);assert.deepEqual(pool.db.save,before);assert.equal(pool.db.revision,4);assert.equal(pool.db.released,true);});
 test('stale revision still loses without overwriting any state',async()=>{const before=state(),pool=poolFor(before);assert.equal(await persistCloudSave(pool,'test-user',3,before),null);assert.deepEqual(pool.db.save,before);});
 test('explicit archived recovery retains the displaced save',async()=>{const before=state(),pool=poolFor(before),after=newSave(now);const r=await persistCloudSave(pool,'test-user',4,after,{alwaysArchiveHistory:true});assert.equal(r.revision,5);assert.deepEqual(pool.db.history,[before]);assert.deepEqual(pool.db.save,after);});
+import {emptyProgressionPerks} from '../../web/src/progressionPerkState.js';
+for(const compact of [false,true])for(const kind of ['purchase','genome'])test('actual cloud transaction rejects erased '+kind+' in '+(compact?'compact':'plain')+' format',async()=>{
+ const before=state();before.progressionPerks=emptyProgressionPerks();before.progressionPerks.habitats[0]=1;before.dinos[0].recessiveGenome=[1,0];before.dinos.filter(d=>d.owned).forEach(d=>d.behaviour='bold');
+ const after=structuredClone(before);if(kind==='purchase')after.progressionPerks.habitats[0]=0;else delete after.dinos[0].recessiveGenome;
+ const current=compact?encodeSave(before):before,replacement=compact?encodeSave(after):after,pool=poolFor(current);
+ const result=await persistCloudSave(pool,'test-user',4,replacement);assert.equal(result.blocked,true);assert.deepEqual(pool.db.save,current);assert.equal(pool.db.revision,4);assert.equal(pool.db.history.length,0);
+});
+test('explicit archived recovery retains purchases and genomes in displaced history',async()=>{
+ const before=state();before.progressionPerks=emptyProgressionPerks();before.progressionPerks.habitats[0]=1;before.dinos[0].recessiveGenome=[1,0];const pool=poolFor(before),replacement=newSave(now);
+ const result=await persistCloudSave(pool,'test-user',4,replacement,{alwaysArchiveHistory:true});assert.equal(result.revision,5);assert.deepEqual(pool.db.history[0],before);assert.deepEqual(pool.db.save,replacement);
+});

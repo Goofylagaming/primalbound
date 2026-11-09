@@ -38,7 +38,7 @@ export function settleOfflineJourney(save,now){
   const at=pending.at+(i+1)*minute,encounter=encounters[current.stage-1];
   if(!encounter||!hasMutantLootCapacity(current,encounter)){reason='No eligible next fight or insufficient gear space.';break;}
   const party=formationOrder(current).map(id=>current.dinos.find(d=>d.id===id));
-  const power=combatPower(party,current.idle,current.inventory,current.titans)*expeditionAscension(current.stage);
+  const power=combatPower(party,current.idle,current.inventory,current.titans,current)*expeditionAscension(current.stage);
   const random=trainingRandom((pending.key^pending.at^encounter.global)>>>0);
   let fight=createBattle(encounter,party,current);
   while(!fight.ended&&fight.turn<120)fight=advanceBattle(fight,encounter,random);

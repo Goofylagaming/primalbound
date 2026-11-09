@@ -8,6 +8,7 @@ export async function launchCampaignBattle({index,autoFromVictory=false,battleSt
   if(!autoFromVictory&&readCombat()&&!readCombat().ended)return false;
   battleStartLock.current=true;setBattlePreparing(true);
   try{
+   await import('./campaignBattleOutcome.js'); // Load settlement before allowing a live fight to start.
    if(!await loadActionModule("equipment"))return false;
    const engine=await loadCombatEngine(),latest=readSave();
    if(autoFromVictory&&readCombat()!==autoFromVictory)return false;

@@ -377,6 +377,10 @@ export default function App(){
   try{const api=await import('./offlineJourney.js');return api.requestOfflineJourney({action,readContext:()=>({battleActive:!!currentCombatRef.current,battlePreparing:battleStartLock.current}),commit:commitCheckedAction,showMessage});}
   catch(error){showMessage(error.message||"Unable to manage Offline Journey.");}
  }
+ async function startDifficultyBattle(planned){
+  try{const api=await import('./difficultyLadder.js');return await api.launchDifficultyBattle({planned,readSave:()=>dungeonSaveRef.current,readCombat:()=>currentCombatRef.current,lock:battleStartLock,setBattlePreparing,loadCombatEngine,setCombat,setPaused,showMessage});}
+  catch(error){showMessage(error.message||'Unable to prepare Difficulty Ladder combat.');return {ok:false,reason:'Unable to prepare Difficulty Ladder combat.'};}
+ }
  async function startBattle(index,autoFromVictory=false){
   try{const api=await import('./campaignBattleController.js');return await api.launchCampaignBattle({index,autoFromVictory,battleStartLock,readSave:()=>dungeonSaveRef.current,readCombat:()=>currentCombatRef.current,setBattlePreparing,loadActionModule,loadCombatEngine,setCombat,setPaused,showMessage});}
   catch(error){showMessage(error.message||"Unable to prepare campaign combat.");return false;}
@@ -401,8 +405,11 @@ export default function App(){
  useEffect(()=>{
   if(!combat||combat.ended||paused)return;
   const timer=setTimeout(async()=>{
-   const e=combat.ancientEncounter||combat.primeTrialEncounter||combat.primeFrontierEncounter||combat.dungeonEncounter||combat.operationEncounter||encounters[combat.index-1];
+   const e=combat.ladderEncounter||combat.ancientEncounter||combat.primeTrialEncounter||combat.primeFrontierEncounter||combat.dungeonEncounter||combat.operationEncounter||encounters[combat.index-1];
    const progressed=combatEngineModule.advanceBattle(combat,e);
+   if(combat.ladder&&(progressed.ended||progressed.turn>=120)){
+    const api=await import('./difficultyLadder.js');api.finishDifficultyBattle({combat,progressed,readCombat:()=>currentCombatRef.current,commit:commitCheckedAction,setCombat,showMessage});return;
+   }
    const won=progressed.ended&&progressed.victory,lost=progressed.ended&&!progressed.victory;
    if(combat.ancientRunId&&progressed.ended){const api=await import("./ancientHuntController.js");api.finishAncientBattle(save,combat,progressed,setSave,setCombat,showMessage);return;}
    if(combat.dungeonRunId&&progressed.ended){
@@ -426,24 +433,8 @@ export default function App(){
    }
 
    if(won){
-    const gear=actionModules.current.equipment;
-    if(!gear){showMessage("Gear rewards are not ready. Please restart this fight.");setCombat({...progressed,autoNext:null});return;}
-    const completedAt=Date.now();
-    const next=encounters[combat.index];
-    const firstClear=e.global>=save.stage;
-    const drops=[...gear.rollEncounterLoot(e,1),...(firstClear?gear.firstClearGuardianGear(e):[])];
-    const decision=combatEngineModule.campaignJourneyDecision(combat.index,next,packPower,save,completedAt,drops.length,progressed.units,combat.journeyCount||1);
-    const nextAuto=decision.next;
-    const reward=firstClear?e.firstClear:{bones:0,essence:0,shards:0};
-    const spotlightBones=gear.campaignSpotlightBones(e,progressed,save.stage,completedAt);
-    const lines=[...progressed.feed];
-    if(spotlightBones)lines.push("SPECIES SPOTLIGHT: +"+money(spotlightBones)+" Bones");
-    if(firstClear&&e.mutation)lines.push("DNA RESEARCH: +"+dnaAmount(e)+" fragments (first clear only)");
-    if(firstClear&&e.boss)lines.push("FIRST CLEAR BONUS: +"+money(reward.bones)+" Bones, +"+reward.essence+" Prime, +"+reward.shards+" Shards");
-    if(drops.length)lines.push("Found "+drops.map(x=>gear.gearDefinition(x.baseId)?.name).join(", ")+"!");
-    if(nextAuto)lines.push("Auto-advance: next stage ready!");
-    setSave(prev=>gear.awardCampaignVictory(prev,e,progressed,drops,completedAt));
-    setCombat({...progressed,feed:lines.slice(-8),autoNext:nextAuto,autoStopReason:nextAuto?null:decision.reason,lootDrops:drops,firstClearReward:reward,spotlightBones});
+    const api=await import('./campaignBattleOutcome.js');
+    api.finishCampaignBattle({save,e,combat,progressed,packPower,gear:actionModules.current.equipment,engine:combatEngineModule,setSave,setCombat,showMessage,readCombat:()=>currentCombatRef.current});
    }else{setCombat(progressed);}
   },speed===4?240:speed===2?450:940);
   return()=>clearTimeout(timer);
@@ -558,7 +549,7 @@ export default function App(){
     <div className="migration-actions"><a href="https://primalbound-web-preview.onrender.com/" target="_blank" rel="noopener noreferrer">OPEN OLD GAME ↗</a><button onClick={()=>changeTab("legacy")}>GO TO SAVE IMPORT</button></div></div>
     <button aria-label="Dismiss save migration reminder" className="migration-dismiss" onClick={()=>{setMigrationHidden(true);localStorage.setItem("primalbound-migration-hint-dismissed","yes");}}>✕</button>
    </div>}
-   {tab==="world"&&<WorldExpeditionPage onOfflineJourney={manageOfflineJourney} battleActive={Boolean(combat)} battlePreparing={battlePreparing} biome={biome} changeBiome={changeBiome} changeTier={changeTier} claimReadyTierRewards={claimReadyTierRewards} claimTierReward={claimTierReward} current={current} currentBossDifficulty={currentBossDifficulty} expeditionTierIndex={expeditionTierIndex} group={group} openMapActivity={openMapActivity} openTraining={openTraining} packPower={packPower} readyTierCacheCount={readyTierCacheCount} recoverEnergy={recoverEnergy} save={save} setGroup={setGroup} setSave={setSave} setStage={setStage} stage={stage} stamina={stamina} staminaNext={staminaNext} startBattle={startBattle} sweepStage={sweepStage} tick={tick} tierCache={tierCache} tierCacheClaimed={tierCacheClaimed} tierCacheProgress={tierCacheProgress} tierCacheReady={tierCacheReady}/>}
+   {tab==="world"&&<WorldExpeditionPage onDifficultyBattle={startDifficultyBattle} onOfflineJourney={manageOfflineJourney} battleActive={Boolean(combat)} battlePreparing={battlePreparing} biome={biome} changeBiome={changeBiome} changeTier={changeTier} claimReadyTierRewards={claimReadyTierRewards} claimTierReward={claimTierReward} current={current} currentBossDifficulty={currentBossDifficulty} expeditionTierIndex={expeditionTierIndex} group={group} openMapActivity={openMapActivity} openTraining={openTraining} packPower={packPower} readyTierCacheCount={readyTierCacheCount} recoverEnergy={recoverEnergy} save={save} setGroup={setGroup} setSave={setSave} setStage={setStage} stage={stage} stamina={stamina} staminaNext={staminaNext} startBattle={startBattle} sweepStage={sweepStage} tick={tick} tierCache={tierCache} tierCacheClaimed={tierCacheClaimed} tierCacheProgress={tierCacheProgress} tierCacheReady={tierCacheReady}/>}
    {tab==="growth"&&<GrowthPage key={growthView||"growth"} initialId={growthView} save={save} onTrain={train} onGrow={grow} onPrime={awaken} onPrimeGrow={growPrime}/>}
    {tab==="hatchery"&&<HatcheryPage onProjectSave={project=>commitCheckedAction(save=>saveBreedingProject(save,project,species))} initialLineageId={journalTarget?.lineageId} save={save} onBreed={breedParents} onPairAction={manageBreedingPair} onHatch={manageHatcheryAction} onActivate={deployHatchling} onRename={manageHatcheryAction} onFavorite={favoriteBreeder} battleActive={Boolean(combat)||battlePreparing} now={tick}/>}
    {tab==="talents"&&<TalentPage initialId={journalTarget?.talentId} save={save} onTalent={investTalent} onBuildAction={manageTalentBuild} battleActive={Boolean(combat)||battlePreparing}/>}
@@ -577,7 +568,7 @@ export default function App(){
    {tab==="legacy"&&<LegacySavePage recoveryCopies={<React.Suspense fallback={<p role="status">Opening recovery copies…</p>}><DeviceRecoveryCopies showEmpty saveKey={SAVE_KEY} currentSave={save} cloud={cloud}/></React.Suspense>} save={save} items={items} daily={daily} readyDaily={readyDaily} claimReadyDaily={claimReadyDaily} claimMission={claimMission} downloadRecoveryCopy={downloadRecoveryCopy} exportSave={exportSave} fileRef={fileRef} importSave={importSave} onReset={()=>{if(confirm("Permanently reset progress on this browser?")){setSave(newSave());chooseStage(1);setCombat(null);}}}/>}
    </ActivityBoundary>
   </main>
-   {combat&&<React.Suspense fallback={<div role="status" className="toast">Preparing battle…</div>}><BattlePresentation combat={combat} encounter={combat.ancientEncounter||combat.primeTrialEncounter||combat.primeFrontierEncounter||combat.dungeonEncounter||combat.operationEncounter||encounters[combat.index-1]} party={combat.ancientParty||combat.dungeonParty||combat.operationParty||party} paused={paused} speed={speed} onSpeed={()=>setSpeed(v=>v===1?2:v===2?4:1)} onPause={()=>setPaused(v=>!v)} onClose={()=>combat.ended?setCombat(null):showMessage("Finish the fight first")} onContinue={()=>{if(combat.ancientRunId)changeTab("operations");if(combat.victory&&!combat.primeTrialId&&!combat.primeFrontierId&&!combat.operationId&&!combat.dungeonRunId&&!combat.ancientRunId)chooseStage(Math.min(encounters.length,combat.index+1));setCombat(null);}} onStopAuto={()=>setCombat(x=>({...x,autoNext:null}))}/></React.Suspense>}
+   {combat&&<React.Suspense fallback={<div role="status" className="toast">Preparing battle…</div>}><BattlePresentation combat={combat} encounter={combat.ladderEncounter||combat.ancientEncounter||combat.primeTrialEncounter||combat.primeFrontierEncounter||combat.dungeonEncounter||combat.operationEncounter||encounters[combat.index-1]} party={combat.ladderParty||combat.ancientParty||combat.dungeonParty||combat.operationParty||party} paused={paused} speed={speed} onSpeed={()=>setSpeed(v=>v===1?2:v===2?4:1)} onPause={()=>setPaused(v=>!v)} onClose={()=>combat.ended?setCombat(null):showMessage("Finish the fight first")} onContinue={()=>{if(combat.ancientRunId)changeTab("operations");if(combat.victory&&!combat.ladder&&!combat.primeTrialId&&!combat.primeFrontierId&&!combat.operationId&&!combat.dungeonRunId&&!combat.ancientRunId)chooseStage(Math.min(encounters.length,combat.index+1));setCombat(null);}} onStopAuto={()=>setCombat(x=>({...x,autoNext:null}))}/></React.Suspense>}
   {cloud.open&&<React.Suspense fallback={<div role="status" className="toast">Opening account…</div>}><AccountPanel cloud={cloud} save={save} onExportDevice={exportSave}/></React.Suspense>}
   {importNotice&&<div role={importNotice.ok?"status":"alert"} className={"save-import-notice "+(importNotice.ok?"success":"failure")}>
     <strong>{importNotice.ok?"SAVE IMPORT COMPLETE":"SAVE IMPORT NOT COMPLETED"}</strong>

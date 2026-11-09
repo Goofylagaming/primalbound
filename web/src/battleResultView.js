@@ -2,6 +2,7 @@
 export function battleResultView(combat,encounter){
  if(!combat?.ended)return null;
  const base={reward:null,loot:[],showShards:false,heldCargo:null};
+ if(combat.ladder)return {...base,title:combat.victory?(combat.ladderReward?(combat.ladderFirstClear?'LADDER CLEAR REWARDS':'LADDER PRACTICE COMPLETE'):'CHECK LADDER RECORD'):'LADDER ATTEMPT ENDED',reward:combat.ladderReward||null,note:combat.ladderNote||'No ladder receipt is available. Review the ladder record.'};
  if(combat.ancientRunId)return {...base,title:combat.victory?'ANCIENT REWARDS HELD':'REBUILD YOUR PACK',note:combat.victory?'Return to Ancient Hunts to collect the complete reward and record this clear.':'Your crew and equipment are safe. Entry stamina is not refunded.'};
  if(combat.dungeonRunId)return {...base,title:combat.victory?'DUNGEON FLOOR CLEARED':'REBUILD YOUR PACK',note:combat.victory?(combat.dungeonStatus==='ready'?'Guardian defeated. Collect your full dungeon rewards from the route board.':'Surviving companions recovered 20% maximum Health. Continue from the route board.'):'Retreat from the route board to collect Bones from cleared floors.'};
  if(!combat.victory)return {...base,title:'REBUILD YOUR PACK',note:'Train, evolve or upgrade your dinosaurs and try again.'};

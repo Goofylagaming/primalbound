@@ -17,7 +17,7 @@ export function campaignSpotlightBones(encounter,battle,frontier,now){
 }
 /** Apply the finished campaign battle against the current pre-reward frontier. */
 export function awardCampaignVictory(save,e,battle,drops,at,settledAt=at){
- if(!battle?.ended||!battle.victory||battle.index!==e.global||e.global>save.stage)return save;
+ if(battle?.ladder||e?.difficultyChallenge||!battle?.ended||!battle.victory||battle.index!==e.global||e.global>save.stage)return save;
  const first=e.global===save.stage,bonus=first?e.firstClear:{bones:0,essence:0,shards:0};
  const spotlightBones=campaignSpotlightBones(e,battle,save.stage,at);
  const speciesMastery=recordSpeciesVictory(save.speciesMastery,battle.units,species);

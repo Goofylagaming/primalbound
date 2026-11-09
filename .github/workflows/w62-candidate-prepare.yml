@@ -1,0 +1,83 @@
+name: Private W62 Candidate Preparation
+on:
+  push:
+    branches:
+      - work/web-w62-preparation-20261109
+permissions:
+  contents: write
+concurrency:
+  group: w62-private-preparation
+  cancel-in-progress: false
+jobs:
+  prepare-and-verify:
+    if: github.repository == 'Goofylagaming/primalbound' && github.ref == 'refs/heads/work/web-w62-preparation-20261109'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Apply reviewed hash-checked integration
+        run: |
+          git merge-base --is-ancestor d4d394c034014a2a88114208ab40114299065cc8 HEAD
+          python scripts/apply-w62-candidate.py
+      - name: Install locked Web dependencies
+        run: cd web && npm ci --no-audit --no-fund
+      - name: Test source, build assets, bind reviewed notes, then run normal production validation
+        run: |
+          mkdir -p evidence
+          cd web
+          npm test > ../evidence/w62-tests.log 2>&1 || { tail -180 ../evidence/w62-tests.log; exit 1; }
+          npx vite build > ../evidence/w62-assets.log 2>&1 || { tail -100 ../evidence/w62-assets.log; exit 1; }
+          node scripts/bundle-budget.mjs
+          node scripts/release-info.mjs --stamp
+          npm run build > ../evidence/w62-full-build.log 2>&1 || { tail -140 ../evidence/w62-full-build.log; exit 1; }
+          grep -E '^# (tests|pass|fail|skipped)|BUNDLE BUDGET|Player update notes attached' ../evidence/w62-full-build.log
+          cat update-notes.json
+      - name: Unchanged cloud account regression
+        run: |
+          cd server
+          npm ci --no-audit --no-fund
+          npm test > ../evidence/w62-cloud-tests.log 2>&1 || { tail -120 ../evidence/w62-cloud-tests.log; exit 1; }
+          tail -12 ../evidence/w62-cloud-tests.log
+      - name: Install isolated browser runtime
+        run: |
+          npm install --prefix "$RUNNER_TEMP/w62-browser" playwright@1.56.1 --no-audit --no-fund
+          "$RUNNER_TEMP/w62-browser/node_modules/.bin/playwright" install --with-deps chromium webkit > evidence/browser-install.log 2>&1 || { tail -60 evidence/browser-install.log; exit 1; }
+      - name: Built-game acceptance against disposable guest saves
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/w62-browser/node_modules/playwright/index.mjs
+        run: |
+          cd web
+          node scripts/w62-browser-acceptance.mjs
+          node scripts/w61-browser-acceptance.mjs
+          node scripts/w61-2-browser-acceptance.mjs
+      - name: Commit only the verified candidate on this private preparation branch
+        run: |
+          test "$(git ls-remote origin refs/heads/work/web-w62-preparation-20261109 | cut -f1)" = "$GITHUB_SHA"
+          git diff --exit-code -- web/package-lock.json server/package-lock.json
+          git rm .github/workflows/w62-candidate-prepare.yml scripts/apply-w62-candidate.py
+          git add web/src/App.jsx web/src/BattlePresentation.jsx web/src/WorldExpeditionPage.jsx web/src/combatV2.js web/src/game.js web/src/offlineJourney.js web/src/journeyLoadout.js web/src/journeyLoadoutState.js
+          git add web/src/journeyAutomationState.js web/src/journeyAutomationProfiles.js web/src/journeyAutomationRuntime.js web/src/JourneyAutomationPanel.jsx web/src/journeyAutomation.css
+          git add web/tests/journeyAutomationState.test.mjs web/tests/journeyAutomationRuntime.test.mjs web/scripts/w62-browser-acceptance.mjs web/update-notes.json docs/W62-AUTOMATION-IMPLEMENTATION.md .github/workflows/primalbound-web-w62-acceptance.yml
+          git diff --cached --stat
+          git -c user.name='Hollow Valley Studios' -c user.email='325617177+Goofylagaming@users.noreply.github.com' commit -m 'W62 automation profiles: verified candidate source and bound player notes'
+          git push origin HEAD:refs/heads/work/web-w62-preparation-20261109
+          echo "W62_CANDIDATE_SHA=$(git rev-parse HEAD)"
+          echo "W62_CANDIDATE_TREE=$(git rev-parse HEAD^{tree})"
+      - name: Preserve small private verification evidence
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: w62-preparation-${{ github.sha }}
+          path: evidence/
+          retention-days: 1
+          if-no-files-found: ignore
+# This one-shot writer only targets its exact preparation branch. It never
+# merges, releases, deploys or writes player accounts. The preparation workflow and patch helper
+# are deleted before the candidate commit. Final release checks run read-only
+# again on a clean feature commit parented directly by the verified W61.2 base.

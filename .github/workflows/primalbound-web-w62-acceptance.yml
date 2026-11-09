@@ -1,0 +1,49 @@
+name: Primalbound W62 Automation Acceptance
+on:
+  push:
+    branches:
+      - codex/web-w62-automation
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  automation-browser-acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked Web dependencies
+        run: cd web && npm ci --no-audit --no-fund
+      - name: Unmodified production build and committed notes verification
+        run: |
+          mkdir -p evidence
+          cd web
+          npm run build > ../evidence/w62-full-build.log 2>&1 || { tail -120 ../evidence/w62-full-build.log; exit 1; }
+          grep -E '^# (tests|pass|fail|skipped)|BUNDLE BUDGET|Player update notes attached' ../evidence/w62-full-build.log
+      - name: Install isolated browser runtime
+        run: |
+          npm install --prefix "$RUNNER_TEMP/w62-browser" playwright@1.56.1 --no-audit --no-fund
+          "$RUNNER_TEMP/w62-browser/node_modules/.bin/playwright" install --with-deps chromium webkit > evidence/browser-install.log 2>&1 || { tail -60 evidence/browser-install.log; exit 1; }
+      - name: Built-game automation and existing loadout acceptance
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/w62-browser/node_modules/playwright/index.mjs
+        run: |
+          cd web
+          node scripts/w62-browser-acceptance.mjs
+          node scripts/w61-browser-acceptance.mjs
+          node scripts/w61-2-browser-acceptance.mjs
+      - name: Preserve small private verification evidence
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: w62-acceptance-${{ github.sha }}
+          path: evidence/
+          retention-days: 1
+          if-no-files-found: ignore
+# Read-only validation: never stamps notes, pushes, merges or deploys.

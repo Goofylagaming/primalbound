@@ -1,0 +1,55 @@
+name: Primalbound W64 Gear Forge Acceptance
+on:
+  push:
+    branches: ['feature/web-w64-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build exact candidate and verify reviewed notes
+        run: |
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/tested-commit.txt
+          cd web
+          npm install --no-audit --no-fund
+          node --test tests/gearForge.test.mjs > ../evidence/forge-tests.log 2>&1 || { cat ../evidence/forge-tests.log; exit 1; }
+          npx vite build > ../evidence/build.log 2>&1 || { tail -80 ../evidence/build.log; exit 1; }
+          node scripts/bundle-budget.mjs
+          node scripts/release-info.mjs
+          cp update-notes.json ../evidence/reviewed-update-notes.json
+      - name: Install isolated desktop and mobile browsers
+        run: |
+          npm install --prefix "$RUNNER_TEMP/w64-browser" playwright@1.56.1 --no-audit --no-fund
+          "$RUNNER_TEMP/w64-browser/node_modules/.bin/playwright" install --with-deps chromium webkit > evidence/browser-install.log 2>&1 || { tail -60 evidence/browser-install.log; exit 1; }
+      - name: Existing builds, automation and boss acceptance
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/w64-browser/node_modules/playwright/index.mjs
+        run: |
+          cd web
+          node scripts/w61-browser-acceptance.mjs
+          node scripts/w61-2-browser-acceptance.mjs
+          node scripts/w62-browser-acceptance.mjs
+      - name: Gear Forge preview, cost, consumption, persistence and protection
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/w64-browser/node_modules/playwright/index.mjs
+        run: cd web && node scripts/w64-browser-acceptance.mjs
+      - name: Preserve private evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: w64-acceptance-${{ github.sha }}
+          path: evidence/
+          retention-days: 1
+          if-no-files-found: error
+# Read-only checks. Full unmodified Web build and cloud tests run separately.
+# No stamping, mutation, publishing, account writes or deployment in this job.

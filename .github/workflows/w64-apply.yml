@@ -1,0 +1,65 @@
+name: Apply Verified W64 Development Source
+on:
+  push:
+    branches: ['feature/web-w64-gear-forge']
+    paths: ['.github/w64-payload/**', '.github/workflows/w64-apply.yml']
+permissions:
+  contents: write
+jobs:
+  apply-private-candidate:
+    if: github.ref == 'refs/heads/feature/web-w64-gear-forge'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate exact payload and source preimages
+        run: |
+          git fetch origin feature/web-w64-gear-forge --depth=1
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          python3 - <<'PY'
+          import base64,gzip,json,hashlib,subprocess
+          from pathlib import Path
+          raw=gzip.decompress(base64.b64decode(''.join(Path('.github/w64-payload/'+str(i)).read_text() for i in range(4)),validate=True))
+          assert hashlib.sha256(raw).hexdigest()=='e7a7d3389b9a4e1775baa3d4a232f271cadaa52713f25fa1001dcb780b0ec71f'
+          data=json.loads(raw)
+          allowed={'docs/W64-GEAR-FORGE-PLAYER-GUIDE.md','web/scripts/w64-browser-acceptance.mjs','web/src/App.jsx','web/src/EquipmentPage.jsx','web/src/EquipmentSetsUI.jsx','web/src/GearBreakdown.jsx','web/src/GearForgePanel.jsx','web/src/equipment.js','web/src/gearForge.css','web/src/gearForge.js','web/src/gearProtection.js','web/src/gearSalvage.js','web/tests/gearForge.test.mjs','web/update-notes.json'}
+          assert set(f['path'] for f in data['files'])==allowed
+          assert len(data['files'])==len(allowed)
+          def blob(b):return hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
+          staged=[]
+          for entry in data['files']:
+            p=Path(entry['path']);old=p.read_bytes() if p.exists() else None
+            assert (blob(old) if old is not None else None)==entry['before_sha'],str(p)+' preimage mismatch'
+            if 'edits' in entry:
+              text=old.decode()
+              for edit in entry['edits']:
+                before,after=edit['before'],edit['after']
+                if before:
+                  assert text.count(before)==edit['count']
+                  text=text.replace(before,after)
+                else:text=after+text
+            else:text=entry['content']
+            assert blob(text.encode())==entry['after_sha'],str(p)+' output mismatch'
+            staged.append((p,text))
+          for p,text in staged:p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text)
+          Path('/tmp/w64-paths').write_text('\n'.join(sorted(allowed))+'\n')
+          subprocess.run(['git','add','--',*sorted(allowed)],check=True)
+          PY
+          git diff --cached --check
+      - name: Recheck all focused forge and equipment tests
+        run: |
+          cd web
+          npm install --no-audit --no-fund
+          node --test tests/gearForge.test.mjs tests/gearSalvage.test.mjs tests/equipment.test.mjs tests/equipmentSets.test.mjs tests/gearLocks.test.mjs
+      - name: Commit only exact verified candidate files to private development branch
+        run: |
+          git config user.name 'Hollow Valley Studios Development'
+          git config user.email '325617177+Goofylagaming@users.noreply.github.com'
+          git commit -m 'Implement W64 Gear Forge with reviewed atomic transactions and saved-build protection'
+          git push origin HEAD:refs/heads/feature/web-w64-gear-forge
+          git rev-parse HEAD
+# No live branch updates, force pushes, deployment or player/account data access.
+# Temporary development transport is removed before release by the connector.

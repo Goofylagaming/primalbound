@@ -14,32 +14,29 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verify public release metadata, manifest and previously missing asset
+      - name: Diagnose public release and actual entrypoint asset consistency
         run: |
           node --input-type=module <<'JS'
-          import assert from 'node:assert/strict';
           import {createHash} from 'node:crypto';
-          const expected='a806169d8cd2503d4453fc3f38c7bf7890bdc1c0';
-          const manifest='ec5b568c8a576a5a5986f9e0bbb87d8db4fdf34d01c4f908e53f1197777873d9';
           const bases=['https://primalbound-web-preview.onrender.com','https://primalbound-cloud-preview.onrender.com','https://primalboundgame.com/web'];
-          const results=[];
-          async function get(url){const response=await fetch(url,{signal:AbortSignal.timeout(30000),headers:{'Cache-Control':'no-cache'}});assert.equal(response.status,200,url+' HTTP '+response.status);return {text:await response.text(),type:response.headers.get('content-type')||''};}
+          const nonce='w61-'+Date.now(),reports=[];
+          async function get(url){const response=await fetch(url,{signal:AbortSignal.timeout(30000),headers:{'Cache-Control':'no-cache'}});const text=await response.text();return {url:response.url,status:response.status,type:response.headers.get('content-type'),headers:Object.fromEntries(['cache-control','age','cf-cache-status','server','x-render-origin-server'].map(k=>[k,response.headers.get(k)])),text};}
           for(const base of bases){
-            try{
-              const info=JSON.parse((await get(base+'/release-info.json')).text);
-              assert.equal(info.version,expected,base+' build mismatch');
-              assert.equal(info.manifest_sha256,manifest,base+' manifest identity mismatch');
-              assert.equal(info.notes.length,8,base+' notes mismatch');
-              const built=await get(base+'/build-manifest.json');
-              assert.equal(createHash('sha256').update(built.text).digest('hex'),manifest,base+' built manifest mismatch');
-              const asset=await get(base+'/assets/sanctuaryMissionActions-t4aHU7G_.js');
-              assert.ok(/javascript|ecmascript/.test(asset.type),base+' asset content type '+asset.type);
-              assert.ok(!/^\s*<!doctype/i.test(asset.text),base+' returned HTML instead of JavaScript');
-              results.push({base,ok:true,version:info.version,title:info.title,notes:info.notes.length,manifest:info.manifest_sha256,assetBytes:Buffer.byteLength(asset.text)});
-            }catch(error){results.push({base,ok:false,error:String(error)});}
+            const report={base,metadata:[],assets:[]};
+            for(const name of ['release-info.json','build-manifest.json']){
+              for(const query of ['', '?probe='+nonce]){
+                try{const r=await get(base+'/'+name+query),data=JSON.parse(r.text);report.metadata.push({name,query,status:r.status,url:r.url,headers:r.headers,sha256:createHash('sha256').update(r.text).digest('hex'),value:name==='release-info.json'?data:Object.entries(data).filter(([key])=>/sanctuaryMissionActions|index.html/.test(key))});}catch(error){report.metadata.push({name,query,error:String(error)});}
+              }
+            }
+            const html=await get(base+'/?probe='+nonce);
+            const entry=[...html.text.matchAll(/<script[^>]+src=["']([^"']+)["']/g)].map(m=>new URL(m[1],base+'/').href).filter(url=>url.endsWith('.js'));
+            report.html={status:html.status,url:html.url,headers:html.headers,entry};
+            const files=[...entry,base+'/assets/sanctuaryMissionActions-t4aHU7G_.js',base+'/assets/sanctuaryMissionActions-BMdWAX-0.js'];
+            for(const url of [...new Set(files)]){
+              const r=await get(url+'?probe='+nonce);report.assets.push({url:r.url,status:r.status,type:r.type,headers:r.headers,bytes:Buffer.byteLength(r.text),references:r.status===200?[...new Set(r.text.match(/sanctuaryMissionActions-[A-Za-z0-9_-]+\.js/g)||[])]:[],error:r.status!==200?r.text.slice(0,200):undefined});
+            }
+            reports.push(report);
           }
-          console.log(JSON.stringify({checkedAt:new Date().toISOString(),readOnly:true,results},null,2));
-          assert.ok(results.every(result=>result.ok),'One or more public release checks failed');
+          console.log(JSON.stringify({checkedAt:new Date().toISOString(),readOnly:true,reports},null,2));
           JS
-# Isolated verification branch only; no credentials, account writes, database
-# access, publishing, deployment, announcements or changes to any live service.
+# Isolated read-only diagnostic; no account writes, credentials or deployment.

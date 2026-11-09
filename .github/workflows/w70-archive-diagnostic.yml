@@ -1,0 +1,32 @@
+name: W70 archive route read-only diagnostic
+on:
+  push:
+    branches: ['dev/w66-w70-local-verification']
+    paths: ['.github/workflows/w70-archive-diagnostic.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Inspect ordinary and fresh public responses
+        run: |
+          mkdir -p evidence
+          python - <<'PY'
+          import urllib.request,json,re,pathlib,time
+          out=[]
+          for base in ['https://primalboundgame.com','https://primalbound-site.onrender.com']:
+            for suffix in ['/web/wiki/','/web/patch-notes/','/web/patch-notes/?release=5ebfccaa']:
+              req=urllib.request.Request(base+suffix,headers={'Cache-Control':'no-cache'})
+              with urllib.request.urlopen(req,timeout=60) as r:
+                text=r.read().decode(); name=str(len(out));pathlib.Path('evidence/'+name+'.html').write_text(text)
+                out.append({'url':base+suffix,'resolved':r.url,'status':r.status,'title':re.findall('<title>(.*?)</title>',text),'cards':re.findall('id="release-[^"]+"',text)[:5],'w70': 'w70-player-guide' in text,'headers':dict(r.headers)})
+          print(json.dumps(out,indent=2));pathlib.Path('evidence/responses.json').write_text(json.dumps(out,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: w70-archive-route-diagnostic
+          path: evidence/
+          retention-days: 1
+# Public GET only; no auth, cache purge, service changes or publishing.

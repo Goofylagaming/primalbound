@@ -1,4 +1,4 @@
-name: W66-W70 Candidate Acceptance
+name: W66-W70 Complete Release Acceptance
 on:
   push:
     branches: ['feature/web-w66-w70-foundations']
@@ -19,13 +19,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verify committed source, notes and original bundle budgets
+      - name: Verify committed completion source, notes and original budgets
         run: |
           mkdir -p evidence
           git rev-parse HEAD > evidence/tested-commit.txt
           cd web
           npm ci --no-audit --no-fund
-          node --test tests/progressionPlanning.test.mjs tests/progression.integration.test.mjs > ../evidence/focused-tests.log 2>&1 || { cat ../evidence/focused-tests.log; exit 1; }
+          node --test tests/progressionPlanning.test.mjs tests/progression.integration.test.mjs tests/progressionCompletion.test.mjs > ../evidence/focused-tests.log 2>&1 || { cat ../evidence/focused-tests.log; exit 1; }
           npx vite build > ../evidence/build.log 2>&1 || { tail -80 ../evidence/build.log; exit 1; }
           node scripts/bundle-budget.mjs | tee ../evidence/bundle-budget.log
           node scripts/release-info.mjs
@@ -36,7 +36,7 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/w66-browser" playwright@1.56.1 --no-audit --no-fund
           "$RUNNER_TEMP/w66-browser/node_modules/.bin/playwright" install --with-deps chromium webkit > evidence/browser-install.log 2>&1 || { tail -60 evidence/browser-install.log; exit 1; }
-      - name: Existing W61-W65 regressions and W66-W70 acceptance
+      - name: Existing, completion and lazy-action compatibility acceptance
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/w66-browser/node_modules/playwright/index.mjs
         run: |
@@ -47,6 +47,8 @@ jobs:
           node scripts/w64-browser-acceptance.mjs
           node scripts/w65-browser-acceptance.mjs
           node scripts/w66-w70-browser-acceptance.mjs
+          node scripts/w66-completion-browser-acceptance.mjs
+          node scripts/w70-compatibility-browser-acceptance.mjs
       - name: Preserve private verification evidence
         if: always()
         uses: actions/upload-artifact@v4

@@ -9,5 +9,5 @@
     "Loadout confirmation now reports the result actually committed, including a battle or equipment change that happened during confirmation.",
     "Existing equipment presets work without recreation. No currency is spent; talents, abilities and Auto Journey rules stay unchanged."
   ],
-  "gameplay_manifest_sha256": null
+  "gameplay_manifest_sha256": "68bc018563c2d6fda18c11bb881e49f548fc8882e5f7719f9c7667995241021a"
 }

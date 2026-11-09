@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   build-cloud-and-browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -30,10 +30,10 @@ jobs:
           cd web
           npx vite build > ../evidence/build.log 2>&1 || { tail -80 ../evidence/build.log; exit 1; }
           node scripts/bundle-budget.mjs
-      - name: Prepare reviewed fingerprint for manual commit, not deployment
+      - name: Verify committed notes fingerprint
         run: |
           cd web
-          node scripts/release-info.mjs --stamp
+          node scripts/release-info.mjs
           cp update-notes.json ../evidence/reviewed-update-notes.json
           cat update-notes.json
       - name: Run complete cloud-account regression
@@ -58,5 +58,5 @@ jobs:
           path: evidence/
           retention-days: 1
           if-no-files-found: error
-# This read-only job cannot push, merge or deploy. The normal development workflow
-# still requires the reviewed fingerprint to be committed and checks the full build.
+# Read-only validation: no pushing, merging or deployment. Browser tooling is
+# pinned to a compatible runner; gameplay assets retain the normal release gate.

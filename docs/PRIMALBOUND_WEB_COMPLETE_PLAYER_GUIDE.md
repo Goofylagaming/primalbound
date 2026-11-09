@@ -1,6 +1,22 @@
 # Primalbound Web — Complete Player Guide
 
-**Latest verified Web Preview: W60 — Beyond the Rift**, deployed on **9 November 2026, 08:25 AEST** (8 November 2026, 22:25 UTC), commit [`73db44a`](https://github.com/Goofylagaming/primalbound/blob/73db44a88f5473c5914a1ed305f383e982cdfdc9/web/update-notes.json). Render build passed **1,074 tests with zero failures**, generated `dist/build-manifest.json`, and attached all **16 ordered W60 gameplay notes** matching the pinned [release archive](https://primalboundgame.com/web/patch-notes/) and gameplay manifest SHA-256 `1abcdee097891076375d07610bd4e69d0d9185b7e917f31baf356ca2ba8db58d`. The exact deployed [save-version source](https://github.com/Goofylagaming/primalbound/blob/73db44a88f5473c5914a1ed305f383e982cdfdc9/web/src/saveVersion.js) confirms **Web save format 30**. **W51–W59 were bundled into the verified W60 release**, not independently asserted LIVE releases. Older Web notes and all W27.1–W50 instructions below remain in force. This is the **browser dinosaur-pack game only**; World/Desktop uses distinct controls, saves, and release milestones.
+**Latest verified Web Preview: W61.1 — Buildcraft Foundations**, deployed on **9 November 2026, 10:16 AEST** (00:16 UTC), commit [`a806169`](https://github.com/Goofylagaming/primalbound/blob/a806169d8cd2503d4453fc3f38c7bf7890bdc1c0/web/update-notes.json). Render built this exact commit with **1,139 passing tests, zero failures**, generated `dist/build-manifest.json`, and attached all **eight ordered W61.1 gameplay notes** against gameplay manifest SHA-256 `ec5b568c8a576a5a5986f9e0bbb87d8db4fdf34d01c4f908e53f1197777873d9`. Exact-release source still sets **Web save format 30**. W61.1 is the released first buildcraft slice, not a claim that the remaining W61 roadmap is finished. W51–W59 were bundled in verified W60; earlier W27.1–W50 instructions and patch notes remain below. This is **Primalbound Web only**; World/Desktop has its own separate controls, saves and milestones.
+
+## W61.1 — Buildcraft Foundations: saved gear and battle-party activation (verified LIVE)
+
+Use **Armoury → Saved equipment builds → Manage equipment loadouts**. The five existing named slots remember the exact equipment of **one to three owned companions** and their **Frontline, Centre, Rear** order. You can rename a slot (up to 24 characters), or select another slot; merely selecting, saving or removing a preset never switches your active party or moves worn gear. Existing equipment builds continue working without recreation.
+
+1. Arrange the current companions and gear as you want them saved. Open **Manage equipment loadouts**, choose a slot and name, then select **Review saving displayed gear → Confirm saving equipment loadout**. Saving records that crew and its currently equipped item identities, without spending Bones or creating equipment.
+2. To **equip the saved items without changing party membership or formation**, choose the saved slot and **Review applying loadout**. Inspect the before/after item levels, Equipment Attack, Health and set effects for each affected companion; confirm only when correct.
+3. To **switch the battle crew, Frontline/Centre/Rear formation and their equipment together**, choose **Review gear + battle party**. Read the **Before** and **After** formation and each companion's gear/stat comparison, then select **Confirm gear and battle-party switch**. This is one reviewed change; it does not apply one half of the build if the other half cannot proceed.
+4. **Empty saved equipment slots** remove worn items from those equipment positions when applied; they do **not** destroy the items. Gear remains linked to its exact owned item, including when that item is upgraded. **Lock gear separately** if you want to protect an item from breakdown.
+5. To clear just a named preset, choose **Review removing loadout** and confirm. The slot is forgotten without deleting gear or changing equipment already worn.
+
+**Why an activation may be blocked:** An active/preparing battle, missing gear, unowned or retired companion, a saved item currently worn by someone **outside** that build, or a changed live loadout stops the entire change. Resolve or cancel a **prepared Offline Journey** first. Finish/collect an affected **Sanctuary Mission, Expedition Operation, Dungeon or Ancient Hunt**, or bank/finish an Ancient Rift run using that crew. An unrelated Rift crew is not switched. If a companion, item, battle or formation changes while the confirmation screen is open, review again; the result reports what actually committed, never a false success. Cancelling the review is safe, including with **Escape**. The mobile selectors have larger, clearer text.
+
+**What does not change:** A gear-only apply keeps the existing battle party; a combined activation intentionally updates its membership and order. Neither activation changes Talents, abilities, Auto Journey automation/stop rules, currency balances, campaign stages or other activities. **Web save format remains 30** (not a new migration); existing saved equipment presets are compatible. Keep Device and Account campaigns separate, export a recovery JSON before risky import/account operations, and do not import World/Desktop schema-330 save files into Web. W61.1 introduces no World mechanic or save conversion.
+
+---
 
 ## Web W51–W60: Beyond the Rift (bundled in verified W60)
 
@@ -852,6 +868,8 @@ Hybrids are not normally recruited from the Sanctuary. They are evolved through 
 
 # 9. Active pack and saved packs
 
+**W61.1 battle-build activation:** Saved **equipment** loadouts are not the same as saved pack presets. In **Armoury → Saved equipment builds**, choose **Review gear + battle party** to apply the recorded crew and Frontline/Centre/Rear formation *together with* its gear after inspecting both. **Review applying loadout** is gear-only and leaves the current party unchanged. Confirm the review; opening or selecting a slot does not activate anything. See the detailed W61.1 steps above.
+
 Since **W29**, presets also retain the **order** of members in Frontline, Centre and Rear. Applying an ordered preset does not move or replace their gear, alter Growth or change campaign records. Check your order before Trial and Operation fights.
 
 You can have up to **3 active dinosaurs**.
@@ -1011,6 +1029,8 @@ These traits are permanent in the current system, so do not spend Shards blindly
 ---
 
 # 14. Equipment basics
+
+**W61.1 atomic gear and party changes:** Five existing named loadouts now offer **Review gear + battle party** as an alternative to **Review applying loadout**. The first switches formation and equipment together; the second moves equipment only. Both preview exact items, Attack, Health and set effects and fail as a whole if gear/ownership changes or the affected crew is locked by battle, Offline Journey, Ancient Rift or an assignment. Empty saved slots unequip but do not destroy items; saving/removing a preset never changes worn gear. Existing slots work with Web **save format 30**. See the W61.1 how-to at the start of this guide.
 
 Every dinosaur has three equipment slots:
 

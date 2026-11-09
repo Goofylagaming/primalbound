@@ -1,3 +1,4 @@
+import {savedGearIds} from './gearProtection.js';
 import React,{useMemo,useState} from 'react';
 import {Swords,Shield,Droplets,Leaf,Check,Lock,ArrowUpRight,Info,Layers,Compass} from 'lucide-react';
 import {EQUIPMENT_SETS,setDefinition,setsForBoss,setSources} from './equipmentSets.js';
@@ -44,7 +45,7 @@ export function SetFieldGuide({save,dinoId,onFindBoss,onSelectDino,onDuplicateUp
      const baseId='set-'+set.id+'-'+tier+'-'+slot.id;
      const items=(save.inventory?.items??[]).filter(item=>item.baseId===baseId).sort((a,b)=>b.level-a.level);
      const item=items.find(item=>save.inventory.equipped?.[dinoId]?.[slot.id]===item.uid)??items[0];
-     const donor=items.find(spare=>spare.uid!==item?.uid&&spare.level===1&&!spare.locked&&!Object.values(save.inventory.equipped??{}).some(slots=>Object.values(slots).includes(spare.uid)));
+     const donor=items.find(spare=>spare.uid!==item?.uid&&spare.level===1&&!spare.locked&&!savedGearIds(save).has(spare.uid)&&!Object.values(save.inventory.equipped??{}).some(slots=>Object.values(slots).includes(spare.uid)));
      const sample={uid:"set-preview-"+baseId,baseId,level:1};
      const sampleSave={...save,inventory:{...save.inventory,items:[...(save.inventory?.items??[]),sample]}};
      const cost=item&&gearUpgradeCost(item.level);

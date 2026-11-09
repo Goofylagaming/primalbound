@@ -1,3 +1,5 @@
+import {gearForgeAction} from './gearForge.js';
+import GearForgePanel from './GearForgePanel.jsx';
 import EquipmentBuildPanel from './EquipmentBuildPanel.jsx';
 import "./bulkControls.css";
 import React,{useEffect,useMemo,useRef,useState} from "react";
@@ -19,7 +21,7 @@ import {workspacePage} from "./workspacePage.js";
 import "./creatureWorkspaces.css";
 
 function DinoArt({id,name}){const [broken,setBroken]=useState(false);const image=creatureArtworkSources(id,art);return <div className="gear-dino-portrait">{image&&!broken?<SpeciesArtwork id={id} name={name} onError={()=>setBroken(true)}/>:<span>🦖</span>}</div>}
-export default function EquipmentPage({onDuplicateUpgrade,save,onBuildAction,battleActive=false,onEquip,onAutoEquip,onUnequip,onUpgrade,onSalvage,onSetLock,onFindBoss,onNavigate,onOpenWorkshop}){
+export default function EquipmentPage({onForgeCommit,onForgeContext,onDuplicateUpgrade,save,onBuildAction,battleActive=false,onEquip,onAutoEquip,onUnequip,onUpgrade,onSalvage,onSetLock,onFindBoss,onNavigate,onOpenWorkshop}){
  const [dinoId,setDinoId]=useState(save.active?.[0]||"rex");
  const [loadoutId,setLoadoutId]=useState("active");
  const [reserveQuery,setReserveQuery]=useState("");
@@ -74,8 +76,8 @@ export default function EquipmentPage({onDuplicateUpgrade,save,onBuildAction,bat
    <div><Swords size={22}/><strong>+{money(bonuses.attack)}</strong><small>SELECTED DINO ATK</small></div>
    <div><Shield size={22}/><strong>+{money(bonuses.hp)}</strong><small>SELECTED DINO HP</small></div>
   </section>
-  <nav className="es-tabs cw-armoury-modes" aria-label="Armoury views"><button aria-pressed={view==="inventory"} onClick={()=>chooseWorkspace("inventory")}><Backpack size={17}/>Loadout & Inventory</button><button aria-pressed={view==="sets"} onClick={()=>chooseWorkspace("sets")}><BookOpen size={17}/>Set Field Guide</button><button type="button" aria-pressed={view==="builds"} onClick={()=>chooseWorkspace("builds")}>Saved equipment builds</button><button type="button" aria-pressed={view==="breakdown"} onClick={()=>chooseWorkspace("breakdown")}>Bulk breakdown</button></nav>
-  {view==="sets"?<SetFieldGuide onDuplicateUpgrade={onDuplicateUpgrade} battleActive={battleActive} save={save} dinoId={dino?.id} onFindBoss={onFindBoss} onSelectDino={id=>{setDinoId(id);setReplaceId(null);setConfirmId(null);}}/>:view==='breakdown'?<GearBreakdown save={save} onSalvage={onSalvage}/>:view==='builds'?<div className="panel cw-build-workspace"><h2>{loadout.selected.name} · equipment builds</h2><label>Displayed pack<select aria-label="Build loadout group" value={loadout.selected.id} onChange={e=>chooseLoadout(e.target.value)}>{loadout.options.map(option=><option key={option.id} value={option.id} disabled={!option.members.length}>{option.name}{option.missing.length?' · missing companion':''}</option>)}</select></label><EquipmentBuildPanel key={loadout.selected.id} save={save} crew={loadout.members.map(d=>d.id)} onAction={onBuildAction} battleActive={battleActive}/></div>:<>
+  <nav className="es-tabs cw-armoury-modes" aria-label="Armoury views"><button aria-pressed={view==="inventory"} onClick={()=>chooseWorkspace("inventory")}><Backpack size={17}/>Loadout & Inventory</button><button aria-pressed={view==="sets"} onClick={()=>chooseWorkspace("sets")}><BookOpen size={17}/>Set Field Guide</button><button type="button" aria-pressed={view==="builds"} onClick={()=>chooseWorkspace("builds")}>Saved equipment builds</button><button type="button" aria-pressed={view==="forge"} onClick={()=>chooseWorkspace("forge")}>Gear Forge</button><button type="button" aria-pressed={view==="breakdown"} onClick={()=>chooseWorkspace("breakdown")}>Bulk breakdown</button></nav>
+  {view==="forge"?<GearForgePanel save={save} onAction={planned=>gearForgeAction({planned,readContext:onForgeContext,commit:onForgeCommit})} battleActive={battleActive}/>:view==="sets"?<SetFieldGuide onDuplicateUpgrade={onDuplicateUpgrade} battleActive={battleActive} save={save} dinoId={dino?.id} onFindBoss={onFindBoss} onSelectDino={id=>{setDinoId(id);setReplaceId(null);setConfirmId(null);}}/>:view==='breakdown'?<GearBreakdown save={save} onSalvage={onSalvage}/>:view==='builds'?<div className="panel cw-build-workspace"><h2>{loadout.selected.name} · equipment builds</h2><label>Displayed pack<select aria-label="Build loadout group" value={loadout.selected.id} onChange={e=>chooseLoadout(e.target.value)}>{loadout.options.map(option=><option key={option.id} value={option.id} disabled={!option.members.length}>{option.name}{option.missing.length?' · missing companion':''}</option>)}</select></label><EquipmentBuildPanel key={loadout.selected.id} save={save} crew={loadout.members.map(d=>d.id)} onAction={onBuildAction} battleActive={battleActive}/></div>:<>
   <div className="gear-layout cw-equipment-layout">
    <section className="panel gear-loadout">
     <div className="gear-auto-head"><h2>DINOSAUR LOADOUT</h2><span><Swords size={12}/> BEST AVAILABLE GEAR</span></div>

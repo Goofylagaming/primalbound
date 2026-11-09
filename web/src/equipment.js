@@ -1,3 +1,4 @@
+import {savedGearIds} from './gearProtection.js';
 export {awardCampaignVictory,campaignSpotlightBones} from './campaignRewards.js';
 import {SET_EQUIPMENT,setsForBoss,activeSetBonuses} from "./equipmentSets.js";
 import {salvageGearSelection} from "./gearSalvage.js";
@@ -78,7 +79,7 @@ export function duplicateSetUpgrade(save,targetUid,donorUid,expectedLevel){
  const target=inv?.items?.find(item=>item.uid===targetUid),donor=inv?.items?.find(item=>item.uid===donorUid);
  const def=gearDefinition(target?.baseId),cost=target&&gearUpgradeCost(target.level);
  const equipped=Object.values(inv?.equipped??{}).some(slots=>Object.values(slots).includes(donorUid));
- if(!def?.setId||!donor||targetUid===donorUid||target.baseId!==donor.baseId||target.level!==expectedLevel||donor.level!==1||donor.locked||equipped||!cost)return {ok:false,reason:'The selected pieces changed or the spare is protected.'};
+ if(!def?.setId||!donor||targetUid===donorUid||target.baseId!==donor.baseId||target.level!==expectedLevel||donor.level!==1||donor.locked||equipped||savedGearIds(save).has(donorUid)||!cost)return {ok:false,reason:'The selected pieces changed or the spare is protected.'};
  if(save.stage<=def.unlock)return {ok:false,reason:'Clear stage '+def.unlock+' before upgrading this set piece.'};
  if(save.bones<cost.bones)return {ok:false,reason:'Requires '+cost.bones+' Bones.'};
  return {ok:true,save:{...save,bones:save.bones-cost.bones,inventory:{...inv,items:inv.items.filter(item=>item.uid!==donorUid).map(item=>item.uid===targetUid?{...item,level:item.level+1}:item)}}};

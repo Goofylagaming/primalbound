@@ -1,0 +1,58 @@
+name: Primalbound W62 Browser Release Acceptance
+on:
+  push:
+    branches:
+      - 'feature/web-w62-*'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Record exact tracked release inputs
+        run: |
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/tested-commit.txt
+          git archive --format=tar HEAD AGENTS.md web/src web/scripts web/tests web/package.json web/vite.config.js web/update-notes.json docs/W62-W63-PLAYER-GUIDE.md | gzip > evidence/review-source.tar.gz
+      - name: Build and verify the committed gameplay fingerprint
+        run: |
+          cd web
+          npm install --no-audit --no-fund
+          npx vite build > ../evidence/build.log 2>&1 || { tail -80 ../evidence/build.log; exit 1; }
+          node scripts/bundle-budget.mjs
+          node scripts/release-info.mjs
+          cp update-notes.json ../evidence/verified-update-notes.json
+      - name: Install isolated browser runtime
+        run: |
+          npm install --prefix "$RUNNER_TEMP/w62-browser" playwright@1.56.1 --no-audit --no-fund
+          "$RUNNER_TEMP/w62-browser/node_modules/.bin/playwright" install --with-deps chromium webkit > evidence/browser-install.log 2>&1 || { tail -60 evidence/browser-install.log; exit 1; }
+      - name: Existing equipment and build-comparison acceptance
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/w62-browser/node_modules/playwright/index.mjs
+        run: |
+          cd web
+          node scripts/w61-browser-acceptance.mjs
+          node scripts/w61-2-browser-acceptance.mjs
+      - name: Journey profiles, persistence, stop limits and boss tactics
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/w62-browser/node_modules/playwright/index.mjs
+        run: cd web && node scripts/w62-browser-acceptance.mjs
+      - name: Preserve private acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: w62-browser-acceptance-${{ github.sha }}
+          path: evidence/
+          retention-days: 1
+          if-no-files-found: error
+# Read-only checks on the real development commit. No stamping, source mutation,
+# publishing, account writes or deployment. Full Web/cloud tests remain mandatory
+# in the normal development workflow; this job adds browser release acceptance.

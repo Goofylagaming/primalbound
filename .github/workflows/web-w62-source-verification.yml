@@ -1,0 +1,27 @@
+name: W62 Private Source Verification
+on:
+  push:
+    branches: ['feature/web-w62-automation-release']
+    paths: ['.github/workflows/web-w62-source-verification.yml']
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Archive tracked Web and cloud sources only
+        run: |
+          mkdir -p verification-source
+          git archive --format=tar HEAD AGENTS.md web server docs/W61-W100-ROADMAP.md | gzip > verification-source/primalbound-web-source.tar.gz
+          git rev-parse HEAD > verification-source/commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: w62-private-source
+          path: verification-source/
+          retention-days: 1
+# Private, short-lived development input. No secrets, player saves, deployment,
+# writes to production, or public release artifacts are used by this workflow.

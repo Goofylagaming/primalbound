@@ -1,0 +1,28 @@
+name: Player guide source review
+on:
+  push:
+    branches: ['dev/w66-w70-local-verification']
+    paths: ['.github/workflows/wiki-source-review.yml']
+permissions:
+  contents: read
+jobs:
+  snapshot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Goofylagaming/hollow-valley-site
+          ref: production/brand-websites-20261026
+          persist-credentials: false
+      - name: Archive public guide sources and test workflows without Git metadata
+        run: |
+          mkdir -p review
+          git rev-parse HEAD > review/source-commit.txt
+          git archive --format=tar.gz --output=review/brand-guide-source.tar.gz HEAD brand-sites .github/workflows
+      - uses: actions/upload-artifact@v4
+        with:
+          name: w70-wiki-source-review
+          path: review/
+          retention-days: 1
+# Read-only guide-source review. No publication or game/player-data actions.

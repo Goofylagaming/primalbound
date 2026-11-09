@@ -13,15 +13,22 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Archive tracked Web and cloud sources only
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install existing dependency manifests
+        run: |
+          cd web && npm install --no-audit --no-fund
+          cd ../server && npm install --no-audit --no-fund
+      - name: Archive dependency runtime only
         run: |
           mkdir -p verification-source
-          git archive --format=tar HEAD AGENTS.md web server docs/W61-W100-ROADMAP.md | gzip > verification-source/primalbound-web-source.tar.gz
+          tar -czf verification-source/primalbound-dependencies.tar.gz web/node_modules server/node_modules
           git rev-parse HEAD > verification-source/commit.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: w62-private-source
+          name: w62-private-dependencies
           path: verification-source/
           retention-days: 1
-# Private, short-lived development input. No secrets, player saves, deployment,
-# writes to production, or public release artifacts are used by this workflow.
+# Private temporary verification inputs. No secrets, player saves, deployment,
+# production writes or public release artifacts are used by this workflow.

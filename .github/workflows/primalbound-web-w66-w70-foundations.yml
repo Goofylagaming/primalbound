@@ -36,7 +36,11 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/w66-browser" playwright@1.56.1 --no-audit --no-fund
           "$RUNNER_TEMP/w66-browser/node_modules/.bin/playwright" install --with-deps chromium webkit > evidence/browser-install.log 2>&1 || { tail -60 evidence/browser-install.log; exit 1; }
-      - name: Existing, completion and lazy-action compatibility acceptance
+      - name: Verify retained project and habitat action compatibility first
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/w66-browser/node_modules/playwright/index.mjs
+        run: cd web && node scripts/w70-compatibility-browser-acceptance.mjs
+      - name: Existing and completion browser acceptance
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/w66-browser/node_modules/playwright/index.mjs
         run: |
@@ -48,7 +52,6 @@ jobs:
           node scripts/w65-browser-acceptance.mjs
           node scripts/w66-w70-browser-acceptance.mjs
           node scripts/w66-completion-browser-acceptance.mjs
-          node scripts/w70-compatibility-browser-acceptance.mjs
       - name: Preserve private verification evidence
         if: always()
         uses: actions/upload-artifact@v4

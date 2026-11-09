@@ -31,13 +31,16 @@ try{
    assert.deepEqual((await read(page)).trainingProject,{id:'rex',growth:75,gear:2});
    await page.getByRole('button',{name:'Close companion record',exact:true}).click();
    await page.getByRole('navigation',{name:'Sanctuary workspaces',exact:true}).getByRole('button',{name:'Habitats',exact:true}).click();
-   const habitats=page.getByRole('region',{name:'Sanctuary Habitats',exact:true});await habitats.getByLabel('Habitat for Bastion',{exact:true}).selectOption('Forest');
+   const habitats=page.getByRole('region',{name:'Sanctuary Habitats',exact:true});
+   // Label text includes its nested select's option text. Use the labelled role,
+   // then verify the exact saved individual and success message below.
+   await habitats.getByRole('combobox',{name:/Habitat for Bastion/}).selectOption('Forest');
    await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).sanctuaryHabitats?.stego==='Forest',key);
    await habitats.getByText('Habitat updated for Bastion.',{exact:true}).waitFor();
    await navigate(page,'Hatchery');await page.getByRole('button',{name:'Breeding Project',exact:true}).click();
    const breeding=page.getByRole('region',{name:'Breeding project',exact:true});
-   await breeding.getByLabel('Target species',{exact:true}).selectOption('rex');
-   await breeding.getByLabel('Target gene 1',{exact:true}).selectOption('apex');await breeding.getByLabel('Target gene 2',{exact:true}).selectOption('apex');
+   await breeding.getByRole('combobox',{name:/Target species/}).selectOption('rex');
+   await breeding.getByRole('combobox',{name:/Target gene 1/}).selectOption('apex');await breeding.getByRole('combobox',{name:/Target gene 2/}).selectOption('apex');
    await breeding.getByRole('button',{name:'Save breeding project',exact:true}).click();await persisted(page,'breedingProject');
    assert.deepEqual((await read(page)).breedingProject,{speciesId:'rex',genes:['apex','apex']});
    await page.reload({waitUntil:'domcontentloaded'});await navigate(page,'Hatchery');await page.getByRole('button',{name:'Breeding Project',exact:true}).click();

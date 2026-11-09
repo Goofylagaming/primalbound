@@ -25,6 +25,7 @@ jobs:
         run: |
           mkdir -p evidence
           node tools/w66-w70/apply.mjs
+          node tools/w66-w70/update-contract-tests.mjs
           git diff --stat
           git grep -n 'journey.js' -- web/src > evidence/journey-imports.txt
           cat evidence/journey-imports.txt
@@ -32,10 +33,12 @@ jobs:
         run: |
           cd web
           npm ci --no-audit --no-fund
-          npm test > ../evidence/web-tests.log 2>&1 || { tail -160 ../evidence/web-tests.log; exit 1; }
-          tail -12 ../evidence/web-tests.log
+          node --test tests/progressionPlanning.test.mjs tests/progression.integration.test.mjs tests/journey.test.mjs tests/breedingPairs.test.mjs tests/difficultyLadder.test.mjs tests/primeAscentMigration.test.mjs tests/retirementEncoding.test.mjs > ../evidence/focused-tests.log 2>&1 || { cat ../evidence/focused-tests.log; exit 1; }
+          tail -12 ../evidence/focused-tests.log
           npx vite build > ../evidence/build.log 2>&1 || { tail -80 ../evidence/build.log; exit 1; }
           node scripts/bundle-budget.mjs
+          npm test > ../evidence/web-tests.log 2>&1 || { grep -A35 -B5 "not ok" ../evidence/web-tests.log; tail -20 ../evidence/web-tests.log; exit 1; }
+          tail -12 ../evidence/web-tests.log
           node scripts/release-info.mjs --stamp
           cat update-notes.json
       - name: Cloud regression and claim-retention checks

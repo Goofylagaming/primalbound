@@ -1,61 +1,42 @@
-name: W66-W70 Private Candidate Build
+name: W66-W70 Candidate Acceptance
 on:
   push:
     branches: ['feature/web-w66-w70-foundations']
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
-  group: w66-w70-private-candidate
-  cancel-in-progress: false
+  group: w66-w70-acceptance-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  integrate-and-verify:
-    if: github.ref == 'refs/heads/feature/web-w66-w70-foundations'
+  browser-and-manifest:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Apply reviewed W65 integration on this private branch only
+      - name: Verify committed source, notes and original bundle budgets
         run: |
           mkdir -p evidence
-          node tools/w66-w70/apply.mjs
-          node tools/w66-w70/update-contract-tests.mjs
-          git diff --check
-          git diff --stat
-          git diff --binary > evidence/integration.patch
-          git grep -n 'journey.js' -- web/src > evidence/journey-imports.txt
-          cat evidence/journey-imports.txt
-      - name: Web regression, production assets and unchanged startup limits
-        run: |
+          git rev-parse HEAD > evidence/tested-commit.txt
           cd web
           npm ci --no-audit --no-fund
-          node --test tests/progressionPlanning.test.mjs tests/progression.integration.test.mjs tests/journey.test.mjs tests/breedingPairs.test.mjs tests/difficultyLadder.test.mjs tests/primeAscentMigration.test.mjs tests/retirementEncoding.test.mjs > ../evidence/focused-tests.log 2>&1 || { cat ../evidence/focused-tests.log; exit 1; }
-          tail -12 ../evidence/focused-tests.log
+          node --test tests/progressionPlanning.test.mjs tests/progression.integration.test.mjs > ../evidence/focused-tests.log 2>&1 || { cat ../evidence/focused-tests.log; exit 1; }
           npx vite build > ../evidence/build.log 2>&1 || { tail -80 ../evidence/build.log; exit 1; }
-          node scripts/bundle-budget.mjs
-          npm test > ../evidence/web-tests.log 2>&1 || { grep -A35 -B5 "not ok" ../evidence/web-tests.log; tail -20 ../evidence/web-tests.log; exit 1; }
-          tail -12 ../evidence/web-tests.log
-          node scripts/release-info.mjs --stamp
+          node scripts/bundle-budget.mjs | tee ../evidence/bundle-budget.log
+          node scripts/release-info.mjs
           cp update-notes.json ../evidence/reviewed-notes.json
-          sha256sum dist/build-manifest.json | tee ../evidence/manifest.sha256
-          cat update-notes.json
-      - name: Cloud regression and claim-retention checks
-        run: |
-          cd server
-          npm ci --no-audit --no-fund
-          npm test > ../evidence/cloud-tests.log 2>&1 || { cat ../evidence/cloud-tests.log; exit 1; }
-          tail -12 ../evidence/cloud-tests.log
-      - name: Isolated desktop and mobile browsers
+          cp dist/release-info.json ../evidence/release-info.json
+          sha256sum dist/build-manifest.json > ../evidence/manifest.sha256
+      - name: Install isolated desktop and mobile browsers
         run: |
           npm install --prefix "$RUNNER_TEMP/w66-browser" playwright@1.56.1 --no-audit --no-fund
           "$RUNNER_TEMP/w66-browser/node_modules/.bin/playwright" install --with-deps chromium webkit > evidence/browser-install.log 2>&1 || { tail -60 evidence/browser-install.log; exit 1; }
-      - name: Existing W61-W65 and new W66-W70 browser acceptance
+      - name: Existing W61-W65 regressions and W66-W70 acceptance
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/w66-browser/node_modules/playwright/index.mjs
         run: |
@@ -66,30 +47,13 @@ jobs:
           node scripts/w64-browser-acceptance.mjs
           node scripts/w65-browser-acceptance.mjs
           node scripts/w66-w70-browser-acceptance.mjs
-      - name: Commit verified integration and reviewed notes to development branch
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          test "$GITHUB_REF" = 'refs/heads/feature/web-w66-w70-foundations'
-          git diff --check
-          git add web/src web/tests server/cloud-save-store.mjs server/tests web/update-notes.json
-          if ! git diff --cached --quiet; then
-            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Integrate and verify W66-W70 progression foundations on W65'
-          fi
-          cd web
-          npm run build > ../evidence/final-build.log 2>&1 || { tail -120 ../evidence/final-build.log; exit 1; }
-          tail -8 ../evidence/final-build.log
-          cp dist/release-info.json ../evidence/release-info.json
-          cd ..
-          git rev-parse HEAD | tee evidence/tested-commit.txt
-          git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push origin HEAD:refs/heads/feature/web-w66-w70-foundations
       - name: Preserve private verification evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: w66-w70-evidence-${{ github.run_id }}
+          name: w66-w70-acceptance-${{ github.sha }}
           path: evidence/
           retention-days: 3
           if-no-files-found: error
-# The only push target is the named private development branch, after all gates pass.
-# No merge, deployment, public publication or production-player writes are performed.
+# Read-only exact-head acceptance. No source generation, stamping, commits or pushes.
+# Full unmodified production Web build and cloud tests run in Development Validation.

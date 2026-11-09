@@ -1,10 +1,10 @@
 # W66–W70 — Legacy & Collections foundations
 
-Development batch based on W65 `c4a89d4a28fec23e1686b035491414f6b0655f77`. This is the first implementation batch across these milestones, not a claim that every W66–W70 roadmap feature is complete. Production availability must be verified separately.
+First implementation batch based on W65 `c4a89d4a28fec23e1686b035491414f6b0655f77`. This is a development candidate, not a claim that every W66–W70 roadmap feature is complete or that the batch is live.
 
 ## Included
 
-| Milestone | First implemented slice | Still outside this batch |
+| Milestone | Implemented in this batch | Still outside this batch |
 |---|---|---|
 | W66 Legacy | Three permanent goals, shared Legacy record ranks, explicit one-time rewards | Spendable legacy points, prestige/reset systems, passive account-power bonuses |
 | W67 Species Mastery II | Three mastery goals, species-wide current/next-rank planner | Branching skill trees, new combat specialisations or mastery respecs |
@@ -28,14 +28,24 @@ The Genetics adviser fixes one owned parent and compares partners from the curre
 
 ## Save and safety boundary
 
-Web save format advances from 30 to 31 so older clients cannot silently overwrite these new claim IDs. The existing Journey version-1 ledger is retained; there is no new currency, database table or companion migration. Normal cloud saves cannot erase earned or claimed new milestones. Explicit archived recovery remains separate and archives the displaced save. Web and World saves remain separate.
+Web save format advances from 30 to 31 so older clients cannot silently overwrite these new claim IDs. The existing Journey version-1 ledger is retained; there is no new currency, database table or companion migration. Ordinary cloud saves cannot erase earned or claimed new milestones. Explicit archived recovery remains separate and archives the displaced save. Web and World saves remain separate.
 
 Journey state rules are split from presentation metadata. Startup consumers load only state; journal labels and planning screens load on demand. The original 450,000-byte / 148,000-gzip-byte startup budgets remain unchanged. A fixture preserves the complete thirty-goal W65 catalogue and verifies no old thresholds, rewards or descriptions changed.
 
-## Verification and release
+## Verification record
 
-Local verification performed before the first candidate commit: 34 pure-model tests and JSX/JavaScript syntax checks. Full game, migration, cloud and browser results are not implied by those checks.
+Integration run **42613777316** succeeded on 9 November 2026 and committed the integrated source as **3632f1c03034761238b26c4286c193dee9a07152**. Its final unmodified `npm run build` tested that committed source and produced matching release metadata.
 
-The branch-scoped private build applies checked integration against the exact inspected W65 Journey blob, runs full Web/cloud regressions, builds actual assets, enforces existing budgets, stamps the reviewed notes, runs existing W61–W65 browser acceptance plus twelve new desktop/mobile cases, then commits the integration only to `feature/web-w66-w70-foundations`. It does not merge, deploy, publish or alter player data. Inspect actual run results and final head before reporting success.
+Observed results: **174/174 focused tests**, **1,507/1,507 full Web tests**, **56/56 cloud tests**, and **76/76 browser cases**. The full Web suite passed again inside the final production build. Browser coverage comprises 64 existing W61–W65 cases plus 12 new cases across desktop Chromium and WebKit layouts at 390px and 320px. New cases cover old saves, read-only planning, exact claims, reload/replay protection, breeding forecasts, filtering and pinned goals.
 
-Before release, compare against the latest production branch, verify exact-head build/tests, coordinate cloud format-31 support with the browser deployment, update the player-guide/wiki source, and verify both published deployment and the single HerbyBot announcement. Do not describe the whole W66–W70 roadmap as completed by this foundations release.
+The initial mobile failure was a test navigation race: `isVisible()` was checked before the lazy Journal mounted. The helper now waits for its control to attach before choosing mobile or desktop navigation. The old-save case deliberately delays that chunk, and all three viewport cases confirm the delay occurred. No gameplay assertion was removed. A later commit-stage whitespace failure was resolved by emitting LF line endings for the mixed-line-ending Journal file; the whitespace gate now runs before expensive verification.
+
+Verified gameplay manifest: `56bd95efb52d41c0261681ff56dce72b7ae0ac0edbfa82f2d1571ee46320b5a9`.
+Reviewed notes identity: `88191cf8c37d1c303e09b6b5f31f6fed10cdd55f`.
+Startup JavaScript: **443,930 bytes raw / 147,354 bytes gzip**, below the unchanged limits.
+
+The temporary integration generators and duplicate templates are removed after integration. The W66–W70 workflow now has read-only repository permissions and verifies committed source and the existing notes fingerprint; it cannot automatically stamp notes, rewrite source or push a commit. The normal Development Validation workflow still runs the full production Web build and cloud regressions. Check both workflows at the exact current PR head before release; results above document the verified integrated baseline, not future changes.
+
+## Release gates
+
+This document and the committed notes are candidate documentation, not evidence of a production deployment. Before release, compare against the latest production branch, check exact-head validation, coordinate format-31 cloud support before clients write format-31 saves, update the live wiki, and verify the published deployment and single HerbyBot announcement. A rollback must retain format-31 readers; do not replace newer player saves with format-30 data. No production player records, credentials, database schema, World saves, store products or public announcements were changed by this development batch.

@@ -1,13 +1,14 @@
 {
-  "title": "W64 — Gear Forge",
+  "title": "W65 — Difficulty Ladder",
   "notes": [
-    "Open Armoury → Gear Forge to review upgrades, duplicate use, set-slot reforging and salvage in one place.",
-    "Upgrade directly to a chosen level up to 10, with the exact combined Bones and Stone cost shown before confirmation.",
-    "Choose the exact level-one duplicate set piece to consume for a one-level upgrade; the normal Bones cost applies and no Stone is spent.",
-    "Reforge an unused level-one set piece to a chosen slot in the same set and tier for 600 Bones and 15 Stone per tier. No random roll.",
-    "Locked, equipped and saved-build items cannot be consumed or reforged. Saved-build protection also applies to existing breakdown and duplicate tools.",
-    "Forge reviews show item stats and worn-gear contributions, require confirmation, and reject changed items or insufficient resources without partial spending.",
-    "Active battles, prepared Offline Journeys and affected assigned crews are protected. Existing item identities, balances and save format are preserved."
+    "Open Expedition → Difficulty Ladder for opt-in Normal, Veteran and Apex tracks. Existing Normal campaign progress is unchanged.",
+    "Clear a Normal stage before its Veteran challenge, then clear Veteran before Apex. Each harder ladder progresses in order from stage 1.",
+    "Veteran enemies gain 35% Health and 20% Attack; Apex gains 80% Health and 50% Attack on top of existing encounter difficulty.",
+    "Review actual enemy stats, your formation and exact first-clear Bones and Prime before confirming. There is no entry cost.",
+    "First Veteran clears award 1.5× base Bones and Prime; Apex awards 2.5×. Replays give no rewards. No extra gear, DNA or Shards.",
+    "Ladder victories do not advance Normal or start Auto Journey. Defeats and the 120-round limit leave progress and currency unchanged.",
+    "Existing battle, assignment and Offline Journey protections apply. Changed reviews and duplicate results cannot partially apply or pay twice.",
+    "Existing saves remain compatible. Device and cloud saves retain separate Veteran and Apex progress without resetting your campaign."
   ],
-  "gameplay_manifest_sha256": "9839b909f2258a2594db4751c439da2d2ae57dc9219677d56fb227050449ac7b"
+  "gameplay_manifest_sha256": "2c7b351689a08090cfc988df41c49e902adbb1b9df07b7b3fa311ff74f18c5e6"
 }

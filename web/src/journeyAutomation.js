@@ -29,6 +29,7 @@ export function campaignJourneyDecision(wonStage,next,packPower,save,now,lootCou
 }
 /** Recheck after rewards, immediately before a delayed automatic battle starts. */
 export function reviewJourneyContinuation(save,finished,next,packPower,now,memberIds){
+ if(finished?.ladder)return stop('ladder','Difficulty Ladder fights never start Auto Journey.');
  if(!finished?.ended||!finished.victory||finished.autoNext!==next?.global||finished.index+1!==next?.global||save.stage!==next.global)return stop('changed','The Journey frontier changed. Start the next fight manually.');
  if(save.offlineJourney)return stop('offline','Resolve or cancel the prepared Offline Journey first.');
  if(JSON.stringify(memberIds)!==JSON.stringify(finished.units?.map(unit=>unit.id)))return stop('crew','The battle pack changed. Review it before starting another fight.');

@@ -63,7 +63,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
         <div className="pb-battle-identity">
           <div className="pb-battle-mark"><Swords size={23}/></div>
           <div>
-            <small>{combat.ancientRunId?"ANCIENT HUNT · NATURAL SPECIMEN":combat.dungeonRunId?`DUNGEON FLOOR ${combat.dungeonFloor+1}/5 · TIER ${encounter.tier}`:<>{biome?.name?.toUpperCase()||"WILDERNESS"} <span> / </span> TIER {encounter.tier} · LV {encounter.tierLevel}/1,000 · STAGE {encounter.global}/{encounters.length}</>}</small>
+            <small>{combat.ladder?combat.ladder.id.toUpperCase()+' DIFFICULTY LADDER · STAGE '+combat.ladder.stage:combat.ancientRunId?"ANCIENT HUNT · NATURAL SPECIMEN":combat.dungeonRunId?`DUNGEON FLOOR ${combat.dungeonFloor+1}/5 · TIER ${encounter.tier}`:<>{biome?.name?.toUpperCase()||"WILDERNESS"} <span> / </span> TIER {encounter.tier} · LV {encounter.tierLevel}/1,000 · STAGE {encounter.global}/{encounters.length}</>}</small>
             <h2 id="pb-battle-heading">{encounter.milestone.label.toUpperCase()} <span>· ROUND {displayRound}</span></h2>
           </div>
         </div>
@@ -153,7 +153,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
               : <>Your pack fell after {combat.turn} rounds. {encounter.enemy} had {money(combat.enemyHP)} health remaining.</>}</p>
             {result.heldCargo&&<p>{money(result.heldCargo.bones)} Bones · {result.heldCargo.fossils} fossil find</p>}{result.note&&<p>{result.note}</p>}
             {combat.autoStopReason&&<p role="status" className="journey-stop-reason">Auto Journey: {combat.autoStopReason}</p>}
-            <button className="pb-continue" onClick={onContinue}>{combat.ancientRunId?"RETURN TO ANCIENT HUNTS":combat.dungeonRunId?"RETURN TO DUNGEON":combat.operationId?"RETURN TO OPERATION":combat.primeTrialId||combat.primeFrontierId?"RETURN TO PRIME FORGE":combat.autoNext?"AUTO-ADVANCE STARTING…":combat.victory?"CONTINUE JOURNEY":"RETURN TO EXPEDITION"} <ChevronRight size={16}/></button>
+            <button className="pb-continue" onClick={onContinue}>{combat.ladder?"RETURN TO DIFFICULTY LADDER":combat.ancientRunId?"RETURN TO ANCIENT HUNTS":combat.dungeonRunId?"RETURN TO DUNGEON":combat.operationId?"RETURN TO OPERATION":combat.primeTrialId||combat.primeFrontierId?"RETURN TO PRIME FORGE":combat.autoNext?"AUTO-ADVANCE STARTING…":combat.victory?"CONTINUE JOURNEY":"RETURN TO EXPEDITION"} <ChevronRight size={16}/></button>
             {combat.autoNext&&<button className="pb-stop-auto" onClick={onStopAuto}>STOP AUTO-ADVANCE</button>}
           </>:<>
             <div className="pb-status-orb"><Swords size={26}/></div>

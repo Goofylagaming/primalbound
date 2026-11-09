@@ -66,7 +66,7 @@ export function createBattle(encounter,party,save){
    ...savedBehaviour(d),...(equipment.ancientRelic?{ancientRelic:equipment.ancientRelic}:{}),positionBonus:formationPositionBonus(role,position),skill:species?.skill||"",ability:species?.ability||"Basic Attack",hp:max,max,attack,prime:isPrimeActive(d),talentRegen:talents.regen||0,setBonus:equipmentSetBonuses(d.id,save.inventory)};
  });
  if(!units.length)throw Error("Battle requires at least one recruited dinosaur.");
- const baseDifficulty=bossDifficultyFor(encounter),trial=encounter?.primeTrial,frontier=encounter?.primeFrontier,challenge=trial||frontier||encounter.primeAscent||encounter.ancient;
+ const baseDifficulty=bossDifficultyFor(encounter),trial=encounter?.primeTrial,frontier=encounter?.primeFrontier,challenge=trial||frontier||encounter.primeAscent||encounter.ancient||encounter.difficultyChallenge;
  const difficulty=challenge?{...baseDifficulty,healthMultiplier:baseDifficulty.healthMultiplier*challenge.healthMultiplier,attackMultiplier:baseDifficulty.attackMultiplier*challenge.attackMultiplier}:baseDifficulty;
  const mechanic=challenge?.mechanic||bossMechanicFor(encounter);
  const enemyPower=Math.max(1,integer(encounter.power*difficulty.attackMultiplier));

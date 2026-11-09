@@ -8,7 +8,7 @@
     "First Veteran clears award 1.5× base Bones and Prime; Apex awards 2.5×. Replays give no rewards. No extra gear, DNA or Shards.",
     "Ladder victories do not advance Normal or start Auto Journey. Defeats and the 120-round limit leave progress and currency unchanged.",
     "Existing battle, assignment and Offline Journey protections apply. Changed reviews and duplicate results cannot partially apply or pay twice.",
-    "Existing saves remain compatible. Device and cloud saves retain separate Veteran and Apex progress without resetting your campaign."
+    "Existing saves stay compatible. Cloud saving blocks older tabs from removing ladder progress; explicit backup recovery remains available."
   ],
   "gameplay_manifest_sha256": "ff3d6bf61f0efb1371619a0dce6df94dfea36a4f7faf8b57085abf7caa8d3402"
 }

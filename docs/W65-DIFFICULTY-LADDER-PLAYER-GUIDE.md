@@ -34,4 +34,6 @@ Each ladder ends at stage 10,000. Completed stages remain available for no-rewar
 
 Ladder progress is a small optional version-1 record within existing Web save format 30, written on the first successful clear. Old saves remain valid and start with no Veteran/Apex clears. Device export/import, compact saves and cloud backups preserve the two progress counters. Invalid or unsupported ladder records are rejected rather than silently reset and re-rewarded. Battle attempts are not persisted: reloading during a fight abandons that attempt with no cost or reward.
 
+Ordinary cloud saving rejects a missing or regressed ladder record after a first clear, protecting it from older browser tabs. Reload the current game and cloud save before continuing. Deliberate cloud-history recovery remains available through the existing explicit, archived recovery flow; this is not an automatic merge of two campaigns.
+
 World/Desktop saves remain separate. This guide describes W65 only, not W66 or later milestones.

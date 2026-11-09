@@ -1,4 +1,4 @@
-name: W66 private local verification snapshot
+name: W66 private local verification dependencies
 on:
   push:
     branches: ['dev/w66-w70-local-verification']
@@ -9,20 +9,26 @@ jobs:
   snapshot:
     if: github.ref == 'refs/heads/dev/w66-w70-local-verification'
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Archive tracked game source only, without Git credentials
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install exact lockfile dependencies for offline verification
         run: |
+          cd web && npm ci --no-audit --no-fund
+          cd ../server && npm ci --no-audit --no-fund
+          cd ..
+          npm install --prefix .local-browser playwright@1.56.1 --no-audit --no-fund
           mkdir -p private-snapshot
-          git rev-parse HEAD > private-snapshot/source-commit.txt
-          git archive --format=tar.gz --output=private-snapshot/source.tar.gz HEAD
-          sha256sum private-snapshot/source.tar.gz > private-snapshot/source.sha256
+          tar -czf private-snapshot/dependencies.tar.gz web/node_modules server/node_modules .local-browser/node_modules
+          sha256sum private-snapshot/dependencies.tar.gz > private-snapshot/dependencies.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: w66-private-local-source
+          name: w66-private-test-dependencies
           path: private-snapshot/
           retention-days: 1
-# Private repository artifact only. No deployments, secrets, player saves or public releases.
+# Private dependencies only, no credentials, deployment, player data or public release.

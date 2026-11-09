@@ -1,14 +1,12 @@
 {
-  "title": "Buildcraft Foundations — W61.1",
+  "title": "Buildcraft Comparisons — W61.2",
   "notes": [
-    "Activate a saved equipment build together with its battle crew and Frontline, Centre and Rear order after one review.",
-    "Keep applying equipment only when you do not want to switch your current party or formation.",
-    "Compare before-and-after formation, equipment, gear stats and set effects before confirming a combined switch.",
-    "Missing gear, outside owners, retired companions and active battles block activation without a partial change.",
-    "Prepared Offline Journeys and affected Sanctuary, expedition, dungeon, Ancient Hunt or Rift crews are protected from loadout changes.",
-    "Loadout confirmation now reports the result actually committed, including a battle or equipment change that happened during confirmation.",
-    "Saved-build selectors have readable dark styling and larger text on mobile browsers.",
-    "Existing equipment presets work without recreation. No currency is spent; talents, abilities and Auto Journey rules stay unchanged."
+    "Review gear + battle party now compares your current combat build with the saved build before you confirm a switch.",
+    "See starting Attack and Health before and after, with signed changes calculated by the existing campaign battle engine.",
+    "Compare team and formation effects, then expand each side to inspect companions, abilities, behaviours and active equipment-set bonuses.",
+    "The comparison distinguishes starting stats from conditional combat effects; it is not a win prediction or a preview of frozen Rift and expedition crews.",
+    "The comparison is read-only and loads only when reviewing a combined switch. A failed comparison download leaves the existing gear review and cancellation controls usable.",
+    "Existing saved builds, gear-only applying, assignment protection and saves are preserved. No combat balance, currency costs or save-format changes are introduced."
   ],
-  "gameplay_manifest_sha256": "ec5b568c8a576a5a5986f9e0bbb87d8db4fdf34d01c4f908e53f1197777873d9"
+  "gameplay_manifest_sha256": null
 }

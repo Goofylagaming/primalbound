@@ -1,12 +1,62 @@
 # Primalbound Web — Complete Player Guide
 
-**Latest verified Web Preview: W65 — Difficulty Ladder**, successfully LIVE on **9 November 2026, 20:38 AEST** (10:38 UTC), commit [`c4a89d4a`](https://github.com/Goofylagaming/primalbound/blob/c4a89d4a28fec23e1686b035491414f6b0655f77/web/update-notes.json). Render's successful production build passed **1,458 Web tests (zero failures; zero skipped)**, generated `dist/build-manifest.json`, passed the unchanged startup bundle budget and attached **eight reviewed gameplay notes** to manifest SHA-256 `ff3d6bf61f0efb1371619a0dce6df94dfea36a4f7faf8b57085abf7caa8d3402`. W65 adds opt-in, sequential Veteran and Apex challenge tracks to Expedition → Difficulty Ladder without changing the existing Normal campaign.
+**Latest verified Web Preview: W70 — Legacy, Mastery & Bloodlines (W66–W70 in one release)**, successfully LIVE on **10 November 2026, 08:27 AEST** (9 November 2026, 22:27 UTC), commit [`5ebfccaa`](https://github.com/Goofylagaming/primalbound/blob/5ebfccaaad8d0751e16c1d1b61d1664836732999/web/update-notes.json). The exact deployed production build passed **1,587 Web tests (zero failures; zero skipped)**, met the startup bundle budget, generated its build manifest and attached **14 reviewed gameplay notes** bound to gameplay manifest SHA-256 `eebdbfbd252ad046be6a3152bd4dd893212a1a74137bb0687b230e73e69d47ee`. W66–W70 features shipped together in this one verified W70 release, not as five independent LIVE releases.
+
+**Save safety through W70:** Web save format is now **32**, upgrading existing Web saves without resetting progress. Existing campaign/ladder stages, saved creatures, egg deadlines, missions, accounts and currency remain compatible; previously recorded/claimed progression, purchased habitats and individual genomes receive cloud safeguards against inadvertent regression. Older version instructions below describe their own historical save formats (including W65 format 30); they do **not** mean that W70 reverted to format 30. Web device/account saves remain separate from World/Desktop schema-330 saves; do not import one game's save into the other.
+
+---
+
+## W70 — Legacy, Mastery & Bloodlines (bundled W66–W70, verified LIVE)
+
+**Where to begin:** Open **Expedition Journal → Legacy & Collections** for the new account-wide milestone board and searchable species collection. The release adds five connected Web systems below. These are **Primalbound Web** systems; World/Desktop has not received an equivalent new Windows release.
+
+### 1. Legacy points and permanent milestone rewards (W66 scope)
+
+The new **Legacy & Collections** board shows 15 permanent milestones grouped around legacy achievements, species mastery, habitat stewardship, generations and collection progress. Open a milestone to read its exact target and claim status. Complete the requirement, then **claim its reward**. An earned milestone pays at most once per save; simply opening, searching or planning cannot grant repeat currency. The collection counts **distinct owned species**, not duplicate copies of a species; the six playable hybrids have their own collection target.
+
+Up to **15 Legacy points** can be earned from the new progression and invested into capped **Attack**, **Health** or **Nursery Knowledge** tracks. Read the available-point count and effect preview before choosing a track and confirming. **Respec is free**: use it to redistribute already earned points, not to mint additional points or duplicate milestone rewards. Legacy and mastery bonuses feed the real combat calculations without rewriting each dinosaur's saved base stats or equipment.
+
+### 2. Species mastery branches (W67 scope)
+
+Open the species mastery controls for an owned eligible species. Mastery is **shared by all individual companions of that species**, rather than allocated independently per creature. Recorded eligible wins grant ranks at **10, 25, 50, 100 and 250**. Each rank grants one spendable point, up to five points earned per species.
+
+Review the **nine nodes** across the **Predator**, **Warden** and **Adaptation** branches, and spend only available points on the intended nodes. The game shows node limits and current effects; do not assume every branch can be fully completed at once. A mastery respec keeps recorded species wins/ranks and allows a different allocation. Hybrids are not regular species-mastery progress. Existing campaign wins/progress are not reset merely by opening this screen.
+
+### 3. Habitat care and new egg incubation (W68 scope)
+
+Open **Sanctuary → Habitats** to review **Forest, Wetlands, Plains, Desert and Alpine** care. Each habitat can receive up to **three paid care levels**. Inspect the exact **Bones and Stone** quote, eligible occupants and projected effect before confirming an upgrade; viewing it is free. Changes in the save, available balance, assignments or a conflicting activity can invalidate a previous review.
+
+Assign **three eligible, currently available reserve companions** to a cared-for habitat to activate its new-egg incubation benefit. Reserve status matters: active, away, retired or otherwise committed crew do not qualify as available residents. The reduction applies **only when a new egg is created** and the eligibility conditions are met. It does not shorten the completion timestamp of an egg that already exists, reset an assignment or change a stored breeding result. The existing cosmetic habitat decoration and resident rules still apply.
+
+### 4. Recessive genetics and family planning (W69 scope)
+
+Open an individual companion's sequencing tools in the **Hatchery/Genetics** workflow once it has at least **25% Growth**. **Sequencing is free** and records a stable per-companion genotype for **Keen Instinct** and **Deep Vitality**; it is not a paid random reroll. A founder may be dominant or a carrier. The same saved individual retains its alleles when the game or page reloads.
+
+Before breeding, inspect the parents' dominant/carrier/expressed forecast. Two inherited recessive copies produce an **expressed** trait: **Keen Instinct +2% innate Attack** or **Deep Vitality +3% innate Health**. One copy means the offspring is a **carrier**, not an expressed bonus. The preview is an actual inheritance probability, **not** a guarantee. Unsequenced parents must not be treated as confirmed carriers.
+
+Use the breeding adviser to compare eligible partners for a chosen **offspring species**, **gene target/copies** and optional **recessive trait**. The adviser ranks potential matches and displays the current breeding requirements without creating an egg or charging resources. Commit a real Hatchery breeding review only after checking parent eligibility, cost, incubation time and expected outcomes. The child's genotype is fixed when the egg is created: hatching, reloading, moving the egg or opening a new preview cannot reroll it. Pre-existing standard genes and mutation inheritance remain part of the result.
+
+### 5. Collection milestones and protected claims (W70 scope)
+
+Use **Legacy & Collections** to filter the species collection, locate gaps, and see which milestone claims are ready. The board includes progression for distinct species ownership, recorded Hatchery generations and hatches, decorated habitats, mastery ranks and other earned activities. A target that is only displayed as ready does not pay until it is explicitly claimed. Claim receipts are persisted to prevent repeat claims or rewards from duplicate/stale confirmations.
+
+Reviewed investments and habitat purchases revalidate the latest save state before spending. They are blocked during conflicting active battles, affected crew assignments or a prepared Offline Journey; resolving those activities is safer than trying to bypass a disabled action. Read the reason shown and retry with a fresh review if your state changed. No action here silently equips new gear, converts World files or pays for random-chance purchases.
+
+### W70 save and cloud compatibility
+
+The verified W70 package uses **Web save format 32**. Existing older Web saves are upgraded in place under the normal compatibility/recovery rules; old account progress, existing eggs and their timestamps are preserved. Newly recorded individual genomes, paid habitat levels, milestone claims and related progress persist through Web save export/import and supported cloud backups. Ordinary cloud saving is designed to reject older-tab changes that would erase earned new progress. Keep a current backup before importing, avoid playing simultaneously in stale tabs, and use the explicit recovery tools rather than overwriting a newer campaign.
+
+**Release identity:** W66, W67, W68, W69 and W70 here are feature-scope names inside **one** LIVE W70 release at `5ebfccaaad8d0751e16c1d1b61d1664836732999`; no separate W66–W69 deploys or World releases are implied. The 14 official patch notes are preserved verbatim in the release archive, alongside older milestones.
+
+---
+
+**Previously verified Web Preview: W65 — Difficulty Ladder**, successfully LIVE on **9 November 2026, 20:38 AEST** (10:38 UTC), commit [`c4a89d4a`](https://github.com/Goofylagaming/primalbound/blob/c4a89d4a28fec23e1686b035491414f6b0655f77/web/update-notes.json). Render's successful production build passed **1,458 Web tests (zero failures; zero skipped)**, generated `dist/build-manifest.json`, passed the unchanged startup bundle budget and attached **eight reviewed gameplay notes** to manifest SHA-256 `ff3d6bf61f0efb1371619a0dce6df94dfea36a4f7faf8b57085abf7caa8d3402`. W65 adds opt-in, sequential Veteran and Apex challenge tracks to Expedition → Difficulty Ladder without changing the existing Normal campaign.
 
 **Previously verified: W64 — Gear Forge**, LIVE 9 November 2026 at 19:23 AEST, commit [`7cd7f1d5`](https://github.com/Goofylagaming/primalbound/blob/7cd7f1d52d1a452d889d6925d3f1b5e3c38e431e/web/update-notes.json), 1,373 Web tests, seven ordered notes, gameplay manifest `9839b909f2258a2594db4751c439da2d2ae57dc9219677d56fb227050449ac7b`. Its detailed upgrading, duplicate, slot reforging and salvage instructions remain below.
 
 **Earlier verified:** W62 Automation 2.0 + W63.1 Boss Tactics shipped **together** (not two separate LIVE releases), commit [`ab01ecd3`](https://github.com/Goofylagaming/primalbound/blob/ab01ecd3aab3c87639fb54c2231e4be7e0e903b2/web/update-notes.json), LIVE 9 November 2026 at 18:19 AEST; 1,283 Web tests and eight reviewed notes matched manifest `cb4ab4c65022e482507adac79212272fe82c67ca350ad26576642c1a1444f71d`. Earlier W27.1–W61.2 instructions and the full historical release archive are preserved.
 
-**Save safety:** Web save format stays **30** through W65. The optional version-1 Veteran/Apex progress record is saved on first ladder completion; old saves are compatible. Ordinary cloud saving blocks outdated tabs from silently discarding earned ladder progress; explicit archived-history recovery remains available. Web device/account and World/Desktop schema-330 saves are **different and never interchangeable**. Export a recovery copy before imports.
+**Historical W65 save safety:** Web save format stayed **30** through W65. The optional version-1 Veteran/Apex progress record is saved on first ladder completion; old saves are compatible. Ordinary cloud saving blocks outdated tabs from silently discarding earned ladder progress; explicit archived-history recovery remains available. Web device/account and World/Desktop schema-330 saves are **different and never interchangeable**. Export a recovery copy before imports.
 
 ---
 
@@ -48,7 +98,7 @@ Ladder progress is a small optional version-1 record within existing Web save fo
 
 Ordinary cloud saving rejects a missing or regressed ladder record after a first clear, protecting it from older browser tabs. Reload the current game and cloud save before continuing. Deliberate cloud-history recovery remains available through the existing explicit, archived recovery flow; this is not an automatic merge of two campaigns.
 
-World/Desktop saves remain separate. This guide describes W65 only, not W66 or later milestones.
+World/Desktop saves remain separate. This W65 chapter describes the W65 ladder only; W70's separately verified features and format-32 compatibility are documented above.
 ---
 
 ## W64 — Gear Forge (verified LIVE)

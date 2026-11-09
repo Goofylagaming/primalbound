@@ -1,0 +1,57 @@
+name: Primalbound W65 Difficulty Ladder Acceptance
+on:
+  push:
+    branches: ['feature/web-w65-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact reviewed gameplay assets and ladder regressions
+        run: |
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/tested-commit.txt
+          cd web
+          npm install --no-audit --no-fund
+          node --test tests/difficultyLadder.test.mjs tests/campaignBattleOutcome.test.mjs > ../evidence/ladder-tests.log 2>&1 || { cat ../evidence/ladder-tests.log; exit 1; }
+          npx vite build > ../evidence/build.log 2>&1 || { tail -80 ../evidence/build.log; exit 1; }
+          sha256sum dist/build-manifest.json > ../evidence/manifest.sha256
+          cp update-notes.json ../evidence/committed-notes.json
+          node scripts/bundle-budget.mjs
+          node scripts/release-info.mjs
+      - name: Install isolated desktop and mobile browsers
+        run: |
+          npm install --prefix "$RUNNER_TEMP/w65-browser" playwright@1.56.1 --no-audit --no-fund
+          "$RUNNER_TEMP/w65-browser/node_modules/.bin/playwright" install --with-deps chromium webkit > evidence/browser-install.log 2>&1 || { tail -60 evidence/browser-install.log; exit 1; }
+      - name: Existing equipment, build, Journey, boss and Forge acceptance
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/w65-browser/node_modules/playwright/index.mjs
+        run: |
+          cd web
+          node scripts/w61-browser-acceptance.mjs
+          node scripts/w61-2-browser-acceptance.mjs
+          node scripts/w62-browser-acceptance.mjs
+          node scripts/w64-browser-acceptance.mjs
+      - name: Ladder gates, previews, rewards, replay, defeat and persistence
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/w65-browser/node_modules/playwright/index.mjs
+        run: cd web && node scripts/w65-browser-acceptance.mjs
+      - name: Preserve private evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: w65-acceptance-${{ github.sha }}
+          path: evidence/
+          retention-days: 1
+          if-no-files-found: error
+# Read-only verification. No stamping, account writes, deployment or publication.
+# Full unmodified production Web build and cloud tests run in development validation.

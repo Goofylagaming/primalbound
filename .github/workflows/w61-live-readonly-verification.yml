@@ -1,4 +1,4 @@
-name: W61 Live Read-Only Verification
+name: Primalbound Live Read-Only Verification
 on:
   push:
     branches:
@@ -14,14 +14,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verify W61.2 public release and current comparison assets
+      - name: Verify W62 and W63.1 public release and current assets
         run: |
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
           import {createHash} from 'node:crypto';
           import {setTimeout as delay} from 'node:timers/promises';
-          const expected='d4d394c034014a2a88114208ab40114299065cc8';
-          const fingerprint='1930071fd3f7ace18ed76f78fc29e81d803525fd3b3316dce9dd279f699d540f';
+          const expected='ab01ecd3aab3c87639fb54c2231e4be7e0e903b2';
+          const fingerprint='cb4ab4c65022e482507adac79212272fe82c67ca350ad26576642c1a1444f71d';
           const bases=['https://primalbound-web-preview.onrender.com','https://primalbound-cloud-preview.onrender.com','https://primalboundgame.com/web'];
           async function get(url){
             const r=await fetch(url,{signal:AbortSignal.timeout(20000),headers:{'Cache-Control':'no-cache'}});
@@ -29,14 +29,15 @@ jobs:
             return {text:await r.text(),type:r.headers.get('content-type')||''};
           }
           async function check(base){
-            const suffix='?verify=w61-2-'+Date.now();
+            const suffix='?verify=w62-w63-'+Date.now();
             const info=JSON.parse((await get(base+'/release-info.json'+suffix)).text);
             assert.equal(info.version,expected,'Build not yet current at '+base+': '+info.version);
-            assert.equal(info.title,'Buildcraft Comparisons — W61.2');
-            assert.equal(info.notes.length,6);assert.equal(info.manifest_sha256,fingerprint);
+            assert.equal(info.title,'W62 Automation 2.0 + W63.1 Boss Tactics');
+            assert.equal(info.notes.length,8);assert.equal(info.manifest_sha256,fingerprint);
+            assert.equal(info.notes_commit,'772a345d973229afa1ea590fb58de39c6d0f479a');
             const manifest=await get(base+'/build-manifest.json'+suffix);
             assert.equal(createHash('sha256').update(manifest.text).digest('hex'),fingerprint,'Manifest bytes differ at '+base);
-            const entries=JSON.parse(manifest.text),keys=['index.html','src/EquipmentPage.jsx','src/equipmentBuildComparison.js'];
+            const entries=JSON.parse(manifest.text),keys=['index.html','src/WorldExpeditionPage.jsx','src/campaignBattleController.js','src/offlineJourney.js','src/BattlePresentation.jsx'];
             const paths=new Set();
             for(const key of keys){const record=entries[key];assert.ok(record?.file,'Missing manifest entry '+key);paths.add(record.file);for(const css of record.css||[])paths.add(css);}
             const html=(await get(base+'/'+suffix)).text;assert.ok(html.includes(entries['index.html'].file),'HTML entrypoint does not match its manifest');
@@ -50,14 +51,14 @@ jobs:
             return {base,ok:true,version:info.version,title:info.title,notes:info.notes.length,notesCommit:info.notes_commit,manifest:info.manifest_sha256,assets};
           }
           const pending=new Set(bases),verified=[];let lastErrors=[];
-          for(let attempt=1;attempt<=16&&pending.size;attempt++){
+          for(let attempt=1;attempt<=24&&pending.size;attempt++){
             lastErrors=[];
             for(const base of [...pending]){try{verified.push(await check(base));pending.delete(base);}catch(error){lastErrors.push({base,error:String(error)});}}
             console.log(JSON.stringify({attempt,pending:[...pending],errors:lastErrors}));
-            if(pending.size&&attempt<16)await delay(15000);
+            if(pending.size&&attempt<24)await delay(15000);
           }
           console.log(JSON.stringify({checkedAt:new Date().toISOString(),readOnly:true,verified,lastErrors},null,2));
           assert.equal(pending.size,0,'Public release verification did not finish successfully');
           JS
-# Isolated, bounded GET-only verification. No publishing, account writes,
-# credentials, live service configuration, restart or deployment mutation.
+# Isolated bounded GET-only checks. No accounts, player writes, publishing,
+# deployment, configuration edits or manual duplicate announcements.

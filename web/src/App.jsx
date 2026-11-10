@@ -21,6 +21,7 @@ import {bossDifficultyFor} from "./encounterMilestones.js";
 import "./expeditionTiers.css";
 import {loadDeviceSave,safeLocalStorage} from "./deviceSaveRecovery.js";
 
+const CommunityPage=lazy(()=>import("./CommunityPage.jsx"));
 const AncientRiftPage=lazy(()=>import("./AncientRiftPage.jsx"));
 const ExpeditionProfile=lazy(()=>import("./ExpeditionProfile.jsx"));
 const OutpostOverview=lazy(()=>import("./OutpostOverview.jsx"));
@@ -77,7 +78,7 @@ export default function App(){
  const cloud=useCloudAccount(save,setSave,SAVE_KEY,deviceSaveRecovery);
  const dungeonSaveRef=useRef(save);
  useEffect(()=>{dungeonSaveRef.current=save;},[save]);
- const [tab,setTab]=useState("overview");
+ const [tab,setTab]=useState(()=>/^#community-profile=[A-Za-z0-9_-]{24}$/.test(window.location.hash)?"community":"overview");
  const [trainingStage,setTrainingStage]=useState(Math.min(encounters.length,save.stage));
  const [trainingTrialId,setTrainingTrialId]=useState(null);
  const [trainingDungeonId,setTrainingDungeonId]=useState(null);
@@ -540,6 +541,7 @@ export default function App(){
 
    <ActivityBoundary key={tab} label={tab==="training"?"Training Grounds":tab==="roster"?"Sanctuary":tab==="equipment"?"Armoury":tab==="camp"?"Homestead":tab==="journal"?"Expedition Journal":tab==="contracts"?"Field Contracts":tab==="operations"?"Expedition Operations":tab} onHome={()=>changeTab("overview")} onExport={exportSave}>
    {tab==="rift"&&<AncientRiftPage save={save} now={tick} blocked={Boolean(combat)||battlePreparing} onAction={manageRift}/>}
+   {tab==="community"&&<CommunityPage cloud={cloud}/> }
    {tab==="profile"&&<ExpeditionProfile save={save} blocked={Boolean(combat)||battlePreparing} onApplyFormation={applyPackShare}/> }
    {tab==="overview"&&<OutpostOverview save={save} now={tick} cloud={cloud} party={party} packPower={packPower} onNavigate={changeTab} onContinue={()=>{chooseStage(Math.min(encounters.length,save.stage));changeTab("world");}} onCollect={claimIdle} onRecover={recoverEnergy} onClaimMission={claimMission} onClaimLogin={claimDailyLogin}/>}
    {tab==="resources"&&<ResourceGuidePage save={save} now={tick} selectedId={resourceView} onSelect={setResourceView} onNavigate={changeTab}/>}

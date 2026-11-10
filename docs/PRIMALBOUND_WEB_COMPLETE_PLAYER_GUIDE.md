@@ -1,6 +1,6 @@
 # Primalbound Web — Complete Player Guide
 
-**Latest verified Primalbound Web: W80 — Discoveries, Relic Hunts & Community Foundations (W73–W80 and shared dungeon/Lodge code in one LIVE release).** Render LIVE **10 November 2026, 22:40 AEST** (12:40 UTC), at [exact deployed commit f47a466e](https://github.com/Goofylagaming/primalbound/blob/f47a466e94d2916dcd53d7c03e98829e923980cb/web/update-notes.json). The production Render build completed and attached **27 reviewed player notes** to the gameplay asset manifest SHA-256 `33644798351d93e0f5348a93961910bfe92972714e5e87c2cf074517acb3ab98`. The verified release candidate also passed **1,714 Web tests, 164 server tests, eight PostgreSQL cases and 178 native-browser cases**. W73–W80 are *features bundled in this one deployment*, not eight separate independently LIVE releases. [Patch-note archive](https://primalboundgame.com/patch-notes/web/).
+**Latest verified Web Preview: W80 — Discoveries, Relic Hunts & Community Foundations (W73–W80 and shared dungeon/Lodge code in one LIVE release).** Render LIVE **10 November 2026, 22:40 AEST** (12:40 UTC), at [exact deployed commit f47a466e](https://github.com/Goofylagaming/primalbound/blob/f47a466e94d2916dcd53d7c03e98829e923980cb/web/update-notes.json). The production Render build completed and attached **27 reviewed player notes** to the gameplay asset manifest SHA-256 `33644798351d93e0f5348a93961910bfe92972714e5e87c2cf074517acb3ab98`. The verified release candidate also passed **1,714 Web tests, 164 server tests, eight PostgreSQL cases and 178 native-browser cases**. W73–W80 are *features bundled in this one deployment*, not eight separate independently LIVE releases. [Patch-note archive](https://primalboundgame.com/patch-notes/web/).
 
 **Availability is not the same as shipped code:** **W73 discoveries and W74 relic hunts are playable** in the combined cloud Web game. **W75 Season Zero is implemented but unscheduled and cannot be joined until explicitly launched. W76–W80 Community, shared dungeons and Clan Lodge are disabled pending deliberate owner activation and configured moderators**. Do not promise public multiplayer, a live season, cash prizes, premium purchases or Web↔World save migration.
 
@@ -8,7 +8,7 @@
 
 ---
 
-## W73–W75 — Discoveries, Relic Hunts & Season Zero (verified W80 Web release)
+## Newer Web Preview features: W73–W75 — Discoveries, Relic Hunts & Season Zero (verified W80 Web release)
 
 ### W73 — Find, review and complete regional discoveries
 
@@ -42,7 +42,7 @@ A single **28-day** pilot exists but **has no scheduled start**. Until an operat
 
 Eligible earned tiers remain claimable after closing. There is **no progression reset**, generic season rotation, ranked cash economy or automatic enrollment. Season Zero's implementation should not be confused with an announced start.
 
-## W76–W80 — Community Foundations (shipped but DISABLED)
+## Newer Web Preview features: W76–W80 — Community Foundations (shipped but DISABLED)
 
 **Do not attempt these as live player features yet.** Owner activation and moderator configuration are still pending. The following is an *instructional preview of implemented behaviour*, not a statement that the Community interface, co-op or dungeon is available publicly.
 
@@ -68,7 +68,7 @@ Weekly boundaries are **Monday 00:00 UTC**. Server-verified assignments award 10
 
 After Community is enabled, an explorer with a **Public profile** may explicitly review and share up to **five cards per UTC day**: companions, saved builds, collected relics or verified co-op achievements. Cloud-sourced solo-save achievements are labelled separately from server-earned honours. Authors can delete posts; signed-in people may block or privately report content. Reports do not automatically take it down. Only configured moderators may hide, restore or dismiss reports and inspect an audit history. This implementation does **not** include private messaging, open chat, user-uploaded images or a marketplace.
 
-## Shared Dungeons & Clan Lodge — CODE SHIPPED, ACCESS DISABLED
+## Newer Web Preview features: Shared Dungeons & Clan Lodge — CODE SHIPPED, ACCESS DISABLED
 
 Once Community is explicitly enabled, the separate server-owned cooperative loop is under **Community → Shared Dungeons & Lodge**. Register a named creature from the latest cloud account save, but its dungeon experience, gear and strength come from **server-side co-op records**, not imported editable solo stats. Changing the registered creature does not wipe earned co-op experience or alter a solo-save revision.
 

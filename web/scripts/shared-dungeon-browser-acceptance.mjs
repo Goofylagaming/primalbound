@@ -44,5 +44,22 @@ for(const [label,engine,viewport] of cases){
    await tab(a,'Shared Dungeon');await a.getByRole('region',{name:'Shared dungeon party',exact:true}).scrollIntoViewIfNeeded();await a.screenshot({path:new URL(label+'-shared-dungeon.png',out).pathname,fullPage:false});await tab(a,'Lodge & Workshop');await a.screenshot({path:new URL(label+'-shared-lodge.png',out).pathname,fullPage:false});
    for(const actor of [alice,bob]){const saved=(await f.pool.query('SELECT save_data,revision,updated_at FROM pb_saves WHERE user_id=$1',[actor.user.id])).rows[0];assert.deepEqual(saved.save_data,actor.save);assert.equal(saved.revision,1);}assert.deepEqual(errors,[]);
   });
+  await check('retired-default-and-changed-session-review',async()=>{
+   const third=await f.createUser('RetiredStarter'+label.replace('-',''));
+   third.save.dinos.find(d=>d.id==='rex').retired=true;
+   await f.pool.query('UPDATE pb_saves SET save_data=$3,revision=revision+1,updated_at=now() WHERE user_id=$1 AND revision=$2 RETURNING revision,updated_at',[third.user.id,1,JSON.stringify(third.save)]);
+   const c=current=await pageFor(third);await tab(c,'My Expedition Companion');
+   const expected=(await api(third)).choices[0].id;assert.notEqual(expected,'rex');assert.equal(await c.getByLabel('Dungeon companion',{exact:true}).inputValue(),expected);
+   await c.getByRole('button',{name:'Review companion registration',exact:true}).click();await confirm(c);assert.equal((await api(third)).explorer.companion.id,expected);
+   await c.getByRole('button',{name:'Review companion registration',exact:true}).click();
+   const beforeAlice=(await api(alice)).explorer,beforeThird=(await api(third)).explorer;
+   await c.context().addCookies([alice.cookie]);
+   await c.getByRole('region',{name:'Shared co-op action review',exact:true}).getByRole('button',{name:'Confirm shared co-op action',exact:true}).click();
+   await c.locator('.shared-dungeon').getByRole('alert').filter({hasText:/account changed/i}).waitFor();
+   assert.deepEqual((await api(alice)).explorer,beforeAlice);assert.deepEqual((await api(third)).explorer,beforeThird);
+   await c.context().addCookies([third.cookie]);await c.reload({waitUntil:'domcontentloaded'});await c.getByRole('button',{name:'Close account panel',exact:true}).click();await navigate(c);await tab(c,'My Expedition Companion');
+   await c.getByRole('button',{name:'Review companion registration',exact:true}).click();await confirm(c);
+   assert.equal((await api(third)).explorer.revision,beforeThird.revision+1);assert.deepEqual(errors,[]);
+  });
  }finally{for(const c of contexts)await c.close();await browser.close();await f.close();fs.writeFileSync(new URL('shared-dungeon-browser-results.json',out),JSON.stringify({engine:local?'system Chromium only':'Chromium and WebKit',results},null,2));}
 }

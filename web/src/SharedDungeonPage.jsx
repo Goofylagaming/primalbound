@@ -2,7 +2,8 @@ import React,{useEffect,useRef,useState} from 'react';
 import {communityRead,communityWrite,communityRequest} from './communityClient.js';
 import './sharedDungeon.css';
 const itemText=(items,catalog)=>Object.entries(items).map(([key,n])=>`${n} ${catalog[key]||key}`).join(' · ');
-export default function SharedDungeonPage({account}){
+export default function SharedDungeonPage({account}){return <SharedDungeonContent key={account} account={account}/>;}
+function SharedDungeonContent({account}){
  const [data,setData]=useState(null),[error,setError]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[review,setReview]=useState(null),[tab,setTab]=useState('dungeon'),[companion,setCompanion]=useState('rex'),[route,setRoute]=useState('safe'),[behaviour,setBehaviour]=useState('balanced'),[rations,setRations]=useState(0),[tonic,setTonic]=useState(0),[item,setItem]=useState('ironroot'),[quantity,setQuantity]=useState(1);
  const alive=useRef(true),lock=useRef(false),epoch=useRef(0),accountRef=useRef(account),reviewRef=useRef(null),dataRef=useRef(null);accountRef.current=account;
  async function refresh(resolve=true){
@@ -26,6 +27,7 @@ export default function SharedDungeonPage({account}){
   finally{lock.current=false;if(alive.current&&who===accountRef.current){setBusy(false);await refresh(false);}}
  }
  if(!data)return <p role="status">Reading your server-owned dungeon and lodge records…{error}</p>;
+ const selectedCompanion=data.choices.some(c=>c.id===companion)?companion:(data.choices[0]?.id||'');
  const {explorer:e,pack:p,run:r,items}=data,mine=r?.party.find(x=>x.me),active=r?.status==='active',lobby=r?.status==='lobby',live=active||lobby;
  const act=(title,action,payload,details)=>()=>plan(title,action,payload,details);
  const transfer=direction=>plan(direction==='deposit'?'Donate to the clan vault':'Withdraw from the clan vault','lodge.transfer',{revision:p.revision,explorerRevision:e.revision,item,quantity,direction},`${quantity} ${items[item]}. ${direction==='deposit'?'Donation becomes clan property and is not refunded when leaving.':'Owner or appointed quartermaster required for materials; members may take four common supplies per UTC day.'} Solo items are not transferred.`);
@@ -34,8 +36,8 @@ export default function SharedDungeonPage({account}){
   <nav aria-label="Lodge sections">{[['dungeon','Shared Dungeon'],['explorer','My Expedition Companion'],['vault','Treasury & Vault'],['lodge','Lodge & Workshop']].map(([id,label])=><button type="button" key={id} disabled={busy} aria-pressed={tab===id} onClick={()=>{setTab(id);setReview(null);}}>{label}</button>)}</nav>
   {message&&<p role="status" className="cm-message">{message}</p>}{error&&<p role="alert" className="cm-error">{error}</p>}
   {tab==='explorer'&&<section aria-label="Expedition companion"><h4>Your named companion, verified co-op progression</h4><p>{e.companion?`${e.companion.name} · ${e.companion.species}`:'Register a companion from your latest cloud save.'}</p><p>Co-op level {e.level} · {e.xp} experience · {e.maxHp} Health · {e.attack} Attack. Solo statistics and imported items do not determine these values.</p><p>Verified personal bag: {itemText(e.items,items)}.</p><p>Equipment: {e.gear.charm?'Fang Charm':'No charm'} · {e.gear.armour?'Hide Wrap':'No armour'}. Progression and equipment stay with your account when changing companions or leaving a pack.</p>
-   <label>Owned cloud companion<select aria-label="Dungeon companion" value={companion} onChange={event=>setCompanion(event.target.value)}>{data.choices.map(c=><option key={c.id} value={c.id}>{c.name} · {c.species}</option>)}</select></label>
-   <button type="button" disabled={busy||live||!data.choices.length} onClick={act('Register expedition companion','lodge.companion',{revision:e.revision,sourceId:companion},'Registers identity and species only. Keeps server-earned experience and equipment; does not import solo power or spend anything.')}>Review companion registration</button>
+   <label>Owned cloud companion<select aria-label="Dungeon companion" value={selectedCompanion} onChange={event=>setCompanion(event.target.value)}>{data.choices.map(c=><option key={c.id} value={c.id}>{c.name} · {c.species}</option>)}</select></label>
+   <button type="button" disabled={busy||live||!data.choices.length} onClick={act('Register expedition companion','lodge.companion',{revision:e.revision,sourceId:selectedCompanion},'Registers identity and species only. Keeps server-earned experience and equipment; does not import solo power or spend anything.')}>Review companion registration</button>
    {!data.choices.length&&<p>Save your owned companions to your Primalbound cloud account first.</p>}
   </section>}
   {tab==='dungeon'&&<section aria-label="Shared dungeon party"><h4>Ironroot Depths</h4><p>Two or three clan members, one shared three-room dungeon. Every 15-second server round resolves all committed companions. Approved automatic orders continue when a member disconnects; reopening catches up elapsed rounds.</p>

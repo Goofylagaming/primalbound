@@ -1,0 +1,84 @@
+name: W73-W75 exact-head acceptance
+on:
+  push:
+    branches: ['feature/web-w73-w75-exploration']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: w73-w75-acceptance-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser-and-manifest:
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+      options: --ipc=host
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify committed source, notes and unchanged budgets
+        run: |
+          mkdir -p evidence
+          test "$(pwd -P)" = "$(realpath "$GITHUB_WORKSPACE")"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse --show-toplevel)" = "$GITHUB_WORKSPACE"
+          git rev-parse HEAD > evidence/tested-commit.txt
+          git diff --check
+          cd web
+          npm ci --no-audit --no-fund
+          node --test tests/exploration.test.mjs tests/discoveryCombat.test.mjs tests/weeklyCatalogParity.test.mjs > ../evidence/focused-tests.log 2>&1 || { cat ../evidence/focused-tests.log; exit 1; }
+          npx vite build > ../evidence/build.log 2>&1 || { tail -80 ../evidence/build.log; exit 1; }
+          node scripts/bundle-budget.mjs | tee ../evidence/bundle-budget.log
+          node scripts/release-info.mjs
+          cp update-notes.json ../evidence/reviewed-notes.json
+          cp dist/release-info.json ../evidence/release-info.json
+          sha256sum dist/build-manifest.json > ../evidence/manifest.sha256
+      - name: Install the package matching the pinned native browsers
+        run: npm install --prefix "$RUNNER_TEMP/w71-browser" playwright@1.56.1 --no-audit --no-fund
+      - name: Discoveries, relic claims and season acceptance
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/w71-browser/node_modules/playwright/index.mjs
+        run: cd web && node scripts/w73-w75-browser-acceptance.mjs
+      - name: New itinerary and biome acceptance
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/w71-browser/node_modules/playwright/index.mjs
+        run: |
+          cd web
+          node scripts/w71-browser-acceptance.mjs
+          node scripts/w72-browser-acceptance.mjs
+      - name: All retained W61-W70 browser acceptance
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/w71-browser/node_modules/playwright/index.mjs
+        run: |
+          cd web
+          node scripts/w61-browser-acceptance.mjs
+          node scripts/w61-2-browser-acceptance.mjs
+          node scripts/w62-browser-acceptance.mjs
+          node scripts/w64-browser-acceptance.mjs
+          node scripts/w65-browser-acceptance.mjs
+          node scripts/w66-w70-browser-acceptance.mjs
+          node scripts/w66-completion-browser-acceptance.mjs
+          node scripts/w70-compatibility-browser-acceptance.mjs
+          git diff --exit-code
+      - name: Preserve private exact-head verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: w73-w75-acceptance-${{ github.sha }}
+          path: evidence/
+          retention-days: 3
+          if-no-files-found: error
+# Read-only acceptance: no source generation, note stamping, commits or pushes.
+# Normal Development Validation independently runs the full production Web/cloud tests.
+# All browser saves are disposable guest fixtures; no live accounts or save writes.

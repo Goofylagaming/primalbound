@@ -2,7 +2,7 @@ import {trainGrowthBulk} from './growthActions.js';
 import {awardGear,autoEquipBest} from './equipment.js';
 import {recordCompanionDeed} from './companionChronicle.js';
 import {grantMutantDNA} from './genetics.js';
-import {creditWeekly} from './weeklyContracts.js';
+import {creditWeekly} from './weeklyContractActions.js';
 import {recordMastery} from './legacySystems.js';
 import {creditDaily,todayKey} from './progression.js';
 import {biomes,species} from './game.js';

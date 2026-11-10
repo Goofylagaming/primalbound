@@ -18,6 +18,7 @@ MODES = {
     "profile-reload": ("--shared-world-integration", "SC02_RELOAD", 5),
     "interface": ("--shared-world-ui", "SC02_UI", 20),
     "style-goals": ("--shared-world-sc05", "SC05_WORLD", 10000),
+    "tactics": ("--shared-world-tactics", "SC06_TACTICS", 100),
 }
 
 
@@ -115,7 +116,7 @@ def main() -> int:
             run_step("import", [str(executable), "--headless", "--path", str(ROOT), "--editor", "--quit"],
                      cwd=ROOT, env=env, report=report)
         for mode in MODES:
-            selected_env = isolated_environment(workspace / (mode + "-profile")) if mode in ("interface", "style-goals") else env
+            selected_env = env if mode in ("integration", "profile-reload") else isolated_environment(workspace / (mode + "-profile"))
             checks[mode] = run_step(mode, command_for(executable, ROOT, mode, packaged=args.packaged, capture=args.capture),
                                    cwd=clean_cwd if args.packaged else ROOT, env=selected_env, report=report)
     metadata = {"commit": commit, "packaged": args.packaged, "executable_sha256": executable_hash,

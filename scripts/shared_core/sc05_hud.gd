@@ -1,6 +1,7 @@
 extends "res://scripts/shared_core/world_hud.gd"
-## SC05 adds one optional session goal to the existing planner and gameplay HUD.
+## Session goal tracking and SC06 orders extend the existing companion planner.
 const MilestoneGoal = preload("res://scripts/shared_core/milestone_goal.gd")
+const CompanionOrders = preload("res://scripts/shared_core/companion_order_panel.gd")
 var milestone_goal = MilestoneGoal.new()
 var milestone_panel: PanelContainer
 var milestone_title: Label
@@ -10,6 +11,7 @@ var milestone_timer: Timer
 
 func setup(world: Node) -> void:
 	super.setup(world)
+	_button(pause_menu, "COMPANION TACTICS", open_training_planner)
 	milestone_panel = PanelContainer.new()
 	milestone_panel.name = "CompanionMilestoneTracker"
 	milestone_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -63,6 +65,7 @@ func open_training_planner(selected_id: String = "") -> void:
 		_shared_button_before_close("TRACK THIS MILESTONE WHILE PLAYING", pin_companion_milestone.bind(id), "PinCompanionMilestone")
 	if not milestone_goal.creature_id.is_empty():
 		_shared_button_before_close("CLEAR TRACKED MILESTONE", clear_companion_milestone, "ClearCompanionMilestone")
+	CompanionOrders.append_controls(self, id)
 
 func pin_companion_milestone(id: String) -> Dictionary:
 	if not is_instance_valid(adventure) or not adventure.fstate is GrowthState:

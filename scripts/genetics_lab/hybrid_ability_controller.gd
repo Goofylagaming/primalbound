@@ -28,6 +28,7 @@ func can_activate(actor:Variant,target:Variant,state:Variant)->String:
 	if not is_instance_valid(state) or not state is CompanionPartyState:return "The Sanctuary party is unavailable."
 	if state.active_party.is_empty() or str(state.active_party[0])!=str(actor.creature_id):return "Only the active lead companion can use an ability."
 	if str(state.get("companion_mode"))!="assist":return "Set the companion stance to Assist before using an ability."
+	if not actor.allows_tactical_target(target):return "This target is blocked by the companion's tactical order."
 	if state.has_method("availability_reason"):
 		var reason:=str(state.availability_reason(str(actor.creature_id),"party"))
 		if not reason.is_empty():return reason
@@ -38,12 +39,21 @@ func can_activate(actor:Variant,target:Variant,state:Variant)->String:
 	if str(actor.creature_record.get("species_id",""))!=str(GeneticsCatalog.hybrid(hybrid_id).get("species_id","")):return "This ability does not match the active hybrid."
 	return ""
 
+func delayed_order_valid(actor: Variant, target: Variant, revision: int) -> bool:
+	if not is_instance_valid(actor) or not actor is PartyCompanion or actor.downed or not actor.summoned or actor.ridden:
+		return false
+	if not is_instance_valid(target) or bool(target.get("dead")) or actor.tactical_revision != revision:
+		return false
+	var state: SquadState = actor.squad()
+	return state != null and state.companion_mode == "assist" and actor.allows_tactical_target(target)
+
 func activate(actor:Variant,target:Variant,state:Variant)->bool:
 	if not can_activate(actor,target,state).is_empty():return false
 	var hybrid:=GeneticsCatalog.hybrid(hybrid_id)
 	var power:=float(actor.get("attack_power"))
 	var world:Node=actor.player.adventure if is_instance_valid(actor.player) else null
 	if world==null:return false
+	var order_revision: int = int(actor.tactical_revision)
 	cooldown_left=cooldown_seconds()
 	match str(hybrid.ability_id):
 		"twin_fang_barrage":
@@ -55,7 +65,7 @@ func activate(actor:Variant,target:Variant,state:Variant)->bool:
 				tree.create_timer(0.25).timeout.connect(func():
 					var enemy:Variant=delayed_target.get_ref()
 					var companion:Variant=delayed_actor.get_ref()
-					if is_instance_valid(enemy) and not bool(enemy.get("dead")) and is_instance_valid(companion) and not companion.downed:_deal(enemy,power*0.75))
+					if delayed_order_valid(companion,enemy,order_revision):_deal(enemy,power*0.75))
 		"predator_veil":
 			if not _safe_flank(actor,target,world):cooldown_left=0;return false
 			veil_bonus_ready=true;veil_remaining=4.0;actor.set_meta("hybrid_veil_seconds",2.0)
@@ -81,7 +91,7 @@ func activate(actor:Variant,target:Variant,state:Variant)->bool:
 				world.get_tree().create_timer(delay).timeout.connect(func():
 					var enemy:Variant=delayed_target.get_ref()
 					var companion:Variant=delayed_actor.get_ref()
-					if is_instance_valid(enemy) and not bool(enemy.get("dead")) and is_instance_valid(companion) and not companion.downed:_deal(enemy,power*0.55))
+					if delayed_order_valid(companion,enemy,order_revision):_deal(enemy,power*0.55))
 		"shattering_howl":
 			if world.has_method("apply_hybrid_howl"):
 				world.apply_hybrid_howl(actor.global_position,6.0,6.0,0.20,0.30)
@@ -107,4 +117,3 @@ func _safe_flank(actor:PartyCompanion,target:Node3D,world:Node)->bool:
 
 func consume_veil_bonus()->void:
 	veil_bonus_ready=false;veil_remaining=0
-

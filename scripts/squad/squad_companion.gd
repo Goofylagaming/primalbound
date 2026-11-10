@@ -1,6 +1,7 @@
 class_name SquadCompanion
 extends RosterCompanionController
 ## Casts use a navigation approach, then a cancellable wind-up and a range/LOS check.
+const TacticalOrders = preload("res://scripts/shared_core/companion_tactics.gd")
 var skill_id := ""
 var skill_phase := ""
 var skill_clock := 0.0
@@ -8,10 +9,41 @@ var skill_deadline := 0.0
 var skill_target: SquadEnemy
 var skill_serial := -1
 var skill_hits := 0
+# Actor-only orders, intentionally absent from every campaign snapshot.
+var tactical_order: String = "assist"
+var tactical_revision: int = 0
 
 func configure_profile(profile: Dictionary) -> void:
 	cancel_skill(false)
+	tactical_order = "assist"
+	tactical_revision += 1
 	super.configure_profile(profile)
+
+func set_tactical_order(order: String) -> bool:
+	if not TacticalOrders.valid(order):
+		return false
+	if tactical_order == order:
+		return true
+	cancel_skill(false)
+	pending_hit = null
+	hit_clock = 0.0
+	tactical_order = order
+	tactical_revision += 1
+	return true
+
+func allows_tactical_target(target: Variant) -> bool:
+	# Default is deliberately additive: inherited range/LOS/cooldown checks
+	# remain authoritative, so old games and default Assist are unchanged.
+	if tactical_order == "assist":
+		return true
+	if tactical_order == "follow" or not is_instance_valid(player) or squad() == null:
+		return false
+	if not is_instance_valid(target) or not target is FrontierEnemy or target.dead:
+		return false
+	var world: Node = player.adventure
+	if not is_instance_valid(world) or player.combat_target != target or not world.enemies.has(target):
+		return false
+	return TacticalOrders.allows(tactical_order, squad().companion_mode, bool(target.engaged), player.global_position.distance_to(target.global_position))
 
 func squad() -> SquadState:
 	return player.state as SquadState if is_instance_valid(player) else null
@@ -29,7 +61,7 @@ func request_skill() -> bool:
 	var world: Node=player.adventure
 	var target := player.combat_target as SquadEnemy
 	if not world.command_available() or not is_instance_valid(target) or target.dead or not world.enemies.has(target): return false
-	if squad().companion_mode!="assist": return false
+	if squad().companion_mode!="assist" or not allows_tactical_target(target): return false
 	if global_position.distance_to(player.global_position)>18 or player.global_position.distance_to(target.global_position)>16:
 		world.record_event("Move closer to your companion and target before using a skill.");return false
 	if companion_id=="ember" and not SquadCatalog.clear_sight(player,target):
@@ -47,7 +79,7 @@ func _tick_skill(delta: float) -> bool:
 	skill_deadline-=delta
 	if squad().companion_mode!="assist" or world.transitioning or world.zone_serial!=skill_serial or skill_deadline<=0:
 		cancel_skill();return false
-	if not is_instance_valid(skill_target) or skill_target.dead or player.combat_target!=skill_target:
+	if not is_instance_valid(skill_target) or skill_target.dead or player.combat_target!=skill_target or not allows_tactical_target(skill_target):
 		cancel_skill();return false
 	var reach := 3.1 if skill_id=="cinder" else 2.7
 	var rally := skill_id=="ember"
@@ -56,7 +88,6 @@ func _tick_skill(delta: float) -> bool:
 			_move_to(skill_target.global_position,delta,1.9,true)
 			return true
 		if not rally and not SquadCatalog.clear_sight(self,skill_target):
-			# Let pathfinding find a real line of attack instead of striking through scenery.
 			_move_to(skill_target.global_position,delta,0.7,true)
 			return true
 		skill_phase="windup"
@@ -70,7 +101,6 @@ func _tick_skill(delta: float) -> bool:
 	var id := skill_id
 	var target := skill_target
 	var landed := rally or (global_position.distance_to(target.global_position)<=reach+0.2 and SquadCatalog.clear_sight(self,target))
-	# Clear cast state before a hit can cause victory callbacks or a scene change.
 	skill_id="";skill_target=null;skill_phase="";skill_clock=0
 	attack_cooldown=maxf(attack_cooldown,attack_interval)
 	if not landed:
@@ -107,7 +137,7 @@ func _physics_process(delta: float) -> void:
 	attack_cooldown=maxf(0,attack_cooldown-delta)
 	if _tick_skill(delta): return
 	var enemy := player.combat_target as FrontierEnemy
-	var fighting := squad().companion_mode=="assist" and is_instance_valid(enemy) and not enemy.dead and global_position.distance_to(player.global_position)<16
+	var fighting := squad().companion_mode=="assist" and is_instance_valid(enemy) and not enemy.dead and global_position.distance_to(player.global_position)<16 and allows_tactical_target(enemy)
 	if not fighting:
 		pending_hit=null
 	elif is_instance_valid(pending_hit):

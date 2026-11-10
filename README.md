@@ -1,19 +1,21 @@
 # Primalbound World M36.7
 
-## SC01–SC05 private development batch — not a public release
+## SC01–SC06 private development batch — not a public release
 
-- Keep the original Rex/raptor rigs and Primalbound's original stylised species-specific silhouettes throughout World. A leftover detailed-model preview launch flag can no longer switch normal wildlife or guardians to the realistic QA models. Species keep their own horns, frills, sails, tails and proportions; they are not all replaced with Rex meshes.
-- Pin a companion's next milestone from the existing Milestone Planner and follow its remaining XP while playing. The compact tracker distinguishes active-party companions from reserves, suspends during practice, and hides behind menus. A reached target remains visible until cleared or replaced; tracking grants no bonus reward.
-- Goal tracking is optional and session-only. It changes no active party, wallet, companion growth, XP or campaign save. A new game session/profile or invalidated companion clears stale tracking.
-- Browse the pinned 49-creature base Web reference inside World's Field Guide, with search and a reviewed-mappings filter. There are 21 explicit Field Guide identity links; unmapped entries, expanded species and hybrids are not newly playable creatures. Browsing never grants creatures, research, models or combat abilities.
-- Use the Companion Milestone Planner to inspect the next existing World milestone, additional milestone bonuses, remaining earned XP and activity estimates. At the physical Growth & Prime Focus, review an optional Bones order using the existing prices and transaction. Partial-XP reset is disclosed; stale/duplicate confirmations, insufficient Bones, remote use and failed saves retain their safeguards.
-- Keyboard-focused controls scroll into view. New-panel text wraps in bounded layouts at 1280x720 and 960x600, and Escape/Back/Cancel return to the correct pause/gameplay state.
-- Training Grounds remain no-reward practice, Prime awakening stays separate, and World schema 330/local profiles remain independent of Web progression. No save migration, shared currency or new reward hook is introduced.
-- Native source and packaged Windows verification now include the full 10,000-stage identity audit, all registered original visual families, real encounter factories, companion growth/Prime/mount visuals, and the live tracker. Tests run through fixed internal modes using disposable profiles, never engine scene overrides or player saves.
+- Give each active-party companion an individual Assist, Guard or Follow-only order through Pause -> Companion Tactics or the existing Milestone Planner. Guard engages only your selected, already-engaged target within six metres of you; it does not acquire enemies independently. Existing global Passive/Recall overrides every order.
+- Changing an order cancels pending attacks and unfinished casts without refunding cooldowns. Delayed hybrid strikes cannot resume after an order is changed back. Existing deployed ground effects finish normally. Stale UI commands and orders during travel/practice, while mounted or downed, or for non-active creatures are rejected.
+- Tactical orders are runtime-only and reset to Assist when a companion is reconfigured/rebuilt or reloaded. They do not change the active party, saved creature records, progression, prices or rewards.
+- Keep the original Rex/raptor rigs and species-specific stylised dinosaur models. A leftover detailed-model preview flag cannot switch gameplay back to the realistic QA models. Distinct horns, frills, sails, tails and proportions remain intact.
+- Pin a companion's next milestone and follow remaining XP while playing. The tracker distinguishes active/reserve companions, suspends during practice and hides behind menus. Reaching the target grants no extra reward. Tracking is optional and session-only.
+- Browse the pinned 49-creature base Web reference inside World's Field Guide, with search and a reviewed-mappings filter. There are 21 explicit Field Guide identity links. Unmapped entries, expanded species and hybrids are not new playable creatures, and browsing grants no abilities or research.
+- Inspect existing milestone bonuses and earned-XP activity estimates. At the physical Growth & Prime Focus, review an optional Bones order using existing prices and the atomic save transaction. Partial-XP reset is disclosed; stale/duplicate confirmation, insufficient Bones, remote use and save-failure safeguards remain in place.
+- Keyboard-focused controls scroll into view. Shared panels wrap within measured 1280x720 and 960x600 layouts, and Escape/Back/Cancel preserve the correct pause/gameplay state.
+- Training Grounds remain no-reward practice. Prime awakening stays separate. Campaign schema 330, local profiles and Web progression stay independent; there is no save migration or shared currency.
+- Source, graphical and packaged Windows acceptance now include individual tactical orders alongside the full original-model roster, real encounter factories, growth/Prime/mount variants, companion goals and prior feature checks. Tests use fixed internal modes and disposable profiles.
 
-This is a private candidate, not a new stable build. Test definitions are not test results: consult the exact commit's Shared Core, Candidate and Visual Review runs. No public download, stable updater, Web deployment or announcement is changed by this branch.
+This is a private candidate, not a new stable build. Test definitions are not test results: consult the exact commit's Shared Core, Candidate and Visual Review runs. No live Web deployment, public Windows download, stable updater or announcement is changed by this branch.
 
-Read [SC05 original-style and live-goal scope](docs/SHARED_WORLD_SC05.md), [SC04 packaged/keyboard verification](docs/SHARED_WORLD_SC04_VERIFICATION.md), [SC02/SC03 scope](docs/SHARED_WORLD_SC02_SC03.md) and [SC01 provenance](docs/SHARED_CORE_SC01.md). The player-facing version remains 0.36.7 until a properly numbered release batch is prepared and verified afresh.
+Read [SC06 tactical orders](docs/SHARED_WORLD_SC06.md), [SC05 original-style and live-goal scope](docs/SHARED_WORLD_SC05.md), [SC04 packaged/keyboard verification](docs/SHARED_WORLD_SC04_VERIFICATION.md), [SC02/SC03 scope](docs/SHARED_WORLD_SC02_SC03.md) and [SC01 provenance](docs/SHARED_CORE_SC01.md). The player-facing version remains 0.36.7 until a numbered release batch is prepared and verified afresh.
 
 ---
 

@@ -1,4 +1,4 @@
-"""Offline regressions for the exported-game test-launch failure and result accounting."""
+"""Offline regressions for the exported-game test launch and result accounting."""
 import importlib.util
 from pathlib import Path
 import subprocess
@@ -99,6 +99,30 @@ class SharedWorldVerifierTests(unittest.TestCase):
     def test_invalid_bytes_are_retained_safely(self):
         self.assertIn("detail", verify.as_text(b"\xffdetail"))
         self.assertEqual(verify.as_text(None), "")
+
+    def test_tactics_has_a_separate_fixed_bootstrap_mode(self):
+        command = self.command("tactics", packaged=True)
+        self.assertEqual(command[-1], "--shared-world-tactics")
+        self.assertNotIn("--pb-detailed-model-preview", command)
+
+    def test_tactics_capture_uses_same_mode_without_headless(self):
+        command = self.command("tactics", packaged=False, capture=True)
+        self.assertEqual(command[-2:], ["--shared-world-tactics", "--sc-capture"])
+        self.assertNotIn("--headless", command)
+
+    def test_tactics_needs_its_own_complete_marker(self):
+        self.assertEqual(verify.validate_result("tactics", 0, "SC06_TACTICS PASS: 150 checks\n"), 150)
+        for output in ["SC02_WORLD PASS: 150 checks", "SC06_TACTICS PASS: 99 checks", "SC06_TACTICS PASS: 0 checks", "SC06_TACTICS PASS: 150 checks\nERROR: failure", "SC06_TACTICS PASS: 150 checks\nSC06_TACTICS PASS: 150 checks"]:
+            with self.subTest(output=output), self.assertRaises(RuntimeError):
+                verify.validate_result("tactics", 0, output)
+
+    def test_stdout_stderr_order_is_preserved(self):
+        with tempfile.TemporaryDirectory() as folder:
+            report = Path(folder)
+            result = subprocess.CompletedProcess(["game.exe"], 0, "SC06_TACTICS PASS: 150 checks\n", None)
+            with patch.object(verify.subprocess, "run", return_value=result) as run:
+                self.assertEqual(verify.run_step("tactics", ["game.exe"], cwd=report, env={}, report=report), 150)
+                self.assertEqual(run.call_args.kwargs["stderr"], subprocess.STDOUT)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,41 @@
+name: Read-only Primalbound public release probe
+on:
+  push:
+    branches: ['ops/web-release-public-probe']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read public health, capabilities and release identity without account writes
+        run: |
+          mkdir evidence
+          python3 - <<'PY'
+          import urllib.request,json,datetime,pathlib
+          origins=['https://primalboundgame.com/web','https://primalbound-cloud-preview.onrender.com','https://primalbound-web-preview.onrender.com']
+          results=[]
+          for origin in origins:
+            for path in ['/api/health','/api/capabilities','/api/community/status','/release-info.json','/build-manifest.json']:
+              url=origin+path
+              try:
+                with urllib.request.urlopen(url,timeout=45) as r:
+                  raw=r.read()
+                  try: body=json.loads(raw)
+                  except: body={'not_json':True}
+                  if path=='/build-manifest.json':
+                    import hashlib
+                    body={'sha256':hashlib.sha256(raw).hexdigest()}
+                  results.append({'url':url,'status':r.status,'final_url':r.url,'body':body})
+              except Exception as e: results.append({'url':url,'error':str(e)})
+          report={'checked_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'results':results}
+          pathlib.Path('evidence/public-probe.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: primalbound-public-probe
+          path: evidence/
+          retention-days: 3

@@ -83,8 +83,6 @@ static func append_controls(hud: Node, id: String) -> void:
 		buttons.add_child(button)
 
 static func _reveal_after_layout(hud: Node, button: Button) -> void:
-	# Rebuilt panels need container sorting before ScrollContainer can use the
-	# focused control's final bounds. Do not move focus or alter scroll tests.
 	if not is_instance_valid(hud) or not hud.is_inside_tree():
 		return
 	var tree: SceneTree = hud.get_tree()
@@ -93,6 +91,10 @@ static func _reveal_after_layout(hud: Node, button: Button) -> void:
 	if not is_instance_valid(hud) or not is_instance_valid(button) or button.is_queued_for_deletion() or not button.has_focus():
 		return
 	if not hud.modal.visible or not hud.modal.is_ancestor_of(button):
+		return
+	hud._layout_shared_panel()
+	await tree.process_frame
+	if not is_instance_valid(hud) or not is_instance_valid(button) or not button.has_focus() or not hud.modal.visible or not hud.modal.is_ancestor_of(button):
 		return
 	var ancestor: Node = button.get_parent()
 	while ancestor != null and ancestor != hud.modal:
@@ -106,3 +108,11 @@ static func _clicked(hud: Node, id: String, order: String, token: Dictionary) ->
 	var result: Dictionary = apply(hud, id, order, token)
 	hud.open_training_planner(id)
 	hud.set_status(str(result.reason))
+	# The old panel's queued children and the accessibility font pass can
+	# temporarily enlarge the replacement. Bound it again after both settle.
+	var body: VBoxContainer = hud.shared_body
+	var tree: SceneTree = hud.get_tree()
+	await tree.process_frame
+	await tree.process_frame
+	if is_instance_valid(hud) and is_instance_valid(body) and body == hud.shared_body and hud.modal.visible:
+		hud._layout_shared_panel()

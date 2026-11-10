@@ -49,7 +49,6 @@ func run() -> void:
 	check(str(linked.web.diet) == "Omnivore" and str(linked.world.diet) == "Herbivore", "different Web/World reference data is retained, not overwritten")
 	linked.web.diet = "Changed"
 	check(str(Bridge.find_world("gallimimus").web.diet) == "Omnivore", "returned mapping metadata is independent")
-
 	var plan: Dictionary = Plan.describe({"growth": 42, "prime": false}, 40)
 	check(bool(plan.ok) and int(plan.target_growth) == 45 and int(plan.xp_remaining) == 2840, "multi-step XP sums existing thresholds and deducts earned XP")
 	check(int(plan.health_gain_pct) == 5 and int(plan.attack_gain_pct) == 0, "next milestone benefit is calculated from actual World bonuses")
@@ -61,7 +60,6 @@ func run() -> void:
 	check(not bool(Plan.describe({"growth": -1}, 0).ok) and not bool(Plan.describe({"growth": 42.5}, 0).ok) and not bool(Plan.describe({"growth": true}, 0).ok) and not bool(Plan.describe({"growth": 42}, -1).ok), "malformed growth cannot produce an order")
 
 	var world = Fixture.new()
-	world.testing = true
 	add_child(world)
 	for _frame in range(900):
 		await get_tree().physics_frame
@@ -71,6 +69,7 @@ func run() -> void:
 	if not world.ready_for_play:
 		finish(world)
 		return
+	check(not world.testing, "integration uses real M36 profile writes, not the testing save bypass")
 	var state := world.fstate as GrowthState
 	state.creatures = CompanionPartyState.legacy_records(["ember", "cinder"], {})
 	state.active_party = ["ember"]
@@ -80,6 +79,16 @@ func run() -> void:
 	state.growth_training_xp = {"ember": 40, "cinder": 0}
 	state.creature_wallet.bones = 500000
 	state._sync_legacy_mirrors()
+	# Cinder is authored to unlock only after stage 10. The earlier fixture
+	# illegally added Cinder at frontier 1, and the real save guard rejected it.
+	state.frontier = 1
+	check(not M33Save.valid(world.snapshot()), "a Cinder fixture before its authored unlock remains invalid")
+	state.frontier = 11
+	var start_valid: bool = M33Save.valid(world.snapshot())
+	check(start_valid, "test fixture satisfies existing companion unlock and schema-330 save rules")
+	if not start_valid or world.testing:
+		finish(world)
+		return
 	var hud := world.hud as M36HUD
 	var before: Dictionary = economic_state(state)
 	hud.open_field_guide()
@@ -111,7 +120,12 @@ func run() -> void:
 	check(economic_state(state) == before, "opening a purchase review is not a purchase")
 	var quote: Dictionary = state.quote_growth("ember", 3)
 	var applied: Dictionary = hud._confirm_milestone_order("ember", 3, str(quote.token))
-	check(bool(applied.get("ok", false)) and int(state.creatures.ember.growth) == 45 and state.wallet_count("bones") == 485810 and state.growth_xp("ember") == 0, "confirmed milestone uses existing atomic growth/spend behavior")
+	var purchase_ok: bool = bool(applied.get("ok", false)) and int(state.creatures.ember.growth) == 45 and state.wallet_count("bones") == 485810 and state.growth_xp("ember") == 0
+	check(purchase_ok, "confirmed milestone uses the existing atomic growth/spend/save transaction: " + str(applied.get("reason", "")))
+	# Negative tests must start after a genuinely saved successful purchase.
+	if not purchase_ok:
+		finish(world)
+		return
 	check(int(state.creatures.cinder.growth) == 75 and not bool(state.creatures.cinder.prime), "other companions and Prime remain unchanged")
 	var after: Dictionary = economic_state(state)
 	check(not bool(hud._confirm_milestone_order("ember", 3, str(quote.token)).get("ok", false)) and economic_state(state) == after, "duplicate confirmation cannot spend or award twice")
@@ -127,6 +141,9 @@ func run() -> void:
 	world.player.global_position += Vector3(100, 0, 0)
 	check(not bool(hud._confirm_milestone_order("ember", 5, str(quote.token)).get("ok", false)) and economic_state(state) == after_combat, "remote confirmation is rejected by the physical service gate")
 	world.player.global_position = world.growth_focus.global_position
+	world.training_session_active = true
+	check(not bool(hud._confirm_milestone_order("ember", 5, str(quote.token)).get("ok", false)) and economic_state(state) == after_combat, "the planner cannot purchase growth inside an isolated practice session")
+	world.training_session_active = false
 	state.creature_wallet.bones = 0
 	quote = state.quote_growth("ember", 5)
 	var empty_wallet: Dictionary = economic_state(state)

@@ -1,8 +1,44 @@
 # Primalbound Web — Complete Player Guide
 
-**Latest verified Web Preview: W70 — Legacy, Mastery & Bloodlines (W66–W70 in one release)**, successfully LIVE on **10 November 2026, 08:27 AEST** (9 November 2026, 22:27 UTC), commit [`5ebfccaa`](https://github.com/Goofylagaming/primalbound/blob/5ebfccaaad8d0751e16c1d1b61d1664836732999/web/update-notes.json). The exact deployed production build passed **1,587 Web tests (zero failures; zero skipped)**, met the startup bundle budget, generated its build manifest and attached **14 reviewed gameplay notes** bound to gameplay manifest SHA-256 `eebdbfbd252ad046be6a3152bd4dd893212a1a74137bb0687b230e73e69d47ee`. W66–W70 features shipped together in this one verified W70 release, not as five independent LIVE releases.
+**Latest verified Web Preview: W72.1 — Expedition Itineraries & Biome Adaptation (first W71.1–W72.1 candidate slice)**, successfully LIVE on **10 November 2026, 21:16 AEST** (11:16 UTC), commit [`a39af80e`](https://github.com/Goofylagaming/primalbound/blob/a39af80e476f8baf5cb8d703bb4393a63a29e75d/web/update-notes.json). The exact deployed build passed **1,654 Web tests (zero failures)**, met the startup bundle budget and attached **eight reviewed notes** to gameplay manifest SHA-256 `5fe5f7cbb597f1f090431dfa42d34fac42207a646b08bf1fc346780594fe962b`. W71.1 and W72.1 are two features in **one** LIVE candidate deployment, not separate public releases or completion of W71–W80.
 
-**Save safety through W70:** Web save format is now **32**, upgrading existing Web saves without resetting progress. Existing campaign/ladder stages, saved creatures, egg deadlines, missions, accounts and currency remain compatible; previously recorded/claimed progression, purchased habitats and individual genomes receive cloud safeguards against inadvertent regression. Older version instructions below describe their own historical save formats (including W65 format 30); they do **not** mean that W70 reverted to format 30. Web device/account saves remain separate from World/Desktop schema-330 saves; do not import one game's save into the other.
+**Save safety through W72.1:** Web save format remains **32** (unchanged from W70). Existing campaigns, older expeditions, held operations, eggs, creatures, balances, genetics, habitats, milestone claims and cloud recovery remain compatible. New optional biome terms are saved in the frozen operation record in raw/compact saves; original routes without a biome receipt retain their rules. A receipt is an integrity check, not proof of server-authoritative anti-cheat. Device/Account campaigns and World/Desktop schema-330 saves stay independent; do not import one game's save into the other.
+
+---
+
+## W71.1–W72.1 — Expedition Itineraries & Biome Adaptation (verified LIVE candidate)
+
+This is the **first playable W71/W72 implementation**, not all of W71–W80. In **Primalbound Web**, open **Expedition Operations → Operations**. Existing normal expeditions remain available; the new tools let you compare routes and opt into biome hazards. These controls do **not** appear in the separate World/Desktop Windows playtest.
+
+### W71.1 — Compare and prepare expedition itineraries
+
+1. Pick your **region, eligible crew and supply kit**, then select **Compare generated routes**. The generated route cards use the existing seeded operation rules, not a separate rewards system.
+2. Compare **Survey Trail** and **Recovery Trail** (three encounters each), **Deep Hunt** (five encounters, requiring **Logistics I** and using Predator Density), and an **Adapted Trail** (three encounters with an optional biome hazard). An unavailable card explains which research, crew or resources are missing.
+3. Inspect the **actual encounter sequence, stage, final threat, potential Bones, fossil count, rare specimen chance and exact supply cost**. These are estimates conditional on successful clears, not reserved payouts; changing crew, resources or frontier can invalidate them.
+4. Use **Prepare** on a desired card. This changes only your operation form's route/condition and clears an unrelated fossil target if necessary. It **does not** move crew, charge supplies, dispatch, create an expedition or award currency.
+5. Review the final operation terms and choose **Dispatch Crew** deliberately. Dispatch applies normal current-state eligibility and payment checks, deducts supplies once, then freezes the actual expedition. Fight and return via the existing expedition flow; **only cleared cargo** is awarded once when you extract.
+
+### W72.1 — Optional biome hazards, counters and costs
+
+Choose **Route condition → Biome adaptation · optional hazard**, or **Compare generated routes → Prepare Adapted Trail** to prepare the same Explore operation. Across the existing 20 regions, an Adapted Trail applies one of these five regional hazards. Their modifiers are **additive to existing kit costs**, and are shown before you spend:
+
+| Hazard | Added threat | Bones modifier | Extra Herbs / Stone | Crew role counter | Supply kit counter |
+| --- | ---: | ---: | ---: | --- | --- |
+| Dense Cover | +16% | +10% | 1 / 0 | Scout | Survey |
+| Scorching Ground | +20% | +12% | 1 / 1 | Support | Ration |
+| Flooded Trail | +18% | +10% | 0 / 1 | Tank | Survey |
+| Unstable Footing | +18% | +12% | 0 / 1 | Tank | Full field |
+| Rift Interference | +20% | +14% | 1 / 1 | Debuffer | Full field |
+
+A matching **crew role** lowers the displayed hazard threat by **four percentage points**; the matching **supply kit** subtracts **another four percentage points**. Duplicate matching roles do not stack. Existing dinosaur-type modifiers and a Full field kit's separate 6% reduction continue to apply. Full field kits still require **Craftsmanship I**. No new crafting recipe, research tier or premium currency is introduced. Always read the displayed final encounter threat and exact resource quote rather than assuming the maximum counter reduction.
+
+### Dispatch, battle, extraction and save recovery
+
+**Dispatch Crew** freezes the selected route, counters, encounters, bonuses, supply kit and cargo. Later changes to a companion, supplies, research or frontier do not rewrite that held run. Battles, settlement and extraction validate those frozen terms; edited or inconsistent biome receipts/encounters/cargo cannot award fabricated rewards. Interrupted runs retain already earned cargo for a **one-time extraction**, but you cannot replay an interrupted encounter after reload. Retreat without clearing an encounter does not pay cargo.
+
+The optional version-1 biome receipt persists in **unchanged Web save format 32** across raw/compact save export/import and supported cloud saves. Existing operations lacking the marker remain valid and do not turn into adapted routes. W70 Legacy, mastery and genetic effects continue to enter new expedition snapshots. Ordinary cloud saving guards against regressive or inconsistent records; keep a current backup before import/recovery and avoid overwriting newer progress from a stale tab. The biome checksum is an **integrity check**, not a server-authoritative anti-cheat system.
+
+**Release boundary:** This LIVE candidate covers only W71.1 itinerary comparisons and W72.1 optional biome adaptation. It does not deliver mid-run route branching, all future weather/terrain systems, W73–W80 events or clan/co-op mechanics. The eight official player notes are retained as a separate release-archive record; all W70 and earlier patch notes and instructions remain historical.
 
 ---
 

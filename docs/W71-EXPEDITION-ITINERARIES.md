@@ -4,7 +4,7 @@ Development candidate based on verified LIVE W70 `5ebfccaaad8d0751e16c1d1b61d166
 
 ## Implemented player flow
 
-Open **Expedition Operations → Operations**, choose the existing region, crew and supplies, then **Compare generated routes**. Survey Trail and Recovery Trail have three encounters. Deep Hunt has five, uses Predator Density and requires Logistics I. Each card is calculated by the existing canonical seeded `operationReview` engine, not a separate reward model.
+Open **Expedition Operations → Operations**, choose the existing region, crew and supplies, then **Compare generated routes**. Survey Trail and Recovery Trail have three encounters. The W72 Adapted Trail adds a fourth choice with three biome-adjusted encounters. Deep Hunt has five, uses Predator Density and requires Logistics I. Each card is calculated by the existing canonical seeded `operationReview` engine, not a separate reward model.
 
 Inspect generated encounters, stage and threat, exact potential Bones for completing the route, fossil count, rare specimen chance and supply costs. Unavailable cards explain the actual research, crew or resource requirement. These are live previews, not reserved rewards; changing setup/resources/frontier may regenerate their terms.
 
@@ -14,6 +14,6 @@ W70 Legacy/mastery/genome bonuses are retained in new snapshots. Existing operat
 
 ## Verification boundary
 
-Local checks passed: **19 focused route tests**, **1,606 full Web tests**, Vite build and the unchanged startup budgets. Native browser acceptance and cloud/production-build results must be recorded from the actual candidate run, not inferred. Browser tests cover preparation without spending, blocked Deep Hunt, exact dispatch terms, reload/retreat, and W70 bonuses on desktop and two phone widths.
+Local checks passed: **20 focused route tests**, **39 biome tests**, **1,646 full Web tests**, Vite build and the unchanged startup budgets. Native browser acceptance and cloud/production-build results must be recorded from the actual candidate run, not inferred. Browser tests cover preparation without spending, blocked Deep Hunt, exact dispatch terms, reload/retreat, and W70 bonuses on desktop and two phone widths.
 
-This first slice makes existing procedural itineraries comparable and prepares real operations. It does not add arbitrary rerolls, mid-run branching, new biome hazards, world events, seasons or multiplayer. Those remain later work. Do not publish this guide as a live W71 feature until a verified release is deployed.
+This first slice makes existing procedural itineraries comparable and prepares real operations. It does not add arbitrary rerolls, mid-run branching, world events, seasons or multiplayer. The companion W72 slice adds optional biome hazards, documented separately. Those remain later work. Do not publish this guide as a live W71 feature until a verified release is deployed.

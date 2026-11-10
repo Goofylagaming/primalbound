@@ -1,3 +1,4 @@
+import BiomeAdaptationCard from './BiomeAdaptationCard.jsx';
 import React,{useMemo,useState} from 'react';
 import {compareExpeditionRoutes,prepareExpeditionRoute} from './expeditionRouteChoices.js';
 import './expeditionRouteChoices.css';
@@ -12,6 +13,7 @@ function Itineraries({save,setup,now,battleActive,selected,onPrepare}){
  }
  return <><p>Compare generated routes for the region, crew and kit selected above. Choosing one only prepares the existing operation form.</p>
   <p role="status">{message}</p><div className="erc-grid">{rows.map(row=><article key={row.id} aria-label={row.name+' itinerary'}><h3>{row.name}</h3><p>{row.description}</p>
+   {row.biomeAdaptation&&<BiomeAdaptationCard terms={row.biomeAdaptation}/>}
    {row.ok?<><p><strong>{row.nodes.length} encounters</strong> · {row.costs.herbs} Herbs / {row.costs.stones} Stone on dispatch</p>
     <p>Complete every encounter and extract for <strong>{format(row.potentialBones)} Bones</strong> and {row.potentialFossils} fossil finds. Rare specimen chance: {Math.round(row.rareChance*1000)/10}% per find.</p>
     <details><summary>Inspect {row.name} encounters</summary><ol>{row.nodes.map(node=><li key={node.index}><strong>{node.name}</strong><span>{node.enemy}{node.guardian?' · Guardian':''}</span><small>Stage {format(node.stage)} · threat {format(node.power)} · {format(node.bones)} held Bones</small></li>)}</ol></details>

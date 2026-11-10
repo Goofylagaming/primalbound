@@ -4,8 +4,8 @@ Prerequisite satisfied: the full W66–W70 scope is LIVE as W70 `5ebfccaaad8d075
 
 | Milestone | Intended outcome | Current implementation status |
 |---|---|---|
-| W71 Expeditions II | Seeded route variety and decisions integrated with existing operations; honest danger/reward previews and safe frozen extraction. | First slice built: three actual generated-route comparisons and prepare-to-dispatch integration. Mid-run branching and further variety remain. |
-| W72 Biome mechanics | Opt-in hazards/counters affecting actual encounters, previewed before spending; old snapshots retain their terms. | Planned, not implemented. |
+| W71 Expeditions II | Seeded route variety and decisions integrated with existing operations; honest danger/reward previews and safe frozen extraction. | First slice built: four actual generated-route comparisons and prepare-to-dispatch integration. Mid-run branching and further variety remain. |
+| W72 Biome mechanics | Opt-in hazards/counters affecting actual encounters, previewed before spending; old snapshots retain their terms. | First slice built: five optional hazard profiles covering all 20 regions, role/kit counters, canonical encounter scaling, frozen receipts and cloud validation. Native candidate acceptance still required. |
 | W73 World events | Versioned availability/expiry and deterministic discovery eligibility; no lost held cargo or duplicate rewards. | Planned, not implemented. |
 | W74 Relic hunts | Bounded discovery chains, evidence ledger and atomic one-time claims. | Planned, not implemented. |
 | W75 Expedition season zero | Optional repeatable pilot on tested event/route systems, explicit start/end and permanent core saves; no forced wipe. | Planned, not implemented. |

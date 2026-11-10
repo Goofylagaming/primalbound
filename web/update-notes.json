@@ -1,11 +1,14 @@
 {
-  "title": "Expedition Itineraries — W71 candidate",
+  "title": "Expedition Itineraries & Biome Adaptation — W71–W72 candidate",
   "notes": [
-    "Compare Survey Trail, Recovery Trail and Deep Hunt itineraries for your selected region, crew and supplies.",
-    "Inspect generated encounters, threat ratings, exact potential Bones, fossil counts and supply costs before choosing a route.",
-    "Prepare an itinerary without spending resources, then use the existing Dispatch Crew review to freeze the actual route.",
-    "Locked routes explain their research or supply requirements. Only cleared cargo is paid when extracted.",
-    "Existing operations, W70 progression bonuses, saves, inventory and original rewards remain unchanged."
+    "Compare generated Survey, Recovery, Deep Hunt and Adapted Trail itineraries for your selected region, crew and supply kit.",
+    "Inspect actual encounters, final threat, potential Bones, fossil counts and exact supply costs before dispatch.",
+    "Preparing an itinerary only updates the form. Dispatch still reviews and freezes the real route; only cleared cargo can be extracted.",
+    "Optional Adapted Trails add five biome hazard profiles across all 20 regions without changing ordinary routes or held expeditions.",
+    "Match the displayed crew role and supply kit to reduce biome threat by four percentage points each; duplicate roles do not stack.",
+    "Review hazard costs, reward modifiers and counters before spending. Frozen biome terms persist across reloads and cloud saves.",
+    "Changed biome receipts, encounters or cargo are rejected at battle, extraction and cloud validation rather than granting altered rewards.",
+    "Existing W70 Legacy, mastery and genetic bonuses remain in expedition snapshots. Web save format stays 32; World saves stay separate."
   ],
-  "gameplay_manifest_sha256": "920b87712a1276290fb6322dbf7cb93437b26e894d63d344a61771bb1049eb04"
+  "gameplay_manifest_sha256": "5fe5f7cbb597f1f090431dfa42d34fac42207a646b08bf1fc346780594fe962b"
 }

@@ -1,3 +1,4 @@
+import {SAVE_FORMAT_VERSION as CURRENT_FORMAT} from '../src/saveVersion.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newSave,restore,species,encounters,biomes} from '../src/game.js';
@@ -29,9 +30,9 @@ function apply(s,choice){const p=reviewProgressionAction(s,choice);assert.equal(
 function habitatSave(){const s=funded();s.active=['tri'];s.formation=['tri'];s.dinos.find(d=>d.id==='stego').owned=true;s.sanctuaryHabitats={rex:'Forest',raptor:'Forest',stego:'Forest'};return s;}
 const money=s=>({bones:s.bones,idle:s.idle,essence:s.essence,shards:s.shards});
 
-test('completion keeps the same 15 Legacy point sources and caps',()=>{assert.deepEqual(PROGRESSION_GOAL_IDS,PROGRESSION_GOALS.map(g=>g.id));assert.equal(SAVE_FORMAT_VERSION,32);assert.equal(LEGACY_TRACKS.length,3);assert.equal(MASTERY_NODES.length,9);assert.equal(legacyPoints(funded()),15);});
+test('completion keeps the same 15 Legacy point sources and caps',()=>{assert.deepEqual(PROGRESSION_GOAL_IDS,PROGRESSION_GOALS.map(g=>g.id));assert.equal(SAVE_FORMAT_VERSION,33);assert.equal(LEGACY_TRACKS.length,3);assert.equal(MASTERY_NODES.length,9);assert.equal(legacyPoints(funded()),15);});
 test('new and old saves invent no investments or sequenced genomes',()=>{
- for(const version of [20,30,31,32]){const s=newSave(now);s.version=version;const before=structuredClone(s),loaded=restore(s,now);assert.equal(loaded.version,32);assert.equal(loaded.progressionPerks,undefined);assert.ok(loaded.dinos.every(d=>d.recessiveGenome===undefined));assert.deepEqual(money(loaded),money(s));assert.deepEqual(s,before);}
+ for(const version of [20,30,31,32]){const s=newSave(now);s.version=version;const before=structuredClone(s),loaded=restore(s,now);assert.equal(loaded.version,CURRENT_FORMAT);assert.equal(loaded.progressionPerks,undefined);assert.ok(loaded.dinos.every(d=>d.recessiveGenome===undefined));assert.deepEqual(money(loaded),money(s));assert.deepEqual(s,before);}
 });
 test('Legacy points deduplicate sources, include claimed evidence, and exclude fake IDs',()=>{const s=funded();s.journey={earned:[PROGRESSION_GOAL_IDS[0],PROGRESSION_GOAL_IDS[0],'legacy-made-up'],claimed:[PROGRESSION_GOAL_IDS[1]]};assert.equal(legacyPoints(s),2);});
 test('Legacy investments are opt-in and preview changes nothing',()=>{

@@ -5,7 +5,7 @@ import {LayoutDashboard,Compass,Pickaxe,Castle,Swords,PawPrint,Sprout,Shield,Egg
 import {money} from './game.js';
 import {AccountButton} from './AccountButton.jsx';
 import {OUTPOST_NAV, outpostView, formatWait} from './outpostView.js';
-import {weeklyView} from "./weeklyContracts.js";
+import {weeklyView} from "./weeklyContractState.js";
 import './outpostWorkspace.css';
 const icons={Target,Trophy,CalendarDays,LayoutDashboard,Compass,Pickaxe,Castle,Swords,PawPrint,Sprout,Shield,Egg,Star,Dna,FlaskConical,Flame,BookOpen};
 

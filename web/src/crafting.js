@@ -1,3 +1,4 @@
+export {creditWeekly} from './weeklyContractActions.js';
 import {addSkillActions,normalizeCampSkills} from './campSkills.js';
 import {inventoryCapacity,gearDefinition} from './equipmentCatalog.js';
 import {STAMINA_CAP,settleStamina} from './progression.js';

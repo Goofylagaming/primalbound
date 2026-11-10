@@ -2,7 +2,7 @@ import {biomes} from './game.js';
 import {repeatStage,creditDaily,SWEEP_COUNTS} from './progression.js';
 import {awardGear,rollEncounterLoot} from './equipment.js';
 import {recordMastery} from './legacySystems.js';
-import {creditWeekly} from './weeklyContracts.js';
+import {creditWeekly} from './weeklyContractActions.js';
 
 export const MAX_SWEEP_BATCHES=5;
 

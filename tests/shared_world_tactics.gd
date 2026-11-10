@@ -258,10 +258,28 @@ func run() -> void:
 	check(not state.snapshot().has("tactical_order") and not state.snapshot().has("tactical_revision"), "orders add no persistent campaign fields")
 	var payload: Dictionary = world.snapshot()
 	check(M33Save.valid(payload) and int(payload.version) == 330, "campaign remains valid in the unchanged save schema")
-	var envelope: Dictionary = M36Save.envelope("sc06-tactics", 1, payload)
-	var roundtrip: Variant = JSON.parse_string(M36Save.payload_json(envelope))
-	check(roundtrip is Dictionary and M36Save.valid_envelope(roundtrip, "sc06-tactics"), "existing profile checksum survives the tactics session")
+	_verify_profile_roundtrip(payload)
 	await finish(world)
+
+func _verify_profile_roundtrip(payload: Dictionary) -> void:
+	# Use the real profile store, including its JSON/checksum validation, rather
+	# than merely constructing an envelope in the tactical coroutine's scope.
+	var store := M36Save.new()
+	var path: String = "user://sc06-tactics-acceptance/world.json"
+	var written: bool = store.write_profile("sc06-tactics", payload, path)
+	check(written, "tactical campaign is written through the existing profile store: " + store.last_error)
+	if not written:
+		return
+	var envelope: Dictionary = store.read_envelope(path, "sc06-tactics")
+	check(not envelope.is_empty(), "written JSON profile passes the existing checksum and identity validator")
+	check(store.read_envelope(path, "different-profile").is_empty(), "another profile cannot load the tactical test save")
+	var reopened: Dictionary = store.load_profile("sc06-tactics", path, "user://sc06-tactics-acceptance/no-legacy.json")
+	check(not reopened.is_empty() and M33Save.valid(reopened) and int(reopened.get("version", 0)) == 330, "tactical profile reopens in the unchanged campaign schema")
+	if reopened.is_empty():
+		return
+	for field in ["creatures", "active_party", "creature_wallet", "growth_training_xp", "skill_cooldowns"]:
+		check(reopened.state.get(field) == payload.state.get(field), "profile roundtrip retains " + field)
+	check(not reopened.state.has("tactical_order") and not reopened.state.has("tactical_revision"), "transient tactical fields are not written to the profile")
 
 func finish(world: Node) -> void:
 	get_tree().paused = false

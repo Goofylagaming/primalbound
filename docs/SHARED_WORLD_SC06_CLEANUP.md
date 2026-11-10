@@ -1,11 +1,11 @@
 # SC06 acceptance cleanup continuation
 
-Private development work, not a public release. The original models, gameplay orders, saved progression and balance are unchanged in this continuation.
+Private development work, not a public release. Original models, tactical behaviour, saved progression and balance are unchanged in this continuation.
 
-The SC06 head `66c465959ea86769aa49779ca78053ada00a3f68` completed 146 tactical assertions but its process then reported 62 retained ObjectDB instances and 59 resources at exit. The verifier correctly rejected that run. The behaviour marker is not a clean native or Windows pass.
+Head `66c465959ea86769aa49779ca78053ada00a3f68` completed 146 tactical assertions but reported 62 retained ObjectDB instances and 59 resources on process exit. The verifier correctly rejected it. A behaviour marker is not a clean pass.
 
-The test now hands completion to an independent finalizer with no game-class dependencies. The tactical coroutine returns, its World and test nodes are queued for deletion, and weak references check that the World, state, HUD, player, lead, followers and test runner are released before a result is printed. No live object is kept solely to perform the check. This also makes incomplete teardown an explicit failed assertion rather than a hidden assumption.
+The independent finalizer introduced in `13af4b8822670b49094d06c9b5c1a2f090c45358` lets the tactical coroutine return and checks weak references before reporting results. Run `42796964704` proved that the test runner, World, state, HUD, player, lead and follower nodes were all released (`remaining_fixture_objects: []`). Its 154 assertions completed, but the same shutdown error remained. Verbose logs named 59 GDScript resources and three GDScriptNativeClass objects, not surviving World nodes. That run remains failed; no errors were waived.
 
-Tactics runs request verbose engine diagnostics before the fixed test-mode arguments so any remaining shutdown error names its resources. The result validator still rejects every engine error and nonzero exit; no allowlist or error suppression was added. The same process is used for source, graphical and exported Windows acceptance.
+The profile roundtrip now exercises the normal M36Save write/read/load path in a disposable `user://sc06-tactics-acceptance` directory. This retains JSON and checksum validation, rejects a different profile identity, reopens schema 330, checks creature/party/wallet/XP/cooldown equality, and verifies that runtime tactical fields were not persisted. The helper returns before teardown. The production store and every validator remain unchanged.
 
-These changes require fresh CI evidence. No pass is claimed until the actual complete log for the new commit is clean. All existing tactical, save, keyboard, original-model and inherited-game checks remain required.
+All existing tactical, input, model and save-compatibility assertions remain required. Source, graphical and Windows checks use the same fixed bootstrap route with fresh isolated profile roots. The verifier still rejects every engine error and nonzero exit. No exception or error suppression has been added. Fresh results, not the existence of these tests, determine completion.

@@ -1,0 +1,98 @@
+name: Shared co-op exact-source acceptance
+on:
+  push:
+    branches: ['feature/web-shared-dungeons-lodge']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: shared-coop-acceptance-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  database-and-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+      options: --ipc=host
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: pb_test
+          POSTGRES_PASSWORD: isolated-ci-only
+          POSTGRES_DB: primalbound_community_test
+        options: >-
+          --health-cmd "pg_isready -U pb_test -d primalbound_community_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        shell: bash
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+      COMMUNITY_TEST_DATABASE_URL: postgresql://pb_test:isolated-ci-only@postgres:5432/primalbound_community_test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify committed shared-co-op rules, assets and notes
+        run: |
+          mkdir -p evidence
+          test "$(pwd -P)" = "$(realpath "$GITHUB_WORKSPACE")"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse --show-toplevel)" = "$GITHUB_WORKSPACE"
+          git rev-parse HEAD > evidence/tested-commit.txt
+          git diff --check
+          cd server && npm ci --no-audit --no-fund
+          node --test tests/shared-dungeon.test.mjs tests/shared-dungeon-http.test.mjs > ../evidence/shared-tests.log 2>&1 || { cat ../evidence/shared-tests.log; exit 1; }
+          cd ../web && npm ci --no-audit --no-fund
+          npx vite build > ../evidence/build.log 2>&1 || { tail -80 ../evidence/build.log; exit 1; }
+          node scripts/bundle-budget.mjs | tee ../evidence/bundle-budget.log
+          node scripts/release-info.mjs
+          cp update-notes.json ../evidence/reviewed-notes.json
+          cp dist/release-info.json ../evidence/release-info.json
+          sha256sum dist/build-manifest.json > ../evidence/manifest.sha256
+      - name: Real PostgreSQL membership and shared-economy transactions
+        run: |
+          cd server
+          node --test --test-concurrency=1 tests/community-postgres.integration.mjs tests/shared-dungeon-postgres.integration.mjs > ../evidence/postgres-tests.log 2>&1 || { cat ../evidence/postgres-tests.log; exit 1; }
+          cat ../evidence/postgres-tests.log
+      - name: Install package matching the pinned native browsers
+        run: npm install --prefix "$RUNNER_TEMP/shared-coop-browser" playwright@1.56.1 --no-audit --no-fund
+      - name: Shared dungeon, offline progression, treasury, vault and lodge UI
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/shared-coop-browser/node_modules/playwright/index.mjs
+        run: cd web && node scripts/shared-dungeon-browser-acceptance.mjs
+      - name: All retained W61-W80 browser cases
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/shared-coop-browser/node_modules/playwright/index.mjs
+        run: |
+          cd web
+          node scripts/w76-w80-browser-acceptance.mjs
+          node scripts/w73-w75-browser-acceptance.mjs
+          node scripts/w71-browser-acceptance.mjs
+          node scripts/w72-browser-acceptance.mjs
+          node scripts/w61-browser-acceptance.mjs
+          node scripts/w61-2-browser-acceptance.mjs
+          node scripts/w62-browser-acceptance.mjs
+          node scripts/w64-browser-acceptance.mjs
+          node scripts/w65-browser-acceptance.mjs
+          node scripts/w66-w70-browser-acceptance.mjs
+          node scripts/w66-completion-browser-acceptance.mjs
+          node scripts/w70-compatibility-browser-acceptance.mjs
+          git diff --exit-code
+      - name: Preserve private exact-source test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shared-coop-acceptance-${{ github.sha }}
+          path: evidence/
+          retention-days: 3
+          if-no-files-found: error
+# Read-only: no generators, source edits, note stamping, commits, pushes or deployment.
+# PostgreSQL files run serially to avoid DDL setup races; concurrency tests within them remain.
+# Independent Development Validation runs the full normal production Web/server tests.
+# Native test accounts/databases are isolated; premium and live settings remain untouched.

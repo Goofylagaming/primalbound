@@ -1,3 +1,4 @@
+import {sqliteCommunityQuery} from './community-store.mjs';
 import fs from "node:fs";
 import path from "node:path";
 import {DatabaseSync} from "node:sqlite";
@@ -84,6 +85,7 @@ export class SqlitePgCompat {
   if(!this.open)throw Error("SQLite connection closed");
   const s=String(sql).trim().replace(/\s+/g," ").toUpperCase();
   const d=this.db;
+  const community=sqliteCommunityQuery(d,sql,args);if(community)return community;
   if(s==="BEGIN"){d.exec("BEGIN IMMEDIATE");return result([]);}
   if(s==="COMMIT"){d.exec("COMMIT");return result([]);}
   if(s==="ROLLBACK"){if(d.isTransaction)d.exec("ROLLBACK");return result([]);}

@@ -1,5 +1,5 @@
 {
-  "title": "Community & Co-op — W76–W80 candidate (combined W71–W80)",
+  "title": "Shared Dungeons & Clan Lodge — co-op candidate",
   "notes": [
     "Compare generated Survey, Recovery, Deep Hunt and Adapted Trail itineraries for your selected region, crew and supply kit.",
     "Inspect actual encounters, final threat, potential Bones, fossil counts, rare chances and exact supply costs before dispatch.",
@@ -25,7 +25,16 @@
     "Post companion, build, relic or co-op cards. Solo-save showcases are labelled separately from server-earned achievements.",
     "Delete posts, block explorers or report content privately. Configured moderators can hide or restore content with an audit trail.",
     "Community writes check permissions, account identity, revisions and retry IDs. Solo currency and World saves are untouched.",
-    "Community stays disabled until the owner enables it and configures moderators. This candidate does not launch Season Zero."
+    "Community stays disabled until the owner enables it and configures moderators. This candidate does not launch Season Zero.",
+    "Enter Ironroot Depths with two or three clan members and fight the same three shared encounters on server-resolved rounds.",
+    "Register a named cloud companion; co-op experience and crafted equipment stay server-owned and separate from solo-save power.",
+    "Approve your own optional supplies and offline behaviour before departure. Closing the app does not remove your committed companion.",
+    "Earn personal materials and experience at cleared checkpoints, plus separate Clan Credits and vault resources for a full clear.",
+    "Donate verified co-op items, use permissioned withdrawals and inspect the clan transaction history. Solo imports cannot create vault items.",
+    "Build a Workshop for provisions and personal gear, or expand the Storehouse using earned Clan Credits and shared timber.",
+    "Full-vault rewards wait safely in overflow. Repeat requests cannot duplicate rewards, and removed members retain committed personal loot.",
+    "Treasury spending does not reduce lifetime credit earned or weekly rankings. Officers need explicit quartermaster permission for shared assets.",
+    "Premium purchases remain deferred. This candidate adds no paid currency, season launch or Web/World save merging."
   ],
-  "gameplay_manifest_sha256": "9044354662acc030f52ecbea2f55199d7b8445092ff308505a918f6701ee9043"
+  "gameplay_manifest_sha256": "d42c0c92701f8acdd57033b9ca8c93fac145f1acc566bd2da4b4646bf57e1471"
 }

@@ -24,7 +24,7 @@ export function communityRoutes({service,authenticate,enabled=false,healthy=()=>
     if(req.headers['x-primalbound-account']!==actor.id)problem(409,'The signed-in account changed. Refresh before confirming.');
     send(res,200,await service.mutate(actor,await body(req)));return true;
    }
-   const match=pathname.match(/^\/api\/community\/(state|profiles|packs|feed|leaderboard|moderation)$/);
+   const match=pathname.match(/^\/api\/community\/(state|lodge|profiles|packs|feed|leaderboard|moderation)$/);
    const single=pathname.match(/^\/api\/community\/profiles\/([A-Za-z0-9_-]{24})$/);
    if(!match&&!single)problem(404,'Community route not found.');
    send(res,200,await service.read(actor,single?'profile':match[1],single?.[1]));

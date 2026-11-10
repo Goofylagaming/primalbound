@@ -1,3 +1,7 @@
+import {initializeCommunity,CommunityStore} from './community-store.mjs';
+import {CommunityService} from './community-service.mjs';
+import {communityRoutes} from './community-routes.mjs';
+import {calendarResponse} from './exploration-calendar.mjs';
 import {persistCloudSave as storeCloudSave} from "./cloud-save-store.mjs";
 import http from "node:http";
 import fs from "node:fs";
@@ -108,7 +112,18 @@ const publicUser=u=>({id:u.id,username:u.username});
 
 function persistCloudSave(...args){return storeCloudSave(pool,...args);}
 
+const communityEnabled=process.env.PRIMALBOUND_COMMUNITY_ENABLED==='true'&&Boolean(pool);
+const communityModerators=(process.env.PRIMALBOUND_COMMUNITY_MODERATORS||'').split(',').map(x=>x.trim()).filter(Boolean);
+if(communityEnabled&&!communityModerators.length)throw Error('Configure at least one existing moderator account before enabling the community.');
+if(communityEnabled)await initializeCommunity(pool);
+const communityHandler=communityRoutes({
+ enabled:communityEnabled,healthy:()=>Boolean(pool)&&backupsHealthy(),authenticate:getAuthenticated,
+ service:communityEnabled?new CommunityService(new CommunityStore(pool),{moderators:communityModerators}):null
+});
+
 async function handleApi(req,res,pathname){
+ if(await communityHandler(req,res,pathname))return;
+ if(pathname==="/api/exploration/calendar"&&req.method==="GET")return json(res,200,calendarResponse());
  if(pathname==="/api/health"&&req.method==="GET"){
   if(!pool)return json(res,200,{ok:true,accountsConfigured:false});
   await pool.query("SELECT 1");

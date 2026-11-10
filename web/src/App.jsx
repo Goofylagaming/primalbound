@@ -3,7 +3,6 @@ import {flushSync} from 'react-dom';
 import ActivityBoundary from "./ActivityBoundary.jsx";
 import Portrait from "./CreaturePortrait.jsx";
 import {observeJourney} from "./journeyState.js";
-import {creditWeekly,creditGatheringContracts,claimAllWeekly} from "./weeklyContracts.js";
 import React,{lazy,useCallback,useEffect,useRef,useState} from "react";
 import {Swords,Map,Users,Pickaxe,Flame,Trophy,Menu,X,Shield,Zap,Heart,Coins,Gift,ChevronRight,ChevronLeft,Lock,CheckCircle2,Search,Download,Upload,Play,Pause,RotateCcw,Crown,Star,ArrowUpCircle,Leaf,Dna,Castle} from "lucide-react";
 import {species,art,biomes,encounters,EXPEDITION_TIERS,STAGES_PER_TIER,STAGES_PER_BIOME,campaignPosition,expeditionAscension,money,newSave,idleYield,speciesForDino} from "./game.js";
@@ -22,6 +21,7 @@ import {bossDifficultyFor} from "./encounterMilestones.js";
 import "./expeditionTiers.css";
 import {loadDeviceSave,safeLocalStorage} from "./deviceSaveRecovery.js";
 
+const CommunityPage=lazy(()=>import("./CommunityPage.jsx"));
 const AncientRiftPage=lazy(()=>import("./AncientRiftPage.jsx"));
 const ExpeditionProfile=lazy(()=>import("./ExpeditionProfile.jsx"));
 const OutpostOverview=lazy(()=>import("./OutpostOverview.jsx"));
@@ -78,7 +78,7 @@ export default function App(){
  const cloud=useCloudAccount(save,setSave,SAVE_KEY,deviceSaveRecovery);
  const dungeonSaveRef=useRef(save);
  useEffect(()=>{dungeonSaveRef.current=save;},[save]);
- const [tab,setTab]=useState("overview");
+ const [tab,setTab]=useState(()=>/^#community-profile=[A-Za-z0-9_-]{24}$/.test(window.location.hash)?"community":"overview");
  const [trainingStage,setTrainingStage]=useState(Math.min(encounters.length,save.stage));
  const [trainingTrialId,setTrainingTrialId]=useState(null);
  const [trainingDungeonId,setTrainingDungeonId]=useState(null);
@@ -458,8 +458,8 @@ export default function App(){
  }
  function buildFacility(operation){if(combat){showMessage("Close the battle before building.");return;}applyCampOperation(operation,r=>r.facility.name+" upgraded to tier "+r.level+".");}
  function loadGathering(){return import("./gatheringActions.js").catch(()=>{showMessage("Gathering tools could not load.");return {};});}
- async function claimIdle(){const {collectGathering}=await loadGathering();if(!collectGathering)return;const now=Date.now();applyCampOperation(s=>creditGatheringContracts(s,collectGathering(s,now),now),r=>"Collected "+r.preview.cycles+" cycles · +"+r.preview.xp+" skill XP.");}
- async function chooseActivity(id){const {selectGatheringActivity}=await loadGathering();if(!selectGatheringActivity)return;const now=Date.now();applyCampOperation(s=>creditGatheringContracts(s,selectGatheringActivity(s,id,now),now),()=>"Gathering assigned. Earned supplies and partial progress kept.");}
+ async function claimIdle(){const {collectGathering,creditGatheringContracts}=await loadGathering();if(!collectGathering)return;const now=Date.now();applyCampOperation(s=>creditGatheringContracts(s,collectGathering(s,now),now),r=>"Collected "+r.preview.cycles+" cycles · +"+r.preview.xp+" skill XP.");}
+ async function chooseActivity(id){const {selectGatheringActivity,creditGatheringContracts}=await loadGathering();if(!selectGatheringActivity)return;const now=Date.now();applyCampOperation(s=>creditGatheringContracts(s,selectGatheringActivity(s,id,now),now),()=>"Gathering assigned. Earned supplies and partial progress kept.");}
  async function queueCraft(id,quantity,review=null){
   const now=Date.now(),serial=save.workshop?.serial??0;
   const crafting=await loadActionModule("crafting");if(!crafting)return;
@@ -472,7 +472,7 @@ export default function App(){
  async function claimCraft(id){
   const now=Date.now();
   const crafting=await loadActionModule("crafting");if(!crafting)return;
-  applyCampOperation(s=>{const result=crafting.collectCrafting(s,id,now);return result.ok?{...result,save:creditWeekly(result.save,{type:"craft",count:result.quantity,completedAt:result.completedAt},now)}:result;},r=>"Collected "+r.quantity+" × "+r.recipe.name+" · +"+r.xp+" Crafting XP.");
+  applyCampOperation(s=>{const result=crafting.collectCrafting(s,id,now);return result.ok?{...result,save:crafting.creditWeekly(result.save,{type:"craft",count:result.quantity,completedAt:result.completedAt},now)}:result;},r=>"Collected "+r.quantity+" × "+r.recipe.name+" · +"+r.xp+" Crafting XP.");
  }
  async function cancelCraft(id){
   const crafting=await loadActionModule("crafting");if(!crafting)return;
@@ -541,10 +541,11 @@ export default function App(){
 
    <ActivityBoundary key={tab} label={tab==="training"?"Training Grounds":tab==="roster"?"Sanctuary":tab==="equipment"?"Armoury":tab==="camp"?"Homestead":tab==="journal"?"Expedition Journal":tab==="contracts"?"Field Contracts":tab==="operations"?"Expedition Operations":tab} onHome={()=>changeTab("overview")} onExport={exportSave}>
    {tab==="rift"&&<AncientRiftPage save={save} now={tick} blocked={Boolean(combat)||battlePreparing} onAction={manageRift}/>}
+   {tab==="community"&&<CommunityPage cloud={cloud}/> }
    {tab==="profile"&&<ExpeditionProfile save={save} blocked={Boolean(combat)||battlePreparing} onApplyFormation={applyPackShare}/> }
    {tab==="overview"&&<OutpostOverview save={save} now={tick} cloud={cloud} party={party} packPower={packPower} onNavigate={changeTab} onContinue={()=>{chooseStage(Math.min(encounters.length,save.stage));changeTab("world");}} onCollect={claimIdle} onRecover={recoverEnergy} onClaimMission={claimMission} onClaimLogin={claimDailyLogin}/>}
    {tab==="resources"&&<ResourceGuidePage save={save} now={tick} selectedId={resourceView} onSelect={setResourceView} onNavigate={changeTab}/>}
-   {tab==="operations"&&<React.Suspense fallback={<div role="status" className="toast">Opening expedition operations…</div>}><OperationsPage now={tick} initialBiomeId={journalTarget?.biomeId} initialTab={journalTarget?.view} initialOperationType={journalTarget?.operationType} initialSpeciesId={journalTarget?.speciesId} initialHuntId={journalTarget?.huntId} initialBranchId={journalTarget?.branchId} onAncientAction={manageAncient} save={save} onDispatch={dispatchFieldOperation} onStartNode={startOperationEncounter} onExtract={extractFieldOperation} onResearch={investResearch} onRegionalResearch={researchRegionalOutlook} onRecover={operations=>setSave(previous=>previous.operations?.active?.nodeStarted?{...previous,operations}:previous)} battleActive={Boolean(combat)||battlePreparing}/></React.Suspense>}
+   {tab==="operations"&&<React.Suspense fallback={<div role="status" className="toast">Opening expedition operations…</div>}><OperationsPage onDiscovery={apply=>commitCheckedAction(previous=>currentCombatRef.current||battleStartLock.current?{ok:false,reason:"Close the current battle first."}:apply(previous))} now={tick} initialBiomeId={journalTarget?.biomeId} initialTab={journalTarget?.view} initialOperationType={journalTarget?.operationType} initialSpeciesId={journalTarget?.speciesId} initialHuntId={journalTarget?.huntId} initialBranchId={journalTarget?.branchId} onAncientAction={manageAncient} save={save} onDispatch={dispatchFieldOperation} onStartNode={startOperationEncounter} onExtract={extractFieldOperation} onResearch={investResearch} onRegionalResearch={researchRegionalOutlook} onRecover={operations=>setSave(previous=>previous.operations?.active?.nodeStarted?{...previous,operations}:previous)} battleActive={Boolean(combat)||battlePreparing}/></React.Suspense>}
    {typeof window!=="undefined"&&window.location.pathname.startsWith("/primalbound")&&save.stage<=1&&!migrationHidden&&<div className="migration-banner">
     <div><strong>Played Primalbound on the old Render website?</strong><p>Progress is stored per website address. Export your save from the old site, then import it here under Legacy. Your progress has not automatically transferred.</p>
     <div className="migration-actions"><a href="https://primalbound-web-preview.onrender.com/" target="_blank" rel="noopener noreferrer">OPEN OLD GAME ↗</a><button onClick={()=>changeTab("legacy")}>GO TO SAVE IMPORT</button></div></div>

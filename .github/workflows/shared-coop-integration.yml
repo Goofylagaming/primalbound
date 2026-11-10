@@ -1,0 +1,109 @@
+name: Shared dungeon and clan lodge integration
+on:
+  push:
+    branches: ['feature/web-shared-dungeons-lodge']
+    paths: ['tools/shared-coop/**', '.github/workflows/shared-coop-integration.yml']
+permissions:
+  contents: write
+concurrency:
+  group: shared-coop-private-integration
+  cancel-in-progress: true
+jobs:
+  verify-candidate:
+    if: github.ref == 'refs/heads/feature/web-shared-dungeons-lodge'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+      options: --ipc=host
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: pb_test
+          POSTGRES_PASSWORD: isolated-ci-only
+          POSTGRES_DB: primalbound_community_test
+        options: >-
+          --health-cmd "pg_isready -U pb_test -d primalbound_community_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        shell: bash
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+      COMMUNITY_TEST_DATABASE_URL: postgresql://pb_test:isolated-ci-only@postgres:5432/primalbound_community_test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Integrate the exact locally tested implementation
+        run: |
+          mkdir -p evidence
+          test "$(pwd -P)" = "$(realpath "$GITHUB_WORKSPACE")"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse --show-toplevel)" = "$GITHUB_WORKSPACE"
+          python3 tools/shared-coop/apply.py
+          git diff --check
+          git add docs/SHARED-DUNGEONS-AND-LODGE.md server/community-routes.mjs server/community-service.mjs server/shared-dungeon-rules.mjs server/shared-dungeon-service.mjs server/tests/shared-dungeon* server/tests/helpers/shared-dungeon-fixture.mjs web/scripts/shared-dungeon-browser-acceptance.mjs web/src/CommunityPage.jsx web/src/SharedDungeonPage.jsx web/src/sharedDungeon.css web/update-notes.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Implement shared Ironroot dungeon, companion progression, treasury, vault and clan lodge'
+          git rev-parse HEAD > evidence/tested-commit.txt
+          git show --stat --oneline HEAD > evidence/source-diff-stat.txt
+      - name: Full unmodified Web production build and complete server suite
+        run: |
+          cd web && npm ci --no-audit --no-fund
+          npm run build > ../evidence/full-web-build.log 2>&1 || { grep -A35 -B5 'not ok' ../evidence/full-web-build.log || true; tail -100 ../evidence/full-web-build.log; exit 1; }
+          tail -10 ../evidence/full-web-build.log
+          cp dist/release-info.json ../evidence/release-info.json
+          cp update-notes.json ../evidence/reviewed-notes.json
+          sha256sum dist/build-manifest.json > ../evidence/manifest.sha256
+          cd ../server && npm ci --no-audit --no-fund
+          npm test > ../evidence/full-server-tests.log 2>&1 || { grep -A40 -B5 'not ok' ../evidence/full-server-tests.log || true; tail -25 ../evidence/full-server-tests.log; exit 1; }
+          tail -12 ../evidence/full-server-tests.log
+      - name: Real PostgreSQL membership and shared-economy transactions
+        run: |
+          cd server
+          node --test tests/community-postgres.integration.mjs tests/shared-dungeon-postgres.integration.mjs > ../evidence/postgres-tests.log 2>&1 || { cat ../evidence/postgres-tests.log; exit 1; }
+          cat ../evidence/postgres-tests.log
+      - name: Install package matching the native browsers
+        run: npm install --prefix "$RUNNER_TEMP/shared-coop-browser" playwright@1.56.1 --no-audit --no-fund
+      - name: Shared dungeon, offline settlement, vault and lodge UI
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/shared-coop-browser/node_modules/playwright/index.mjs
+        run: cd web && node scripts/shared-dungeon-browser-acceptance.mjs
+      - name: All retained W61-W80 browser checks
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/shared-coop-browser/node_modules/playwright/index.mjs
+        run: |
+          cd web
+          node scripts/w76-w80-browser-acceptance.mjs
+          node scripts/w73-w75-browser-acceptance.mjs
+          node scripts/w71-browser-acceptance.mjs
+          node scripts/w72-browser-acceptance.mjs
+          node scripts/w61-browser-acceptance.mjs
+          node scripts/w61-2-browser-acceptance.mjs
+          node scripts/w62-browser-acceptance.mjs
+          node scripts/w64-browser-acceptance.mjs
+          node scripts/w65-browser-acceptance.mjs
+          node scripts/w66-w70-browser-acceptance.mjs
+          node scripts/w66-completion-browser-acceptance.mjs
+          node scripts/w70-compatibility-browser-acceptance.mjs
+      - name: Retain verified source only on this private development branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$GITHUB_REF" = 'refs/heads/feature/web-shared-dungeons-lodge'
+          git diff --exit-code
+          git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push origin HEAD:refs/heads/feature/web-shared-dungeons-lodge
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shared-coop-evidence-${{ github.run_id }}
+          path: evidence/
+          retention-days: 3
+          if-no-files-found: error
+# Disposable databases/accounts and local HTTPS only. No production credentials.
+# No deployment, paid features, season configuration, public source or real-save actions.
+# Only exact verified source is fast-forwarded to the named private candidate.

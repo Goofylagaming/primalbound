@@ -1,0 +1,41 @@
+name: Primalbound Shared Core SC01
+on:
+  pull_request:
+    branches: [ai/primalbound-world-m36-7]
+    paths: ['shared/core/**', 'scripts/shared_core/**', 'tests/shared_core*', 'tools/shared_core*', 'scenes/launcher.tscn', 'scenes/shared_core_preview.tscn', '.github/workflows/shared-core-ci.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: shared-core-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  data-and-native-smoke:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate exact pinned Web provenance and generated payload
+        run: node tools/shared_core.mjs check --verify-source
+      - name: Data adapter regression tests
+        run: node --test tests/shared_core.test.mjs
+      - name: Install the same pinned engine as the World verification pipeline
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Invoke-WebRequest https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_win64.exe.zip -OutFile "$env:RUNNER_TEMP/godot-sc01.zip"
+          if ((Get-FileHash "$env:RUNNER_TEMP/godot-sc01.zip" -Algorithm SHA256).Hash.ToLowerInvariant() -ne '731980f9608d61333e5baf54a2ef17210acc7a538446c0cb9969f002aca1e953') { throw 'Engine hash mismatch' }
+          Expand-Archive "$env:RUNNER_TEMP/godot-sc01.zip" "$env:RUNNER_TEMP/godot-sc01"
+      - name: Isolated Godot catalogue and panel smoke (no production save access)
+        shell: pwsh
+        run: |
+          python tools/shared_core_smoke.py --godot "$env:RUNNER_TEMP/godot-sc01/Godot_v4.7.2-stable_win64_console.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'SC01 native smoke failed' }

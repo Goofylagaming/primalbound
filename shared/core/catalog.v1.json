@@ -1,0 +1,513 @@
+{
+  "schema_version": 1,
+  "content_version": "0.1.0",
+  "source": {
+    "repository": "Goofylagaming/primalbound",
+    "commit": "c4a89d4a28fec23e1686b035491414f6b0655f77",
+    "path": "web/src/game.js",
+    "base_rows_sha256": "5a04a3708db1d4df1444eaf54f1ccea345123a422e19f1133307fdc4e9af674c"
+  },
+  "scope": "base-species-metadata-only",
+  "columns": [
+    "id",
+    "species",
+    "name",
+    "diet",
+    "role",
+    "skill",
+    "ability",
+    "rarity"
+  ],
+  "creatures": [
+    [
+      "achillo",
+      "Achillobator",
+      "Vex",
+      "Carnivore",
+      "Striker",
+      "crit",
+      "Predator Focus",
+      "Rare"
+    ],
+    [
+      "acro",
+      "Acrocanthosaurus",
+      "Scar",
+      "Carnivore",
+      "Apex",
+      "armorBreak",
+      "Mountain Break",
+      "Legendary"
+    ],
+    [
+      "alberto",
+      "Albertosaurus",
+      "Hunter",
+      "Carnivore",
+      "Striker",
+      "execute",
+      "Apex Pursuit",
+      "Epic"
+    ],
+    [
+      "allo",
+      "Allosaurus",
+      "Riven",
+      "Carnivore",
+      "Brawler",
+      "bleed",
+      "Serrated Bite",
+      "Epic"
+    ],
+    [
+      "anky",
+      "Ankylosaurus",
+      "Fortress",
+      "Herbivore",
+      "Tank",
+      "guard",
+      "Armoured Shell",
+      "Epic"
+    ],
+    [
+      "argent",
+      "Argentinosaurus",
+      "Titan",
+      "Herbivore",
+      "Guardian",
+      "guard",
+      "Earthshaker",
+      "Legendary"
+    ],
+    [
+      "austro",
+      "Austroraptor",
+      "Rush",
+      "Carnivore",
+      "Scout",
+      "haste",
+      "Swift Current",
+      "Epic"
+    ],
+    [
+      "ava",
+      "Avaceratops",
+      "Pebblehorn",
+      "Herbivore",
+      "Tank",
+      "guard",
+      "Compact Bulwark",
+      "Common"
+    ],
+    [
+      "bary",
+      "Baryonyx",
+      "Marsh",
+      "Carnivore",
+      "Hunter",
+      "splash",
+      "River Slash",
+      "Rare"
+    ],
+    [
+      "bei",
+      "Beipiaosaurus",
+      "Ripple",
+      "Omnivore",
+      "Support",
+      "regen",
+      "Marsh Recovery",
+      "Rare"
+    ],
+    [
+      "brachio",
+      "Brachiosaurus",
+      "Skyward",
+      "Herbivore",
+      "Guardian",
+      "guard",
+      "Towering Presence",
+      "Legendary"
+    ],
+    [
+      "carno",
+      "Carnotaurus",
+      "Blitz",
+      "Carnivore",
+      "Striker",
+      "crit",
+      "Headlong Charge",
+      "Rare"
+    ],
+    [
+      "cerato",
+      "Ceratosaurus",
+      "Rotfang",
+      "Carnivore",
+      "Debuffer",
+      "venom",
+      "Septic Fang",
+      "Rare"
+    ],
+    [
+      "comps",
+      "Compsognathus",
+      "Nibble",
+      "Carnivore",
+      "Scout",
+      "haste",
+      "Swarm Rush",
+      "Common"
+    ],
+    [
+      "deino",
+      "Deinosuchus",
+      "Abyss",
+      "Carnivore",
+      "Tank",
+      "execute",
+      "Death Roll",
+      "Legendary"
+    ],
+    [
+      "deinocheirus",
+      "Deinocheirus",
+      "Mireking",
+      "Omnivore",
+      "Brawler",
+      "splash",
+      "Great Claw Sweep",
+      "Epic"
+    ],
+    [
+      "deinonychus",
+      "Deinonychus",
+      "Slash",
+      "Carnivore",
+      "Striker",
+      "bleed",
+      "Raptor Flurry",
+      "Rare"
+    ],
+    [
+      "diablo",
+      "Diabloceratops",
+      "Emberhorn",
+      "Herbivore",
+      "Tank",
+      "thorns",
+      "Devil Horns",
+      "Epic"
+    ],
+    [
+      "dilo",
+      "Dilophosaurus",
+      "Dusk",
+      "Carnivore",
+      "Debuffer",
+      "venom",
+      "Night Venom",
+      "Rare"
+    ],
+    [
+      "dryo",
+      "Dryosaurus",
+      "Thistle",
+      "Herbivore",
+      "Scout",
+      "dodge",
+      "Fleetfoot",
+      "Common"
+    ],
+    [
+      "galli",
+      "Gallimimus",
+      "Fleet",
+      "Omnivore",
+      "Scout",
+      "haste",
+      "Stampede",
+      "Common"
+    ],
+    [
+      "giga",
+      "Giganotosaurus",
+      "Colossus",
+      "Carnivore",
+      "Apex",
+      "execute",
+      "Worldbreaker",
+      "Legendary"
+    ],
+    [
+      "herra",
+      "Herrerasaurus",
+      "Canopy",
+      "Carnivore",
+      "Ambusher",
+      "ambush",
+      "Drop Assault",
+      "Rare"
+    ],
+    [
+      "hypsi",
+      "Hypsilophodon",
+      "Pip",
+      "Herbivore",
+      "Scout",
+      "dodge",
+      "Blinding Spray",
+      "Common"
+    ],
+    [
+      "iguanodon",
+      "Iguanodon",
+      "Thumbspike",
+      "Herbivore",
+      "Brawler",
+      "armorBreak",
+      "Thumb Spear",
+      "Rare"
+    ],
+    [
+      "kentro",
+      "Kentrosaurus",
+      "Spike",
+      "Herbivore",
+      "Defender",
+      "thorns",
+      "Bristle Ward",
+      "Rare"
+    ],
+    [
+      "maia",
+      "Maiasaura",
+      "Matriarch",
+      "Herbivore",
+      "Support",
+      "rally",
+      "Herd Call",
+      "Epic"
+    ],
+    [
+      "minmi",
+      "Minmi",
+      "Pebbles",
+      "Herbivore",
+      "Tank",
+      "thorns",
+      "Stone Spines",
+      "Rare"
+    ],
+    [
+      "monolopho",
+      "Monolophosaurus",
+      "Crestfang",
+      "Carnivore",
+      "Debuffer",
+      "venom",
+      "Crest Venom",
+      "Epic"
+    ],
+    [
+      "omni",
+      "Omniraptor",
+      "Talon",
+      "Carnivore",
+      "Striker",
+      "bleed",
+      "Rending Pounce",
+      "Rare"
+    ],
+    [
+      "oviraptor",
+      "Oviraptor",
+      "Sly",
+      "Omnivore",
+      "Scout",
+      "crit",
+      "Egg Thief",
+      "Rare"
+    ],
+    [
+      "pachy",
+      "Pachycephalosaurus",
+      "Boulder",
+      "Herbivore",
+      "Disruptor",
+      "stun",
+      "Skull Ram",
+      "Rare"
+    ],
+    [
+      "pachyrhino",
+      "Pachyrhinosaurus",
+      "Bulwark",
+      "Herbivore",
+      "Tank",
+      "guard",
+      "Stone Nose",
+      "Rare"
+    ],
+    [
+      "para",
+      "Parasaurolophus",
+      "Echo",
+      "Herbivore",
+      "Support",
+      "rally",
+      "Crest Resonance",
+      "Rare"
+    ],
+    [
+      "protoceratops",
+      "Protoceratops",
+      "Tumble",
+      "Herbivore",
+      "Support",
+      "rally",
+      "Little Herd",
+      "Common"
+    ],
+    [
+      "ptera",
+      "Pteranodon",
+      "Gale",
+      "Carnivore",
+      "Scout",
+      "dodge",
+      "Aerial Evasion",
+      "Rare"
+    ],
+    [
+      "quetr",
+      "Quetzalcoatlus",
+      "Zephyr",
+      "Carnivore",
+      "Scout",
+      "crit",
+      "Sky Dive",
+      "Epic"
+    ],
+    [
+      "raptor",
+      "Velociraptor",
+      "Swift",
+      "Carnivore",
+      "Striker",
+      "ambush",
+      "Pack Ambush",
+      "Common"
+    ],
+    [
+      "rex",
+      "Tyrannosaurus",
+      "Ragnar",
+      "Carnivore",
+      "Apex",
+      "burst",
+      "Primal Roar",
+      "Legendary"
+    ],
+    [
+      "shantu",
+      "Shantungosaurus",
+      "Monarch",
+      "Herbivore",
+      "Tank",
+      "rally",
+      "Stampede Lord",
+      "Legendary"
+    ],
+    [
+      "spino",
+      "Spinosaurus",
+      "Vesper",
+      "Carnivore",
+      "Support",
+      "heal",
+      "River Mend",
+      "Legendary"
+    ],
+    [
+      "stego",
+      "Stegosaurus",
+      "Bastion",
+      "Herbivore",
+      "Tank",
+      "stun",
+      "Thagomizer",
+      "Rare"
+    ],
+    [
+      "styraco",
+      "Styracosaurus",
+      "Crown",
+      "Herbivore",
+      "Defender",
+      "thorns",
+      "Crowned Shield",
+      "Epic"
+    ],
+    [
+      "sucho",
+      "Suchomimus",
+      "Reed",
+      "Carnivore",
+      "Hunter",
+      "regen",
+      "River Endurance",
+      "Epic"
+    ],
+    [
+      "tenonto",
+      "Tenontosaurus",
+      "Morrow",
+      "Herbivore",
+      "Defender",
+      "stun",
+      "Tail Slam",
+      "Rare"
+    ],
+    [
+      "theri",
+      "Therizinosaurus",
+      "Scythe",
+      "Herbivore",
+      "Striker",
+      "bleed",
+      "Harvest Claws",
+      "Legendary"
+    ],
+    [
+      "tri",
+      "Triceratops",
+      "Thorne",
+      "Herbivore",
+      "Tank",
+      "guard",
+      "Hornwall",
+      "Epic"
+    ],
+    [
+      "troodon",
+      "Troodon",
+      "Whisper",
+      "Carnivore",
+      "Debuffer",
+      "venom",
+      "Toxic Pounce",
+      "Rare"
+    ],
+    [
+      "utah",
+      "Utahraptor",
+      "Sickle",
+      "Carnivore",
+      "Striker",
+      "ambush",
+      "Sickle Leap",
+      "Epic"
+    ]
+  ]
+}

@@ -1,0 +1,134 @@
+name: Primalbound World SC02-SC03 Candidate
+on:
+  pull_request:
+    branches: [ai/primalbound-world-m36-7]
+    paths:
+      - 'scripts/shared_core/**'
+      - 'scripts/m36/m36_hud.gd'
+      - 'tests/shared_world*'
+      - 'tools/shared_world*'
+      - '.github/workflows/shared-world-candidate.yml'
+      - 'docs/SHARED_WORLD_SC02_SC03.md'
+      - 'README.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: shared-world-candidate-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify-private-candidate:
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify shared Web snapshot and data regressions
+        shell: pwsh
+        run: |
+          node tools/shared_core.mjs check --verify-source
+          if ($LASTEXITCODE -ne 0) { throw 'Shared content provenance failed' }
+          node --test tests/shared_core.test.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'Shared data regressions failed' }
+      - name: Install the existing pinned World engine
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Invoke-WebRequest https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_win64.exe.zip -OutFile "$env:RUNNER_TEMP/godot-sc.zip"
+          if ((Get-FileHash "$env:RUNNER_TEMP/godot-sc.zip" -Algorithm SHA256).Hash.ToLowerInvariant() -ne '731980f9608d61333e5baf54a2ef17210acc7a538446c0cb9969f002aca1e953') { throw 'Engine hash mismatch' }
+          Expand-Archive "$env:RUNNER_TEMP/godot-sc.zip" "$env:RUNNER_TEMP/godot-sc"
+      - name: Native World integration, transactions and separate-process profile reload
+        shell: pwsh
+        run: |
+          python tools/shared_world_verify.py --godot "$env:RUNNER_TEMP/godot-sc/Godot_v4.7.2-stable_win64_console.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'SC02/03 native integration failed' }
+      - name: Prepare pinned licensed models for full existing verification
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python scripts/creatures/vendor_carnotaurus.py --target world
+          if ($LASTEXITCODE -ne 0) { throw 'Carnotaurus pinned source failed' }
+          foreach ($species in @('triceratops', 'allosaurus')) {
+            python scripts/creatures/vendor_pb_c02.py --species $species --target world
+            if ($LASTEXITCODE -ne 0) { throw "Pinned source failed: $species" }
+          }
+          foreach ($species in @('carnotaurus', 'triceratops', 'allosaurus')) {
+            $folder = "build/creature-candidates/$species"
+            npx --yes @gltf-transform/cli@4.2.1 copy "$folder-source.glb" "$folder-decoded.glb"
+            if ($LASTEXITCODE -ne 0) { throw "Decode failed: $species" }
+            npx --yes @gltf-transform/cli@4.2.1 weld "$folder-decoded.glb" "$folder-weld.glb"
+            if ($LASTEXITCODE -ne 0) { throw "Weld failed: $species" }
+            npx --yes @gltf-transform/cli@4.2.1 simplify "$folder-weld.glb" "$folder-optimized.glb" --ratio 0.4 --error 0.08
+            if ($LASTEXITCODE -ne 0) { throw "Simplify failed: $species" }
+            npx --yes @gltf-transform/cli@4.2.1 dequantize "$folder-optimized.glb" "$folder-compatible.glb"
+            if ($LASTEXITCODE -ne 0) { throw "Dequantize failed: $species" }
+            if ($species -eq 'carnotaurus') {
+              python scripts/creatures/vendor_carnotaurus.py --target world --finalize "$folder-compatible.glb"
+            } else {
+              python scripts/creatures/vendor_pb_c02.py --species $species --target world --finalize "$folder-compatible.glb"
+            }
+            if ($LASTEXITCODE -ne 0) { throw "Attribution check failed: $species" }
+          }
+          Remove-Item -LiteralPath 'build/creature-candidates' -Recurse -Force
+      - name: Full inherited World source verification (unchanged verifier)
+        shell: pwsh
+        run: |
+          python scripts/verify_m36_7.py --godot "$env:RUNNER_TEMP/godot-sc/Godot_v4.7.2-stable_win64_console.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'Inherited source verification failed' }
+      - name: Build the existing Windows launcher
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force build | Out-Null
+          $vswhere = [IO.Path]::Combine([Environment]::GetFolderPath('ProgramFilesX86'), 'Microsoft Visual Studio', 'Installer', 'vswhere.exe')
+          $install = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $install) { throw 'MSVC toolchain not found' }
+          $devcmd = Join-Path $install 'Common7\Tools\VsDevCmd.bat'
+          $obj = Join-Path $env:RUNNER_TEMP 'primalbound_launcher.obj'
+          $compile = '"' + $devcmd + '" -arch=x64 -host_arch=x64 && cl /nologo /std:c++17 /EHsc /O2 /MT /Fo:"' + $obj + '" launcher\primalbound_launcher.cpp /link /SUBSYSTEM:WINDOWS user32.lib shell32.lib gdi32.lib /OUT:build\PrimalboundLauncher.exe && cl /nologo /Fo:"%RUNNER_TEMP%\launcher_fixture.obj" tests\launcher_process_fixture.c /link /SUBSYSTEM:WINDOWS /OUT:build\launcher_fixture.exe'
+          cmd.exe /c $compile
+          if ($LASTEXITCODE -ne 0) { throw 'Launcher compilation failed' }
+          python -m unittest discover -s tests -p 'test_pb_s01_launcher.py' -v
+          if ($LASTEXITCODE -ne 0) { throw 'Compiled launcher regression failed' }
+      - name: Install pinned Windows export templates
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz -OutFile "$env:RUNNER_TEMP/templates-sc.zip"
+          if ((Get-FileHash "$env:RUNNER_TEMP/templates-sc.zip" -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011') { throw 'Templates hash mismatch' }
+          Expand-Archive "$env:RUNNER_TEMP/templates-sc.zip" "$env:RUNNER_TEMP/export-sc"
+      - name: Export candidate and run full packaged verification
+        shell: pwsh
+        run: |
+          $engine = "$env:RUNNER_TEMP/godot-sc/Godot_v4.7.2-stable_win64_console.exe"
+          python scripts/package_m36_7.py --godot $engine --templates "$env:RUNNER_TEMP/export-sc/templates"
+          if ($LASTEXITCODE -ne 0) { throw 'Candidate Windows export failed' }
+          python scripts/verify_m36_7.py --packaged --godot "$PWD/build/PrimalboundWorld.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'Inherited packaged verification failed' }
+          python tools/shared_world_verify.py --packaged --godot "$PWD/build/PrimalboundWorld.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'SC02/03 packaged verification failed' }
+          python scripts/package_m36_7.py --finalize
+          if ($LASTEXITCODE -ne 0) { throw 'Exact-commit package finalization failed' }
+      - name: Retain private verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SC02-SC03-verification-${{ github.sha }}
+          path: |
+            reports/shared-world/
+            reports/m36-7/
+          if-no-files-found: ignore
+          retention-days: 2
+      - name: Retain verified private Windows candidate (no public release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: SC02-SC03-Windows-Candidate-${{ github.sha }}
+          path: build/PrimalboundWorld-Windows-M36-7.zip
+          if-no-files-found: error
+          retention-days: 2

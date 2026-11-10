@@ -13,10 +13,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          ref: c362e5590f447c000be361967182ffaac1342ee1
       - run: |
           mkdir -p evidence
           git rev-parse HEAD > evidence/source-commit.txt
-          git archive --format=tar.gz --output=evidence/source.tar.gz c362e5590f447c000be361967182ffaac1342ee1
+          git archive --format=tar.gz --output=evidence/source.tar.gz HEAD
           sha256sum evidence/source.tar.gz > evidence/source.sha256
       - uses: actions/upload-artifact@v4
         with:

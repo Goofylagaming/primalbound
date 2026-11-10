@@ -1,0 +1,87 @@
+name: W71-W72 private integration and complete acceptance
+on:
+  push:
+    branches: ['feature/web-w71-expedition-itineraries']
+    paths: ['tools/w71-w72/**', '.github/workflows/w71-w72-private-integration.yml']
+permissions:
+  contents: write
+concurrency:
+  group: w71-w72-private-integration
+  cancel-in-progress: false
+jobs:
+  verify-candidate:
+    if: github.ref == 'refs/heads/feature/web-w71-expedition-itineraries'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Integrate exact locally tested biome implementation
+        run: |
+          mkdir -p evidence
+          python tools/w71-w72/apply.py
+          git diff --check
+          git add docs server/account-core.mjs web/src web/tests web/scripts/w71-browser-acceptance.mjs web/scripts/w72-browser-acceptance.mjs web/update-notes.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Implement optional biome hazards, crew counters and frozen expedition terms'
+          git rev-parse HEAD > evidence/tested-commit.txt
+          git show --stat --oneline HEAD > evidence/source-diff-stat.txt
+      - name: Full unmodified production Web build
+        run: |
+          cd web
+          npm ci --no-audit --no-fund
+          npm run build > ../evidence/full-web-build.log 2>&1 || { grep -A35 -B5 'not ok' ../evidence/full-web-build.log || true; tail -100 ../evidence/full-web-build.log; exit 1; }
+          tail -12 ../evidence/full-web-build.log
+          cp dist/release-info.json ../evidence/release-info.json
+          cp update-notes.json ../evidence/reviewed-notes.json
+          sha256sum dist/build-manifest.json > ../evidence/manifest.sha256
+      - name: Cloud save and transaction regression
+        run: |
+          cd server
+          npm ci --no-audit --no-fund
+          npm test > ../evidence/cloud-tests.log 2>&1 || { cat ../evidence/cloud-tests.log; exit 1; }
+          tail -12 ../evidence/cloud-tests.log
+      - name: Install native desktop and phone browsers
+        run: |
+          npm install --prefix "$RUNNER_TEMP/w71-browser" playwright@1.56.1 --no-audit --no-fund
+          "$RUNNER_TEMP/w71-browser/node_modules/.bin/playwright" install --with-deps chromium webkit > evidence/browser-install.log 2>&1 || { tail -80 evidence/browser-install.log; exit 1; }
+      - name: New itinerary and biome acceptance
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/w71-browser/node_modules/playwright/index.mjs
+        run: |
+          cd web
+          node scripts/w71-browser-acceptance.mjs
+          node scripts/w72-browser-acceptance.mjs
+      - name: All retained W61-W70 browser acceptance
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/w71-browser/node_modules/playwright/index.mjs
+        run: |
+          cd web
+          node scripts/w61-browser-acceptance.mjs
+          node scripts/w61-2-browser-acceptance.mjs
+          node scripts/w62-browser-acceptance.mjs
+          node scripts/w64-browser-acceptance.mjs
+          node scripts/w65-browser-acceptance.mjs
+          node scripts/w66-w70-browser-acceptance.mjs
+          node scripts/w66-completion-browser-acceptance.mjs
+          node scripts/w70-compatibility-browser-acceptance.mjs
+      - name: Retain verified implementation on this private branch only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$GITHUB_REF" = 'refs/heads/feature/web-w71-expedition-itineraries'
+          git diff --exit-code
+          git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push origin HEAD:refs/heads/feature/web-w71-expedition-itineraries
+      - name: Preserve private verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: w71-w72-evidence-${{ github.run_id }}
+          path: evidence/
+          retention-days: 3
+          if-no-files-found: error
+# No production merge, deployment, live player-data actions or announcement.
+# Only a fully passing, non-forced fast-forward to this exact private candidate.

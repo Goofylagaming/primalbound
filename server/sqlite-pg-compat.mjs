@@ -106,6 +106,9 @@ export class SqlitePgCompat {
    const v=one(d,"SELECT id,username,password_hash,failed_attempts,locked_until FROM pb_users WHERE username_lower=?",[args[0]]);
    return result(v?[v]:[]);
   }
+  if(s==="SELECT ID,USERNAME_LOWER FROM PB_USERS WHERE USERNAME_LOWER=$1 LIMIT 2"){
+   return result(d.prepare("SELECT id,username_lower FROM pb_users WHERE username_lower=? LIMIT 2").all(args[0]));
+  }
   if(s.startsWith("UPDATE PB_USERS SET FAILED_ATTEMPTS=FAILED_ATTEMPTS+1")){
    run(d,"UPDATE pb_users SET failed_attempts=failed_attempts+1,locked_until=CASE WHEN failed_attempts+1>=8 THEN ? ELSE locked_until END WHERE id=?",[new Date(Date.now()+15*60000).toISOString(),args[0]]);
    return result([]);

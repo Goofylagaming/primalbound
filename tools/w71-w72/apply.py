@@ -29,7 +29,12 @@ for row in rows:
     for start,end,value in reversed(row['edits']): text=text[:start]+value+text[end:]
     data=text.encode('utf-8')
     assert hashlib.sha256(data).hexdigest()==row['after'],f'Result mismatch: {rel}'
+    if str(rel)=='web/scripts/w72-browser-acceptance.mjs':
+        # Test-only fixture correction; the new-save projects map is optional.
+        target='s.researchArchive.projects.craftsmanship=2;'
+        assert text.count(target)==1
+        data=text.replace(target,'s.researchArchive.projects={craftsmanship:2};').encode('utf-8')
     pending.append((path,data))
 for path,data in pending:
     path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
-print(f'Applied {len(pending)} hash-verified files on the private candidate only.')
+print(f'Applied {len(pending)} hash-verified files and the exact test-fixture correction on the private candidate only.')

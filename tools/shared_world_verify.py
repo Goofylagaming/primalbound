@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify SC02/03 through the same allowlisted bootstrap in source and Windows exports."""
+"""Verify Shared World features through fixed bootstrap modes in source and Windows exports."""
 from __future__ import annotations
 
 import argparse
@@ -17,6 +17,7 @@ MODES = {
     "integration": ("--shared-world-integration", "SC02_WORLD", 50),
     "profile-reload": ("--shared-world-integration", "SC02_RELOAD", 5),
     "interface": ("--shared-world-ui", "SC02_UI", 20),
+    "style-goals": ("--shared-world-sc05", "SC05_WORLD", 10000),
 }
 
 
@@ -30,6 +31,9 @@ def command_for(executable: Path, root: Path, mode: str, *, packaged: bool, capt
     if not packaged:
         command += ["--path", str(root)]
     command += ["--audio-driver", "Dummy", "--fixed-fps", "60", "--", MODES[mode][0]]
+    if mode == "style-goals":
+        # Prove a leftover legacy preview flag cannot change any gameplay actor.
+        command.append("--pb-detailed-model-preview")
     if mode == "profile-reload":
         command.append("--sc-reload")
     elif capture:
@@ -101,7 +105,6 @@ def main() -> int:
         workspace = Path(temporary)
         clean_cwd = workspace / "empty-cwd"
         clean_cwd.mkdir()
-        # Reload must share integration's fresh directory; UI gets a different fresh profile.
         env = isolated_environment(workspace / "integration-profile")
         (report / "attempt.json").write_text(json.dumps({"commit": commit, "packaged": args.packaged,
             "executable_sha256": executable_hash, "profile_root": str(workspace),
@@ -110,14 +113,14 @@ def main() -> int:
             run_step("import", [str(executable), "--headless", "--path", str(ROOT), "--editor", "--quit"],
                      cwd=ROOT, env=env, report=report)
         for mode in MODES:
-            selected_env = isolated_environment(workspace / "ui-profile") if mode == "interface" else env
+            selected_env = isolated_environment(workspace / (mode + "-profile")) if mode in ("interface", "style-goals") else env
             checks[mode] = run_step(mode, command_for(executable, ROOT, mode, packaged=args.packaged, capture=args.capture),
                                    cwd=clean_cwd if args.packaged else ROOT, env=selected_env, report=report)
     metadata = {"commit": commit, "packaged": args.packaged, "executable_sha256": executable_hash,
                 "checks": checks, "campaign_schema": 330, "capture_requested": args.capture,
                 "bootstrap": "allowlisted-user-arguments"}
     success_file.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
-    print("SC02/03 targeted verification complete / " + kind, flush=True)
+    print("Shared World targeted verification complete / " + kind, flush=True)
     return 0
 
 

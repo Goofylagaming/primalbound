@@ -52,7 +52,8 @@ func policy_tests() -> void:
 					var expected: bool = global_mode == "assist" and (order == "assist" or (order == "guard" and engaged and is_finite(distance) and distance >= 0.0 and distance <= 6.0))
 					check(Policy.allows(order, global_mode, engaged, distance) == expected, "order/global/radius policy is deterministic")
 	check(not Policy.valid("hunt-everything") and not Policy.allows("unknown", "assist", true, 1.0), "unknown orders fail closed")
-	var actor := SquadCompanion.new()
+	# Exercise the inherited order contract on the concrete actor used by World.
+	var actor := PartyCompanion.new()
 	check(actor.tactical_order == "assist", "new actors keep the original Assist default")
 	actor.attack_cooldown = 7.0
 	check(actor.set_tactical_order("follow") and actor.attack_cooldown == 7.0, "a tactical change never refunds attack cooldown")
@@ -278,7 +279,9 @@ func _verify_profile_roundtrip(payload: Dictionary) -> void:
 	if reopened.is_empty():
 		return
 	for field in ["creatures", "active_party", "creature_wallet", "growth_training_xp", "skill_cooldowns"]:
-		check(reopened.state.get(field) == payload.state.get(field), "profile roundtrip retains " + field)
+		# JSON represents integers as floating-point numbers. Reuse the existing
+		# canonical structural comparison; never omit fields or round quantities.
+		check(MissionLodgeState.same(reopened.state.get(field), payload.state.get(field)), "profile roundtrip retains " + field)
 	check(not reopened.state.has("tactical_order") and not reopened.state.has("tactical_revision"), "transient tactical fields are not written to the profile")
 
 func finish(world: Node) -> void:

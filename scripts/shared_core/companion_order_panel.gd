@@ -82,6 +82,17 @@ static func append_controls(hud: Node, id: String) -> void:
 		button.focus_entered.connect(_reveal_after_layout.bind(hud, button))
 		buttons.add_child(button)
 
+static func _bound_current_planner(hud: Node) -> void:
+	if not is_instance_valid(hud) or hud.shared_screen != "planner" or not is_instance_valid(hud.modal) or not hud.modal.visible:
+		return
+	hud._layout_shared_panel()
+	# Container expansion can leave a larger actual rect after its minimum
+	# shrinks. Explicitly resize/recentre the settled planner, not just offsets.
+	var viewport_size: Vector2 = hud.get_viewport().get_visible_rect().size
+	var requested := Vector2(maxf(1.0, minf(720.0, viewport_size.x - 24.0)), maxf(1.0, minf(510.0, viewport_size.y - 24.0)))
+	hud.modal.size = requested
+	hud.modal.position = (viewport_size - hud.modal.size) * 0.5
+
 static func _reveal_after_layout(hud: Node, button: Button) -> void:
 	if not is_instance_valid(hud) or not hud.is_inside_tree():
 		return
@@ -92,7 +103,7 @@ static func _reveal_after_layout(hud: Node, button: Button) -> void:
 		return
 	if not hud.modal.visible or not hud.modal.is_ancestor_of(button):
 		return
-	hud._layout_shared_panel()
+	_bound_current_planner(hud)
 	await tree.process_frame
 	if not is_instance_valid(hud) or not is_instance_valid(button) or not button.has_focus() or not hud.modal.visible or not hud.modal.is_ancestor_of(button):
 		return
@@ -108,11 +119,9 @@ static func _clicked(hud: Node, id: String, order: String, token: Dictionary) ->
 	var result: Dictionary = apply(hud, id, order, token)
 	hud.open_training_planner(id)
 	hud.set_status(str(result.reason))
-	# The old panel's queued children and the accessibility font pass can
-	# temporarily enlarge the replacement. Bound it again after both settle.
 	var body: VBoxContainer = hud.shared_body
 	var tree: SceneTree = hud.get_tree()
 	await tree.process_frame
 	await tree.process_frame
 	if is_instance_valid(hud) and is_instance_valid(body) and body == hud.shared_body and hud.modal.visible:
-		hud._layout_shared_panel()
+		_bound_current_planner(hud)

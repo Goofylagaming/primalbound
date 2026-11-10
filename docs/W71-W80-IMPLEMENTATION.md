@@ -24,3 +24,10 @@ Every release requires accurate build-bound notes, matching full player guides, 
 ## W73–W75 candidate boundary
 
 See `W73-W75-DISCOVERIES.md` for the implemented controls, exact rewards and server scheduling requirements. W76–W80 remain unimplemented. Verification results must come from this candidate’s actual checks; earlier W71/W72 counts are not reused as proof.
+
+
+## W76–W77 development update
+
+A separate candidate adds private-by-default account profiles, deliberately selected species/Journey showcases, non-cacheable shared pages, authenticated invite-only packs, role/ownership management, and basic reporting/moderation. It is guarded by an explicit server rollout switch and configured moderators, adds separate community tables, and leaves Web format 33 and World saves unchanged. See `W76-W77-PROFILES-PACKS.md`.
+
+W78 co-operative expeditions, W79 shared goals/rankings and the W80 community feed remain unimplemented. No browser-reported progression is treated as trusted cooperative contribution credit. Existing W71–W75 candidates are dependencies, not evidence of a new production release.

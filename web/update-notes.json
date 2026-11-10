@@ -1,5 +1,5 @@
 {
-  "title": "Discoveries, Relic Hunts & Season Zero — W71–W75 candidate",
+  "title": "Exploration, Profiles & Player Packs — W71–W77 candidate",
   "notes": [
     "Compare generated Survey, Recovery, Deep Hunt and Adapted Trail itineraries for your selected region, crew and supply kit.",
     "Inspect actual encounters, final threat, potential Bones, fossil counts and exact supply costs before dispatch.",
@@ -15,7 +15,15 @@
     "Follow three ordered relic hunts, then explicitly claim permanent collection records and one-time rewards. These relics are not equipment.",
     "Join an optional 28-day Season Zero when it is explicitly scheduled. Earn points from eligible discoveries without resetting core progress.",
     "Review and claim season rewards at 3, 9 and 18 discoveries. Earned rewards and eligible held runs survive season closing.",
-    "Opening the board never grants rewards. Cloud checks protect recorded clues, claims and enrollment from ordinary older-save overwrites."
+    "Opening the board never grants rewards. Cloud checks protect recorded clues, claims and enrollment from ordinary older-save overwrites.",
+    "Open Expedition Journal → Community for optional profiles and persistent player packs on enabled cloud hosts.",
+    "Keep your profile private or share a link with up to three companion species and three Journey achievements from your cloud save.",
+    "Use a separate community name; login names, complete saves, balances and pack rosters are not published.",
+    "Opt in to targeted invitations and join one pack of up to 24 players. Invitations require acceptance and expire after seven days.",
+    "Owners can manage roles, transfer ownership and disband with confirmation. Officers can invite but cannot take ownership or remove members.",
+    "Review community changes before confirming. Stale records, account switches and conflicting joins are checked on the server.",
+    "Report shared profiles or your pack; designated moderators can restrict content without changing gameplay saves.",
+    "Community needs an enabled host and a signed-in account. It creates no currency or co-op rewards; Web save format remains 33."
   ],
-  "gameplay_manifest_sha256": "0a0c4054b16a7a5774c329168e0135733102e72e379a78689f3b1f24b721a5d1"
+  "gameplay_manifest_sha256": "046ed4db1c768e5991b24f910c7b817efc90ba6ae6a513053658712d4a6beba5"
 }

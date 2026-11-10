@@ -1,3 +1,6 @@
+import {initializeCommunity,createCommunityStore} from './community-store.mjs';
+import {createCommunityHandler} from './community-http.mjs';
+import {moderatorIds} from './community-model.mjs';
 import {calendarResponse} from './exploration-calendar.mjs';
 import {persistCloudSave as storeCloudSave} from "./cloud-save-store.mjs";
 import http from "node:http";
@@ -106,6 +109,16 @@ async function getAuthenticated(req){
  return result.rows[0]||null;
 }
 const publicUser=u=>({id:u.id,username:u.username});
+// Deliberate rollout switch; startup migration touches only new community tables.
+const communityRequested=process.env.PRIMALBOUND_COMMUNITY_ENABLED==='true';
+const communityModerators=communityRequested?moderatorIds(process.env.PRIMALBOUND_COMMUNITY_MODERATOR_IDS):new Set();
+const communityEnabled=communityRequested&&communityModerators.size>0;
+if(communityRequested&&!communityEnabled)console.warn('Community stays disabled until at least one moderator account ID is configured.');
+if(communityEnabled&&pool)await initializeCommunity(pool);
+const communityHandler=createCommunityHandler({
+ store:communityEnabled&&pool?createCommunityStore(pool,{moderators:communityModerators}):null,
+ enabled:communityEnabled,healthy:backupsHealthy,getUser:getAuthenticated,base:gameBase
+});
 
 function persistCloudSave(...args){return storeCloudSave(pool,...args);}
 
@@ -257,6 +270,7 @@ const server=http.createServer(async(req,res)=>{
   const route=mountedGamePath(url.pathname,gameBase,stagingOnly);
   if(route.redirect){res.writeHead(302,{Location:route.redirect,"Cache-Control":"no-store"});return res.end();}
   if(route.missing)return fail(res,404,"Not found");
+  if(await communityHandler(req,res,route.path))return;
   if(route.path.startsWith("/api/"))return await handleApi(req,res,route.path);
   return serveStatic(req,res,route.path);
  }catch(error){

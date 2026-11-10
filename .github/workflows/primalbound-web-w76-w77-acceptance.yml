@@ -1,17 +1,15 @@
-name: W76-W77 integration and real database acceptance
+name: W76-W77 private community acceptance
 on:
   push:
     branches: ['feature/web-w76-w77-profiles-packs']
-    paths: ['tools/w76-w77/**', '.github/workflows/w76-w77-integration.yml']
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
-  group: w76-w77-integration
+  group: w76-w77-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   verify-community:
-    if: github.ref == 'refs/heads/feature/web-w76-w77-profiles-packs'
     runs-on: ubuntu-24.04
     container:
       image: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
@@ -46,13 +44,7 @@ jobs:
           test "$(pwd -P)" = "$(realpath "$GITHUB_WORKSPACE")"
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           test "$(git rev-parse --show-toplevel)" = "$GITHUB_WORKSPACE"
-          cp tools/w76-w77/publish-git-objects.mjs "$RUNNER_TEMP/publish-git-objects.mjs"
-          python3 tools/w76-w77/apply.py
-          rm -r tools/w76-w77
-          rm .github/workflows/w76-source-review.yml .github/workflows/w76-w77-integration.yml
           git diff --check
-          git add web/src web/tests web/scripts/w76-w77-browser-acceptance.mjs web/update-notes.json server docs .github/workflows tools/w76-w77
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Implement private profiles, persistent player packs and server-authorized moderation'
           git rev-parse HEAD > evidence/tested-commit.txt
           cd web && npm ci --no-audit --no-fund
           cd ../server && npm ci --no-audit --no-fund
@@ -102,10 +94,6 @@ jobs:
           node scripts/w66-completion-browser-acceptance.mjs
           node scripts/w70-compatibility-browser-acceptance.mjs
           git diff --exit-code
-      - name: Store only the exact passing Git objects, without updating branches
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: node "$RUNNER_TEMP/publish-git-objects.mjs"
       - name: Preserve private exact-source evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -114,6 +102,5 @@ jobs:
           path: evidence/
           retention-days: 3
           if-no-files-found: error
-# Disposable database schemas and local HTTPS accounts only; no production writes.
-# Only Git blobs, trees and a commit are uploaded after every gate passes.
-# No ref update, deployment, environment configuration or live player action.
+# Disposable databases and HTTPS accounts only. External browser requests are blocked.
+# Read-only acceptance: no source generation, stamping, branch writes or deployments.

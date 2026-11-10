@@ -1,7 +1,7 @@
 name: Shared co-op exact-source acceptance
 on:
   push:
-    branches: ['feature/web-shared-dungeons-lodge']
+    branches: ['feature/web-shared-dungeons-lodge', 'feature/web-integration-gap-release']
   workflow_dispatch:
 permissions:
   contents: read

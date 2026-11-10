@@ -31,6 +31,18 @@ func _finish_shared_scrolling(body: VBoxContainer) -> void:
 		return
 	for scroll in body.find_children("*", "ScrollContainer", true, false):
 		(scroll as ScrollContainer).follow_focus = true
+	if shared_screen == "catalogue" and is_instance_valid(shared_catalogue_search):
+		if not shared_catalogue_search.gui_input.is_connected(_shared_search_input):
+			shared_catalogue_search.gui_input.connect(_shared_search_input)
+
+func _shared_search_input(event: InputEvent) -> void:
+	# LineEdit consumes Escape before the inherited unhandled-input menu logic.
+	# Handle only this reference search control, leaving other inputs untouched.
+	if shared_screen != "catalogue" or not modal.visible:
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		shared_catalogue_search.accept_event()
+		_close_modal_to_pause()
 
 func open_account_recovery() -> void:
 	var body := _service_title("ACCOUNT & SAVE RECOVERY")

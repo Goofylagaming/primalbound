@@ -55,3 +55,15 @@ test('bounded maximum discovery records retain all dense held jobs under existin
   const e=encodeSave(s);assert.ok(Buffer.byteLength(JSON.stringify(e))<=MAX_SAVE_BYTES,label);assert.equal(validateCloudSave(e),null,label);const loaded=restore(e,now);assert.deepEqual(loaded.operations.exploration,ledger);assert.deepEqual(loaded.operations.active,s.operations.active);
  }
 });
+test('earned season reward survives close-out and restored save without double claim',()=>{
+ let s=fresh(),c=calendar(now,now);s=applyExploration(s,reviewExploration(s,{kind:'enroll'},c),c).save;
+ for(let region=0;region<3;region++){s=dispatch(s,c,{region});s=clear(s);s=extractOperation(s,s.operations.active.id).save;}
+ const late=now+SEASON_DURATION+W;s=restore(encodeSave(s),late);
+ assert.equal(s.operations.exploration.season.points,3);
+ const preview=reviewExploration(s,{kind:'season',index:0}),claimed=applyExploration(s,preview);
+ assert.equal(claimed.ok,true,claimed.reason);
+ const reloaded=restore(encodeSave(claimed.save),late+1);
+ assert.equal(reloaded.operations.exploration.season.claims,1);
+ assert.equal(reviewExploration(reloaded,{kind:'season',index:0}).ok,false);
+ assert.equal(reloaded.stage,s.stage);assert.deepEqual(reloaded.dinos,s.dinos);
+});

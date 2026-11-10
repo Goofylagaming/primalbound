@@ -1,3 +1,4 @@
+import {lodgeAction,lodgeView,detachSharedMember,requireNoSharedRun} from './shared-dungeon-service.mjs';
 import {COMMUNITY_LIMITS as LIMITS,DAY,WEEK,OBJECTIVES,MISSIONS,problem,id,digest,weekAt,weekStart,shape,integer,text,opaque,revision,showcaseOptions,profileSnapshot,newAttempt,resolveTurn,attemptView} from './community-rules.mjs';
 const FIELDS=['displayName','milestones','collection','builds'];
 const canManage=m=>m&&['owner','officer'].includes(m.role);
@@ -48,6 +49,7 @@ export class CommunityService {
  async read(user,resource,param){
   return this.store.transaction(async tx=>{
    const viewer=user?.id||null;
+   if(resource==='lodge')return lodgeView(this,tx,await this.actor(user));
    if(resource==='state')return this.ownState(tx,await this.actor(user));
    if(resource==='profile'){const p=await this.publicProfile(tx,await this.profileByLink(tx,param),viewer);if(!p)problem(404,'Profile not found.');return {profile:p};}
    if(resource==='profiles'){
@@ -103,11 +105,13 @@ export class CommunityService {
   });
  }
  async cancelAssignments(tx,user,packId,now){
+  await detachSharedMember(tx,user,packId,now);
   for(const a of await tx.list('attempt',{owner:user,limit:100}))if(a.packId===packId&&a.status==='active'){a.status='cancelled';a.revision++;await tx.put('attempt',a.id,a,user,a.runId,now);}
  }
  async bumpPack(tx,p,now){p.revision++;await tx.put('pack',p.id,p,p.creator,p.listed&&!p.closed?'public':'private',now);}
  async honour(tx,user,key,title,now){const record=await tx.get('honours',user)||{items:[]};if(record.items.some(h=>h.key===key))return;record.items=[...record.items,{key,title,at:now}];await tx.put('honours',user,record,user,'',now);}
  async action(tx,user,action,p,now){
+  if(action.startsWith('lodge.')||action.startsWith('dungeon.'))return lodgeAction(this,tx,user,action,p,now);
   if(action==='profile.save'){
    shape(p,['revision','visibility','fields','displayName','bio']);
    if(!['private','unlisted','public'].includes(p.visibility)||!Array.isArray(p.fields)||p.fields.length>4||p.fields.some(f=>!FIELDS.includes(f))||new Set(p.fields).size!==p.fields.length)problem(400,'Choose valid profile visibility and fields.');
@@ -185,6 +189,7 @@ export class CommunityService {
     if(m.role==='owner')problem(409,'Transfer ownership or explicitly dissolve the pack first.');await this.cancelAssignments(tx,user,pack.id,now);await tx.remove('member',user);pack.members--;await this.bumpPack(tx,pack,now);return {message:'You left the pack. Earned pack credit stays with the pack; unfinished assignments cannot continue.'};
    }
    if(m.role!=='owner')problem(403,'Only the owner may dissolve a pack.');
+   await requireNoSharedRun(tx,pack.id,now);
    for(const member of await tx.list('member',{group:pack.id,limit:25})){await this.cancelAssignments(tx,member.user,pack.id,now);await tx.remove('member',member.user);}
    for(const r of await tx.list('run',{group:pack.id,limit:100}))if(r.status==='active'){r.status='cancelled';await tx.put('run',r.id,r,r.creator,pack.id,now);}
    pack.closed=true;pack.members=0;pack.listed=false;await tx.remove('tag',pack.tag);await this.bumpPack(tx,pack,now);return {message:'Pack dissolved. Personal co-op honours are retained.'};

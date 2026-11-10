@@ -47,6 +47,14 @@ func activate(button: Button, title: String) -> void:
 		return
 	button.grab_focus()
 	await frames()
+	if not within_clipping(button):
+		var chain: Array = []
+		var ancestor: Node = button
+		while ancestor != null:
+			if ancestor is Control:
+				chain.append({"name": str(ancestor.name), "rect": str(ancestor.get_global_rect()), "clips": ancestor.clip_contents})
+			ancestor = ancestor.get_parent()
+		print("SC02_UI_CLIP " + JSON.stringify({"control": title, "chain": chain, "viewport": str(get_viewport().get_visible_rect())}))
 	check(within_clipping(button), title + " scrolls into view when keyboard-focused")
 	await key(KEY_ENTER)
 

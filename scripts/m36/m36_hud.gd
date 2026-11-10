@@ -4,6 +4,7 @@ extends "res://scripts/shared_core/world_hud.gd"
 
 var recovery_export_dialog: FileDialog
 var recovery_import_dialog: FileDialog
+var _shared_escape_panel: bool = false
 
 func setup(world: Node) -> void:
 	super.setup(world)
@@ -12,6 +13,8 @@ func setup(world: Node) -> void:
 			label.text = "PRIMALBOUND / M36"
 	_button(pause_menu, "ACCOUNT & SAVE RECOVERY", open_account_recovery)
 	_create_recovery_dialogs()
+	if not get_viewport().size_changed.is_connected(_layout_shared_panel):
+		get_viewport().size_changed.connect(_layout_shared_panel)
 	set_status("M36 / local profiles, optional cloud saves and recovery history.")
 
 func _default_welcome_status() -> String:
@@ -19,30 +22,70 @@ func _default_welcome_status() -> String:
 
 func _service_title(title: String) -> VBoxContainer:
 	var body: VBoxContainer = super._service_title(title)
-	if title in ["EXPLORER FIELD GUIDE / SPECIES CODEX", "WEB / WORLD CREATURE REFERENCE", "COMPANION / NEXT MILESTONE PLAN", "REVIEW / REACH NEXT MILESTONE"]:
+	_shared_escape_panel = title in ["WEB / WORLD CREATURE REFERENCE", "COMPANION / NEXT MILESTONE PLAN", "REVIEW / REACH NEXT MILESTONE"]
+	if _shared_escape_panel or title == "EXPLORER FIELD GUIDE / SPECIES CODEX":
 		var scroll := body.get_parent() as ScrollContainer
 		if scroll != null:
 			scroll.follow_focus = true
 		call_deferred("_finish_shared_scrolling", body)
 	return body
 
+func _layout_shared_panel() -> void:
+	if not _shared_escape_panel or not is_instance_valid(modal) or not modal.visible:
+		return
+	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
+	var width: float = maxf(1.0, minf(720.0, viewport_size.x - 24.0))
+	var height: float = maxf(1.0, minf(510.0, viewport_size.y - 24.0))
+	modal.custom_minimum_size = Vector2.ZERO
+	modal.offset_left = -width * 0.5
+	modal.offset_right = width * 0.5
+	modal.offset_top = -height * 0.5
+	modal.offset_bottom = height * 0.5
+
 func _finish_shared_scrolling(body: VBoxContainer) -> void:
 	if not is_instance_valid(body) or body != shared_body or not modal.visible:
 		return
+	_layout_shared_panel()
 	for scroll in body.find_children("*", "ScrollContainer", true, false):
 		(scroll as ScrollContainer).follow_focus = true
+	for child in body.find_children("*", "Control", true, false):
+		var control := child as Control
+		if control.focus_mode == Control.FOCUS_NONE:
+			continue
+		var callback: Callable = _shared_control_focused.bind(control)
+		if not control.focus_entered.is_connected(callback):
+			control.focus_entered.connect(callback)
 	if shared_screen == "catalogue" and is_instance_valid(shared_catalogue_search):
 		if not shared_catalogue_search.gui_input.is_connected(_shared_search_input):
 			shared_catalogue_search.gui_input.connect(_shared_search_input)
 
+func _shared_control_focused(control: Control) -> void:
+	call_deferred("_scroll_shared_control", control)
+
+func _scroll_shared_control(control: Control) -> void:
+	if not is_instance_valid(control) or not control.has_focus() or not modal.visible or not modal.is_ancestor_of(control):
+		return
+	var ancestor: Node = control.get_parent()
+	while ancestor != null and ancestor != modal:
+		if ancestor is ScrollContainer:
+			(ancestor as ScrollContainer).ensure_control_visible(control)
+		ancestor = ancestor.get_parent()
+
 func _shared_search_input(event: InputEvent) -> void:
-	# LineEdit consumes Escape before the inherited unhandled-input menu logic.
-	# Handle only this reference search control, leaving other inputs untouched.
+	# LineEdit consumes Escape before inherited unhandled-input menu logic.
 	if shared_screen != "catalogue" or not modal.visible:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		shared_catalogue_search.accept_event()
 		_close_modal_to_pause()
+
+func _unhandled_input(event: InputEvent) -> void:
+	# New service screens return to their entry context, not a new pause state.
+	if _shared_escape_panel and is_instance_valid(modal) and modal.visible and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		_close_modal_to_pause()
+		return
+	super._unhandled_input(event)
 
 func open_account_recovery() -> void:
 	var body := _service_title("ACCOUNT & SAVE RECOVERY")

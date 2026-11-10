@@ -1,0 +1,27 @@
+name: W81 private exact-base source
+on:
+  push:
+    branches: ['feature/web-w81-season-framework']
+    paths: ['.github/workflows/w81-source-review.yml']
+permissions:
+  contents: read
+jobs:
+  snapshot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Archive tracked source only without credentials or player data
+        run: |
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/source-commit.txt
+          git archive --format=tar.gz --output=evidence/source.tar.gz HEAD
+          sha256sum evidence/source.tar.gz > evidence/source.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: w81-private-exact-base
+          path: evidence/
+          retention-days: 1
+# No production, player data, season configuration or public publication.

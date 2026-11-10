@@ -32,7 +32,6 @@ def command_for(executable: Path, root: Path, mode: str, *, packaged: bool, capt
         command += ["--path", str(root)]
     command += ["--audio-driver", "Dummy", "--fixed-fps", "60", "--", MODES[mode][0]]
     if mode == "style-goals":
-        # Prove a leftover legacy preview flag cannot change any gameplay actor.
         command.append("--pb-detailed-model-preview")
     if mode == "profile-reload":
         command.append("--sc-reload")
@@ -67,13 +66,16 @@ def as_text(value: str | bytes | None) -> str:
 
 def run_step(mode: str, command: list[str], *, cwd: Path, env: dict[str, str], report: Path) -> int:
     try:
-        result = subprocess.run(command, cwd=cwd, env=env, capture_output=True, text=True,
+        # Preserve ordering: appending stderr after stdout disguises runtime
+        # errors as shutdown errors. The result gate remains equally strict.
+        result = subprocess.run(command, cwd=cwd, env=env, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, text=True,
                                 encoding="utf-8", errors="replace", timeout=420, check=False)
     except subprocess.TimeoutExpired as error:
         output = as_text(error.stdout) + as_text(error.stderr) + "\nFAIL: verification timed out\n"
         (report / (mode + ".log")).write_text(output, encoding="utf-8")
         raise RuntimeError(mode + " timed out; partial output retained, no pass recorded") from error
-    output = result.stdout + result.stderr
+    output = as_text(result.stdout) + as_text(result.stderr)
     (report / (mode + ".log")).write_text(output, encoding="utf-8")
     print(output, flush=True)
     return validate_result(mode, result.returncode, output)

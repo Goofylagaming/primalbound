@@ -17,8 +17,9 @@ func setup(world: Node) -> void:
 	milestone_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	milestone_panel.offset_left = -318
 	milestone_panel.offset_right = -16
-	milestone_panel.offset_top = 16
-	milestone_panel.offset_bottom = 150
+	# Keep the existing Journal control clear at both reviewed viewport sizes.
+	milestone_panel.offset_top = 64
+	milestone_panel.offset_bottom = 198
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 10)

@@ -1,3 +1,4 @@
+import {calendarResponse} from './exploration-calendar.mjs';
 import {persistCloudSave as storeCloudSave} from "./cloud-save-store.mjs";
 import http from "node:http";
 import fs from "node:fs";
@@ -109,6 +110,7 @@ const publicUser=u=>({id:u.id,username:u.username});
 function persistCloudSave(...args){return storeCloudSave(pool,...args);}
 
 async function handleApi(req,res,pathname){
+ if(pathname==="/api/exploration/calendar"&&req.method==="GET")return json(res,200,calendarResponse());
  if(pathname==="/api/health"&&req.method==="GET"){
   if(!pool)return json(res,200,{ok:true,accountsConfigured:false});
   await pool.query("SELECT 1");

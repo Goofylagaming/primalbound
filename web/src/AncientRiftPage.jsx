@@ -2,7 +2,7 @@ import React,{useState} from 'react';
 import {encounters,money,speciesForDino} from './game.js';
 import {riftToken} from './ancientRift.js';
 import {riftRoutes,riftRouteReward,riftEventPerk,riftGuardian,RIFT_PERKS,RIFT_TITLES} from './ancientRiftRoutes.js';
-import {weekStart} from './weeklyContracts.js';
+import {weekStart} from './weeklyContractState.js';
 
 const routes={battle:'Battle',elite:'Elite',rest:'Rest',fossil:'Fossil',event:'Event',guardian:'Guardian'};
 const perks={fury:'Fury · +8% strike Attack',ward:'Ward · less incoming damage',renewal:'Renewal · periodic healing'};

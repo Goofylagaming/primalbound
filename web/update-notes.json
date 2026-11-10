@@ -1,5 +1,5 @@
 {
-  "title": "Expedition Itineraries & Biome Adaptation — W71–W72 candidate",
+  "title": "Discoveries, Relic Hunts & Season Zero — W71–W75 candidate",
   "notes": [
     "Compare generated Survey, Recovery, Deep Hunt and Adapted Trail itineraries for your selected region, crew and supply kit.",
     "Inspect actual encounters, final threat, potential Bones, fossil counts and exact supply costs before dispatch.",
@@ -8,7 +8,14 @@
     "Match the displayed crew role and supply kit to reduce biome threat by four percentage points each; duplicate roles do not stack.",
     "Review hazard costs, reward modifiers and counters before spending. Frozen biome terms persist across reloads and cloud saves.",
     "Changed biome receipts, encounters or cargo are rejected at battle, extraction and cloud validation rather than granting altered rewards.",
-    "Existing W70 Legacy, mastery and genetic bonuses remain in expedition snapshots. Web save format stays 32; World saves stay separate."
+    "W70 Legacy, mastery and genetic bonuses remain in expedition snapshots. Format 33 retains exploration records; World saves stay separate.",
+    "Explore seeded Lost Surveys, Predator Migrations and Exposed Ruins across all 20 regions, changing every six hours.",
+    "Review real encounters and exact supplies, then recheck the server calendar at confirmation. Expired reviews spend nothing.",
+    "Complete and extract all three discovery encounters for evidence once per region and window. Partial runs pay only normal cleared cargo.",
+    "Follow three ordered relic hunts, then explicitly claim permanent collection records and one-time rewards. These relics are not equipment.",
+    "Join an optional 28-day Season Zero when it is explicitly scheduled. Earn points from eligible discoveries without resetting core progress.",
+    "Review and claim season rewards at 3, 9 and 18 discoveries. Earned rewards and eligible held runs survive season closing.",
+    "Opening the board never grants rewards. Cloud checks protect recorded clues, claims and enrollment from ordinary older-save overwrites."
   ],
-  "gameplay_manifest_sha256": "5fe5f7cbb597f1f090431dfa42d34fac42207a646b08bf1fc346780594fe962b"
+  "gameplay_manifest_sha256": "0a0c4054b16a7a5774c329168e0135733102e72e379a78689f3b1f24b721a5d1"
 }

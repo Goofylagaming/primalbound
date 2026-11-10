@@ -1,3 +1,6 @@
+import {explorationTransitionProblem} from './exploration-transition.mjs';
+import {readExploration} from '../web/src/explorationState.js';
+import {validateDiscovery} from '../web/src/discoveryReceipts.js';
 import {validateBiomeAdaptation} from '../web/src/biomeAdaptation.js';
 import {validateProgressionPerks} from '../web/src/progressionPerkState.js';
 import {validateRecessiveSave} from '../web/src/recessiveState.js';
@@ -87,7 +90,7 @@ export function validateCloudSave(save,expectedVersion=ALLOWED_SAVE_VERSION){
  if(typeof save.bones!=="number"||!Number.isFinite(save.bones)||save.bones<0)return "Invalid Bones balance.";
  const serialized=JSON.stringify(save);
  if(Buffer.byteLength(serialized,"utf8")>MAX_SAVE_BYTES)return "Cloud save exceeds 250 KB.";
- try{const plain=decodeSave(save);if(!validateBiomeAdaptation(plain.operations?.active,speciesForDino).ok)throw Error('Invalid biome terms');validateProgressionPerks(plain,species);validateRecessiveSave(plain);readDifficultyLadder(plain.difficultyLadder,plain.stage);readAncientRift(plain.ancientRift);if(!readAscentSession(plain.primeAscent).ok)throw Error('Invalid Ascent session');normalizePackBonds(plain.packBonds,plain.dinos);plain.dinos.forEach(savedBehaviour);validateBreedingPairs(plain);validateRetirementState(plain);validateSpecialisations(plain,speciesForDino);}catch{return "Save has invalid compact data. The current cloud save was not changed.";}
+ try{if(explorationTransitionProblem(undefined,save))throw Error("Invalid discovery clock");const plain=decodeSave(save);if(plain.operations?.exploration!==undefined&&version<33||plain.operations?.active?.discovery&&plain.operations.active.startedAt>Date.now())throw Error("Invalid discovery version or time");readExploration(plain.operations?.exploration);if(!validateDiscovery(plain).ok)throw Error("Invalid discovery");if(!validateBiomeAdaptation(plain.operations?.active,speciesForDino).ok)throw Error('Invalid biome terms');validateProgressionPerks(plain,species);validateRecessiveSave(plain);readDifficultyLadder(plain.difficultyLadder,plain.stage);readAncientRift(plain.ancientRift);if(!readAscentSession(plain.primeAscent).ok)throw Error('Invalid Ascent session');normalizePackBonds(plain.packBonds,plain.dinos);plain.dinos.forEach(savedBehaviour);validateBreedingPairs(plain);validateRetirementState(plain);validateSpecialisations(plain,speciesForDino);}catch{return "Save has invalid compact data. The current cloud save was not changed.";}
  return null;
 }
 export function validateCloudSaveVersionTransition(currentSave,nextSave){

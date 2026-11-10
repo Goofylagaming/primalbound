@@ -1,3 +1,4 @@
+import {SAVE_FORMAT_VERSION as CURRENT_FORMAT} from '../src/saveVersion.js';
 // Isolated disposable guest state only. No accounts, production writes or publication.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -39,7 +40,7 @@ try{
   try{
    const old=newSave(Date.now());old.version=31;
    await check(browser,label,viewport,'old-save-and-no-free-investment',old,async(page,panel)=>{
-    const s=await read(page);assert.equal(s.version,32);assert.equal(s.progressionPerks,undefined);assert.equal(await panel.getByRole('button',{name:'Invest in Expedition Ferocity',exact:true}).isDisabled(),true);assert.equal(s.bones,old.bones);
+    const s=await read(page);assert.equal(s.version,CURRENT_FORMAT);assert.equal(s.progressionPerks,undefined);assert.equal(await panel.getByRole('button',{name:'Invest in Expedition Ferocity',exact:true}).isDisabled(),true);assert.equal(s.bones,old.bones);
     for(const tab of ['Species Mastery','Habitats','Genetics','Legacy']){await section(panel,tab);const box=await panel.boundingBox();assert.ok(box.x>=-1&&box.x+box.width<=viewport.width+1,'Investments overflow viewport');assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Investment content overflows panel');}
     assert.ok((await read(page)).dinos.every(d=>d.recessiveGenome===undefined));
    });

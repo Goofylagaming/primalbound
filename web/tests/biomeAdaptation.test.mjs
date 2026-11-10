@@ -1,3 +1,4 @@
+import {SAVE_FORMAT_VERSION as CURRENT_FORMAT} from '../src/saveVersion.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newSave,restore,biomes,encounters,species,speciesForDino} from '../src/game.js';
@@ -57,7 +58,7 @@ test('raw, compact and reordered JSON keep frozen hazards with format 32',()=>{
  const s=dispatched(),op=s.operations.active;
  for(const raw of [s,encodeSave(s),stable(s)]){
   assert.equal(validateCloudSave(raw),null);const loaded=restore(JSON.parse(JSON.stringify(raw)),now);
-  assert.equal(loaded.version,32);assert.deepEqual(loaded.operations.active,op);assert.equal(startOperationNode(loaded,op.id).ok,true);
+  assert.equal(loaded.version,CURRENT_FORMAT);assert.deepEqual(loaded.operations.active,op);assert.equal(startOperationNode(loaded,op.id).ok,true);
  }
 });
 test('later progression and supply changes never reprice a held biome expedition',()=>{

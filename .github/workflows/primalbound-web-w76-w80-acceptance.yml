@@ -1,18 +1,17 @@
-name: W76-W80 integrated community verification
+name: W76-W80 exact-head community acceptance
 on:
   push:
     branches: ['feature/web-w76-private-profile-foundations']
-    paths: ['tools/w76-w80/**', '.github/workflows/w76-w80-integration.yml']
+  workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
-  group: w76-w80-private-integration
+  group: w76-w80-acceptance-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  verify-candidate:
-    if: github.ref == 'refs/heads/feature/web-w76-private-profile-foundations'
+  database-and-browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 30
     container:
       image: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
       options: --ipc=host
@@ -39,23 +38,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Integrate exact reviewed source on this candidate only
+      - name: Verify exact committed source and unchanged asset budgets
         run: |
           mkdir -p evidence
           test "$(pwd -P)" = "$(realpath "$GITHUB_WORKSPACE")"
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           test "$(git rev-parse --show-toplevel)" = "$GITHUB_WORKSPACE"
-          python3 tools/w76-w80/apply.py
-          git diff --check
-          git add web/src web/tests web/scripts server docs web/update-notes.json
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Implement W76-W80 authenticated profiles, packs, server co-op, objectives and moderated hub'
           git rev-parse HEAD > evidence/tested-commit.txt
-          git show --stat --oneline HEAD > evidence/source-diff-stat.txt
-      - name: Install locked dependencies and verify community rules, HTTP and assets
-        run: |
+          git diff --check
           cd server && npm ci --no-audit --no-fund
           node --test tests/community.test.mjs tests/community-http.test.mjs > ../evidence/community-tests.log 2>&1 || { cat ../evidence/community-tests.log; exit 1; }
-          tail -12 ../evidence/community-tests.log
           cd ../web && npm ci --no-audit --no-fund
           node --test tests/profilePrivacy.test.mjs > ../evidence/privacy-tests.log 2>&1
           npx vite build > ../evidence/build.log 2>&1 || { tail -80 ../evidence/build.log; exit 1; }
@@ -64,26 +56,18 @@ jobs:
           cp update-notes.json ../evidence/reviewed-notes.json
           cp dist/release-info.json ../evidence/release-info.json
           sha256sum dist/build-manifest.json > ../evidence/manifest.sha256
-      - name: Real isolated PostgreSQL transactions and production route mount
+      - name: Isolated PostgreSQL transactions and real production route mount
         run: |
           cd server
           node --test tests/community-postgres.integration.mjs > ../evidence/postgres-tests.log 2>&1 || { cat ../evidence/postgres-tests.log; exit 1; }
           cat ../evidence/postgres-tests.log
-      - name: Install matching native browser package
+      - name: Install package matching the pinned native browsers
         run: npm install --prefix "$RUNNER_TEMP/w80-browser" playwright@1.56.1 --no-audit --no-fund
-      - name: Real-session HTTPS community UI acceptance
+      - name: Community UI over real isolated HTTPS sessions
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/w80-browser/node_modules/playwright/index.mjs
         run: cd web && node scripts/w76-w80-browser-acceptance.mjs
-      - name: Full unmodified production Web build and all cloud regressions
-        run: |
-          cd web
-          npm run build > ../evidence/full-web-build.log 2>&1 || { grep -A35 -B5 'not ok' ../evidence/full-web-build.log || true; tail -100 ../evidence/full-web-build.log; exit 1; }
-          grep -E '^# (tests|pass|fail|skipped)|BUNDLE BUDGET|Player update notes' ../evidence/full-web-build.log
-          cd ../server
-          npm test > ../evidence/cloud-tests.log 2>&1 || { cat ../evidence/cloud-tests.log; exit 1; }
-          tail -12 ../evidence/cloud-tests.log
-      - name: All retained W61-W75 browser regression
+      - name: All retained W61-W75 native browser cases
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/w80-browser/node_modules/playwright/index.mjs
         run: |
@@ -99,22 +83,15 @@ jobs:
           node scripts/w66-w70-browser-acceptance.mjs
           node scripts/w66-completion-browser-acceptance.mjs
           node scripts/w70-compatibility-browser-acceptance.mjs
-      - name: Retain verified source on the private candidate without workflow changes
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          test "$GITHUB_REF" = 'refs/heads/feature/web-w76-private-profile-foundations'
           git diff --exit-code
-          test -z "$(git diff --name-only HEAD^ HEAD -- .github)"
-          git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push origin HEAD:refs/heads/feature/web-w76-private-profile-foundations
-      - name: Preserve private verification evidence
+      - name: Preserve private exact-head evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: w76-w80-evidence-${{ github.run_id }}
+          name: w76-w80-acceptance-${{ github.sha }}
           path: evidence/
           retention-days: 3
           if-no-files-found: error
-# Dedicated disposable PostgreSQL/SQLite fixtures and local HTTPS sessions only.
-# No production environment, account, player save, deployment or announcement actions.
-# Existing permissions are not expanded; only tested source is fast-forwarded privately.
+# Read-only verification: no generated source, note stamping, commits or pushes.
+# Disposable PostgreSQL/SQLite users and local HTTPS only; no production secrets.
+# Independent Development Validation runs the normal full Web build and cloud suite.

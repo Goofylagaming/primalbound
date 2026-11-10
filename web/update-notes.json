@@ -2,7 +2,7 @@
   "title": "Community & Co-op — W76–W80 candidate (combined W71–W80)",
   "notes": [
     "Compare generated Survey, Recovery, Deep Hunt and Adapted Trail itineraries for your selected region, crew and supply kit.",
-    "Inspect actual encounters, final threat, potential Bones, fossil counts and exact supply costs before dispatch.",
+    "Inspect actual encounters, final threat, potential Bones, fossil counts, rare chances and exact supply costs before dispatch.",
     "Preparing an itinerary only updates the form. Dispatch still reviews and freezes the real route; only cleared cargo can be extracted.",
     "Optional Adapted Trails add five biome hazard profiles across all 20 regions without changing ordinary routes or held expeditions.",
     "Match the displayed crew role and supply kit to reduce biome threat by four percentage points each; duplicate roles do not stack.",
@@ -27,5 +27,5 @@
     "Community writes check permissions, account identity, revisions and retry IDs. Solo currency and World saves are untouched.",
     "Community stays disabled until the owner enables it and configures moderators. This candidate does not launch Season Zero."
   ],
-  "gameplay_manifest_sha256": "a875b9aed8e3f20970f65e1630857648db192d0b7a2740cb637492af0c41fc1d"
+  "gameplay_manifest_sha256": "27f9cce6b9e56c8a3ceef6861711349136f5d243c4a000ff1a4b9dc0c2bd3efe"
 }

@@ -7,12 +7,20 @@ permissions:
   contents: write
 concurrency:
   group: w71-w72-private-integration
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   verify-candidate:
     if: github.ref == 'refs/heads/feature/web-w71-expedition-itineraries'
     runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble
+      options: --ipc=host
     timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,10 +31,12 @@ jobs:
       - name: Integrate exact locally tested biome implementation
         run: |
           mkdir -p evidence
-          python tools/w71-w72/apply.py
+          python3 tools/w71-w72/apply.py
+          test ! -e web/tests/biomeAdaptationCombat.test.mjs
+          cp tools/w71-w72/biome-combat.test.mjs web/tests/biomeAdaptationCombat.test.mjs
           git diff --check
           git add docs server/account-core.mjs web/src web/tests web/scripts/w71-browser-acceptance.mjs web/scripts/w72-browser-acceptance.mjs web/update-notes.json
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Implement optional biome hazards, crew counters and frozen expedition terms'
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Implement optional biome hazards, crew counters and verified frozen battle settlement'
           git rev-parse HEAD > evidence/tested-commit.txt
           git show --stat --oneline HEAD > evidence/source-diff-stat.txt
       - name: Full unmodified production Web build
@@ -44,10 +54,10 @@ jobs:
           npm ci --no-audit --no-fund
           npm test > ../evidence/cloud-tests.log 2>&1 || { cat ../evidence/cloud-tests.log; exit 1; }
           tail -12 ../evidence/cloud-tests.log
-      - name: Install native desktop and phone browsers
+      - name: Install matching test package; image already contains native browsers
         run: |
           npm install --prefix "$RUNNER_TEMP/w71-browser" playwright@1.56.1 --no-audit --no-fund
-          "$RUNNER_TEMP/w71-browser/node_modules/.bin/playwright" install --with-deps chromium webkit > evidence/browser-install.log 2>&1 || { tail -80 evidence/browser-install.log; exit 1; }
+          "$RUNNER_TEMP/w71-browser/node_modules/.bin/playwright" --version
       - name: New itinerary and biome acceptance
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/w71-browser/node_modules/playwright/index.mjs
@@ -83,5 +93,7 @@ jobs:
           path: evidence/
           retention-days: 3
           if-no-files-found: error
+# Trusted local-only game tests use matching package/image version 1.56.1.
+# No test assertions or suites removed; this replaces repeated OS/browser installation.
 # No production merge, deployment, live player-data actions or announcement.
 # Only a fully passing, non-forced fast-forward to this exact private candidate.

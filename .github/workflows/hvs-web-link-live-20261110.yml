@@ -1,0 +1,60 @@
+name: Studios branded Web link live verification
+on:
+  push:
+    branches: ['dev/w66-w70-local-verification']
+    paths: ['.github/workflows/hvs-web-link-live-20261110.yml']
+permissions:
+  contents: read
+jobs:
+  verify-live-link:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify both published Studios pages and follow the actual play link
+        run: |
+          mkdir -p evidence
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const headers={'Cache-Control':'no-cache','User-Agent':'HVS-readonly-link-verification'};
+          const results=[];
+          for(const base of ['https://hollowvalleystudios.com/','https://hollow-valley-studios.onrender.com/']){
+            const r=await fetch(base,{headers,signal:AbortSignal.timeout(60000)});
+            assert.equal(r.status,200,base);
+            const html=await r.text();
+            const games=html.match(/<section\b[^>]*\bid="games"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+            assert.ok(games,'Missing games section on '+base);
+            const links=[...games.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].filter(m=>m[2].replace(/<[^>]*>/g,'').includes('Play Primalbound Web'));
+            assert.equal(links.length,1,'Expected one Web play link on '+base);
+            assert.equal(links[0][1],'https://primalboundgame.com/web/');
+            results.push({page:base,linkLabel:'Play Primalbound Web',href:links[0][1],status:r.status});
+          }
+          let target=results[0].href;const chain=[];
+          for(let n=0;n<5;n++){
+            assert.equal(new URL(target).hostname,'primalboundgame.com','Play link must stay on the branded host');
+            const r=await fetch(target,{headers,redirect:'manual',signal:AbortSignal.timeout(60000)});
+            chain.push({url:target,status:r.status});
+            if([301,302,303,307,308].includes(r.status)){
+              assert.ok(r.headers.get('location'),'Missing redirect location');
+              target=new URL(r.headers.get('location'),target).href;continue;
+            }
+            assert.equal(r.status,200,'Branded game response');
+            const html=await r.text();assert.ok(/<script[^>]+type="module"[^>]*src=|<script[^>]+src=[^>]+type="module"/.test(html),'Expected actual game module');
+            const release=await fetch(new URL('release-info.json',target),{headers,signal:AbortSignal.timeout(60000)});
+            assert.equal(release.status,200);const info=await release.json();assert.match(info.version,/^[a-f0-9]{40}$/);
+            const result={verifiedAt:new Date().toISOString(),studiosSourceCommit:'fb49d201d0cdeee88565295c1e78e0746ecde094',results,destination:target,redirectChain:chain,gameCommit:info.version,gameTitle:info.title};
+            fs.writeFileSync('evidence/studios-branded-web-link.json',JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2));
+            process.exit(0);
+          }
+          throw Error('Too many redirects');
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studios-branded-web-link-verification
+          path: evidence/
+          retention-days: 1
+# Public GET requests only. No secrets, login, deployment, account or save writes.

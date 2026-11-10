@@ -33,6 +33,13 @@ func _service_title(title: String) -> VBoxContainer:
 func _layout_shared_panel() -> void:
 	if not _shared_escape_panel or not is_instance_valid(modal) or not modal.visible:
 		return
+	# Intrinsic widths from inherited title/status labels must not enlarge the
+	# PanelContainer beyond its requested bounds. New-panel text wraps instead.
+	for node in modal.find_children("*", "Label", true, false):
+		var label := node as Label
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.custom_minimum_size.x = 0.0
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
 	var width: float = maxf(1.0, minf(720.0, viewport_size.x - 24.0))
 	var height: float = maxf(1.0, minf(510.0, viewport_size.y - 24.0))

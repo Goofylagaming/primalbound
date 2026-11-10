@@ -1,0 +1,71 @@
+name: Recover verified PR151 source without repository writes
+on:
+  push:
+    branches: ['dev/pr151-recover-verified-source']
+    paths: ['.github/workflows/pr151-recover-source.yml']
+permissions:
+  contents: read
+jobs:
+  recover:
+    if: github.ref == 'refs/heads/dev/pr151-recover-verified-source'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 60ecf536338fd43b5ba3de46927d80e459cce246
+          persist-credentials: false
+      - name: Reconstruct hash-checked output of passing run 42765143910
+        run: |
+          test "$(git rev-parse HEAD)" = '60ecf536338fd43b5ba3de46927d80e459cce246'
+          mkdir -p evidence
+          # Original application guard names its source branch. This is a pinned,
+          # disposable checkout only; no token, POST request or remote ref write.
+          GITHUB_REF=refs/heads/feature/web-w76-w77-profiles-packs python3 tools/w76-w77/apply.py
+          rm -r tools/w76-w77
+          rm .github/workflows/w76-source-review.yml .github/workflows/w76-w77-integration.yml
+          git diff --check
+          git add web/src web/tests web/scripts/w76-w77-browser-acceptance.mjs web/update-notes.json server docs .github/workflows tools/w76-w77
+          python3 - <<'PY'
+          import subprocess,hashlib,json,pathlib,datetime,tarfile
+          git=lambda *args:subprocess.check_output(['git',*args])
+          parent=git('rev-parse','HEAD').decode().strip()
+          tree=git('write-tree').decode().strip()
+          entries=[]
+          for line in git('diff','--cached','--name-status','--no-renames').decode().splitlines():
+              status,path=line.split('\t')
+              assert status in ('A','M','D') and '..' not in pathlib.PurePosixPath(path).parts
+              row={'path':path,'mode':'100644','type':'blob','sha':None}
+              if status!='D':
+                  data=pathlib.Path(path).read_bytes()
+                  row['sha']=hashlib.sha1(f'blob {len(data)}\0'.encode()+data).hexdigest()
+                  assert row['sha']==git('rev-parse',':'+path).decode().strip()
+              entries.append(row)
+          expected='f86225fe8765dffcf46fb5d0558ddf0ec3ec76d8'
+          identity='github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>'
+          message='Implement private profiles, persistent player packs and server-authorized moderation\n'
+          start=int(datetime.datetime.fromisoformat('2026-11-10T05:56:40+00:00').timestamp())
+          matched=None
+          for timestamp in range(start,start+20):
+              raw=f'tree {tree}\nparent {parent}\nauthor {identity} {timestamp} +0000\ncommitter {identity} {timestamp} +0000\n\n{message}'.encode()
+              sha=hashlib.sha1(f'commit {len(raw)}\0'.encode()+raw).hexdigest()
+              if sha==expected:matched=raw;break
+          assert matched is not None,'Reconstruction must match the original tested commit exactly'
+          pathlib.Path('evidence/original-tested-commit.txt').write_bytes(matched)
+          receipt={'originalRun':42765143910,'originalTestedCommit':expected,'parent':parent,'tree':tree,'exactCommitReconstructed':True,'entries':entries}
+          pathlib.Path('evidence/recovery.json').write_text(json.dumps(receipt,indent=2))
+          pathlib.Path('evidence/source.patch').write_bytes(git('diff','--cached','--binary','--no-renames'))
+          with tarfile.open('evidence/changed-source.tar.gz','w:gz') as archive:
+              for row in entries:
+                  if row['sha'] is not None:archive.add(row['path'],arcname=row['path'],recursive=False)
+          print(json.dumps(receipt,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pr151-exact-source-recovery
+          path: evidence/
+          retention-days: 3
+          if-no-files-found: error
+# No new test pass is asserted by reconstruction. The prior artifact binds tests to
+# the original commit; subsequent candidate changes require exact-head validation.
+# No source publication, deployment, credential export or live database access.

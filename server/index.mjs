@@ -1,3 +1,4 @@
+import {resolveCommunityModerators} from './community-moderators.mjs';
 import {initializeCommunity,CommunityStore} from './community-store.mjs';
 import {CommunityService} from './community-service.mjs';
 import {communityRoutes} from './community-routes.mjs';
@@ -113,8 +114,10 @@ const publicUser=u=>({id:u.id,username:u.username});
 function persistCloudSave(...args){return storeCloudSave(pool,...args);}
 
 const communityEnabled=process.env.PRIMALBOUND_COMMUNITY_ENABLED==='true'&&Boolean(pool);
-const communityModerators=(process.env.PRIMALBOUND_COMMUNITY_MODERATORS||'').split(',').map(x=>x.trim()).filter(Boolean);
-if(communityEnabled&&!communityModerators.length)throw Error('Configure at least one existing moderator account before enabling the community.');
+const communityModerators=communityEnabled?await resolveCommunityModerators(pool,{
+ ids:process.env.PRIMALBOUND_COMMUNITY_MODERATORS,
+ usernames:process.env.PRIMALBOUND_COMMUNITY_MODERATOR_USERNAMES
+}):[];
 if(communityEnabled)await initializeCommunity(pool);
 const communityHandler=communityRoutes({
  enabled:communityEnabled,healthy:()=>Boolean(pool)&&backupsHealthy(),authenticate:getAuthenticated,

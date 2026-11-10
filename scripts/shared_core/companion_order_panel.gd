@@ -12,7 +12,7 @@ static func resolve_actor(hud: Node, id: String) -> PartyCompanion:
 	var actors: Array = [world.companion]
 	actors.append_array(world.party_followers)
 	for candidate in actors:
-		if is_instance_valid(candidate) and candidate is PartyCompanion and candidate.creature_id == id and str(candidate.creature_record.get("species_id", "")) == str(state.creature(id).get("species_id", "")):
+		if is_instance_valid(candidate) and candidate is PartyCompanion and not candidate.is_queued_for_deletion() and candidate.creature_id == id and str(candidate.creature_record.get("species_id", "")) == str(state.creature(id).get("species_id", "")):
 			return candidate as PartyCompanion
 	return null
 
@@ -53,6 +53,7 @@ static func append_controls(hud: Node, id: String) -> void:
 	var body: VBoxContainer = hud.shared_body
 	var section := VBoxContainer.new()
 	section.name = "CompanionTacticalOrders"
+	section.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	section.add_theme_constant_override("separation", 8)
 	body.add_child(section)
 	body.move_child(section, maxi(0, body.get_child_count() - 2))
@@ -66,6 +67,7 @@ static func append_controls(hud: Node, id: String) -> void:
 	if str(hud.adventure.fstate.companion_mode) != "assist":
 		hud._shared_text(section, "GLOBAL PASSIVE / no companion will attack until you restore the existing global Assist stance.", 11)
 	var buttons := HBoxContainer.new()
+	buttons.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	buttons.add_theme_constant_override("separation", 8)
 	section.add_child(buttons)
 	for value in Policy.ORDERS:
@@ -77,7 +79,26 @@ static func append_controls(hud: Node, id: String) -> void:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.disabled = order == str(current.order)
 		button.pressed.connect(_clicked.bind(hud, id, order, current.token.duplicate(true)))
+		button.focus_entered.connect(_reveal_after_layout.bind(hud, button))
 		buttons.add_child(button)
+
+static func _reveal_after_layout(hud: Node, button: Button) -> void:
+	# Rebuilt panels need container sorting before ScrollContainer can use the
+	# focused control's final bounds. Do not move focus or alter scroll tests.
+	if not is_instance_valid(hud) or not hud.is_inside_tree():
+		return
+	var tree: SceneTree = hud.get_tree()
+	await tree.process_frame
+	await tree.process_frame
+	if not is_instance_valid(hud) or not is_instance_valid(button) or button.is_queued_for_deletion() or not button.has_focus():
+		return
+	if not hud.modal.visible or not hud.modal.is_ancestor_of(button):
+		return
+	var ancestor: Node = button.get_parent()
+	while ancestor != null and ancestor != hud.modal:
+		if ancestor is ScrollContainer:
+			(ancestor as ScrollContainer).ensure_control_visible(button)
+		ancestor = ancestor.get_parent()
 
 static func _clicked(hud: Node, id: String, order: String, token: Dictionary) -> void:
 	if not is_instance_valid(hud):

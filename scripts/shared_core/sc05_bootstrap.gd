@@ -26,7 +26,7 @@ func _ready() -> void:
 		push_error("Shared World acceptance requires a verified disposable profile root. Use tools/shared_world_verify.py.")
 		get_tree().quit(2)
 		return
-	var path: String = "res://tests/shared_world_sc05.gd" if style_test else "res://tests/shared_world_tactics.gd"
+	var path: String = "res://tests/shared_world_sc05.gd" if style_test else "res://tests/shared_world_tactics_diagnostics.gd"
 	var runner := load(path) as Script
 	if runner == null or not runner.can_instantiate():
 		push_error("Cannot load bundled Shared World acceptance.")

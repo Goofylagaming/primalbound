@@ -1,5 +1,5 @@
 /**
- * W76 foundation: privacy-first, locally derived player showcase.
+ * W76 local preview helper. Published profiles are resolved by the authenticated server.
  * No API writes or public sharing. Callers must opt in explicitly.
  */
 export const PROFILE_FIELDS=Object.freeze(['displayName','milestones','collection','builds']);
@@ -9,7 +9,7 @@ const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const fail=()=>{throw new Error('Invalid profile privacy settings; nothing was published.');};
 export function readProfilePrivacy(raw){
  if(raw===undefined)return {version:1,visibility:'private',fields:[]};
- if(!record(raw)||Object.keys(raw).sort().join('|')!=='fields|version|visibility'||raw.version!==1||!['private','unlisted'].includes(raw.visibility)||!Array.isArray(raw.fields)||raw.fields.length>PROFILE_FIELDS.length)fail();
+ if(!record(raw)||Object.keys(raw).sort().join('|')!=='fields|version|visibility'||raw.version!==1||!['private','unlisted','public'].includes(raw.visibility)||!Array.isArray(raw.fields)||raw.fields.length>PROFILE_FIELDS.length)fail();
  if(raw.fields.some(f=>typeof f!=='string'||!PROFILE_FIELDS.includes(f))||new Set(raw.fields).size!==raw.fields.length)fail();
  if(raw.visibility==='private'&&raw.fields.length)fail();
  return {version:1,visibility:raw.visibility,fields:[...raw.fields]};
@@ -30,8 +30,8 @@ export function previewPublicProfile(save,privacy,{guest=false}={}){
  const allow=new Set(p.fields),profile={schema:1};
  if(allow.has('displayName'))profile.displayName=safeText(save?.playerName,40)||'Primalbound Player';
  if(allow.has('milestones'))profile.milestones=bounded(save?.wins,100000000);
- if(allow.has('collection'))profile.collection=bounded(save?.dinos?.length,192);
- if(allow.has('builds'))profile.builds=bounded(save?.equipmentBuilds?.slots?.filter?.(x=>x&&typeof x==='object').length,5);
+ if(allow.has('collection'))profile.collection=bounded(new Set((Array.isArray(save?.dinos)?save.dinos:[]).filter(d=>d?.owned===true&&typeof (d.speciesId||d.id)==='string').map(d=>d.speciesId||d.id)).size,192);
+ if(allow.has('builds'))profile.builds=bounded(save?.equipmentBuilds?.builds?.filter?.(x=>x&&typeof x==='object'&&Number.isSafeInteger(x.slot)&&x.slot>=0&&x.slot<5).length,5);
  return {visible:true,profile};
 }
 /** Privacy changes never transmit, save, or modify game progress. */

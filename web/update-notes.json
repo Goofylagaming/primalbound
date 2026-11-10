@@ -1,20 +1,14 @@
 {
-  "title": "Legacy, Mastery & Bloodlines — W66–W70",
+  "title": "Expedition Itineraries & Biome Adaptation — W71–W72 candidate",
   "notes": [
-    "Open Legacy & Collections in the Expedition Journal for 15 new permanent milestones and a searchable species collection.",
-    "Earn up to 15 Legacy points and invest them in capped Attack, Health or Nursery Knowledge tracks. Reviewed respec is free.",
-    "Spend species mastery points across nine nodes in Predator, Warden and Adaptation branches. Individuals of a species share one tree.",
-    "Mastery ranks at 10, 25, 50, 100 and 250 wins grant one point each. Respec preserves recorded wins.",
-    "Upgrade each of five habitats through three levels with a Bones and Stone preview before spending.",
-    "Habitat levels shorten new-egg incubation while three eligible reserve residents are present. Existing egg ready times do not change.",
-    "Sequence companions at 25% Growth to record fixed dominant or carrier alleles for Keen Instinct and Deep Vitality. Sequencing is free.",
-    "New eggs inherit recessive alleles from both parents. Expressed traits grant +2% innate Attack or +3% innate Health.",
-    "Preview dominant, carrier and expressed offspring odds. Partner advice can target a species, gene pair and recessive trait together.",
-    "Genomes are saved when eggs are created and never reroll on hatching or reload. Original genes and mutation inheritance remain intact.",
-    "Reviewed progression changes reject stale confirmations and are blocked during active battles, held assignments or prepared Offline Journeys.",
-    "Save format 32 preserves old progress. Cloud saving protects new milestone claims, purchased habitats and recorded genomes from erasure.",
-    "Legacy and mastery bonuses use real combat calculations and new expedition snapshots without rewriting base creature or gear stats.",
-    "Claim the new milestone rewards once per save. Browsing, planning and respec never pay duplicate currency."
+    "Compare generated Survey, Recovery, Deep Hunt and Adapted Trail itineraries for your selected region, crew and supply kit.",
+    "Inspect actual encounters, final threat, potential Bones, fossil counts and exact supply costs before dispatch.",
+    "Preparing an itinerary only updates the form. Dispatch still reviews and freezes the real route; only cleared cargo can be extracted.",
+    "Optional Adapted Trails add five biome hazard profiles across all 20 regions without changing ordinary routes or held expeditions.",
+    "Match the displayed crew role and supply kit to reduce biome threat by four percentage points each; duplicate roles do not stack.",
+    "Review hazard costs, reward modifiers and counters before spending. Frozen biome terms persist across reloads and cloud saves.",
+    "Changed biome receipts, encounters or cargo are rejected at battle, extraction and cloud validation rather than granting altered rewards.",
+    "Existing W70 Legacy, mastery and genetic bonuses remain in expedition snapshots. Web save format stays 32; World saves stay separate."
   ],
-  "gameplay_manifest_sha256": "eebdbfbd252ad046be6a3152bd4dd893212a1a74137bb0687b230e73e69d47ee"
+  "gameplay_manifest_sha256": "5fe5f7cbb597f1f090431dfa42d34fac42207a646b08bf1fc346780594fe962b"
 }

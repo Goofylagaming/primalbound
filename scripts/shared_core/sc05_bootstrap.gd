@@ -19,7 +19,7 @@ func _ready() -> void:
 		push_error("SC05 requires a verified disposable profile root. Use tools/shared_world_verify.py.")
 		get_tree().quit(2)
 		return
-	var runner := load("res://tests/shared_world_sc05_trace.gd") as Script
+	var runner := load("res://tests/shared_world_sc05.gd") as Script
 	if runner == null or not runner.can_instantiate():
 		push_error("Cannot load the bundled SC05 acceptance test.")
 		get_tree().quit(1)

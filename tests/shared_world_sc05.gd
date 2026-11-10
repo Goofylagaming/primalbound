@@ -117,20 +117,34 @@ func catalogue_gallery() -> void:
 		inspect_visual(visual, str(role), "catalogue " + str(roles[role]))
 		if Style.RIGS.has(role):
 			check(is_instance_valid(visual.animator), "original rig retains authored animations: " + str(role))
-			var scene := load(str(Style.RIGS[role])) as PackedScene
-			check(visual.install_streamed_model(scene, str(role)), "streamed original rig can replace its fallback")
-			await frames()
-			inspect_visual(visual, str(role), "streamed " + str(role))
+			# Exercise the real streaming path on a fresh actor. Replacing an
+			# already imported/tinted rig with itself is not the gameplay path
+			# and triggers stale-material diagnostics in the engine renderer.
+			var streamed := ActorVisual.new()
+			gallery.add_child(streamed)
+			M35AssetStreamer.enabled = true
+			streamed.configure(str(role))
+			for _frame in range(600):
+				await get_tree().process_frame
+				if is_instance_valid(streamed.animator):
+					break
+			M35AssetStreamer.enabled = false
+			check(is_instance_valid(streamed.animator), "original rig arrives through the actual model streamer")
+			inspect_visual(streamed, str(role), "streamed " + str(role))
+			streamed.queue_free()
+			await frames(3)
 		visual.position = Vector3(float(index % 8) * 5.0 - 17.5, 0, float(index / 8) * 5.0 - 12.5)
+		visual.rotation.y = -0.8
 		visual.scale = Vector3.ONE * 0.65
-		var label := Label3D.new()
-		label.text = str(roles[role]).replace("hybrid-", "H: ").replace("-", " ")
-		label.font_size = 24
-		label.pixel_size = 0.008
-		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.no_depth_test = true
-		label.position = visual.position + Vector3(0, 0.1, 1.5)
-		gallery.add_child(label)
+		if OS.get_cmdline_user_args().has("--sc-capture"):
+			var label := Label3D.new()
+			label.text = str(roles[role]).replace("hybrid-", "H: ").replace("-", " ")
+			label.font_size = 24
+			label.pixel_size = 0.011
+			label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			label.no_depth_test = true
+			label.position = visual.position + Vector3(0, 0.1, 1.5)
+			gallery.add_child(label)
 		index += 1
 	check(index == roles.size() and index >= 40, "all registered species, hybrids, mutants and wildlife aliases were rendered")
 	if OS.get_cmdline_user_args().has("--sc-capture") and DisplayServer.get_name() != "headless":
@@ -138,7 +152,7 @@ func catalogue_gallery() -> void:
 		gallery.add_child(camera)
 		camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 		camera.size = 33.0
-		camera.position = Vector3(0, 32, 35)
+		camera.position = Vector3(0, 28, 38)
 		camera.look_at(Vector3.ZERO)
 		camera.current = true
 		var light := DirectionalLight3D.new()
@@ -271,6 +285,9 @@ func run() -> void:
 			hud.refresh_milestone_goal()
 			await frames(5)
 			check(hud.milestone_panel.visible and get_viewport().get_visible_rect().encloses(hud.milestone_panel.get_global_rect()), "live tracker is bounded at %dx%d" % [dimensions.x, dimensions.y])
+			for button in hud.root_control.find_children("*", "Button", true, false):
+				if str(button.text).begins_with("Journal") and button.is_visible_in_tree():
+					check(not hud.milestone_panel.get_global_rect().intersects(button.get_global_rect()), "tracker does not overlap the Journal control")
 			await capture("%dx%d-live-goal" % [dimensions.x, dimensions.y])
 		hud.open_shared_catalogue()
 		hud.refresh_milestone_goal()

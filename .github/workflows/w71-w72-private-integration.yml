@@ -13,7 +13,7 @@ jobs:
     if: github.ref == 'refs/heads/feature/web-w71-expedition-itineraries'
     runs-on: ubuntu-24.04
     container:
-      image: mcr.microsoft.com/playwright:v1.56.1-noble
+      image: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
       options: --ipc=host
     timeout-minutes: 25
     defaults:
@@ -31,6 +31,11 @@ jobs:
       - name: Integrate exact locally tested biome implementation
         run: |
           mkdir -p evidence
+          test "$(pwd -P)" = "$(realpath "$GITHUB_WORKSPACE")"
+          test -d .git
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git rev-parse --show-toplevel > evidence/workspace.txt
+          test "$(git rev-parse --show-toplevel)" = "$GITHUB_WORKSPACE"
           python3 tools/w71-w72/apply.py
           test ! -e web/tests/biomeAdaptationCombat.test.mjs
           cp tools/w71-w72/biome-combat.test.mjs web/tests/biomeAdaptationCombat.test.mjs
@@ -93,7 +98,7 @@ jobs:
           path: evidence/
           retention-days: 3
           if-no-files-found: error
-# Trusted local-only game tests use matching package/image version 1.56.1.
-# No test assertions or suites removed; this replaces repeated OS/browser installation.
-# No production merge, deployment, live player-data actions or announcement.
+# Trusted local-only game tests use the observed pinned image and matching package.
+# Git trust is scoped to this exact checkout; no wildcard exception is used.
+# No assertions or suites removed; no production, player-data or announcement actions.
 # Only a fully passing, non-forced fast-forward to this exact private candidate.

@@ -1,5 +1,5 @@
 class_name M36HUD
-extends M35HUD
+extends "res://scripts/shared_core/world_hud.gd"
 ## M36 adds account status, safe cloud sync and recoverable local profiles to the pause menu.
 
 var recovery_export_dialog: FileDialog

@@ -2,7 +2,8 @@ import {resolveCommunityModerators} from './community-moderators.mjs';
 import {initializeCommunity,CommunityStore} from './community-store.mjs';
 import {CommunityService} from './community-service.mjs';
 import {communityRoutes} from './community-routes.mjs';
-import {calendarResponse} from './exploration-calendar.mjs';
+import {explorationCalendar} from '../web/src/explorationCatalog.js';
+import {configuredSeason,seasonLifecycle} from './season-lifecycle.mjs';
 import {persistCloudSave as storeCloudSave} from "./cloud-save-store.mjs";
 import http from "node:http";
 import fs from "node:fs";
@@ -22,6 +23,8 @@ import {
 
 const __dirname=path.dirname(fileURLToPath(import.meta.url));
 const publicDir=path.resolve(__dirname,"../web/dist");
+// Validate and snapshot launch configuration before touching storage or listening.
+const seasonConfiguration=configuredSeason({legacyStart:process.env.PRIMALBOUND_SEASON_ZERO_START,config:process.env.PRIMALBOUND_SEASON_CONFIG});
 const port=Number(process.env.PORT||3000);
 const gameBase=process.env.GAME_BASE_PATH||"";
 const stagingOnly=process.env.STAGING_TEST_ONLY==="true";
@@ -126,7 +129,8 @@ const communityHandler=communityRoutes({
 
 async function handleApi(req,res,pathname){
  if(await communityHandler(req,res,pathname))return;
- if(pathname==="/api/exploration/calendar"&&req.method==="GET")return json(res,200,calendarResponse());
+ if(pathname==="/api/exploration/calendar"&&req.method==="GET")return json(res,200,explorationCalendar(Date.now(),seasonConfiguration?.startsAt??null));
+ if(pathname==="/api/exploration/season"&&req.method==="GET")return json(res,200,seasonLifecycle(Date.now(),seasonConfiguration));
  if(pathname==="/api/health"&&req.method==="GET"){
   if(!pool)return json(res,200,{ok:true,accountsConfigured:false});
   await pool.query("SELECT 1");

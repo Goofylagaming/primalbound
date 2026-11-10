@@ -4,8 +4,10 @@ on:
     branches: [ai/primalbound-world-m36-7]
     paths:
       - 'scripts/shared_core/**'
+      - 'scripts/bootstrap.gd'
       - 'scripts/m36/m36_hud.gd'
       - 'tests/shared_world*'
+      - 'tests/test_shared_world_verify.py'
       - 'tools/shared_world*'
       - '.github/workflows/shared-world-visual.yml'
   workflow_dispatch:
@@ -25,6 +27,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Verify test-launch arguments and failure accounting
+        shell: pwsh
+        run: |
+          python -m unittest discover -s tests -p 'test_shared_world_verify.py' -v
+          if ($LASTEXITCODE -ne 0) { throw 'Verification-runner regressions failed' }
       - name: Install the existing pinned World engine
         shell: pwsh
         run: |
@@ -32,32 +39,17 @@ jobs:
           Invoke-WebRequest https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_win64.exe.zip -OutFile "$env:RUNNER_TEMP/godot-visual.zip"
           if ((Get-FileHash "$env:RUNNER_TEMP/godot-visual.zip" -Algorithm SHA256).Hash.ToLowerInvariant() -ne '731980f9608d61333e5baf54a2ef17210acc7a538446c0cb9969f002aca1e953') { throw 'Engine hash mismatch' }
           Expand-Archive "$env:RUNNER_TEMP/godot-visual.zip" "$env:RUNNER_TEMP/godot-visual"
-      - name: Render actual World panels and repeat real integration checks
+      - name: Real bootstrap, keyboard navigation, profile reload and measured viewport captures
         shell: pwsh
         run: |
           python tools/shared_world_verify.py --capture --godot "$env:RUNNER_TEMP/godot-visual/Godot_v4.7.2-stable_win64_console.exe"
-          if ($LASTEXITCODE -ne 0) { throw 'Graphical integration/capture failed' }
-          foreach ($file in @('planner.png', 'catalogue.png')) {
-            $path = "reports/shared-world/$file"
-            if (-not (Test-Path $path) -or (Get-Item $path).Length -lt 1024) { throw "Native capture missing: $file" }
+          if ($LASTEXITCODE -ne 0) { throw 'Graphical integration/keyboard/capture failed' }
+          foreach ($size in @('1280x720', '960x600')) {
+            foreach ($panel in @('planner', 'catalogue')) {
+              $path = "reports/shared-world/ui/$size-$panel.png"
+              if (-not (Test-Path $path) -or (Get-Item $path).Length -lt 1024) { throw "Measured native capture missing: $path" }
+            }
           }
-          New-Item -ItemType Directory -Force 'reports/shared-world/1280x720' | Out-Null
-          Copy-Item 'reports/shared-world/*.png' 'reports/shared-world/1280x720/'
-      - name: Render in a smaller Windows window
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $profile = Join-Path $env:RUNNER_TEMP 'sc02-visual-small-profile'
-          New-Item -ItemType Directory -Force $profile | Out-Null
-          $env:APPDATA = $profile
-          $env:LOCALAPPDATA = $profile
-          $engine = "$env:RUNNER_TEMP/godot-visual/Godot_v4.7.2-stable_win64_console.exe"
-          & $engine --path "$PWD" --resolution 960x600 --windowed --audio-driver Dummy --fixed-fps 60 res://tests/shared_world_integration.tscn -- --sc-capture 2>&1 | Tee-Object -FilePath 'reports/shared-world/small-window.log'
-          if ($LASTEXITCODE -ne 0) { throw 'Smaller-window integration failed' }
-          $log = Get-Content -Raw 'reports/shared-world/small-window.log'
-          if ($log -notmatch 'SC02_WORLD PASS:' -or $log -match 'SCRIPT ERROR:|Parse Error:|FAIL:|ERROR:') { throw 'Smaller-window capture lacked a clean success marker' }
-          New-Item -ItemType Directory -Force 'reports/shared-world/960x600' | Out-Null
-          Copy-Item 'reports/shared-world/*.png' 'reports/shared-world/960x600/'
       - name: Retain private native screenshots and logs for inspection
         if: always()
         uses: actions/upload-artifact@v4

@@ -17,6 +17,21 @@ func setup(world: Node) -> void:
 func _default_welcome_status() -> String:
 	return "Ready to explore. Open the Journal for routes and services."
 
+func _service_title(title: String) -> VBoxContainer:
+	var body: VBoxContainer = super._service_title(title)
+	if title in ["EXPLORER FIELD GUIDE / SPECIES CODEX", "WEB / WORLD CREATURE REFERENCE", "COMPANION / NEXT MILESTONE PLAN", "REVIEW / REACH NEXT MILESTONE"]:
+		var scroll := body.get_parent() as ScrollContainer
+		if scroll != null:
+			scroll.follow_focus = true
+		call_deferred("_finish_shared_scrolling", body)
+	return body
+
+func _finish_shared_scrolling(body: VBoxContainer) -> void:
+	if not is_instance_valid(body) or body != shared_body or not modal.visible:
+		return
+	for scroll in body.find_children("*", "ScrollContainer", true, false):
+		(scroll as ScrollContainer).follow_focus = true
+
 func open_account_recovery() -> void:
 	var body := _service_title("ACCOUNT & SAVE RECOVERY")
 	modal.offset_left = -340

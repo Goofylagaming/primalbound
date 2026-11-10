@@ -1,6 +1,8 @@
 extends Node
 
 func _ready() -> void:
+	if _start_shared_world_test():
+		return
 	if OS.get_cmdline_user_args().has("--pb-c05-encounter-audit"):
 		add_child(load("res://tests/pb_c05_encounter_audit.gd").new())
 		return
@@ -69,3 +71,28 @@ func _ready() -> void:
 		add_child(load("res://scenes/m36.tscn").instantiate())
 	else:
 		add_child(load("res://scenes/launcher.tscn").instantiate())
+
+func _start_shared_world_test() -> bool:
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	var integration: bool = args.has("--shared-world-integration")
+	var interface_test: bool = args.has("--shared-world-ui")
+	if not integration and not interface_test:
+		return false
+	var test_root: String = OS.get_environment("PB_SHARED_WORLD_TEST_ROOT").replace("\\", "/").simplify_path().trim_suffix("/")
+	var user_directory: String = OS.get_user_data_dir().replace("\\", "/").simplify_path()
+	if OS.get_name() == "Windows":
+		test_root = test_root.to_lower()
+		user_directory = user_directory.to_lower()
+	if integration == interface_test or test_root.is_empty() or not test_root.is_absolute_path() or not user_directory.begins_with(test_root + "/"):
+		push_error("Shared World tests require one allowlisted mode and a verified disposable profile root. Use tools/shared_world_verify.py.")
+		get_tree().quit(2)
+		return true
+	# Fixed bundled resources only: no arbitrary scene/script path override is accepted.
+	var path: String = "res://tests/shared_world_integration.gd" if integration else "res://tests/shared_world_ui.gd"
+	var runner := load(path) as Script
+	if runner == null or not runner.can_instantiate():
+		push_error("Cannot start bundled Shared World test: " + path)
+		get_tree().quit(1)
+		return true
+	add_child(runner.new())
+	return true

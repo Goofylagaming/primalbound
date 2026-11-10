@@ -33,6 +33,12 @@ func _service_title(title: String) -> VBoxContainer:
 func _layout_shared_panel() -> void:
 	if not _shared_escape_panel or not is_instance_valid(modal) or not modal.visible:
 		return
+	# Shared screens use responsive content, not inherited fixed desktop widths.
+	if is_instance_valid(shared_body):
+		shared_body.custom_minimum_size.x = 0.0
+		var outer_scroll := shared_body.get_parent() as ScrollContainer
+		if outer_scroll != null:
+			outer_scroll.custom_minimum_size.x = 0.0
 	# Intrinsic widths from inherited title/status labels must not enlarge the
 	# PanelContainer beyond its requested bounds. New-panel text wraps instead.
 	for node in modal.find_children("*", "Label", true, false):

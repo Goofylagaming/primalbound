@@ -1,6 +1,90 @@
 # Primalbound Web — Complete Player Guide
 
-**Latest verified Web Preview: W72.1 — Expedition Itineraries & Biome Adaptation (first W71.1–W72.1 candidate slice)**, successfully LIVE on **10 November 2026, 21:16 AEST** (11:16 UTC), commit [`a39af80e`](https://github.com/Goofylagaming/primalbound/blob/a39af80e476f8baf5cb8d703bb4393a63a29e75d/web/update-notes.json). The exact deployed build passed **1,654 Web tests (zero failures)**, met the startup bundle budget and attached **eight reviewed notes** to gameplay manifest SHA-256 `5fe5f7cbb597f1f090431dfa42d34fac42207a646b08bf1fc346780594fe962b`. W71.1 and W72.1 are two features in **one** LIVE candidate deployment, not separate public releases or completion of W71–W80.
+**Latest verified Primalbound Web: W80 — Discoveries, Relic Hunts & Community Foundations (W73–W80 and shared dungeon/Lodge code in one LIVE release).** Render LIVE **10 November 2026, 22:40 AEST** (12:40 UTC), at [exact deployed commit f47a466e](https://github.com/Goofylagaming/primalbound/blob/f47a466e94d2916dcd53d7c03e98829e923980cb/web/update-notes.json). The production Render build completed and attached **27 reviewed player notes** to the gameplay asset manifest SHA-256 \`33644798351d93e0f5348a93961910bfe92972714e5e87c2cf074517acb3ab98\`. The verified release candidate also passed **1,714 Web tests, 164 server tests, eight PostgreSQL cases and 178 native-browser cases**. W73–W80 are *features bundled in this one deployment*, not eight separate independently LIVE releases. [Patch-note archive](https://primalboundgame.com/patch-notes/web/).
+
+**Availability is not the same as shipped code:** **W73 discoveries and W74 relic hunts are playable** in the combined cloud Web game. **W75 Season Zero is implemented but unscheduled and cannot be joined until explicitly launched. W76–W80 Community, shared dungeons and Clan Lodge are disabled pending deliberate owner activation and configured moderators**. Do not promise public multiplayer, a live season, cash prizes, premium purchases or Web↔World save migration.
+
+**Save compatibility: Web format 33.** Supported earlier Web saves, campaign progress, held operations, collection records, genomes, habitats, eggs, currencies and cloud backups are retained. Discovery evidence, relic claims and season records are protected from ordinary stale cloud overwrites. Community co-op rewards/credits and companions are server-owned and are not an import from editable solo saves. Back up before manual imports and avoid writing a format-33 campaign using an older tab. **World/Desktop M36.7 uses separate schema-330 local profiles; do not import between games.**
+
+---
+
+## W73–W75 — Discoveries, Relic Hunts & Season Zero (verified W80 Web release)
+
+### W73 — Find, review and complete regional discoveries
+
+1. In the *combined cloud Web game*, open **Expedition Operations → Discoveries & Relics → World Events**. Choose an unlocked region, eligible crew and kit using **Operations**, then return to the discovery board. This is a server-calendar feature; the old static-only game preview cannot provide the endpoint.
+2. Each of the **20 regions** has one seeded discovery in a **six-hour UTC window**: **Lost Survey** (Survey/clear weather), **Predator Migration** (Hunt/Predator Density), or **Exposed Ruins** (Recover/optional biome adaptation). The board refreshes from the server, not the computer clock; a calendar preview expires after one minute.
+3. Inspect **three actual encounters**, the final threat, frozen Bones potential, Herbs/Stone cost and any W72 biome counter. The final confirmation rechecks the server calendar, route, crew, resources and current save. A changed or expired review **spends nothing**.
+4. **Dispatch** freezes the real battle and resource terms and deducts only the reviewed supplies. Win **all three** encounters and **extract** to record discovery evidence once for that region/window. Partial/interrupted runs still pay ordinary cleared cargo but **not** discovery, relic-clue or season evidence. Unsuccessful attempts may retry during the window.
+5. Window expiry prevents *new dispatches*, not completion or extraction of a held run. Already earned cargo and credit remain safe. This is separate from ordinary expeditions and previous weekend events.
+
+### W74 — Track and claim three collection relics
+
+From **Discoveries & Relics → Relic Hunts**, choose an eligible chain before the discovery you want to count. Each **fully cleared and extracted** matching discovery supplies the *next ordered clue*, not all clues at once.
+
+| Permanent collection relic | Three ordered discoveries | Explicit one-time claim |
+| --- | --- | --- |
+| **Wayfinder Compass** | Lost Survey → Exposed Ruins → Predator Migration | 500 Bones, 2 Prime Essence, 1 Shard |
+| **Guardian Seal** | Predator Migration → Lost Survey → Exposed Ruins | 650 Bones, 3 Prime Essence, 1 Shard |
+| **Firstlight Tablet** | Exposed Ruins → Predator Migration → Lost Survey | 800 Bones, 4 Prime Essence, 2 Shards |
+
+Find the next needed discovery in an available region or later window. After three clues, review and **claim** the reward explicitly. Without a selected chain, a successful discovery still records normal evidence but does not invent relic progress. Already claimed relics cannot pay twice. These are **permanent collection records**, *not* equippable weapons, tradeable assets or replacements for existing crafted relics.
+
+### W75 — Season Zero is NOT running
+
+A single **28-day** pilot exists but **has no scheduled start**. Until an operator explicitly sets a valid UTC start on the combined game service, there is nothing to enroll in; visiting the board grants nothing. If a season is later scheduled, the board shows the Queensland-local start/end and free opt-in. Only full discoveries dispatched *after enrollment and inside the season window* count; each adds one point on extraction, up to **18**. Qualified held runs may finish after the end date. Ordinary/partial expeditions do not earn points.
+
+| Points | Permanent season record | Explicit one-time reward |
+| --- | --- | --- |
+| 3 | Trail Seeker | 200 Bones, 1 Shard |
+| 9 | Discovery Keeper | 600 Bones, 2 Prime Essence, 2 Shards |
+| 18 | Season Zero Pathfinder | 1,500 Bones, 5 Prime Essence, 3 Shards |
+
+Eligible earned tiers remain claimable after closing. There is **no progression reset**, generic season rotation, ranked cash economy or automatic enrollment. Season Zero's implementation should not be confused with an announced start.
+
+## W76–W80 — Community Foundations (shipped but DISABLED)
+
+**Do not attempt these as live player features yet.** Owner activation and moderator configuration are still pending. The following is an *instructional preview of implemented behaviour*, not a statement that the Community interface, co-op or dungeon is available publicly.
+
+### W76 — Privacy-first explorer profiles
+
+Once enabled, **Community → My Profile** starts **Private**. An existing signed-in Primalbound account can choose Private, **Unlisted** (opaque share link only) or **Public** (directory/feed), and review a display name, optional biography and selected shared fields. Only selected summaries are derived from the stored cloud save; the full save, account identifiers, equipment IDs and credentials are not published. Returning to Private revokes an old share link and hides associated posts. Solo-save records are labelled distinctly from verified server-run co-op honours. Avoid personal contact details in public text.
+
+### W77 — Player packs and invitations
+
+A signed-in account may join **one** pack of up to **24 members** via targeted seven-day invitations. A pack uses a unique **2–6 character alphanumeric tag** and has an owner, officers and members. Rosters stay private even when a pack opts into listings. The owner controls officer roles, ownership transfers, removals and dissolution. Officers can invite regular members and manage eligible expeditions/objective claims, but cannot administer owners or other officers. Expired/revoked invites and stale membership slots cannot be reused.
+
+### W78 — Asynchronous co-op expeditions
+
+Once enabled, an owner/officer starts one of **Ironroot Relay, Delta Rescue or Rift Survey**, limited to **one pack launch per UTC day**, with at least two members. Entry is open 24 hours. Four successful assignments by **at least two different participants** complete a run, with at most two contributions per person and six attempts total; an already-started assignment can finish within its 20-minute deadline.
+
+Choose a standardized **Balanced**, **Guardian** or **Scout** expedition role. Server-resolved **Guard vs Charge**, **Scout vs Ambush** and **Assault vs Exposed** counters determine outcomes. This **does not** import a solo creature's attack/health/equipment or spend solo items. The server, not browser-supplied wins or currencies, records verified permanent Pathfinder honours (one per route) on completion.
+
+### W79 — Weekly objectives and listings
+
+Weekly boundaries are **Monday 00:00 UTC**. Server-verified assignments award 10 pack points, expedition completions award 30, and the three explicitly claimed objectives award another 30 each: complete a co-op expedition; finish six assignments; involve three explorers. Points credit to the launch week even when eligible work ends later. Only opted-in/listed packs appear in rankings; solo-save claims and balances do not count. Repeat claims cannot duplicate points.
+
+### W80 — Moderated community showcases
+
+After Community is enabled, an explorer with a **Public profile** may explicitly review and share up to **five cards per UTC day**: companions, saved builds, collected relics or verified co-op achievements. Cloud-sourced solo-save achievements are labelled separately from server-earned honours. Authors can delete posts; signed-in people may block or privately report content. Reports do not automatically take it down. Only configured moderators may hide, restore or dismiss reports and inspect an audit history. This implementation does **not** include private messaging, open chat, user-uploaded images or a marketplace.
+
+## Shared Dungeons & Clan Lodge — CODE SHIPPED, ACCESS DISABLED
+
+Once Community is explicitly enabled, the separate server-owned cooperative loop is under **Community → Shared Dungeons & Lodge**. Register a named creature from the latest cloud account save, but its dungeon experience, gear and strength come from **server-side co-op records**, not imported editable solo stats. Changing the registered creature does not wipe earned co-op experience or alter a solo-save revision.
+
+**Prepare Ironroot Depths:** A pack party of **two or three** players joins a shared lobby; each participant explicitly chooses offline behaviour and 0–2 personal rations/tonics. The leader/officer begins only after everyone is ready and the server atomically rechecks provision balances. Reservations last 30 minutes; up to six prepared lobbies per UTC day and one active lobby/run per pack. A zero-provision run is allowed.
+
+**Fight and recover:** All companions face the same **Rootbound Hunter → Ironroot Sentinel → Heartwood Guardian** sequence. Server time advances shared combat in **15-second rounds**, up to 40. **Guard** protects allies, **Scout** exposes enemies, **Recover** helps weak allies, and **Assault** deals damage. Each ration supplies +15 starting Health; a committed tonic heals 35 when below half. Offline catch-up occurs on an authenticated refresh/reopen, not by a promised always-on worker. A departed member loses control but keeps previously committed personal checkpoint rewards.
+
+**Rewards and treasury:** Each cleared room grants committed participants **1 Ironroot timber, 1 Guardian stone and 1 co-op XP**. Full sheltered clear grants the pack **10 Clan Credits, 6 timber, 3 stone**; hazardous full clear grants **14 Credits, 8 timber, 3 stone**. Partial clears keep earned personal checkpoints but do not give full-clear treasury bonuses. All settlement effects are atomic and idempotent; overflow is protected. Co-op XP raises level at one level per six XP to level 10. None of these items or credits can be manufactured by importing a solo Web save.
+
+**Vault and Lodge:** Treasury credits fund shared upgrades, not individual cash-out. Donate only *server-earned* items, never imported solo items. Ordinary members may withdraw at most **four** common supplies per UTC day; materials and facility purchases require the owner or explicitly appointed **quartermaster** (officer rank alone is insufficient). Vault starts at **24 stacks**, expands to **48/72/120** with Storehouse levels; excess automatic rewards wait in protected overflow. Workshop level one costs **10 Credits + 6 timber**, unlocking recipes: 2 rations for 1 timber + 1 stone; a tonic for 2 timber + 1 stone; personal Fang Charm for 3 timber + 2 stone (+2 Attack); personal Hide Wrap for 2 timber + 3 stone (+10 Health). Storehouse levels cost **20/40/80 Credits** plus **6/12/24 timber** respectively. Facilities and donated materials are clan property and not refundable on departure.
+
+**Limits:** The cooperative systems remain deliberately OFF; there is no real-money transfer, paid premium product, shared equipment loan market, World/Desktop integration or automatic clan-reward payout while the gate is disabled. The World/Desktop handbook remains independent.
+
+---
+
+**Previously verified Web Preview: W72.1 — Expedition Itineraries & Biome Adaptation (first W71.1–W72.1 candidate slice)**, successfully LIVE on **10 November 2026, 21:16 AEST** (11:16 UTC), commit [`a39af80e`](https://github.com/Goofylagaming/primalbound/blob/a39af80e476f8baf5cb8d703bb4393a63a29e75d/web/update-notes.json). The exact deployed build passed **1,654 Web tests (zero failures)**, met the startup bundle budget and attached **eight reviewed notes** to gameplay manifest SHA-256 `5fe5f7cbb597f1f090431dfa42d34fac42207a646b08bf1fc346780594fe962b`. W71.1 and W72.1 are two features in **one** LIVE candidate deployment, not separate public releases or completion of W71–W80.
 
 **Save safety through W72.1:** Web save format remains **32** (unchanged from W70). Existing campaigns, older expeditions, held operations, eggs, creatures, balances, genetics, habitats, milestone claims and cloud recovery remain compatible. New optional biome terms are saved in the frozen operation record in raw/compact saves; original routes without a biome receipt retain their rules. A receipt is an integrity check, not proof of server-authoritative anti-cheat. Device/Account campaigns and World/Desktop schema-330 saves stay independent; do not import one game's save into the other.
 

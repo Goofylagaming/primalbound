@@ -29,6 +29,10 @@ def command_for(executable: Path, root: Path, mode: str, *, packaged: bool, capt
     command = [str(executable)]
     if not capture:
         command.append("--headless")
+    if mode == "tactics":
+        # Retain exact leaked resource types if engine shutdown still fails.
+        # This changes diagnostics only, not error handling or pass thresholds.
+        command.append("--verbose")
     if not packaged:
         command += ["--path", str(root)]
     command += ["--audio-driver", "Dummy", "--fixed-fps", "60", "--", MODES[mode][0]]

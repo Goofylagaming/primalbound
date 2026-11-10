@@ -12,10 +12,11 @@
 - Keyboard-focused controls scroll into view. Shared panels wrap within measured 1280x720 and 960x600 layouts, and Escape/Back/Cancel preserve the correct pause/gameplay state.
 - Training Grounds remain no-reward practice. Prime awakening stays separate. Campaign schema 330, local profiles and Web progression stay independent; there is no save migration or shared currency.
 - Source, graphical and packaged Windows acceptance now include individual tactical orders alongside the full original-model roster, real encounter factories, growth/Prime/mount variants, companion goals and prior feature checks. Tests use fixed internal modes and disposable profiles.
+- Tactical acceptance now verifies that its World, companions, UI and test runner are released before reporting completion. Remaining engine shutdown errors still fail the build; a gameplay assertion marker alone cannot certify a release.
 
 This is a private candidate, not a new stable build. Test definitions are not test results: consult the exact commit's Shared Core, Candidate and Visual Review runs. No live Web deployment, public Windows download, stable updater or announcement is changed by this branch.
 
-Read [SC06 tactical orders](docs/SHARED_WORLD_SC06.md), [SC05 original-style and live-goal scope](docs/SHARED_WORLD_SC05.md), [SC04 packaged/keyboard verification](docs/SHARED_WORLD_SC04_VERIFICATION.md), [SC02/SC03 scope](docs/SHARED_WORLD_SC02_SC03.md) and [SC01 provenance](docs/SHARED_CORE_SC01.md). The player-facing version remains 0.36.7 until a numbered release batch is prepared and verified afresh.
+Read [SC06 tactical orders](docs/SHARED_WORLD_SC06.md), [SC06 cleanup verification](docs/SHARED_WORLD_SC06_CLEANUP.md), [SC05 original-style and live-goal scope](docs/SHARED_WORLD_SC05.md), [SC04 packaged/keyboard verification](docs/SHARED_WORLD_SC04_VERIFICATION.md), [SC02/SC03 scope](docs/SHARED_WORLD_SC02_SC03.md) and [SC01 provenance](docs/SHARED_CORE_SC01.md). The player-facing version remains 0.36.7 until a numbered release batch is prepared and verified afresh.
 
 ---
 

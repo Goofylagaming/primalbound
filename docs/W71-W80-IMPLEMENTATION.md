@@ -4,17 +4,19 @@ Prerequisite satisfied: the full W66–W70 scope is LIVE as W70 `5ebfccaaad8d075
 
 | Milestone | Intended outcome | Current implementation status |
 |---|---|---|
-| W71 Expeditions II | Seeded route variety and decisions integrated with existing operations; honest danger/reward previews and safe frozen extraction. | First slice built: four actual generated-route comparisons and prepare-to-dispatch integration. Mid-run branching and further variety remain. |
-| W72 Biome mechanics | Opt-in hazards/counters affecting actual encounters, previewed before spending; old snapshots retain their terms. | First slice built: five optional hazard profiles covering all 20 regions, role/kit counters, canonical encounter scaling, frozen receipts and cloud validation. Native candidate acceptance still required. |
-| W73 World events | Versioned availability/expiry and deterministic discovery eligibility; no lost held cargo or duplicate rewards. | Planned, not implemented. |
-| W74 Relic hunts | Bounded discovery chains, evidence ledger and atomic one-time claims. | Planned, not implemented. |
-| W75 Expedition season zero | Optional repeatable pilot on tested event/route systems, explicit start/end and permanent core saves; no forced wipe. | Planned, not implemented. |
-| W76 Profiles II | Opt-in public visibility, controlled fields, build/achievement sharing and explicit guest/account boundaries. | Planned, not implemented. |
-| W77 Player packs/clans | Server-authenticated membership, invitations, roles and moderation; authorization on every mutation. | Planned, not implemented. |
-| W78 Async co-op | Server-validated contributions, idempotent receipts, expiry/withdrawal and replay protection. | Planned, not implemented. |
-| W79 Shared objectives | Defined eligibility and departure/credit rules; validated shared progression. | Planned, not implemented. |
-| W80 Community hub | Opt-in sharing, reporting/removal, rate limits, safe text and privacy; no executable/shared save payloads. | Planned, not implemented. |
+| W71 Expeditions II | Procedurally generated routes with useful decisions and honest danger/reward previews. | First slice built and native-tested: four canonical generated-route comparisons and prepare-to-dispatch integration. Further route variety and mid-run branching remain. |
+| W72 Biome System | Environmental effects, hazards and biome bonuses. | First slice built and native-tested: five optional encounter hazard profiles across all 20 regions, role/kit counters, canonical threat/reward scaling and frozen save validation. Further environmental mechanics remain. |
+| W73 World Events | Random timed map encounters with bounded availability and safe held rewards. | Planned, not implemented in this candidate. |
+| W74 Relic Hunts | Rare relic chains, treasure hunts and discoveries with atomic one-time claims. | Planned, not implemented. |
+| W75 Expedition Season Zero | Structured repeatable expedition season, optional participation and permanent core saves. | Planned, not implemented. |
+| W76 Profiles II | Opt-in public profiles, showcases and achievements with controlled visibility. | Planned, not implemented. |
+| W77 Clans/Packs | Persistent player organisations with authenticated membership, invitations and roles. | Planned, not implemented. |
+| W78 Co-op Expeditions | Asynchronous group contributions with server validation and replay protection. | Planned, not implemented. |
+| W79 Clan Objectives | Shared goals, progression and rankings with validated credit and departure rules. | Planned, not implemented. |
+| W80 Community Hub | Showcase builds, dinosaurs, achievements and discoveries with moderation and privacy. | Planned, not implemented. |
 
-Deliver and verify W71–W75 exploration before the server-backed W76–W80 community block. W71.1 is a starting candidate, not ten completed milestones. Cloud storage alone cannot verify the current browser-authoritative economy: server-side identity, authorization, membership, contribution and idempotency rules are prerequisites for co-op/rankings.
+Combined W71.1/W72.1 implementation was verified in native run **42737356355**: 1,654 Web tests, 61 cloud tests and 118 browser cases. See `W71-W72-VERIFICATION.md`; this is not a production deployment or a claim that all ten milestones are complete.
 
-Every release requires accurate build-bound notes, matching full player guide, unchanged loading/cloud budgets, old/fresh save acceptance and native desktop/mobile checks. Merge only a meaningful verified batch through the existing production flow, then check actual deployments and HerbyBot's single saved opt-in announcement. No paid service/store spending, public source release or Web/World save merge is authorized by this roadmap.
+Deliver and verify the W71–W75 exploration block before server-backed W76–W80 community features. Cloud storage alone cannot verify the current browser-authoritative economy: identity, authorization, membership, contribution and idempotency checks are prerequisites for co-op and rankings.
+
+Every release requires accurate build-bound notes, matching full player guides, unchanged loading/cloud budgets, old/fresh save acceptance and native desktop/mobile checks. Merge only a meaningful verified batch through the existing production flow, then verify actual deployments and HerbyBot's single saved opt-in announcement. No paid service/store spending, public source release or Web/World save merge is authorized by this roadmap.

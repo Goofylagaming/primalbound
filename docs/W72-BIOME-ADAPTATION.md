@@ -55,12 +55,14 @@ source for future co-op or competitive contribution credits.
 
 ## Scope and acceptance
 
-Local verification observed: 20 itinerary tests, 39 biome tests, 1,646 full Web
-tests and 61 cloud tests passed; Vite build and unchanged bundle caps passed.
-Native desktop Chromium and mobile WebKit acceptance must pass on the final
-committed candidate before publication. New cases cover live counters, exact
-resource deduction, frozen terms after reload, interrupted cargo, one-time
-extraction and narrow-screen layout. Existing W61–W70 regressions remain required.
+Native combined run **42737356355** passed **1,654 Web tests, 61 cloud tests and
+118 browser cases** on source `7b1ba6235ef4690e62d8015c4502d7faf89a3d09`. It includes
+20 itinerary, 39 biome and eight actual-combat/race tests; the normal production
+build and original size budgets passed. Desktop Chromium and WebKit at 390px and
+320px cover live counters, exact resource deduction, frozen terms after reload,
+interrupted cargo, one-time extraction and narrow-screen layout. All 100 earlier
+W61–W70 browser cases passed too. See `W71-W72-VERIFICATION.md` for evidence and
+the remaining final-head/release gates.
 
 This slice implements optional encounter threat/reward hazards and counters. It
 does not add damage-over-time weather, positional terrain, mid-run path choices,

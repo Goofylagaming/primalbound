@@ -27,6 +27,7 @@ test("paid SQLite account server refuses writes if off-site storage is unverifie
  const child=spawn(process.execPath,["index.mjs"],{
   cwd:fileURLToPath(new URL("../",import.meta.url)),
   env:{...process.env,PORT:String(port),PRIMALBOUND_DB_ENGINE:"sqlite",PRIMALBOUND_DATA_ROOT:root,
+   PRIMALBOUND_COMMUNITY_ENABLED:"false",PRIMALBOUND_COMMUNITY_MODERATORS:"",PRIMALBOUND_COMMUNITY_MODERATOR_USERNAMES:"",
    DATABASE_URL:"",STAGING_TEST_ONLY:"false",GAME_BASE_PATH:"",PRIMALBOUND_BACKUP_BUCKET:"",PRIMALBOUND_BACKUP_REGION:"",PRIMALBOUND_BACKUP_KEY:""},
   stdio:"ignore"
  });
@@ -44,6 +45,7 @@ test("paid SQLite account server refuses writes if off-site storage is unverifie
  assert.equal(health.body.storage,"sqlite");
  assert.equal(health.body.accountsConfigured,false);
  const url="http://127.0.0.1:"+port;
+ assert.deepEqual(await fetch(url+"/api/community/status").then(r=>r.json()),{enabled:false,requiresAccount:true});
  const cap=await fetch(url+"/api/capabilities").then(r=>r.json());
  assert.equal(cap.accounts,false);
  assert.equal(cap.cloudSaves,false);

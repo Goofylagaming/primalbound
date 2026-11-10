@@ -37,7 +37,7 @@ jobs:
       - name: Run cloud account regression tests
         working-directory: server
         run: |
-          npm test > ../verification/cloud-tests.log 2>&1 || { tail -100 ../verification/cloud-tests.log; exit 1; }
+          PRIMALBOUND_COMMUNITY_ENABLED=true PRIMALBOUND_COMMUNITY_MODERATOR_USERNAMES=Goofy npm test > ../verification/cloud-tests.log 2>&1 || { tail -100 ../verification/cloud-tests.log; exit 1; }
           tail -12 ../verification/cloud-tests.log
       - name: Preserve private verification logs
         if: always()

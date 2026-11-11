@@ -1,9 +1,10 @@
 {
-  "title": "Safer Community Activation",
+  "title": "Safer Packs, Reports and Private Invitations",
   "notes": [
-    "Community setup can now resolve an approved existing player username to its account ID without exposing an account-search endpoint.",
-    "Invalid or missing moderator usernames stop activation rather than granting access to another account.",
-    "Existing private profiles, clan permissions, solo saves and co-op progress remain unchanged. Season Zero is not launched."
+    "Report packs for moderator review without removing members or earned progress. Restricted packs leave discovery and cannot start new activity.",
+    "Reports retain the text seen at report time. Changed content can be reported again without losing earlier evidence.",
+    "Opt in to pack invitations while keeping your profile private with a separate code. Turning invitations off revokes it and clears pending invitations.",
+    "Pack dissolution now requires the exact pack name. Shared-dungeon safeguards, solo saves and earned records remain intact."
   ],
-  "gameplay_manifest_sha256": "33644798351d93e0f5348a93961910bfe92972714e5e87c2cf074517acb3ab98"
+  "gameplay_manifest_sha256": "4572e18e0f2893d93f370578a07816dc5808af71458b93d978affdea60e864b5"
 }

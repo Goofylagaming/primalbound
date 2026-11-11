@@ -3,12 +3,14 @@ import {COMMUNITY_LIMITS as LIMITS,DAY,WEEK,OBJECTIVES,MISSIONS,problem,id,diges
 const FIELDS=['displayName','milestones','collection','builds'];
 const canManage=m=>m&&['owner','officer'].includes(m.role);
 const memberKey=(pack,user)=>digest(pack+':'+user);
-const privateProfile=()=>({revision:0,visibility:'private',fields:[],displayName:'',bio:'',snapshot:{},shareId:null,hidden:false});
+const invitationsAllowed=p=>!p?.hidden&&(typeof p?.allowInvites==='boolean'?p.allowInvites:Boolean(p&&p.visibility!=='private'));
+const privateProfile=()=>({revision:0,visibility:'private',fields:[],displayName:'',bio:'',snapshot:{},shareId:null,inviteCode:null,hidden:false});
 export class CommunityService {
  constructor(store,{now=Date.now,moderators=[]}={}){this.store=store;this.now=now;this.moderators=new Set(moderators);}
  async actor(user){if(!user||typeof user.id!=='string'||!user.id)problem(401,'Sign in to your Primalbound account first.');return user.id;}
  async blocked(tx,a,b){return a&&b&&Boolean(await tx.get('block',memberKey(a,b))||await tx.get('block',memberKey(b,a)));}
  async profileByLink(tx,link){const record=await tx.get('profile-link',opaque(link));return record?tx.get('profile',record.user):null;}
+ async invitationCurrent(tx,i){const p=await tx.get('profile',i.target);return invitationsAllowed(p)&&(i.inviteEpoch||0)===(p?.inviteEpoch||0);}
  async label(tx,user){const p=await tx.get('profile',user);return p&&!p.hidden&&p.visibility!=='private'&&p.fields.includes('displayName')?p.displayName:'Private explorer';}
  async member(tx,user,manager=false){
   const m=await tx.get('member',user);if(!m)problem(403,'Join a pack first.');
@@ -20,11 +22,11 @@ export class CommunityService {
   const honours=(await tx.get('honours',p.user))?.items||[];
   return {id:p.shareId,displayName:p.fields.includes('displayName')?p.displayName:'Explorer '+p.shareId.slice(0,6),bio:p.bio,snapshot:p.snapshot,soloStats:'Player-save showcase; not verified competitive progress',honours:p.fields.includes('milestones')?honours.map(h=>({title:h.title,key:h.key})):[]};
  }
- packSummary(p){return {id:p.id,name:p.name,tag:p.tag,description:p.description,listed:p.listed,members:p.members};}
+ packSummary(p){return {id:p.id,name:p.name,tag:p.tag,description:p.description,listed:p.listed,members:p.members,restricted:!!p.restricted};}
  async packView(tx,user){
   const own=await tx.get('member',user);if(!own)return null;const p=await tx.get('pack',own.packId);if(!p||p.closed)return null;
   const members=[];for(const m of await tx.list('member',{group:p.id,limit:25}))members.push({id:m.id,name:await this.label(tx,m.user),role:m.role,me:m.user===user,joinedAt:m.joinedAt});
-  const invites=[];if(canManage(own))for(const i of await tx.list('invite',{group:p.id,limit:50}))if(i.status==='pending'&&i.expiresAt>this.now())invites.push({id:i.id,name:await this.label(tx,i.target),expiresAt:i.expiresAt});
+  const invites=[];if(canManage(own))for(const i of await tx.list('invite',{group:p.id,limit:50}))if(i.status==='pending'&&i.expiresAt>this.now()&&await this.invitationCurrent(tx,i))invites.push({id:i.id,name:await this.label(tx,i.target),expiresAt:i.expiresAt});
   const runs=[];for(const r of await tx.list('run',{group:p.id,limit:8}))runs.push(await this.runView(tx,r,user));
   const weeks=(await tx.list('week',{group:p.id,limit:12})).map(w=>({week:w.week,startsAt:weekStart(w.week),assignments:w.assignments,expeditions:w.expeditions,explorers:w.people.length,score:w.score,claims:w.claims,objectives:OBJECTIVES}));
   return {...this.packSummary(p),revision:p.revision,role:own.role,roster:members,invites,runs,weeks,badges:p.badges||[]};
@@ -39,12 +41,12 @@ export class CommunityService {
  async ownState(tx,user){
   const p=await tx.get('profile',user)||privateProfile(),invites=[];
   for(const i of await tx.list('invite',{owner:user,limit:50})){
-   if(i.status!=='pending'||i.expiresAt<=this.now()||await this.blocked(tx,user,i.sender))continue;
-   const pack=await tx.get('pack',i.packId);if(pack&&!pack.closed)invites.push({id:i.id,pack:this.packSummary(pack),expiresAt:i.expiresAt});
+   if(i.status!=='pending'||i.expiresAt<=this.now()||!await this.invitationCurrent(tx,i)||await this.blocked(tx,user,i.sender))continue;
+   const pack=await tx.get('pack',i.packId);if(pack&&!pack.closed&&!pack.restricted)invites.push({id:i.id,pack:this.packSummary(pack),expiresAt:i.expiresAt});
   }
   const honours=(await tx.get('honours',user))?.items||[];
   const blocks=(await tx.list('block',{owner:user,limit:100})).map(b=>({id:b.id,name:b.name}));
-  return {accountId:user,profile:{revision:p.revision,visibility:p.visibility,fields:p.fields,displayName:p.displayName,bio:p.bio,snapshot:p.snapshot,shareId:p.shareId,hidden:p.hidden},pack:await this.packView(tx,user),invitations:invites,honours,blocks,options:showcaseOptions(await tx.saved(user),honours),moderator:this.moderators.has(user),serverTime:this.now(),limits:LIMITS,missions:MISSIONS.map(({id,name})=>({id,name}))};
+  return {accountId:user,profile:{revision:p.revision,visibility:p.visibility,fields:p.fields,displayName:p.displayName,bio:p.bio,snapshot:p.snapshot,shareId:p.shareId,inviteCode:p.inviteCode||null,allowInvites:invitationsAllowed(p),hidden:p.hidden},pack:await this.packView(tx,user),invitations:invites,honours,blocks,options:showcaseOptions(await tx.saved(user),honours),moderator:this.moderators.has(user),serverTime:this.now(),limits:LIMITS,missions:MISSIONS.map(({id,name})=>({id,name}))};
  }
  async read(user,resource,param){
   return this.store.transaction(async tx=>{
@@ -55,7 +57,7 @@ export class CommunityService {
    if(resource==='profiles'){
     const profiles=[];for(const p of await tx.list('profile',{group:'public',limit:100})){const shown=await this.publicProfile(tx,p,viewer);if(shown)profiles.push(shown);if(profiles.length===30)break;}return {profiles};
    }
-   if(resource==='packs')return {packs:(await tx.list('pack',{group:'public',limit:100})).filter(p=>!p.closed).slice(0,30).map(p=>this.packSummary(p))};
+   if(resource==='packs')return {packs:(await tx.list('pack',{group:'public',limit:100})).filter(p=>!p.closed&&!p.restricted).slice(0,30).map(p=>this.packSummary(p))};
    if(resource==='feed'){
     const posts=[];
     for(const post of await tx.list('post',{group:'visible',limit:200})){
@@ -68,7 +70,7 @@ export class CommunityService {
    if(resource==='leaderboard'){
     const week=weekAt(this.now()),rows=[];
     for(const w of await tx.list('week',{owner:String(week),limit:500})){
-     const p=await tx.get('pack',w.packId);if(p?.listed&&!p.closed)rows.push({...this.packSummary(p),score:w.score,expeditions:w.expeditions,assignments:w.assignments});
+     const p=await tx.get('pack',w.packId);if(p?.listed&&!p.closed&&!p.restricted)rows.push({...this.packSummary(p),score:w.score,expeditions:w.expeditions,assignments:w.assignments});
     }
     rows.sort((a,b)=>b.score-a.score||b.expeditions-a.expeditions||a.id.localeCompare(b.id));
     return {week,startsAt:weekStart(week),endsAt:weekStart(week)+WEEK,rows:rows.slice(0,30),basis:'Server-resolved community expeditions only; solo saves never count.'};
@@ -78,8 +80,9 @@ export class CommunityService {
     const reports=[];
     for(const r of await tx.list('report',{limit:50})){
      let target;if(r.targetKind==='post'){const p=await tx.get('post',r.targetId);target=p?{title:p.title,caption:p.caption,hidden:p.hidden,deleted:p.deleted}:null;}
+     else if(r.targetKind==='pack'){const p=await tx.get('pack',r.targetId);target=p?{name:p.name,description:p.description,restricted:!!p.restricted,closed:p.closed}:null;}
      else {const p=await tx.get('profile',r.targetUser);target=p?{displayName:p.displayName,bio:p.bio,hidden:p.hidden}:null;}
-     reports.push({id:r.id,reason:r.reason,note:r.note,targetKind:r.targetKind,status:r.status,target,createdAt:r.createdAt});
+     reports.push({id:r.id,revision:r.revision||1,reason:r.reason,note:r.note,targetKind:r.targetKind,status:r.status,target,snapshot:r.snapshot||null,history:(await tx.list('report-event',{group:r.id,limit:50})).map(e=>({snapshot:e.snapshot,reason:e.reason,note:e.note,at:e.at})),createdAt:r.createdAt});
     }return {reports,audit:(await tx.list('audit',{limit:30})).map(a=>({at:a.at,action:a.action,reportId:a.reportId,note:a.note}))};
    }
    problem(404,'Community route not found.');
@@ -108,12 +111,16 @@ export class CommunityService {
   await detachSharedMember(tx,user,packId,now);
   for(const a of await tx.list('attempt',{owner:user,limit:100}))if(a.packId===packId&&a.status==='active'){a.status='cancelled';a.revision++;await tx.put('attempt',a.id,a,user,a.runId,now);}
  }
- async bumpPack(tx,p,now){p.revision++;await tx.put('pack',p.id,p,p.creator,p.listed&&!p.closed?'public':'private',now);}
+ async bumpPack(tx,p,now){p.revision++;await tx.put('pack',p.id,p,p.creator,p.listed&&!p.closed&&!p.restricted?'public':'private',now);}
  async honour(tx,user,key,title,now){const record=await tx.get('honours',user)||{items:[]};if(record.items.some(h=>h.key===key))return;record.items=[...record.items,{key,title,at:now}];await tx.put('honours',user,record,user,'',now);}
  async action(tx,user,action,p,now){
+  // Restriction freezes new pack activity, not membership escape or already committed settlement.
+  const restrictedActions=['pack.edit','pack.invite','pack.member','run.create','attempt.start','objective.claim','lodge.transfer','lodge.upgrade','lodge.quartermaster','lodge.overflow','lodge.craft','dungeon.create','dungeon.join','dungeon.ready','dungeon.start'];
+  if(restrictedActions.includes(action)){const m=await tx.get('member',user),pack=m&&await tx.get('pack',m.packId);if(pack?.restricted)problem(403,'This pack is restricted by moderation. Leaving, dissolving and finishing committed runs remain available.');}
   if(action.startsWith('lodge.')||action.startsWith('dungeon.'))return lodgeAction(this,tx,user,action,p,now);
   if(action==='profile.save'){
-   shape(p,['revision','visibility','fields','displayName','bio']);
+   shape(p,['revision','visibility','fields','displayName','bio'],['allowInvites']);
+   if(p.allowInvites!==undefined&&typeof p.allowInvites!=='boolean')problem(400,'Invitation choice must be explicit.');
    if(!['private','unlisted','public'].includes(p.visibility)||!Array.isArray(p.fields)||p.fields.length>4||p.fields.some(f=>!FIELDS.includes(f))||new Set(p.fields).size!==p.fields.length)problem(400,'Choose valid profile visibility and fields.');
    const old=await tx.get('profile',user)||privateProfile();revision(p.revision,old.revision);
    if(old.hidden&&p.visibility!=='private')problem(403,'This profile is hidden by moderation.');
@@ -122,7 +129,14 @@ export class CommunityService {
    let shareId=old.shareId;
    if(p.visibility==='private'&&shareId){await tx.remove('profile-link',shareId);shareId=null;}
    if(p.visibility!=='private'&&!shareId){shareId=id();await tx.put('profile-link',shareId,{user},user,'',now);}
-   const next={user,shareId,revision:old.revision+1,visibility:p.visibility,fields,displayName,bio,snapshot:profileSnapshot(await tx.saved(user),fields),hidden:old.hidden};
+   const allowInvites=!old.hidden&&(p.allowInvites??(p.visibility==='private'?false:old.allowInvites??true));
+   let inviteCode=old.inviteCode||null;
+   if(!allowInvites){
+    if(inviteCode)await tx.remove('invite-code',inviteCode);inviteCode=null;
+    for(const i of await tx.list('invite',{owner:user,limit:500}))if(i.status==='pending'){i.status='declined';await tx.put('invite',i.id,i,user,i.packId,now);}
+   }else if(!inviteCode){inviteCode=id();await tx.put('invite-code',inviteCode,{user},user,'',now);}
+   const inviteEpoch=(old.inviteEpoch||0)+(allowInvites?0:1);
+   const next={user,shareId,inviteCode,allowInvites,inviteEpoch,revision:old.revision+1,visibility:p.visibility,fields,displayName,bio,snapshot:profileSnapshot(await tx.saved(user),fields),hidden:old.hidden};
    await tx.put('profile',user,next,user,p.visibility,now);
    return {message:p.visibility==='private'?'Profile hidden and old sharing link revoked.':'Profile settings saved. Only the reviewed fields are shared.',profileId:shareId};
   }
@@ -143,13 +157,14 @@ export class CommunityService {
   }
   if(action==='pack.invite'){
    shape(p,['revision','profileId']);const {pack}=await this.member(tx,user,true);revision(p.revision,pack.revision);
-   const target=await this.profileByLink(tx,p.profileId);
-   if(!target||target.visibility==='private'||target.hidden||await this.blocked(tx,user,target.user))problem(404,'Explorer is not available for an invitation.');
+   const code=await tx.get('invite-code',opaque(p.profileId));
+   const target=code?await tx.get('profile',code.user):await this.profileByLink(tx,p.profileId);
+   if(!target||!invitationsAllowed(target)||await this.blocked(tx,user,target.user))problem(404,'Explorer is not available for an invitation.');
    if(target.user===user||await tx.get('member',target.user))problem(409,'That explorer already belongs to a pack.');
    if(pack.members>=24)problem(409,'This pack is full.');
-   const pending=(await tx.list('invite',{group:pack.id,limit:100})).filter(i=>i.status==='pending'&&i.expiresAt>now);
+   const pending=[];for(const i of await tx.list('invite',{group:pack.id,limit:500}))if(i.status==='pending'&&i.expiresAt>now&&await this.invitationCurrent(tx,i))pending.push(i);
    if(pending.some(i=>i.target===target.user))problem(409,'An invitation is already waiting.');if(pending.length>=24)problem(409,'Resolve pending invitations first.');
-   await this.quota(tx,user,'invite',24);const invitation={id:id(),packId:pack.id,target:target.user,sender:user,status:'pending',createdAt:now,expiresAt:now+7*DAY};
+   await this.quota(tx,user,'invite',24);const invitation={id:id(),packId:pack.id,target:target.user,inviteEpoch:target.inviteEpoch||0,sender:user,status:'pending',createdAt:now,expiresAt:now+7*DAY};
    await tx.put('invite',invitation.id,invitation,target.user,pack.id,now);return {message:'Invitation sent. It expires in seven days.',inviteId:invitation.id};
   }
   if(action==='invite.respond'){
@@ -157,7 +172,7 @@ export class CommunityService {
    if(!invite||invite.target!==user)problem(404,'Invitation not found.');if(!['accept','decline'].includes(p.decision))problem(400,'Choose accept or decline.');
    if(invite.status!=='pending'||now>=invite.expiresAt)problem(409,'That invitation is no longer active.');
    const pack=await tx.get('pack',invite.packId),sender=await tx.get('member',invite.sender);
-   if(!pack||pack.closed||sender?.packId!==pack.id||!canManage(sender)||await this.blocked(tx,user,invite.sender))problem(409,'That invitation is no longer valid.');
+   if(!pack||pack.closed||pack.restricted||!await this.invitationCurrent(tx,invite)||sender?.packId!==pack.id||!canManage(sender)||await this.blocked(tx,user,invite.sender))problem(409,'That invitation is no longer valid.');
    if(p.decision==='accept'){
     if(await tx.get('member',user))problem(409,'You already belong to a pack.');if(pack.members>=24)problem(409,'That pack is full.');
     await tx.put('member',user,{id:id(),user,packId:pack.id,role:'member',joinedAt:now},user,pack.id,now);pack.members++;await this.bumpPack(tx,pack,now);
@@ -184,11 +199,12 @@ export class CommunityService {
    await this.bumpPack(tx,pack,now);return {message:'Pack membership updated. Existing earned contribution credit is retained.'};
   }
   if(action==='pack.leave'||action==='pack.dissolve'){
-   shape(p,['revision']);const {m,pack}=await this.member(tx,user);revision(p.revision,pack.revision);
+   shape(p,['revision'],action==='pack.dissolve'?['confirmName']:[]);const {m,pack}=await this.member(tx,user);revision(p.revision,pack.revision);
    if(action==='pack.leave'){
     if(m.role==='owner')problem(409,'Transfer ownership or explicitly dissolve the pack first.');await this.cancelAssignments(tx,user,pack.id,now);await tx.remove('member',user);pack.members--;await this.bumpPack(tx,pack,now);return {message:'You left the pack. Earned pack credit stays with the pack; unfinished assignments cannot continue.'};
    }
    if(m.role!=='owner')problem(403,'Only the owner may dissolve a pack.');
+   if(p.confirmName!==pack.name)problem(400,'Type the exact current pack name to dissolve it.');
    await requireNoSharedRun(tx,pack.id,now);
    for(const member of await tx.list('member',{group:pack.id,limit:25})){await this.cancelAssignments(tx,member.user,pack.id,now);await tx.remove('member',member.user);}
    for(const r of await tx.list('run',{group:pack.id,limit:100}))if(r.status==='active'){r.status='cancelled';await tx.put('run',r.id,r,r.creator,pack.id,now);}
@@ -264,23 +280,39 @@ export class CommunityService {
    shape(p,['id']);if(typeof p.id!=='string'||!/^[a-f0-9]{64}$/.test(p.id))problem(400,'Invalid block record.');const block=(await tx.list('block',{owner:user,limit:100})).find(b=>b.id===p.id);if(!block)problem(404,'Block record not found.');await tx.remove('block',p.id);return {message:'Explorer unblocked.'};
   }
   if(action==='report.create'){
-   shape(p,['kind','id','reason','note']);if(!['profile','post'].includes(p.kind)||!['spam','harassment','inappropriate','cheating','other'].includes(p.reason))problem(400,'Choose a supported report reason.');
-   let targetUser;
-   if(p.kind==='profile'){const target=await this.profileByLink(tx,p.id);if(!target||target.visibility==='private')problem(404,'Profile not found.');targetUser=target.user;}
-   else {const target=await tx.get('post',opaque(p.id));if(!target||target.deleted)problem(404,'Post not found.');const author=await tx.get('profile',target.user);if(author?.visibility!=='public')problem(404,'Post not found.');targetUser=target.user;}
-   if(targetUser===user)problem(400,'Use your own privacy or deletion controls.');const key=digest(user+':'+p.kind+':'+p.id);if(await tx.get('report',key))problem(409,'You already reported this item.');
-   await this.quota(tx,user,'report',10);const report={id:key,targetKind:p.kind,targetId:p.id,targetUser,reason:p.reason,note:text(p.note,0,400,'Report note'),createdAt:now,status:'open'};
+   shape(p,['kind','id','reason','note']);if(!['profile','post','pack'].includes(p.kind)||!['spam','harassment','inappropriate','cheating','other'].includes(p.reason))problem(400,'Choose a supported report reason.');
+   let targetUser,snapshot;
+   if(p.kind==='profile'){
+    const target=await this.profileByLink(tx,p.id),shown=await this.publicProfile(tx,target,user);if(!shown)problem(404,'Profile not found.');targetUser=target.user;snapshot={name:shown.displayName,text:shown.bio};
+   }else if(p.kind==='pack'){
+    const target=await tx.get('pack',opaque(p.id)),member=await tx.get('member',user);
+    if(!target||target.closed||(!target.listed&&member?.packId!==target.id))problem(404,'Pack not found.');
+    targetUser=target.creator;snapshot={name:target.name,text:target.description};
+   }else {
+    const target=await tx.get('post',opaque(p.id));if(!target||target.deleted||target.hidden)problem(404,'Post not found.');const author=await tx.get('profile',target.user);
+    if(author?.visibility!=='public'||!await this.publicProfile(tx,author,user))problem(404,'Post not found.');targetUser=target.user;snapshot={name:target.title,text:target.caption};
+   }
+   if(p.kind!=='pack'&&targetUser===user)problem(400,'Use your own privacy or deletion controls.');
+   // Stable profile identity prevents privacy-link rotation bypassing duplicate protection.
+   const key=digest(user+':'+p.kind+':'+(p.kind==='profile'?targetUser:p.id)),old=await tx.get('report',key),fingerprint=digest(snapshot);
+   if(old&&old.snapshotHash===fingerprint)problem(409,'You already reported this version of the content.');
+   await this.quota(tx,user,'report',10);
+   const report={id:key,revision:(old?(old.revision||1):0)+1,targetKind:p.kind,targetId:p.id,targetUser,reason:p.reason,note:text(p.note,0,400,'Report note'),snapshot,snapshotHash:fingerprint,createdAt:old?.createdAt||now,updatedAt:now,status:'open'};
+   // Each accepted report keeps immutable report-time evidence, including after edits or deletion.
+   await tx.put('report-event',id(),{snapshot,reason:report.reason,note:report.note,at:now},user,key,now);
    await tx.put('report',key,report,user,'open',now);return {message:'Report sent to the moderation queue. Reporting does not automatically delete content.'};
   }
+
   if(action==='moderate'){
-   shape(p,['reportId','resolution','note']);if(!this.moderators.has(user))problem(403,'Moderator access required.');if(!['hide','dismiss','restore'].includes(p.resolution))problem(400,'Unknown moderation outcome.');
-   const r=await tx.get('report',p.reportId);if(!r)problem(404,'Report not found.');const note=text(p.note,2,400,'Moderation note');
+   shape(p,['reportId','reportRevision','resolution','note']);if(!this.moderators.has(user))problem(403,'Moderator access required.');if(!['hide','dismiss','restore'].includes(p.resolution))problem(400,'Unknown moderation outcome.');
+   const r=await tx.get('report',p.reportId);if(!r)problem(404,'Report not found.');revision(p.reportRevision,r.revision||1);const note=text(p.note,2,400,'Moderation note');
    if(p.resolution!=='dismiss'){
-    const kind=r.targetKind==='post'?'post':'profile',key=kind==='post'?r.targetId:r.targetUser,target=await tx.get(kind,key);if(!target||target.deleted)problem(404,'Content no longer available.');
-    target.hidden=p.resolution==='hide';target.revision++;
-    await tx.put(kind,key,target,r.targetUser,kind==='post'?(target.hidden?'hidden':'visible'):target.visibility,now);
+    const kind=r.targetKind,key=kind==='profile'?r.targetUser:r.targetId,target=await tx.get(kind,key);if(!target||target.deleted)problem(404,'Content no longer available.');
+    if(kind==='pack'){target.restricted=p.resolution==='hide';await this.bumpPack(tx,target,now);}
+    else {target.hidden=p.resolution==='hide';target.revision++;
+    await tx.put(kind,key,target,r.targetUser,kind==='post'?(target.hidden?'hidden':'visible'):target.visibility,now);}
    }
-   r.status='resolved';await tx.put('report',r.id,r,'','resolved',now);const audit={at:now,action:p.resolution,reportId:r.id,note};await tx.put('audit',id(),audit,user,'',now);return {message:'Moderation decision recorded.'};
+   r.status='resolved';r.revision=(r.revision||1)+1;await tx.put('report',r.id,r,'','resolved',now);const audit={at:now,action:p.resolution,reportId:r.id,note};await tx.put('audit',id(),audit,user,'',now);return {message:'Moderation decision recorded.'};
   }
   problem(404,'Unknown community action.');
  }

@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - 'feature/web-*'
+      - 'feature/community-safety-port'
       - 'codex/web-*'
   workflow_dispatch:
 

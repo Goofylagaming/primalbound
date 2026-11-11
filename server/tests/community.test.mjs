@@ -105,9 +105,9 @@ test('blocking hides feed and profile and stops invitations without altering pub
 });
 test('reports are private, do not auto-hide, and only configured moderators can resolve or restore',async t=>{
  const e=await setup(t),a=await publicProfile(e,'alice');await publicProfile(e,'bob');await e.act('bob','report.create',{kind:'profile',id:a.profileId,reason:'other',note:'Review the displayed bio.'});assert.ok((await e.read(null,'profile',a.profileId)).profile);await rejects(e.read('alice','moderation'),403);
- let queue=await e.read('mod','moderation'),report=queue.reports[0];await rejects(e.act('bob','moderate',{reportId:report.id,resolution:'hide',note:'Trying to hide'}),403);
- await e.act('mod','moderate',{reportId:report.id,resolution:'hide',note:'Reviewed: hide profile.'});await rejects(e.read(null,'profile',a.profileId),404);await rejects(publicProfile(e,'alice'),403);
- queue=await e.read('mod','moderation');assert.equal(queue.reports[0].status,'resolved');await e.act('mod','moderate',{reportId:report.id,resolution:'restore',note:'Reviewed: restore profile.'});assert.ok((await e.read(null,'profile',a.profileId)).profile);assert.equal((await e.read('mod','moderation')).audit.length,2);
+ let queue=await e.read('mod','moderation'),report=queue.reports[0];await rejects(e.act('bob','moderate',{reportId:report.id,reportRevision:report.revision,resolution:'hide',note:'Trying to hide'}),403);
+ await e.act('mod','moderate',{reportId:report.id,reportRevision:report.revision,resolution:'hide',note:'Reviewed: hide profile.'});await rejects(e.read(null,'profile',a.profileId),404);await rejects(publicProfile(e,'alice'),403);
+ queue=await e.read('mod','moderation');assert.equal(queue.reports[0].status,'resolved');await e.act('mod','moderate',{reportId:report.id,reportRevision:queue.reports[0].revision,resolution:'restore',note:'Reviewed: restore profile.'});assert.ok((await e.read(null,'profile',a.profileId)).profile);assert.equal((await e.read('mod','moderation')).audit.length,2);
 });
 test('strict request envelope rejects forged identity, unknown actions and invalid IDs',async t=>{const e=await setup(t);await rejects(e.service.mutate(null,{requestId:randomUUID(),action:'x',payload:{}}),401);await rejects(e.service.mutate({id:'alice'},{requestId:randomUUID(),action:'x',payload:{},role:'owner'}),400);await rejects(e.act('alice','unknown',{}),404);await rejects(e.read(null,'profile','__proto__'),404);});
 test('week boundaries are Monday UTC and independent of caller local time',()=>{const monday=Date.UTC(2026,10,9);assert.equal(weekAt(monday),weekAt(monday+WEEK-1));assert.equal(weekAt(monday)-weekAt(monday-1),1);});
@@ -117,3 +117,71 @@ test('removing an active member cancels their pending assignment but never delet
 test('public post daily cap and block counts fail without introducing a second post or leaked token',async t=>{const e=await setup(t),save=newSave(originTime);await e.pool.query('INSERT INTO pb_saves(user_id,save_data,revision) VALUES($1,$2,1) RETURNING revision,updated_at',['alice',JSON.stringify(save)]);await publicProfile(e,'alice');for(let i=0;i<5;i++)await e.act('alice','post.create',{kind:'companion',key:'rex',title:'Explorer '+i,caption:''});await rejects(e.act('alice','post.create',{kind:'companion',key:'rex',title:'One too many',caption:''}),429);assert.equal((await e.read(null,'feed')).posts.length,5);});
 
 test('route honours stay permanent and duplicate route completion never grows the collection',async t=>{const e=await setup(t);await makePack(e);for(let n=0;n<2;n++){const r=await launch(e);for(const user of ['alice','alice','bob','bob'])await win(e,user,r.runId);e.tick(DAY+1000);}assert.equal((await e.read('alice')).honours.length,1);assert.equal((await e.read('alice')).honours[0].key,'mission:forest-relay');});
+test('private invitation opt-in uses a separate revocable code without exposing profile or save',async t=>{
+ const e=await setup(t);await makePack(e);let p=(await e.read('charlie')).profile;
+ await e.act('charlie','profile.save',{revision:p.revision,visibility:'private',fields:[],displayName:'Secret name',bio:'Secret biography',allowInvites:true});
+ p=(await e.read('charlie')).profile;assert.ok(p.inviteCode);assert.equal(p.shareId,null);await rejects(e.read(null,'profile',p.inviteCode),404);
+ const pack=(await e.read('alice')).pack,i=await e.act('alice','pack.invite',{revision:pack.revision,profileId:p.inviteCode});
+ assert.equal((await e.read('alice')).pack.invites[0].name,'Private explorer');
+ await e.act('charlie','profile.save',{revision:p.revision,visibility:'private',fields:[],displayName:'Secret name',bio:'Secret biography',allowInvites:false});
+ assert.equal((await e.read('charlie')).invitations.length,0);await rejects(e.act('charlie','invite.respond',{id:i.inviteId,decision:'accept'}),409);
+ await rejects(e.act('alice','pack.invite',{revision:pack.revision,profileId:p.inviteCode}),404);
+ const off=(await e.read('charlie')).profile;
+ await e.act('charlie','profile.save',{revision:off.revision,visibility:'private',fields:[],displayName:'',bio:'',allowInvites:true});
+ const next=(await e.read('charlie')).profile;assert.notEqual(next.inviteCode,p.inviteCode);
+ const accepted=await e.act('alice','pack.invite',{revision:pack.revision,profileId:next.inviteCode});await e.act('charlie','invite.respond',{id:accepted.inviteId,decision:'accept'});assert.equal((await e.read('charlie')).pack.id,pack.id);
+});
+test('public invitation opt-out persists on legacy saves and blocks existing public profile invitations',async t=>{
+ const e=await setup(t);await makePack(e);await publicProfile(e,'charlie');let p=(await e.read('charlie')).profile;
+ await e.act('charlie','profile.save',{revision:p.revision,visibility:'public',fields:[],displayName:'Charlie',bio:'',allowInvites:false});
+ await publicProfile(e,'charlie');p=(await e.read('charlie')).profile;assert.equal(p.allowInvites,false);
+ await rejects(e.act('alice','pack.invite',{revision:(await e.read('alice')).pack.revision,profileId:p.shareId}),404);
+});
+test('report snapshots survive edits and deletion; changed content reopens with immutable previous evidence',async t=>{
+ const e=await setup(t),p=await publicProfile(e,'alice');
+ const payload={kind:'profile',id:p.profileId,reason:'harassment',note:'Initial evidence'};await e.act('bob','report.create',payload);
+ let r=(await e.read('mod','moderation')).reports[0];assert.equal(r.snapshot.text,'A test explorer');
+ await e.act('mod','moderate',{reportId:r.id,reportRevision:r.revision,resolution:'dismiss',note:'Review completed'});await rejects(e.act('bob','report.create',payload),409);
+ const profile=(await e.read('alice')).profile;await e.act('alice','profile.save',{revision:profile.revision,visibility:'public',fields:['displayName'],displayName:'Changed explorer',bio:'Changed reportable text'});
+ await e.act('bob','report.create',{...payload,note:'Changed evidence'});r=(await e.read('mod','moderation')).reports[0];assert.equal(r.status,'open');assert.equal(r.snapshot.text,'Changed reportable text');assert.equal(r.history.length,2);assert.ok(r.history.some(h=>h.snapshot.text==='A test explorer'));
+ await publicProfile(e,'alice','private');r=(await e.read('mod','moderation')).reports[0];assert.equal(r.snapshot.text,'Changed reportable text');assert.equal(r.history.length,2);
+});
+test('pack reports restrict discovery and new activity without deleting memberships and can be restored',async t=>{
+ const e=await setup(t);await makePack(e);let pack=(await e.read('alice')).pack;const before=pack.roster;
+ await e.act('charlie','report.create',{kind:'pack',id:pack.id,reason:'other',note:'Review pack description'});assert.equal((await e.read(null,'packs')).packs.length,1);
+ const r=(await e.read('mod','moderation')).reports[0];assert.equal(r.snapshot.name,pack.name);
+ await e.act('mod','moderate',{reportId:r.id,reportRevision:r.revision,resolution:'hide',note:'Restrict pack pending review'});
+ pack=(await e.read('alice')).pack;assert.equal(pack.restricted,true);assert.deepEqual(pack.roster,before);assert.deepEqual((await e.read(null,'packs')).packs,[]);
+ await rejects(e.act('alice','run.create',{revision:pack.revision,mission:'forest-relay'}),403);
+ await rejects(e.act('alice','dungeon.create',{route:'safe'}),403);
+ await e.act('bob','pack.leave',{revision:pack.revision});assert.equal((await e.read('bob')).pack,null);
+ await e.act('mod','moderate',{reportId:r.id,reportRevision:(await e.read('mod','moderation')).reports[0].revision,resolution:'restore',note:'Restore pack after review'});pack=(await e.read('alice')).pack;assert.equal(pack.restricted,false);assert.equal((await e.read(null,'packs')).packs.length,1);
+ await rejects(e.act('alice','pack.dissolve',{revision:pack.revision}),400);await rejects(e.act('alice','pack.dissolve',{revision:pack.revision,confirmName:'wrong name'}),400);
+ assert.equal((await e.read('alice')).pack.id,pack.id);await e.act('alice','pack.dissolve',{revision:pack.revision,confirmName:pack.name});assert.equal((await e.read('alice')).pack,null);
+});
+test('unlisted packs can only be reported by their members; no private pack existence leak',async t=>{
+ const e=await setup(t);await makePack(e);let pack=(await e.read('alice')).pack;await e.act('alice','pack.edit',{revision:pack.revision,name:pack.name,description:pack.description,listed:false});
+ await rejects(e.act('charlie','report.create',{kind:'pack',id:pack.id,reason:'other',note:''}),404);
+ await e.act('bob','report.create',{kind:'pack',id:pack.id,reason:'other',note:''});assert.equal((await e.read('mod','moderation')).reports.length,1);
+});
+test('invitation revocation remains permanent beyond bounded history scans',async t=>{
+ const e=await setup(t);await makePack(e);await publicProfile(e,'charlie');let p=(await e.read('charlie')).profile;const pack=(await e.read('alice')).pack;
+ const first=await e.act('alice','pack.invite',{revision:pack.revision,profileId:p.shareId});
+ await e.store.transaction(async tx=>{for(let n=0;n<501;n++)await tx.put('invite','history-'+n,{id:'history-'+n,target:'charlie',sender:'alice',packId:pack.id,status:'declined',expiresAt:e.now()+DAY},'charlie',pack.id,e.now()+n+1);});
+ await e.act('charlie','profile.save',{revision:p.revision,visibility:'public',fields:[],displayName:'Charlie',bio:'',allowInvites:false});
+ p=(await e.read('charlie')).profile;await e.act('charlie','profile.save',{revision:p.revision,visibility:'public',fields:[],displayName:'Charlie',bio:'',allowInvites:true});
+ await rejects(e.act('charlie','invite.respond',{id:first.inviteId,decision:'accept'}),409);assert.equal((await e.read('charlie')).pack,null);
+});
+test('stale moderator review cannot resolve or hide newly reported content',async t=>{
+ const e=await setup(t),p=await publicProfile(e,'alice'),payload={kind:'profile',id:p.profileId,reason:'other',note:'First report'};await e.act('bob','report.create',payload);
+ const old=(await e.read('mod','moderation')).reports[0],profile=(await e.read('alice')).profile;
+ await e.act('alice','profile.save',{revision:profile.revision,visibility:'public',fields:[],displayName:'Explorer',bio:'Different text'});await e.act('bob','report.create',payload);
+ for(const resolution of ['dismiss','hide','restore'])await rejects(e.act('mod','moderate',{reportId:old.id,reportRevision:old.revision,resolution,note:'Outdated review'}),409);
+ const latest=(await e.read('mod','moderation')).reports[0];assert.equal(latest.status,'open');assert.equal(latest.revision,old.revision+1);assert.ok((await e.read(null,'profile',p.profileId)).profile);
+});
+test('legacy unversioned reports advance beyond their displayed revision when reopened',async t=>{
+ const e=await setup(t),p=await publicProfile(e,'alice'),payload={kind:'profile',id:p.profileId,reason:'other',note:''};await e.act('bob','report.create',payload);
+ const id=(await e.read('mod','moderation')).reports[0].id;await e.store.transaction(async tx=>{const r=await tx.get('report',id);delete r.revision;delete r.snapshotHash;await tx.put('report',id,r,'bob','open',e.now());});
+ const old=(await e.read('mod','moderation')).reports[0];assert.equal(old.revision,1);await e.act('bob','report.create',payload);assert.equal((await e.read('mod','moderation')).reports[0].revision,2);
+ await rejects(e.act('mod','moderate',{reportId:id,reportRevision:old.revision,resolution:'dismiss',note:'Stale review'}),409);
+});

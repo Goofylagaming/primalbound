@@ -1,7 +1,7 @@
 name: Shared co-op exact-source acceptance
 on:
   push:
-    branches: ['feature/web-shared-dungeons-lodge', 'feature/web-integration-gap-release', 'feature/web-clan-activation', 'feature/web-w81-lifecycle-current']
+    branches: ['feature/web-shared-dungeons-lodge', 'feature/web-integration-gap-release', 'feature/web-clan-activation', 'feature/web-w81-lifecycle-current', 'feature/community-safety-port']
   workflow_dispatch:
 permissions:
   contents: read

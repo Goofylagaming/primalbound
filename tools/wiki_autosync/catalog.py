@@ -21,7 +21,7 @@ def run():
     path=ROOT/"primalbound_wiki.sqlite"
     if not path.exists():raise SystemExit("Run sync.py first")
     db=sqlite3.connect(path)
-    db.execute("""CREATE TABLE IF NOT EXISTS catalog_entities(
+    db.execute("DROP TABLE IF EXISTS catalog_entities")\n    db.execute("DROP TABLE IF EXISTS catalog_review")\n    db.execute("DROP TABLE IF EXISTS catalog_sections")\n    db.execute("""CREATE TABLE IF NOT EXISTS catalog_entities(
       category TEXT,entity_key TEXT,name TEXT,source_url TEXT,source_section TEXT,
       source_attributes TEXT,confidence TEXT,PRIMARY KEY(category,entity_key,source_url,source_section))""")
     db.execute("""CREATE TABLE IF NOT EXISTS catalog_review(

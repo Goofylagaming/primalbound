@@ -27,6 +27,8 @@ jobs:
         run: python tools/wiki_autosync/catalog.py
       - name: Extract reviewable entity candidates
         run: python tools/wiki_autosync/candidates.py
+      - name: Audit candidate evidence quality
+        run: python tools/wiki_autosync/evidence_audit.py
       - uses: actions/cache/save@v4
         if: success()
         with:

@@ -29,6 +29,10 @@ jobs:
         run: python tools/wiki_autosync/candidates.py
       - name: Audit candidate evidence quality
         run: python tools/wiki_autosync/evidence_audit.py
+      - name: Export authoritative game definitions
+        run: node tools/wiki_autosync/export_game_data.mjs
+      - name: Build relational Access exports
+        run: python tools/wiki_autosync/build_access_exports.py
       - uses: actions/cache/save@v4
         if: success()
         with:

@@ -23,6 +23,8 @@ jobs:
         run: python -m pip install beautifulsoup4==4.12.3
       - name: Fetch and import wiki
         run: python tools/wiki_autosync/sync.py
+      - name: Build typed Access catalogs
+        run: python tools/wiki_autosync/catalog.py
       - uses: actions/cache/save@v4
         if: success()
         with:

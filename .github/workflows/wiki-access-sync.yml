@@ -19,6 +19,8 @@ jobs:
           path: wiki_database/primalbound_wiki.sqlite
           key: wiki-db-${{ github.run_id }}
           restore-keys: wiki-db-
+      - name: Install HTML parser
+        run: python -m pip install beautifulsoup4==4.12.3
       - name: Fetch and import wiki
         run: python tools/wiki_autosync/sync.py
       - uses: actions/cache/save@v4

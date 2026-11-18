@@ -13,6 +13,7 @@ import {explorationCalendar,SEASON_DURATION,validateCalendar} from '../src/explo
 import {reviewExploration,applyExploration} from '../src/explorationActions.js';
 import {startOperationNode,resolveOperationNode,extractOperation} from '../src/expeditionOperations.js';
 import {validateDiscovery} from '../src/discoveryReceipts.js';
+import {configuredSeason} from '../../server/season-lifecycle.mjs';
 
 const SAVE_KEY='primalbound-independent-v2';
 const DAY=24*60*60*1000;
@@ -57,12 +58,24 @@ function progressFixture(calendar,completed,{held=false,legacy=false}={}){
  return save;
 }
 
+function fixtureSchedules(now=Date.now()){
+ // Production configuration requires canonical UTC timestamps ending in .000Z.
+ const anchor=Math.floor(now/1000)*1000;
+ return {anchor,activeStart:anchor-DAY,closedStart:anchor-SEASON_DURATION-2*DAY};
+}
+function seasonConfiguration(startsAt){
+ const config=startsAt===null?'':JSON.stringify({version:1,id:'season-zero',
+  startsAt:new Date(startsAt).toISOString(),endsAt:new Date(startsAt+SEASON_DURATION).toISOString()});
+ assert.deepEqual(configuredSeason({legacyStart:'',config}),startsAt===null?null:
+  {version:1,id:'season-zero',startsAt,endsAt:startsAt+SEASON_DURATION});
+ return config;
+}
+
 async function startServer(label,startsAt){
+ const config=seasonConfiguration(startsAt);
  const socket=net.createServer();
  socket.listen(0,'127.0.0.1');await once(socket,'listening');
  const port=socket.address().port;await new Promise(resolve=>socket.close(resolve));
- const config=startsAt===null?'':JSON.stringify({version:1,id:'season-zero',
-  startsAt:new Date(startsAt).toISOString(),endsAt:new Date(startsAt+SEASON_DURATION).toISOString()});
  const child=spawn(process.execPath,['index.mjs'],{cwd:new URL('../../server/',import.meta.url),
   env:{...process.env,PORT:String(port),GAME_BASE_PATH:'/web',DATABASE_URL:'',PRIMALBOUND_DB_ENGINE:'',
    STAGING_TEST_ONLY:'false',PRIMALBOUND_COMMUNITY_ENABLED:'false',PRIMALBOUND_SEASON_ZERO_START:'',PRIMALBOUND_SEASON_CONFIG:config},
@@ -192,7 +205,12 @@ async function runCase(browser,label,viewport,name,server,seed,run){
 }
 
 function checkFixtures(){
- const now=Date.now(),calendar=explorationCalendar(now,now-DAY);
+ const schedules=fixtureSchedules(Math.floor(Date.now()/1000)*1000+123);
+ assert.equal(schedules.anchor%1000,0);
+ for(const startsAt of [null,schedules.activeStart,schedules.closedStart])seasonConfiguration(startsAt);
+ assert.throws(()=>seasonConfiguration(schedules.activeStart+123),/canonical UTC ISO timestamp/);
+ console.log('PASS W82 exact server schedule fixtures through production configuration parser');
+ const now=schedules.anchor,calendar=explorationCalendar(now,schedules.activeStart);
  const held=progressFixture(calendar,11,{held:true});
  assert.equal(held.operations.exploration.total,11);
  assert.equal(validateDiscovery(restore(held,now)).ok,true);
@@ -212,19 +230,22 @@ async function main(){
  fs.mkdirSync(out,{recursive:true});
  assert.ok(process.env.PLAYWRIGHT_MODULE,'PLAYWRIGHT_MODULE must point to the pinned Playwright package');
  const {chromium,webkit}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
+ // Optional local diagnostic only. CI leaves this unset and uses pinned native
+ // Chromium/WebKit; local runs are labelled explicitly in every result/filename.
+ const local=process.env.LOCAL_CHROMIUM;
  const schedules=[];
  try{
-  const anchor=Date.now();
+  const {activeStart,closedStart}=fixtureSchedules();
   const unscheduled=await startServer('unscheduled',null);schedules.push(unscheduled);
-  const active=await startServer('active',anchor-DAY);schedules.push(active);
-  const closedStart=anchor-SEASON_DURATION-2*DAY;
+  const active=await startServer('active',activeStart);schedules.push(active);
   const closed=await startServer('closed',closedStart);schedules.push(closed);
-  for(const [label,engine,viewport] of [
+  for(const [viewportName,engine,viewport] of [
    ['desktop',chromium,{width:1440,height:1000}],
-   ['mobile',webkit,{width:390,height:844}],
-   ['narrow-mobile',webkit,{width:320,height:720}],
+   ['mobile',local?chromium:webkit,{width:390,height:844}],
+   ['narrow-mobile',local?chromium:webkit,{width:320,height:720}],
   ]){
-   const browser=await engine.launch();
+   const label=local?'local-chromium-'+viewportName:viewportName;
+   const browser=await engine.launch(local?{executablePath:local,args:['--no-sandbox']}:{});
    try{
     const older=baseSave();older.version=33;
     await runCase(browser,label,viewport,'unscheduled-format33',unscheduled,older,async({page,panel})=>{
@@ -309,7 +330,7 @@ async function main(){
  }finally{
   for(const server of schedules)await server.close();
   fs.writeFileSync(new URL('w82-season-browser-results.json',out),JSON.stringify({
-   engine:'Native Chromium desktop; native WebKit 390px and 320px',
+   engine:local?'Local Chromium only: desktop, 390px and 320px; not native WebKit acceptance':'Native Chromium desktop; native WebKit 390px and 320px',
    server:'Production index.mjs and /web mount; isolated guest saves; real versioned season configuration',
    fixtureScope:'Production dispatch, frozen receipt validation, successful node resolver and extraction. Combat strength and account storage are outside this gate.',
    results,

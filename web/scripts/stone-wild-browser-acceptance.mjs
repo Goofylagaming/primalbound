@@ -389,7 +389,15 @@ async function main(){
     await runCase(browser,label,viewport,'portrait-failure-fallback',server,sanctuarySave(),async({page})=>{
      await navigate(page,'roster');const before=protect(await read(page));
      await page.getByRole('textbox',{name:'Search dinosaurs',exact:true}).fill('Velociraptor');
-     await page.locator('[data-gallery-companion-id="raptor"]').click();
+     // Raptor is also in the unfiltered page. Wait for this query's three exact
+     // results and its scroll reset before the real pointer interaction.
+     await page.waitForFunction(expected=>{
+      const browser=document.querySelector('[aria-label="Companion browser"]');
+      const ids=Array.from(browser?.querySelectorAll('[data-gallery-companion-id]')||[],node=>node.dataset.galleryCompanionId);
+      return JSON.stringify(ids)===JSON.stringify(expected)&&browser.scrollTop===0;
+     },[...twinIds,'raptor']);
+     const card=page.locator('[data-gallery-companion-id="raptor"]');await card.click();
+     await page.waitForFunction(()=>document.querySelector('[data-gallery-companion-id="raptor"]')?.getAttribute('aria-pressed')==='true');
      const record=page.locator('article[data-companion-id="raptor"]');await record.waitFor();await record.scrollIntoViewIfNeeded();
      await page.waitForFunction(()=>document.querySelector('article[data-companion-id="raptor"] .silhouette')?.textContent?.trim().length>0);
      assert.equal(await record.getByRole('img',{name:'Velociraptor',exact:true}).count(),0);

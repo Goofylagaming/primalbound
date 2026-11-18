@@ -6,7 +6,7 @@ import {observeJourney} from "./journeyState.js";
 import React,{lazy,useCallback,useEffect,useRef,useState} from "react";
 import {Swords,Map,Users,Pickaxe,Flame,Trophy,Menu,X,Shield,Zap,Heart,Coins,Gift,ChevronRight,ChevronLeft,Lock,CheckCircle2,Search,Download,Upload,Play,Pause,RotateCcw,Crown,Star,ArrowUpCircle,Leaf,Dna,Castle} from "lucide-react";
 import {species,art,biomes,encounters,EXPEDITION_TIERS,STAGES_PER_TIER,STAGES_PER_BIOME,campaignPosition,expeditionAscension,money,newSave,idleYield,speciesForDino} from "./game.js";
-import {settleStamina,staminaNextIn,DAILY_MISSIONS,dailyForNow,STAMINA_REGEN_MS,SWEEP_COUNTS} from "./progression.js";
+import {settleStamina,staminaNextIn,DAILY_MISSIONS,dailyForNow,STAMINA_REGEN_MS,SWEEP_COUNTS} from "./progressionState.js";
 import {expeditionCacheForTier,expeditionCacheProgress} from "./expeditionRewards.js";
 import {brewReadyIn,REST_AMOUNT,BREW_AMOUNT,BREW_HERBS,BREW_BONES} from './staminaRecovery.js';
 import {dnaAmount,HYBRID_SPECIES} from "./genetics.js";

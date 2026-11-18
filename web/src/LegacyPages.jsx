@@ -5,7 +5,7 @@ import React,{useEffect,useMemo,useRef,useState} from "react";
 import {Swords,Heart,Shield,Zap,Crown,Star,Coins,Flame,CheckCircle2,Lock,ArrowUpCircle,Trophy,Map,ChevronRight,Clock} from "lucide-react";
 import {species,biomes,encounters,art,money,speciesForDino} from "./game.js";
 import {growthPercent} from "./growth.js";
-import {todayKey} from "./progression.js";
+import {todayKey} from "./progressionState.js";
 import {TALENT_BRANCHES,MASTERY_TIERS,earnedTalentPoints,spentTalentPoints,availableTalentPoints,talentBonuses,titanThreat,titanPowerBonus,titanStaminaCost} from "./legacySystems.js";
 import SpeciesArtwork from "./SpeciesArtwork.jsx";
 import {creatureArtworkSources} from "./creatureArtwork.js";

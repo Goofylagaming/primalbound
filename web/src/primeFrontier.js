@@ -1,6 +1,6 @@
 import {retiredPartyConflict} from './retirementState.js';
 import {recordCompanionDeed} from "./companionChronicle.js";
-import {settleStamina,spendStamina} from "./progression.js";
+import {settleStamina,spendStamina} from "./progressionState.js";
 import {PRIME_TRIALS} from "./primeTrials.js";
 import {normalizePrimeTrials} from "./primeTrialState.js";
 import {HYBRID_SPECIES} from "./genetics.js";

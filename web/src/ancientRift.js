@@ -4,7 +4,7 @@ import {dungeonCrewSnapshot} from './dungeonRuns.js';
 import {missionAwayIds} from './missionState.js';
 import {createBattle,advanceBattle} from './combatV2.js';
 import {trainingRandom} from './trainingGrounds.js';
-import {weekStart} from './weeklyContractState.js';
+import {weekStart} from './weeklyContractCore.js';
 import {riftRoutes,riftThreat,riftRouteReward,riftEventPerk,riftGuardian,RIFT_PERKS} from './ancientRiftRoutes.js';
 
 const failure=reason=>({ok:false,reason});

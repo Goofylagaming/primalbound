@@ -4,6 +4,25 @@ These are development milestones, not calendar weeks or forty already-completed 
 
 Verified base: W60 `73db44a88f5473c5914a1ed305f383e982cdfdc9`. Its notes already include Auto Journey loadout/stop rules, Offline Journey, training projects, equipment set guidance and duplicate-based gear upgrades. W61–W100 extend existing systems rather than rebuilding them under new names. Audit each milestone against current code before implementation.
 
+## Delivery position — 18 November 2026
+
+The Web release branch and live Render static deployment were verified at `066d29b7427ef500f297e60b2f69c9b04f90ad55`, the merge of PR #160. The numbered roadmap has reached **W81**. The later community safety update is also live; it is not a completed W82 milestone.
+
+| Milestones | Verified delivery | Remaining boundary |
+|---|---|---|
+| W61–W65 | PRs #136, #137, #140, #141 and #143 merged. Buildcraft, automation/boss tactics, Forge and difficulty ladder. | Further scope must be assessed against the delivered slices. |
+| W66–W70 | PR #145 merged. Legacy, species mastery, habitat care, bloodlines and collection work. | No outstanding release blocker from this batch was found in this audit. |
+| W71.1–W72.1 | PR #148 merged. Initial expedition itinerary and biome adaptation slices. | Broader route variety, mid-run branching and environmental mechanics remain; do not label the entire expanded scope complete. |
+| W73–W80 | PR #154 merged. Exploration/community integration, shared dungeons and clan lodge. | PR #151 is an older draft alternative, not the release path. PR #160 subsequently ported useful safety features into the live community system. |
+| W81 | PR #159 merged. Versioned Season Zero configuration and safe close-out. | Framework delivery does not schedule or launch a season. The last production release verification recorded it as unscheduled. |
+| W82 | Implemented on private candidate branch `feature/web-w82-season-challenges-20261118`. See [W82 guide and verification](W82-SEASON-CHALLENGES.md). | Full candidate verification and release gates must pass before merging or claiming it is live. |
+| W83–W85 | Next seasonal work: authenticated controls, deterministic cosmetics/titles, then transparent catch-up. | Separate increments; no season dates or public launch are set by this plan. |
+| W86–W100 | Desktop/Steam access, cross-device and demo work; endgame; then performance, onboarding, persistence and conditional 1.0 readiness. | Planned, not implemented or scheduled by this status update. |
+
+The approved UI and hybrid-art preview is a separate design deliverable. This W82 candidate extends the current game interface; it does not mark that broader visual redesign as shipped.
+
+## Milestone scope
+
 | Milestone | Theme | Intended deliverable / acceptance boundary |
 |---|---|---|
 | W61 | Buildcraft 2.0 | First candidate: reviewed atomic gear + crew + formation activation. Remaining combat changes require separate balance and save tests. |

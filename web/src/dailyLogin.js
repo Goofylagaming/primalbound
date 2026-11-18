@@ -1,4 +1,4 @@
-import {todayKey} from "./progression.js";
+import {todayKey} from "./progressionState.js";
 
 export const LOGIN_REWARDS=Object.freeze([
  {day:1,label:"Bones",reward:Object.freeze({bones:500})},

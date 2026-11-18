@@ -1,7 +1,7 @@
 import {retiredPartyConflict} from './retirementState.js';
 import {recordCompanionDeed} from './companionChronicle.js';
 import {missionPartyConflict} from './missionState.js';
-import {spendStamina,todayKey} from './progression.js';
+import {spendStamina,todayKey} from './progressionState.js';
 import {normalizeTitans,titanThreat,titanStaminaCost} from './legacySystems.js';
 /** One personal titan victory per biome per AEST calendar day, not a multiplayer raid. */
 export function challengeTitan(save,biomeIndex,packPower,biomes,encounters,now=Date.now()){

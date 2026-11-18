@@ -1,4 +1,5 @@
 import {readExploration} from './explorationState.js';
+import {creditSeasonChallenges} from './seasonChallengeActions.js';
 import {discoveryAt,RELIC_HUNTS,SEASON_DURATION} from './explorationCatalog.js';
 export const stable=value=>Array.isArray(value)?value.map(stable):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().filter(k=>value[k]!==undefined).map(k=>[k,stable(value[k])])):value;
 export const same=(a,b)=>JSON.stringify(stable(a))===JSON.stringify(stable(b));
@@ -31,5 +32,7 @@ export function settleDiscovery(save){
  ledger.last[t.region]=t.slot;ledger.total++;
  if(t.hunt!==-1)ledger.steps[t.hunt]++;
  if(t.seasonStart!==null)ledger.season.points=Math.min(18,ledger.season.points+1);
- return {ok:true,ledger,completed:true};
+ const challenges=creditSeasonChallenges(save.operations.seasonChallenges,ledger,op);
+ if(!challenges.ok)return challenges;
+ return {ok:true,ledger,completed:true,seasonChallenges:challenges.ledger};
 }

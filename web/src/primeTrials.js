@@ -1,6 +1,6 @@
 import {retiredPartyConflict} from './retirementState.js';
 import {recordCompanionDeed} from "./companionChronicle.js";
-import {settleStamina,spendStamina} from './progression.js';
+import {settleStamina,spendStamina} from './progressionState.js';
 import {freshPrimeTrials,normalizePrimeTrials,unlockedPrimeGrowthCap,PRIME_TRIAL_REPEAT_REWARD_LIMIT} from './primeTrialState.js';
 
 export {freshPrimeTrials,normalizePrimeTrials,unlockedPrimeGrowthCap,PRIME_TRIAL_REPEAT_REWARD_LIMIT} from './primeTrialState.js';

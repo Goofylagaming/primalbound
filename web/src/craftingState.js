@@ -3,7 +3,7 @@ export {CRAFT_QUANTITIES,RECIPES,CRAFTING_QUEUE_MAX,freshWorkshop,normalizeWorks
 import {facilityLevel,craftingDuration} from "./facilityState.js";
 import {normalizeCampSkills,skillProgress,masteryProgress,xpForLevel,SKILL_CAP} from "./campSkills.js";
 import {inventoryCapacity} from "./equipmentCatalog.js";
-import {hasClearedCampaignStage} from "./progression.js";
+import {hasClearedCampaignStage} from "./progressionState.js";
 export function workshopQueueSlots(save){
  const level=skillProgress(normalizeCampSkills(save.campSkills).skills.crafting).level,bench=facilityLevel(save,'workbench');
  if(level>=30&&bench>=2)return 3;

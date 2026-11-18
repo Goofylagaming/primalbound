@@ -5,7 +5,7 @@ import {freshAncientHunts} from './ancientHuntState.js';
 import {dungeonCrewSnapshot} from './dungeonRuns.js';
 import {formationOrder} from './packPresets.js';
 import {missionAwayIds} from './missionState.js';
-import {settleStamina,spendStamina} from './progression.js';
+import {settleStamina,spendStamina} from './progressionState.js';
 import {createBattle} from './combatV2.js';
 export {ANCIENT_HUNTS};
 const clone=value=>JSON.parse(JSON.stringify(value));

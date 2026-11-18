@@ -3,7 +3,7 @@ import {RECIPES,CRAFT_QUANTITIES,craftingQuote,normalizeWorkshop} from './crafti
 import {ACTIVITIES,OFFLINE_CAP_MS,normalizeCampSkills,skillProgress,masteryProgress} from './campSkills.js';
 import {gatheringPreview} from './campSkills.js';
 import {gearDefinition,inventoryCapacity,itemNumbers} from './equipmentCatalog.js';
-import {hasClearedCampaignStage} from './progression.js';
+import {hasClearedCampaignStage} from './progressionState.js';
 
 export const RECIPE_CATEGORIES=[
  {id:'all',label:'All recipes'}, {id:'tonic',label:'Consumables'},

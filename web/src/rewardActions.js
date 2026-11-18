@@ -2,7 +2,7 @@ import {assignTalent,claimMastery} from './legacySystems.js';
 import {claimJourney,pinJourney} from './journeyState.js';
 import {claimLoginReward} from './dailyLogin.js';
 import {claimWeekly,claimAllWeekly} from './weeklyContracts.js';
-import {claimDaily,claimAllDaily} from './progression.js';
+import {claimDaily,claimAllDaily} from './progressionActions.js';
 import {claimExpeditionCache,claimReadyExpeditionCaches} from './expeditionRewards.js';
 import {money} from './game.js';
 export function investTalent({save,setSave,showMessage},dinoId,branchId){

@@ -10,20 +10,21 @@ import {isPrimeActive} from "./growth.js";
 import {gearDefinition} from "./equipmentCatalog.js";
 import {battleAppearance,battleHeadline,healthPercent} from "./battleView.js";
 import SpeciesArtwork from "./SpeciesArtwork.jsx";
-import {creatureArtworkSources} from "./creatureArtwork.js";
+import {creatureArtworkSources,encounterArtworkId} from "./creatureArtwork.js";
 import "./battlePresentation.css";
 import "./combatV2.css";
 
 const fallback={rex:"🦖",tri:"🦕",stego:"🦕",deino:"🐊",ptera:"🪽",anky:"🦕",giga:"🦖"};
 function DinoActor({id,name,prime=false,enemy=false,index=0,lead=false,hp,max,mutation=null,position=null,positionBonus=null,behaviour=null}){
   const [failed,setFailed]=useState(false);
+  useEffect(()=>setFailed(false),[id]);
   const image=creatureArtworkSources(id,art);
   return <div className={["pb-actor",enemy?"pb-actor-enemy":"pb-actor-hero",prime?"is-prime":"",lead?"is-lead":"",hp===0?"is-fallen":""].filter(Boolean).join(" ")}
     style={{"--actor-index":index}} aria-label={name} title={name}>
     <div className="pb-actor-glow" aria-hidden="true"/>
     <div className="pb-actor-shadow" aria-hidden="true"/>
     <div className="pb-actor-model">
-      {mutation?.parts?.length&&enemy?<div className={"pb-mutant-portrait "+mutation.id} aria-label={mutation.kind}>
+      {mutation?.parts?.length&&enemy&&image?.length!==1?<div className={"pb-mutant-portrait "+mutation.id} aria-label={mutation.kind}>
         {mutation.parts.map((part,i)=>art.creature[part]?<img key={part+"-"+i} src={art.creature[part]} alt="" draggable="false"/>:<span key={part+"-"+i} aria-hidden="true">🦖</span>)}
         <b className="pb-mutant-symbol" aria-hidden="true">☣</b>
        </div>:image&&!failed?<SpeciesArtwork id={id} name={name} draggable="false" onError={()=>setFailed(true)}/>:<span role="img" aria-label={name}>{fallback[id]||({"Oceans":"🐋","Fliers":"🦅","Mammals":"🐾","Deepwilds":"👾","Mythic Beasts":"🐉"}[speciesForDino({id})?.group])||"🦖"}</span>}
@@ -105,7 +106,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
             {units.map((u,i)=><DinoActor key={u.id} id={u.speciesId} name={u.name} prime={u.prime} index={i} lead={u.id===lead} hp={u.hp} max={u.max} position={u.position} positionBonus={u.positionBonus} behaviour={u.behaviour}/>)}
           </div>
           <div className="pb-battle-sigil" aria-hidden="true"><Swords size={23}/></div>
-          <div className="pb-enemy-formation"><DinoActor id={encounter.creature} name={name} enemy prime={encounter.boss} mutation={encounter.mutation}/></div>
+          <div className="pb-enemy-formation"><DinoActor id={encounterArtworkId(encounter)} name={name} enemy prime={encounter.boss} mutation={encounter.mutation}/></div>
         </div>
 
         {combat.turn>0&&<div className="pb-hit-effects" key={tickKey} aria-hidden="true">

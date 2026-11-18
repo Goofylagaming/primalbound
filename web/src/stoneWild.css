@@ -1,0 +1,182 @@
+/* Stone & Wild: the approved painted field-journal direction, using real game screens. */
+.outpost-shell {
+  --stone-bg: #111b18;
+  --stone-panel: #272c26;
+  --stone-deep: #1a211d;
+  --stone-raised: #333b31;
+  --stone-text: #eee8d8;
+  --stone-muted: #b5bcac;
+  --stone-line: #4b5547;
+  --stone-amber: #dbb66e;
+  --stone-paper: #d8c9a7;
+  --stone-ink: #272a20;
+  --stone-teal: #68c9bb;
+  --op-bg: var(--stone-bg);
+  --op-panel: var(--stone-panel);
+  --op-line: var(--stone-line);
+  --op-text: var(--stone-text);
+  --op-muted: var(--stone-muted);
+  --op-green: var(--stone-teal);
+  --op-gold: var(--stone-amber);
+  color-scheme: dark;
+  font-family: "Trebuchet MS", Arial, sans-serif;
+  color: var(--stone-text);
+  background: var(--stone-bg);
+}
+.outpost-shell [hidden] { display: none !important; }
+.outpost-shell :is(button, input, select, textarea) { font-family: "Trebuchet MS", Arial, sans-serif; }
+.outpost-shell :is(button, a, input, select, textarea, summary):focus-visible {
+  outline: 3px solid var(--stone-amber);
+  outline-offset: 3px;
+}
+.outpost-shell > .main {
+  background: radial-gradient(ellipse at 65% 0%, #3c49392e, transparent 65%), var(--stone-bg);
+  padding-bottom: 32px;
+}
+.outpost-shell :where(.page-title, .op-page-heading, .op-frontier, .section-title, .panel, .op-panel) :is(h1, h2, h3, h4) {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: .01em;
+  color: #f0e5cb;
+}
+.outpost-shell :is(.page-title, .op-page-heading) h1 {
+  font-size: clamp(27px, 2.3vw, 36px);
+  line-height: 1.15;
+}
+.outpost-shell .op-page-heading h1, .outpost-shell .op-frontier h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+}
+.outpost-shell :is(.page-title, .op-page-heading) p { color: var(--stone-muted); line-height: 1.6; }
+.op-kicker { color: var(--stone-amber); letter-spacing: .13em; font-weight: 400; }
+.op-top {
+  background: #131b17f7;
+  border-bottom-color: #655d40;
+  box-shadow: 0 3px 0 #090e0b;
+}
+.op-top-line { border-color: #46503f; min-height: 60px; }
+.op-breadcrumb > span {
+  color: var(--stone-paper);
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+.op-breadcrumb strong { color: var(--stone-muted); }
+.op-resource-bar { gap: 12px; }
+.op-resource { border-radius: 0; }
+.op-resource small { color: var(--stone-muted); font-size: 10px; letter-spacing: .08em; }
+.op-resource strong { color: var(--stone-text); font-size: 16px; }
+.op-resource svg, .op-resource.resource-bones svg, .op-resource.resource-stamina svg { color: var(--stone-amber); }
+.op-resource.resource-prime svg, .op-resource.resource-shards svg { color: var(--stone-teal); }
+.op-resource:hover { background: #30392b; }
+.outpost-shell .account-launch { background: #293426; border-color: #6c7656; border-radius: 2px; color: var(--stone-paper); }
+.op-day-tag { border: 0; border-bottom: 1px solid #6b7054; border-radius: 0; color: var(--stone-amber); }
+.outpost-shell :is(.op-panel, .panel, .dino-card, .stats > div) {
+  background: linear-gradient(145deg, #30372b, #292f27 34%, #242b24 34.1%, #252c24);
+  border: 1px solid var(--stone-line);
+  border-radius: 2px;
+  box-shadow: 0 4px 0 #0c130e;
+}
+.op-panel-title { align-items: flex-start; padding: 0 16px 16px; }
+.outpost-shell .op-panel-title h2 {
+  padding: 7px 14px 6px;
+  background: var(--stone-paper);
+  color: var(--stone-ink);
+  font-size: 14px;
+  font-weight: 700;
+  clip-path: polygon(2% 0, 99% 0, 97% 21%, 100% 77%, 98% 100%, 0 96%, 2% 65%, 0 15%);
+}
+.op-panel-title h2 svg { color: #48523a; }
+.op-panel-title > .op-text-button { margin-top: 9px; }
+.outpost-shell :is(.op-button, .primary, button.op-overview-workspaces) { border-radius: 2px; }
+.outpost-shell :is(.op-button-primary, .primary) {
+  background: linear-gradient(#5c7442, #415d33);
+  color: #f0e8c8;
+  border: 1px solid #87925a;
+  border-bottom: 3px solid #1a2c15;
+  box-shadow: none;
+}
+.outpost-shell :is(.op-button-primary, .primary):hover:not(:disabled) { background: #607d48; }
+.op-button:not(.op-button-primary) { background: #222c22; border-color: #647054; color: #ddd8bd; }
+.op-text-button { color: var(--stone-amber); }
+.op-text-button:hover { color: #f3dea8; }
+.op-meter { height: 6px; border-radius: 0; background: #121c16; }
+.op-meter > span { background: var(--stone-teal); border-radius: 0; }
+.op-overview-workspaces { gap: 4px; border-bottom: 1px solid #5d654a; }
+.op-overview-workspaces button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: #1c261e;
+  color: var(--stone-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.op-overview-workspaces [aria-pressed="true"] { background: #3d452f; border-bottom-color: var(--stone-amber); color: #eed298; }
+.op-frontier { border-radius: 2px; border-color: #6b7150; min-height: 335px; box-shadow: 0 4px 0 #0c130e; }
+.op-frontier-copy { padding: 28px; }
+.outpost-shell .op-frontier h2 { font-size: clamp(28px, 2.5vw, 38px); line-height: 1.15; }
+.op-frontier p { color: #cbd3bd; line-height: 1.65; }
+.op-frontier-progress { border-color: #6d7552; background: #14231de8; }
+.op-pack-grid { gap: 12px; }
+.op-pack-card { border-radius: 1px; border-color: #596346; background: var(--stone-deep); }
+.op-pack-card:hover { border-color: var(--stone-amber); background: #34442c; }
+.op-portrait-wrap { height: 168px; background: radial-gradient(ellipse, #465438, #1a281e 75%); }
+.op-creature-image img { object-fit: contain; padding: 12px 6px 4px; filter: none; }
+.op-pack-copy { border-top: 1px solid #526047; }
+.op-pack-copy > strong { font: 400 20px/1.2 Georgia, serif; color: #f0dfb9; }
+.op-pack-copy > small { color: var(--stone-muted); font-size: 11px; }
+.op-role-tag { border-radius: 0; color: var(--stone-paper); background: #19271edb; letter-spacing: .06em; }
+.op-pack-footer { border-color: var(--stone-line); color: var(--stone-muted); flex-wrap: wrap; }
+.op-contract { border-color: var(--stone-line); }
+.op-contract-copy > strong { color: var(--stone-text); }
+.op-contract-copy > small { color: var(--stone-muted); }
+.op-contract-icon { border-radius: 0; color: var(--stone-amber); background: #293528; border-color: #626e4c; }
+.op-overview-footer { border-color: var(--stone-line); color: var(--stone-muted); }
+.outpost-shell :is(.filters button, .tabs button) { border-radius: 2px; }
+.outpost-shell :is(input, select, textarea) { accent-color: var(--stone-teal); }
+.outpost-shell .toast { color: var(--stone-text); background: #24392d; border-color: #748567; }
+@media (max-width: 760px) {
+  .outpost-shell .toast {
+    bottom: calc(88px + env(safe-area-inset-bottom));
+    left: 14px;
+    right: 14px;
+    max-width: calc(100vw - 28px);
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+}
+@media (min-width: 1600px) {
+  .op-portrait-wrap { height: 205px; }
+  .op-frontier { min-height: 380px; }
+}
+@media (max-width: 1000px) and (min-width: 761px) {
+  .op-portrait-wrap { height: 190px; }
+}
+@media (max-width: 760px) {
+  .op-top-line { min-height: 58px; }
+  .op-resource-bar { gap: 4px; }
+  .op-frontier { min-height: 300px; }
+  .op-frontier-copy { padding: 22px; }
+  .op-portrait-wrap { height: 130px; }
+  .op-pack-grid { gap: 8px; }
+  .op-pack-copy { padding: 10px 8px; }
+  .op-pack-copy > strong { font-size: 18px; }
+  .op-panel-title { padding: 0 12px 14px; }
+  .op-panel-title h2 { max-width: 78%; }
+  .op-overview-footer { align-items: flex-start; }
+}
+@media (max-width: 390px) {
+  .op-portrait-wrap { height: 100px; }
+  .op-pack-copy > strong { font-size: 16px; }
+  .op-pack-copy > small { font-size: 10px; }
+  .op-role-tag { left: 4px; top: 4px; font-size: 7px; padding: 3px; }
+  .op-pack-footer > span { max-width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .outpost-shell *, .outpost-shell *::before, .outpost-shell *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}

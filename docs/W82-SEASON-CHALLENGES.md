@@ -1,6 +1,6 @@
 # W82 candidate — Season Challenges and Saved Rewards
 
-Status: private candidate built from Web release `066d29b7427ef500f297e60b2f69c9b04f90ad55`. This document is also the prepared player-guide chapter for the next release. It does not claim deployment or schedule a season.
+Release status: W82 shipped on 18 November 2026 at Web/account-server commit `22fca6ae6ae9a8a9755440d2c7949ad4ae209e1c`, following the verified candidate built from `066d29b7427ef500f297e60b2f69c9b04f90ad55`. This document records the player-guide chapter and verification contract. Shipping the framework and challenges does not schedule or launch a season.
 
 ## Player guide
 

@@ -89,6 +89,8 @@ export default function App(){
  const [stage,setStage]=useState(Math.max(1,Math.min(encounters.length,save.stage)));
  const [expeditionTierIndex,setExpeditionTierIndex]=useState(campaignPosition(save.stage).tierIndex);
  const [combat,setCombat]=useState(null);
+ const navigationOpen=menuOpen&&!cloud.open&&!combat;
+ useEffect(()=>{if(cloud.open||combat)setMenuOpen(false);},[cloud.open,!!combat]);
  const [battlePreparing,setBattlePreparing]=useState(false);
  const battleStartLock=useRef(false);
  const talentBattleRef=useRef(false),currentCombatRef=useRef(combat);
@@ -534,9 +536,9 @@ export default function App(){
  const items=[{label:"FIRST VICTORY",target:1,value:save.wins},{label:"TRAILBLAZER",target:50,value:save.stage-1},{label:"BIOME CONQUEROR",target:encounters.length,value:save.stage-1},{label:"SANCTUARY KEEPER",target:15,value:owned},{label:"PRIME AWAKENING",target:1,value:save.dinos.filter(isPrimeActive).length},{label:"GENETICIST",target:3,value:save.dinos.reduce((sum,d)=>sum+(d.mutations||[]).length,0)},{label:"DUNGEON DELVER",target:5,value:Object.values(save.dungeons?.clears||{}).reduce((a,b)=>a+b,0)}];
  return <div className="shell outpost-shell">
   <a className="op-skip" href="#outpost-content">Skip to game content</a>
-  <OutpostSidebar tab={tab} save={save} now={tick} open={menuOpen} onClose={closeMenu} onNavigate={changeTab}/>
-  <main className="main" id="outpost-content" tabIndex={-1}>
-  <OutpostHeader tab={tab} save={save} now={tick} cloud={cloud} open={menuOpen} onMenu={()=>setMenuOpen(v=>!v)} onNavigate={changeTab} onExport={exportSave}/>
+  <OutpostSidebar tab={tab} save={save} now={tick} open={navigationOpen} onOpen={()=>setMenuOpen(true)} onClose={closeMenu} onNavigate={changeTab}/>
+  <main className="main" id="outpost-content" tabIndex={-1} inert={navigationOpen}>
+  <OutpostHeader tab={tab} save={save} now={tick} cloud={cloud} open={navigationOpen} onMenu={()=>setMenuOpen(v=>!v)} onNavigate={changeTab} onExport={exportSave}/>
     {deviceSaveRecovery&&<React.Suspense fallback={<div className="device-save-recovery" role="alert">Protecting saved progress…</div>}><DeviceSaveRecoveryNotice recovery={deviceSaveRecovery} onDownload={exportUnreadableSave} onContinue={()=>setDeviceSaveRecovery(null)}/></React.Suspense>}
 
    <ActivityBoundary key={tab} label={tab==="training"?"Training Grounds":tab==="roster"?"Sanctuary":tab==="equipment"?"Armoury":tab==="camp"?"Homestead":tab==="journal"?"Expedition Journal":tab==="contracts"?"Field Contracts":tab==="operations"?"Expedition Operations":tab} onHome={()=>changeTab("overview")} onExport={exportSave}>
@@ -564,7 +566,7 @@ export default function App(){
    {tab==="camp"&&<CampPage save={save} now={tick} view={campView} onView={setCampView} onBuild={buildFacility} onSelect={chooseActivity} onCollect={claimIdle} onQueue={queueCraft} onGoal={trackCraft} onClaim={claimCraft} onCancel={cancelCraft} onTonic={drinkStoredTonic}/>}
    {tab==="equipment"&&<EquipmentPage onForgeCommit={commitCheckedAction} onForgeContext={()=>({battleActive:!!currentCombatRef.current||battleStartLock.current})} onDuplicateUpgrade={upgradeSetDuplicate} onBuildAction={manageEquipmentBuild} battleActive={!!combat||battlePreparing} onOpenWorkshop={()=>{changeTab("camp");setCampView("crafting:razor-claws");}} save={save} onEquip={equipToDino} onAutoEquip={autoEquip} onUnequip={removeFromDino} onUpgrade={upgradeItem} onSalvage={salvageItem} onSetLock={lockItem} onNavigate={changeTab} onFindBoss={n=>{chooseStage(n);changeTab("world");}}/>}
     {tab==="mutations"&&<MutationsPage save={save} onMutate={applyTrait}/>}
-    {tab==="genetics"&&<GeneticLab key={hybridView||"default"} initialHybridId={hybridView} save={save} onRecover={claimPastDNA} onForge={evolveHybrid}/>}
+    {tab==="genetics"&&<GeneticLab key={hybridView||"default"} initialHybridId={hybridView} save={save} onRecover={claimPastDNA} onForge={evolveHybrid} modalBlocked={Boolean(cloud.open||combat)}/>}
     {tab==="dungeons"&&<DungeonsPage onPractice={openDungeonPractice} save={save} stamina={stamina} packPower={packPower} onEnter={enterChallenge} onStartFloor={startDungeonEncounter} onCollect={collectDungeonExpedition} battleActive={Boolean(combat)||battlePreparing}/>}
     {tab==="forge"&&<PrimeForgePage onAscentAction={manageAscent} onNavigate={changeTab} save={save} stamina={stamina} now={tick} onAwaken={awaken} onStart={startPrimeTrial} onStartFrontier={startPrimeFrontierHunt} onPractice={openPrimeTrialPractice} onSelectMastery={choosePrimeMastery} battleActive={Boolean(combat)||battlePreparing}/>}
    {tab==="legacy"&&<LegacySavePage recoveryCopies={<React.Suspense fallback={<p role="status">Opening recovery copies…</p>}><DeviceRecoveryCopies showEmpty saveKey={SAVE_KEY} currentSave={save} cloud={cloud}/></React.Suspense>} save={save} items={items} daily={daily} readyDaily={readyDaily} claimReadyDaily={claimReadyDaily} claimMission={claimMission} downloadRecoveryCopy={downloadRecoveryCopy} exportSave={exportSave} fileRef={fileRef} importSave={importSave} onReset={()=>{if(confirm("Permanently reset progress on this browser?")){setSave(newSave());chooseStage(1);setCombat(null);}}}/>}

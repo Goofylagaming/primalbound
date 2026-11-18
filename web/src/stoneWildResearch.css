@@ -1,0 +1,160 @@
+/* Stone & Wild research and encounter presentation. Loaded only with these pages. */
+:is(.sw-research,.sw-expedition){--sw-forest:#111b18;--sw-panel:#272c26;--sw-deep:#1a211d;--sw-bone:#eee8d8;--sw-paper:#d8c9a7;--sw-amber:#dbb66e;--sw-teal:#68c9bb;--sw-muted:#b5bcac;--sw-line:#4b5547;font-family:"Trebuchet MS",Arial,sans-serif;color:var(--sw-bone)}
+:is(.sw-research,.sw-expedition) [hidden]{display:none!important}
+:is(.sw-research,.sw-expedition) .sw-paper-kicker{display:block;font-size:10px;letter-spacing:.12em;line-height:1.6;text-transform:uppercase;color:var(--sw-amber)}
+:is(.sw-research,.sw-expedition) .sw-paper-tab{display:table;position:relative;z-index:1;width:max-content;max-width:calc(100% - 20px);margin:0 auto 18px;padding:7px 15px 6px;background:var(--sw-paper);color:#272a20;font:700 13px/1.25 Georgia,serif;text-align:center;clip-path:polygon(2% 0,99% 0,97% 21%,100% 77%,98% 100%,0 96%,2% 65%,0 15%)}
+:is(.sw-research,.sw-expedition) button:focus-visible,:is(.sw-research,.sw-expedition) a:focus-visible,:is(.sw-research,.sw-expedition) input:focus-visible,:is(.sw-research,.sw-expedition) select:focus-visible{outline:2px solid var(--sw-amber);outline-offset:3px}
+.sw-research .page-title.sw-research-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:4px 0 22px}
+.sw-research .sw-research-heading>div{min-width:0;max-width:760px}
+.sw-research .sw-research-heading h1{font:400 clamp(25px,2.5vw,36px)/1.14 Georgia,serif;color:var(--sw-bone);letter-spacing:0;margin:9px 0}
+.sw-research .sw-research-heading>div>span{font-size:10px;letter-spacing:.13em;color:var(--sw-amber)}
+.sw-research .sw-research-heading p{font-size:13px;line-height:1.7;color:var(--sw-muted);margin:0}
+.sw-research .sw-archive-mark{display:flex;align-items:center;gap:7px;flex-shrink:0;font-size:11px;white-space:nowrap;letter-spacing:.03em;color:var(--sw-amber);border-bottom:1px solid #6a6b4e;padding-bottom:8px}
+.sw-research .gene-recovery{background:linear-gradient(110deg,#29372c,#1a211d);border:1px solid var(--sw-line);border-left:3px solid var(--sw-teal);border-radius:0;box-shadow:0 4px 0 #0c130e;padding:16px 18px;margin-bottom:22px}
+.sw-research .gene-recovery strong{font:700 12px/1.5 "Trebuchet MS",Arial,sans-serif;letter-spacing:.04em;color:var(--sw-bone)}
+.sw-research .gene-recovery strong svg{color:var(--sw-teal)}
+.sw-research .gene-recovery p{font-size:12px;line-height:1.6;color:var(--sw-muted);margin:6px 0 0}
+.sw-research .gene-recovery button{border-radius:0;border:1px solid #687456;background:#263b2c;color:var(--sw-paper);min-height:44px;font:700 11px/1.4 "Trebuchet MS",Arial,sans-serif;flex-shrink:0}
+.sw-research .sw-research-grid{grid-template-columns:170px minmax(0,1fr);gap:18px}
+.sw-research .sw-research-picker,.sw-research .sw-dossier-main,.sw-research .sw-research-inspector{min-width:0;border:1px solid var(--sw-line);border-radius:0;background:linear-gradient(145deg,#30372b,#272c26 34%,#242b24 34.1%);box-shadow:0 5px 0 #0c130e;clip-path:polygon(0 8px,8px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px))}
+.sw-research .sw-research-picker{padding:0 12px 18px}
+.sw-research .sw-research-picker h2{font-size:12px;margin:0 auto 16px;padding-inline:10px}
+.sw-research .sw-research-picker label{font-size:11px;line-height:1.6;color:var(--sw-muted)}
+.sw-research .sw-research-picker input{font:12px "Trebuchet MS",Arial,sans-serif;min-height:42px;border-radius:0;border-color:#5c6652;background:#172019;color:var(--sw-bone)}
+.sw-research .sw-blueprint-list{display:grid;gap:9px;margin:15px 0 0;padding:3px;max-height:800px;overflow:auto;scrollbar-width:thin;scrollbar-color:#6a7658 #18221b}
+.sw-research .sw-blueprint-list>button{display:block;min-width:0;width:100%;padding:9px;border:1px solid #46513e;border-radius:0;background:#18221b;color:var(--sw-bone);box-shadow:0 2px 0 #11180f;text-align:left;font-family:"Trebuchet MS",Arial,sans-serif}
+.sw-research .sw-blueprint-list>button[aria-pressed=true]{background:#34442c;border-color:#c4a568;box-shadow:inset 3px 0 var(--sw-amber),0 2px 0 #11180f}
+.sw-research .sw-blueprint-list>button:hover{background:#34412d}
+.sw-research .sw-blueprint-list strong{color:#f0dfb3;font-size:13px;line-height:1.5}
+.sw-research .sw-blueprint-list small{color:#b8c3ad;font-size:10px;line-height:1.6}
+.sw-research .sw-blueprint-thumb{display:block;height:88px;margin-bottom:7px;position:relative}
+.sw-research .sw-blueprint-thumb>img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 5px #0005)}
+.sw-research .sw-blueprint-thumb>.pb-species-art{height:100%}
+.sw-research .sw-research-picker a{font-size:11px;line-height:1.6;color:var(--sw-amber)}
+.sw-research .sw-research-grid .gene-hybrids{display:block}
+.sw-research .gene-hybrid.sw-blueprint-dossier{display:grid;grid-template-columns:minmax(0,1fr) 240px;align-items:start;gap:18px;padding:0;margin:0;background:none;border:0;box-shadow:none}
+.sw-research .gene-hybrid p{min-height:0;font-size:13px;line-height:1.7;color:#c3ceba}
+.sw-research .gene-hybrid button{margin-top:0;border-radius:0;font-family:"Trebuchet MS",Arial,sans-serif;min-height:44px}
+.sw-research .sw-dossier-main{padding:0 0 18px}
+.sw-research .sw-dossier-main>.sw-paper-tab{margin-bottom:0}
+.sw-research .sw-hybrid-stage{background:radial-gradient(ellipse at 52% 42%,#44513a 0,#283929 43%,#17241c 80%);position:relative;overflow:hidden;min-width:0;padding-top:17px}
+.sw-research .sw-stage-record{display:block;padding:0 20px;color:#bbc7a6;font-size:10px;line-height:1.5;letter-spacing:.12em}
+.sw-research .sw-hybrid-stage .gene-portrait{height:350px;display:block;position:relative;background:none;border-radius:0;margin:0;padding:12px 10px}
+.sw-research .sw-hybrid-stage .gene-portrait>img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 15px 13px #080f0a6b)}
+.sw-research .sw-hybrid-stage .gene-portrait>.pb-species-art{height:100%}
+.sw-research .gene-hybrid-title{padding:17px 20px;background:#1c2a20;border-top:1px solid #586345;gap:12px;flex-wrap:wrap}
+.sw-research .gene-hybrid-title>span:first-child{min-width:0}
+.sw-research .gene-hybrid-title h3{font:400 clamp(26px,2.4vw,34px)/1.2 Georgia,serif;color:#f2e5c5;margin:0 0 7px;overflow-wrap:anywhere}
+.sw-research .gene-hybrid-title small{font-size:12px;line-height:1.6;letter-spacing:0;color:#bdc9b1}
+.sw-research .gene-hybrid-title>.sw-record-status{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;border:1px solid #647254;padding:5px 7px;font-size:10px;color:var(--sw-teal)}
+.sw-research .sw-dossier-copy{padding:18px 20px 0}
+.sw-research .sw-record-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:15px}
+.sw-research .sw-record-tags>span{font-size:10px;text-transform:uppercase;letter-spacing:.07em;padding:4px 7px;color:#d1d8c6;background:#1b231d;border:1px solid #536047}
+.sw-research .sw-base-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
+.sw-research .sw-base-stats>div{padding:11px 13px;background:#1b231d;border-left:2px solid #7b8b5e}
+.sw-research .sw-base-stats dt{color:var(--sw-muted);font-size:11px;line-height:1.6}
+.sw-research .sw-base-stats dd{font:400 24px/1.3 Georgia,serif;margin:4px 0 0;color:var(--sw-paper)}
+.sw-research .sw-signature{margin:20px 0;padding:15px;background:#1b2c25;border-top:1px solid #6b8970}
+.sw-research .sw-signature h4{display:flex;align-items:center;gap:9px;color:#ead8ad;font:400 22px/1.25 Georgia,serif;margin:9px 0}
+.sw-research .sw-signature svg{flex:none;color:var(--sw-teal)}
+.sw-research .sw-signature p{text-transform:capitalize;font-size:12px}
+.sw-research button.sw-view-art{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#222c22;border:1px solid #647054;color:#ddd8bd;font-size:12px;font-weight:500;min-width:150px;width:100%}
+.sw-research .sw-research-inspector{padding:0 16px 18px}
+.sw-research .sw-lineage{display:grid;gap:9px;margin:12px 0 18px}
+.sw-research .sw-parent{display:flex;align-items:center;gap:9px;padding:11px;background:#19231d;border-left:2px solid #8a9a6b;font-size:12px;line-height:1.5}
+.sw-research .sw-parent svg{flex:none;color:var(--sw-amber)}
+.sw-research .sw-unlock-status{padding:14px 0;border-block:1px solid var(--sw-line);display:grid;gap:5px;margin-bottom:18px}
+.sw-research .sw-unlock-status>span{display:flex;gap:6px;align-items:center;font-size:11px;color:var(--sw-muted)}
+.sw-research .sw-unlock-status strong{font:400 22px/1.3 Georgia,serif;color:var(--sw-paper)}
+.sw-research .sw-unlock-status small{font-size:11px;color:var(--sw-muted)}
+.sw-research .sw-dna-progress{margin-bottom:15px}
+.sw-research .sw-dna-progress>div{display:flex;justify-content:space-between;gap:8px;font-size:11px;line-height:1.5;margin-bottom:8px;color:var(--sw-muted)}
+.sw-research .sw-dna-progress strong{color:var(--sw-teal)}
+.sw-research .sw-dna-progress progress{display:block;width:100%;height:6px;border:0;border-radius:0;background:#121c16;accent-color:var(--sw-teal)}
+.sw-research .sw-dna-progress progress::-webkit-progress-bar{background:#121c16}
+.sw-research .sw-dna-progress progress::-webkit-progress-value{background:var(--sw-teal)}
+.sw-research .sw-dna-progress progress::-moz-progress-bar{background:var(--sw-teal)}
+.sw-research .sw-evolution-costs{display:grid;gap:7px;margin:0 0 16px}
+.sw-research .sw-evolution-costs>span{display:flex;gap:9px;align-items:center;padding:9px 10px;font-size:12px;border:1px solid #4f5744;background:#1b241c;border-radius:0;color:var(--sw-paper)}
+.sw-research .sw-evolution-costs>span>span{display:block;padding:0;border:0;border-radius:0;font-size:12px;line-height:1.5}
+.sw-research .sw-evolution-costs small{display:block;font-size:10px;color:var(--sw-muted);margin-top:3px}
+.sw-research .sw-evolution-costs svg{flex:none;color:var(--sw-amber)}
+.sw-research .sw-evolution-costs>.is-funded{border-left:2px solid var(--sw-teal)}
+.sw-research .sw-research-inspector>button{display:block;width:100%;padding:12px 9px;font-size:11px;line-height:1.5;white-space:normal;background:linear-gradient(#5c7442,#415d33);border:1px solid #87925a;border-bottom:3px solid #1a2c15;color:#f0e8c8}
+.sw-research .gene-hybrid .sw-spend-note{font-size:11px;line-height:1.7;margin:10px 0 18px;color:var(--sw-muted)}
+.sw-research .gene-sources{border-radius:0;background:#1a211d;border-color:#586448}
+.sw-research .gene-sources summary{font-size:12px;font-weight:500;min-height:44px;display:list-item;line-height:1.5}
+.sw-research .gene-source-body select{border-radius:0;min-height:40px;font:12px "Trebuchet MS",Arial,sans-serif;background:#172019}
+.sw-research .gene-source-body strong{font-size:11px}
+.sw-research .gene-source-body p{font-size:11px}
+.sw-research .gene-source-list{margin:0}
+.sw-research .gene-source-pages button{font-size:11px;min-height:40px;padding:7px}
+.sw-research .sw-empty-record{padding:30px;border:1px dashed var(--sw-line);color:var(--sw-muted)}
+.sw-research .muted-note{margin-top:24px;color:var(--sw-muted);font-size:12px;line-height:1.7}
+.sw-research .sw-artwork-dialog{width:min(860px,calc(100vw - 28px));max-width:none;max-height:calc(100dvh - 28px);margin:auto;padding:0;border:1px solid #7a805b;border-radius:0;background:#1a211d;color:var(--sw-bone);box-shadow:0 15px 90px #000b;overflow:auto}
+.sw-research .sw-artwork-dialog::backdrop{background:#06100de8;backdrop-filter:blur(5px)}
+.sw-research .sw-artwork-content{padding:20px}
+.sw-research .sw-artwork-content header{display:flex;justify-content:space-between;align-items:start;gap:14px;margin-bottom:15px}
+.sw-research .sw-artwork-content h2{font:400 30px/1.2 Georgia,serif;margin:5px 0 0;color:var(--sw-bone)}
+.sw-research .sw-artwork-content header button{flex:none;display:grid;place-items:center;min-width:44px;min-height:44px;background:#29372b;color:var(--sw-bone);border:1px solid #667054;border-radius:0}
+.sw-research .sw-artwork-stage{height:min(460px,55vh);position:relative;background:radial-gradient(ellipse,#43523b,#1c2b21 75%)}
+.sw-research .sw-artwork-stage>img,.sw-research .sw-artwork-stage>.pb-species-art{width:100%;height:100%;object-fit:contain;display:block}
+.sw-research .sw-artwork-content>p{margin:14px 0 0;color:var(--sw-muted);font-size:12px;line-height:1.7}
+/* The route selector and encounter keep their existing controls and behaviour. */
+.sw-expedition .hero h1,.sw-expedition .section-title h2,.sw-expedition .ew-biomes h2{font-family:Georgia,serif;font-weight:400}
+.sw-expedition .ew-route-grid{grid-template-columns:190px minmax(0,1fr);gap:18px}
+.sw-expedition .ew-trail .world-grid{grid-template-columns:minmax(0,1fr);gap:20px}
+.sw-expedition .ew-biomes{padding:15px;background:#272c26;border-radius:0;border-color:var(--sw-line)}
+.sw-expedition .ew-biomes input,.sw-expedition .ew-tier-context select{font-family:"Trebuchet MS",Arial,sans-serif;background:#172019;border-radius:0;border-color:#5b664d;color:var(--sw-bone)}
+.sw-expedition .ew-biomes button,.sw-expedition .ew-workspaces button{font-family:"Trebuchet MS",Arial,sans-serif;border-radius:0;background:#1b231d;border-color:#46513e;color:var(--sw-bone)}
+.sw-expedition .ew-biomes button[aria-pressed=true],.sw-expedition .ew-workspaces button[aria-pressed=true]{background:#384930;border-color:#b79b5b;box-shadow:inset 3px 0 var(--sw-amber)}
+.sw-expedition .ew-biomes button{padding:10px;font-size:12px}
+.sw-expedition .ew-biomes small{font-size:10px;line-height:1.6;color:var(--sw-muted)}
+.sw-expedition .ew-biomes a{color:var(--sw-amber)}
+.sw-expedition .sw-encounter-record{padding:0;overflow:hidden;min-width:0;border:1px solid #59634c;border-radius:0;background:var(--sw-panel);text-align:left;box-shadow:0 5px 0 #0c130e}
+.sw-expedition .sw-encounter-record>.panel-heading{padding:13px 18px;border-bottom:1px solid var(--sw-line);background:#1a211d;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:10px;line-height:1.6;color:var(--sw-paper)}
+.sw-expedition .sw-encounter-record>.panel-heading small{font-size:10px;color:var(--sw-teal)}
+.sw-expedition .sw-encounter-layout{display:grid;grid-template-columns:minmax(0,1fr) 255px;align-items:start}
+.sw-expedition .sw-encounter-stage{min-width:0;background:radial-gradient(ellipse at 50% 45%,#47513a,#1c3229 55%,#17271f);height:100%}
+.sw-expedition .sw-field-heading{padding:22px 22px 0}
+.sw-expedition .sw-field-heading h3{font:400 clamp(23px,2.3vw,32px)/1.22 Georgia,serif;letter-spacing:0;color:#e8dbbb;text-align:left;margin:10px 0 12px;overflow-wrap:anywhere}
+.sw-expedition .sw-field-heading .boss-label{justify-content:flex-start;margin:0;font-size:10px;letter-spacing:.04em;color:var(--sw-amber)}
+.sw-expedition .sw-encounter-record .encounter-art{height:330px;padding:16px 12px 6px;margin:0;background:none}
+.sw-expedition .sw-encounter-record .encounter-art .portrait{width:100%;height:100%;margin:0;background:none;border:0}
+.sw-expedition .sw-encounter-record .encounter-art .portrait>img{height:100%;width:100%;object-fit:contain;filter:drop-shadow(0 14px 12px #0711098c);margin:0}
+.sw-expedition .sw-encounter-record .encounter-art .portrait>.pb-species-art{height:100%;width:100%}
+.sw-expedition .sw-encounter-caption{padding:16px 20px;background:#14271dbf;border-top:1px solid #566348}
+.sw-expedition .sw-encounter-caption>small{display:block;font-size:9px;letter-spacing:.12em;color:var(--sw-muted);margin:0 0 7px}
+.sw-expedition .sw-encounter-caption .enemy-title{font:400 20px/1.4 Georgia,serif;display:flex;align-items:center;gap:10px;color:#e9dbb7;justify-content:flex-start;margin:0;overflow-wrap:anywhere}
+.sw-expedition .sw-encounter-caption .enemy-title svg{flex:none;color:var(--sw-amber)}
+.sw-expedition .sw-field-rewards{padding:20px;background:#1b281e;border-top:1px solid #46543f}
+.sw-expedition .sw-field-rewards .loot{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-start;margin:12px 0 0}
+.sw-expedition .sw-field-rewards .loot>span{font-size:12px;line-height:1.5;color:var(--sw-paper);display:flex;align-items:center;gap:5px}
+.sw-expedition .sw-field-rewards .loot svg{color:var(--sw-amber)}
+.sw-expedition .sw-field-rewards .first-clear-reward{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:7px;margin:16px 0 0;padding:13px 0 0;border:0;border-top:1px solid #4f5d45;background:none;color:var(--sw-teal);font-size:10px;line-height:1.6}
+.sw-expedition .sw-field-rewards .first-clear-reward b{font-weight:500;width:100%}
+.sw-expedition .sw-encounter-inspector{min-width:0;padding:0 16px 18px;background:linear-gradient(145deg,#30372b,#252c24);border-left:1px solid #4f5946}
+.sw-expedition .sw-encounter-inspector .meter-caption{margin:15px 0 8px;font-size:11px;color:var(--sw-muted)}
+.sw-expedition .sw-encounter-inspector .meter-caption b{color:var(--sw-amber)}
+.sw-expedition .sw-encounter-inspector .meter{margin:0 0 17px;height:5px;background:#121c16}
+.sw-expedition .sw-encounter-inspector .pb-encounter-mutation,.sw-expedition .sw-encounter-inspector .pb-encounter-mechanic{margin:15px 0;padding:12px;background:#1b2c25;border:0;border-top:1px solid #6b8970;border-radius:0;text-align:left}
+.sw-expedition .sw-encounter-inspector .pb-encounter-mutation strong,.sw-expedition .sw-encounter-inspector .pb-encounter-mechanic strong{font-size:11px;line-height:1.6;color:var(--sw-paper)}
+.sw-expedition .sw-encounter-inspector .pb-encounter-mutation span,.sw-expedition .sw-encounter-inspector .pb-encounter-mechanic span{font-size:12px;line-height:1.6;color:#c3d1bb}
+.sw-expedition .sw-encounter-inspector .pb-encounter-mutation small,.sw-expedition .sw-encounter-inspector .pb-encounter-mechanic small{font-size:10px;line-height:1.6;color:var(--sw-muted)}
+.sw-expedition .sw-field-pack{margin:20px 0;border-top:1px solid var(--sw-line);padding-top:16px}
+.sw-expedition .sw-field-pack h4{font:400 20px Georgia,serif;color:var(--sw-paper);margin:0 0 6px}
+.sw-expedition .sw-field-companion{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #48553e;min-width:0}
+.sw-expedition .sw-field-companion>.portrait{height:60px;width:65px;flex:0 0 65px;min-width:0;border:0;background:radial-gradient(ellipse,#3b4e33,#1a281e);margin:0;overflow:hidden}
+.sw-expedition .sw-field-companion .portrait>img{width:100%;height:100%;object-fit:contain}
+.sw-expedition .sw-field-companion>div:last-child{min-width:0}
+.sw-expedition .sw-field-companion strong{font-size:12px;line-height:1.6;color:#e9d9b6;display:block;overflow-wrap:anywhere}
+.sw-expedition .sw-field-companion small{font-size:10px;line-height:1.6;color:#bac7af;display:block;margin-top:3px}
+.sw-expedition .sw-encounter-inspector .practice-encounter-link{display:flex;justify-content:center;align-items:center;gap:7px;min-height:44px;white-space:normal;width:100%;padding:10px 8px;margin:16px 0 10px;background:#222c22;border:1px solid #647054;border-radius:0;color:#ddd8bd;font-size:10px;line-height:1.5}
+.sw-expedition .sw-encounter-inspector>.primary{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;width:100%;margin:0;padding:12px 8px;background:linear-gradient(#5c7442,#415d33);border:1px solid #87925a;border-bottom:3px solid #1a2c15;border-radius:0;color:#f0e8c8;font-size:11px;line-height:1.5;white-space:normal}
+.sw-expedition .sw-encounter-inspector button svg{flex:none}
+.sw-expedition .sw-encounter-record>.repeat-runs{margin:0;padding:18px 20px;background:#202b22;border-top:1px solid var(--sw-line)}
+.sw-expedition .sw-encounter-record>.pack-power{margin:0;padding:15px 20px;background:#17231b;border-top:1px solid var(--sw-line);justify-content:center;flex-wrap:wrap;color:var(--sw-paper);font-size:12px;line-height:1.6}
+@media(max-width:1250px){.sw-research .gene-hybrid.sw-blueprint-dossier{grid-template-columns:minmax(0,1fr)}.sw-research .sw-research-inspector{padding-inline:20px}.sw-research .sw-hybrid-stage .gene-portrait{height:330px}.sw-expedition .sw-encounter-layout{grid-template-columns:minmax(0,1fr)}.sw-expedition .sw-encounter-inspector{border-left:0;border-top:1px solid #4f5946}.sw-expedition .sw-field-pack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.sw-expedition .sw-field-pack h4{grid-column:1/-1}.sw-expedition .sw-field-companion{display:block;text-align:center;border:0;padding:0}.sw-expedition .sw-field-companion>.portrait{width:100%;height:75px;margin-bottom:6px}}
+@media(max-width:760px){.sw-research .page-title.sw-research-heading{display:block}.sw-research .sw-archive-mark{display:inline-flex;margin-top:14px}.sw-expedition .ew-route-grid{grid-template-columns:minmax(0,1fr)}.sw-expedition .sw-field-heading{padding:18px 16px 0}.sw-expedition .sw-encounter-record .encounter-art{height:280px}.sw-expedition .sw-encounter-caption{padding:14px 16px}.sw-expedition .sw-field-rewards{padding:16px}.sw-expedition .sw-encounter-caption .enemy-title{font-size:19px}.sw-research .sw-research-grid{grid-template-columns:155px minmax(0,1fr);gap:14px}.sw-research .sw-research-picker{padding-inline:9px}.sw-research .sw-hybrid-stage .gene-portrait{height:270px}.sw-research .sw-dossier-copy{padding-inline:16px}.sw-research .gene-hybrid-title{padding-inline:16px}}
+@media(max-width:620px){.sw-research .sw-research-grid{grid-template-columns:minmax(0,1fr)}.sw-research .sw-blueprint-list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:360px}.sw-research .sw-blueprint-thumb{height:82px}.sw-research .sw-blueprint-list>button{text-align:center}.sw-research .sw-research-picker{padding-inline:14px}.sw-research .gene-recovery{padding:14px;gap:12px}.sw-research .gene-recovery button{width:100%;white-space:normal}.sw-research .sw-hybrid-stage .gene-portrait{height:290px}.sw-research .sw-research-inspector{padding-inline:16px}.sw-research .sw-artwork-content{padding:15px}.sw-research .sw-artwork-content h2{font-size:26px}.sw-research .sw-artwork-stage{height:280px}.sw-expedition .sw-encounter-record>.panel-heading{padding:12px 14px}.sw-expedition .sw-field-pack{gap:8px}.sw-expedition .sw-field-companion strong{font-size:11px}}
+@media(max-width:390px){.sw-research .sw-hybrid-stage .gene-portrait{height:225px}.sw-research .gene-hybrid-title h3{font-size:27px}.sw-research .sw-artwork-stage{height:230px}.sw-expedition .sw-encounter-record .encounter-art{height:230px}.sw-expedition .sw-field-heading h3{font-size:24px}.sw-expedition .sw-field-companion>.portrait{height:62px}.sw-expedition .sw-field-companion small{font-size:9px}.sw-research .sw-blueprint-list strong{font-size:12px}}

@@ -5,7 +5,14 @@
 const CDN="./art/floot/";
 const LOCAL="./portraits/batch4/";
 const LOCAL5="./portraits/batch5/";
+const PAINTED="./art/stone-wild/";
+export const STONE_WILD_PORTRAITS=Object.freeze({
+ raptor:PAINTED+"raptor.webp",tri:PAINTED+"trike.webp",anky:PAINTED+"anky.webp",
+ "hybrid-apex-chimera":PAINTED+"veilstalker.webp","hybrid-abyss-splicer":PAINTED+"tidefang.webp",
+ "hybrid-ironjaw":PAINTED+"ironhide.webp","hybrid-twin-rex":PAINTED+"bicephalon.webp"
+});
 export const SPECIES_PORTRAITS=Object.freeze({
+ ...STONE_WILD_PORTRAITS,
  "ark-mammoth":"./art/ancients/pale-thunderer-v1.png",
  bary:CDN+"2b10b56b-bfbf-43b2-a9fc-d492daa03b41-portrait-baryonyx.png",
  "ark-amargasaurus":CDN+"2d1a5c08-49e6-4f3e-8112-a78a1c350550-portrait-amargasaurus.png",
@@ -43,6 +50,7 @@ export const SPECIES_PORTRAITS=Object.freeze({
 });
 /** Keep an explicit generation ledger so later batches do not duplicate art. */
 export const PORTRAIT_BATCHES=Object.freeze({
+ stoneWild:Object.freeze(Object.keys(STONE_WILD_PORTRAITS)),
  ancientHunts:Object.freeze(["ark-mammoth"]),
  example:Object.freeze(["bary"]),
  batch1:Object.freeze(["ark-amargasaurus","ark-brontosaurus","ark-carcharodontosaurus","ark-diplodocus","ark-megalosaurus","ark-microraptor","ark-yutyrannus","ark-titanosaur","ark-lystrosaurus","ark-dimetrodon"]),
@@ -55,7 +63,7 @@ export function applySpeciesPortraits(art){
  if(!art?.creature||typeof art.creature!=="object")throw new TypeError("Creature art catalogue is required.");
  let added=0;
  for(const [id,url] of Object.entries(SPECIES_PORTRAITS)){
-  if(!art.creature[id]){art.creature[id]=url;added++;}
+  if(art.creature[id]!==url&&(!art.creature[id]||STONE_WILD_PORTRAITS[id])){art.creature[id]=url;added++;}
  }
  return added;
 }

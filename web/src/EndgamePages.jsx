@@ -3,7 +3,7 @@ import {Dna,Shield,Heart,Zap,Swords,Flame,Crown,ChevronRight,Lock,CheckCircle2,C
 import {species,art,money,speciesForDino,EXPEDITION_TIERS} from "./game.js";
 import {MUTATIONS,MUTATION_LIMIT,mutationBonus} from './endgame.js';
 import {mutationEligibility} from './mutationActions.js';
-import {STAMINA_REGEN_MS} from "./progression.js";
+import {STAMINA_REGEN_MS} from "./progressionState.js";
 import SpeciesArtwork from "./SpeciesArtwork.jsx";
 import {creatureArtworkSources} from "./creatureArtwork.js";
 

@@ -1,4 +1,4 @@
-import {settleStamina} from './progression.js';
+import {settleStamina} from './progressionState.js';
 import {inventoryCapacity} from './facilityState.js';
 import {normalizeJourneyLimits} from './journeyAutomationState.js';
 const stop=(code,reason)=>({next:null,code,reason});

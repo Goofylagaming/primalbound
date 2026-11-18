@@ -4,7 +4,7 @@ import React,{useState} from 'react';
 import './expeditionWorkspace.css';
 import {art,biomes,encounters,species,EXPEDITION_TIERS,money,STAGES_PER_TIER,STAGES_PER_BIOME,expeditionAscension} from "./game.js";
 import {Map,Flame,Star,Lock,CheckCircle2,ChevronRight,Crown,Coins,Zap,Dna,Swords,Shield} from "lucide-react";
-import {STAMINA_REGEN_MS,SWEEP_COUNTS,todayKey} from "./progression.js";
+import {STAMINA_REGEN_MS,SWEEP_COUNTS,todayKey} from "./progressionState.js";
 import {REST_AMOUNT,brewReadyIn,BREW_HERBS,BREW_BONES,BREW_AMOUNT} from "./staminaRecovery.js";
 import Portrait from "./CreaturePortrait.jsx";
 import {EncounterSetLoot} from "./EncounterSetLoot.jsx";

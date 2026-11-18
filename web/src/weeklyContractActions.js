@@ -1,4 +1,4 @@
-import {weeklyView} from './weeklyContractState.js';
+import {weeklyView} from './weeklyContractView.js';
 const MAX_COUNT=1000000;
 const validTime=n=>Number.isSafeInteger(n)&&n>=0&&n<8000000000000000;
 /** Event batches are completion-timestamped so an old offline backlog cannot

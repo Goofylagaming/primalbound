@@ -4,6 +4,7 @@ import {readExploration} from './explorationState.js';
 import {discoveryAt,RELIC_HUNTS,SEASON_REWARDS,SEASON_DURATION,validateCalendar} from './explorationCatalog.js';
 import {sealDiscovery,same} from './discoveryReceipts.js';
 import {gameApiPath} from './gameLocation.js';
+import {reviewSeasonChallenge,applySeasonChallenge} from './seasonChallengeActions.js';
 const fail=reason=>({ok:false,reason});
 export async function loadExplorationCalendar({fetcher=globalThis.fetch,pathname=globalThis.location?.pathname||'/'}={}){
  const response=await fetcher(gameApiPath(pathname,'/api/exploration/calendar'),{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(10000)});
@@ -13,9 +14,14 @@ export async function loadExplorationCalendar({fetcher=globalThis.fetch,pathname
 export function reviewExploration(save,choice,calendar){
  try{
   const ledger=readExploration(save.operations?.exploration);
-  if(!choice||!['dispatch','enroll','relic','season'].includes(choice.kind))return fail('Choose a valid exploration action.');
+  if(!choice||!['dispatch','enroll','relic','season','challenge'].includes(choice.kind))return fail('Choose a valid exploration action.');
   if(save.operations?.active)return fail('Finish and extract your current operation first.');
   const kind=choice.kind;
+  if(kind==='challenge'){
+   const challenge=reviewSeasonChallenge(save,{cadence:choice.cadence,period:choice.period});
+   if(!challenge.ok)return challenge;
+   return {ok:true,review:{choice:{kind,...challenge.review.choice},ledger,details:{title:challenge.review.name,reward:{...challenge.review.reward},challenge}}};
+  }
   if(kind==='dispatch'||kind==='enroll'){
    if(!validateCalendar(calendar)||calendar.slot<ledger.seen)return fail('Refresh the server calendar before continuing.');
   }
@@ -51,6 +57,7 @@ export function applyExploration(save,planned,calendar){
  if(!latest.ok)return latest;
  if(!same(latest.review,planned.review))return fail('Exploration terms changed. Review them again.');
  const {choice,details}=latest.review,ledger=readExploration(save.operations?.exploration);
+ if(choice.kind==='challenge')return applySeasonChallenge(save,details.challenge);
  if(choice.kind==='dispatch'){
   const result=dispatchOperation(save,details.operation,calendar.now);if(!result.ok)return result;
   ledger.seen=Math.max(ledger.seen,calendar.slot);

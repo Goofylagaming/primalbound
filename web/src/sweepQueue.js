@@ -1,5 +1,6 @@
 import {biomes} from './game.js';
-import {repeatStage,creditDaily,SWEEP_COUNTS} from './progression.js';
+import {SWEEP_COUNTS} from './progressionState.js';
+import {repeatStage,creditDaily} from './progressionActions.js';
 import {awardGear,rollEncounterLoot} from './equipment.js';
 import {recordMastery} from './legacySystems.js';
 import {creditWeekly} from './weeklyContractActions.js';

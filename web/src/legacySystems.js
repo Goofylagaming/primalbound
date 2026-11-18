@@ -6,7 +6,7 @@ import {missionAwayIds,missionPartyConflict} from "./missionState.js";
  * Saved achievements are browser-local, not authoritative for multiplayer.
  */
 import {growthPercent} from "./growth.js";
-import {spendStamina,todayKey} from "./progression.js";
+import {spendStamina,todayKey} from "./progressionState.js";
 
 import {TALENT_BRANCHES,normalizeTalents} from "./talentState.js";
 export {TALENT_BRANCHES,normalizeTalents};

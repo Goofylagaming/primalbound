@@ -8,7 +8,7 @@ import {Bone,Leaf,Pickaxe,Hammer,ArrowRight,Lock,Clock3,Check,FlaskConical,Backp
 import {SKILLS,ACTIVITIES,SKILL_CAP,MASTERY,normalizeCampSkills,skillProgress,masteryProgress,gatheringPreview,xpForLevel} from './campSkills.js';
 import {RECIPES,normalizeWorkshop} from './craftingState.js';
 import {brewReadyIn,BREW_AMOUNT} from './staminaRecovery.js';
-import {settleStamina} from './progression.js';
+import {settleStamina} from './progressionState.js';
 import {formatWait} from './outpostView.js';
 import './campSkills.css';
 import './workbench.css';

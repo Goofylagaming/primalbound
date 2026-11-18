@@ -4,7 +4,7 @@ import {encounters as campaignEncounters} from "./game.js";
 import {dungeonOf,dungeonFloors} from "./dungeonCatalog.js";
 import {freshDungeons} from "./dungeonRunState.js";
 import {missionPartyConflict,missionAwayIds} from "./missionState.js";
-import {settleStamina,spendStamina} from "./progression.js";
+import {settleStamina,spendStamina} from "./progressionState.js";
 import {rollDungeonLoot,awardGear,inventoryCapacity,gearDefinition} from "./equipment.js";
 import {createBattle,packSynergies,formationSynergyFor} from "./combatV2.js";
 import {EXPEDITION_MILESTONES,REGULAR_ENCOUNTER} from "./encounterMilestones.js";

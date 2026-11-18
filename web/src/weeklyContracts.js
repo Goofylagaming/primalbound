@@ -1,8 +1,9 @@
 // Labels load with the contract screens; startup uses the same compact rules.
-import {weeklyView as stateView} from './weeklyContractState.js';
+import {weeklyView as stateView} from './weeklyContractView.js';
 import {claimWeekly as claim} from './weeklyContractActions.js';
 export {creditWeekly,creditGatheringContracts,claimAllWeekly} from './weeklyContractActions.js';
-export * from './weeklyContractState.js';
+export * from './weeklyContractCore.js';
+export {WEEKLY_RULES} from './weeklyContractRules.js';
 export const WEEKLY_CONTRACTS=[{"id":"trailblazer","name":"Trails of the Wild","key":"wins","target":20,"activity":"world","description":"Win 20 campaign encounters. Cleared-stage sweeps count.","reward":{"bones":2500,"essence":5}},{"id":"supply-line","name":"Stock the Outpost","key":"gather","target":120,"activity":"camp","description":"Collect 120 completed gathering cycles earned this week.","reward":{"bones":1200,"herbs":8}},{"id":"workshop","name":"Tools of Survival","key":"craft","target":8,"activity":"camp","description":"Collect 8 items from crafting orders completed this week.","reward":{"bones":1500,"stones":10}},{"id":"new-life","name":"A New Bloodline","key":"hatches","target":1,"activity":"hatchery","description":"Hatch one egg. Creating an egg alone does not count.","reward":{"bones":2000,"shards":5}},{"id":"survey","name":"The Weekly Survey","key":"survey","target":10,"activity":"world","description":"Win 10 encounters in your featured biome. Sweeps count.","reward":{"bones":2000,"essence":5}},{"id":"anomaly","name":"Anomaly Watch","key":"mutants","target":2,"minStage":1001,"activity":"equipment","description":"Defeat two mutated campaign guardians. Replays and sweeps count.","reward":{"bones":5000,"essence":8,"shards":10}}];
 const metadata=new Map(WEEKLY_CONTRACTS.map(c=>[c.id,c]));
 export function weeklyView(save,now){const v=stateView(save,now);return {...v,contracts:v.contracts.map(c=>({...metadata.get(c.id),...c}))};}

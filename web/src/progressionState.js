@@ -1,0 +1,52 @@
+/** Client-side progression for the browser prototype. The eventual multiplayer backend must revalidate rewards. */
+export const STAMINA_CAP=100;
+export const STAMINA_REGEN_MS=2*60*1000;
+export const AEST_OFFSET_MS=10*60*60*1000;
+export const SWEEP_COUNTS=[2,5,10];
+export const staminaFresh=(now=Date.now())=>({value:STAMINA_CAP,updatedAt:now});
+/** Save.stage is the next playable campaign level, so the highest completed
+ * level is one lower. Keep gates explicit to avoid unlocking rewards early.
+ */
+export function clearedCampaignStage(frontier){
+ return Number.isSafeInteger(frontier)&&frontier>=1?frontier-1:0;
+}
+export function hasClearedCampaignStage(frontier,required){
+ return Number.isSafeInteger(required)&&required>=1&&clearedCampaignStage(frontier)>=required;
+}
+export function settleStamina(state,now=Date.now()){
+ const raw=Math.max(0,Math.min(STAMINA_CAP,Number(state?.value??STAMINA_CAP)||0));
+ const stamp=Number.isFinite(Number(state?.updatedAt))?Math.min(now,Math.max(0,Number(state.updatedAt))):now;
+ if(raw===STAMINA_CAP)return {value:STAMINA_CAP,updatedAt:now};
+ const gained=Math.floor(Math.max(0,now-stamp)/STAMINA_REGEN_MS);
+ const value=Math.min(STAMINA_CAP,raw+gained);
+ return {value,updatedAt:value===STAMINA_CAP?now:stamp+gained*STAMINA_REGEN_MS};
+}
+export function staminaNextIn(state,now=Date.now()){
+ const s=settleStamina(state,now);return s.value===STAMINA_CAP?0:Math.max(0,STAMINA_REGEN_MS-(now-s.updatedAt));
+}
+export function spendStamina(state,amount,now=Date.now()){
+ const resolved=settleStamina(state,now);
+ if(!Number.isSafeInteger(amount)||amount<=0||amount>resolved.value)return null;
+ return {value:resolved.value-amount,updatedAt:resolved.value===STAMINA_CAP?now:resolved.updatedAt};
+}
+export function canAutoAdvance(wonGlobal,next,packPower,enabled){
+ return !!enabled&&!!next&&Number.isFinite(packPower)&&Number.isFinite(wonGlobal)&&
+ next.global===wonGlobal+1&&packPower>next.power;
+}
+/** Campaign autopilot only advances from a newly beaten frontier stage. */
+export function autoJourneyNext(wonGlobal,unlockedStage,next,packPower,enabled,mode="cautious"){
+ if(!enabled||wonGlobal!==unlockedStage||!next||next.global!==wonGlobal+1)return null;
+ return mode==="continuous"||canAutoAdvance(wonGlobal,next,packPower,true)?next.global:null;
+}
+/** Calendar day for the game clock: fixed AEST (UTC+10), with no daylight-saving shift. */
+export function todayKey(now=Date.now()){return new Date(now+AEST_OFFSET_MS).toISOString().slice(0,10);}
+export function newDaily(now=Date.now()){return {date:todayKey(now),battleWins:0,sweepRuns:0,claimed:[]};}
+export function dailyForNow(daily,now=Date.now()){
+ if(!daily||daily.date!==todayKey(now))return newDaily(now);
+ return {date:daily.date,battleWins:Math.max(0,Number(daily.battleWins)||0),sweepRuns:Math.max(0,Number(daily.sweepRuns)||0),claimed:Array.isArray(daily.claimed)?daily.claimed:[]};
+}
+export const DAILY_MISSIONS=[
+ {id:"victory",name:"Prehistoric Hunter",target:3,key:"battleWins",reward:{bones:250,essence:1},description:"Win 3 battles today"},
+ {id:"sweep",name:"Expedition Veteran",target:3,key:"sweepRuns",reward:{bones:400,essence:2},description:"Complete 3 stamina sweep runs"},
+ {id:"apex",name:"Apex Predator",target:8,key:"battleWins",reward:{bones:900,essence:3},description:"Win 8 battles today"}
+];

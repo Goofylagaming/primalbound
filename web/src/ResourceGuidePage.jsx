@@ -3,7 +3,7 @@ import {ArrowRight,Backpack,BookOpen,Coins,Dna,Flame,Leaf,Map,Mountain,Pickaxe,S
 import {money} from './game.js';
 import {RESOURCE_GUIDE,loginSummary} from './resourceGuide.js';
 import './resourceGuide.css';
-import {settleStamina} from './progression.js';
+import {settleStamina} from './progressionState.js';
 
 const ICONS={bones:Coins,essence:Zap,shards:Dna,herbs:Leaf,stones:Mountain,stamina:Flame};
 

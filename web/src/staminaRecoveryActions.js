@@ -1,4 +1,4 @@
-import {STAMINA_CAP,settleStamina,todayKey} from './progression.js';
+import {STAMINA_CAP,settleStamina,todayKey} from './progressionState.js';
 import {normalizeRecovery,REST_AMOUNT,BREW_AMOUNT,BREW_HERBS,BREW_BONES,BREW_COOLDOWN_MS} from './staminaRecovery.js';
 function addEnergy(save,amount,now){
  const stamina=settleStamina(save.stamina,now);

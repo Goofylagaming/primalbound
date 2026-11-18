@@ -1,0 +1,115 @@
+name: W82 exact-source season acceptance
+on:
+  push:
+    branches: ['feature/web-w82-season-challenges-20261118']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: w82-season-acceptance-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  season-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+      options: --ipc=host
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: pb_test
+          POSTGRES_PASSWORD: isolated-ci-only
+          POSTGRES_DB: primalbound_community_test
+        options: >-
+          --health-cmd "pg_isready -U pb_test -d primalbound_community_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        shell: bash
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact source and season compatibility
+        run: |
+          mkdir -p evidence
+          test "$(pwd -P)" = "$(realpath "$GITHUB_WORKSPACE")"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse --show-toplevel)" = "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > evidence/tested-commit.txt
+          git diff --check
+          cd server
+          npm ci --no-audit --no-fund
+          node --test tests/season*.test.mjs tests/exploration.test.mjs tests/account-core.test.mjs > ../evidence/w82-server-tests.log 2>&1 || { cat ../evidence/w82-server-tests.log; exit 1; }
+          cd ../web
+          npm ci --no-audit --no-fund
+          node --test tests/seasonChallenges*.test.mjs tests/exploration.test.mjs > ../evidence/w82-season-tests.log 2>&1 || { cat ../evidence/w82-season-tests.log; exit 1; }
+          node scripts/w82-season-acceptance.mjs --check-fixtures | tee ../evidence/w82-fixtures.log
+      - name: Build committed candidate and verify reviewed notes
+        run: |
+          cd web
+          npx vite build > ../evidence/w82-build.log 2>&1 || { tail -80 ../evidence/w82-build.log; exit 1; }
+          node scripts/bundle-budget.mjs | tee ../evidence/w82-bundle-budget.log
+          node scripts/release-info.mjs
+          cp update-notes.json ../evidence/reviewed-notes.json
+          cp dist/release-info.json ../evidence/release-info.json
+          sha256sum dist/build-manifest.json > ../evidence/manifest.sha256
+      - name: Isolated PostgreSQL transactions and real authenticated route mount
+        env:
+          COMMUNITY_TEST_DATABASE_URL: postgresql://pb_test:isolated-ci-only@postgres:5432/primalbound_community_test
+        run: |
+          cd server
+          node --test tests/community-postgres.integration.mjs > ../evidence/postgres-tests.log 2>&1 || { cat ../evidence/postgres-tests.log; exit 1; }
+          cat ../evidence/postgres-tests.log
+      - name: Install package matching pinned native browsers
+        run: npm install --prefix "$RUNNER_TEMP/w82-browser" playwright@1.56.1 --no-audit --no-fund
+      - name: Full application season flow on desktop and mobile
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/w82-browser/node_modules/playwright/index.mjs
+        run: |
+          cd web
+          node scripts/w82-season-acceptance.mjs | tee ../evidence/w82-browser.log
+      - name: Shared dungeon, treasury, vault and lodge UI
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/w82-browser/node_modules/playwright/index.mjs
+        run: |
+          cd web
+          node scripts/shared-dungeon-browser-acceptance.mjs | tee ../evidence/shared-dungeon-browser.log
+      - name: All retained W61-W80 browser cases
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/w82-browser/node_modules/playwright/index.mjs
+        run: |
+          cd web
+          node scripts/w76-w80-browser-acceptance.mjs | tee ../evidence/w76-w80-browser.log
+          node scripts/w73-w75-browser-acceptance.mjs | tee ../evidence/w73-w75-browser.log
+          node scripts/w71-browser-acceptance.mjs | tee ../evidence/w71-browser.log
+          node scripts/w72-browser-acceptance.mjs | tee ../evidence/w72-browser.log
+          node scripts/w61-browser-acceptance.mjs | tee ../evidence/w61-browser.log
+          node scripts/w61-2-browser-acceptance.mjs | tee ../evidence/w61-2-browser.log
+          node scripts/w62-browser-acceptance.mjs | tee ../evidence/w62-browser.log
+          node scripts/w64-browser-acceptance.mjs | tee ../evidence/w64-browser.log
+          node scripts/w65-browser-acceptance.mjs | tee ../evidence/w65-browser.log
+          node scripts/w66-w70-browser-acceptance.mjs | tee ../evidence/w66-w70-browser.log
+          node scripts/w66-completion-browser-acceptance.mjs | tee ../evidence/w66-completion-browser.log
+          node scripts/w70-compatibility-browser-acceptance.mjs | tee ../evidence/w70-compatibility-browser.log
+          git diff --exit-code
+      - name: Preserve private exact-source evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: w82-season-acceptance-${{ github.sha }}
+          path: evidence/
+          retention-days: 3
+          if-no-files-found: error
+# Read-only candidate gate. No source generation, stamping, commits, pushes or deployment.
+# W82 uses disposable guest saves and actual mounted server calendars; retained community
+# cases use isolated test accounts and local HTTPS. PostgreSQL is the CI-only service above.
+# No production databases, production secrets or external service writes are used here.

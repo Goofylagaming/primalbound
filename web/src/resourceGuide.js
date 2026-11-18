@@ -2,7 +2,7 @@ import {ACTIVITIES,MASTERY,OFFLINE_CAP_MS} from './campSkills.js';
 import {LOGIN_REWARDS} from './dailyLogin.js';
 import {BREW_BONES,BREW_HERBS,BREW_AMOUNT,REST_AMOUNT} from './staminaRecovery.js';
 import {PRIME_GROWTH,PRIME_ESSENCE_COST} from './growth.js';
-import {STAMINA_REGEN_MS,STAMINA_CAP} from './progression.js';
+import {STAMINA_REGEN_MS,STAMINA_CAP} from './progressionState.js';
 
 const ratesFor=skill=>ACTIVITIES.filter(activity=>activity.skill===skill).map(activity=>`${activity.amount} ${activity.resource==='bones'?'Bones':activity.resource==='herbs'?'Herbs':'Stone'} / ${activity.ms/60000} min${activity.level>1?` (Homestead skill ${activity.level}+)`:''}`).join(' · ');
 const offlineHours=OFFLINE_CAP_MS/3600000;

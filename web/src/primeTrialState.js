@@ -1,4 +1,4 @@
-import {weekStart} from "./weeklyContractState.js";
+import {weekStart} from "./weeklyContractCore.js";
 import {MAX_PRIME_GROWTH,PRIME_GROWTH_TIER_STEP} from "./growth.js";
 
 export const PRIME_TRIAL_REPEAT_REWARD_LIMIT=3;

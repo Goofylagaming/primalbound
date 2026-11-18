@@ -39,7 +39,7 @@ test('earned records remain permanent after companions or habitat assignments ch
 });
 for(const version of [20,23,29,30,31,32])test('format '+version+' upgrades preserve currency, items and old claims',()=>{
  const s=newSave(now);s.version=version;s.stage=11;s.journey={version:1,earned:['first-trail'],claimed:['first-trail'],pinned:null};const before=JSON.stringify(s),r=restore(s,now);
- assert.equal(r.version,SAVE_FORMAT_VERSION);assert.equal(SAVE_FORMAT_VERSION,33);assert.equal(JSON.stringify(s),before);assert.deepEqual(resources(r),resources(s));assert.deepEqual(r.inventory,s.inventory);assert.ok(r.journey.claimed.includes('first-trail'));assert.ok(!r.journey.claimed.some(id=>ids.includes(id)));
+ assert.equal(r.version,SAVE_FORMAT_VERSION);assert.equal(SAVE_FORMAT_VERSION,34);assert.equal(JSON.stringify(s),before);assert.deepEqual(resources(r),resources(s));assert.deepEqual(r.inventory,s.inventory);assert.ok(r.journey.claimed.includes('first-trail'));assert.ok(!r.journey.claimed.some(id=>ids.includes(id)));
 });
 test('new claims survive JSON, restore and real compact envelopes without replay',()=>{
  const r=claimJourney(rich(),ids);assert.equal(r.ok,true,r.reason);r.save.dinos.filter(d=>d.owned).forEach(d=>d.behaviour='bold');

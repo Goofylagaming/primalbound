@@ -15,11 +15,11 @@ The Web release branch and live Render static deployment were verified at `066d2
 | W71.1–W72.1 | PR #148 merged. Initial expedition itinerary and biome adaptation slices. | Broader route variety, mid-run branching and environmental mechanics remain; do not label the entire expanded scope complete. |
 | W73–W80 | PR #154 merged. Exploration/community integration, shared dungeons and clan lodge. | PR #151 is an older draft alternative, not the release path. PR #160 subsequently ported useful safety features into the live community system. |
 | W81 | PR #159 merged. Versioned Season Zero configuration and safe close-out. | Framework delivery does not schedule or launch a season. The last production release verification recorded it as unscheduled. |
-| W82 | Implemented on private candidate branch `feature/web-w82-season-challenges-20261118`. See [W82 guide and verification](W82-SEASON-CHALLENGES.md). | Full candidate verification and release gates must pass before merging or claiming it is live. |
+| W82 | Implemented and verified on private candidate branch `feature/web-w82-season-challenges-20261118`, PR #169. See [W82 guide and verification](W82-SEASON-CHALLENGES.md). | Candidate `7421c475` passed 1,762 Web tests, 226 server tests, 199 browser cases and 5 PostgreSQL tests. It is ready for review and remains undeployed. |
 | W83–W85 | Next seasonal work: authenticated controls, deterministic cosmetics/titles, then transparent catch-up. | Separate increments; no season dates or public launch are set by this plan. |
 | W86–W100 | Desktop/Steam access, cross-device and demo work; endgame; then performance, onboarding, persistence and conditional 1.0 readiness. | Planned, not implemented or scheduled by this status update. |
 
-The approved UI and hybrid-art preview is a separate design deliverable. This W82 candidate extends the current game interface; it does not mark that broader visual redesign as shipped.
+The approved **Stone & Wild** design is now being integrated into actual game screens on `feature/web-stone-wild-ui-20261118`, stacked on the verified W82 candidate. This first pass covers the shared theme/navigation, Sanctuary gallery and individual dossiers, DNA Lab, seven approved portraits and selected encounter artwork. See [implementation scope and acceptance](STONE-WILD-UI.md). Broader screen-by-screen redesign remains ongoing; neither this UI candidate nor W82 is live merely because its source is ready for review.
 
 ## Milestone scope
 

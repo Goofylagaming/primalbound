@@ -19,7 +19,7 @@ The Web release branch and both live Render game services were verified at `22fc
 | W83–W85 | Next seasonal work: authenticated controls, deterministic cosmetics/titles, then transparent catch-up. | Separate increments; no season dates or public launch are set by this plan. |
 | W86–W100 | Desktop/Steam access, cross-device and demo work; endgame; then performance, onboarding, persistence and conditional 1.0 readiness. | Planned, not implemented or scheduled by this status update. |
 
-The approved **Stone & Wild** design is implemented in actual game screens. PR #170 merged into the private W82 branch at `4343808a`, whose source tree exactly matches verified candidate `d8103857`; it did not reach the live release branch. The UI is now being prepared for that promotion with UI-only notes and the matching public guide. This first pass covers the shared theme/navigation, Sanctuary gallery and individual dossiers, DNA Lab, seven approved portraits and selected encounter artwork. See [implementation scope and acceptance](STONE-WILD-UI.md). Broader screen-by-screen redesign remains ongoing; a merged private branch does not itself make the UI live.
+The approved **Stone & Wild** design is live through PRs #171 and #172 at `bf4603ded2eb09a3733cdaf84dd1f0ebfd3cfc7e`. The first pass covers the shared theme/navigation, Sanctuary gallery and individual dossiers, DNA Lab, seven approved portraits and selected encounter artwork. The W82.2 batch continues with Operations, Armoury, Journey milestones/settings and Sanctuary habitats; see [fieldwork UI scope and gates](STONE-WILD-FIELDWORK-UI.md). These interface passes do not advance the numbered seasonal roadmap or launch a season. Further activity layouts and artwork remain ongoing.
 
 ## Milestone scope
 

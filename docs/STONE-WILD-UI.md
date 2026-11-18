@@ -1,6 +1,6 @@
 # Stone & Wild — first game integration
 
-This first integration brings the approved painted field-journal interface into Primalbound Web. W82 Season Challenges shipped separately on 18 November 2026 at `22fca6ae6ae9a8a9755440d2c7949ad4ae209e1c`. PR #170 was merged into the private W82 branch, so a separate promotion to the Web release branch is required to make this UI visible. This promotion uses UI-only release notes; the manifest stamp binds those notes to the verified assets.
+This first integration brings the approved painted field-journal interface into Primalbound Web. W82 Season Challenges shipped separately on 18 November 2026 at `22fca6ae6ae9a8a9755440d2c7949ad4ae209e1c`. The UI initially landed on a private branch through PR #170; PR #171 promoted it to the actual Web release branch. PR #172 aligned production verification with the new interface. Both game services and all four public game addresses were verified at `bf4603ded2eb09a3733cdaf84dd1f0ebfd3cfc7e`, with one five-bullet UI announcement saved by the normal HerbyBot publisher. W82 and this UI have separate notes. The next pass is documented in [W82.2 fieldwork, gear and habitats](STONE-WILD-FIELDWORK-UI.md).
 
 ## Included in this pass
 
@@ -42,4 +42,4 @@ The retained W61–W82/community acceptance workflow also runs against this exac
 
 ## Remaining design work
 
-This is the first integration pass. The other activities inherit shared styling and the new navigation but retain their existing page structure. Later passes can apply the same visual direction to Operations, Journey, equipment, habitats and the remaining activities without replacing working gameplay. Additional species and hybrid paintings remain separate asset work. Production release follows the normal verified batch, matching guide, coordinated server rollout and availability/announcement checks in `AGENTS.md`.
+This is the first integration pass. The other activities inherit shared styling and the new navigation but retain their existing page structure. The W82.2 batch applies this direction to Operations, Journey milestones/settings, equipment and habitats; see [second-pass scope](STONE-WILD-FIELDWORK-UI.md). Other activity layouts and additional artwork remain future work. Additional species and hybrid paintings remain separate asset work. Production release follows the normal verified batch, matching guide, coordinated server rollout and availability/announcement checks in `AGENTS.md`.

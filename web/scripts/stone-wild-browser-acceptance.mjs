@@ -8,7 +8,10 @@ import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {setTimeout as delay} from 'node:timers/promises';
 import {pathToFileURL} from 'node:url';
-import {newSave,restore,encounters,species,art,money} from '../src/game.js';
+import {newSave,restore,encounters,biomes,species,art,money} from '../src/game.js';
+import {operationReview,dispatchOperation,startOperationNode,resolveOperationNode,extractOperation} from '../src/expeditionOperations.js';
+import {gearUpgradeCost} from '../src/equipment.js';
+import {journeyView} from '../src/journey.js';
 import {HYBRID_SPECIES,hybridCost} from '../src/genetics.js';
 import {forgeHybrid} from '../src/geneticsTransactions.js';
 import {MUTANT_BOSSES} from '../src/mutantBosses.js';
@@ -88,6 +91,7 @@ function checkFixtures(){
  assert.ok(twins.every(d=>d.speciesId==='raptor'&&d.owned));
  assert.equal(sanctuaryView(restored).items.length,24);assert.equal(sanctuaryView(restored,{page:2}).items.length,24);
  assert.equal(sanctuaryView(restored,{query:'Moss Twin'}).items.length,2);
+ checkFieldworkFixtures();
  const encounter=encounters[restore(encounterSave()).stage-1];
  assert.equal(encounter.mutation.id,'apex-chimera');assert.ok(encounter.mutation.parts.length);
  console.log('PASS Stone & Wild fixtures: seven exact assets, six real evolution transactions, stable offspring IDs, 24-card pages and mutant encounter');
@@ -359,6 +363,254 @@ async function encounterCase({page,observed},label,viewport,server){
  await screenshot(page,label,'mutant-battle',viewport,{clearFocus:false});
 }
 
+
+function checkFieldworkFixtures(){
+ const planning=restore(fieldworkSave());
+ assert.deepEqual(planning.active,['raptor']);
+ for(const status of ['ready','interrupted']){
+  const save=restore(heldOperationSave(status)),active=save.operations.active;
+  assert.equal(active.status,status);assert.ok(active.cargo.length>0);
+  assert.deepEqual(active.snapshot.party.map(dino=>dino.id),twinIds);
+  const result=extractOperation(save,active.id);assert.equal(result.ok,true,result.reason);
+  assert.equal(result.save.bones-save.bones,active.cargo.reduce((total,item)=>total+item.bones,0));
+  assert.equal(extractOperation(result.save,active.id).ok,false);
+ }
+ const gear=restore(equipmentSave());assert.equal(gear.inventory.items.filter(item=>item.uid.startsWith('ui2-gear-')).length,27);
+ assert.equal(gear.inventory.equipped[twinIds[1]],undefined);
+ const habitat=restore(habitatSave());assert.deepEqual(habitat.active,['rex']);
+ assert.equal(habitat.sanctuaryHabitats,undefined);assert.equal(journeyView(planning).goals.find(goal=>goal.id==='first-trail').reward.bones,150);
+ console.log('PASS Fieldwork UI fixtures: authentic frozen ready/interrupted cargo, distinct crew, 27 spare items, available family and one-time milestones');
+}
+function fieldworkSave(){
+ const save=sanctuarySave();save.stage=151;save.active=['raptor'];save.formation=['raptor'];
+ save.idle={...save.idle,herbs:100,stones:100};return save;
+}
+function heldOperationSave(status='ready'){
+ let save=restore(fieldworkSave());const now=Date.now();
+ const review=operationReview(save,{typeId:'survey',biomeId:biomes[0].id,modifierId:'none',supply:'ration',crew:[...twinIds]},{biomes,encounters,now});
+ assert.equal(review.ok,true,review.reason);
+ const dispatched=dispatchOperation(save,review,now);assert.equal(dispatched.ok,true,dispatched.reason);save=dispatched.save;
+ const count=status==='ready'?save.operations.active.nodes.length:2;
+ for(let i=0;i<count;i++){
+  const started=startOperationNode(save,save.operations.active.id);assert.equal(started.ok,true,started.reason);
+  const resolved=resolveOperationNode(started.save,save.operations.active.id,status==='ready'||i===0);
+  assert.equal(resolved.ok,true,resolved.reason);save=resolved.save;
+ }
+ assert.equal(save.operations.active.status,status);return save;
+}
+function equipmentSave(){
+ const save=fieldworkSave();
+ for(let i=0;i<27;i++)save.inventory.items.push({uid:'ui2-gear-'+String(i).padStart(2,'0'),baseId:'bone-claws',level:1,obtainedAt:Date.now()+i});
+ return save;
+}
+function habitatSave(){
+ const save=sanctuarySave();save.active=['rex'];save.formation=['rex'];return save;
+}
+async function savedValue(page,path,value){
+ await page.waitForFunction(({key,path,value})=>{
+  const save=JSON.parse(localStorage.getItem(key));
+  return JSON.stringify(path.split('.').reduce((current,key)=>current?.[key],save))===JSON.stringify(value);
+ },{key:SAVE_KEY,path,value});
+}
+async function operationSection(page,id){
+ const select=page.getByRole('combobox',{name:'Operations section',exact:true});
+ if(await select.isVisible())await select.selectOption(id);
+ else {
+  const labels={discoveries:'Discoveries & Relics',outlooks:'Regional Outlooks',ancients:'Ancient Hunts',operations:'Operations',challenges:'Challenge Board',archive:'Fossil Archive',research:'Outpost Research',history:'Field log'};
+  await page.getByRole('navigation',{name:'Operations records',exact:true}).getByRole('button',{name:labels[id],exact:true}).click();
+ }
+}
+async function operationsPlanningCase({page,observed},label,viewport,server){
+ await navigate(page,'operations');const before=await read(page);
+ const crew=page.getByLabel('Operation crew browser',{exact:true});
+ assert.equal(await crew.locator('button').count(),24);
+ const originalIds=await crew.locator('button').evaluateAll(nodes=>nodes.map(node=>node.dataset.companionId));
+ await page.getByRole('button',{name:'Next crew page',exact:true}).click();
+ const nextIds=await crew.locator('button').evaluateAll(nodes=>nodes.map(node=>node.dataset.companionId));
+ assert.equal(nextIds.some(id=>originalIds.includes(id)),false);
+ await page.getByRole('textbox',{name:'Search operation crew',exact:true}).fill('raptor');
+ await crew.locator('[data-companion-id="raptor"]').click();
+ await page.getByRole('textbox',{name:'Search operation crew',exact:true}).fill('Moss Twin');
+ await page.waitForFunction(()=>document.querySelectorAll('.crew-cards button').length===2);
+ for(const id of twinIds)await crew.locator('[data-companion-id="'+id+'"]').click();
+ await page.getByRole('combobox',{name:/^Field supplies/}).selectOption('ration');
+ await decodedArtwork(crew.locator('[data-companion-id="'+twinIds[1]+'"] .portrait'),['./art/stone-wild/raptor.webp'],server,observed);
+ assert.deepEqual(protect(await read(page)),protect(before),'Planning must not spend or change companions');
+ assert.equal((await read(page)).idle.herbs,before.idle.herbs);
+ await layout(page,viewport,[page.locator('.sw-dispatch-terms')]);
+ await screenshot(page,label,'operation-planning',viewport,{target:page.locator('.sw-dispatch-terms')});
+ await page.getByRole('button',{name:'DISPATCH CREW',exact:true}).click();
+ await page.getByRole('heading',{name:'Field team deployed',exact:true}).waitFor();
+ await savedValue(page,'operations.active.crew',twinIds);
+ const deployed=await read(page);
+ assert.equal(deployed.idle.herbs,before.idle.herbs-2);assert.equal(deployed.idle.stones,before.idle.stones);
+ assert.deepEqual(protect(deployed),protect(before));
+ assert.equal(deployed.operations.active.cargo.length,0);assert.equal(deployed.operations.active.nodes.length,3);
+ assert.deepEqual(deployed.operations.active.snapshot.party.map(d=>d.id),twinIds);
+ assert.equal(await page.getByLabel('Deployed crew at dispatch',{exact:true}).locator('.sw-crew-portrait').count(),2);
+ await operationSection(page,'history');
+ await page.getByRole('button',{name:'Return to active operation',exact:true}).click();
+ await page.getByRole('button',{name:'RETREAT · NO CARGO',exact:true}).waitFor();
+ await page.reload({waitUntil:'domcontentloaded'});await navigate(page,'operations');
+ assert.deepEqual((await read(page)).operations.active.snapshot,deployed.operations.active.snapshot,'Frozen crew survives reload');
+ await page.getByRole('button',{name:'RETREAT · NO CARGO',exact:true}).click();
+ await savedValue(page,'operations.active',null);
+ const ended=await read(page);
+ assert.equal(ended.operations.history.length,1);assert.equal(ended.operations.history[0].bones,0);
+ assert.equal(ended.idle.herbs,before.idle.herbs-2,'Retreat does not refund spent supplies');assert.equal(ended.bones,before.bones);
+}
+async function operationsCargoCase({page},label,viewport,status){
+ await navigate(page,'operations');const before=await read(page),active=before.operations.active;
+ assert.equal(active.status,status);const cargo=active.cargo.reduce((total,item)=>total+item.bones,0);
+ const expected=extractOperation(before,active.id);assert.equal(expected.ok,true,expected.reason);
+ await page.getByRole('heading',{name:status==='ready'?'Route complete':'Operation interrupted',exact:true}).waitFor();
+ assert.match(await page.locator('.sw-field-status').innerText(),new RegExp(money(cargo)+' Bones held'));
+ await layout(page,viewport,[page.locator('.op-active')]);
+ await screenshot(page,label,'operation-'+status,viewport,{target:page.locator('.op-active')});
+ assert.equal((await read(page)).bones,before.bones,'Opening held cargo must not award it');
+ await page.getByRole('button',{name:'EXTRACT CARGO',exact:true}).click();await savedValue(page,'operations.active',null);
+ const after=await read(page);
+ assert.equal(after.bones,before.bones+cargo);assert.deepEqual(after.researchArchive,expected.save.researchArchive);
+ assert.equal(after.operations.history.length,before.operations.history.length+1);
+ assert.equal(after.operations.history.at(-1).cleared,active.cleared);
+ assert.deepEqual(after.inventory,before.inventory);assert.deepEqual(after.dinos,before.dinos);
+ await page.reload({waitUntil:'domcontentloaded'});await navigate(page,'operations');
+ assert.equal((await read(page)).bones,after.bones);assert.equal(await page.getByRole('button',{name:'EXTRACT CARGO',exact:true}).count(),0);
+}
+async function equipmentBenchCase({page,observed},label,viewport,server){
+ await navigate(page,'equipment');const before=await read(page);
+ const search=page.getByRole('textbox',{name:'Search other dinosaurs',exact:true});await search.fill('Moss Twin');
+ const reserves=page.locator('.gear-reserve-list');assert.equal(await reserves.getByRole('button').count(),2);
+ await reserves.locator('[data-companion-id="'+twinIds[1]+'"]').click();
+ const dossier=page.getByRole('region',{name:'Selected companion equipment',exact:true});
+ assert.equal(await dossier.getAttribute('data-companion-id'),twinIds[1]);assert.match(await dossier.innerText(),new RegExp(twinIds[1]));
+ await decodedArtwork(dossier.locator('.gear-dino-portrait'),['./art/stone-wild/raptor.webp'],server,observed);
+ await page.getByRole('textbox',{name:'Search equipment',exact:true}).fill('Bone Claws');
+ const browser=page.getByLabel('Equipment browser',{exact:true});
+ assert.equal(await browser.locator('button').count(),24);
+ const first=await browser.locator('button').evaluateAll(nodes=>nodes.map(node=>node.dataset.itemUid));
+ await page.getByRole('navigation',{name:'Equipment pages',exact:true}).getByRole('button',{name:'Next',exact:true}).click();
+ assert.equal(await browser.locator('button').count(),3);
+ assert.equal((await browser.locator('button').evaluateAll(nodes=>nodes.map(node=>node.dataset.itemUid))).some(id=>first.includes(id)),false);
+ await page.getByRole('navigation',{name:'Equipment pages',exact:true}).getByRole('button',{name:'Previous',exact:true}).click();
+ await browser.locator('[data-item-uid="ui2-gear-00"]').click();
+ const detail=page.getByRole('region',{name:'Selected equipment item',exact:true});
+ await layout(page,viewport,[detail,dossier]);await screenshot(page,label,'armoury-bench',viewport,{target:dossier});
+ assert.deepEqual(protect(await read(page)),protect(before),'Reading the bench must not equip or pay');
+ await detail.getByRole('button',{name:'Lock Bone Claws',exact:true}).click();
+ await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).inventory.items.find(i=>i.uid==='ui2-gear-00').locked===true,SAVE_KEY);
+ await detail.getByRole('button',{name:'EQUIP',exact:true}).click();
+ await savedValue(page,'inventory.equipped.'+twinIds[1]+'.fang','ui2-gear-00');
+ let after=await read(page);assert.equal(after.inventory.equipped[twinIds[0]]?.fang,undefined);
+ assert.deepEqual(after.active,before.active);assert.deepEqual(after.formation,before.formation);
+ const cost=gearUpgradeCost(1);await detail.getByRole('button',{name:'UPGRADE',exact:true}).click();
+ await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).inventory.items.find(i=>i.uid==='ui2-gear-00').level===2,SAVE_KEY);
+ after=await read(page);assert.equal(after.bones,before.bones-cost.bones);assert.equal(after.idle.stones,before.idle.stones-cost.stones);
+ assert.equal(after.inventory.items.find(i=>i.uid==='ui2-gear-00').locked,true);
+ assert.equal(await detail.getByRole('button',{name:'BREAK DOWN',exact:true}).isEnabled(),false);
+ await page.locator('.gear-equipped-slot').filter({hasText:'Bone Claws'}).getByRole('button',{name:'REMOVE',exact:true}).click();
+ await savedValue(page,'inventory.equipped.'+twinIds[1]+'.fang',undefined);
+ assert.equal(await detail.getByRole('button',{name:'BREAK DOWN',exact:true}).isEnabled(),false,'Unequipped protected gear remains safe');
+ await page.reload({waitUntil:'domcontentloaded'});await navigate(page,'equipment');
+ const persisted=await read(page);assert.equal(persisted.inventory.items.find(i=>i.uid==='ui2-gear-00').level,2);
+ assert.equal(persisted.inventory.items.find(i=>i.uid==='ui2-gear-00').locked,true);assert.deepEqual(persisted.dinos,before.dinos);
+}
+async function openMilestones(page){
+ await navigate(page,'journal');
+ const select=page.getByRole('combobox',{name:'Journal section',exact:true});
+ if(await select.isVisible())await select.selectOption('milestones');
+ else await page.getByRole('navigation',{name:'Expedition Journal sections',exact:true}).getByRole('button',{name:/^Journey milestones/}).click();
+ await page.locator('.sw-journey').waitFor();
+}
+async function journeyMilestonesCase({page},label,viewport){
+ await openMilestones(page);const before=await read(page);
+ await page.getByRole('textbox',{name:'Search journey milestones',exact:true}).fill('First Trail');
+ const goal=page.locator('[data-goal-id="first-trail"]');await goal.waitFor();
+ await goal.getByRole('button',{name:'Pin First Trail',exact:true}).click();await savedValue(page,'journey.pinned','first-trail');
+ await page.getByRole('button',{name:'Show this milestone',exact:true}).click();
+ assert.equal(await page.locator('.jj-goal').count(),1);
+ assert.equal(await goal.evaluate(element=>element===document.activeElement),true,'Showing a milestone focuses its revealed card');
+ assert.deepEqual(protect(await read(page)),protect(before));
+ await layout(page,viewport,[page.locator('.sw-journey')]);await screenshot(page,label,'journey-milestones',viewport,{target:page.locator('.sw-journey')});
+ await goal.getByRole('button',{name:'Claim First Trail',exact:true}).click();
+ await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).journey.claimed.includes('first-trail'),SAVE_KEY);
+ assert.equal((await read(page)).bones,before.bones+150);assert.equal((await read(page)).journey.pinned,null);
+ assert.equal(await goal.getByRole('button',{name:'Claim First Trail',exact:true}).isEnabled(),false);
+ await page.getByRole('button',{name:'Clear milestone filters',exact:true}).click();
+ const waiting=await read(page),reward=journeyView(waiting).reward;assert.ok(journeyView(waiting).ready.length>0);
+ await page.getByRole('button',{name:'Claim ready journey rewards',exact:true}).click();
+ await page.waitForFunction(key=>{
+  const save=JSON.parse(localStorage.getItem(key));return save.journey.earned.every(id=>save.journey.claimed.includes(id));
+ },SAVE_KEY);
+ const claimed=await read(page);
+ for(const key of ['bones','essence','shards'])assert.equal(claimed[key],waiting[key]+reward[key]);
+ assert.equal(new Set(claimed.journey.claimed).size,claimed.journey.claimed.length);
+ assert.deepEqual(claimed.dinos,before.dinos);assert.deepEqual(claimed.inventory,before.inventory);
+ await page.reload({waitUntil:'domcontentloaded'});await openMilestones(page);
+ assert.equal(await page.getByRole('button',{name:'Claim ready journey rewards',exact:true}).isEnabled(),false);
+ assert.equal((await read(page)).bones,claimed.bones);
+}
+async function journeyRulesCase({page},label,viewport){
+ await navigate(page,'world');await page.getByRole('button',{name:'Journey settings',exact:true}).click();
+ const panel=page.getByRole('region',{name:'Auto Journey profiles and rules',exact:true});await panel.waitFor();
+ const before=await read(page);
+ await panel.getByRole('combobox',{name:'Journey profile',exact:true}).selectOption('safe');
+ assert.deepEqual(protect(await read(page)),protect(before));assert.equal((await read(page)).journeyPowerMargin,before.journeyPowerMargin);
+ await panel.getByRole('button',{name:'Apply Journey profile',exact:true}).click();await savedValue(page,'journeyPowerMargin',25);
+ assert.equal((await read(page)).autoAdvance,false);assert.equal((await read(page)).journeyRunLimit,10);
+ await panel.getByRole('button',{name:'Save Journey loadout',exact:true}).click();
+ await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).journeyLoadout?.members?.length===1,SAVE_KEY);
+ assert.match(await panel.getByRole('region',{name:'Saved Journey setup',exact:true}).innerText(),/1 companion in your saved formation/);
+ await layout(page,viewport,[panel]);await screenshot(page,label,'journey-rules',viewport,{target:panel});
+ await panel.getByRole('checkbox',{name:'Enable Auto Advance',exact:true}).check();
+ await panel.getByRole('button',{name:'Prepare offline Journey',exact:true}).click();
+ await page.waitForFunction(key=>Boolean(JSON.parse(localStorage.getItem(key)).offlineJourney),SAVE_KEY);
+ assert.equal(await panel.getByRole('button',{name:'Apply Journey profile',exact:true}).isEnabled(),false);
+ assert.equal(await panel.getByLabel('Maximum fights per Journey',{exact:true}).isEnabled(),false);
+ assert.equal(await panel.getByRole('button',{name:'Apply Journey loadout',exact:true}).isEnabled(),false);
+ assert.equal(await panel.getByRole('button',{name:'Resolve offline fights',exact:true}).isEnabled(),false);
+ assert.match(await panel.locator('.sw-journey-offline-allowance').innerText(),/0\s*\/\s*20/);
+ await panel.getByRole('button',{name:'Cancel offline Journey',exact:true}).click();await savedValue(page,'offlineJourney',undefined);
+ assert.equal(await panel.getByRole('button',{name:'Apply Journey profile',exact:true}).isEnabled(),true);
+ assert.deepEqual(protect(await read(page)),protect(before),'Profiles and prepare/cancel do not run battles or spend resources');
+}
+async function habitatsCase({page,observed},label,viewport,server){
+ await navigate(page,'roster');
+ await page.getByRole('navigation',{name:'Sanctuary workspaces',exact:true}).getByRole('button',{name:'Habitats',exact:true}).click();
+ const panel=page.getByRole('region',{name:'Sanctuary Habitats',exact:true});await panel.waitFor();
+ const before=await read(page),residents=panel.locator('[data-habitat-resident-id]');
+ assert.equal(await residents.count(),24);
+ const first=await residents.evaluateAll(nodes=>nodes.map(node=>node.dataset.habitatResidentId));
+ await panel.getByRole('button',{name:'Next residents',exact:true}).click();
+ assert.equal((await residents.evaluateAll(nodes=>nodes.map(node=>node.dataset.habitatResidentId))).some(id=>first.includes(id)),false);
+ await panel.getByRole('textbox',{name:'Search habitat residents',exact:true}).fill('Moss Twin');
+ assert.equal(await residents.count(),2);
+ const second=panel.locator('[data-habitat-resident-id="'+twinIds[1]+'"]');
+ await decodedArtwork(second.locator('.portrait'),['./art/stone-wild/raptor.webp'],server,observed);
+ await second.getByRole('combobox').selectOption('Wetlands');await savedValue(page,'sanctuaryHabitats.'+twinIds[1],'Wetlands');
+ assert.equal((await read(page)).sanctuaryHabitats?.[twinIds[0]],undefined);
+ await panel.getByText('Habitat updated for Moss Twin.',{exact:true}).waitFor();
+ assert.equal(await panel.getByLabel('Habitat residents',{exact:true}).evaluate(element=>element===document.activeElement),true,'Moving a resident restores focus to the remaining list');
+ for(const id of [twinIds[0],'raptor']){
+  await panel.getByRole('navigation',{name:'Habitat groups',exact:true}).getByRole('button',{name:/^Unassigned ·/}).click();
+  await panel.getByRole('textbox',{name:'Search habitat residents',exact:true}).fill(id);
+  await panel.locator('[data-habitat-resident-id="'+id+'"]').getByRole('combobox').selectOption('Wetlands');
+  await savedValue(page,'sanctuaryHabitats.'+id,'Wetlands');
+ }
+ await panel.getByRole('navigation',{name:'Habitat groups',exact:true}).getByRole('button',{name:/^Wetlands ·/}).click();
+ assert.equal(await residents.count(),3);assert.equal(await panel.getByRole('region',{name:'Family group',exact:true}).count(),1);
+ assert.equal(await panel.locator('.habitat-decoration').getAttribute('data-unlocked'),'true');
+ await layout(page,viewport,[panel]);await screenshot(page,label,'habitat-family',viewport,{target:panel.locator('.sw-habitat-location')});
+ await panel.locator('[data-habitat-resident-id="'+twinIds[1]+'"]').getByRole('combobox').selectOption('Forest');
+ await savedValue(page,'sanctuaryHabitats.'+twinIds[1],'Forest');
+ assert.equal(await panel.locator('.habitat-decoration').getAttribute('data-unlocked'),'true','Decoration survives a resident leaving');
+ const after=await read(page);assert.deepEqual(protect(after),protect(before));assert.deepEqual(after.habitatDecorations,['Wetlands']);
+ await page.reload({waitUntil:'domcontentloaded'});await navigate(page,'roster');
+ await page.getByRole('navigation',{name:'Sanctuary workspaces',exact:true}).getByRole('button',{name:'Habitats',exact:true}).click();
+ const persisted=await read(page);assert.equal(persisted.sanctuaryHabitats[twinIds[1]],'Forest');assert.equal(persisted.sanctuaryHabitats[twinIds[0]],'Wetlands');
+ assert.deepEqual(persisted.habitatDecorations,['Wetlands']);
+}
+
 async function main(){
  checkFixtures();fs.mkdirSync(out,{recursive:true});
  assert.ok(process.env.PLAYWRIGHT_MODULE,'PLAYWRIGHT_MODULE must point to the pinned native Playwright package');
@@ -373,6 +625,12 @@ async function main(){
    const browser=await engine.launch();
    try{
     await runCase(browser,label,viewport,'navigation-all-23',server,baseSave(),context=>navigationCase(context,label,viewport));
+    await runCase(browser,label,viewport,'operation-plan-dispatch-retreat',server,fieldworkSave(),context=>operationsPlanningCase(context,label,viewport,server));
+    for(const status of ['ready','interrupted'])await runCase(browser,label,viewport,'operation-'+status+'-cargo',server,heldOperationSave(status),context=>operationsCargoCase(context,label,viewport,status));
+    await runCase(browser,label,viewport,'armoury-identity-and-transactions',server,equipmentSave(),context=>equipmentBenchCase(context,label,viewport,server));
+    await runCase(browser,label,viewport,'journey-milestones-once',server,fieldworkSave(),context=>journeyMilestonesCase(context,label,viewport));
+    await runCase(browser,label,viewport,'journey-rules-offline-locks',server,fieldworkSave(),context=>journeyRulesCase(context,label,viewport));
+    await runCase(browser,label,viewport,'habitat-family-assignment',server,habitatSave(),context=>habitatsCase(context,label,viewport,server));
     await runCase(browser,label,viewport,'six-hybrid-evolutions',server,dnaSave(),context=>dnaCase(context,label,viewport,server));
     await runCase(browser,label,viewport,'dna-materials-locked',server,dnaSave({funded:false}),context=>lockedDnaCase(context,viewport));
     await runCase(browser,label,viewport,'dna-frontier-locked',server,dnaSave({stage:1}),context=>lockedDnaCase(context,viewport,{stageLocked:true}));

@@ -1,11 +1,11 @@
 {
-  "title": "Stone & Wild: New Game Interface",
+  "title": "Stone & Wild: Fieldwork, Gear & Habitats",
   "notes": [
-    "The Stone & Wild interface begins with forest colours, parchment headings and painted creature portraits across the game.",
-    "Quick activity navigation and a complete field-guide drawer keep all 23 activities available on desktop and phones.",
-    "Sanctuary now has a portrait gallery and larger individual dossiers, with existing companion care and collection controls.",
-    "The DNA Lab presents hybrid artwork, lineage, abilities and exact evolution requirements together, plus a full-size artwork view.",
-    "New portraits cover Velociraptor, Triceratops, Ankylosaurus, Veilstalker, Tidefang, Ironhide and Bicephalon, including mutant encounters."
+    "Operations adds crew portraits, a clearer dispatch sheet, frozen crew records, route progress and held-cargo status.",
+    "The Armoury adds a selected-companion portrait and individual record, with clearer loadout, inventory, equipment bonuses and item comparison.",
+    "Journey milestones now include progress totals, a phone chapter picker and a direct jump to your current or pinned goal.",
+    "Journey settings now groups profile previews, live rules, saved setups and Offline Journey controls, with time allowance and prepared-run locks.",
+    "Habitat pages add resident portraits, family groups, decoration progress and individual assignments, with search and 24 residents per page."
   ],
-  "gameplay_manifest_sha256": "2420ad5381dca8ead4f8bdc9b1301a0a7632f84265806c5a600d6f46b8e7b97f"
+  "gameplay_manifest_sha256": "1151ee983fcab6c72088b17be6a0160e141f1e65eec6db16637fb51562cf7f54"
 }

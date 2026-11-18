@@ -234,7 +234,9 @@ async function dnaCase({page,observed},label,viewport,server){
  assert.equal(await page.locator('[aria-label="Hybrid blueprint browser"]').getByRole('button').count(),6);
  for(const hybrid of HYBRID_SPECIES){
   const record=await selectedHybrid(page,hybrid),cost=hybridCost(hybrid),before=await read(page);
-  const text=await record.innerText();assert.ok(text.includes(hybrid.role));assert.ok(text.includes(hybrid.ability));
+  // Compare canonical content; visual uppercase tags must not change game-data checks.
+  assert.equal(await record.getByText(hybrid.role,{exact:true}).textContent(),hybrid.role);
+  const text=await record.textContent();assert.ok(text.includes(hybrid.ability));
   assert.ok(text.includes(money(cost.bones)+' Bones'));assert.ok(text.includes(cost.shards+' Shards'));
   const progress=record.getByRole('progressbar',{name:hybrid.name+' DNA: '+cost.dna+' of '+cost.dna,exact:true});
   assert.equal(await progress.getAttribute('value'),String(cost.dna));assert.equal(await progress.getAttribute('max'),String(cost.dna));
@@ -325,7 +327,7 @@ async function encounterCase({page,observed},label,viewport,server){
  await panel.getByRole('heading',{name:encounter.name,exact:true}).waitFor();
  await decodedArtwork(panel.getByRole('img',{name:encounter.enemy,exact:true}),['./art/stone-wild/veilstalker.webp'],server,observed);
  assert.deepEqual(await panel.locator('[data-companion-id]').evaluateAll(nodes=>nodes.map(node=>node.dataset.companionId)),seed.formation);
- assert.ok((await panel.innerText()).includes(money(encounter.reward)+' Bones'));
+ assert.ok((await panel.textContent()).includes(money(encounter.reward)+' Bones'));
  await layout(page,viewport,[panel]);await screenshot(page,label,'encounter',viewport,{target:panel});
  assert.deepEqual(protect(await read(page)),protect(seed),'Inspecting encounter must not start combat or spend resources');
  await panel.getByRole('button',{name:'ENTER AUTO BATTLE',exact:true}).click();

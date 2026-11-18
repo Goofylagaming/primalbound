@@ -43,6 +43,10 @@
   font-size: clamp(27px, 2.3vw, 36px);
   line-height: 1.15;
 }
+.outpost-shell .op-page-heading h1, .outpost-shell .op-frontier h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+}
 .outpost-shell :is(.page-title, .op-page-heading) p { color: var(--stone-muted); line-height: 1.6; }
 .op-kicker { color: var(--stone-amber); letter-spacing: .13em; font-weight: 400; }
 .op-top {

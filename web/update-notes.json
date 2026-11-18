@@ -12,5 +12,5 @@
     "Earned challenge rewards stay available after closing. Review each claim and keep its record across reloads and backup restores.",
     "Save format 34 preserves older progress. Cloud sync now protects challenge evidence and claims from being erased or moved by an older upload."
   ],
-  "gameplay_manifest_sha256": "7d8aad9949677bb46b15e401102c8c82efb3f2078be22cc9f32a0ef27d1e66d5"
+  "gameplay_manifest_sha256": "2420ad5381dca8ead4f8bdc9b1301a0a7632f84265806c5a600d6f46b8e7b97f"
 }

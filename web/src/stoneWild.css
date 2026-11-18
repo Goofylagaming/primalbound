@@ -136,6 +136,17 @@
 .outpost-shell :is(.filters button, .tabs button) { border-radius: 2px; }
 .outpost-shell :is(input, select, textarea) { accent-color: var(--stone-teal); }
 .outpost-shell .toast { color: var(--stone-text); background: #24392d; border-color: #748567; }
+@media (max-width: 760px) {
+  .outpost-shell .toast {
+    bottom: calc(88px + env(safe-area-inset-bottom));
+    left: 14px;
+    right: 14px;
+    max-width: calc(100vw - 28px);
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+}
 @media (min-width: 1600px) {
   .op-portrait-wrap { height: 205px; }
   .op-frontier { min-height: 380px; }

@@ -158,8 +158,18 @@ async function screenshot(page,label,name,viewport,{target=null,clearFocus=true}
  await page.mouse.move(viewport.width-2,viewport.height-2);
  await page.screenshot({path:new URL('stone-wild-'+label+'-'+name+'.png',out).pathname,fullPage:false});
 }
-async function decodedArtwork(locator,expected,server,observed){
- await locator.scrollIntoViewIfNeeded();
+async function decodedArtwork(locator,expected,server,observed,{animated=false}={}){
+ if(animated){
+  // Living battle art keeps moving. Scroll without Playwright's stability wait,
+  // then verify actual CSS visibility and viewport intersection independently.
+  await locator.waitFor({state:'visible'});
+  await locator.evaluate(element=>element.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'}));
+  assert.equal(await locator.isVisible(),true,'Battle artwork must be visible');
+  assert.equal(await locator.evaluate(element=>new Promise(resolve=>{
+   const observer=new IntersectionObserver(([entry])=>{observer.disconnect();resolve(entry.isIntersecting&&entry.intersectionRatio>0);});
+   observer.observe(element);
+  })),true,'Battle artwork must intersect the visible viewport');
+ }else await locator.scrollIntoViewIfNeeded();
  const actual=await locator.evaluate(async element=>{
   const images=element.tagName==='IMG'?[element]:Array.from(element.querySelectorAll('img'));
   if(!images.length)throw Error('Artwork contains no image');
@@ -258,6 +268,11 @@ async function dnaCase({page,observed},label,viewport,server){
   // Exercise the real action through the button; no direct save mutation or resolver call.
   await evolve.click();
   await page.waitForFunction(({key,id})=>JSON.parse(localStorage.getItem(key)).dinos.find(d=>d.id===id)?.owned,{key:SAVE_KEY,id:hybrid.id});
+  if(viewport.width<=760){
+   const notice=page.locator('.outpost-shell > .toast');await notice.waitFor();
+   const messageBox=await notice.boundingBox(),navigationBox=await page.getByRole('complementary',{name:'Primary activities',exact:true}).boundingBox();
+   assert.ok(messageBox&&navigationBox&&messageBox.y+messageBox.height<=navigationBox.y,'Evolution feedback must not cover phone navigation');
+  }
   const after=await read(page);assert.equal(after.bones,before.bones-cost.bones);assert.equal(after.shards,before.shards-cost.shards);
   assert.equal(after.genetics.dna[hybrid.bossId],before.genetics.dna[hybrid.bossId]-cost.dna);
   assert.deepEqual(after.dinos,before.dinos.map(dino=>dino.id===hybrid.id?{...dino,owned:true}:dino));
@@ -332,7 +347,15 @@ async function encounterCase({page,observed},label,viewport,server){
  assert.deepEqual(protect(await read(page)),protect(seed),'Inspecting encounter must not start combat or spend resources');
  await panel.getByRole('button',{name:'ENTER AUTO BATTLE',exact:true}).click();
  const battle=page.getByRole('dialog');await battle.waitFor();
- await decodedArtwork(battle.getByRole('img',{name:encounter.enemy,exact:true}),['./art/stone-wild/veilstalker.webp'],server,observed);
+ const pause=battle.getByRole('button',{name:'Pause battle',exact:true});
+ if(await pause.isVisible()){
+  await pause.press('Enter');
+  await battle.getByRole('button',{name:'Resume battle',exact:true}).waitFor();
+ }else{
+  // A completed real fight retains its artwork behind the Battle details view.
+  await battle.getByRole('navigation',{name:'Battle result views',exact:true}).getByRole('button',{name:'Battle details',exact:true}).click();
+ }
+ await decodedArtwork(battle.getByRole('img',{name:encounter.enemy,exact:true}),['./art/stone-wild/veilstalker.webp'],server,observed,{animated:true});
  await screenshot(page,label,'mutant-battle',viewport,{clearFocus:false});
 }
 

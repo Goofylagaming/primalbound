@@ -101,6 +101,8 @@
 .sw-operations .sw-dispatch-terms dt { color: var(--sw-muted); font-size: 10px; line-height: 1.6; letter-spacing: .06em; }
 .sw-operations .sw-dispatch-terms dd { margin: 5px 0 0; color: var(--sw-paper); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
 .sw-operations .op-review { align-items: stretch; padding: 18px; border-radius: 2px; border-color: #747754; background: var(--sw-panel); gap: 20px; }
+.sw-operations .ow-content .op-review > div { flex: 1 1 0; min-width: 0; }
+.sw-operations .ow-content .op-review > button { flex: 0 0 200px; width: auto; min-width: 0; max-width: 100%; margin: 0; align-self: center; }
 .sw-operations .op-review strong { color: var(--sw-bone); font: 400 20px/1.4 Georgia, serif; }
 .sw-operations .op-review small { color: var(--sw-muted); font-size: 12px; line-height: 1.7; }
 .sw-operations .op-review .sw-dispatch-blocked { color: var(--sw-amber); }
@@ -165,6 +167,8 @@
   .sw-operations .ops-formation { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .sw-operations .ops-formation > div { grid-template-columns: minmax(0, 1fr); }
   .sw-operations .op-review { flex-direction: column; }
+  .sw-operations .ow-content .op-review > div { flex: 1 1 auto; }
+  .sw-operations .ow-content .op-review > button { flex: 0 0 auto; width: 100%; align-self: stretch; }
 }
 @media (max-width: 760px) {
   .sw-operations { gap: 17px; }

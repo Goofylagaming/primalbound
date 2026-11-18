@@ -12,6 +12,7 @@ import {newSave,restore,encounters,biomes,species,art,money} from '../src/game.j
 import {operationReview,dispatchOperation,startOperationNode,resolveOperationNode,extractOperation} from '../src/expeditionOperations.js';
 import {gearUpgradeCost} from '../src/equipment.js';
 import {journeyView} from '../src/journey.js';
+import {encodeSave,decodeSave} from '../src/saveEncoding.js';
 import {HYBRID_SPECIES,hybridCost} from '../src/genetics.js';
 import {forgeHybrid} from '../src/geneticsTransactions.js';
 import {MUTANT_BOSSES} from '../src/mutantBosses.js';
@@ -38,7 +39,9 @@ const headings={
  genetics:'THE GENETIC LABORATORY',forge:'PRIME FORGE',legacy:'YOUR LEGACY',
 };
 applySpeciesPortraits(art);
-const read=page=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),SAVE_KEY);
+// Device persistence may compact fossil and chronicle records. Compare gameplay
+// state after the same strict decoder used by the real application's restore.
+const read=async page=>decodeSave(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),SAVE_KEY));
 const protect=save=>Object.fromEntries(['stage','bones','shards','essence','dinos','inventory','active','formation','genetics'].map(key=>[key,save[key]]));
 const escapeRegExp=value=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const drawerChunk=url=>/\/assets\/ActivityNavigationDrawer-[^/]+\.js(?:\?|$)/.test(url);
@@ -367,6 +370,10 @@ async function encounterCase({page,observed},label,viewport,server){
 function checkFieldworkFixtures(){
  const planning=restore(fieldworkSave());
  assert.deepEqual(planning.active,['raptor']);
+ const fossilSave={...planning,researchArchive:{fossilCount:3,insight:2,projects:{},fossils:{raptor:{skull:1,vertebra:1,limb:1,'rare-specimen':0}}}};
+ const encoded=encodeSave(fossilSave);
+ assert.equal(Array.isArray(encoded.researchArchive.fossils.raptor),true,'Fixture must exercise compact fossil persistence');
+ assert.deepEqual(decodeSave(JSON.parse(JSON.stringify(encoded))).researchArchive,fossilSave.researchArchive);
  for(const status of ['ready','interrupted']){
   const save=restore(heldOperationSave(status)),active=save.operations.active;
   assert.equal(active.status,status);assert.ok(active.cargo.length>0);
@@ -437,9 +444,25 @@ async function operationsPlanningCase({page,observed},label,viewport,server){
  await decodedArtwork(crew.locator('[data-companion-id="'+twinIds[1]+'"] .portrait'),['./art/stone-wild/raptor.webp'],server,observed);
  assert.deepEqual(protect(await read(page)),protect(before),'Planning must not spend or change companions');
  assert.equal((await read(page)).idle.herbs,before.idle.herbs);
- await layout(page,viewport,[page.locator('.sw-dispatch-terms')]);
+ const review=page.locator('.op-review'),dispatch=page.getByRole('button',{name:'DISPATCH CREW',exact:true});
+ await layout(page,viewport,[page.locator('.sw-dispatch-terms'),review]);
+ const reviewGeometry=await review.evaluate(element=>{
+  const card=element.getBoundingClientRect(),copy=element.firstElementChild.getBoundingClientRect(),button=element.querySelector('button').getBoundingClientRect();
+  return {card:{left:card.left,right:card.right,top:card.top,bottom:card.bottom},copyWidth:copy.width,button:{left:button.left,right:button.right,top:button.top,bottom:button.bottom,height:button.height}};
+ });
+ const {card,button}=reviewGeometry;
+ assert.ok(button.left>=card.left&&button.right<=card.right+1&&button.top>=card.top&&button.bottom<=card.bottom+1,'Dispatch control must fit inside its review card: '+JSON.stringify(reviewGeometry));
+ if(viewport.width>1200){
+  assert.ok(button.height>=44&&button.height<=72,'Desktop dispatch control must retain a normal button height');
+  assert.ok(reviewGeometry.copyWidth>=200,'Dispatch reward preview must retain readable space');
+ }
  await screenshot(page,label,'operation-planning',viewport,{target:page.locator('.sw-dispatch-terms')});
- await page.getByRole('button',{name:'DISPATCH CREW',exact:true}).click();
+ await screenshot(page,label,'operation-dispatch',viewport,{target:dispatch});
+ if(viewport.width<768){
+  const dispatchBox=await dispatch.boundingBox(),railBox=await page.getByRole('complementary',{name:'Primary activities',exact:true}).boundingBox();
+  assert.ok(dispatchBox&&railBox&&dispatchBox.y>=0&&dispatchBox.y+dispatchBox.height<=railBox.y,'Dispatch control must be visible above phone navigation');
+ }
+ await dispatch.click();
  await page.getByRole('heading',{name:'Field team deployed',exact:true}).waitFor();
  await savedValue(page,'operations.active.crew',twinIds);
  const deployed=await read(page);
@@ -485,6 +508,11 @@ async function equipmentBenchCase({page,observed},label,viewport,server){
  const dossier=page.getByRole('region',{name:'Selected companion equipment',exact:true});
  assert.equal(await dossier.getAttribute('data-companion-id'),twinIds[1]);assert.match(await dossier.innerText(),new RegExp(twinIds[1]));
  await decodedArtwork(dossier.locator('.gear-dino-portrait'),['./art/stone-wild/raptor.webp'],server,observed);
+ const portraitFits=await dossier.locator('.gear-dino-portrait').evaluate(element=>{
+  const frame=element.getBoundingClientRect(),image=element.querySelector('img').getBoundingClientRect();
+  return image.width>0&&image.height>0&&image.left>=frame.left-1&&image.right<=frame.right+1&&image.top>=frame.top-1&&image.bottom<=frame.bottom+1;
+ });
+ assert.equal(portraitFits,true,'Selected companion artwork must fit completely inside its portrait frame');
  await page.getByRole('textbox',{name:'Search equipment',exact:true}).fill('Bone Claws');
  const browser=page.getByLabel('Equipment browser',{exact:true});
  assert.equal(await browser.locator('button').count(),24);
@@ -601,6 +629,7 @@ async function habitatsCase({page,observed},label,viewport,server){
  assert.equal(await residents.count(),3);assert.equal(await panel.getByRole('region',{name:'Family group',exact:true}).count(),1);
  assert.equal(await panel.locator('.habitat-decoration').getAttribute('data-unlocked'),'true');
  await layout(page,viewport,[panel]);await screenshot(page,label,'habitat-family',viewport,{target:panel.locator('.sw-habitat-location')});
+ await screenshot(page,label,'habitat-resident',viewport,{target:panel.locator('[data-habitat-resident-id="raptor"]')});
  await panel.locator('[data-habitat-resident-id="'+twinIds[1]+'"]').getByRole('combobox').selectOption('Forest');
  await savedValue(page,'sanctuaryHabitats.'+twinIds[1],'Forest');
  assert.equal(await panel.locator('.habitat-decoration').getAttribute('data-unlocked'),'true','Decoration survives a resident leaving');

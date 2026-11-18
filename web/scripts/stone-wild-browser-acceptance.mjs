@@ -376,9 +376,12 @@ async function allArtworkCase({page},label,server){
     const bytes=await response.arrayBuffer();check(bytes.byteLength===row.bytes,row.id+': image byte length changed');
     const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),byte=>byte.toString(16).padStart(2,'0')).join('');
     check(hash===row.sha256,row.id+': wrong image bytes were served');
-    const url=URL.createObjectURL(new Blob([bytes],{type:'image/'+row.format})),image=new Image();
+    // Decode the same-origin URL used by the game. The production CSP correctly
+    // disallows blob: images; the response bytes above remain hash-verified.
+    const image=new Image();
     try{
-     image.src=url;await image.decode();
+     image.src=new URL(src,base).href;
+     try{await image.decode();}catch(error){throw new Error(row.id+': portrait failed native decoding: '+String(error));}
      check(image.naturalWidth===row.width&&image.naturalHeight===row.height,row.id+': decoded image dimensions differ');
      let alpha=null;
      if(row.batch==='roster-completion'){
@@ -398,7 +401,7 @@ async function allArtworkCase({page},label,server){
       canvas.width=0;canvas.height=0;
      }
      decoded.push({id:row.id,src,bytes:row.bytes,sha256:hash,width:image.naturalWidth,height:image.naturalHeight,alpha});
-    }finally{image.src='';URL.revokeObjectURL(url);}
+    }finally{image.src='';}
    }
   }
   await Promise.all(Array.from({length:6},worker));return decoded.sort((a,b)=>a.id.localeCompare(b.id));

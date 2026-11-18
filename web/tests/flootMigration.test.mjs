@@ -43,5 +43,5 @@ test('all current Floot artwork is served locally with matching hashes',()=>{
  const publicDir=fileURLToPath(new URL('../public/',import.meta.url)),manifest=JSON.parse(fs.readFileSync(path.join(publicDir,'art/floot/manifest.json')));
  for(const x of manifest){const b=fs.readFileSync(path.join(publicDir,'art/floot',x.name));assert.equal(b.length,x.bytes);assert.equal(createHash('sha256').update(b).digest('hex'),x.sha256);}
  const urls=[...art.biome,...Object.values(art.creature),...Object.values(SPECIES_PORTRAITS)];
- for(const url of urls){assert.ok(!url.includes('floot.app'));if(url.startsWith('./'))assert.ok(fs.existsSync(path.join(publicDir,url.slice(2))),url);}
+ for(const url of urls){assert.ok(!url.includes('floot.app'));if(url.startsWith('./'))assert.ok(fs.existsSync(new URL(url,new URL('../public/',import.meta.url))),url);}
 });

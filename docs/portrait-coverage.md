@@ -1,27 +1,39 @@
-# Primalbound portrait batches
+# Primalbound creature portrait coverage
 
-The independent GitHub/Render game is the active target. The separate Floot application upgrade remains paused; its existing asset library hosts artwork only. No app code or deployment on Floot is changed by these portrait batches.
+## Complete catalog contract
 
-## Installed artwork
+The Stone & Wild creature artwork batch completes individual raster portrait coverage for all **172 canonical creatures**. It adds **119 painted transparent WebP portraits**: 97 previously unpictured creatures, 20 replacements for the basic batch 4/5 SVG drawings, and dedicated single-creature portraits for Nightfall and Frostbane. The 46 existing individual PNG portraits and original seven Stone & Wild paintings are retained byte for byte.
 
-The initial Baryonyx example and five batches of ten are mapped in `web/src/speciesPortraits.js`. The shared map is applied before React renders, covering Sanctuary, growth, gear loadouts and combat wherever those species are displayed. Existing artwork, creature IDs and player save data are not replaced.
+| Catalog group | Retained portraits | New portraits | Total |
+| --- | ---: | ---: | ---: |
+| Dinosaurs | 48 | 20 | 68 |
+| Fliers | 0 | 15 | 15 |
+| Oceans | 0 | 21 | 21 |
+| Mammals | 1 | 24 | 25 |
+| Ancient Wildlife | 0 | 9 | 9 |
+| Deepwilds | 0 | 11 | 11 |
+| Mythic Beasts | 0 | 17 | 17 |
+| Hybrids | 4 | 2 | 6 |
+| **All creatures** | **53** | **119** | **172** |
 
-Batch 1: Amargasaurus, Brontosaurus, Carcharodontosaurus, Diplodocus, Megalosaurus, Microraptor, Yutyrannus, Titanosaur, Lystrosaurus, Dimetrodon.
+New assets live in `web/public/art/stone-wild/roster/{canonical-id}.webp`. The shared mapping in `web/src/speciesPortraits.js` applies them before the game renders. Sanctuary, Codex, equipment, habitats, fieldwork, DNA and encounter/battle views use the same canonical creature identity. Renamed or bred companions retain their individual save IDs and resolve artwork through their canonical species. No species IDs, save format, gameplay values or progression rules change.
 
-Batch 2: Ceratosaurus, Herrerasaurus, Troodon, Austroraptor, Utahraptor, Achillobator, Acrocanthosaurus, Dryosaurus, Hypsilophodon, Tenontosaurus.
+Every new image is an individual full-body painted cutout made with the built-in image-generation tool. The private `docs/artwork/stone-wild-roster-provenance.json` records each final prompt, master-image hash, final WebP hash and visual review. Original PNG masters are preserved in the artwork workspace. These are stylized game interpretations; fantasy anatomy is original art direction and fragmentary fossil taxa are not claimed as authoritative scientific reconstructions.
 
-Batch 3: Diabloceratops, Kentrosaurus, Beipiaosaurus, Oviraptor, Avaceratops, Parasaurolophus, Brachiosaurus, Iguanodon, Shantungosaurus, Quetzalcoatlus. Images were visually reviewed; Kentrosaurus and Iguanodon received revised portraits before installation. All ten final assets returned HTTP 200 and valid 1024-by-1024 PNG data before committing.
+Nightfall is depicted as one Giganotosaurus/Troodon hybrid. Frostbane is one terrestrial Yutyrannus/Tyrannosaurus hybrid. Both now have their own healthy portrait path. Established image-load failure fallbacks remain available.
 
-These are stylized game interpretations, not scientific reconstructions. Dedicated portrait coverage is still incomplete; generic fallbacks or hybrid composite portraits remain for other creatures.
+## Completion and release checks
 
-## Continue without duplicates
+From `web/`, run the read-only audit, `node scripts/portrait-audit.mjs`, then `node scripts/build-portrait-manifest.mjs --check` and the normal `npm run build`.
 
-From `web`, run `node scripts/portrait-audit.mjs`. This read-only audit reports the combined portrait coverage and the next ten missing species in roster order. Check this before generating another batch. Add new images and a ten-ID ledger entry to `PORTRAIT_BATCHES`, update the test expectations, then run the web and server build gates and verify the deployed asset paths. Do not rename species/save IDs to match image filenames.
+A complete set must contain 172 unique local raster paths and unique image hashes, all 119 expected new files, valid static image containers and dimensions, alpha channels on the new cutouts, unchanged receipts for the retained 53, and no unrelated files in the new roster directory. New WebPs are capped at 180,000 bytes apiece.
 
-The previously installed bulk gear breakdown feature is unchanged by this artwork-only update.
+After reviewing an image change, `node scripts/build-portrait-manifest.mjs` writes a public 172-entry receipt manifest and the compact runtime mapping together. There is no partial mode. Only IDs and a content revision enter startup JavaScript. The full receipt list stays outside the startup bundle. The revision is bound into image URLs and therefore into the reviewed gameplay build fingerprint.
 
+Native browser acceptance decodes all 172 images in Chromium and WebKit, checks exact bytes and the new portraits' actual alpha pixels and visible padding, and exercises representatives from all eight groups. It also covers same-name offspring, image failure/recovery, both new hybrid battle portraits, desktop and narrow phone layouts, and all retained Stone & Wild interface cases. Normal full Web/server and retained gameplay acceptance remain required.
 
-Batch 4: Compsognathus, Minmi, Deinonychus, Suchomimus, Argentinosaurus, Styracosaurus, Albertosaurus, Deinocheirus, Pachyrhinosaurus, Protoceratops. This batch uses original self-hosted SVG field-guide portraits under `web/public/portraits/batch4/`, avoiding a new third-party art dependency. They are stylized game portraits rather than scientific reconstructions.
+The production verifier fetches the complete portrait manifest and checks the exact bytes of every image on all four game addresses. A release is complete only after the ordinary deployment and deduplicated HerbyBot announcement are verified, as required by `AGENTS.md`.
 
+## Earlier artwork
 
-Batch 5: Monolophosaurus, Duneback Ceratops, Pegomastax, Dodo, Moschops, Titanoboa, Megalania, Carbonemys, Sarcosuchus, Kaprosuchus. These are original self-hosted SVG field-guide portraits under `web/public/portraits/batch5/`, continuing the dependency-free style used for batch 4.
+The original Baryonyx example and the first three ten-creature portrait batches remain in the retained art library. Batch 4 and batch 5 SVG files are kept as historical assets but no healthy canonical creature portrait resolves to those drawings. The separate Floot application is unchanged; the active game and all portrait assets are self-hosted with the independent GitHub/Render release.

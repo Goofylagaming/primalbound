@@ -25,8 +25,8 @@ test('the seven approved portraits match canonical species without replacing oth
  }
  for(const [id,url] of Object.entries(before))if(!approved[id])assert.equal(catalog.creature[id],url,id);
  for(const id of ['hybrid-void-stalker','hybrid-frosthowl']){
-  assert.equal(catalog.creature[id],undefined);
-  assert.equal(creatureArtworkSources(id,catalog).length,2);
+  assert.match(catalog.creature[id],new RegExp('^\\./art/stone-wild/roster/'+id+'\\.webp\\?v='));
+  assert.deepEqual(creatureArtworkSources(id,catalog),[catalog.creature[id]]);
  }
  assert.equal(species.find(entry=>entry.id==='hybrid-twin-rex').role,'Apex');
 });

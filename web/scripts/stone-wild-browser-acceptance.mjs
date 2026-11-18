@@ -15,8 +15,10 @@ import {journeyView} from '../src/journey.js';
 import {encodeSave,decodeSave} from '../src/saveEncoding.js';
 import {HYBRID_SPECIES,hybridCost} from '../src/genetics.js';
 import {forgeHybrid} from '../src/geneticsTransactions.js';
-import {MUTANT_BOSSES} from '../src/mutantBosses.js';
 import {applySpeciesPortraits,STONE_WILD_PORTRAITS} from '../src/speciesPortraits.js';
+import {ROSTER_ART_REVISION} from '../src/rosterPortraits.generated.js';
+import {creatureArtworkSources,encounterArtworkId} from '../src/creatureArtwork.js';
+import {PORTRAIT_MANIFEST_URL,requireCompletePortraitAssets} from './lib/portrait-catalog.mjs';
 import {OUTPOST_NAV} from '../src/outpostNavigation.js';
 import {sanctuaryView} from '../src/sanctuaryView.js';
 
@@ -27,6 +29,10 @@ const painted={raptor:'raptor.webp',tri:'trike.webp',anky:'anky.webp',
  'hybrid-apex-chimera':'veilstalker.webp','hybrid-abyss-splicer':'tidefang.webp',
  'hybrid-ironjaw':'ironhide.webp','hybrid-twin-rex':'bicephalon.webp'};
 const twinIds=['bred-stone-wild-one','bred-stone-wild-two'];
+const rosterTwinIds=['bred-roster-art-one','bred-roster-art-two'];
+const representativeIds=['comps','ark-argentavis','ark-mosasaurus','ark-direwolf','ark-arthropluera',
+ 'ark-basilisk','ark-wyvern','hybrid-void-stalker','hybrid-frosthowl'];
+let portraitManifest;
 const routes=OUTPOST_NAV.flatMap(group=>group.items);
 const headings={
  overview:'The wilds are calling.',operations:'Plan your expedition',rift:'Ancient Rift',
@@ -45,8 +51,7 @@ const read=async page=>decodeSave(await page.evaluate(key=>JSON.parse(localStora
 const protect=save=>Object.fromEntries(['stage','bones','shards','essence','dinos','inventory','active','formation','genetics'].map(key=>[key,save[key]]));
 const escapeRegExp=value=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const drawerChunk=url=>/\/assets\/ActivityNavigationDrawer-[^/]+\.js(?:\?|$)/.test(url);
-const sourcesFor=hybrid=>painted[hybrid.id]?['./art/stone-wild/'+painted[hybrid.id]]:
- MUTANT_BOSSES.find(boss=>boss.id===hybrid.bossId).parts.map(id=>art.creature[id]);
+const sourcesFor=hybrid=>[art.creature[hybrid.id]];
 
 function baseSave(){
  const save=newSave(Date.now());save.stage=5001;save.bones=1e8;save.shards=1000;
@@ -65,8 +70,14 @@ function sanctuarySave(){
   level:14+index*23,genes:['apex','adapt'],generation:1,parents:['raptor','tri'],hatchedAt:Date.now()});
  return save;
 }
-function encounterSave(){
- const save=baseSave();save.stage=encounters.find(encounter=>encounter.mutation?.id==='apex-chimera').global;
+function rosterArtSave(){
+ const save=sanctuarySave(),parent=save.dinos.find(dino=>dino.id==='ark-direwolf');
+ for(const [index,id] of rosterTwinIds.entries())save.dinos.push({...parent,id,speciesId:parent.id,name:'Willow Twin',
+  level:12+index*20,genes:['adapt'],generation:1,parents:[parent.id,'raptor'],hatchedAt:Date.now()});
+ return save;
+}
+function encounterSave(bossId='apex-chimera'){
+ const save=baseSave();save.stage=encounters.find(encounter=>encounter.mutation?.id===bossId).global;
  return save;
 }
 function checkFixtures(){
@@ -87,17 +98,25 @@ function checkFixtures(){
   assert.equal(forgeHybrid(save,hybrid.id).ok,false,'Owned hybrid must not charge twice');
   assert.equal(forgeHybrid(restore(dnaSave({funded:false})),hybrid.id).ok,false);
   assert.equal(forgeHybrid(restore(dnaSave({stage:1})),hybrid.id).ok,false);
-  assert.equal(sourcesFor(hybrid).length,painted[hybrid.id]?1:2);
+  assert.equal(sourcesFor(hybrid).length,1);assert.ok(sourcesFor(hybrid)[0]);
  }
  const restored=restore(sanctuarySave()),twins=restored.dinos.filter(d=>twinIds.includes(d.id));
  assert.equal(twins.length,2);assert.equal(twins[0].name,twins[1].name);
  assert.ok(twins.every(d=>d.speciesId==='raptor'&&d.owned));
  assert.equal(sanctuaryView(restored).items.length,24);assert.equal(sanctuaryView(restored,{page:2}).items.length,24);
  assert.equal(sanctuaryView(restored,{query:'Moss Twin'}).items.length,2);
+ portraitManifest=requireCompletePortraitAssets();
+ assert.deepEqual(JSON.parse(fs.readFileSync(PORTRAIT_MANIFEST_URL,'utf8')),portraitManifest);
+ assert.equal(ROSTER_ART_REVISION,portraitManifest.revision);
+ const artworkSave=restore(rosterArtSave()),artTwins=artworkSave.dinos.filter(dino=>rosterTwinIds.includes(dino.id));
+ assert.equal(artTwins.length,2);assert.ok(artTwins.every(dino=>dino.speciesId==='ark-direwolf'&&dino.owned));
+ assert.equal(new Set(representativeIds.map(id=>species.find(row=>row.id===id)?.group)).size,8);
+ for(const id of representativeIds)assert.ok(artworkSave.dinos.some(dino=>dino.id===id&&dino.owned));
+ for(const id of ['void-stalker','frosthowl'])assert.equal(encounters[restore(encounterSave(id)).stage-1].mutation.id,id);
  checkFieldworkFixtures();
  const encounter=encounters[restore(encounterSave()).stage-1];
  assert.equal(encounter.mutation.id,'apex-chimera');assert.ok(encounter.mutation.parts.length);
- console.log('PASS Stone & Wild fixtures: seven exact assets, six real evolution transactions, stable offspring IDs, 24-card pages and mutant encounter');
+ console.log('PASS Stone & Wild fixtures: 172 exact raster assets, six real evolution transactions, stable offspring IDs, eight creature groups, 24-card pages and mutant encounters');
 }
 
 async function startServer(){
@@ -196,11 +215,11 @@ async function selectedHybrid(page,hybrid){
  const record=page.locator('[data-hybrid-id="'+hybrid.id+'"]');await record.waitFor();
  await record.getByRole('heading',{name:hybrid.name,exact:true}).waitFor();return record;
 }
-async function runCase(browser,label,viewport,name,server,seed,run,{failDrawer=false,failRaptor=false}={}){
+async function runCase(browser,label,viewport,name,server,seed,run,{failDrawer=false,failRaptor=false,failPortrait=null}={}){
  const context=await browser.newContext({viewport}),errors=[],requests=[],observed=new Map();
  await context.route('**/*',route=>{
   const url=new URL(route.request().url());
-  if(url.origin!==server.origin||failDrawer&&drawerChunk(url.href)||failRaptor&&url.pathname.endsWith('/art/stone-wild/raptor.webp'))return route.abort();
+  if(url.origin!==server.origin||failDrawer&&drawerChunk(url.href)||failRaptor&&url.pathname.endsWith('/art/stone-wild/raptor.webp')||failPortrait&&url.pathname.endsWith(failPortrait))return route.abort();
   return route.continue();
  });
  await context.addInitScript(({key,seed})=>{
@@ -342,15 +361,124 @@ async function sanctuaryCase({page,observed},label,viewport,server){
  assert.deepEqual(after.dinos,before.dinos.map(dino=>dino.id===twinIds[1]?{...dino,name:'Moss Two'}:dino));
  assert.equal(after.bones,before.bones);assert.deepEqual(after.active,before.active);assert.deepEqual(after.formation,before.formation);
 }
+async function allArtworkCase({page},label,server){
+ const decoded=await page.evaluate(async({manifest,base})=>{
+  const check=(condition,message)=>{if(!condition)throw new Error(message);};
+  const receipt=await fetch(new URL('art/stone-wild/roster-manifest.json?v='+manifest.revision,base));
+  check(receipt.ok,'Public portrait manifest failed to load');
+  check(JSON.stringify(await receipt.json())===JSON.stringify(manifest),'Served portrait receipts do not match the reviewed source');
+  const queue=[...manifest.portraits],decoded=[];
+  async function worker(){
+   while(queue.length){
+    const row=queue.shift(),src=row.src+(row.batch==='roster-completion'?'?v='+manifest.revision:''),response=await fetch(new URL(src,base));
+    check(response.ok,row.id+': portrait request failed');
+    check((response.headers.get('content-type')||'').split(';')[0]==='image/'+row.format,row.id+': incorrect image MIME type');
+    const bytes=await response.arrayBuffer();check(bytes.byteLength===row.bytes,row.id+': image byte length changed');
+    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),byte=>byte.toString(16).padStart(2,'0')).join('');
+    check(hash===row.sha256,row.id+': wrong image bytes were served');
+    // Decode the same-origin URL used by the game. The production CSP correctly
+    // disallows blob: images; the response bytes above remain hash-verified.
+    const image=new Image();
+    try{
+     image.src=new URL(src,base).href;
+     try{await image.decode();}catch(error){throw new Error(row.id+': portrait failed native decoding: '+String(error));}
+     check(image.naturalWidth===row.width&&image.naturalHeight===row.height,row.id+': decoded image dimensions differ');
+     let alpha=null;
+     if(row.batch==='roster-completion'){
+      const canvas=document.createElement('canvas');canvas.width=row.width;canvas.height=row.height;
+      const context=canvas.getContext('2d',{willReadFrequently:true});context.drawImage(image,0,0);
+      const pixels=context.getImageData(0,0,row.width,row.height).data,total=row.width*row.height;
+      let transparent=0,visible=0,maxAlpha=0,left=row.width,top=row.height,right=-1,bottom=-1;
+      for(let pixel=0;pixel<total;pixel++){
+       const value=pixels[pixel*4+3];maxAlpha=Math.max(maxAlpha,value);if(value<8)transparent++;
+       // Near-zero encoder specks do not define the visible subject's boundary.
+       if(value>32){visible++;const x=pixel%row.width,y=Math.floor(pixel/row.width);left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);}
+      }
+      check(maxAlpha>=128&&visible/total>0.02,row.id+': image is blank or its subject is too faint/small');
+      check(transparent/total>=0.08,row.id+': image lacks a real transparent cutout background');
+      check(left>=2&&top>=2&&right<=row.width-3&&bottom<=row.height-3,row.id+': visible subject touches a canvas edge');
+      alpha={max:maxAlpha,transparentFraction:transparent/total,visibleFraction:visible/total,bounds:{left,top,right,bottom}};
+      canvas.width=0;canvas.height=0;
+     }
+     decoded.push({id:row.id,src,bytes:row.bytes,sha256:hash,width:image.naturalWidth,height:image.naturalHeight,alpha});
+    }finally{image.src='';}
+   }
+  }
+  await Promise.all(Array.from({length:6},worker));return decoded.sort((a,b)=>a.id.localeCompare(b.id));
+ },{manifest:portraitManifest,base:server.base});
+ assert.equal(decoded.length,172);assert.equal(decoded.filter(row=>row.alpha).length,119);
+ fs.writeFileSync(new URL('roster-image-receipts-'+label+'.json',out),JSON.stringify({revision:portraitManifest.revision,decoded},null,2));
+}
+
+async function rosterArtworkCase({page,requests,observed},label,viewport,server){
+ const before=protect(await read(page));
+ const startupPictures=new Set(requests.filter(url=>new URL(url).pathname.includes('/art/stone-wild/roster/')));
+ assert.ok(startupPictures.size<=24,'Startup must not eagerly request the full 119-image completion batch');
+ await navigate(page,'roster');
+ assert.equal(await page.locator('[data-gallery-companion-id]').count(),24);
+ assert.equal(await page.locator('[data-gallery-companion-id] img').evaluateAll(images=>images.length>0&&images.every(image=>image.loading==='lazy')),true,'Gallery portraits must remain lazy');
+ const search=page.getByRole('textbox',{name:'Search dinosaurs',exact:true});
+ for(const id of representativeIds){
+  const creature=species.find(row=>row.id===id);await search.fill(creature.species);
+  await page.locator('[data-gallery-companion-id="'+id+'"]').click();
+  const record=page.locator('article[data-companion-id="'+id+'"]');await record.waitFor();
+  const portrait=record.getByRole('img',{name:creature.species,exact:true});
+  await decodedArtwork(portrait,[art.creature[id]],server,observed);
+  assert.equal(await portrait.getAttribute('loading'),'lazy');
+  assert.equal(await record.locator('.silhouette,.pb-species-art--hybrid').count(),0,'Healthy species must never show a glyph/composite');
+  await layout(page,viewport,[record]);await screenshot(page,label,'roster-'+id,viewport,{target:record});
+ }
+ await search.fill('Willow Twin');assert.equal(await page.locator('[data-gallery-companion-id]').count(),2);
+ for(const id of rosterTwinIds){
+  await page.locator('[data-gallery-companion-id="'+id+'"]').click();
+  const selected=page.locator('article[data-companion-id="'+id+'"]');await selected.waitFor();
+  const opener=selected.getByRole('button',{name:'View Willow Twin companion record',exact:true});await opener.click();
+  const dossier=page.getByRole('region',{name:'Individual companion record',exact:true});await dossier.waitFor();
+  assert.equal(await dossier.getAttribute('data-record-id'),id);await dossier.getByText('Individual ID: '+id,{exact:true}).waitFor();
+  await decodedArtwork(dossier.getByRole('img',{name:'Direwolf',exact:true}),[art.creature['ark-direwolf']],server,observed);
+  await layout(page,viewport,[dossier]);await screenshot(page,label,id,viewport,{target:dossier});
+  await dossier.focus();await page.keyboard.press('Escape');await dossier.waitFor({state:'detached'});
+  assert.equal(await opener.evaluate(element=>document.activeElement===element),true);
+ }
+ await navigate(page,'codex');
+ const codexSearch=page.getByRole('textbox',{name:'Search Creature Codex',exact:true});
+ for(const id of representativeIds){
+  const creature=species.find(row=>row.id===id);await codexSearch.fill(creature.species);
+  await page.getByRole('button',{name:'Inspect '+creature.species,exact:true}).click();
+  const record=page.getByRole('article',{name:creature.species+' species record',exact:true});await record.waitFor();
+  await decodedArtwork(record.getByRole('img',{name:creature.species,exact:true}),[art.creature[id]],server,observed);
+  assert.equal(await record.getByText('Portrait pending',{exact:true}).count(),0);
+  assert.equal(await record.locator('.silhouette,.pb-species-art--hybrid').count(),0);
+  await layout(page,viewport,[record]);
+  if(['ark-argentavis','ark-mosasaurus','hybrid-void-stalker'].includes(id))await screenshot(page,label,'codex-'+id,viewport,{target:record});
+ }
+ assert.deepEqual(protect(await read(page)),before,'Inspecting art must preserve individual companions, resources and formation');
+}
+
+async function rosterArtworkFailureCase({page,observed},viewport,server){
+ await navigate(page,'roster');const before=protect(await read(page)),search=page.getByRole('textbox',{name:'Search dinosaurs',exact:true});
+ await search.fill('Direwolf');await page.locator('[data-gallery-companion-id="ark-direwolf"]').click();
+ const record=page.locator('article[data-companion-id="ark-direwolf"]');await record.waitFor();await record.scrollIntoViewIfNeeded();
+ await page.waitForFunction(()=>document.querySelector('article[data-companion-id="ark-direwolf"] .silhouette')?.textContent?.trim().length>0);
+ assert.equal(await record.getByRole('img',{name:'Direwolf',exact:true}).count(),0);
+ assert.equal(await record.getByRole('button',{name:'View Direwolf companion record',exact:true}).isEnabled(),true);
+ await layout(page,viewport,[record]);
+ await search.fill('Compsognathus');await page.locator('[data-gallery-companion-id="comps"]').click();
+ const recovered=page.locator('article[data-companion-id="comps"]');await recovered.waitFor();
+ await decodedArtwork(recovered.getByRole('img',{name:'Compsognathus',exact:true}),[art.creature.comps],server,observed);
+ assert.deepEqual(protect(await read(page)),before,'Image failure and recovery must not alter the save');
+}
+
 async function encounterCase({page,observed},label,viewport,server){
  const seed=await read(page),encounter=encounters[seed.stage-1];await navigate(page,'world');
+ const expected=creatureArtworkSources(encounterArtworkId(encounter),art);assert.equal(expected.length,1);
  const panel=page.getByRole('region',{name:'Selected expedition encounter',exact:true});
  assert.equal(await panel.getAttribute('data-stage'),String(encounter.global));
  await panel.getByRole('heading',{name:encounter.name,exact:true}).waitFor();
- await decodedArtwork(panel.getByRole('img',{name:encounter.enemy,exact:true}),['./art/stone-wild/veilstalker.webp'],server,observed);
+ await decodedArtwork(panel.getByRole('img',{name:encounter.enemy,exact:true}),expected,server,observed);
  assert.deepEqual(await panel.locator('[data-companion-id]').evaluateAll(nodes=>nodes.map(node=>node.dataset.companionId)),seed.formation);
  assert.ok((await panel.textContent()).includes(money(encounter.reward)+' Bones'));
- await layout(page,viewport,[panel]);await screenshot(page,label,'encounter',viewport,{target:panel});
+ await layout(page,viewport,[panel]);await screenshot(page,label,'encounter-'+encounter.mutation.id,viewport,{target:panel});
  assert.deepEqual(protect(await read(page)),protect(seed),'Inspecting encounter must not start combat or spend resources');
  await panel.getByRole('button',{name:'ENTER AUTO BATTLE',exact:true}).click();
  const battle=page.getByRole('dialog');await battle.waitFor();
@@ -362,8 +490,8 @@ async function encounterCase({page,observed},label,viewport,server){
   // A completed real fight retains its artwork behind the Battle details view.
   await battle.getByRole('navigation',{name:'Battle result views',exact:true}).getByRole('button',{name:'Battle details',exact:true}).click();
  }
- await decodedArtwork(battle.getByRole('img',{name:encounter.enemy,exact:true}),['./art/stone-wild/veilstalker.webp'],server,observed,{animated:true});
- await screenshot(page,label,'mutant-battle',viewport,{clearFocus:false});
+ await decodedArtwork(battle.getByRole('img',{name:encounter.enemy,exact:true}),expected,server,observed,{animated:true});
+ await screenshot(page,label,'mutant-battle-'+encounter.mutation.id,viewport,{clearFocus:false});
 }
 
 
@@ -664,7 +792,11 @@ async function main(){
     await runCase(browser,label,viewport,'dna-materials-locked',server,dnaSave({funded:false}),context=>lockedDnaCase(context,viewport));
     await runCase(browser,label,viewport,'dna-frontier-locked',server,dnaSave({stage:1}),context=>lockedDnaCase(context,viewport,{stageLocked:true}));
     await runCase(browser,label,viewport,'sanctuary-identity-pagination',server,sanctuarySave(),context=>sanctuaryCase(context,label,viewport,server));
+    await runCase(browser,label,viewport,'complete-roster-portraits',server,rosterArtSave(),context=>rosterArtworkCase(context,label,viewport,server));
+    await runCase(browser,label,viewport,'roster-image-failure-recovery',server,rosterArtSave(),context=>rosterArtworkFailureCase(context,viewport,server),{failPortrait:'/art/stone-wild/roster/ark-direwolf.webp'});
+    if(label!=='webkit-mobile320')await runCase(browser,label,viewport,'all-172-raster-decodes',server,baseSave(),context=>allArtworkCase(context,label,server));
     await runCase(browser,label,viewport,'selected-mutant-and-battle',server,encounterSave(),context=>encounterCase(context,label,viewport,server));
+    for(const id of ['void-stalker','frosthowl'])await runCase(browser,label,viewport,id+'-dedicated-battle',server,encounterSave(id),context=>encounterCase(context,label,viewport,server));
     await runCase(browser,label,viewport,'drawer-download-failure',server,baseSave(),async({page})=>{
      const before=protect(await read(page)),open=page.getByRole('button',{name:'Open navigation',exact:true});await open.click();
      const dialog=page.getByRole('dialog',{name:'All activities',exact:true});

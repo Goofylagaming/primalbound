@@ -10,14 +10,14 @@ import './geneticLab.css';
 import './stoneWildResearch.css';
 
 function HybridArtworkDialog({hybrid,onClose,returnFocus}){
- const dialog=useRef(null);
+ const dialog=useRef(null),closeButton=useRef(null);
  useEffect(()=>{
   const node=dialog.current,previous=returnFocus||document.activeElement,overflow=document.body.style.overflow;
   node.showModal();document.body.style.overflow='hidden';
   return()=>{node.close();document.body.style.overflow=overflow;if(previous?.isConnected)previous.focus();};
  },[]);
- return <dialog ref={dialog} className="sw-artwork-dialog" aria-labelledby="hybrid-artwork-heading" onCancel={event=>{event.preventDefault();onClose();}} onClick={event=>{if(event.target===event.currentTarget)onClose();}}>
-  <div className="sw-artwork-content"><header><div><span className="sw-paper-kicker">Hybrid archive</span><h2 id="hybrid-artwork-heading">{hybrid.name}</h2></div><button type="button" onClick={onClose} aria-label="Close artwork"><X size={20}/></button></header>
+ return <dialog ref={dialog} className="sw-artwork-dialog" aria-labelledby="hybrid-artwork-heading" onCancel={event=>{event.preventDefault();onClose();}} onKeyDown={event=>{if(event.key==='Tab'){event.preventDefault();closeButton.current?.focus();}}} onClick={event=>{if(event.target===event.currentTarget)onClose();}}>
+  <div className="sw-artwork-content"><header><div><span className="sw-paper-kicker">Hybrid archive</span><h2 id="hybrid-artwork-heading">{hybrid.name}</h2></div><button ref={closeButton} type="button" onClick={onClose} aria-label="Close artwork"><X size={20}/></button></header>
    <div className="sw-artwork-stage"><SpeciesArtwork id={hybrid.id} name={hybrid.name+' · '+hybrid.species} loading="eager" decoding="async"/></div>
    <p>{hybrid.species} · {hybrid.rarity} · {hybrid.role}</p>
   </div>

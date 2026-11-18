@@ -202,7 +202,7 @@ async function runCase(browser,label,viewport,name,server,seed,run,{failDrawer=f
   results.push({browser:label,test:name,ok:false,error:String(error)});
   fs.writeFileSync(new URL('stone-wild-'+label+'-'+name+'-failure.txt',out),String(error.stack)+'\n'+await page.locator('body').innerText().catch(()=>''));
   await page.screenshot({path:new URL('stone-wild-'+label+'-'+name+'-failure.png',out).pathname,fullPage:true}).catch(()=>{});
-  throw error;
+  console.error('FAIL '+label+' '+name+': '+String(error.message||error));
  }finally{await context.close();}
 }
 
@@ -378,6 +378,8 @@ async function main(){
  }finally{
   fs.writeFileSync(new URL('stone-wild-browser-results.json',out),JSON.stringify(results,null,2));await server.close();
  }
+ const failures=results.filter(result=>!result.ok);
+ assert.equal(failures.length,0,'Stone & Wild native browser acceptance failed: '+failures.map(result=>result.browser+'/'+result.test).join(', '));
  console.log('PASS Stone & Wild native browser acceptance: '+results.length+' cases');
 }
 if(process.argv.includes('--check-fixtures'))checkFixtures();else await main();

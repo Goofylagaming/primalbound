@@ -6,7 +6,7 @@ Verified base: W60 `73db44a88f5473c5914a1ed305f383e982cdfdc9`. Its notes already
 
 ## Delivery position — 18 November 2026
 
-The Web release branch and live Render static deployment were verified at `066d29b7427ef500f297e60b2f69c9b04f90ad55`, the merge of PR #160. The numbered roadmap has reached **W81**. The later community safety update is also live; it is not a completed W82 milestone.
+The Web release branch and both live Render game services were verified at `22fca6ae6ae9a8a9755440d2c7949ad4ae209e1c`, the merge of PR #169. The numbered roadmap has reached **W82**. The earlier W81.1 community safety update remains included.
 
 | Milestones | Verified delivery | Remaining boundary |
 |---|---|---|
@@ -15,11 +15,11 @@ The Web release branch and live Render static deployment were verified at `066d2
 | W71.1–W72.1 | PR #148 merged. Initial expedition itinerary and biome adaptation slices. | Broader route variety, mid-run branching and environmental mechanics remain; do not label the entire expanded scope complete. |
 | W73–W80 | PR #154 merged. Exploration/community integration, shared dungeons and clan lodge. | PR #151 is an older draft alternative, not the release path. PR #160 subsequently ported useful safety features into the live community system. |
 | W81 | PR #159 merged. Versioned Season Zero configuration and safe close-out. | Framework delivery does not schedule or launch a season. The last production release verification recorded it as unscheduled. |
-| W82 | Implemented and verified on private candidate branch `feature/web-w82-season-challenges-20261118`, PR #169. See [W82 guide and verification](W82-SEASON-CHALLENGES.md). | Candidate `7421c475` passed 1,762 Web tests, 226 server tests, 199 browser cases and 5 PostgreSQL tests. It is ready for review and remains undeployed. |
+| W82 | PR #169 merged and deployed to both Web/account-server services at `22fca6ae` on 18 November 2026. See [W82 guide and verification](W82-SEASON-CHALLENGES.md). | Candidate `7421c475` passed 1,762 Web tests, 226 server tests, 199 browser cases and 5 PostgreSQL tests. The live release has the identical source tree. No season dates were set. |
 | W83–W85 | Next seasonal work: authenticated controls, deterministic cosmetics/titles, then transparent catch-up. | Separate increments; no season dates or public launch are set by this plan. |
 | W86–W100 | Desktop/Steam access, cross-device and demo work; endgame; then performance, onboarding, persistence and conditional 1.0 readiness. | Planned, not implemented or scheduled by this status update. |
 
-The approved **Stone & Wild** design is now being integrated into actual game screens on `feature/web-stone-wild-ui-20261118`, stacked on the verified W82 candidate. This first pass covers the shared theme/navigation, Sanctuary gallery and individual dossiers, DNA Lab, seven approved portraits and selected encounter artwork. See [implementation scope and acceptance](STONE-WILD-UI.md). Broader screen-by-screen redesign remains ongoing; neither this UI candidate nor W82 is live merely because its source is ready for review.
+The approved **Stone & Wild** design is implemented in actual game screens. PR #170 merged into the private W82 branch at `4343808a`, whose source tree exactly matches verified candidate `d8103857`; it did not reach the live release branch. The UI is now being prepared for that promotion with UI-only notes and the matching public guide. This first pass covers the shared theme/navigation, Sanctuary gallery and individual dossiers, DNA Lab, seven approved portraits and selected encounter artwork. See [implementation scope and acceptance](STONE-WILD-UI.md). Broader screen-by-screen redesign remains ongoing; a merged private branch does not itself make the UI live.
 
 ## Milestone scope
 

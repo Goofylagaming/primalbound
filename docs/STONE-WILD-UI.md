@@ -1,6 +1,6 @@
 # Stone & Wild — first game integration
 
-This private candidate begins the approved painted field-journal interface inside Primalbound Web. It is stacked on the W82 Season Challenges candidate, not a separate mock game or a production release. The first combined release notes retain W82's actual changes and describe this UI pass; the manifest stamp binds those notes to the built assets.
+This first integration brings the approved painted field-journal interface into Primalbound Web. W82 Season Challenges shipped separately on 18 November 2026 at `22fca6ae6ae9a8a9755440d2c7949ad4ae209e1c`. PR #170 was merged into the private W82 branch, so a separate promotion to the Web release branch is required to make this UI visible. This promotion uses UI-only release notes; the manifest stamp binds those notes to the verified assets.
 
 ## Included in this pass
 

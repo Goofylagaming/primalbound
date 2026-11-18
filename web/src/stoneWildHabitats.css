@@ -1,0 +1,74 @@
+/* Resident field guide. Loaded only when the Sanctuary habitat workspace opens. */
+.sw-habitats{--habitat-accent:var(--stone-amber,#dbb66e);padding:25px;min-width:0;color:var(--stone-text,#eee8d8)}
+.sw-habitats [data-habitat="Forest"]{--habitat-accent:#a0c895}
+.sw-habitats [data-habitat="Wetlands"]{--habitat-accent:#85cfc5}
+.sw-habitats [data-habitat="Plains"]{--habitat-accent:#c4c88e}
+.sw-habitats [data-habitat="Desert"]{--habitat-accent:#e2b77d}
+.sw-habitats [data-habitat="Alpine"]{--habitat-accent:#a3ccdd}
+.sw-habitat-heading{display:flex;align-items:start;justify-content:space-between;gap:24px;padding-bottom:20px;border-bottom:1px solid var(--stone-line)}
+.sw-habitat-heading>div:first-child{max-width:620px;min-width:0}
+.sw-habitat-heading h2{font:400 clamp(27px,3vw,36px)/1.2 Georgia,serif;margin:10px 0}
+.sw-habitats p{font-size:13px;line-height:1.7;color:var(--stone-muted);margin:8px 0}
+.sw-habitat-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex:0 0 260px;gap:12px}
+.sw-habitat-totals>div{display:grid;gap:8px;padding:16px;background:var(--stone-deep);border:1px solid var(--stone-line)}
+.sw-habitat-totals strong{font:400 30px/1 Georgia,serif;color:var(--stone-paper)}
+.sw-habitat-totals span{font-size:11px;line-height:1.5;color:var(--stone-muted)}
+.sw-habitats .sw-habitat-note{padding:13px 15px;margin:18px 0;border-left:2px solid var(--stone-teal);background:var(--stone-deep);font-size:12px}
+.sw-habitat-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0}
+.sw-habitat-groups>button{display:flex;align-items:center;gap:12px;text-align:left;padding:16px;min-width:0;border:1px solid var(--stone-line);border-radius:2px;background:var(--stone-deep);color:var(--habitat-accent);min-height:80px}
+.sw-habitat-groups>button[aria-pressed="true"]{border-color:var(--habitat-accent);background:#354132;box-shadow:inset 0 -3px var(--habitat-accent)}
+.sw-habitat-groups>button:hover{background:#303a2d}
+.sw-habitat-groups>button>svg{flex-shrink:0}
+.sw-habitat-groups>button>span{display:grid;gap:6px;min-width:0;flex:1}
+.sw-habitat-groups strong{font:400 21px/1.2 Georgia,serif;color:var(--stone-text)}
+.sw-habitat-groups small{font:11px/1.5 "Trebuchet MS",Arial,sans-serif;color:var(--stone-muted)}
+.sw-habitat-groups>button>b{font:400 21px Georgia,serif}
+.sw-habitat-location{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(230px,.9fr);gap:22px;align-items:center;padding:22px;background:var(--stone-deep);border:1px solid var(--stone-line);border-top:2px solid var(--habitat-accent)}
+.sw-habitat-landmark{display:flex;align-items:center;justify-content:center;width:100px;height:100px;background:radial-gradient(circle,#5967474f,transparent 70%);border:1px solid #64745360;border-radius:50%;color:var(--habitat-accent)}
+.sw-habitat-location h3{font:400 29px/1.2 Georgia,serif;margin:8px 0;color:var(--stone-paper)}
+.sw-habitats .habitat-decoration{padding:17px;margin:0;border:1px solid #4b5547;border-radius:2px;background:#293427;min-width:0}
+.sw-habitats .habitat-decoration[data-unlocked="true"]{border-color:var(--habitat-accent)}
+.sw-habitats .habitat-decoration strong{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--habitat-accent)}
+.sw-habitats .habitat-decoration p{font-size:12px;margin:9px 0}
+.sw-habitats .habitat-decoration progress{width:100%;height:6px;display:block;background:#111b18;border:0;accent-color:var(--habitat-accent)}
+.sw-habitats .habitat-decoration progress::-webkit-progress-bar{background:#111b18}
+.sw-habitats .habitat-decoration progress::-webkit-progress-value{background:var(--habitat-accent)}
+.sw-habitats .habitat-decoration progress::-moz-progress-bar{background:var(--habitat-accent)}
+.sw-habitats .habitat-decoration small{display:block;font-size:11px;line-height:1.6;color:var(--stone-muted);margin-top:10px}
+.sw-habitat-controls{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:24px 0 18px}
+.sw-habitat-controls>label{display:grid;gap:7px;flex:0 1 360px;min-width:0;color:var(--stone-paper);font-size:12px}
+.sw-habitat-controls>label>div{display:flex;gap:10px;align-items:center;padding:0 12px;background:var(--stone-deep);border:1px solid var(--stone-line);color:var(--stone-muted)}
+.sw-habitat-controls input{width:100%;min-width:0;border:0;background:transparent;color:var(--stone-text);padding:12px 0;min-height:44px;font-size:13px}
+.sw-habitat-controls p{font-size:12px;margin:0;text-align:right}
+.sw-habitat-controls p span{display:block;font-size:11px}
+.sw-habitats .sw-habitat-feedback:empty{display:none}
+.sw-habitats .sw-habitat-feedback:not(:empty),.sw-habitats .sw-habitat-notice{padding:12px 15px;border-left:2px solid var(--stone-teal);background:var(--stone-deep);color:var(--stone-text)}
+.sw-habitat-residents{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;min-width:0;scroll-margin-top:160px;margin-bottom:20px}
+.sw-habitats .habitat-family{margin:0;padding:0;border:0;min-width:0}
+.sw-habitats .habitat-family[aria-label="Family group"]{grid-column:1/-1}
+.sw-habitats .habitat-family>h3{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px;padding:9px 12px;border-left:3px solid var(--stone-amber);background:var(--stone-deep);font:400 18px Georgia,serif}
+.sw-habitats .habitat-family>h3 small{font:11px "Trebuchet MS",Arial,sans-serif;color:var(--stone-muted)}
+.sw-habitats .habitat-family ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;list-style:none;margin:0;padding:0}
+.sw-habitats .habitat-family[aria-label="Individual resident"] ul{display:block}
+.sw-habitats .habitat-family li{margin:0;min-width:0;background:var(--stone-deep);border:1px solid var(--stone-line);box-shadow:0 3px 0 #111710}
+.sw-habitat-portrait{position:relative;height:175px;overflow:hidden;background:radial-gradient(ellipse at 50% 70%,#5f72534a,transparent 70%);border-bottom:1px solid var(--stone-line)}
+.sw-habitat-portrait>.portrait{width:100%;height:100%;border-radius:0;background:transparent}
+.sw-habitat-portrait img{object-fit:contain;animation:none}
+.sw-habitat-portrait>span{position:absolute;left:10px;bottom:10px;background:#152019dd;border:1px solid #63745a;padding:5px 7px;font-size:9px;letter-spacing:.1em;color:var(--stone-paper)}
+.sw-habitat-resident-copy{padding:17px;overflow-wrap:anywhere}
+.sw-habitats .sw-habitat-resident h4{font:400 25px/1.15 Georgia,serif;margin:0 0 7px;color:var(--stone-text)}
+.sw-habitats .sw-habitat-resident p{font-size:12px;line-height:1.6}
+.sw-habitat-individual{display:block;font-size:10px;line-height:1.5;color:var(--stone-muted);margin:10px 0 15px}
+.sw-habitat-resident label{display:grid;gap:8px;font-size:12px;color:var(--stone-paper);margin:12px 0 0}
+.sw-habitat-resident select{display:block;width:100%;min-width:0;min-height:44px;padding:10px;border:1px solid var(--stone-line);border-radius:2px;background:#111b18;color:var(--stone-text);font-size:13px}
+.sw-habitat-resident button,.sw-habitat-pages button,.sw-habitat-empty button{min-height:44px;padding:10px 13px;background:#303c2c;border:1px solid var(--stone-line);border-radius:2px;color:var(--stone-paper);font-size:12px}
+.sw-habitat-resident button{width:100%;margin-top:10px;color:var(--stone-teal)}
+.sw-habitat-pages{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-top:17px;border-top:1px solid var(--stone-line);font-size:12px;color:var(--stone-muted)}
+.sw-habitat-pages button{display:flex;align-items:center;gap:6px}
+.sw-habitat-pages button:disabled{opacity:.5}
+.sw-habitat-empty{grid-column:1/-1;padding:35px 20px;text-align:center;border:1px dashed var(--stone-line);color:var(--stone-amber)}
+.sw-habitat-empty h3{font:400 24px/1.3 Georgia,serif;color:var(--stone-paper)}
+.sw-habitats :is(button,input,select,a,[tabindex]):focus-visible{outline:2px solid var(--stone-amber);outline-offset:3px}
+@media(max-width:1150px){.sw-habitat-heading{flex-wrap:wrap}.sw-habitat-totals{flex:1 1 230px;max-width:330px}.sw-habitat-location{grid-template-columns:75px minmax(0,1fr)}.sw-habitat-landmark{width:75px;height:75px}.sw-habitat-location .habitat-decoration{grid-column:1/-1}.sw-habitat-residents,.sw-habitats .habitat-family ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.sw-habitats{padding:17px}.sw-habitat-groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.sw-habitat-groups>button{padding:13px 10px;gap:8px;flex-wrap:wrap}.sw-habitat-groups strong{font-size:20px}.sw-habitat-groups>button>b{display:none}.sw-habitat-groups small{font-size:10px}.sw-habitat-location{padding:16px;gap:14px}.sw-habitat-controls{flex-wrap:wrap}.sw-habitat-controls>label{flex:1 1 100%}.sw-habitat-controls p{text-align:left}.sw-habitat-residents,.sw-habitats .habitat-family ul{grid-template-columns:minmax(0,1fr)}.sw-habitat-portrait{height:230px}.sw-habitat-resident-copy{padding:18px}.sw-habitat-pages{justify-content:center}.sw-habitat-pages>span{order:-1;flex:1 1 100%;text-align:center}.sw-habitat-pages button{flex:1 1 110px;justify-content:center}.sw-habitat-residents{scroll-margin-top:150px}}
+@media(max-width:360px){.sw-habitats{padding:13px}.sw-habitat-groups>button>svg{width:18px;height:18px}.sw-habitat-groups strong{font-size:18px}.sw-habitat-groups small{font-size:9px}.sw-habitat-location{grid-template-columns:50px minmax(0,1fr);padding:13px}.sw-habitat-landmark{width:50px;height:50px}.sw-habitat-landmark svg{width:32px;height:32px}.sw-habitat-location h3{font-size:25px}.sw-habitat-portrait{height:200px}.sw-habitat-pages button{padding:10px 6px;font-size:11px}}

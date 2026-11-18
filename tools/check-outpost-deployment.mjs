@@ -30,6 +30,9 @@ async function check(address){
  // Require the new interface as well as every retained feature and stylesheet marker above.
  features.push('All activities','Browse all activities','Your creature gallery','Individual companion record','View companion record','View artwork','Encounter field notes');
  classes.push('.sw-primary-rail','.sw-activity-drawer','.stone-wild-sanctuary','.sw-creature-gallery','.sw-companion-dossier','.sw-research','.sw-expedition');
+ // W82.2 extends the same reviewed UI to fieldwork, gear, Journey and habitats.
+ features.push('Field operation status','Operation dispatch review','Deployed crew at dispatch','Your expedition trail','Selected companion equipment','Individual record','Armoury sections','Current Journey goal','Journey chapter','Fights allowed by elapsed time','Search habitat residents','Habitat resident pages','Decorations unlocked');
+ classes.push('.sw-operations','.sw-field-status','.sw-crew-card','.sw-dispatch-terms','.sw-deployed-cards','.stone-wild-equipment','.sw-gear-dossier','.sw-armoury-jumps','.sw-journey','.sw-journey-controls','.sw-journey-offline-allowance','.sw-habitats','.sw-habitat-residents','.sw-habitat-portrait');
  const missingFeatures=features.filter(text=>!js.includes(text)),missingClasses=classes.filter(name=>!css.includes(name));
  if(missingFeatures.length||missingClasses.length)throw new Error('Expected feature assets are not deployed yet: '+JSON.stringify({features:missingFeatures,classes:missingClasses}));
  for(const portrait of ['comps','minmi','deinonychus','sucho','argent','styraco','alberto','deinocheirus','pachyrhino','protoceratops']){const svg=await getText(new URL('portraits/batch4/'+portrait+'.svg?release='+release,address));if(!svg.includes('<svg')||!svg.includes('PRIMALBOUND'))throw new Error('Portrait batch 4 missing '+portrait);}

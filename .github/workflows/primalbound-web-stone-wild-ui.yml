@@ -1,7 +1,7 @@
 name: Stone and Wild native UI acceptance
 on:
   push:
-    branches: ['feature/web-stone-wild-ui-20261118', 'feature/web-stone-wild-fieldwork-20261119']
+    branches: ['feature/web-stone-wild-ui-20261118', 'feature/web-stone-wild-fieldwork-20261119', 'feature/web-stone-wild-creature-art-20261119']
   workflow_dispatch:
 permissions:
   contents: read

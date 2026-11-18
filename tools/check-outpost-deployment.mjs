@@ -1,7 +1,9 @@
 /** Check every deployed split asset. Never signs in or reads/writes player saves. */
 import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import {reviewedWebManifest,reviewedWebRelease} from './lib/reviewed-web-manifest.mjs';
 const notes=JSON.parse(await readFile(new URL('../web/update-notes.json',import.meta.url),'utf8'));
+const portraitManifest=JSON.parse(await readFile(new URL('../web/public/art/stone-wild/roster-manifest.json',import.meta.url),'utf8'));
 const addresses=['https://primalbound-web-preview.onrender.com/','https://primalbound-cloud-preview.onrender.com/','https://hollowvalleyisle.com/primalbound/','https://primalboundgame.com/web/'];
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const release=process.env.GITHUB_SHA||String(Date.now());
@@ -11,6 +13,24 @@ async function getText(url){
  const text=await response.text();
  if(/\.(js|css)$/.test(new URL(url).pathname)&&/^\s*<!doctype html/i.test(text))throw new Error('An asset returned an HTML fallback.');
  return text;
+}
+async function checkPortraits(address,js){
+ const published=JSON.parse(await getText(new URL('art/stone-wild/roster-manifest.json?release='+release,address)));
+ if(JSON.stringify(published)!==JSON.stringify(portraitManifest))throw new Error('The published creature portrait manifest does not match the reviewed source.');
+ if(published.catalogSize!==172||published.completedCount!==119||published.retainedCount!==53||published.portraits.length!==172)throw new Error('The complete 172-creature portrait set is missing.');
+ if(!js.includes(published.revision))throw new Error('Runtime assets do not reference the reviewed artwork revision.');
+ // Read every actual image in bounded batches. HTML fallbacks, stale cached bytes,
+ // and images missing from either deploy are caught by exact byte/hash receipts.
+ for(let offset=0;offset<published.portraits.length;offset+=8){
+  await Promise.all(published.portraits.slice(offset,offset+8).map(async portrait=>{
+   const path=portrait.src+(portrait.batch==='roster-completion'?'?v='+published.revision:'');
+   const response=await fetch(new URL(path,address),{signal:AbortSignal.timeout(15000),headers:{'Cache-Control':'no-cache'}});
+   if(!response.ok)throw new Error('Creature portrait '+portrait.id+' returned HTTP '+response.status);
+   const bytes=Buffer.from(await response.arrayBuffer());
+   if(bytes.length!==portrait.bytes||createHash('sha256').update(bytes).digest('hex')!==portrait.sha256)throw new Error('Creature portrait bytes differ from reviewed artwork: '+portrait.id);
+  }));
+ }
+ return {individualCreaturePortraits:published.portraits.length,newCreaturePortraits:published.completedCount,artworkRevision:published.revision};
 }
 async function check(address){
  const html=await getText(new URL('?release='+release,address));
@@ -37,9 +57,10 @@ async function check(address){
  if(missingFeatures.length||missingClasses.length)throw new Error('Expected feature assets are not deployed yet: '+JSON.stringify({features:missingFeatures,classes:missingClasses}));
  for(const portrait of ['comps','minmi','deinonychus','sucho','argent','styraco','alberto','deinocheirus','pachyrhino','protoceratops']){const svg=await getText(new URL('portraits/batch4/'+portrait+'.svg?release='+release,address));if(!svg.includes('<svg')||!svg.includes('PRIMALBOUND'))throw new Error('Portrait batch 4 missing '+portrait);}
  for(const portrait of ['monolopho','duneback-ceratops','pegomastax','dodo','moschops','titanoboa','megalania','carbonemys','sarcosuchus','kaprosuchus']){const svg=await getText(new URL('portraits/batch5/'+portrait+'.svg?release='+release,address));if(!svg.includes('<svg')||!svg.includes('PRIMALBOUND'))throw new Error('Portrait batch 5 missing '+portrait);}
+ const artwork=await checkPortraits(address,js);
  const lazy=entries.filter(x=>x.isDynamicEntry);
  if(lazy.length<11)throw new Error('Activity code splitting is missing.');
- return {address,releaseVersion,script,assets:paths.length,lazyActivities:lazy.length,packPresets:true,sanctuaryPagination:true,trainingGrounds:true,sanctuaryMissions:true,workshopExpansion:true,materialPlanner:true,outpostFacilities:true,armouryLoadoutView:true,craftingQueue:true,creatureCodex:true,portraitBatch4:true,portraitBatch5:true,missionsV2:true,lineageTools:true,guardianBalance:true,stoneWildInterface:true,priorFeatures:true};
+ return {address,releaseVersion,script,assets:paths.length,lazyActivities:lazy.length,...artwork,packPresets:true,sanctuaryPagination:true,trainingGrounds:true,sanctuaryMissions:true,workshopExpansion:true,materialPlanner:true,outpostFacilities:true,armouryLoadoutView:true,craftingQueue:true,creatureCodex:true,portraitBatch4:true,portraitBatch5:true,missionsV2:true,lineageTools:true,guardianBalance:true,stoneWildInterface:true,priorFeatures:true};
 }
 const remaining=new Set(addresses),errors=new Map(),versions=new Map();
 for(let attempt=1;attempt<=24&&remaining.size;attempt++){
@@ -56,4 +77,4 @@ for(const address of addresses.slice(1)){
  if(result.accounts!==true||result.cloudSaves!==true)throw new Error('Account/cloud-save capabilities unavailable at '+address);
  console.log('ACCOUNT CAPABILITIES',JSON.stringify({address,accounts:true,cloudSaves:true}));
 }
-console.log('Reviewed release, all activity assets, prior features and account capabilities verified on all game addresses.');
+console.log('Reviewed release, all 172 creature portraits, all activity assets, prior features and account capabilities verified on all game addresses.');

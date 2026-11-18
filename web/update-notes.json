@@ -1,11 +1,11 @@
 {
-  "title": "Stone & Wild: Fieldwork, Gear & Habitats",
+  "title": "Stone & Wild: Complete Creature Artwork",
   "notes": [
-    "Operations adds crew portraits, a clearer dispatch sheet, frozen crew records, route progress and held-cargo status.",
-    "The Armoury adds a selected-companion portrait and individual record, with clearer loadout, inventory, equipment bonuses and item comparison.",
-    "Journey milestones now include progress totals, a phone chapter picker and a direct jump to your current or pinned goal.",
-    "Journey settings now groups profile previews, live rules, saved setups and Offline Journey controls, with time allowance and prepared-run locks.",
-    "Habitat pages add resident portraits, family groups, decoration progress and individual assignments, with search and 24 residents per page."
+    "Completed the 172-creature gallery with 119 new painted portraits, giving every catalog creature its own individual picture.",
+    "Added artwork for 97 previously unpictured creatures across Fliers, Oceans, Mammals, Ancient Wildlife, Deepwilds and Mythic Beasts.",
+    "Replaced 20 basic field-guide drawings with detailed creature paintings, including Suchomimus, Deinocheirus, Dodo, Titanoboa and Sarcosuchus.",
+    "Nightfall and Frostbane now have dedicated full-creature portraits in companion records, the DNA Lab and battles.",
+    "The new transparent portraits carry through Sanctuary, Codex, Armoury, fieldwork and habitats, including renamed and bred companions."
   ],
-  "gameplay_manifest_sha256": "32a9c31fea451f333438a952e81014686106fc6b7e0913dfe57f960c5d5332de"
+  "gameplay_manifest_sha256": "04672e75087ccd01a1de032cf5e2a06f36cf5bdc012759f8988a84f1d9cc774c"
 }

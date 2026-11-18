@@ -11,13 +11,11 @@ import {creatureArtworkSources,hasCreatureArtwork,encounterArtworkId} from "../s
 const artWithSpeciesPortraits={...art,creature:{...art.creature}};
 applySpeciesPortraits(artWithSpeciesPortraits);
 
-test("playable hybrids prefer their own portrait and retain complete component fallbacks",()=>{
+test("every playable hybrid has its own portrait on the healthy catalog path",()=>{
  for(const hybrid of HYBRID_SPECIES){
-  const boss=MUTANT_BOSSES.find(entry=>entry.id===hybrid.bossId);
   const dedicated=artWithSpeciesPortraits.creature[hybrid.id];
-  const expected=dedicated?[dedicated]:boss.parts.map(part=>artWithSpeciesPortraits.creature[part]);
-  assert.ok(expected.every(Boolean),hybrid.name+" component portrait is missing");
-  assert.deepEqual(creatureArtworkSources(hybrid.id,artWithSpeciesPortraits),expected,hybrid.name);
+  assert.ok(dedicated,hybrid.name+" dedicated portrait is missing");
+  assert.deepEqual(creatureArtworkSources(hybrid.id,artWithSpeciesPortraits),[dedicated],hybrid.name);
   assert.equal(hasCreatureArtwork(hybrid.id,artWithSpeciesPortraits),true,hybrid.name);
  }
 });

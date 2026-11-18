@@ -2,9 +2,8 @@
  * Artwork is hosted with the existing art library; this does not publish the
  * separate Floot app. Existing portraits and stable species/save IDs stay intact.
  */
+import {ROSTER_PORTRAITS} from "./rosterPortraits.generated.js";
 const CDN="./art/floot/";
-const LOCAL="./portraits/batch4/";
-const LOCAL5="./portraits/batch5/";
 const PAINTED="./art/stone-wild/";
 export const STONE_WILD_PORTRAITS=Object.freeze({
  raptor:PAINTED+"raptor.webp",tri:PAINTED+"trike.webp",anky:PAINTED+"anky.webp",
@@ -45,8 +44,7 @@ export const SPECIES_PORTRAITS=Object.freeze({
  iguanodon:CDN+"628b69b6-f374-49c1-b03f-33af9195ede8.png",
  shantu:CDN+"3947e683-1c4d-4c0c-a6eb-6e5f6d14d4ec.png",
  quetr:CDN+"2131f30e-a909-44c0-9d51-b242b4282fd5.png",
- comps:LOCAL+"comps.svg",minmi:LOCAL+"minmi.svg",deinonychus:LOCAL+"deinonychus.svg",sucho:LOCAL+"sucho.svg",argent:LOCAL+"argent.svg",styraco:LOCAL+"styraco.svg",alberto:LOCAL+"alberto.svg",deinocheirus:LOCAL+"deinocheirus.svg",pachyrhino:LOCAL+"pachyrhino.svg",protoceratops:LOCAL+"protoceratops.svg",
- monolopho:LOCAL5+"monolopho.svg","ark-duneback-ceratops":LOCAL5+"duneback-ceratops.svg","ark-pegomastax":LOCAL5+"pegomastax.svg","ark-dodo":LOCAL5+"dodo.svg","ark-moschops":LOCAL5+"moschops.svg","ark-titanoboa":LOCAL5+"titanoboa.svg","ark-megalania":LOCAL5+"megalania.svg","ark-carbonemys":LOCAL5+"carbonemys.svg","ark-sarcosuchus":LOCAL5+"sarcosuchus.svg","ark-kaprosuchus":LOCAL5+"kaprosuchus.svg"
+ ...ROSTER_PORTRAITS
 });
 /** Keep an explicit generation ledger so later batches do not duplicate art. */
 export const PORTRAIT_BATCHES=Object.freeze({
@@ -56,14 +54,13 @@ export const PORTRAIT_BATCHES=Object.freeze({
  batch1:Object.freeze(["ark-amargasaurus","ark-brontosaurus","ark-carcharodontosaurus","ark-diplodocus","ark-megalosaurus","ark-microraptor","ark-yutyrannus","ark-titanosaur","ark-lystrosaurus","ark-dimetrodon"]),
  batch2:Object.freeze(["cerato","herra","troodon","austro","utah","achillo","acro","dryo","hypsi","tenonto"]),
  batch3:Object.freeze(["diablo","kentro","bei","oviraptor","ava","para","brachio","iguanodon","shantu","quetr"]),
- batch4:Object.freeze(["comps","minmi","deinonychus","sucho","argent","styraco","alberto","deinocheirus","pachyrhino","protoceratops"]),
- batch5:Object.freeze(["monolopho","ark-duneback-ceratops","ark-pegomastax","ark-dodo","ark-moschops","ark-titanoboa","ark-megalania","ark-carbonemys","ark-sarcosuchus","ark-kaprosuchus"])
+ rosterCompletion:Object.freeze(Object.keys(ROSTER_PORTRAITS))
 });
 export function applySpeciesPortraits(art){
  if(!art?.creature||typeof art.creature!=="object")throw new TypeError("Creature art catalogue is required.");
  let added=0;
  for(const [id,url] of Object.entries(SPECIES_PORTRAITS)){
-  if(art.creature[id]!==url&&(!art.creature[id]||STONE_WILD_PORTRAITS[id])){art.creature[id]=url;added++;}
+  if(art.creature[id]!==url&&(!art.creature[id]||STONE_WILD_PORTRAITS[id]||ROSTER_PORTRAITS[id])){art.creature[id]=url;added++;}
  }
  return added;
 }

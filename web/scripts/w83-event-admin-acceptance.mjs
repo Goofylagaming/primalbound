@@ -65,6 +65,15 @@ async function closeAccount(page){
  const close=page.getByRole('button',{name:'Close account panel',exact:true});
  if(await close.isVisible())await close.click();
 }
+async function reloadSignedIn(page,accountId){
+ // The restored account opens its chooser asynchronously after the document.
+ // Wait for its real capability read and dialog before navigating underneath it.
+ const checked=page.waitForResponse(response=>new URL(response.url()).pathname==='/web/api/event-admin/status');
+ await page.reload({waitUntil:'domcontentloaded'});
+ const response=await checked;assert.equal(response.status(),200);
+ assert.equal((await response.json()).accountId,accountId);
+ await page.getByRole('dialog',{name:'Primalbound player account',exact:true}).waitFor();
+}
 async function navigateSeason(page,{available=true}={}){
  await closeAccount(page);
  const menu=page.getByRole('button',{name:'Open navigation',exact:true});if(await menu.isVisible())await menu.click();
@@ -194,7 +203,7 @@ async function futureCases(browser,label,viewport,timezone,fixture,times){
   assert.equal((await calendar(fixture)).season,null);await confirmAction(page,'Restore schedule');
   const restored=await state(fixture);assert.equal(restored.revision,afterLostResponse.revision+1);assert.equal(restored.published.startsAt,times.future);assert.equal(restored.audit[0].action,'rollback');
   assert.equal(restored.audit.length,restored.revision);
-  await fixture.restart({configuration:''});await page.reload({waitUntil:'domcontentloaded'});await openEvents(page);
+  await fixture.restart({configuration:''});await reloadSignedIn(page,fixture.roles.admin.user.id);await openEvents(page);
   const restarted=await state(fixture);assert.equal(restarted.revision,restored.revision);assert.deepEqual(restarted.audit,restored.audit);assert.equal((await calendar(fixture)).season.startsAt,times.future);
   assert.deepEqual(protectedSave(await read(page)),device);assert.deepEqual(await fixture.saveRows(),originalSaves);
   await screenshot(page,label,'restored-audit',viewport);
@@ -249,7 +258,7 @@ async function activeCases(browser,label,viewport,timezone,fixture,times){
   await context.route('**/web/api/exploration/calendar',route=>route.abort('failed'));
   await challenges(page).getByRole('button',{name:'Refresh challenge calendar',exact:true}).click();await challenges(page).getByText(/The server calendar is unavailable/).waitFor();
   const callsBefore=calendarCalls,claimed=await claimDaily(page);assert.equal(calendarCalls,callsBefore,'Earned claims must not require a fresh server calendar');
-  await page.reload({waitUntil:'domcontentloaded'});await navigateSeason(page,{available:false});
+  await reloadSignedIn(page,fixture.roles.player.user.id);await navigateSeason(page,{available:false});
   assert.deepEqual(protectedSave(await read(page)),protectedSave(claimed));await screenshot(page,label,'paused-earned-claim',viewport,[discovery(page),challenges(page)]);
  });
 }

@@ -1,7 +1,8 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {biomes} from './game.js';
 import {readExploration} from './explorationState.js';
-import {discoveryAt,discoverySlot,DISCOVERY_KINDS,RELIC_HUNTS,SEASON_REWARDS,SEASON_DURATION} from './explorationCatalog.js';
+import {discoveryAt,advanceCalendar,DISCOVERY_KINDS,RELIC_HUNTS,SEASON_REWARDS,SEASON_DURATION} from './explorationCatalog.js';
+import {seasonCalendarView} from './seasonCalendarView.js';
 import {reviewExploration,applyExploration,loadExplorationCalendar} from './explorationActions.js';
 import SeasonChallengesPanel,{seasonChallengeRewardText} from './SeasonChallengesPanel.jsx';
 import './discoveryBoard.css';
@@ -16,7 +17,8 @@ export default function DiscoveryBoard({save,setup,onApply,onOperations,battleAc
  useEffect(()=>{if(planned)reviewPanel.current?.focus();},[planned]);
  const age=clock?Math.max(0,performance.now()-clock.at):Infinity;
  const fresh=age<60000;
- const calendar=clock?{...clock.data,now:clock.data.now+Math.floor(age),slot:discoverySlot(clock.data.now+Math.floor(age))}:null;
+ const calendar=clock?advanceCalendar(clock.data,age):null;
+ const seasonView=seasonCalendarView(calendar);
  const event=calendar?discoveryAt(calendar.slot,biomes.findIndex(b=>b.id===setup.biomeId)):null;
  function review(choice){if(locked.current)return;const r=reviewExploration(save,choice,calendar);if(r.ok){setPlanned(r);setMessage('Review the exact terms below.');}else{setPlanned(null);setMessage(r.reason);}}
  async function confirm(){
@@ -45,7 +47,7 @@ export default function DiscoveryBoard({save,setup,onApply,onOperations,battleAc
   </>}
   {mode==='relics'&&<><h3>Permanent relic hunts</h3><p>Choose a matching chain when reviewing a world discovery. Each full extraction advances one clue in order. Relics are collection records, not equippable gear or combat bonuses.</p><div className="discovery-grid">{RELIC_HUNTS.map((r,i)=><article key={r.id}><h3>{r.name}</h3><ol>{r.steps.map((kind,n)=><li key={n}>{n<ledger.steps[i]?'Complete':n===ledger.steps[i]?'Next':'Later'}: {DISCOVERY_KINDS[kind].name}</li>)}</ol><p>{ledger.steps[i]}/3 clues · {rewards(r.reward)}</p><button type="button" disabled={waiting||ledger.steps[i]!==3||Boolean(ledger.relics&(1<<i))} onClick={()=>review({kind:'relic',index:i})}>{ledger.relics&(1<<i)?'Relic claimed':'Review '+r.name+' claim'}</button></article>)}</div></>}
   {mode==='season'&&<><h3>Expedition Season Zero</h3><p>Opt-in participation. No campaign reset, paid pass or lost core progress. Each fully extracted discovery dispatched after enrollment during the season earns one point, capped at 18. Already dispatched runs may finish after the season closes.</p>
-   {ledger.season?<p>Enrolled {date(ledger.season.enrolled)} · Season closes {date(ledger.season.start+SEASON_DURATION)} · <strong>{ledger.season.points}/18 season points</strong>. Earned rewards remain claimable after closing.</p>:<><p>{!calendar?'The server calendar is unavailable. Refresh to check Season Zero enrollment.':calendar.season?`Enrollment window: ${date(calendar.season.startsAt)} to ${date(calendar.season.endsAt)}.`:'Season Zero has not been scheduled on this server.'}</p><button type="button" disabled={waiting||!fresh||!calendar?.season||calendar.now<calendar.season.startsAt||calendar.now>=calendar.season.endsAt} onClick={()=>review({kind:'enroll'})}>Review Season Zero enrollment</button><button type="button" disabled={busy||loading} onClick={refresh}>Refresh season calendar</button></>}
+   {ledger.season?<><p>Enrolled {date(ledger.season.enrolled)} · Season closes {date(ledger.season.start+SEASON_DURATION)} · <strong>{ledger.season.points}/18 season points</strong>. Earned rewards remain claimable after closing.</p>{calendar?.control?.enrollmentPaused&&<p>New enrollment is paused. Your existing enrollment, eligible discoveries and earned rewards continue.</p>}</>:<><p><strong>{seasonView.title}.</strong> {seasonView.message}</p>{seasonView.window&&<p>{seasonView.window}</p>}<button type="button" disabled={waiting||!fresh||!seasonView.enrollmentOpen} onClick={()=>review({kind:'enroll'})}>Review Season Zero enrollment</button><button type="button" disabled={busy||loading} onClick={refresh}>Refresh season calendar</button></>}
    <div className="discovery-grid">{SEASON_REWARDS.map((r,i)=><article key={r.title}><h3>{r.title}</h3><p>{r.target} discoveries · {rewards(r.reward)}</p><p>Permanent season record title; no combat power.</p><button type="button" disabled={waiting||!ledger.season||ledger.season.points<r.target||Boolean(ledger.season.claims&(1<<i))} onClick={()=>review({kind:'season',index:i})}>{ledger.season?.claims&(1<<i)?'Season reward claimed':'Review '+r.title+' reward'}</button></article>)}</div>
    <SeasonChallengesPanel save={save} calendar={calendar} fresh={fresh} loading={loading} disabled={waiting} onRefresh={refresh} onReview={review}/>
   </>}

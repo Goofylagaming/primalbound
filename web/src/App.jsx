@@ -29,6 +29,7 @@ const WorldExpeditionPage=lazy(()=>import("./WorldExpeditionPage.jsx"));
 const BattlePresentation=lazy(()=>import("./BattlePresentation.jsx"));
 const DeviceSaveRecoveryNotice=lazy(()=>import("./DeviceSaveRecoveryNotice.jsx"));
 const AccountPanel=lazy(()=>import("./AccountPanel.jsx"));
+const EventAdminPage=lazy(()=>import("./EventAdminPage.jsx"));
 const TrainingGroundsPage=lazy(()=>import("./TrainingGroundsPage.jsx"));
 const ExpeditionJournal=lazy(()=>import("./ExpeditionJournal.jsx"));
 const FieldContractsPage=lazy(()=>import("./FieldContractsPage.jsx"));
@@ -541,9 +542,10 @@ export default function App(){
   <OutpostHeader tab={tab} save={save} now={tick} cloud={cloud} open={navigationOpen} onMenu={()=>setMenuOpen(v=>!v)} onNavigate={changeTab} onExport={exportSave}/>
     {deviceSaveRecovery&&<React.Suspense fallback={<div className="device-save-recovery" role="alert">Protecting saved progress…</div>}><DeviceSaveRecoveryNotice recovery={deviceSaveRecovery} onDownload={exportUnreadableSave} onContinue={()=>setDeviceSaveRecovery(null)}/></React.Suspense>}
 
-   <ActivityBoundary key={tab} label={tab==="training"?"Training Grounds":tab==="roster"?"Sanctuary":tab==="equipment"?"Armoury":tab==="camp"?"Homestead":tab==="journal"?"Expedition Journal":tab==="contracts"?"Field Contracts":tab==="operations"?"Expedition Operations":tab} onHome={()=>changeTab("overview")} onExport={exportSave}>
+   <ActivityBoundary key={tab} label={tab==="events"?"Event controls":tab==="training"?"Training Grounds":tab==="roster"?"Sanctuary":tab==="equipment"?"Armoury":tab==="camp"?"Homestead":tab==="journal"?"Expedition Journal":tab==="contracts"?"Field Contracts":tab==="operations"?"Expedition Operations":tab} onHome={()=>changeTab("overview")} onExport={exportSave}>
    {tab==="rift"&&<AncientRiftPage save={save} now={tick} blocked={Boolean(combat)||battlePreparing} onAction={manageRift}/>}
    {tab==="community"&&<CommunityPage cloud={cloud}/> }
+   {tab==="events"&&<EventAdminPage cloud={cloud} onBack={()=>changeTab("overview")}/>}
    {tab==="profile"&&<ExpeditionProfile save={save} blocked={Boolean(combat)||battlePreparing} onApplyFormation={applyPackShare}/> }
    {tab==="overview"&&<OutpostOverview save={save} now={tick} cloud={cloud} party={party} packPower={packPower} onNavigate={changeTab} onContinue={()=>{chooseStage(Math.min(encounters.length,save.stage));changeTab("world");}} onCollect={claimIdle} onRecover={recoverEnergy} onClaimMission={claimMission} onClaimLogin={claimDailyLogin}/>}
    {tab==="resources"&&<ResourceGuidePage save={save} now={tick} selectedId={resourceView} onSelect={setResourceView} onNavigate={changeTab}/>}
@@ -573,7 +575,7 @@ export default function App(){
    </ActivityBoundary>
   </main>
    {combat&&<React.Suspense fallback={<div role="status" className="toast">Preparing battle…</div>}><BattlePresentation combat={combat} encounter={combat.ladderEncounter||combat.ancientEncounter||combat.primeTrialEncounter||combat.primeFrontierEncounter||combat.dungeonEncounter||combat.operationEncounter||encounters[combat.index-1]} party={combat.ladderParty||combat.ancientParty||combat.dungeonParty||combat.operationParty||party} paused={paused} speed={speed} onSpeed={()=>setSpeed(v=>v===1?2:v===2?4:1)} onPause={()=>setPaused(v=>!v)} onClose={()=>combat.ended?setCombat(null):showMessage("Finish the fight first")} onContinue={()=>{if(combat.ancientRunId)changeTab("operations");if(combat.victory&&!combat.ladder&&!combat.primeTrialId&&!combat.primeFrontierId&&!combat.operationId&&!combat.dungeonRunId&&!combat.ancientRunId)chooseStage(Math.min(encounters.length,combat.index+1));setCombat(null);}} onStopAuto={()=>setCombat(x=>({...x,autoNext:null}))}/></React.Suspense>}
-  {cloud.open&&<React.Suspense fallback={<div role="status" className="toast">Opening account…</div>}><AccountPanel cloud={cloud} save={save} onExportDevice={exportSave}/></React.Suspense>}
+  {cloud.open&&<React.Suspense fallback={<div role="status" className="toast">Opening account…</div>}><AccountPanel cloud={cloud} save={save} onExportDevice={exportSave} onOpenEventControls={()=>{cloud.setOpen(false);changeTab("events");}}/></React.Suspense>}
   {importNotice&&<div role={importNotice.ok?"status":"alert"} className={"save-import-notice "+(importNotice.ok?"success":"failure")}>
     <strong>{importNotice.ok?"SAVE IMPORT COMPLETE":"SAVE IMPORT NOT COMPLETED"}</strong>
     <span>{importNotice.text}</span>

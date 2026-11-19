@@ -1,4 +1,5 @@
 import {sqliteCommunityQuery} from './community-store.mjs';
+import {sqliteEventAdminQuery} from './event-admin-store.mjs';
 import fs from "node:fs";
 import path from "node:path";
 import {DatabaseSync} from "node:sqlite";
@@ -86,6 +87,7 @@ export class SqlitePgCompat {
   const s=String(sql).trim().replace(/\s+/g," ").toUpperCase();
   const d=this.db;
   const community=sqliteCommunityQuery(d,sql,args);if(community)return community;
+  const eventControls=sqliteEventAdminQuery(d,sql,args);if(eventControls)return eventControls;
   if(s==="BEGIN"){d.exec("BEGIN IMMEDIATE");return result([]);}
   if(s==="COMMIT"){d.exec("COMMIT");return result([]);}
   if(s==="ROLLBACK"){if(d.isTransaction)d.exec("ROLLBACK");return result([]);}
@@ -108,6 +110,9 @@ export class SqlitePgCompat {
   }
   if(s==="SELECT ID,USERNAME_LOWER FROM PB_USERS WHERE USERNAME_LOWER=$1 LIMIT 2"){
    return result(d.prepare("SELECT id,username_lower FROM pb_users WHERE username_lower=? LIMIT 2").all(args[0]));
+  }
+  if(s==="SELECT ID,USERNAME_LOWER FROM PB_USERS WHERE ID=$1 LIMIT 2"){
+   return result(d.prepare("SELECT id,username_lower FROM pb_users WHERE id=? LIMIT 2").all(args[0]));
   }
   if(s.startsWith("UPDATE PB_USERS SET FAILED_ATTEMPTS=FAILED_ATTEMPTS+1")){
    run(d,"UPDATE pb_users SET failed_attempts=failed_attempts+1,locked_until=CASE WHEN failed_attempts+1>=8 THEN ? ELSE locked_until END WHERE id=?",[new Date(Date.now()+15*60000).toISOString(),args[0]]);

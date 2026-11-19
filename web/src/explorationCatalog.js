@@ -30,5 +30,22 @@ export function explorationCalendar(now,seasonStart=null){
  return {version:1,now,slot:discoverySlot(now),season:seasonStart===null?null:{id:'season-zero',startsAt:seasonStart,endsAt:seasonStart+SEASON_DURATION}};
 }
 export function validateCalendar(c){
- try{const x=explorationCalendar(c?.now,c?.season?.startsAt??null);return c?.version===1&&c.slot===x.slot&&Object.keys(c).length===4&&(x.season===null?c.season===null:c.season.id===x.season.id&&c.season.endsAt===x.season.endsAt&&Object.keys(c.season).length===3);}catch{return false;}
+ try{
+  const x=explorationCalendar(c?.now,c?.season?.startsAt??null);
+  if(![1,2].includes(c?.version)||c.slot!==x.slot||Object.keys(c).length!==(c.version===1?4:5)||
+   !(x.season===null?c.season===null:c.season.id===x.season.id&&c.season.endsAt===x.season.endsAt&&Object.keys(c.season).length===3))return false;
+  if(c.version===1)return true;
+  const control=c.control;
+  return Boolean(control&&Object.keys(control).length===3&&uint(control.revision)&&
+   typeof control.enrollmentOpen==='boolean'&&typeof control.enrollmentPaused==='boolean'&&
+   (!control.enrollmentOpen||Boolean(c.season&&!control.enrollmentPaused&&c.now>=c.season.startsAt&&c.now<c.season.endsAt))&&
+   (!control.enrollmentPaused||c.season));
+ }catch{return false;}
+}
+
+/** A displayed clock may close an issued window, but cannot open one without a new server response. */
+export function advanceCalendar(calendar,elapsed){
+ const now=calendar.now+Math.max(0,Math.floor(elapsed)),next={...calendar,now,slot:discoverySlot(now)};
+ if(calendar.version===2)next.control={...calendar.control,enrollmentOpen:Boolean(calendar.control.enrollmentOpen&&calendar.season&&now>=calendar.season.startsAt&&now<calendar.season.endsAt)};
+ return next;
 }

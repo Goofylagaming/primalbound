@@ -1,11 +1,11 @@
 {
-  "title": "Stone & Wild: Complete Creature Artwork",
+  "title": "W83: Season Zero Event Controls",
   "notes": [
-    "Completed the 172-creature gallery with 119 new painted portraits, giving every catalog creature its own individual picture.",
-    "Added artwork for 97 previously unpictured creatures across Fliers, Oceans, Mammals, Ancient Wildlife, Deepwilds and Mythic Beasts.",
-    "Replaced 20 basic field-guide drawings with detailed creature paintings, including Suchomimus, Deinocheirus, Dodo, Titanoboa and Sarcosuchus.",
-    "Nightfall and Frostbane now have dedicated full-creature portraits in companion records, the DNA Lab and battles.",
-    "The new transparent portraits carry through Sanctuary, Codex, Armoury, fieldwork and habitats, including renamed and bred companions."
+    "Authorised event operators can draft and review Season Zero schedules in Brisbane time, with a player preview before publishing.",
+    "Season Zero keeps its fixed 28-day window, with dates permanently locked once enrollment can begin.",
+    "New enrollment can be paused while existing participants, eligible expeditions and earned claims keep their progress.",
+    "Published schedule changes have an audit history, with conflict checks and safe retries for interrupted connections.",
+    "Enrollment confirmation refreshes the event calendar so players see the current schedule and pause status."
   ],
-  "gameplay_manifest_sha256": "04672e75087ccd01a1de032cf5e2a06f36cf5bdc012759f8988a84f1d9cc774c"
+  "gameplay_manifest_sha256": "ffee360374b934a9d9177f852a3272bcecfc1c8ea77ccdbeb18ce5f2f6e9d740"
 }

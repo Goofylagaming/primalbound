@@ -46,7 +46,7 @@ export default function SeasonChallengesPanel({save,calendar,fresh,loading=false
   unavailable:view.calendarMismatch?'Your saved enrollment does not match the current server season. Earned rewards remain available.':calendar&&!fresh?'Calendar check expired. Refresh to see the current challenge periods.':'The server calendar is unavailable. Reconnect and refresh to see the current challenge periods.',
   unscheduled:'Season Zero has not been scheduled on this server.',
   scheduled:'Season Zero has not opened yet. Challenges become available after enrollment.',
-  'not-enrolled':'Join Season Zero above to start earning challenge progress.',
+  'not-enrolled':calendar?.control?.enrollmentPaused?'New Season Zero enrollment is paused. Existing explorers keep their progress and earned rewards.':'Join Season Zero above to start earning challenge progress.',
   active:'Complete three discoveries in a day or twelve in a week to earn extra supplies.',
   closed:'Season Zero is closed. Eligible discoveries already dispatched can still be fully extracted for their original challenge period.',
  }[view.status];

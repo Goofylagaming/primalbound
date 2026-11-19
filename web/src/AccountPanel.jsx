@@ -1,12 +1,13 @@
 import React,{useState,useEffect,useRef} from "react";
 import {Cloud,CloudOff,UserRound,KeyRound,ShieldCheck,Download,Upload,RefreshCw,LogOut,X,AlertTriangle,CheckCircle2} from "lucide-react";
 import "./accountWorkspace.css";
+import EventAdminEntry from "./EventAdminEntry.jsx";
 import {CLOUD_PREVIEW_URL} from "./cloudAccounts.js";
 import {money} from "./game.js";
 import {cloudStatus,cloudRecoveryNotice} from "./cloudStatus.js";
 import {getSaveFormatVersion,SAVE_FORMAT_VERSION} from "./saveVersion.js";
 
-export default function AccountPanel({cloud,save,onExportDevice}){
+export default function AccountPanel({cloud,save,onExportDevice,onOpenEventControls}){
  const [mode,setMode]=useState("login");
  const [username,setUsername]=useState("");
  const [password,setPassword]=useState("");
@@ -124,7 +125,7 @@ export default function AccountPanel({cloud,save,onExportDevice}){
     </section></section>
     {cloud.sync==="error"&&<p className="account-footnote"><AlertTriangle size={15}/> Cloud saving was interrupted. Your browser copy is retained; download the last saved cloud copy here or export your device save from Legacy.</p>}
    </div>}
-   {cloud.user&&<footer className="aw-footer"><button disabled={busy} onClick={()=>action(cloud.logout)}><LogOut size={16}/> SIGN OUT</button></footer>}
+   {cloud.user&&<footer className="aw-footer"><EventAdminEntry accountId={cloud.user.id} onOpen={onOpenEventControls} disabled={busy}/><button disabled={busy} onClick={()=>action(cloud.logout)}><LogOut size={16}/> SIGN OUT</button></footer>}
   </section>
  </div>;
 }

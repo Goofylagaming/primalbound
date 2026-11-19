@@ -4,6 +4,10 @@ import {CommunityService} from './community-service.mjs';
 import {communityRoutes} from './community-routes.mjs';
 import {explorationCalendar} from '../web/src/explorationCatalog.js';
 import {configuredSeason,seasonLifecycle} from './season-lifecycle.mjs';
+import {initializeEventAdministration,EventAdminStore} from './event-admin-store.mjs';
+import {EventAdminService} from './event-admin-service.mjs';
+import {eventAdminRoutes} from './event-admin-routes.mjs';
+import {resolveEventAdministrators} from './event-admin-permissions.mjs';
 import {persistCloudSave as storeCloudSave} from "./cloud-save-store.mjs";
 import http from "node:http";
 import fs from "node:fs";
@@ -127,10 +131,30 @@ const communityHandler=communityRoutes({
  service:communityEnabled?new CommunityService(new CommunityStore(pool),{moderators:communityModerators}):null
 });
 
+const eventAdministrationEnabled=process.env.PRIMALBOUND_EVENT_ADMIN_ENABLED==='true';
+if(eventAdministrationEnabled&&!pool)throw Error('Event controls require durable Primalbound account storage.');
+const eventAdministrators=eventAdministrationEnabled?await resolveEventAdministrators(pool,{
+ ids:process.env.PRIMALBOUND_EVENT_ADMINS||'',usernames:process.env.PRIMALBOUND_EVENT_ADMIN_USERNAMES||''
+}):[];
+let eventService=null;
+if(pool){
+ await initializeEventAdministration(pool);
+ eventService=new EventAdminService(new EventAdminStore(pool),{administrators:eventAdministrators,legacySeason:seasonConfiguration});
+ // Once activated, the durable schedule remains the authority even if operator
+ // administration is later disabled. Never fall back to an old environment date.
+ await eventService.initialize({enabled:eventAdministrationEnabled});
+}
+const eventHandler=eventAdminRoutes({service:eventService,authenticate:getAuthenticated,enabled:eventAdministrationEnabled,healthy:()=>Boolean(pool)&&backupsHealthy()});
+
 async function handleApi(req,res,pathname){
  if(await communityHandler(req,res,pathname))return;
- if(pathname==="/api/exploration/calendar"&&req.method==="GET")return json(res,200,explorationCalendar(Date.now(),seasonConfiguration?.startsAt??null));
- if(pathname==="/api/exploration/season"&&req.method==="GET")return json(res,200,seasonLifecycle(Date.now(),seasonConfiguration));
+ if(await eventHandler(req,res,pathname))return;
+ if(['/api/exploration/calendar','/api/exploration/season'].includes(pathname)&&req.method==='GET'){
+  try{
+   const now=Date.now(),runtime=eventService?await eventService.runtime({storageHealthy:backupsHealthy}):{calendar:explorationCalendar(now,seasonConfiguration?.startsAt??null),lifecycle:seasonLifecycle(now,seasonConfiguration)};
+   return json(res,200,pathname.endsWith('/calendar')?runtime.calendar:runtime.lifecycle);
+  }catch(error){return fail(res,error.status||503,error.status?error.message:'The event calendar is unavailable. No replacement schedule was issued; earned progress is unchanged.');}
+ }
  if(pathname==="/api/health"&&req.method==="GET"){
   if(!pool)return json(res,200,{ok:true,accountsConfigured:false});
   await pool.query("SELECT 1");

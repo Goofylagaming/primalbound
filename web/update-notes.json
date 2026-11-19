@@ -7,5 +7,5 @@
     "Published schedule changes have an audit history, with conflict checks and safe retries for interrupted connections.",
     "Enrollment confirmation refreshes the event calendar so players see the current schedule and pause status."
   ],
-  "gameplay_manifest_sha256": "ffee360374b934a9d9177f852a3272bcecfc1c8ea77ccdbeb18ce5f2f6e9d740"
+  "gameplay_manifest_sha256": "02126bacdd14d59a135bf8dff3afb8230a9c57fb1fa3133b6b4b113a90ff05c7"
 }

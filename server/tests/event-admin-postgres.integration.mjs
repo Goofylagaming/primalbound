@@ -165,6 +165,17 @@ CREATE TRIGGER reject_w83_audit BEFORE INSERT ON pb_event_audit FOR EACH ROW EXE
   assert.equal((await request(fixture,'exploration/season')).status,503);
  }finally{await fixture.pool.query('ALTER TABLE unavailable_event_control RENAME TO pb_event_control');}
  assert.equal((await calendar(fixture)).season,null);assert.deepEqual(await stored(fixture),before);
+ // A retained audit proves this database was already managed. A missing control
+ // row must stop startup even when operators disable the admin interface; it
+ // must never be silently seeded into an unmanaged v1 calendar.
+ await publish(fixture,anchor()+DAY);
+ const managed=await stored(fixture);
+ await fixture.pool.query('DELETE FROM pb_event_control WHERE id=1');
+ await assert.rejects(()=>fixture.restart({enabled:false,configuration:''}),/Actual mounted production server failed to start/);
+ assert.equal((await request(fixture,'exploration/calendar')).status,503);
+ assert.deepEqual((await fixture.pool.query('SELECT data FROM pb_event_control ORDER BY id')).rows,[],'Restart must not seed an unmanaged replacement');
+ assert.deepEqual((await fixture.pool.query('SELECT revision,request_id,data FROM pb_event_audit ORDER BY revision')).rows,managed.audit);
+ assert.deepEqual(await fixture.saveRows(),managed.saves);
 }));
 
 test('W83 active dates freeze and enrollment pause preserves existing dispatches, extraction and earned claims',{timeout:90000},async()=>{

@@ -33,6 +33,14 @@ export class EventAdminService{
   return this.store.transaction(async tx=>{
    const now=checkedNow(this.clock());
    let state=checkedControl(tx.state);
+   // Verify one coherent authority before considering environment import or
+   // lifecycle observation. Partial restores must fail with administration off
+   // as well as on; neither a lost history nor a stale control is a fresh install.
+   const latest=(await tx.page(MAX_REVISION+1,1))[0];
+   if(state.managed){
+    if(!latest||latest.revision!==state.revision||!same(latest.after,state)||typeof latest.requestId!=='string'||!same(await tx.request(latest.requestId),latest))
+     eventProblem(503,'The durable event history does not match its control record. Restore a coherent event database before starting the service.');
+   }else if(latest)eventProblem(503,'The durable event history conflicts with unmanaged configuration. The previous managed schedule must be recovered before starting the service.');
    if(state.managed){
     // Clearing an imported environment setting is allowed. A changed nonempty
     // setting cannot silently replace either its imported or published value.

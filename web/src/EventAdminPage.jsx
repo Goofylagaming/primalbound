@@ -1,4 +1,4 @@
-import React,{useEffect,useRef,useState} from 'react';
+import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {ArrowLeft,CalendarClock,CheckCircle2,Clock3,History,LockKeyhole,RefreshCw,ShieldCheck} from 'lucide-react';
 import {eventAdminClient} from './eventAdminClient.js';
 import {EVENT_ACTIONS,eventChangeReason,eventLifecycle,eventPlayerPreview,eventScheduleLocked,formatSeasonTime,seasonFromAestInput,toAestInput} from './eventAdminView.js';
@@ -101,7 +101,7 @@ export function EventAdminWorkspace({state,start,reason,onStart,onReason,onRevie
 function EventAdminSession({accountId,username,onBack}){
  const [state,setState]=useState(null),[start,setStart]=useState(''),[reason,setReason]=useState(''),[review,setReview]=useState(null);
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState(''),[denied,setDenied]=useState(false),[conflicted,setConflicted]=useState(false),[loadingEarlier,setLoadingEarlier]=useState(false),[,setPulse]=useState(0);
- const alive=useRef(true),generation=useRef(0),lock=useRef(false),controller=useRef(null),received=useRef(0),heading=useRef(null),reviewPanel=useRef(null),opener=useRef(null);
+ const alive=useRef(true),generation=useRef(0),lock=useRef(false),controller=useRef(null),received=useRef(0),heading=useRef(null),reviewPanel=useRef(null),opener=useRef(null),returnFocus=useRef(null);
  const currentNow=state?state.now+Math.max(0,Math.floor(performance.now()-received.current)):0;
  function install(next,{replaceForm=false}={}){
   received.current=performance.now();setState(next);
@@ -127,10 +127,14 @@ function EventAdminSession({accountId,username,onBack}){
  useEffect(()=>{
   alive.current=true;lock.current=false;controller.current=new AbortController();void refresh({initial:true});
   const focus=setTimeout(()=>heading.current?.focus(),0),timer=setInterval(()=>setPulse(n=>n+1),1000);
-  return()=>{alive.current=false;generation.current++;lock.current=false;controller.current.abort();clearTimeout(focus);clearInterval(timer);};
+  return()=>{alive.current=false;generation.current++;lock.current=false;returnFocus.current=null;controller.current.abort();clearTimeout(focus);clearInterval(timer);};
  },[]);
- useEffect(()=>{if(review)reviewPanel.current?.focus();},[review]);
- function cancelReview(){if(lock.current||review?.uncertain)return;setReview(null);setMessage('Review cancelled. No change was saved.');opener.current?.isConnected&&opener.current.focus();}
+ useLayoutEffect(()=>{
+  if(review){reviewPanel.current?.focus();return;}
+  const target=returnFocus.current;returnFocus.current=null;
+  if(target&&alive.current)(target.isConnected&&!target.disabled?target:heading.current)?.focus();
+ },[review]);
+ function cancelReview(){if(lock.current||review?.uncertain)return;returnFocus.current=opener.current;setReview(null);setMessage('Review cancelled. No change was saved.');}
  async function prepare(action,payload={}){
   if(lock.current||!state||review||conflicted)return;
   let envelope,checkedReason;

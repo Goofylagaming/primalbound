@@ -95,7 +95,10 @@ async function screenshot(page,label,name,viewport,panels=[eventPage(page)]){
   assert.equal(await panel.evaluate(element=>element.scrollWidth<=element.clientWidth+1),true,'Panel content overflows horizontally');
  }
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'Document overflows horizontally');
- await panels[0].scrollIntoViewIfNeeded();await panels[0].screenshot({path:new URL('w83-'+label+'-'+name+'.png',out).pathname});
+ // Capture the document from its top so the global sticky HUD does not obscure
+ // the admin hero inside a tall element crop. The layout assertions above stay.
+ await page.evaluate(()=>window.scrollTo({top:0,left:0,behavior:'instant'}));
+ await page.screenshot({path:new URL('w83-'+label+'-'+name+'.png',out).pathname,fullPage:true});
 }
 async function claimDaily(page){
  const before=await read(page),button=challenges(page).getByRole('button',{name:/^Review daily reward for /});

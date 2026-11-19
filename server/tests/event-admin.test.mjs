@@ -187,6 +187,37 @@ test('managed schedule survives disabled administration and conflicting legacy s
  await assert.rejects(()=>conflicting.initialize({enabled:false}),/conflicts with managed/);
  assert.equal((await restarted.runtime()).calendar.season.startsAt,BASE+3600000);
 });
+test('restart cannot seed unmanaged mode over a missing control row with retained managed audit',async t=>{
+ const f=await fixture(t);await publish(f);
+ const retained=f.snapshot().audit;
+ f.pool.raw.prepare('DELETE FROM pb_event_control WHERE id=1').run();
+ await initializeEventAdministration(f.pool,BASE);
+ assert.equal(f.pool.raw.prepare('SELECT COUNT(*) AS n FROM pb_event_control').get().n,0);
+ for(const enabled of [false,true]){
+  const restarted=new EventAdminService(new EventAdminStore(f.pool),{clock:f.now});
+  await assert.rejects(()=>restarted.initialize({enabled}),/durable event-control record is unavailable/);
+  await assert.rejects(()=>restarted.runtime(),/durable event-control record is unavailable/);
+ }
+ assert.deepEqual(f.pool.raw.prepare('SELECT revision,request_id,data FROM pb_event_audit ORDER BY revision').all().map(row=>({...row})),retained);
+});
+for(const corruption of ['lost audit table','missing latest audit','missing matching receipt','stale control snapshot'])test('managed restart fails closed with '+corruption,async t=>{
+ const f=await fixture(t);await publish(f);
+ const revision=(await f.state()).revision;
+ if(corruption==='lost audit table')f.pool.raw.exec('DROP TABLE pb_event_audit');
+ else if(corruption==='missing latest audit')f.pool.raw.prepare('DELETE FROM pb_event_audit WHERE revision=?').run(revision);
+ else if(corruption==='missing matching receipt')f.pool.raw.prepare('UPDATE pb_event_audit SET request_id=? WHERE revision=?').run('unmatched-receipt',revision);
+ else{
+  const previous=JSON.parse(f.pool.raw.prepare('SELECT data FROM pb_event_audit WHERE revision=?').get(revision-1).data).after;
+  f.pool.raw.prepare('UPDATE pb_event_control SET data=? WHERE id=1').run(JSON.stringify(previous));
+ }
+ await initializeEventAdministration(f.pool,BASE);
+ const before=f.snapshot();
+ for(const enabled of [false,true]){
+  const restarted=new EventAdminService(new EventAdminStore(f.pool),{clock:f.now});
+  await rejected(()=>restarted.initialize({enabled}),503,/durable event history/);
+ }
+ assert.deepEqual(f.snapshot(),before,'Startup must not repair partial control/history by inventing a replacement');
+});
 for(const offset of [-1,0,EVENT_ADMIN_LEAD_MS-1])test('draft lead time fails safely at offset '+offset,async t=>{
  const f=await fixture(t),state=await f.state(),before=f.snapshot();
  await rejected(()=>f.service.mutate(ADMIN,envelope(state.revision,'saveDraft',{season:config(BASE+offset)})),offset%1000?400:409);

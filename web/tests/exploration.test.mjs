@@ -7,6 +7,7 @@ import {freshExploration,readExploration} from '../src/explorationState.js';
 import {DISCOVERY_EPOCH as E,DISCOVERY_WINDOW as W,discoveryAt,discoverySlot,explorationCalendar,validateCalendar,RELIC_HUNTS,SEASON_DURATION} from '../src/explorationCatalog.js';
 import {reviewExploration,applyExploration,loadExplorationCalendar} from '../src/explorationActions.js';
 import {validateDiscovery} from '../src/discoveryReceipts.js';
+import {seasonTitleRecord} from '../src/seasonTitleState.js';
 import {startOperationNode,resolveOperationNode,extractOperation} from '../src/expeditionOperations.js';
 const now=E+120*W+1000;
 function fresh(){const s=newSave(now);s.stage=1001;s.idle.herbs=s.idle.stones=100;return s;}
@@ -27,7 +28,7 @@ test('a full extraction after expiry pays ordinary cargo and one discovery, once
 for(const n of [0,1,2])test('partial extraction '+n+' keeps normal cargo but no evidence',()=>{const s=clear(dispatch(),n),r=extractOperation(s,s.operations.active.id);assert.equal(r.ok,true,r.reason);assert.equal(r.save.operations.exploration.total,0);assert.equal(r.rewards.fossils,n);assert.ok(r.save.operations.exploration.last.every(x=>x===-1));});
 test('ordinary operations do not gain an exploration ledger',()=>{const s=fresh();assert.equal(s.operations.exploration,undefined);assert.equal(restore(s,now).operations.exploration,undefined);});
 for(const change of [s=>s.operations.active.discovery.step++,s=>s.operations.active.discovery.region=19,s=>s.operations.active.nodes[0].bones++,s=>s.operations.active.snapshot.party[0].level++,s=>s.operations.active.startedAt+=W])test('changed frozen discovery terms are rejected at all settlement gates '+String(change),()=>{const s=dispatch();change(s);assert.equal(validateDiscovery(s).ok,false);assert.equal(startOperationNode(s,s.operations.active.id).ok,false);s.operations.active.nodeStarted=true;assert.equal(resolveOperationNode(s,s.operations.active.id,true,0,s.operations.active.token).ok,false);s.operations.active.nodeStarted=false;assert.equal(extractOperation(s,s.operations.active.id).ok,false);});
-for(const compact of [false,true])test('raw/compact restore retains held discovery in current format: '+compact,()=>{const s=dispatch();s.dinos.filter(d=>d.owned).forEach(d=>d.behaviour='bold');const loaded=restore(JSON.parse(JSON.stringify(compact?encodeSave(s):s)),now);assert.equal(loaded.version,SAVE_FORMAT_VERSION);assert.equal(SAVE_FORMAT_VERSION,34);assert.equal(validateDiscovery(loaded).ok,true);assert.deepEqual(loaded.operations,s.operations);});
+for(const compact of [false,true])test('raw/compact restore retains held discovery in current format: '+compact,()=>{const s=dispatch();s.dinos.filter(d=>d.owned).forEach(d=>d.behaviour='bold');const loaded=restore(JSON.parse(JSON.stringify(compact?encodeSave(s):s)),now);assert.equal(loaded.version,SAVE_FORMAT_VERSION);assert.equal(SAVE_FORMAT_VERSION,35);assert.equal(validateDiscovery(loaded).ok,true);assert.deepEqual(loaded.operations,s.operations);});
 test('interrupted battle preserves cleared cargo but not full discovery credit',()=>{let s=clear(dispatch(),1);s=startOperationNode(s,s.operations.active.id).save;s=restore(s,now);assert.equal(s.operations.active.status,'interrupted');const r=extractOperation(s,s.operations.active.id);assert.equal(r.ok,true,r.reason);assert.equal(r.rewards.fossils,1);assert.equal(r.save.operations.exploration.total,0);});
 for(let hunt=0;hunt<3;hunt++)test('real ordered relic chain '+hunt+' claims once and preserves later wallet accrual',()=>{
  let s=fresh(),slot=120;
@@ -51,7 +52,7 @@ test('new ledger cannot masquerade as an older-format save',()=>{const s=dispatc
 import {heldIdentityCapacityCases} from '../scripts/lib/held-identity-capacity.mjs';
 import {validateCloudSave,MAX_SAVE_BYTES} from '../../server/account-core.mjs';
 test('bounded maximum discovery records retain all dense held jobs under existing cloud limit',()=>{
- for(const [label,s] of Object.entries(heldIdentityCapacityCases())){const ledger=freshExploration();Object.assign(ledger,{seen:120,last:Array(20).fill(120),total:1000000,steps:[3,3,3],relics:7,season:{start:now-10000,enrolled:now-5000,points:18,claims:7}});s.operations.exploration=ledger;
+ for(const [label,s] of Object.entries(heldIdentityCapacityCases())){const ledger=freshExploration();Object.assign(ledger,{seen:120,last:Array(20).fill(120),total:1000000,steps:[3,3,3],relics:7,season:{start:now-10000,enrolled:now-5000,points:18,claims:7}});s.operations.exploration=ledger;s.operations.seasonRewards=seasonTitleRecord(ledger.season);
   const e=encodeSave(s);assert.ok(Buffer.byteLength(JSON.stringify(e))<=MAX_SAVE_BYTES,label);assert.equal(validateCloudSave(e),null,label);const loaded=restore(e,now);assert.deepEqual(loaded.operations.exploration,ledger);assert.deepEqual(loaded.operations.active,s.operations.active);
  }
 });

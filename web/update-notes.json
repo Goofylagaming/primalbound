@@ -1,11 +1,11 @@
 {
-  "title": "W83: Season Zero Event Controls",
+  "title": "W84: Season Zero Titles",
   "notes": [
-    "Authorised event operators can draft and review Season Zero schedules in Brisbane time, with a player preview before publishing.",
-    "Season Zero keeps its fixed 28-day window, with dates permanently locked once enrollment can begin.",
-    "New enrollment can be paused while existing participants, eligible expeditions and earned claims keep their progress.",
-    "Published schedule changes have an audit history, with conflict checks and safe retries for interrupted connections.",
-    "Enrollment confirmation refreshes the event calendar so players see the current schedule and pause status."
+    "Claimed Season Zero milestones now grant Trail Seeker, Discovery Keeper and Season Zero Pathfinder.",
+    "Earlier claims receive those cosmetic titles automatically, with no second Bones, Essence or Shard payout.",
+    "Equip or remove one title on Expedition Profile. Pack power and share codes stay the same.",
+    "Community profiles do not list these titles. They add no border, artwork or combat power.",
+    "Season Zero remains unscheduled. The existing milestone resource rewards are unchanged."
   ],
-  "gameplay_manifest_sha256": "02126bacdd14d59a135bf8dff3afb8230a9c57fb1fa3133b6b4b113a90ff05c7"
+  "gameplay_manifest_sha256": "c04d3173f7cb0c39479465df1fef47d6b79b36d6079ec0e2fb0661b7bd6fe2c8"
 }

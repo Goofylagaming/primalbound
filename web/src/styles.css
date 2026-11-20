@@ -637,5 +637,10 @@ nav button:hover,nav button.active{background:#28472e;color:#d9f1c4}
 .cloud-history-row button{display:flex;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:800;background:#456e49;border:1px solid #8eb980;border-radius:6px;color:#e5f1d5;padding:10px}
 .cloud-history-row button:disabled{opacity:.5}
 @media(max-width:520px){.cloud-history-row{align-items:flex-start;flex-wrap:wrap}.cloud-history-row>span{flex:1;min-width:0}.cloud-history-actions{width:100%}.cloud-history-actions button{flex:1}}
+.season-titles{margin:16px;padding:16px;border:1px solid #405b46;border-radius:12px;min-width:0}
+.season-titles h2{font-size:18px;margin:0 0 8px}
+.season-titles p,.season-titles li{overflow-wrap:anywhere}
+.season-titles button{min-height:44px;white-space:normal;max-width:100%;margin:4px 4px 4px 0}
+@media(max-width:600px){.season-titles{margin:12px;padding:12px}.season-titles button{width:100%;margin-right:0}}
 .portrait .pb-species-art--hybrid img{top:5%;width:62%;height:90%;margin:0;object-fit:contain}
 .mutation-portrait .pb-species-art--hybrid img,.gear-dino-portrait .pb-species-art--hybrid img,.growth-portrait .pb-species-art--hybrid img,.legacy-portrait .pb-species-art--hybrid img,.nursery-thumb .pb-species-art--hybrid img{top:5%;width:62%;height:90%;object-fit:contain}

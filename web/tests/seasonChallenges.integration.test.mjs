@@ -9,6 +9,7 @@ import {explorationCalendar,SEASON_DURATION,DISCOVERY_EPOCH,DISCOVERY_WINDOW,dis
 import {seasonChallengePeriod,readSeasonChallenges} from '../src/seasonChallengeState.js';
 import {seasonChallengeView} from '../src/seasonChallengeView.js';
 import {freshExploration} from '../src/explorationState.js';
+import {seasonTitleRecord} from '../src/seasonTitleState.js';
 import {reviewExploration,applyExploration} from '../src/explorationActions.js';
 import {extractOperation} from '../src/expeditionOperations.js';
 import {validateCloudSave,MAX_SAVE_BYTES} from '../../server/account-core.mjs';
@@ -18,7 +19,7 @@ import {SEASON_START as START,AEST_MONDAY as MONDAY,expeditionSave,enroll,dispat
 const choice=(cadence,time=START)=>({kind:'challenge',cadence,period:seasonChallengePeriod(cadence,time)});
 
 test('fresh and format-33 saves migrate without converting old totals into challenges',()=>{
- const fresh=newSave(START);assert.equal(fresh.version,34);assert.equal(fresh.operations.seasonChallenges,undefined);
+ const fresh=newSave(START);assert.equal(fresh.version,SAVE_FORMAT_VERSION);assert.equal(fresh.operations.seasonChallenges,undefined);
  const old=completed();old.version=33;delete old.operations.seasonChallenges;
  const before=structuredClone(old),loaded=restore(encodeSave(old),START);
  assert.equal(loaded.version,SAVE_FORMAT_VERSION);assert.deepEqual(loaded.operations,old.operations);
@@ -110,7 +111,7 @@ test('invalid challenge data fails restore and extraction without spending or lo
 
 test('a missing version remains legacy and cannot disguise newer exploration or challenge records',()=>{
  const legacy=expeditionSave();delete legacy.version;
- assert.equal(restore(legacy,START).version,34);
+ assert.equal(restore(legacy,START).version,SAVE_FORMAT_VERSION);
  const withChallenges=completed(3);delete withChallenges.version;
  assert.throws(()=>restore(withChallenges,START),/format 33|format 34/);
  assert.throws(()=>inspectSaveImport(withChallenges),/format 33|format 34/);
@@ -132,7 +133,7 @@ test('maximum challenge history fits existing dense held-job saves under the unc
  for(const cadence of ['daily','weekly'])challenges[cadence+'Claims']=view.rows.filter(r=>r.cadence===cadence&&r.ready).map(r=>r.period).sort((a,b)=>a-b);
  readSeasonChallenges(challenges,exploration);
  for(const [label,save] of Object.entries(heldIdentityCapacityCases())){
-  save.operations={...save.operations,exploration:structuredClone(exploration),seasonChallenges:structuredClone(challenges)};
+  save.operations={...save.operations,exploration:structuredClone(exploration),seasonChallenges:structuredClone(challenges),seasonRewards:seasonTitleRecord(exploration.season)};
   const encoded=encodeSave(save);assert.ok(Buffer.byteLength(JSON.stringify(encoded))<=MAX_SAVE_BYTES,label);
   assert.equal(validateCloudSave(encoded),null,label);
   const restored=restore(encoded,end+1);assert.deepEqual(restored.operations.seasonChallenges,challenges,label);

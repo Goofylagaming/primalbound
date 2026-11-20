@@ -5,6 +5,7 @@ import {discoveryAt,RELIC_HUNTS,SEASON_REWARDS,SEASON_DURATION,validateCalendar}
 import {sealDiscovery,same} from './discoveryReceipts.js';
 import {gameApiPath} from './gameLocation.js';
 import {reviewSeasonChallenge,applySeasonChallenge} from './seasonChallengeActions.js';
+import {seasonTitleRecord} from './seasonTitleState.js';
 const fail=reason=>({ok:false,reason});
 export async function loadExplorationCalendar({fetcher=globalThis.fetch,pathname=globalThis.location?.pathname||'/'}={}){
  const response=await fetcher(gameApiPath(pathname,'/api/exploration/calendar'),{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(10000)});
@@ -75,5 +76,6 @@ export function applyExploration(save,planned,calendar){
  }
  if(choice.kind==='relic')ledger.relics|=1<<choice.index;else ledger.season.claims|=1<<choice.index;
  next.operations={...save.operations,exploration:ledger};
+ if(choice.kind==='season')next.operations.seasonRewards=seasonTitleRecord(ledger.season,save.operations?.seasonRewards?.equipped??null);
  return {ok:true,message:details.title+' claimed once. Your record is permanent.',save:next};
 }

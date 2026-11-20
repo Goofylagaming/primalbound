@@ -13,9 +13,9 @@ export const RELIC_HUNTS=Object.freeze([
  {id:'firstlight',name:'Firstlight Tablet',steps:[2,1,0],reward:{bones:800,essence:4,shards:2}}
 ].map(Object.freeze));
 export const SEASON_REWARDS=Object.freeze([
- {target:3,title:'Trail Seeker',reward:{bones:200,essence:0,shards:1}},
- {target:9,title:'Discovery Keeper',reward:{bones:600,essence:2,shards:2}},
- {target:18,title:'Season Zero Pathfinder',reward:{bones:1500,essence:5,shards:3}}
+ {id:'trail-seeker',target:3,title:'Trail Seeker',reward:{bones:200,essence:0,shards:1}},
+ {id:'discovery-keeper',target:9,title:'Discovery Keeper',reward:{bones:600,essence:2,shards:2}},
+ {id:'season-zero-pathfinder',target:18,title:'Season Zero Pathfinder',reward:{bones:1500,essence:5,shards:3}}
 ].map(Object.freeze));
 export function discoveryAt(slot,region){
  if(!Number.isSafeInteger(slot)||slot<0||slot>1000000||!Number.isInteger(region)||region<0||region>=REGIONAL_IDS.length)return null;

@@ -9,6 +9,7 @@ import {once} from 'node:events';
 import {setTimeout as delay} from 'node:timers/promises';
 import {pathToFileURL} from 'node:url';
 import {newSave,restore} from '../src/game.js';
+import {SAVE_FORMAT_VERSION} from '../src/saveVersion.js';
 import {explorationCalendar,SEASON_DURATION,validateCalendar} from '../src/explorationCatalog.js';
 import {reviewExploration,applyExploration} from '../src/explorationActions.js';
 import {startOperationNode,resolveOperationNode,extractOperation} from '../src/expeditionOperations.js';
@@ -218,7 +219,7 @@ function checkFixtures(){
  assert.equal(completed.operations.exploration.total,12);
  assert.ok(completed.operations.seasonChallenges?.receipts.length);
  const legacy=progressFixture(calendar,3,{held:true,legacy:true}),migrated=restore(legacy,now);
- assert.equal(migrated.version,34);assert.equal(migrated.operations.seasonChallenges,undefined);
+ assert.equal(migrated.version,SAVE_FORMAT_VERSION);assert.equal(migrated.operations.seasonChallenges,undefined);
  assert.equal(validateDiscovery(migrated).ok,true);
  const extracted=must(extractOperation(migrated,migrated.operations.active.id));
  assert.equal(extracted.operations.exploration.total,4);
@@ -252,7 +253,7 @@ async function main(){
      await panel.getByText('Season Zero has not been scheduled on this server.',{exact:true}).waitFor();
      assert.equal(await discoveryPanel(page).getByRole('button',{name:'Review Season Zero enrollment',exact:true}).isDisabled(),true);
      assert.equal(await panel.getByRole('progressbar').count(),0);
-     const saved=await read(page);assert.equal(saved.version,34);assert.equal(saved.stage,older.stage);assert.equal(saved.bones,older.bones);
+     const saved=await read(page);assert.equal(saved.version,SAVE_FORMAT_VERSION);assert.equal(saved.stage,older.stage);assert.equal(saved.bones,older.bones);
      assert.equal(saved.operations.seasonChallenges,undefined);
      await layoutAndScreenshot(page,label,'unscheduled',viewport);
     });
@@ -272,7 +273,7 @@ async function main(){
     });
     const legacy=progressFixture(await active.calendar(),3,{held:true,legacy:true});
     await runCase(browser,label,viewport,'legacy-no-backfill-held-extraction',active,legacy,async({page,panel})=>{
-     const before=await read(page);assert.equal(before.version,34);
+     const before=await read(page);assert.equal(before.version,SAVE_FORMAT_VERSION);
      assert.equal(before.operations.exploration.total,3);assert.equal(before.operations.seasonChallenges,undefined);
      await panel.getByRole('progressbar',{name:'Daily discoveries: 0 of 3 discoveries',exact:true}).waitFor();
      assert.equal(await panel.getByRole('button',{name:/^Review daily reward for /}).isDisabled(),true);

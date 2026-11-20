@@ -2,6 +2,7 @@ import {savedGearIds} from './gearProtection.js';
 import React,{useMemo,useState} from "react";
 import {Trash2,ShieldCheck,ChevronDown,CheckCircle2,AlertTriangle} from "lucide-react";
 import {EQUIPMENT,inventoryCapacity,gearDefinition} from "./equipmentCatalog.js";
+import {campaignRackSummary} from "./campaignRackCopy.js";
 import {equippedGearIds,quoteGearSalvage,salvageValue} from "./gearSalvage.js";
 import "./gearBreakdown.css";
 const format=value=>value.toLocaleString("en-AU");
@@ -28,7 +29,7 @@ export default function GearBreakdown({save,onSalvage}){
   onSalvage(latest.ids);setReview(null);setSelected([]);setAcknowledged(false);
  }
  return <section className={"gear-breakdown panel"+(free<2?" gear-breakdown-full":"")} aria-label="Break down unwanted equipment">
-  <div className="gear-breakdown-header"><div><strong><Trash2 size={19}/> BREAK DOWN UNWANTED GEAR</strong><p>Remove spare equipment to regain Bones and Stone. {free} of {inventoryCapacity(save)} slots free.</p></div>
+  <div className="gear-breakdown-header"><div><strong><Trash2 size={19}/> BREAK DOWN UNWANTED GEAR</strong><p>Remove spare equipment to regain Bones and Stone. {free} of {inventoryCapacity(save)} slots free. {campaignRackSummary(save)}.</p></div>
    <button type="button" aria-expanded={open} aria-controls="gear-breakdown-controls" onClick={()=>{setOpen(value=>!value);setReview(null);}}> {open?"CLOSE MANAGER":"MANAGE INVENTORY"} <ChevronDown size={15}/></button></div>
   {free<2&&<p className="gear-breakdown-warning" role="status"><AlertTriangle size={16}/> Free at least two slots before a first-clear mutant boss fight.</p>}
   <div className="gear-breakdown-capacity" role="progressbar" aria-label="Equipment storage used" aria-valuemin={0} aria-valuemax={inventoryCapacity(save)} aria-valuenow={items.length}><span style={{width:Math.min(100,items.length/inventoryCapacity(save)*100)+"%"}}/></div>

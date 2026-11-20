@@ -20,6 +20,7 @@ import {EXPANDED_SPECIES} from "../web/src/prehistoricRoster.js";
 import {HYBRID_SPECIES} from "../web/src/genetics.js";
 import {SAVE_FORMAT_VERSION,getSaveFormatVersion} from "../web/src/saveVersion.js";
 import {decodeSave} from "../web/src/saveEncoding.js";
+import {inventoryCapacity} from "../web/src/facilityState.js";
 import {promisify} from "node:util";
 const scrypt=promisify(cryptoScrypt);
 export const USERNAME_PATTERN=/^[A-Za-z][A-Za-z0-9_]{2,23}$/;
@@ -88,6 +89,7 @@ export function validateCloudSave(save,expectedVersion=ALLOWED_SAVE_VERSION){
  if(!Array.isArray(save.dinos)||save.dinos.length<49||save.dinos.length>MAX_DINOSAUR_COUNT)return "Invalid dinosaur roster.";
  if(!Array.isArray(save.active)||save.active.length<1||save.active.length>3)return "Invalid battle party.";
  if(!save.inventory||typeof save.inventory!=="object")return "Missing inventory.";
+ if(Array.isArray(save.inventory.items)&&save.inventory.items.length>inventoryCapacity(save))return "Equipment bag is larger than campaign capacity.";
  if(!save.hatchery||typeof save.hatchery!=="object")return "Missing hatchery data.";
  if(typeof save.bones!=="number"||!Number.isFinite(save.bones)||save.bones<0)return "Invalid Bones balance.";
  const serialized=JSON.stringify(save);

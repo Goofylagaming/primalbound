@@ -73,6 +73,15 @@ test("cloud saves are bounded, minimally structured and use optimistic integer r
  assert.ok(validateCloudSave({...validSave,dinos:[]}));
  assert.ok(validateCloudSave({...validSave,hatchery:null}));
  assert.ok(validateCloudSave({...validSave,extra:"x".repeat(300000)}));
+ const gear=n=>Array.from({length:n},(_,i)=>({uid:"bag-"+i,baseId:"flint-fangs",level:10,locked:true}));
+ assert.equal(validateCloudSave({...validSave,stage:100,inventory:{items:gear(120),equipped:{}}}),null);
+ assert.equal(validateCloudSave({...validSave,stage:100,inventory:{items:gear(121),equipped:{}}}),"Equipment bag is larger than campaign capacity.");
+ assert.equal(validateCloudSave({...validSave,stage:101,inventory:{items:gear(121),equipped:{}}}),null);
+ assert.equal(validateCloudSave({...validSave,stage:201,inventory:{items:gear(122),equipped:{}}}),"Equipment bag is larger than campaign capacity.");
+ const storehouse={version:1,levels:{storehouse:3,workbench:0,nursery:0}};
+ assert.equal(validateCloudSave({...validSave,stage:100,facilities:storehouse,inventory:{items:gear(180),equipped:{}}}),null);
+ assert.equal(validateCloudSave({...validSave,stage:101,facilities:storehouse,inventory:{items:gear(181),equipped:{}}}),null);
+ assert.equal(validateCloudSave({...validSave,stage:10001,facilities:storehouse,inventory:{items:gear(182),equipped:{}}}),"Equipment bag is larger than campaign capacity.");
  assert.equal(checkSaveRevision(0),true);
  assert.equal(checkSaveRevision(250),true);
  assert.equal(checkSaveRevision(-1),false);

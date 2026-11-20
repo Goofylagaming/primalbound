@@ -1,4 +1,5 @@
 {
+<<<<<<< HEAD
   "title": "Compact equipment saves",
   "notes": [
     "Saves store equipment in a smaller format so larger gear collections can fit in cloud sync.",
@@ -7,4 +8,19 @@
     "A previous game version cannot open these saves until it is updated."
   ],
   "gameplay_manifest_sha256": "750fd68f8200784e6429f7b967b37c6e90ccd21d5cebf23985ee495461348b15"
+=======
+  "title": "Season titles and campaign racks",
+  "notes": [
+    "Claimed Season Zero milestones now grant Trail Seeker, Discovery Keeper and Season Zero Pathfinder.",
+    "Earlier claims receive those cosmetic titles automatically, with no second Bones, Essence or Shard payout.",
+    "Equip or remove one title on Expedition Profile. Pack power and share codes stay the same.",
+    "Community profiles do not list these titles. They add no border, artwork or combat power.",
+    "Season Zero remains unscheduled. The existing milestone resource rewards are unchanged.",
+    "Clearing 100 campaign stages adds 1 equipment slot. The total is capped at that 1 slot.",
+    "The slot stacks with the Armoury Storehouse. A full storehouse then holds 181 items.",
+    "Later milestones are calculated, then clamped, so a full bag still fits a 250 KB cloud save.",
+    "An older client keeps only the Storehouse limit and drops the extra slot if that save is written again."
+  ],
+  "gameplay_manifest_sha256": "e09c45453c3a72476d79b2b37eeaed722a4506c6e2ff905157a48fb5ca972c62"
+>>>>>>> c5d345b (Cap campaign equipment racks at one measured slot)
 }

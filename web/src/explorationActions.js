@@ -39,7 +39,8 @@ export function reviewExploration(save,choice,calendar){
    const s=calendar.season;
    if(ledger.season)return fail('This save is already enrolled in Season Zero.');
    if(!s||calendar.now<s.startsAt||calendar.now>=s.endsAt)return fail('Season Zero is not currently open for enrollment.');
-   canonical={kind};details={season:s};
+   if(calendar.version===2&&!calendar.control.enrollmentOpen)return fail(calendar.control.enrollmentPaused?'New Season Zero enrollment is paused. Existing progress and earned rewards are retained.':'Refresh the server calendar before joining Season Zero.');
+   canonical={kind};details={season:s,...(calendar.version===2?{controlRevision:calendar.control.revision}:{})};
   }else{
    const i=choice.index,rows=kind==='relic'?RELIC_HUNTS:SEASON_REWARDS;
    if(!Number.isInteger(i)||i<0||i>=rows.length)return fail('Choose a valid reward.');

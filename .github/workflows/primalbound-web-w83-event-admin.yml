@@ -1,0 +1,91 @@
+name: W83 exact-source event controls acceptance
+on:
+  push:
+    branches: ['feature/web-w83-chatgpt-event-controls-20261120']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: w83-event-admin-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  event-admin-acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+      options: --ipc=host
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: pb_test
+          POSTGRES_PASSWORD: isolated-ci-only
+          POSTGRES_DB: primalbound_season_admin_test
+        options: >-
+          --health-cmd "pg_isready -U pb_test -d primalbound_season_admin_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        shell: bash
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact source and production-action fixtures
+        run: |
+          mkdir -p evidence
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse --show-toplevel)" = "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > evidence/tested-commit.txt
+          git diff --check
+          cd server
+          npm ci --no-audit --no-fund
+          cd ../web
+          npm ci --no-audit --no-fund
+          node scripts/w83-event-admin-acceptance.mjs --check-fixtures | tee ../evidence/w83-fixtures.log
+      - name: Build committed candidate and verify reviewed notes
+        run: |
+          cd web
+          npx vite build > ../evidence/w83-build.log 2>&1 || { tail -80 ../evidence/w83-build.log; exit 1; }
+          node scripts/bundle-budget.mjs | tee ../evidence/w83-budget.log
+          node scripts/release-info.mjs
+          cp update-notes.json ../evidence/reviewed-notes.json
+          cp dist/release-info.json ../evidence/release-info.json
+          sha256sum dist/build-manifest.json > ../evidence/manifest.sha256
+      - name: Real PostgreSQL administration, lifecycle and persistence
+        env:
+          SEASON_ADMIN_TEST_DATABASE_URL: postgresql://pb_test:isolated-ci-only@postgres:5432/primalbound_season_admin_test
+        run: |
+          cd server
+          node --test tests/event-admin-postgres.integration.mjs > ../evidence/w83-postgres.log 2>&1 || { cat ../evidence/w83-postgres.log; exit 1; }
+          cat ../evidence/w83-postgres.log
+      - name: Install package matching pinned native browsers
+        run: npm install --prefix "$RUNNER_TEMP/w83-browser" playwright@1.56.1 --no-audit --no-fund
+      - name: Actual event controls and player effects on desktop and phones
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/w83-browser/node_modules/playwright/index.mjs
+          SEASON_ADMIN_TEST_DATABASE_URL: postgresql://pb_test:isolated-ci-only@postgres:5432/primalbound_season_admin_test
+        run: |
+          cd web
+          node scripts/w83-event-admin-acceptance.mjs | tee ../evidence/w83-browser.log
+          git diff --exit-code
+      - name: Preserve private exact-source comparison evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: w83-event-controls-${{ github.sha }}
+          path: evidence/
+          retention-days: 7
+          if-no-files-found: error
+# Private candidate verification only. No production database, accounts or secrets.
+# Native browsers use actual server/index.mjs through a local HTTPS proxy and real
+# sessions in fresh PostgreSQL schemas. There are no auth or success-response mocks.
+# No source stamping/generation, pushes, merges, deployments or season activation.
+# Existing W21, W82 retained and Stone & Wild gates run independently on this branch.

@@ -39,6 +39,11 @@ test('known unscheduled and scheduled seasons have distinct enrollment guidance'
  assert.match(html,/has not opened yet/);assert.match(html,/Season opens/);assert.match(html,/AEST/);
  assert.doesNotMatch(html,/<progress/);
 });
+test('managed enrollment pause explains new-entry restriction while enrolled challenge rewards remain active',()=>{
+ const calendar={...explorationCalendar(START+1000,START),version:2,control:{revision:4,enrollmentOpen:false,enrollmentPaused:true}};
+ let html=render({calendar});assert.match(html,/New Season Zero enrollment is paused/);assert.doesNotMatch(html,/Join Season Zero above/);
+ html=render({save:enrolled(3),calendar});assert.match(html,/Daily discoveries: 3 of 3 discoveries/);assert.match(html,/Review daily reward/);
+});
 test('active season shows accessible current goals and exact nonzero rewards',()=>{
  const html=render({save:enrolled(3),calendar:explorationCalendar(START+1000,START)});
  assert.equal((html.match(/<progress /g)||[]).length,2);

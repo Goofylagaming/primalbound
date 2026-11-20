@@ -13,6 +13,7 @@ import {reviewAncientHunt,beginAncientHunt,startAncientBattle,resolveAncientBatt
 import {createDeviceBackup,inspectSaveImport} from '../src/saveTransfer.js';
 import {PRIME_FRONTIER_HUNTS,finishPrimeFrontierBattle} from '../src/primeFrontier.js';
 import {repeatStage} from '../src/progression.js';
+import {inventoryCapacity} from '../src/facilityState.js';
 import {completePrimeTrial,PRIME_TRIALS} from '../src/primeTrials.js';
 import {challengeTitan} from '../src/titanActions.js';
 import {breedEgg,hatchEgg,lineageRecord} from '../src/breeding.js';
@@ -59,7 +60,7 @@ test('routes credit the frozen crew only after full extraction; partial and inte
 });
 function dungeonReady(){let s=trained(),planned=reviewDungeonRun(s,DUNGEONS[0].id,now,()=>.5);s=beginDungeonRun(s,planned,now).save;for(let i=0;i<5;i++){const run=s.dungeons.active,started=startDungeonFloor(s,run.id);s=resolveDungeonFloor(started.save,run.id,i,{...createDungeonBattle(run),ended:true,victory:true,enemyHP:0}).save;}return s;}
 test('dungeon honours wait behind the original inventory gate and follow the original crew',()=>{
- let s=dungeonReady();const id=s.dungeons.active.id;assert.deepEqual(s.companionChronicle,freshChronicle());const full={...s,inventory:{...s.inventory,items:Array.from({length:120},(_,i)=>({uid:'test-'+i,baseId:'bark-plating',level:1}))}};assert.equal(collectDungeonRun(full,id,now).ok,false);assert.deepEqual(full.companionChronicle,freshChronicle());
+ let s=dungeonReady();const id=s.dungeons.active.id;assert.deepEqual(s.companionChronicle,freshChronicle());const full={...s,inventory:{...s.inventory,items:Array.from({length:inventoryCapacity(s)},(_,i)=>({uid:'test-'+i,baseId:'bark-plating',level:1}))}};assert.equal(collectDungeonRun(full,id,now).ok,false);assert.deepEqual(full.companionChronicle,freshChronicle());
  s={...s,active:['spino'],formation:['spino']};const result=collectDungeonRun(s,id,now);assert.equal(result.ok,true,result.reason);assert.equal(result.save.companionChronicle.records.rex.dungeons,1);assert.equal(result.save.companionChronicle.records.spino,undefined);assert.equal(collectDungeonRun(result.save,id,now).ok,false);
 });
 test('sweeps, Prime Trials and Titans distinguish real battle types and use the supplied battle crew',()=>{

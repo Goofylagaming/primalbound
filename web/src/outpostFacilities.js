@@ -1,5 +1,6 @@
 /** Permanent, explicitly purchased improvements. These are local-game records, not anti-cheat. */
 import {normalizeFacilities,facilityLevel,FACILITY_MAX_LEVEL,inventoryCapacity,workshopReduction,nurseryReduction} from './facilityState.js';
+import {campaignRackSummary} from './campaignRackCopy.js';
 import {skillProgress} from './campSkills.js';
 export const FACILITIES=[
  {id:'storehouse',name:'Armoury Storehouse',icon:'Warehouse',skill:'stone',skillName:'Quarrying',description:'Build protected racks and storage for your growing collection of equipment.',
@@ -62,6 +63,6 @@ export function upgradeFacility(save,id,expectedReview){
   idle:{...save.idle,herbs:save.idle.herbs-cost.herbs,stones:save.idle.stones-cost.stones}}};
 }
 export function facilitySummary(save){
- return {slots:inventoryCapacity(save),craftPercent:workshopReduction(save),incubationPercent:nurseryReduction(save),
+ return {slots:inventoryCapacity(save),racks:campaignRackSummary(save),craftPercent:workshopReduction(save),incubationPercent:nurseryReduction(save),
   levels:FACILITIES.reduce((n,f)=>n+facilityLevel(save,f.id),0),maximum:FACILITIES.length*FACILITY_MAX_LEVEL};
 }

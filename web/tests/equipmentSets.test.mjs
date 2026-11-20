@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {EQUIPMENT_SETS,SET_EQUIPMENT,setsForItems,setBonusesForItems,setsForBoss,setSources,setTurnEffect,setIncomingMultiplier} from '../src/equipmentSets.js';
-import {EQUIPMENT,TIER_LEGENDARIES,equipmentSetBonuses,equipmentStats,gearDefinition,itemNumbers,equipGear,unequipGear,compareGear,autoEquipBest,rollEncounterLoot,rollDungeonLoot,awardGear,hasMutantLootCapacity,firstClearGuardianGear,salvageGear,setGearLocked,upgradeGear} from '../src/equipment.js';
+ import {EQUIPMENT,TIER_LEGENDARIES,equipmentSetBonuses,equipmentStats,gearDefinition,itemNumbers,equipGear,unequipGear,compareGear,autoEquipBest,rollEncounterLoot,rollDungeonLoot,awardGear,hasMutantLootCapacity,firstClearGuardianGear,salvageGear,setGearLocked,upgradeGear,inventoryCapacity} from '../src/equipment.js';
 import {newSave,restore,encounters} from '../src/game.js';
 import {createBattle,advanceBattle} from '../src/combatV2.js';
 import {repeatStage} from '../src/progression.js';
@@ -129,17 +129,18 @@ test('source guide has real encounter sources for every set in every tier withou
 test('capacity reserves first-clear artifact, replay set drop, and every sweep before spending stamina',()=>{
  const e=boss('twin-rex'),base=newSave(now);
  const inventory=count=>({items:Array.from({length:count},(_,i)=>({uid:`bag-${i}`,baseId:'bone-claws',level:1})),equipped:{}});
- assert.equal(hasMutantLootCapacity({...base,stage:e.global,inventory:inventory(119)},e),false);
- assert.equal(hasMutantLootCapacity({...base,stage:e.global,inventory:inventory(118)},e),true);
- assert.equal(hasMutantLootCapacity({...base,stage:e.global+1,inventory:inventory(119)},e),true);
- assert.equal(hasMutantLootCapacity({...base,stage:e.global+1,inventory:inventory(120)},e),false);
- let s={...base,stage:e.global+1,inventory:inventory(117)},before=JSON.stringify(s);
+ const cap=inventoryCapacity({...base,stage:e.global});
+ assert.equal(hasMutantLootCapacity({...base,stage:e.global,inventory:inventory(cap-1)},e),false);
+ assert.equal(hasMutantLootCapacity({...base,stage:e.global,inventory:inventory(cap-2)},e),true);
+ assert.equal(hasMutantLootCapacity({...base,stage:e.global+1,inventory:inventory(cap-1)},e),true);
+ assert.equal(hasMutantLootCapacity({...base,stage:e.global+1,inventory:inventory(cap)},e),false);
+ let s={...base,stage:e.global+1,inventory:inventory(cap-3)},before=JSON.stringify(s);
  assert.equal(repeatStage(s,e,5,now).ok,false);assert.equal(JSON.stringify(s),before);
- s.inventory=inventory(118);const quickSweep=repeatStage(s,e,2,now);assert.equal(quickSweep.ok,true);
- const quickDrops=awardGear(quickSweep.save,rollEncounterLoot(e,2,half,now));assert.equal(quickDrops.inventory.items.length,120);
+ s.inventory=inventory(cap-2);const quickSweep=repeatStage(s,e,2,now);assert.equal(quickSweep.ok,true);
+ const quickDrops=awardGear(quickSweep.save,rollEncounterLoot(e,2,half,now));assert.equal(quickDrops.inventory.items.length,cap);
  assert.equal(quickDrops.stamina.value,98);
- s.inventory=inventory(115);const sweep=repeatStage(s,e,5,now);assert.equal(sweep.ok,true);
- const awarded=awardGear(sweep.save,rollEncounterLoot(e,5,half,now));assert.equal(awarded.inventory.items.length,120);
+ s.inventory=inventory(cap-5);const sweep=repeatStage(s,e,5,now);assert.equal(sweep.ok,true);
+ const awarded=awardGear(sweep.save,rollEncounterLoot(e,5,half,now));assert.equal(awarded.inventory.items.length,cap);
  assert.equal(awarded.stamina.value,95);
 });
 test('repeatable set loot does not duplicate first-clear DNA or remove old artifact rewards',()=>{

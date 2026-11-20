@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newSave,restore,species,encounters} from '../src/game.js';
 import {FACILITIES,facilityQuote,upgradeFacility,facilitySummary,facilityEffect} from '../src/outpostFacilities.js';
-import {freshFacilities,normalizeFacilities,facilityLevel,inventoryCapacity,workshopReduction,nurseryReduction,craftingDuration} from '../src/facilityState.js';
+import {freshFacilities,normalizeFacilities,facilityLevel,inventoryCapacity,workshopReduction,nurseryReduction,craftingDuration,campaignRackBonus,MAX_GEAR_CAPACITY} from '../src/facilityState.js';
 import {xpForLevel,SKILLS,gatheringPreview} from '../src/campSkills.js';
 import {RECIPES,craftingQuote,craftingReviewKey,startCrafting,collectCrafting,cancelCrafting,normalizeWorkshop} from '../src/crafting.js';
 import {awardGear,normalizeInventory,hasMutantLootCapacity,gearDefinition} from '../src/equipment.js';
@@ -26,7 +26,7 @@ test('three facilities have three bounded positive-cost tiers and explicit progr
 });
 test('fresh and legacy saves get zero-cost-free defaults without altering existing progression',()=>{
  const s=rich();delete s.facilities;const old=snapshot(s),loaded=roundtrip(s);
- assert.deepEqual(loaded.facilities,freshFacilities());assert.equal(inventoryCapacity(loaded),120);assert.equal(workshopReduction(loaded),0);assert.equal(nurseryReduction(loaded),0);
+ assert.deepEqual(loaded.facilities,freshFacilities());assert.equal(inventoryCapacity(loaded),120+campaignRackBonus(loaded.stage));assert.equal(workshopReduction(loaded),0);assert.equal(nurseryReduction(loaded),0);
  for(const key of ['bones','stage','inventory','workshop','campSkills','missions','packPresets','journey','hatchery'])assert.deepEqual(loaded[key],s[key]);assert.equal(snapshot(s),old);
 });
 test('normalization rejects unknown versions, invalid levels and unrelated fields',()=>{
@@ -73,7 +73,7 @@ test('all nine tier purchases deduct exact costs and affect only facility and ma
   s=r.save;assert.equal(facilityLevel(s,f.id),level);assert.equal(s.bones,before.bones-q.tier.cost.bones);assert.equal(s.idle.herbs,before.idle.herbs-q.tier.cost.herbs);assert.equal(s.idle.stones,before.idle.stones-q.tier.cost.stones);
   for(const key of untouched)assert.equal(s[key],before[key],key);assert.equal(s.idle.last,before.idle.last);
  }
- assert.deepEqual(facilitySummary(s),{slots:180,craftPercent:15,incubationPercent:30,levels:9,maximum:9});
+ assert.deepEqual(facilitySummary(s),{slots:181,racks:'+1 campaign rack (maximum)',craftPercent:15,incubationPercent:30,levels:9,maximum:9});
 });
 test('reviewed tier prevents duplicate purchases and cross-facility or missing confirmations',()=>{
  const s=rich(),q=facilityQuote(s,'storehouse'),one=upgradeFacility(s,'storehouse',q.review).save;
@@ -84,9 +84,9 @@ test('a maxed facility cannot consume resources even with a previously valid rev
  let s=atLevel(rich(),'workbench',2);const q=facilityQuote(s,'workbench');s=buy(s,'workbench');const before=snapshot(s);
  assert.equal(facilityQuote(s,'workbench').maxed,true);assert.equal(upgradeFacility(s,'workbench',q.review).ok,false);assert.equal(snapshot(s),before);
 });
-test('storage capacity is 120/140/160/180 at each purchased tier and awards respect it',()=>{
+test('storage capacity stacks the storehouse tiers on the campaign rack and awards respect it',()=>{
  let s=rich();for(let level=0;level<=3;level++){
-  const cap=120+20*level;assert.equal(inventoryCapacity(s),cap);fullInventory(s,cap-1);
+  const cap=120+20*level+campaignRackBonus(s.stage);assert.equal(inventoryCapacity(s),cap);fullInventory(s,cap-1);
   const rewards=[{uid:'new-a',baseId:'bone-claws',level:1,obtainedAt:now},{uid:'new-b',baseId:'bone-claws',level:1,obtainedAt:now}];
   const r=awardGear(s,rewards);assert.equal(r.inventory.items.length,cap);assert.equal(r.inventory.items.at(-1).uid,'new-a');
   if(level<3)s=buy(s,'storehouse');
@@ -99,18 +99,19 @@ test('all 180 items, final-slot equipment and locks survive new-save serializati
 test('inventory normalization keeps the legacy default cap and rejects unsafe override capacities',()=>{
  const s=fullInventory(rich(),220);
  assert.equal(normalizeInventory(s.inventory,s.active).items.length,120);
- for(const cap of [NaN,Infinity,119,181,'180',150.1])assert.equal(normalizeInventory(s.inventory,s.active,cap).items.length,120);
+ for(const cap of [NaN,Infinity,119,MAX_GEAR_CAPACITY+1,'180',150.1])assert.equal(normalizeInventory(s.inventory,s.active,cap).items.length,120);
  assert.equal(normalizeInventory(s.inventory,s.active,180).items.length,180);
+ assert.equal(normalizeInventory(s.inventory,s.active,MAX_GEAR_CAPACITY).items.length,MAX_GEAR_CAPACITY>s.inventory.items.length?s.inventory.items.length:MAX_GEAR_CAPACITY);
 });
 test('crafting eligibility, material planner and Outpost display agree on expanded storage',()=>{
  const s=fullInventory(atLevel(rich(),'storehouse',3),175);
  assert.equal(craftingQuote(s,'flint-kit',5,now).ok,true);assert.equal(craftingQuote(s,'flint-kit',10,now).ok,false);
- assert.equal(craftingPlan(s,'flint-kit',5,now).freeSlots,5);assert.equal(outpostView(s,now).gearCap,180);
+ assert.equal(craftingPlan(s,'flint-kit',5,now).freeSlots,inventoryCapacity(s)-175);assert.equal(outpostView(s,now).gearCap,inventoryCapacity(s));
 });
 test('expanded storage protects first-clear artifacts and entire replay sweep drops',()=>{
- const e=encounters.find(e=>e.mutation&&e.tier===2),s=fullInventory(atLevel(rich(),'storehouse',3),179);s.stage=e.global;
- assert.equal(hasMutantLootCapacity(s,e),false);s.inventory.items.pop();assert.equal(hasMutantLootCapacity(s,e),true);
- s.stage=e.global+1;fullInventory(s,171);assert.equal(hasMutantLootCapacity(s,e,10),false);s.inventory.items.pop();assert.equal(hasMutantLootCapacity(s,e,10),true);
+ const e=encounters.find(e=>e.mutation&&e.tier===2),s=fullInventory(atLevel(rich(),'storehouse',3),0);s.stage=e.global;
+ fullInventory(s,inventoryCapacity(s)-1);assert.equal(hasMutantLootCapacity(s,e),false);s.inventory.items.pop();assert.equal(hasMutantLootCapacity(s,e),true);
+ s.stage=e.global+1;fullInventory(s,inventoryCapacity(s)-9);assert.equal(hasMutantLootCapacity(s,e,10),false);s.inventory.items.pop();assert.equal(hasMutantLootCapacity(s,e,10),true);
 });
 test('upgrading storage lets a previously full crafted order be collected without losing outputs',()=>{
  let s=fullInventory(rich(),115);const started=startCrafting(s,'flint-kit',5,now);assert.equal(started.ok,true);s=started.save;
@@ -118,7 +119,7 @@ test('upgrading storage lets a previously full crafted order be collected withou
  s=buy(s,'storehouse');const r=collectCrafting(s,s.workshop.job.id,s.workshop.job.readyAt);assert.equal(r.ok,true);assert.equal(r.save.inventory.items.length,125);assert.equal(roundtrip(r.save).inventory.items.length,125);
 });
 test('upgraded inventory remains at its cap when a later order completes into full storage',()=>{
- let s=fullInventory(atLevel(rich(),'storehouse',3),179);s=startCrafting(s,'flint-kit',1,now).save;fullInventory(s,180);
+ let s=fullInventory(atLevel(rich(),'storehouse',3),179);s=startCrafting(s,'flint-kit',1,now).save;fullInventory(s,inventoryCapacity(s));
  const before=snapshot(s);assert.equal(collectCrafting(s,s.workshop.job.id,s.workshop.job.readyAt).ok,false);assert.equal(snapshot(s),before);
 });
 test('new crafting durations combine mastery and the bench multiplicatively, not additively',()=>{
@@ -177,5 +178,5 @@ test('facilities grant no free supplies on reload and all build state passes clo
  let s=rich();for(const f of FACILITIES)s=atLevel(s,f.id,3);for(let i=0;i<5;i++){const next=roundtrip(s);assert.equal(next.bones,s.bones);assert.equal(next.idle.herbs,s.idle.herbs);assert.equal(next.idle.stones,s.idle.stones);assert.equal(validateCloudSave(next),null);s=next;}
 });
 test('resetting to a new game does not inherit buildings, capacity or speed',()=>{
- const s=atLevel(rich(),'storehouse',3);assert.equal(inventoryCapacity(s),180);assert.deepEqual(newSave(now).facilities,freshFacilities());assert.equal(facilitySummary(newSave(now)).levels,0);
+ const s=atLevel(rich(),'storehouse',3);assert.equal(inventoryCapacity(s),180+campaignRackBonus(s.stage));assert.deepEqual(newSave(now).facilities,freshFacilities());assert.equal(facilitySummary(newSave(now)).levels,0);assert.equal(inventoryCapacity(newSave(now)),120);
 });

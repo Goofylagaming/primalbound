@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {newSave,restore} from "../src/game.js";
+import {serializeSave,decodeSave} from "../src/saveEncoding.js";
 import {cloudLoadNeedsConfirmation,preserveDeviceSave,rememberCloudAccount,saveLocalAccountCopy,trySaveDeviceProgress} from "../src/cloudRecovery.js";
 import {readOfflineAccountCopy} from "../src/cloudOfflineCopy.js";
 import {inspectGuestImportBackup} from "../src/guestImportRecovery.js";
@@ -45,7 +46,7 @@ test("local account backup silently dropped writes are not reported as saved",()
  const previousRaw=JSON.stringify(previous);
  storage.setItem(backupKey,previousRaw);storage.setItem(backupKey+"-saved-at","1700000000000");
  const setItem=storage.setItem.bind(storage);
- storage.setItem=(key,value)=>{if(key===backupKey&&value===JSON.stringify(next))return;setItem(key,value);};
+ storage.setItem=(key,value)=>{if(key===backupKey&&value===serializeSave(next))return;setItem(key,value);};
  assert.equal(saveLocalAccountCopy(storage,id,next,1_800_000_000_000),false);
  assert.equal(storage.getItem(backupKey),previousRaw);
  assert.equal(storage.getItem(backupKey+"-saved-at"),"1700000000000");
@@ -153,7 +154,7 @@ test("device progress is verified in browser storage before a cloud switch",()=>
  const storage=new MemoryStorage(),saveKey="primalbound-independent-v2";
  const device={...newSave(),stage:24,bones:250};
  assert.equal(preserveDeviceSave(storage,saveKey,device),true);
- assert.deepEqual(JSON.parse(storage.getItem(saveKey)),device);
+ assert.deepEqual(decodeSave(JSON.parse(storage.getItem(saveKey))),device);
 });
 
 test("guest device save storage failures are reported without interrupting the save flow",()=>{

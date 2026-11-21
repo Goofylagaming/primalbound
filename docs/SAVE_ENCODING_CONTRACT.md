@@ -1,5 +1,7 @@
 # W40.4 — Compact saves and verified upgrade recovery
 
+Format 36 packs equipment ids and fields for cloud capacity. See [COMPACT_GEAR_SAVES.md](COMPACT_GEAR_SAVES.md). The sections below are the W40.4 envelope and remain the history of that change.
+
 Private implementation after the W40.4 research checkpoint `d055069b7e690f39700ad1575828ae5deb880277`, based on verified W40.3. This implements save reliability, not Pack Bonds. Natural/Prime Growth, combat stats, enemy progression, reward formulas and inventory limits are unchanged.
 
 ## Format and scope

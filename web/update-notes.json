@@ -1,11 +1,10 @@
 {
-  "title": "W84: Season Zero Titles",
+  "title": "Compact equipment saves",
   "notes": [
-    "Claimed Season Zero milestones now grant Trail Seeker, Discovery Keeper and Season Zero Pathfinder.",
-    "Earlier claims receive those cosmetic titles automatically, with no second Bones, Essence or Shard payout.",
-    "Equip or remove one title on Expedition Profile. Pack power and share codes stay the same.",
-    "Community profiles do not list these titles. They add no border, artwork or combat power.",
-    "Season Zero remains unscheduled. The existing milestone resource rewards are unchanged."
+    "Saves store equipment in a smaller format so larger gear collections can fit in cloud sync.",
+    "Opening an older save keeps every item, lock, level, equip slot and loadout.",
+    "The armoury size limit is unchanged. This update only shrinks stored equipment.",
+    "A previous game version cannot open these saves until it is updated."
   ],
-  "gameplay_manifest_sha256": "c04d3173f7cb0c39479465df1fef47d6b79b36d6079ec0e2fb0661b7bd6fe2c8"
+  "gameplay_manifest_sha256": "750fd68f8200784e6429f7b967b37c6e90ccd21d5cebf23985ee495461348b15"
 }

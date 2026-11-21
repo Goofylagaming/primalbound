@@ -89,7 +89,8 @@ export function validateCloudSave(save,expectedVersion=ALLOWED_SAVE_VERSION){
  if(!Array.isArray(save.dinos)||save.dinos.length<49||save.dinos.length>MAX_DINOSAUR_COUNT)return "Invalid dinosaur roster.";
  if(!Array.isArray(save.active)||save.active.length<1||save.active.length>3)return "Invalid battle party.";
  if(!save.inventory||typeof save.inventory!=="object")return "Missing inventory.";
- if(Array.isArray(save.inventory.items)&&save.inventory.items.length>inventoryCapacity(save))return "Equipment bag is larger than campaign capacity.";
+ const gearItems=save.inventory.items,packed=Array.isArray(gearItems)&&gearItems.length===2&&gearItems[0]==='g1'&&gearItems[1]&&typeof gearItems[1]==='object'?gearItems[1].n:Array.isArray(gearItems)?gearItems.length:0;
+ if(Number.isSafeInteger(packed)&&packed>inventoryCapacity(save))return "Equipment bag is larger than campaign capacity.";
  if(!save.hatchery||typeof save.hatchery!=="object")return "Missing hatchery data.";
  if(typeof save.bones!=="number"||!Number.isFinite(save.bones)||save.bones<0)return "Invalid Bones balance.";
  const serialized=JSON.stringify(save);

@@ -5,6 +5,7 @@ import {RECIPES,CRAFT_QUANTITIES,craftingQuote,craftingReviewKey,startCrafting,c
 import {recipeBook,recipeCategory,craftingPlan,estimateGathering,RECIPE_CATEGORIES} from '../src/workshopPlanner.js';
 import {ACTIVITIES,MASTERY,xpForLevel,collectGathering,masteryProgress} from '../src/campSkills.js';
 import {EQUIPMENT,gearDefinition} from '../src/equipment.js';
+import {inventoryCapacity} from '../src/facilityState.js';
 import {salvageValue} from '../src/gearSalvage.js';
 import {validateCloudSave} from '../../server/account-core.mjs';
 const now=Date.UTC(2026,9,22,5);
@@ -88,7 +89,7 @@ test('master-level recipe gives mastery actions without exceeding the XP cap',()
 });
 test('advanced gear remains in the completed order when the armoury fills',()=>{
  const s=rich(),start=startCrafting(s,'sovereign-kit',5,now);
- start.save.inventory.items=Array.from({length:120},(_,i)=>({uid:'held-'+i,baseId:'flint-fangs',level:1,obtainedAt:now}));
+ start.save.inventory.items=Array.from({length:inventoryCapacity(start.save)},(_,i)=>({uid:'held-'+i,baseId:'flint-fangs',level:1,obtainedAt:now}));
  assert.equal(collectCrafting(start.save,start.job.id,start.job.readyAt).ok,false);assert.equal(start.save.workshop.job.id,start.job.id);
  start.save.inventory.items.splice(0,5);assert.equal(collectCrafting(start.save,start.job.id,start.job.readyAt).ok,true);
 });
@@ -159,7 +160,7 @@ test('largest ready batch is bounded to 1, 5 or 10 and respects materials, unloc
  const s=rich();s.bones=1300;assert.equal(craftingPlan(s,'field-tonic',1,now).largest,5);
  s.bones=1000;assert.equal(craftingPlan(s,'field-tonic',1,now).largest,1);
  s.bones=249;assert.equal(craftingPlan(s,'field-tonic',1,now).largest,0);
- s.bones=100000;s.inventory.items=Array.from({length:117},(_,i)=>({uid:'held-'+i,baseId:'flint-fangs',level:1}));assert.equal(craftingPlan(s,'flint-kit',1,now).largest,1);
+ s.bones=100000;s.inventory.items=Array.from({length:inventoryCapacity(s)-3},(_,i)=>({uid:'held-'+i,baseId:'flint-fangs',level:1}));assert.equal(craftingPlan(s,'flint-kit',1,now).largest,1);
  s.campSkills.skills.crafting.xp=0;assert.equal(craftingPlan(s,'crown-kit',1,now).largest,0);
 });
 test('active orders prevent ready-batch shortcuts, and full tonic storage remains protected',()=>{

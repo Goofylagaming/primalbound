@@ -6,6 +6,7 @@ import React,{useEffect,useMemo,useRef,useState} from "react";
 import {Backpack,Shield,Swords,Coins,Pickaxe,Star,ArrowUpCircle,Trash2,ChevronRight,CheckCircle2,Lock,Unlock,Layers,BookOpen} from "lucide-react";
 import {species,art,encounters,money,speciesForDino} from "./game.js";
 import {EQUIPMENT_SLOTS,GEAR_MAX_LEVEL,gearUpgradeCost,inventoryCapacity,gearDefinition,itemNumbers,RARITY_COLOUR,equippedItems,equipmentStats,compareGear} from "./equipment.js";
+import {campaignRackSummary} from "./campaignRackCopy.js";
 import {salvageValue} from "./gearSalvage.js";
 import GearBreakdown from "./GearBreakdown.jsx";
 import {EQUIPMENT_SETS,setDefinition} from "./equipmentSets.js";
@@ -82,7 +83,7 @@ export default function EquipmentPage({onForgeCommit,onForgeContext,onDuplicateU
   </header>
   <details className="gear-quick-guide"><summary><BookOpen size={17}/>How to get better gear<small>{GEAR_QUICK_GUIDE.length} quick steps</small></summary><div className="gear-quick-guide-grid">{GEAR_QUICK_GUIDE.map((step,index)=><article className="gear-quick-guide-step" key={step.id}><span>{index+1}</span><div><strong>{step.title}</strong><p>{step.text}</p></div></article>)}</div><div className="gear-quick-guide-actions"><button type="button" onClick={()=>onFindBoss?.(Math.min(save.stage,encounters.length))}><Swords size={14}/>FIGHT CURRENT STAGE</button><button type="button" onClick={()=>chooseWorkspace('sets')}><BookOpen size={14}/>OPEN SET FIELD GUIDE</button><button type="button" onClick={()=>onOpenWorkshop?.()}><Pickaxe size={14}/>OPEN WORKSHOP</button><button type="button" onClick={()=>chooseWorkspace('inventory')}><Backpack size={14}/>VIEW INVENTORY</button></div></details>
   <section className="gear-dashboard sw-armoury-summary" aria-label="Armoury overview">
-   <div><Backpack size={22}/><strong>{save.inventory?.items.length||0}/{inventoryCapacity(save)}</strong><small>ITEM SLOTS</small></div>
+   <div><Backpack size={22}/><strong>{save.inventory?.items.length||0}/{inventoryCapacity(save)}</strong><small>ITEM SLOTS · {campaignRackSummary(save)}</small></div>
    <div><Star size={22}/><strong>{save.inventory?.items.filter(x=>gearDefinition(x.baseId)?.rarity==="Epic"||gearDefinition(x.baseId)?.rarity==="Legendary").length||0}</strong><small>RARE FINDS</small></div>
    <div><Swords size={22}/><strong>+{money(bonuses.attack)}</strong><small>SELECTED DINO ATK</small></div>
    <div><Shield size={22}/><strong>+{money(bonuses.hp)}</strong><small>SELECTED DINO HP</small></div>

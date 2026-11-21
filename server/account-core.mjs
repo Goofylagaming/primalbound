@@ -1,6 +1,7 @@
 import {explorationTransitionProblem} from './exploration-transition.mjs';
 import {readExploration} from '../web/src/explorationState.js';
 import {readSeasonChallenges} from '../web/src/seasonChallengeState.js';
+import {readSeasonRewards} from '../web/src/seasonTitleState.js';
 import {validateDiscovery} from '../web/src/discoveryReceipts.js';
 import {validateBiomeAdaptation} from '../web/src/biomeAdaptation.js';
 import {validateProgressionPerks} from '../web/src/progressionPerkState.js';
@@ -19,6 +20,7 @@ import {EXPANDED_SPECIES} from "../web/src/prehistoricRoster.js";
 import {HYBRID_SPECIES} from "../web/src/genetics.js";
 import {SAVE_FORMAT_VERSION,getSaveFormatVersion} from "../web/src/saveVersion.js";
 import {decodeSave} from "../web/src/saveEncoding.js";
+import {inventoryCapacity} from "../web/src/facilityState.js";
 import {promisify} from "node:util";
 const scrypt=promisify(cryptoScrypt);
 export const USERNAME_PATTERN=/^[A-Za-z][A-Za-z0-9_]{2,23}$/;
@@ -87,11 +89,13 @@ export function validateCloudSave(save,expectedVersion=ALLOWED_SAVE_VERSION){
  if(!Array.isArray(save.dinos)||save.dinos.length<49||save.dinos.length>MAX_DINOSAUR_COUNT)return "Invalid dinosaur roster.";
  if(!Array.isArray(save.active)||save.active.length<1||save.active.length>3)return "Invalid battle party.";
  if(!save.inventory||typeof save.inventory!=="object")return "Missing inventory.";
+ const gearItems=save.inventory.items,packed=Array.isArray(gearItems)&&gearItems.length===2&&gearItems[0]==='g1'&&gearItems[1]&&typeof gearItems[1]==='object'?gearItems[1].n:Array.isArray(gearItems)?gearItems.length:0;
+ if(Number.isSafeInteger(packed)&&packed>inventoryCapacity(save))return "Equipment bag is larger than campaign capacity.";
  if(!save.hatchery||typeof save.hatchery!=="object")return "Missing hatchery data.";
  if(typeof save.bones!=="number"||!Number.isFinite(save.bones)||save.bones<0)return "Invalid Bones balance.";
  const serialized=JSON.stringify(save);
  if(Buffer.byteLength(serialized,"utf8")>MAX_SAVE_BYTES)return "Cloud save exceeds 250 KB.";
- try{if(explorationTransitionProblem(undefined,save))throw Error("Invalid discovery clock");const plain=decodeSave(save);if(plain.operations?.exploration!==undefined&&version<33||plain.operations?.active?.discovery&&plain.operations.active.startedAt>Date.now())throw Error("Invalid discovery version or time");readExploration(plain.operations?.exploration);if(plain.operations?.seasonChallenges!==undefined&&version<34)throw Error("Invalid challenge version");readSeasonChallenges(plain.operations?.seasonChallenges,plain.operations?.exploration);if(!validateDiscovery(plain).ok)throw Error("Invalid discovery");if(!validateBiomeAdaptation(plain.operations?.active,speciesForDino).ok)throw Error('Invalid biome terms');validateProgressionPerks(plain,species);validateRecessiveSave(plain);readDifficultyLadder(plain.difficultyLadder,plain.stage);readAncientRift(plain.ancientRift);if(!readAscentSession(plain.primeAscent).ok)throw Error('Invalid Ascent session');normalizePackBonds(plain.packBonds,plain.dinos);plain.dinos.forEach(savedBehaviour);validateBreedingPairs(plain);validateRetirementState(plain);validateSpecialisations(plain,speciesForDino);}catch{return "Save has invalid compact data. The current cloud save was not changed.";}
+ try{if(explorationTransitionProblem(undefined,save))throw Error("Invalid discovery clock");const plain=decodeSave(save);if(plain.operations?.exploration!==undefined&&version<33||plain.operations?.active?.discovery&&plain.operations.active.startedAt>Date.now())throw Error("Invalid discovery version or time");readExploration(plain.operations?.exploration);if(plain.operations?.seasonChallenges!==undefined&&version<34)throw Error("Invalid challenge version");readSeasonChallenges(plain.operations?.seasonChallenges,plain.operations?.exploration);if(plain.operations?.seasonRewards!==undefined&&version<35)throw Error("Invalid season title version");readSeasonRewards(plain.operations?.seasonRewards,plain.operations?.exploration);if((plain.operations?.exploration?.season?.claims||0)>0&&version>=35&&plain.operations?.seasonRewards===undefined)throw Error("Missing season titles");if(!validateDiscovery(plain).ok)throw Error("Invalid discovery");if(!validateBiomeAdaptation(plain.operations?.active,speciesForDino).ok)throw Error('Invalid biome terms');validateProgressionPerks(plain,species);validateRecessiveSave(plain);readDifficultyLadder(plain.difficultyLadder,plain.stage);readAncientRift(plain.ancientRift);if(!readAscentSession(plain.primeAscent).ok)throw Error('Invalid Ascent session');normalizePackBonds(plain.packBonds,plain.dinos);plain.dinos.forEach(savedBehaviour);validateBreedingPairs(plain);validateRetirementState(plain);validateSpecialisations(plain,speciesForDino);}catch{return "Save has invalid compact data. The current cloud save was not changed.";}
  return null;
 }
 export function validateCloudSaveVersionTransition(currentSave,nextSave){

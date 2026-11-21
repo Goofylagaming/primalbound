@@ -171,6 +171,7 @@ export default function App(){
   return commitCheckedAction(save=>type==="begin"?api.beginRift(save,now,seed):type==="route"?api.enterRiftRoute(save,value,token):type==="perk"?api.chooseRiftPerk(save,value,token):api.bankRift(save,token));
  }
  async function applyPackShare(code,token){const {applySharedFormation}=await import("./packShare.js");if(currentCombatRef.current||battleStartLock.current)return {ok:false,reason:"Finish the current battle before changing formation."};return commitCheckedAction(save=>applySharedFormation(save,code,token));}
+ async function applySeasonTitle(planned){const {applySeasonTitle:apply}=await import("./seasonTitleActions.js");if(currentCombatRef.current||battleStartLock.current)return {ok:false,reason:"Finish the current battle before changing your season title."};return commitCheckedAction(save=>apply(save,planned));}
  async function breedParents(planned){
   const {requestReviewedBreeding}=await import("./breedingController.js");
   return requestReviewedBreeding({planned,catalog:species,readSave:()=>dungeonSaveRef.current,readContext:()=>({battleActive:!!currentCombatRef.current,battlePreparing:battleStartLock.current}),showMessage,commit:commitCheckedAction});
@@ -546,7 +547,7 @@ export default function App(){
    {tab==="rift"&&<AncientRiftPage save={save} now={tick} blocked={Boolean(combat)||battlePreparing} onAction={manageRift}/>}
    {tab==="community"&&<CommunityPage cloud={cloud}/> }
    {tab==="events"&&<EventAdminPage cloud={cloud} onBack={()=>changeTab("overview")}/>}
-   {tab==="profile"&&<ExpeditionProfile save={save} blocked={Boolean(combat)||battlePreparing} onApplyFormation={applyPackShare}/> }
+   {tab==="profile"&&<ExpeditionProfile save={save} blocked={Boolean(combat)||battlePreparing} onApplyFormation={applyPackShare} onApplyTitle={applySeasonTitle}/> }
    {tab==="overview"&&<OutpostOverview save={save} now={tick} cloud={cloud} party={party} packPower={packPower} onNavigate={changeTab} onContinue={()=>{chooseStage(Math.min(encounters.length,save.stage));changeTab("world");}} onCollect={claimIdle} onRecover={recoverEnergy} onClaimMission={claimMission} onClaimLogin={claimDailyLogin}/>}
    {tab==="resources"&&<ResourceGuidePage save={save} now={tick} selectedId={resourceView} onSelect={setResourceView} onNavigate={changeTab}/>}
    {tab==="operations"&&<React.Suspense fallback={<div role="status" className="toast">Opening expedition operations…</div>}><OperationsPage onDiscovery={apply=>commitCheckedAction(previous=>currentCombatRef.current||battleStartLock.current?{ok:false,reason:"Close the current battle first."}:apply(previous))} now={tick} initialBiomeId={journalTarget?.biomeId} initialTab={journalTarget?.view} initialOperationType={journalTarget?.operationType} initialSpeciesId={journalTarget?.speciesId} initialHuntId={journalTarget?.huntId} initialBranchId={journalTarget?.branchId} onAncientAction={manageAncient} save={save} onDispatch={dispatchFieldOperation} onStartNode={startOperationEncounter} onExtract={extractFieldOperation} onResearch={investResearch} onRegionalResearch={researchRegionalOutlook} onRecover={operations=>setSave(previous=>previous.operations?.active?.nodeStarted?{...previous,operations}:previous)} battleActive={Boolean(combat)||battlePreparing}/></React.Suspense>}

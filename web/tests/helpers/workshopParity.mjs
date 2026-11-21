@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto';
+import {inventoryCapacity} from '../../src/facilityState.js';
 export const WORKSHOP_PARITY_NOW=1793105000000;
 /** Complete outputs, including recipe text, queue scheduling and review tokens. */
 export function workshopParityMatrix({newSave,state,crafting,skills}){
@@ -21,7 +22,7 @@ export function workshopParityMatrix({newSave,state,crafting,skills}){
     if(scenario==='bad-alias')s.workshop.job={...s.workshop.job,id:'stale-order'};
    }
    if(scenario==='full-stores'){
-    s.inventory.items=Array.from({length:180},(_,i)=>({uid:'full-'+i,baseId:'flint-fangs',level:10,obtainedAt:0}));s.workshop.tonics=1000000;
+    s.inventory.items=Array.from({length:inventoryCapacity(s)},(_,i)=>({uid:'full-'+i,baseId:'flint-fangs',level:10,obtainedAt:0}));s.workshop.tonics=1000000;
    }
    for(const offset of [0,1000000]){
     const now=WORKSHOP_PARITY_NOW+offset,quote=state.craftingQuote(s,recipe.id,quantity,now);

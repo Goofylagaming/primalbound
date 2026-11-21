@@ -8,6 +8,8 @@ import {packShareCode,packShareSnapshot,readPackShareCode,reviewSharedFormation}
 import {RIFT_TITLES} from './ancientRiftRoutes.js';
 import {combatPower} from './endgame.js';
 import {trophyHallView} from './trophyHall.js';
+import {reviewSeasonTitle} from './seasonTitleActions.js';
+import {seasonTitleName,seasonTitleView} from './seasonTitleState.js';
 
 const rarityOrder=['Common','Uncommon','Rare','Epic','Legendary'];
 const companionName=dino=>dino.name||speciesForDino(dino)?.name||dino.id;
@@ -24,12 +26,20 @@ function PackCard({pack,label}){
  </section>;
 }
 
-export default function ExpeditionProfile({save,onApplyFormation,blocked}){
+export default function ExpeditionProfile({save,onApplyFormation,onApplyTitle,blocked}){
  const [code,setCode]=useState('');
  const [imported,setImported]=useState(null);
  const [error,setError]=useState('');
  const [review,setReview]=useState(null);
  const [message,setMessage]=useState('');
+ const [titleError,setTitleError]=useState('');
+ const [titleReview,setTitleReview]=useState(null);
+ const [titleMessage,setTitleMessage]=useState('');
+ const titles=seasonTitleView(save);
+ function planTitle(equip){
+  const next=reviewSeasonTitle(save,{equip});
+  setTitleReview(next.ok?next:null);setTitleError(next.ok?'':next.reason);setTitleMessage('');
+ }
  const favourites=companionFavourites(save);
  const owned=save.dinos.filter(dino=>dino.owned);
  const known=new Set(owned.map(dino=>dino.speciesId||dino.id));
@@ -46,6 +56,27 @@ export default function ExpeditionProfile({save,onApplyFormation,blocked}){
   <p>Favourites: {owned.filter(dino=>favourites.has(dino.id)).map(companionName).join(', ')||'None selected'}</p>
   {rarest&&<p>Rarest companion: {companionName(rarest)} · {speciesForDino(rarest)?.rarity}</p>}
   <p>Active pack power: {money(packPower)}</p>
+  <section className="season-titles" aria-label="Season titles">
+   <h2>Season titles</h2>
+   <p>One cosmetic Season Zero title can be shown here. It does not change pack power, share codes or community profiles.</p>
+   {titles.earned.length===0?<p>No Season Zero title earned.</p>:<>
+    <p>{titles.equipped?`Equipped title: ${seasonTitleName(titles.equipped)}`:'No season title is equipped.'}</p>
+    <ul>{titles.earned.map(id=><li key={id}>{seasonTitleName(id)}{titles.equipped===id?' · equipped':''}</li>)}</ul>
+    {titles.earned.filter(id=>id!==titles.equipped).map(id=><button type="button" key={id} disabled={blocked} onClick={()=>planTitle(id)}>Equip {seasonTitleName(id)}</button>)}
+    {titles.equipped&&<button type="button" disabled={blocked} onClick={()=>planTitle(null)}>Unequip season title</button>}
+   </>}
+   {titleError&&<p role="alert">{titleError}</p>}
+   {titleReview&&<section className="panel" aria-label="Season title review">
+    <h2>{titleReview.review.title?`Equip ${titleReview.review.title}`:'Remove the equipped season title'}</h2>
+    <p>This changes the equipped title only. Bones, Prime Essence, Shards and pack power stay the same.</p>
+    <button type="button" disabled={blocked} onClick={async()=>{
+     const result=await onApplyTitle(titleReview);
+     setTitleReview(null);setTitleError(result?.ok?'':result?.reason||'No change was committed.');setTitleMessage(result?.ok?result.message:'');
+    }}>Confirm season title</button>
+    <button type="button" onClick={()=>setTitleReview(null)}>Cancel season title review</button>
+   </section>}
+   <p role="status">{titleMessage}</p>
+  </section>
   <p>Codex collection: {known.size}/{species.length} species · {Object.values(save.speciesMastery??{}).filter(wins=>wins>=10).length} ranked species</p>
   <section aria-label="Trophy showcase"><h2>Trophy showcase</h2>
    <p>{trophies.earned}/{trophies.total} trophies earned</p>

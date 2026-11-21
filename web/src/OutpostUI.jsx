@@ -1,7 +1,7 @@
-import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
+import React, {lazy, Suspense, useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {LayoutDashboard,Compass,PawPrint,FlaskConical,BookOpen,Menu,X,ChevronRight,Coins,Zap,Leaf,Mountain,Dna,Flame} from 'lucide-react';
 import {money} from './game.js';
-import {AccountButton} from './AccountButton.jsx';
+const AccountButton=lazy(()=>import('./AccountButton.jsx').then(module=>({default:module.AccountButton})));
 import {OUTPOST_NAV,PRIMARY_NAV,formatWait} from './outpostNavigation.js';
 import {settleStamina,staminaNextIn,STAMINA_CAP} from './progressionState.js';
 import './outpostWorkspace.css';
@@ -84,7 +84,7 @@ export function OutpostHeader({tab,save,now,cloud,open,onMenu,onNavigate,onExpor
   {label:'Shards',value:money(save.shards||0),display:compactBalance(save.shards||0),Icon:Dna,to:'resources:shards',tip:'Where to find and spend Mutation Shards'}
  ];
  return <header ref={header} className="op-top">
-  <div className="op-top-line"><button type="button" className="op-menu-toggle" aria-label="Open navigation" aria-expanded={open} aria-controls="outpost-navigation" onClick={event=>{event.currentTarget.focus();onMenu();}}><Menu size={22}/></button><div className="op-breadcrumb"><Compass size={17}/><span>Primalbound</span><ChevronRight size={13}/><strong>{title}</strong></div><div className="op-account"><AccountButton cloud={cloud} onExportDevice={onExport}/></div></div>
+  <div className="op-top-line"><button type="button" className="op-menu-toggle" aria-label="Open navigation" aria-expanded={open} aria-controls="outpost-navigation" onClick={event=>{event.currentTarget.focus();onMenu();}}><Menu size={22}/></button><div className="op-breadcrumb"><Compass size={17}/><span>Primalbound</span><ChevronRight size={13}/><strong>{title}</strong></div><div className="op-account"><Suspense fallback={<span className="account-status">CLOUD CHECK…</span>}><AccountButton cloud={cloud} onExportDevice={onExport}/></Suspense></div></div>
   <div className="op-resource-bar" aria-label="Player resources">{resources.map(({label,value,display,Icon,to,tip})=><button key={label} className={'op-resource resource-'+label.toLowerCase()} title={label+': '+value+'. '+tip} aria-label={label+': '+value+'. '+tip} onClick={()=>onNavigate(to)}><Icon size={19}/><span><small>{label}</small><strong>{display||value}</strong></span></button>)}</div>
  </header>;
 }

@@ -10,8 +10,13 @@ export async function commitLocalAccountBackupRestore(storage,saveKey,restored,c
    if(storage.getItem(accountBackupKey)!==expectedAccountRaw)throw new Error("The local account backup changed while this recovery was open. Review the current copy and try again.");
    if((storage.getItem(saveKey)??null)!==expectedDeviceRaw)throw new Error("The device save changed while this recovery was open. Review the current campaign and try again.");
   }catch(error){throw new Error(error.message||"Browser storage could not recheck the current save copies.");}
+  const originalDeviceRaw=storage.getItem(saveKey)??null;
   preserveDeviceSave(storage,saveKey,currentSave);
-  return commitGuestImport(storage,saveKey,restored,{expectedCurrentRaw:serializeSave(currentSave),lockHeld:true});
+  try{return await commitGuestImport(storage,saveKey,restored,{expectedCurrentRaw:serializeSave(currentSave),lockHeld:true});}
+  catch(error){
+   try{if(originalDeviceRaw===null)storage.removeItem(saveKey);else if(storage.getItem(saveKey)!==originalDeviceRaw)storage.setItem(saveKey,originalDeviceRaw);}catch{}
+   throw error;
+  }
  },locks);
 }
 

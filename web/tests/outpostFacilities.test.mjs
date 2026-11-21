@@ -73,7 +73,7 @@ test('all nine tier purchases deduct exact costs and affect only facility and ma
   s=r.save;assert.equal(facilityLevel(s,f.id),level);assert.equal(s.bones,before.bones-q.tier.cost.bones);assert.equal(s.idle.herbs,before.idle.herbs-q.tier.cost.herbs);assert.equal(s.idle.stones,before.idle.stones-q.tier.cost.stones);
   for(const key of untouched)assert.equal(s[key],before[key],key);assert.equal(s.idle.last,before.idle.last);
  }
- assert.deepEqual(facilitySummary(s),{slots:181,racks:'+1 campaign rack (maximum)',craftPercent:15,incubationPercent:30,levels:9,maximum:9});
+ assert.deepEqual(facilitySummary(s),{slots:947,racks:'+767 campaign racks (maximum)',craftPercent:15,incubationPercent:30,levels:9,maximum:9});
 });
 test('reviewed tier prevents duplicate purchases and cross-facility or missing confirmations',()=>{
  const s=rich(),q=facilityQuote(s,'storehouse'),one=upgradeFacility(s,'storehouse',q.review).save;
@@ -104,9 +104,9 @@ test('inventory normalization keeps the legacy default cap and rejects unsafe ov
  assert.equal(normalizeInventory(s.inventory,s.active,MAX_GEAR_CAPACITY).items.length,MAX_GEAR_CAPACITY>s.inventory.items.length?s.inventory.items.length:MAX_GEAR_CAPACITY);
 });
 test('crafting eligibility, material planner and Outpost display agree on expanded storage',()=>{
- const s=fullInventory(atLevel(rich(),'storehouse',3),175);
+ const s=fullInventory(atLevel(rich(),'storehouse',3),0);fullInventory(s,inventoryCapacity(s)-5);
  assert.equal(craftingQuote(s,'flint-kit',5,now).ok,true);assert.equal(craftingQuote(s,'flint-kit',10,now).ok,false);
- assert.equal(craftingPlan(s,'flint-kit',5,now).freeSlots,inventoryCapacity(s)-175);assert.equal(outpostView(s,now).gearCap,inventoryCapacity(s));
+ assert.equal(craftingPlan(s,'flint-kit',5,now).freeSlots,5);assert.equal(outpostView(s,now).gearCap,inventoryCapacity(s));
 });
 test('expanded storage protects first-clear artifacts and entire replay sweep drops',()=>{
  const e=encounters.find(e=>e.mutation&&e.tier===2),s=fullInventory(atLevel(rich(),'storehouse',3),0);s.stage=e.global;
@@ -114,9 +114,9 @@ test('expanded storage protects first-clear artifacts and entire replay sweep dr
  s.stage=e.global+1;fullInventory(s,inventoryCapacity(s)-9);assert.equal(hasMutantLootCapacity(s,e,10),false);s.inventory.items.pop();assert.equal(hasMutantLootCapacity(s,e,10),true);
 });
 test('upgrading storage lets a previously full crafted order be collected without losing outputs',()=>{
- let s=fullInventory(rich(),115);const started=startCrafting(s,'flint-kit',5,now);assert.equal(started.ok,true);s=started.save;
- fullInventory(s,120);assert.equal(collectCrafting(s,s.workshop.job.id,s.workshop.job.readyAt).ok,false);
- s=buy(s,'storehouse');const r=collectCrafting(s,s.workshop.job.id,s.workshop.job.readyAt);assert.equal(r.ok,true);assert.equal(r.save.inventory.items.length,125);assert.equal(roundtrip(r.save).inventory.items.length,125);
+ let s=fullInventory(rich(),0);const started=startCrafting(s,'flint-kit',5,now);assert.equal(started.ok,true);s=started.save;
+ const filled=inventoryCapacity(s);fullInventory(s,filled);assert.equal(collectCrafting(s,s.workshop.job.id,s.workshop.job.readyAt).ok,false);
+ s=buy(s,'storehouse');const r=collectCrafting(s,s.workshop.job.id,s.workshop.job.readyAt);assert.equal(r.ok,true);assert.equal(r.save.inventory.items.length,filled+5);assert.equal(roundtrip(r.save).inventory.items.length,filled+5);
 });
 test('upgraded inventory remains at its cap when a later order completes into full storage',()=>{
  let s=fullInventory(atLevel(rich(),'storehouse',3),179);s=startCrafting(s,'flint-kit',1,now).save;fullInventory(s,inventoryCapacity(s));

@@ -1,7 +1,7 @@
 import React, {lazy, Suspense, useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {LayoutDashboard,Compass,PawPrint,FlaskConical,BookOpen,Menu,X,ChevronRight,Coins,Zap,Leaf,Mountain,Dna,Flame} from 'lucide-react';
 import {money} from './game.js';
-const AccountButton=lazy(()=>import('./AccountButton.jsx'));
+const AccountButton=lazy(()=>import('./AccountButton.jsx').then(module=>({default:module.AccountButton})));
 import {OUTPOST_NAV,PRIMARY_NAV,formatWait} from './outpostNavigation.js';
 import {settleStamina,staminaNextIn,STAMINA_CAP} from './progressionState.js';
 import './outpostWorkspace.css';

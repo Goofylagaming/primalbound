@@ -221,7 +221,7 @@ async function main(){
     });
     const partial=legacySave(Date.parse('2026-06-07T12:01:00.000Z'),1,18);
     await runCase(browser,label,viewport,'format34-partial-backfill',unscheduled,partial,async page=>{
-     await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).version===35&&JSON.parse(localStorage.getItem(key)).operations.seasonRewards?.earned?.length===1,SAVE_KEY);
+     await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).version===36&&JSON.parse(localStorage.getItem(key)).operations.seasonRewards?.earned?.length===1,SAVE_KEY);
      const saved=await read(page);
      assert.equal(saved.bones,5000);assert.equal(saved.essence,20);assert.equal(saved.shards,8);
      assert.deepEqual(saved.operations.seasonRewards,{version:1,start:partial.operations.exploration.season.start,earned:['trail-seeker'],equipped:null});
@@ -239,7 +239,7 @@ async function main(){
     });
     const ready=legacySave(Date.parse('2026-06-07T12:01:00.000Z'),0,3);
     await runCase(browser,label,viewport,'claim-once-equip-unequip',unscheduled,ready,async page=>{
-     await page.waitForFunction(key=>{const save=JSON.parse(localStorage.getItem(key));return save.version===35&&save.operations.seasonRewards===undefined;},SAVE_KEY);
+     await page.waitForFunction(key=>{const save=JSON.parse(localStorage.getItem(key));return save.version===36&&save.operations.seasonRewards===undefined;},SAVE_KEY);
      const profile=await openProfile(page);
      await profile.getByText('No Season Zero title earned.',{exact:true}).waitFor();
      const power=await page.getByText(/^Active pack power:/).innerText();

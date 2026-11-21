@@ -1,6 +1,6 @@
 import {SAVE_FORMAT_VERSION} from './saveVersion.js';
 /** Preserve exact pre-update bytes before the first upgraded device write.
- * Format 34 saves are archived by this same check when format 35 is written. */
+ * Format 34 and 35 saves are archived by this same check when format 36 is written. */
 export function archivePreviousFormat(storage,key,raw,save){
  if(raw===null||save?.version!==SAVE_FORMAT_VERSION)return;
  const old=JSON.parse(raw),version=old?.version??0;

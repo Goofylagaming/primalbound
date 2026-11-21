@@ -27,7 +27,7 @@ test('crowded compact campaign resumes identical Ascent state and RNG in a separ
 });
 test('oversized compact checkpoint literals reject without changing the imported save',async()=>{
  const save={...newSave(1),primeFrontier:31},state=freshAscentSession(),review=await prepareAscentStart(save,state,'frontier-crown-of-ash','initiate',123,encounters);save.primeAscent=applyAscentStart(save,state,review.token).state;
- const encoded=encodeSave(save);assert.equal(encoded.saveEncoding,3);
+ const encoded=encodeSave(save);assert.equal(encoded.saveEncoding,4);assert.ok(Array.isArray(encoded.primeAscent.active));
  for(const size of [65537,200000]){
   const bad=structuredClone(encoded);bad.primeAscent.active=[1,{...save.primeAscent.active,padding:'x'.repeat(size)}];const before=JSON.stringify(bad);
   assert.throws(()=>restore(bad,1));assert.ok(validateCloudSave(bad));assert.equal(JSON.stringify(bad),before);

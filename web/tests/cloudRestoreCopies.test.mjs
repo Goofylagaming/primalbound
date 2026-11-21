@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {newSave,restore} from "../src/game.js";
+import {serializeSave} from "../src/saveEncoding.js";
 import {backupCloudCampaignBeforeRevisionRestore,createCloudRestoreCopy,listCloudRestoreCopies,removeCloudRestoreCopy} from "../src/cloudRestoreCopies.js";
 import {restoreLocalAccountBackup} from "../src/localAccountRestore.js";
 
@@ -23,7 +24,7 @@ test("cloud revision restore is not requested until a verified device recovery c
  assert.equal(copy.valid,true);
  assert.equal(copy.summary.stage,83);
  assert.equal(copy.summary.bones,3100);
- assert.equal(storage.getItem(copy.key),JSON.stringify(save));
+ assert.equal(storage.getItem(copy.key),serializeSave(save));
 });
 
 test("failed or silently dropped recovery copy prevents the cloud restore request",async()=>{

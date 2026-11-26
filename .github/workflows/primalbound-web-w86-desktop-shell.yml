@@ -1,0 +1,36 @@
+name: W86 desktop shell acceptance
+on:
+  push:
+    branches: ['feature/web-w86-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: w86-desktop-shell-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  desktop-shell:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Web dependencies
+        working-directory: web
+        run: npm ci --no-audit --no-fund
+      - name: Focused desktop-shell and save-format checks
+        working-directory: web
+        run: node --test tests/desktopShell.test.mjs tests/gameLocation.test.mjs tests/saveEncoding.test.mjs
+      - name: Build the unchanged browser game and package the shell descriptor
+        working-directory: web
+        run: |
+          npx vite build
+          node scripts/bundle-budget.mjs
+          node scripts/release-info.mjs
+          node scripts/package-desktop-shell.mjs --check
+          node --input-type=module -e 'import fs from "node:fs"; const m=JSON.parse(fs.readFileSync("desktop-shell/out/shell-manifest.json","utf8")); if(m.saveFormatVersion!==36||m.saveFormatBumped!==false||m.updaterInvoked!==false||m.shellEntryUrl!=="https://primalboundgame.com/web/"||m.copiedAssetCount!==0) process.exit(1); if(fs.existsSync("desktop-shell/out/assets")) process.exit(1);'
+          git diff --exit-code -- update-notes.json src/saveVersion.js

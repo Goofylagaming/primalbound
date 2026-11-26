@@ -6,9 +6,10 @@ html[data-controller-access="on"] .outpost-shell :focus {
   scroll-margin-top: var(--op-header-clearance, 96px);
   scroll-margin-bottom: 120px;
 }
+.outpost-shell:has(.sw-navigation-layer) .controller-access { visibility: hidden; }
 .controller-access {
   position: fixed;
-  z-index: 28;
+  z-index: 20;
   left: 12px;
   right: 12px;
   bottom: 12px;

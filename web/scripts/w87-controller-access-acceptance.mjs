@@ -151,6 +151,7 @@ async function installGamepad(page) {
     window.__PRIMALBOUND_TEST_GAMEPAD = {id: 'W87 test pad', index: 0, mapping: 'standard', connected: true, axes: [0, 0, 0, 0], buttons, timestamp: 0};
     window.__testPad = window.__PRIMALBOUND_TEST_GAMEPAD;
   });
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 }
 
 async function holdPad(page, index, down) {

@@ -192,14 +192,26 @@ export default function ControllerAccess() {
     let frame = 0;
     let connected = false;
     let alive = true;
+    let hardware = false;
+    let primed = false;
+    const markConnected = () => { hardware = true; primed = false; memory.current = createInputMemory(); };
+    window.addEventListener('gamepadconnected', markConnected);
     const tick = now => {
       if (!alive) return;
-      const injected = window.__PRIMALBOUND_TEST_GAMEPAD;
-      const pads = injected ? [injected] : typeof navigator.getGamepads === 'function' ? navigator.getGamepads() : [];
-      const pad = [...(pads || [])].find(Boolean) || null;
+      const injected = window.__PRIMALBOUND_TEST_GAMEPAD || null;
+      let pad = injected;
+      if (!pad && hardware && typeof navigator.getGamepads === 'function') {
+        try { pad = [...navigator.getGamepads()].find(Boolean) || null; } catch { pad = null; }
+      }
       const nextConnected = Boolean(pad);
       if (nextConnected !== connected) { connected = nextConnected; setGamepadConnected(nextConnected); }
-      if (settingsRef.current.navigation) {
+      if (!pad) primed = false;
+      else if (!primed) {
+        // The first sample can already be held. Remember it without confirming or closing a menu.
+        readGamepad(pad, memory.current, now);
+        primed = true;
+        if (memory.current.held) memory.current.heldAt = Number.POSITIVE_INFINITY;
+      } else if (settingsRef.current.navigation) {
         const intent = readGamepad(pad, memory.current, now);
         if (intent.back) runBack(false);
         else if (intent.confirm) activateFocused();
@@ -209,7 +221,7 @@ export default function ControllerAccess() {
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
-    return () => { alive = false; cancelAnimationFrame(frame); };
+    return () => { alive = false; cancelAnimationFrame(frame); window.removeEventListener('gamepadconnected', markConnected); };
   }, [settings.navigation]);
   return <>
     <div className="controller-access">

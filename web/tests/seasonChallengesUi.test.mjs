@@ -92,6 +92,17 @@ test('invalid challenge record fails closed without exposing any claim action',(
  assert.match(html,/role="alert"/);assert.match(html,/No progress or rewards have changed/);
  assert.doesNotMatch(html,/Review daily reward|Review weekly reward/);
 });
+test('catch-up is a separate card with the season cap and an oldest missed day',()=>{
+ const DAY=86400000;
+ const html=render({save:enrolled(6),calendar:explorationCalendar(START+2*DAY,START)});
+ assert.match(html,/Season catch-up/);
+ assert.match(html,/Daily rewards remaining:/);assert.match(html,/of 29/);assert.match(html,/of 5/);
+ assert.match(html,/AEST/);
+ assert.match(html,/aria-label="Review catch-up daily reward for /);
+ assert.match(html,/Three extra discoveries recover the oldest missed day/);
+ assert.doesNotMatch(html,/only eligible discoveries already dispatched during that period can add progress/);
+ assert.doesNotMatch(html,/login streak is required to recover/);
+});
 test('shared reward review text omits missing and zero currencies',()=>{
  assert.equal(seasonChallengeRewardText({bones:300,herbs:3,essence:0}),'300 Bones · 3 Herbs');
  assert.equal(seasonChallengeRewardText({bones:1200,essence:3,shards:2}),'1,200 Bones · 3 Prime Essence · 2 Shards');

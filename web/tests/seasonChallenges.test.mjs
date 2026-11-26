@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {freshExploration,readExploration} from '../src/explorationState.js';
 import {DISCOVERY_EPOCH as E,DISCOVERY_WINDOW as W,SEASON_DURATION,discoverySlot,explorationCalendar} from '../src/explorationCatalog.js';
 import {WEEK_MS,weekStart} from '../src/weeklyContractState.js';
-import {SEASON_CHALLENGE_LIMITS,seasonChallengePeriod,freshSeasonChallenges,readSeasonChallenges} from '../src/seasonChallengeState.js';
+import {SEASON_CHALLENGE_LIMITS,seasonChallengePeriod,freshSeasonChallenges,readSeasonChallenges,seasonCatchUpPlan} from '../src/seasonChallengeState.js';
 import {SEASON_CHALLENGE_RULES} from '../src/seasonChallengeCatalog.js';
 import {seasonChallengeView} from '../src/seasonChallengeView.js';
 import {creditSeasonChallenges,reviewSeasonChallenge,applySeasonChallenge} from '../src/seasonChallengeActions.js';
@@ -288,4 +288,84 @@ test('arbitrarily aligned 28-day season fits 113 receipt rows, 29 AEST days and 
  assert.equal(view.rows.filter(row=>row.cadence==='weekly').length,SEASON_CHALLENGE_LIMITS.weeklyPeriods);
  assert.equal(view.totalDiscoveries,2260);
  assert.ok(JSON.stringify(raw).length<4000,'bounded masks keep the full season ledger small');
+});
+
+function catchUpAt(save,now){return seasonChallengeView(save,explorationCalendar(now,save.operations.exploration.season.start)).catchUp;}
+
+test('catch-up recovers the oldest missed day from surplus only and never counts a receipt twice',()=>{
+ const day=seasonChallengePeriod('daily',START),monday=day+DAY;
+ for(const [count,surplus,ready] of [[3,0,false],[5,2,false],[6,3,true]]){
+  const save=completeMany(fresh(),START,count),plan=catchUpAt(save,monday+DAY);
+  assert.equal(plan.daily.surplus,surplus);
+  assert.equal(plan.daily.offers[0].period,monday);
+  assert.equal(plan.daily.offers[0].ready,ready);
+  assert.equal(plan.daily.offers.some(offer=>offer.period===day),false);
+  assert.equal(plan.weekly.surplus,0);
+ }
+ const save=completeMany(fresh(),START,6),both=catchUpAt(save,monday+2*DAY);
+ assert.deepEqual(both.daily.offers.slice(0,2).map(offer=>[offer.period,offer.ready,offer.shortfall]),[[monday,true,0],[monday+DAY,false,3]]);
+ const older=reviewSeasonChallenge(save,{cadence:'daily',period:monday,observedAt:monday+2*DAY});
+ assert.equal(older.ok,true,older.reason);
+ assert.equal(reviewSeasonChallenge(save,{cadence:'daily',period:monday+DAY,observedAt:monday+2*DAY}).ok,false);
+ const wide=completeMany(fresh(),START,9),widePlan=catchUpAt(wide,monday+2*DAY);
+ assert.equal(widePlan.daily.surplus,6);
+ assert.deepEqual(widePlan.daily.offers.slice(0,2).map(offer=>offer.ready),[true,true]);
+ const second=reviewSeasonChallenge(wide,{cadence:'daily',period:monday+DAY,observedAt:monday+2*DAY});
+ assert.equal(second.ok,true,second.reason);
+ const claimed=applySeasonChallenge(wide,second);
+ assert.equal(claimed.ok,true,claimed.reason);assert.equal(claimed.save.bones,400);assert.equal(claimed.save.idle.herbs,13);
+ assert.deepEqual(claimed.save.operations.seasonChallenges.dailyClaims,[monday+DAY]);
+ assert.equal(applySeasonChallenge(claimed.save,second).ok,false);
+ assert.equal(applySeasonChallenge(complete(wide,START,9),second).ok,false);
+ assert.equal(reviewSeasonChallenge(save,{cadence:'daily',period:monday}).ok,false);
+});
+
+test('catch-up starts at enrolment, ignores pre-enrolment days and lifetime totals, and keeps the season cap',()=>{
+ const enrolled=MONDAY+DAY,save=completeMany(fresh(START,enrolled),enrolled,6);
+ const plan=catchUpAt(save,enrolled+2*DAY);
+ assert.deepEqual(plan.daily.offers.map(offer=>offer.period),[enrolled+DAY]);
+ assert.equal(plan.daily.offers[0].ready,true);
+ assert.equal(plan.daily.remaining,plan.daily.eligible.length);
+ assert.ok(plan.daily.remaining<SEASON_CHALLENGE_LIMITS.dailyPeriods);
+ assert.equal(plan.daily.limit,29);assert.equal(plan.weekly.limit,5);
+ const untouched=fresh();untouched.operations.exploration.total=100;untouched.operations.exploration.season.points=18;
+ delete untouched.operations.seasonChallenges;
+ const missed=seasonChallengeView(untouched,explorationCalendar(MONDAY,START));
+ assert.equal(missed.totalDiscoveries,0);assert.equal(missed.catchUp.daily.surplus,0);
+ assert.equal(missed.catchUp.daily.offers.every(offer=>offer.value===0&&offer.ready===false),true);
+ assert.equal(reviewSeasonChallenge(untouched,{cadence:'daily',period:seasonChallengePeriod('daily',START),observedAt:MONDAY}).ok,false);
+ const raw=clone(save.operations.seasonChallenges),e=save.operations.exploration;
+ raw.dailyClaims=Array.from({length:30},(_,index)=>enrolled+index*DAY);
+ assert.throws(()=>readSeasonChallenges(raw,e,37),/season challenge/);
+ const covered=clone(save.operations.seasonChallenges);
+ covered.dailyClaims=[enrolled+DAY];
+ assert.throws(()=>readSeasonChallenges(covered,e,36),/season challenge/);
+ assert.doesNotThrow(()=>readSeasonChallenges(covered,e,37));
+ const doubled=clone(covered);doubled.dailyClaims=[enrolled+DAY,enrolled+2*DAY];
+ assert.throws(()=>readSeasonChallenges(doubled,e,37),/season challenge/);
+});
+
+test('in-window extraction after close can feed catch-up and a new dispatch cannot',()=>{
+ const end=START+SEASON_DURATION;
+ let save=completeMany(fresh(),START,5);
+ assert.equal(catchUpAt(save,end).daily.surplus,2);assert.equal(catchUpAt(save,end).daily.offers[0].ready,false);
+ save=complete(save,START,5);
+ const view=seasonChallengeView(save,explorationCalendar(end,START));
+ assert.equal(view.status,'closed');assert.equal(view.catchUp.daily.surplus,3);assert.equal(view.catchUp.daily.offers[0].ready,true);
+ const period=view.catchUp.daily.offers[0].period,review=reviewSeasonChallenge(save,{cadence:'daily',period,observedAt:end});
+ const claimed=applySeasonChallenge(save,review);
+ assert.equal(claimed.ok,true,claimed.reason);assert.equal(claimed.save.operations.exploration.season.points,save.operations.exploration.season.points);
+ assert.equal(creditSeasonChallenges(save.operations.seasonChallenges,save.operations.exploration,operation(save,end,6)).ok,false);
+ assert.equal(seasonCatchUpPlan(claimed.save.operations.seasonChallenges,{mode:'evidence'}).daily.offers.some(offer=>offer.period===period&&offer.claimed),true);
+});
+
+test('format 37 derives catch-up without stored fields and format 36 still rejects it',()=>{
+ const save=completeMany(fresh(),START,6),day=seasonChallengePeriod('daily',START)+DAY;
+ const ledger=clone(save.operations.seasonChallenges);ledger.dailyClaims=[day];
+ assert.deepEqual(Object.keys(ledger).sort(),['dailyClaims','enrolled','receipts','start','version','weeklyClaims']);
+ assert.equal(ledger.version,1);
+ assert.throws(()=>readSeasonChallenges(ledger,save.operations.exploration,36),/season challenge/);
+ const accepted=readSeasonChallenges(ledger,save.operations.exploration,37);
+ assert.deepEqual(accepted.dailyClaims,[day]);
+ assert.equal(accepted.version,1);
 });

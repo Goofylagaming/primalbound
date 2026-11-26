@@ -105,8 +105,9 @@ test('the measured dense save fits the rack cap with 10 KB of headroom and not o
  const ledger=freshExploration();
  Object.assign(ledger,{seen:120,last:Array(20).fill(120),total:1000000,steps:[3,3,3],relics:7,season:{start:clock-10000,enrolled:clock-5000,points:18,claims:7}});
  base.operations.exploration=ledger;base.operations.seasonRewards=seasonTitleRecord(ledger.season,'season-zero-pathfinder');
- const fitted=withGearCount(base,180+CAMPAIGN_RACK_CAP),row=encodedGearBytes(fitted,36);
+ const fitted=withGearCount(base,180+CAMPAIGN_RACK_CAP),row=encodedGearBytes(fitted,36),current=encodedGearBytes(fitted,SAVE_FORMAT_VERSION);
  assert.equal(fitted.inventory.items.length,947);assert.equal(row.encoding,4);assert.equal(row.bytes,239760);
+ assert.equal(current.encoding,4);assert.equal(current.bytes,239760);
  assert.equal(GEAR_CLOUD_LIMIT-row.bytes,GEAR_HEADROOM_BYTES);assert.equal(validateCloudSave(row.encoded),null);
  assert.equal(restore(row.encoded,now).inventory.items.length,947);
  const extra=encodedGearBytes(withGearCount(base,948),36);

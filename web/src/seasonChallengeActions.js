@@ -1,10 +1,10 @@
 import {DISCOVERY_EPOCH,DISCOVERY_WINDOW,SEASON_DURATION,discoverySlot} from './explorationClock.js';
+import {explorationCalendar} from './explorationCatalog.js';
 import {readExploration} from './explorationState.js';
 import {freshSeasonChallenges,readSeasonChallenges,seasonChallengePeriod} from './seasonChallengeState.js';
 import {seasonChallengeView} from './seasonChallengeView.js';
 
 const fail=reason=>({ok:false,reason});
-const exactKeys=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===keys.length&&keys.every(key=>Object.hasOwn(value,key));
 
 /** Called only after validateDiscovery succeeds and full extraction settles.
  * `exploration` is the newly settled ledger, `operation` is its canonical frozen
@@ -34,13 +34,29 @@ export function creditSeasonChallenges(raw,exploration,operation){
  }catch(error){return fail(error.message||'Unable to record season challenge progress.');}
 }
 
+function choiceKeys(choice){
+ if(!choice||typeof choice!=='object'||Array.isArray(choice))return false;
+ const keys=Object.keys(choice).sort();
+ if(keys.length===2&&keys[0]==='cadence'&&keys[1]==='period')return true;
+ return keys.length===3&&keys[0]==='cadence'&&keys[1]==='observedAt'&&keys[2]==='period'&&Number.isSafeInteger(choice.observedAt);
+}
 export function reviewSeasonChallenge(save,choice){
  try{
-  if(!exactKeys(choice,['cadence','period'])||!['daily','weekly'].includes(choice.cadence)||!Number.isSafeInteger(choice.period))
+  if(!choiceKeys(choice)||!['daily','weekly'].includes(choice.cadence)||!Number.isSafeInteger(choice.period))
    return fail('Choose a valid season challenge reward.');
-  const view=seasonChallengeView(save,null),row=view.rows.find(item=>item.cadence===choice.cadence&&item.period===choice.period);
+  let calendar=null;
+  if(Object.hasOwn(choice,'observedAt')){
+   const start=save?.operations?.exploration?.season?.start??null;
+   calendar=explorationCalendar(choice.observedAt,start);
+  }
+  const view=seasonChallengeView(save,calendar);
+  const own=view.rows.find(item=>item.cadence===choice.cadence&&item.period===choice.period&&item.ready);
+  const offer=['daily','weekly'].flatMap(cadence=>view.catchUp?.[cadence]?.offers||[]).find(item=>item.cadence===choice.cadence&&item.period===choice.period&&item.ready);
+  const row=own||offer;
   if(!row?.ready)return fail('This season challenge is incomplete or already claimed.');
-  return {ok:true,review:{choice:{cadence:row.cadence,period:row.period},ledger:view.state,reward:{...row.reward},name:row.name}};
+  const stored={cadence:row.cadence,period:row.period};
+  if(Object.hasOwn(choice,'observedAt'))stored.observedAt=choice.observedAt;
+  return {ok:true,review:{choice:stored,ledger:view.state,reward:{...row.reward},name:offer&&!own?row.name+' catch-up':row.name}};
  }catch(error){return fail(error.message||'Unable to review the season challenge.');}
 }
 

@@ -64,7 +64,7 @@ test('format 35 ascent tuples still expand and then upgrade losslessly',async()=
  assert.equal(encoded.saveEncoding,3);assert.ok(encoded.inventory.items.some(row=>Array.isArray(row)&&row[0]===save.inventory.items[0].uid));
  assert.deepEqual(decodeSave(JSON.parse(JSON.stringify(encoded))).inventory,save.inventory);
  const loaded=restore(JSON.parse(JSON.stringify(encoded)),now);
- assert.equal(loaded.version,36);
+ assert.equal(loaded.version,SAVE_FORMAT_VERSION);
  assert.deepEqual(gearOf(loaded),gearOf(restore(JSON.parse(JSON.stringify(save)),now)));
 });
 test('malformed gear tables and old versions are rejected without touching the original',()=>{
@@ -76,16 +76,16 @@ test('malformed gear tables and old versions are rejected without touching the o
 });
 test('a format 35 device save is archived before the format 36 gear write',async()=>{
  const storage=new Memory(),key='campaign',old=richSave();old.version=35;const raw=JSON.stringify(old);
- storage.setItem(key,raw);const modern=restore(JSON.parse(raw),now);assert.equal(modern.version,36);
+ storage.setItem(key,raw);const modern=restore(JSON.parse(raw),now);assert.equal(modern.version,SAVE_FORMAT_VERSION);
  assert.equal((await createDeviceSaveGuard(storage,key).write(modern)).ok,true);
  assert.equal(storage.getItem(key+'-format-backup'),raw);
  const stored=JSON.parse(storage.getItem(key));
- assert.equal(stored.version,36);assert.equal(stored.saveEncoding,4);
+ assert.equal(stored.version,SAVE_FORMAT_VERSION);assert.equal(stored.saveEncoding,4);
  assert.deepEqual(gearOf(decodeSave(stored)),gearOf(modern));
 });
 test('cloud sync accepts format 36 and rejects a gear-format downgrade',()=>{
  const older=richSave();older.version=35;const modern=encodeSave(restore(JSON.parse(JSON.stringify(older)),now));
- assert.equal(modern.version,36);assert.equal(validateCloudSave(modern),null);assert.equal(validateCloudSave(older),null);
+ assert.equal(modern.version,SAVE_FORMAT_VERSION);assert.equal(validateCloudSave(modern),null);assert.equal(validateCloudSave(older),null);
  assert.equal(validateCloudSaveVersionTransition(older,modern),null);
  assert.match(validateCloudSaveVersionTransition(modern,{...decodeSave(modern),version:35}),/newer game version/);
  assert.equal(MAX_SAVE_BYTES,250_000);

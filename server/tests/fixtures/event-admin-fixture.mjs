@@ -121,32 +121,38 @@ export async function eventAdminFixture({
 
   async function start({enabled=adminEnabled,configuration=fixtureSeasonConfiguration(seasonStart)}={}){
    await stopChild();upstreamPort=null;
-   const port=await unusedPort();
-   const env={
-    PATH:process.env.PATH,LANG:'C.UTF-8',
-    PORT:String(port),GAME_BASE_PATH:'/web',DATABASE_URL:scoped.href,PRIMALBOUND_DB_ENGINE:'postgres',
-    DATABASE_SSL:'',STAGING_TEST_ONLY:'false',TEMP_DATABASE:'false',
-    PRIMALBOUND_COMMUNITY_ENABLED:String(communityEnabled),PRIMALBOUND_COMMUNITY_MODERATORS:'',
-    PRIMALBOUND_COMMUNITY_MODERATOR_USERNAMES:roles.moderator.user.username,
-    PRIMALBOUND_EVENT_ADMIN_ENABLED:String(enabled),
-    PRIMALBOUND_EVENT_ADMINS:'',
-    PRIMALBOUND_EVENT_ADMIN_USERNAMES:roles.admin.user.username+','+roles.secondAdmin.user.username,
-    PRIMALBOUND_SEASON_ZERO_START:'',PRIMALBOUND_SEASON_CONFIG:configuration,
-   };
-   child=spawn(process.execPath,['index.mjs'],{cwd:new URL('../../',import.meta.url),env,stdio:['ignore','pipe','pipe']});
-   let spawnError=null;
-   child.on('error',error=>{spawnError=error;});
-   child.stdout.on('data',value=>currentLog+=value);
-   child.stderr.on('data',value=>currentLog+=value);
-   let ready=false;
-   for(let attempt=0;attempt<150;attempt++){
-    if(spawnError)throw spawnError;
-    if(child.exitCode!==null)break;
-    try{
-     const response=await fetch('http://127.0.0.1:'+port+'/web/api/health',{signal:AbortSignal.timeout(1000)});
-     if(response.ok){ready=true;break;}
-    }catch{}
-    await delay(100);
+   let ready=false,port=0;
+   for(let bind=0;bind<5&&!ready;bind++){
+    currentLog='';
+    port=await unusedPort();
+    const env={
+     PATH:process.env.PATH,LANG:'C.UTF-8',
+     PORT:String(port),GAME_BASE_PATH:'/web',DATABASE_URL:scoped.href,PRIMALBOUND_DB_ENGINE:'postgres',
+     DATABASE_SSL:'',STAGING_TEST_ONLY:'false',TEMP_DATABASE:'false',
+     PRIMALBOUND_COMMUNITY_ENABLED:String(communityEnabled),PRIMALBOUND_COMMUNITY_MODERATORS:'',
+     PRIMALBOUND_COMMUNITY_MODERATOR_USERNAMES:roles.moderator.user.username,
+     PRIMALBOUND_EVENT_ADMIN_ENABLED:String(enabled),
+     PRIMALBOUND_EVENT_ADMINS:'',
+     PRIMALBOUND_EVENT_ADMIN_USERNAMES:roles.admin.user.username+','+roles.secondAdmin.user.username,
+     PRIMALBOUND_SEASON_ZERO_START:'',PRIMALBOUND_SEASON_CONFIG:configuration,
+    };
+    child=spawn(process.execPath,['index.mjs'],{cwd:new URL('../../',import.meta.url),env,stdio:['ignore','pipe','pipe']});
+    let spawnError=null;
+    child.on('error',error=>{spawnError=error;});
+    child.stdout.on('data',value=>currentLog+=value);
+    child.stderr.on('data',value=>currentLog+=value);
+    for(let attempt=0;attempt<150;attempt++){
+     if(spawnError)throw spawnError;
+     if(/EADDRINUSE/.test(currentLog))break;
+     if(child.exitCode!==null){await delay(50);break;}
+     try{
+      const response=await fetch('http://127.0.0.1:'+port+'/web/api/health',{signal:AbortSignal.timeout(1000)});
+      if(response.ok){ready=true;break;}
+     }catch{}
+     await delay(100);
+    }
+    if(!ready&&/EADDRINUSE/.test(currentLog))await stopChild();
+    else break;
    }
    assert.ok(ready,'Actual mounted production server failed to start: '+currentLog);
    upstreamPort=port;

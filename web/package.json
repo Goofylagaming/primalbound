@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "npm run test && vite build && node scripts/bundle-budget.mjs && node scripts/release-info.mjs",
+    "build": "npm run test && vite build && node scripts/bundle-budget.mjs && node scripts/assert-no-steam-bundle.mjs && node scripts/release-info.mjs && node scripts/package-desktop-shell.mjs",
+    "desktop-shell": "node scripts/package-desktop-shell.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --test tests/*.test.mjs",
     "balance:report": "node scripts/balance-report.mjs",

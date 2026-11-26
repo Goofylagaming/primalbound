@@ -138,7 +138,7 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
  },[guestSaveKey]);
  useEffect(()=>{
   if(deviceSaveRecovery){
-   setDeviceSaveWarning(typeof deviceSaveRecovery.raw==="string"?"The previous device save is protected. Download its original bytes before continuing.":"Browser storage could not read your save. Autosaving is paused; reload after storage access returns.");
+   setDeviceSaveWarning(typeof deviceSaveRecovery.raw==="string"?"The previous device save is protected. Download its original bytes before continuing.":"Browser storage could not read your save. Autosaving is paused. Reload when storage returns.");
    return;
   }
   if(campaignOwner.current){

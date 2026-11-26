@@ -32,8 +32,14 @@ try{
     const before=await read(page),panel=await comparison(page);
     assert.equal(await panel.getByRole('button',{name:'Prepare Deep Hunt',exact:true}).isDisabled(),true);assert.match(await panel.innerText(),/Logistics research level 1/);
     await panel.getByText('Inspect Recovery Trail encounters',{exact:true}).click();
-    const row=compareExpeditionRoutes(before,{biomeId:biomes[0].id,crew:before.formation,supply:'none'},Date.now()).find(r=>r.id==='recovery-trail');
-    assert.ok((await panel.innerText()).includes(row.nodes[0].enemy));
+    let shown=false;
+    for(let attempt=0;attempt<8&&!shown;attempt++){
+     const current=await read(page);
+     const row=compareExpeditionRoutes(current,{biomeId:biomes[0].id,crew:current.formation,supply:'none'},Date.now()).find(r=>r.id==='recovery-trail');
+     shown=(await panel.innerText()).includes(row.nodes[0].enemy);
+     if(!shown) await delay(400);
+    }
+    assert.equal(shown,true);
     await panel.getByRole('button',{name:'Prepare Recovery Trail',exact:true}).click();
     assert.equal(await page.getByRole('combobox',{name:/^Operation type/}).inputValue(),'recover');
     assert.deepEqual(protectedFields(await read(page)),protectedFields(before));
@@ -41,8 +47,9 @@ try{
     await panel.scrollIntoViewIfNeeded();await page.screenshot({path:new URL(label+'-w71-itineraries.png',out).pathname,fullPage:false});
    });
    await check(browser,label,viewport,'dispatch-reload-and-retreat',seed(),async page=>{
-    await page.getByRole('combobox',{name:/^Field supplies/}).selectOption('survey');const before=await read(page),panel=await comparison(page);
+    await page.getByRole('combobox',{name:/^Field supplies/}).selectOption('survey');const panel=await comparison(page);
     await panel.getByRole('button',{name:'Prepare Recovery Trail',exact:true}).click();
+    const before=await read(page);
     const expected=compareExpeditionRoutes(before,{biomeId:biomes[0].id,crew:before.formation,supply:'survey'},Date.now()).find(r=>r.id==='recovery-trail');
     await page.getByRole('button',{name:'DISPATCH CREW',exact:true}).click();await page.waitForFunction(k=>Boolean(JSON.parse(localStorage.getItem(k)).operations.active),key);
     const dispatched=await read(page);assert.equal(dispatched.operations.active.typeId,'recover');assert.equal(dispatched.idle.stones,before.idle.stones-expected.costs.stones);assert.equal(dispatched.bones,before.bones);

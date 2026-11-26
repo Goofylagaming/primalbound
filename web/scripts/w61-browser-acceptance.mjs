@@ -5,7 +5,7 @@ import {spawn} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
 import {pathToFileURL} from 'node:url';
 import {newSave} from '../src/game.js';
-import {decodeSave} from '../src/saveEncoding.js';
+import {readStoredSave} from './lib/storedSave.mjs';
 import {reviewEquipmentBuild,applyEquipmentBuild} from '../src/equipmentBuilds.js';
 import {armOfflineJourney} from '../src/offlineJourney.js';
 import {beginRift} from '../src/ancientRift.js';
@@ -23,7 +23,7 @@ function fixture(){
  assert.equal(saved.ok,true,saved.reason);
  return {...saved.save,active:['rex'],formation:['rex'],inventory:{...saved.save.inventory,equipped:{rex:{},tri:{},raptor:{}}}};
 }
-async function readSave(page){return decodeSave(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key));}
+async function readSave(page){return readStoredSave(page,key);}
 async function armoury(page){
  const menu=page.getByRole('button',{name:'Open navigation',exact:true});
  if(await menu.isVisible())await menu.click();

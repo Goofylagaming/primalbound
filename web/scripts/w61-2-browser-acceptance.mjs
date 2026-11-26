@@ -5,7 +5,7 @@ import {spawn} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
 import {pathToFileURL} from 'node:url';
 import {newSave} from '../src/game.js';
-import {decodeSave} from '../src/saveEncoding.js';
+import {readStoredSave} from './lib/storedSave.mjs';
 import {reviewEquipmentBuild,applyEquipmentBuild} from '../src/equipmentBuilds.js';
 import {equipmentBuildComparison} from '../src/equipmentBuildComparison.js';
 if(!process.env.PLAYWRIGHT_MODULE)throw Error('PLAYWRIGHT_MODULE is required.');
@@ -19,7 +19,7 @@ function fixture(){
  const s=newSave(Date.now()),r=applyEquipmentBuild(s,reviewEquipmentBuild(s,{kind:'save',slot:0,name:'Comparison build',crew}));assert.equal(r.ok,true,r.reason);
  return {...r.save,active:['rex'],formation:['rex'],inventory:{...r.save.inventory,equipped:{rex:{},tri:{},raptor:{}}}};
 }
-const readSave=async page=>decodeSave(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key));
+const readSave=page=>readStoredSave(page,key);
 const protectedFields=s=>Object.fromEntries(['active','formation','inventory','equipmentBuilds','dinos','bones','essence'].map(k=>[k,s[k]]));
 async function navigate(page){
  const menu=page.getByRole('button',{name:'Open navigation',exact:true});if(await menu.isVisible())await menu.click();

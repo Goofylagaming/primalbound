@@ -13,6 +13,7 @@ import {operationReview,dispatchOperation,startOperationNode,resolveOperationNod
 import {gearUpgradeCost} from '../src/equipment.js';
 import {journeyView} from '../src/journey.js';
 import {encodeSave,decodeSave} from '../src/saveEncoding.js';
+import {readStoredSave,waitForStoredSave} from './lib/storedSave.mjs';
 import {HYBRID_SPECIES,hybridCost} from '../src/genetics.js';
 import {forgeHybrid} from '../src/geneticsTransactions.js';
 import {applySpeciesPortraits,STONE_WILD_PORTRAITS} from '../src/speciesPortraits.js';
@@ -47,7 +48,7 @@ const headings={
 applySpeciesPortraits(art);
 // Device persistence may compact fossil and chronicle records. Compare gameplay
 // state after the same strict decoder used by the real application's restore.
-const read=async page=>decodeSave(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),SAVE_KEY));
+const read=page=>readStoredSave(page,SAVE_KEY);
 const protect=save=>Object.fromEntries(['stage','bones','shards','essence','dinos','inventory','active','formation','genetics'].map(key=>[key,save[key]]));
 const escapeRegExp=value=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const drawerChunk=url=>/\/assets\/ActivityNavigationDrawer-[^/]+\.js(?:\?|$)/.test(url);
@@ -542,10 +543,7 @@ function habitatSave(){
  const save=sanctuarySave();save.active=['rex'];save.formation=['rex'];return save;
 }
 async function savedValue(page,path,value){
- await page.waitForFunction(({key,path,value})=>{
-  const save=JSON.parse(localStorage.getItem(key));
-  return JSON.stringify(path.split('.').reduce((current,key)=>current?.[key],save))===JSON.stringify(value);
- },{key:SAVE_KEY,path,value});
+ await waitForStoredSave(page,SAVE_KEY,save=>JSON.stringify(path.split('.').reduce((current,part)=>current?.[part],save))===JSON.stringify(value));
 }
 async function operationSection(page,id){
  const select=page.getByRole('combobox',{name:'Operations section',exact:true});
@@ -654,13 +652,13 @@ async function equipmentBenchCase({page,observed},label,viewport,server){
  await layout(page,viewport,[detail,dossier]);await screenshot(page,label,'armoury-bench',viewport,{target:dossier});
  assert.deepEqual(protect(await read(page)),protect(before),'Reading the bench must not equip or pay');
  await detail.getByRole('button',{name:'Lock Bone Claws',exact:true}).click();
- await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).inventory.items.find(i=>i.uid==='ui2-gear-00').locked===true,SAVE_KEY);
+ await waitForStoredSave(page,SAVE_KEY,save=>save.inventory.items.find(i=>i.uid==='ui2-gear-00')?.locked===true);
  await detail.getByRole('button',{name:'EQUIP',exact:true}).click();
  await savedValue(page,'inventory.equipped.'+twinIds[1]+'.fang','ui2-gear-00');
  let after=await read(page);assert.equal(after.inventory.equipped[twinIds[0]]?.fang,undefined);
  assert.deepEqual(after.active,before.active);assert.deepEqual(after.formation,before.formation);
  const cost=gearUpgradeCost(1);await detail.getByRole('button',{name:'UPGRADE',exact:true}).click();
- await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).inventory.items.find(i=>i.uid==='ui2-gear-00').level===2,SAVE_KEY);
+ await waitForStoredSave(page,SAVE_KEY,save=>save.inventory.items.find(i=>i.uid==='ui2-gear-00')?.level===2);
  after=await read(page);assert.equal(after.bones,before.bones-cost.bones);assert.equal(after.idle.stones,before.idle.stones-cost.stones);
  assert.equal(after.inventory.items.find(i=>i.uid==='ui2-gear-00').locked,true);
  assert.equal(await detail.getByRole('button',{name:'BREAK DOWN',exact:true}).isEnabled(),false);

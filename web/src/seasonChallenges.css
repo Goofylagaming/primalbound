@@ -19,4 +19,12 @@
 .season-challenges-history{margin-top:20px;border-top:1px solid #5b734e;padding-top:12px}
 .season-challenges-history summary{min-height:44px;box-sizing:border-box;cursor:pointer;padding:10px 0;line-height:1.5}
 .season-challenges-history summary:focus-visible{outline:3px solid #d1de91;outline-offset:3px}
-@media(max-width:700px){.season-challenges-grid{grid-template-columns:minmax(0,1fr)}.season-challenges-heading{display:block}.season-challenges-heading>button{width:100%}.season-challenges .season-challenge-card{padding:12px}.season-challenge-card button{width:100%}}
+.season-catch-up{margin-top:20px;padding-top:12px;border-top:1px solid #5b734e;min-width:0}
+.season-catch-up h4,.season-catch-up h5{margin:0}
+.season-catch-up p{margin:8px 0}
+.season-catch-up ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.season-catch-up li{display:flex;flex-direction:column;gap:8px;margin:0;padding:12px;background:#1a3124;border:1px solid #5b734e;border-radius:10px;min-width:0;overflow-wrap:anywhere}
+.season-catch-up li header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.season-catch-up button{min-height:44px}
+.season-catch-up button:focus-visible,.season-challenge-card button:focus-visible{outline:3px solid #d1de91;outline-offset:3px}
+@media(max-width:700px){.season-challenges-grid{grid-template-columns:minmax(0,1fr)}.season-challenges-heading{display:block}.season-challenges-heading>button{width:100%}.season-challenges .season-challenge-card{padding:12px}.season-challenge-card button,.season-catch-up button{width:100%}}

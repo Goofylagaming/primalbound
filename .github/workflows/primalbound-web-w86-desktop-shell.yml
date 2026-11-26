@@ -32,5 +32,5 @@ jobs:
           node scripts/bundle-budget.mjs
           node scripts/release-info.mjs
           node scripts/package-desktop-shell.mjs --check
-          node --input-type=module -e 'import fs from "node:fs"; const m=JSON.parse(fs.readFileSync("desktop-shell/out/shell-manifest.json","utf8")); if(m.saveFormatVersion!==36||m.saveFormatBumped!==false||m.updaterInvoked!==false||m.shellEntryUrl!=="https://primalboundgame.com/web/"||m.copiedAssetCount!==0) process.exit(1); if(fs.existsSync("desktop-shell/out/assets")) process.exit(1);'
+          node --input-type=module -e 'import fs from "node:fs"; import {SAVE_FORMAT_VERSION} from "./src/saveVersion.js"; const m=JSON.parse(fs.readFileSync("desktop-shell/out/shell-manifest.json","utf8")); if(m.saveFormatVersion!==SAVE_FORMAT_VERSION||m.saveFormatBumped!==false||m.updaterInvoked!==false||m.shellEntryUrl!=="https://primalboundgame.com/web/"||m.copiedAssetCount!==0) process.exit(1); if(fs.existsSync("desktop-shell/out/assets")) process.exit(1);'
           git diff --exit-code -- update-notes.json src/saveVersion.js

@@ -6,10 +6,12 @@
  * without embedding a second copy of the game or calling the World updater.
  */
 
+import {SAVE_FORMAT_VERSION} from "./saveVersion.js";
+
 export const BROWSER_PLAY_URL = "https://primalboundgame.com/web/";
 export const SHELL_HOST = "pb-u01-webview2";
 export const REJECTED_HOSTS = Object.freeze(["electron", "tauri"]);
-export const EXPECTED_SAVE_FORMAT = 36;
+export const EXPECTED_SAVE_FORMAT = SAVE_FORMAT_VERSION;
 export const WEBVIEW_PROFILE = "%LOCALAPPDATA%\\HollowValleyStudios\\PrimalboundWebView2";
 export const LEGACY_PREVIEW_ORIGIN = "https://primalbound-cloud-preview.onrender.com/";
 

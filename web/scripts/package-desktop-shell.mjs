@@ -8,6 +8,7 @@ import path from "node:path";
 import {createHash} from "node:crypto";
 import {fileURLToPath} from "node:url";
 import {BROWSER_PLAY_URL, desktopShellPlan, isTrustedWebUrl} from "../src/desktopShell.js";
+import {SAVE_FORMAT_VERSION} from "../src/saveVersion.js";
 
 const PLAY_TEXT = `Primalbound Web — desktop shell (private draft)
 
@@ -60,7 +61,7 @@ export function assertShellPackage(outDir, build){
  if(manifest.gameplayManifestSha256!==build.manifestSha256)throw new Error("Shell manifest does not match this browser build.");
  if(manifest.browserEntryFile!==build.entryFile||manifest.browserEntryKey!==build.entryKey)throw new Error("Shell manifest points at a different browser entry.");
  if(manifest.embeddedGameAssets!==false||manifest.copiedAssetCount!==0)throw new Error("The shell package must not embed game assets.");
- if(manifest.saveFormatBumped!==false||manifest.saveFormatVersion!==36)throw new Error("The shell package must leave save format 36 unchanged.");
+ if(manifest.saveFormatBumped!==false||manifest.saveFormatVersion!==SAVE_FORMAT_VERSION)throw new Error("The shell package must leave the current save format unchanged.");
  if(manifest.updaterInvoked!==false||manifest.steamIntegrated!==false||manifest.worldSaveAccess!==false){
   throw new Error("The shell package must not call the updater, Steam or World saves.");
  }

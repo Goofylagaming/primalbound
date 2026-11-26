@@ -136,7 +136,24 @@ test('maximum challenge history fits existing dense held-job saves under the unc
   save.operations={...save.operations,exploration:structuredClone(exploration),seasonChallenges:structuredClone(challenges),seasonRewards:seasonTitleRecord(exploration.season)};
   const encoded=encodeSave(save);assert.ok(Buffer.byteLength(JSON.stringify(encoded))<=MAX_SAVE_BYTES,label);
   assert.equal(validateCloudSave(encoded),null,label);
-  const restored=restore(encoded,end+1);assert.deepEqual(restored.operations.seasonChallenges,challenges,label);
+  const restored=restore(encoded,end+1);assert.equal(restored.version,SAVE_FORMAT_VERSION);assert.deepEqual(restored.operations.seasonChallenges,challenges,label);
   assert.deepEqual(restored.operations.active,save.operations.active,label);
  }
+});
+
+test('format 36 challenge saves upgrade in place and a catch-up claim is not readable as format 36',()=>{
+ const current=completed(6),legacy=structuredClone(current);legacy.version=36;
+ const before=JSON.stringify(legacy),loaded=restore(structuredClone(legacy),START);
+ assert.equal(JSON.stringify(legacy),before);
+ assert.equal(loaded.version,SAVE_FORMAT_VERSION);assert.equal(SAVE_FORMAT_VERSION,37);
+ assert.equal(loaded.bones,legacy.bones);assert.equal(loaded.idle.herbs,legacy.idle.herbs);
+ assert.deepEqual(loaded.operations.seasonChallenges,legacy.operations.seasonChallenges);
+ assert.deepEqual(Object.keys(loaded.operations.seasonChallenges).sort(),['dailyClaims','enrolled','receipts','start','version','weeklyClaims']);
+ const caught=structuredClone(legacy);
+ caught.operations.seasonChallenges.dailyClaims=[seasonChallengePeriod('daily',START)+86400000];
+ const frozen=JSON.stringify(caught);
+ assert.throws(()=>restore(caught,START),/season challenge/);
+ assert.equal(JSON.stringify(caught),frozen);
+ caught.version=37;
+ assert.equal(restore(structuredClone(caught),START).operations.seasonChallenges.dailyClaims.length,1);
 });

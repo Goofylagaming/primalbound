@@ -1,12 +1,14 @@
 {
-  "title": "Compact saves and campaign racks",
+  "title": "Season catch-up",
   "notes": [
-    "Saves store equipment in a smaller format so larger gear collections can fit in cloud sync.",
-    "Opening an older save keeps every item, lock, level, equip slot and loadout.",
-    "Clearing each 100 campaign stages adds equipment slots: 100 in tier 1, rising to 150 in tier 10.",
-    "Seven milestones pay in full. The eighth adds 67 slots, and the total stops at 767.",
-    "Those slots stack on the Armoury Storehouse. A full storehouse then holds 947 items.",
-    "A previous game version cannot open these saves. Update before loading one."
+    "Missed Season Zero days and weeks are listed on a separate catch-up card.",
+    "Three extra discoveries recover one missed day. Twelve recover one missed week.",
+    "Recovery starts with the oldest missed period. Each discovery counts only once.",
+    "Review and confirm each reward. Nothing is paid automatically, and there is no login streak.",
+    "The season still pays at most 29 daily rewards and 5 weekly rewards.",
+    "The season record counts a catch-up reward that is ready or already recovered, including a missed period with no discoveries of its own.",
+    "Joining late does not restore days from before you enrolled.",
+    "Older saves open in this version. An older version cannot read a catch-up claim."
   ],
-  "gameplay_manifest_sha256": "facc1ce3ac271addb3fa7bdbc769fb9a0822e419307eb8ea63c8552857cab152"
+  "gameplay_manifest_sha256": "4d5a56488a376fcf3b017ae99c56660008fdaedce55841abd473a9ec77a9f4c1"
 }

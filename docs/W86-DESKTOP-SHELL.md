@@ -1,6 +1,6 @@
 # W86 — Desktop shell audit and Windows packaging plan
 
-Status: private draft. This note does not merge, deploy, publish a release, or change the live desktop updater. Browser play stays at [https://primalboundgame.com/web/](https://primalboundgame.com/web/). Save format stays **36**.
+Status: merged in PR #180. This note does not deploy, publish a release, or change the live desktop updater. Browser play stays at [https://primalboundgame.com/web/](https://primalboundgame.com/web/). The shell follows the current save format (**37**) and does not bump it.
 
 ## What exists
 
@@ -39,13 +39,13 @@ World and Web saves are already separate. Web uses browser storage and the accou
 - Play Web and Open in Browser both use `https://primalboundgame.com/web/`, which is the same Vite build players already open in a browser.
 - The shell package does not copy `dist/assets`. The existing bundle budget still expects exactly one browser entry.
 - The WebView2 profile directory name stays `HollowValleyStudios\PrimalboundWebView2`, so a later binary does not orphan a profile the candidate already defined.
-- Save format 36, save encoding, and the World updater are not edited.
+- The shell follows the current save format and does not bump it. Save encoding and the World updater are not edited by the shell.
 
 ## What this draft adds
 
 - `web/src/desktopShell.js` — host, address, trust and refusal contract. The game entry does not import it, so the browser bundle is unchanged.
 - `web/scripts/package-desktop-shell.mjs` — after the normal Vite build, writes `web/desktop-shell/out/shell-manifest.json` and a short `PLAY.txt`. The folder is gitignored. It contains no game JavaScript.
-- `web/tests/desktopShell.test.mjs` — same address for browser and shell, launcher trust rules, save format 36, one Vite entry, and no copied assets.
+- `web/tests/desktopShell.test.mjs` — same address for browser and shell, launcher trust rules, the current save format, one Vite entry, and no copied assets.
 - `.github/workflows/primalbound-web-w86-desktop-shell.yml` — focused acceptance on `feature/web-w86-*`. The existing `feature/web-*` workflow still runs the full Web build and server tests.
 - `docs/W86-PATCH-NOTES-DRAFT.md` — player-facing draft. `web/update-notes.json` is intentionally untouched because this change does not alter the gameplay manifest and is not a release.
 
@@ -72,7 +72,7 @@ That check was not a login, a save, or a WebView2 session. It does show that the
 
 ## Verification
 
-Focused tests cover the shell contract, `gameLocation` mount behaviour, and save encoding with format 36. On this branch, `npm test` in `web/` passed 1,839 tests and `npm test` in `server/` passed 268 tests. The Vite build kept the committed gameplay fingerprint `facc1ce3ac271addb3fa7bdbc769fb9a0822e419307eb8ea63c8552857cab152`, and the shell packager wrote a descriptor with no copied game files. The full `feature/web-*` workflow still runs that Web build plus the server tests. `npm run build` now writes the shell descriptor after the existing fingerprint check.
+Focused tests cover the shell contract, `gameLocation` mount behaviour, and save encoding. On the W86 branch that record used format 36: `npm test` in `web/` passed 1,839 tests and `npm test` in `server/` passed 268 tests. The combined tree follows format 37; the shell reads that version and does not bump it. The Vite build kept the committed gameplay fingerprint `facc1ce3ac271addb3fa7bdbc769fb9a0822e419307eb8ea63c8552857cab152`, and the shell packager wrote a descriptor with no copied game files. The full `feature/web-*` workflow still runs that Web build plus the server tests. `npm run build` now writes the shell descriptor after the existing fingerprint check.
 
 Desktop, mobile and narrow acceptance in this draft means all three surfaces resolve to the same `index.html`, the same public URL, and the existing viewport meta tag (`width=device-width`). There is no shell-only stylesheet. A real Windows WebView2 session and a device pass were not run here.
 
@@ -85,4 +85,4 @@ Desktop, mobile and narrow acceptance in this draft means all three surfaces res
 - Please confirm the WebView2 profile may stay under `HollowValleyStudios`. Renaming it would look like a new empty profile to anyone who already ran the private candidate.
 - Steam Direct (Windows first, Coming Soon page, US$100 fee per game) waits for W89. This draft does not authorise the fee or a store page.
 - W88 still owns cross-device saves. This shell does not merge Web and World progress.
-- W85 may move the save format on its own branch. If format 36 is no longer current when this draft is reviewed, stop and reconcile before merging. This branch does not bump `SAVE_FORMAT_VERSION`.
+- Reconciled with W85: the save format is 37. The shell reads that version and still does not bump it.

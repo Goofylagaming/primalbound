@@ -6,7 +6,8 @@ import {freshExploration} from '../src/explorationState.js';
 import {seasonTitleRecord} from '../src/seasonTitleState.js';
 import {denseGearBase,withGearCount,encodedGearBytes,GEAR_CLOUD_LIMIT,GEAR_HEADROOM_BYTES} from '../scripts/lib/dense-gear-capacity.mjs';
 import {CAMPAIGN_RACK_CAP} from '../src/facilityState.js';
-import {cloudSyncDecision,countCreatures,countGear,formatPlayedAest,publicDeviceList,saveConflictSummary,cleanDeviceLabel,WORLD_SAVE_NOTE,PLAYED_AT_KEY,readDevicePlayedAt,noteDevicePlayedAt,cloudReadHeaders,validDeviceId} from '../src/saveConflictSummary.js';
+import {readFileSync} from 'node:fs';
+import {cloudSyncDecision,countCreatures,countGear,formatPlayedAest,publicDeviceList,saveConflictSummary,cleanDeviceLabel,WORLD_SAVE_NOTE,PLAYED_AT_KEY,readDevicePlayedAt,noteDevicePlayedAt,cloudReadHeaders,validDeviceId,cloudRestoreFailure} from '../src/saveConflictSummary.js';
 import {newSave} from '../src/game.js';
 import {createDeviceSaveGuard} from '../src/deviceSaveGuard.js';
 import {saveLocalAccountCopy} from '../src/cloudRecovery.js';
@@ -110,6 +111,40 @@ test('a cloud save read names this device and the player view omits every device
   await request('/api/auth/me');
   assert.equal(calls[1].init.headers['x-primalbound-device'],undefined);
  }finally{globalThis.fetch=previous;}
+});
+
+test('a blocked device restore stays connected and a stale revision opens the conflict flow',async()=>{
+ const blocked=cloudRestoreFailure(Object.assign(new Error('Recorded discoveries cannot be removed.'),{status:409,blocked:true,conflict:false}));
+ assert.equal(blocked.disconnect,false);
+ assert.match(blocked.message,/discoveries/);
+ const stale=cloudRestoreFailure(Object.assign(new Error('Cloud progress changed on another device. Reload before recovering.'),{status:409,blocked:false,conflict:true}));
+ assert.equal(stale.disconnect,true);
+ assert.match(stale.message,/another device/);
+ const calls=[];
+ const previous=globalThis.fetch;
+ globalThis.fetch=async()=>({ok:false,status:409,json:async()=>({error:'Recorded discoveries cannot be removed.',blocked:true,conflict:false})});
+ try{
+  const {request}=await import('../src/cloudAccounts.js');
+  await assert.rejects(request('/api/cloud-save/restore',{method:'POST',body:{revision:2,restoreRevision:1}}),error=>{
+   calls.push(error);
+   return error.status===409&&error.blocked===true&&error.conflict===false&&cloudRestoreFailure(error).disconnect===false;
+  });
+ }finally{globalThis.fetch=previous;}
+ assert.equal(calls.length,1);
+ globalThis.fetch=async()=>({ok:false,status:409,json:async()=>({error:'Cloud progress changed on another device. Reload before recovering.',conflict:true,blocked:false})});
+ try{
+  const {request}=await import('../src/cloudAccounts.js');
+  await assert.rejects(request('/api/cloud-save/restore',{method:'POST',body:{revision:2,restoreRevision:1}}),error=>error.status===409&&error.conflict===true&&error.blocked===false&&cloudRestoreFailure(error).disconnect===true);
+ }finally{globalThis.fetch=previous;}
+});
+
+test('a signed-in resume loads recovery history before opening the account panel',()=>{
+ const source=readFileSync(new URL('../src/cloudAccounts.js',import.meta.url),'utf8');
+ const resume=source.slice(source.indexOf('await refreshRecord();'),source.indexOf('await refreshRecord();')+180);
+ assert.match(resume,/await refreshHistory\(\)\.catch\(\(\)=>setHistory\(\[\]\)\);if\(!cancelled\)setOpen\(true\)/);
+ assert.match(source,/if\(err\.status===409&&err\.conflict&&!err\.blocked\)/);
+ const blocked=cloudRestoreFailure(Object.assign(new Error('kept'),{status:409,blocked:true,conflict:false}));
+ assert.equal(blocked.disconnect,false);
 });
 
 test('keep both still shows the archived copies for review and download while disconnected',async()=>{

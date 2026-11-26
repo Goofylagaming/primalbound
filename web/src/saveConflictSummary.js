@@ -92,6 +92,11 @@ export function cloudReadHeaders(path,method,storage){
  const id=ensureDeviceId(storage);
  return id?{"x-primalbound-device":id}:{};
 }
+/** A blocked device restore stays connected. Only an explicit stale-revision conflict disconnects. */
+export function cloudRestoreFailure(error){
+ const blocked=error?.blocked===true;
+ return {message:error?.message||"",disconnect:error?.status===409&&error?.conflict===true&&!blocked};
+}
 export function publicDeviceList(rows,currentId=null){
  if(!Array.isArray(rows))return [];
  return rows.map(row=>{

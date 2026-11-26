@@ -303,8 +303,8 @@ async function handleApi(req,res,pathname){
   const problem=validateCloudSave(saved,body.clientSaveVersion);
   if(problem)return fail(res,409,problem);
   const restored=await restoreArchivedCloudSave(pool,user.id,body.revision,saved,archiveKind);
-  if(restored?.blocked)return json(res,409,{error:restored.message,blocked:true});
-  if(!restored)return fail(res,409,"Cloud progress changed on another device. Reload before recovering.");
+  if(restored?.blocked)return json(res,409,{error:restored.message,blocked:true,conflict:false});
+  if(!restored)return json(res,409,{error:"Cloud progress changed on another device. Reload before recovering.",conflict:true,blocked:false});
   return json(res,200,{data:saved,revision:restored.revision,updatedAt:restored.updated_at});
  }
  return fail(res,404,"API route not found.");

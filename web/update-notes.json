@@ -6,5 +6,5 @@
     "Guest play, sign-in and choosing which save to keep still work in the demo. The saves are not merged.",
     "The ordinary game is unchanged when the demo build is not used."
   ],
-  "gameplay_manifest_sha256": "2e9212158847086e0ede32f8789c8f952d945aa40ff6370d1ce5a4043e14da1d"
+  "gameplay_manifest_sha256": "90359ce692514d7a290005ec109f3d89c74d6334d7b9c77cbacb29dbab6b0c57"
 }

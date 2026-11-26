@@ -19,7 +19,8 @@ The numbered roadmap has **W83** merged and **W84** as the current private candi
 | W83 | PR #175 merged on 20 November 2026 at `230212106371c9716d59b1d83df89b9ea797ebd0`. Authenticated Season Zero schedule controls. See [W83 guide](W83-LIVE-EVENT-CONTROLS.md). | Merging the controls does not schedule or launch a season. |
 | W84 | Current private candidate: deterministic titles for the three existing Season Zero milestones. See [W84 guide](W84-SEASON-TITLES.md). | Draft only. No season dates, borders, artwork, combat power or second resource payout. |
 | W85 | Next seasonal work: transparent catch-up. | Separate increment; no season dates or public launch are set by this plan. |
-| W86–W100 | Desktop/Steam access, cross-device and demo work; endgame; then performance, onboarding, persistence and conditional 1.0 readiness. | Planned, not implemented or scheduled by this status update. |
+| W86 | Private draft: audit the existing Windows launcher and package a Web shell descriptor for the same browser build. See [W86 desktop shell](W86-DESKTOP-SHELL.md). | Not merged, deployed or announced. Save format stays 36. The live World updater is unchanged. |
+| W87–W100 | Controller access, cross-device saves, Steam, a demo, endgame, performance, onboarding, persistence and conditional 1.0 readiness. | Planned, not implemented or scheduled by this status update. |
 
 The approved **Stone & Wild** design is live through PRs #171 and #172 at `bf4603ded2eb09a3733cdaf84dd1f0ebfd3cfc7e`. The first pass covers the shared theme/navigation, Sanctuary gallery and individual dossiers, DNA Lab, seven approved portraits and selected encounter artwork. The W82.2 batch continues with Operations, Armoury, Journey milestones/settings and Sanctuary habitats; see [fieldwork UI scope and gates](STONE-WILD-FIELDWORK-UI.md). These interface passes do not advance the numbered seasonal roadmap or launch a season. Further activity layouts and artwork remain ongoing.
 
@@ -52,7 +53,7 @@ The approved **Stone & Wild** design is live through PRs #171 and #172 at `bf460
 | W83 | Live-event controls | Authenticated admin scheduling, preview, audit log and rollback. |
 | W84 | Season rewards | Deterministic cosmetic/title rewards; no paid random power. |
 | W85 | Season catch-up | Transparent caps and catch-up without pressure to log in daily. |
-| W86 | Desktop / Steam shell | Audit the existing unified launcher; reuse it where suitable, preserve browser access. |
+| W86 | Desktop / Steam shell | Audit the existing unified launcher; reuse it where suitable, preserve browser access. Private draft: [W86 desktop shell](W86-DESKTOP-SHELL.md). |
 | W87 | Controller access | Keyboard/controller paths, readable focus and supported screen sizes. |
 | W88 | Cross-device saves | Explicit conflict handling and account linking; no automatic merge with World saves. |
 | W89 | Steam integration | Platform capability audit, achievements/identity plan and tested adapter isolation. |

@@ -18,7 +18,7 @@ function fixture(){const s=newSave(Date.now());s.stage=1002;s.bones=100000;s.idl
  s.equipmentBuilds={version:1,builds:[{slot:0,name:'Protected spare',crew:['rex'],gear:[{fang:'reserved'}]}]};return s;}
 const read=page=>readStoredSave(page,key);
 const protectedFields=s=>Object.fromEntries(['stage','dinos','active','formation','essence','shards','wins','equipmentBuilds'].map(k=>[k,s[k]]));
-async function forge(page){const menu=page.getByRole('button',{name:'Open navigation',exact:true});if(await menu.isVisible())await menu.click();await page.getByRole('button',{name:'Armoury',exact:true}).click();await page.getByRole('button',{name:'Gear Forge',exact:true}).click();await page.getByRole('region',{name:'Gear Forge',exact:true}).waitFor();}
+async function forge(page){const menu=page.getByRole('button',{name:'Open navigation',exact:true});await menu.waitFor({state:'visible'});if(await menu.isVisible())await menu.click();await page.getByRole('button',{name:'Armoury',exact:true}).click();await page.getByRole('button',{name:'Gear Forge',exact:true}).click();await page.getByRole('region',{name:'Gear Forge',exact:true}).waitFor();}
 async function confirm(page,destructive=false){if(destructive)await page.getByLabel('I understand the listed item changes are permanent.',{exact:true}).check();await page.getByRole('button',{name:'Confirm forge changes',exact:true}).click();await page.getByText('Forge complete. The reviewed changes were applied.',{exact:true}).waitFor();}
 const waitItem=async(page,uid,level,baseId)=>{
  const start=Date.now();

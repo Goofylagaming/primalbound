@@ -120,6 +120,7 @@ async function startServer(label,startsAt){
 
 async function navigate(page,{available=true}={}){
  const menu=page.getByRole('button',{name:'Open navigation',exact:true});
+ await menu.waitFor({state:'visible'});
  if(await menu.isVisible())await menu.click();
  await page.getByRole('button',{name:'Expedition Operations',exact:true}).click();
  const select=page.getByLabel('Operations section',{exact:true});

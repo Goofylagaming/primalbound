@@ -26,6 +26,9 @@ function fixture(){
 async function readSave(page){return readStoredSave(page,key);}
 async function armoury(page){
  const menu=page.getByRole('button',{name:'Open navigation',exact:true});
+ // domcontentloaded returns before the phone shell paints. A visibility check
+ // at that moment skips the menu and never reveals Armoury.
+ await menu.waitFor({state:'visible'});
  if(await menu.isVisible())await menu.click();
  await page.getByRole('button',{name:'Armoury',exact:true}).click();
  await page.getByRole('button',{name:'Saved equipment builds',exact:true}).click();

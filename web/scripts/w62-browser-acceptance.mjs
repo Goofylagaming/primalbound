@@ -19,7 +19,7 @@ const read=page=>readStoredSave(page,key);
 const waitSaved=(page,expected)=>page.waitForFunction(({key,expected})=>{const s=JSON.parse(localStorage.getItem(key));return Object.entries(expected).every(([k,v])=>s?.[k]===v);},{key,expected});
 const protectedFields=s=>Object.fromEntries(['stage','dinos','inventory','active','formation','bones','essence','shards','wins'].map(k=>[k,s[k]]));
 const strong=()=>{const s=newSave(Date.now());s.dinos=s.dinos.map(d=>d.owned?{...d,atk:1e6,hp:1e6}:d);return s;};
-async function expedition(page,settings=true){const menu=page.getByRole('button',{name:'Open navigation',exact:true});if(await menu.isVisible())await menu.click();await page.getByRole('button',{name:'Expedition',exact:true}).click();if(settings)await page.getByRole('button',{name:'Journey settings',exact:true}).click();}
+async function expedition(page,settings=true){const menu=page.getByRole('button',{name:'Open navigation',exact:true});await menu.waitFor({state:'visible'});if(await menu.isVisible())await menu.click();await page.getByRole('button',{name:'Expedition',exact:true}).click();if(settings)await page.getByRole('button',{name:'Journey settings',exact:true}).click();}
 async function check(browser,label,viewport,name,seed,run){
  const context=await browser.newContext({viewport});
  await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());

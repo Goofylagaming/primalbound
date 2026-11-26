@@ -9,6 +9,8 @@ import {EventAdminService} from './event-admin-service.mjs';
 import {eventAdminRoutes} from './event-admin-routes.mjs';
 import {resolveEventAdministrators} from './event-admin-permissions.mjs';
 import {persistCloudSave as storeCloudSave} from "./cloud-save-store.mjs";
+import {readOptionalDevice,resolveCloudConflict,noteMatchingDevice} from "./cloud-save-conflict.mjs";
+import {publicDeviceList,validDeviceId} from "../web/src/saveConflictSummary.js";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -119,6 +121,12 @@ async function getAuthenticated(req){
 const publicUser=u=>({id:u.id,username:u.username});
 
 function persistCloudSave(...args){return storeCloudSave(pool,...args);}
+function resolveSaveConflict(userId,body){return resolveCloudConflict(pool,userId,body);}
+function noteSaveDevice(userId,body){return noteMatchingDevice(pool,userId,body);}
+function deviceRequestId(req){
+ const value=req.headers["x-primalbound-device"];
+ return validDeviceId(value)?value:null;
+}
 
 const communityEnabled=process.env.PRIMALBOUND_COMMUNITY_ENABLED==='true'&&Boolean(pool);
 const communityModerators=communityEnabled?await resolveCommunityModerators(pool,{
@@ -225,26 +233,47 @@ async function handleApi(req,res,pathname){
   const user=await getAuthenticated(req);
   if(!user)return fail(res,401,"Sign in before accessing cloud saves.");
   if(req.method==="GET"){
-   const result=await pool.query("SELECT save_data,revision,updated_at FROM pb_saves WHERE user_id=$1",[user.id]);
-   return json(res,200,result.rowCount?{data:result.rows[0].save_data,revision:result.rows[0].revision,updatedAt:result.rows[0].updated_at}:{data:null,revision:0,updatedAt:null});
+   const result=await pool.query("SELECT save_data,revision,updated_at,last_device_label FROM pb_saves WHERE user_id=$1",[user.id]);
+   const devices=await pool.query("SELECT device_id,label,last_revision,last_synced_at,sync_state FROM pb_save_devices WHERE user_id=$1 ORDER BY last_synced_at DESC LIMIT 8",[user.id]);
+   const current=deviceRequestId(req);
+   const row=result.rows[0];
+   return json(res,200,row?{data:row.save_data,revision:row.revision,updatedAt:row.updated_at,deviceLabel:row.last_device_label||null,devices:publicDeviceList(devices.rows,current)}:{data:null,revision:0,updatedAt:null,deviceLabel:null,devices:publicDeviceList(devices.rows,current)});
   }
   const body=await readBody(req);
   if(!checkSaveRevision(body?.revision))return fail(res,400,"Invalid cloud save revision.");
+  const device=readOptionalDevice(body);
+  if(!device.ok)return fail(res,400,device.error);
   const problem=validateCloudSave(body.data);
   if(problem)return fail(res,400,problem);
-  const committed=await persistCloudSave(user.id,body.revision,body.data);
-  if(committed?.blocked)return fail(res,409,committed.message);
-  if(!committed)return fail(res,409,"Your cloud save changed on another device. Reload it before saving again.");
+  const committed=await persistCloudSave(user.id,body.revision,body.data,{device:device.device});
+  if(committed?.blocked)return json(res,409,{error:committed.message,blocked:true,conflict:false});
+  if(!committed)return json(res,409,{error:"This device and the cloud save have both changed. Choose which save to keep. Nothing was overwritten.",conflict:true});
   return json(res,200,{revision:committed.revision,updatedAt:committed.updated_at});
+ }
+ if(pathname==="/api/cloud-save/resolve"&&req.method==="POST"){
+  const user=await getAuthenticated(req);
+  if(!user)return fail(res,401,"Sign in before choosing a cloud save.");
+  const body=await readBody(req);
+  const resolved=await resolveSaveConflict(user.id,body);
+  if(resolved.status!==200)return json(res,resolved.status,{error:resolved.error,conflict:Boolean(resolved.conflict),blocked:Boolean(resolved.blocked)});
+  return json(res,200,{choice:resolved.choice,archived:resolved.archived,revision:resolved.revision,updatedAt:resolved.updatedAt,data:resolved.data});
+ }
+ if(pathname==="/api/cloud-save/devices"&&req.method==="POST"){
+  const user=await getAuthenticated(req);
+  if(!user)return fail(res,401,"Sign in before naming this device.");
+  const body=await readBody(req);
+  const noted=await noteSaveDevice(user.id,body);
+  if(noted.status!==200)return json(res,noted.status,{error:noted.error,conflict:Boolean(noted.conflict)});
+  return json(res,200,{revision:noted.revision,deviceLabel:noted.deviceLabel,devices:publicDeviceList(noted.devices,noted.devices.find(row=>row.device_id===body.deviceId)?.device_id||null)});
  }
 
  if(pathname==="/api/cloud-save/history"&&req.method==="GET"){
   const user=await getAuthenticated(req);
   if(!user)return fail(res,401,"Sign in before viewing cloud save history.");
-  const rows=await pool.query("SELECT revision,saved_at,save_data->>'stage' AS stage,save_data->>'bones' AS bones,save_data->>'wins' AS wins,save_data->>'version' AS version FROM pb_save_history WHERE user_id=$1 ORDER BY revision DESC LIMIT 10",[user.id]);
+  const rows=await pool.query("SELECT revision,saved_at,save_data->>'stage' AS stage,save_data->>'bones' AS bones,save_data->>'wins' AS wins,save_data->>'version' AS version,archive_kind FROM pb_save_history WHERE user_id=$1 ORDER BY revision DESC, archive_kind DESC LIMIT 10",[user.id]);
    return json(res,200,{history:rows.rows.map(r=>{
     const version=r.version===null?0:/^\d+$/.test(r.version)&&Number.isSafeInteger(Number(r.version))?Number(r.version):null;
-    return {revision:r.revision,savedAt:r.saved_at,stage:Number(r.stage)||1,bones:Number(r.bones)||0,wins:Number(r.wins)||0,version};
+    return {revision:r.revision,savedAt:r.saved_at,stage:Number(r.stage)||1,bones:Number(r.bones)||0,wins:Number(r.wins)||0,version,archiveKind:r.archive_kind==="device"?"device":"checkpoint"};
    })});
  }
  const historyBackup=pathname.match(/^\/api\/cloud-save\/history\/(\d+)$/);
@@ -253,7 +282,8 @@ async function handleApi(req,res,pathname){
   if(!user)return fail(res,401,"Sign in before downloading a cloud backup.");
   const backupRevision=Number(historyBackup[1]);
   if(!checkSaveRevision(backupRevision)||backupRevision===0)return fail(res,400,"Invalid cloud backup revision.");
-  const found=await pool.query("SELECT save_data FROM pb_save_history WHERE user_id=$1 AND revision=$2",[user.id,backupRevision]);
+  const archiveKind=new URL(req.url||"/","https://cloud.local").searchParams.get("kind")==="device"?"device":"checkpoint";
+  const found=await pool.query("SELECT save_data,archive_kind FROM pb_save_history WHERE user_id=$1 AND revision=$2 AND archive_kind=$3",[user.id,backupRevision,archiveKind]);
   if(!found.rowCount)return fail(res,404,"That cloud backup was not found.");
   const saved=found.rows[0].save_data;
   if(!saved||typeof saved!=="object"||Array.isArray(saved))return fail(res,409,"That backup cannot be downloaded as a Primalbound save.");
@@ -265,7 +295,8 @@ async function handleApi(req,res,pathname){
   const body=await readBody(req);
   if(!checkSaveRevision(body?.revision)||!checkSaveRevision(body?.restoreRevision)||body.restoreRevision===0)return fail(res,400,"Invalid cloud recovery revision.");
   if(!Number.isSafeInteger(body?.clientSaveVersion)||body.clientSaveVersion<0||body.clientSaveVersion>ALLOWED_SAVE_VERSION)return fail(res,400,"Update Primalbound before restoring cloud history.");
-  const found=await pool.query("SELECT save_data FROM pb_save_history WHERE user_id=$1 AND revision=$2",[user.id,body.restoreRevision]);
+  const archiveKind=body.archiveKind==="device"?"device":"checkpoint";
+  const found=await pool.query("SELECT save_data,archive_kind FROM pb_save_history WHERE user_id=$1 AND revision=$2 AND archive_kind=$3",[user.id,body.restoreRevision,archiveKind]);
   if(!found.rowCount)return fail(res,404,"That cloud backup was not found.");
   const saved=found.rows[0].save_data;
   const problem=validateCloudSave(saved,body.clientSaveVersion);

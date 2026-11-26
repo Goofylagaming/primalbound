@@ -2,8 +2,9 @@ import {explorationTransitionProblem} from './exploration-transition.mjs';
 import {progressionTransitionProblem} from './progression-transition.mjs';
 import {difficultyTransitionProblem} from './difficulty-transition.mjs';
 import {validateCloudSaveVersionTransition,shouldCreateCloudHistoryCheckpoint} from "./account-core.mjs";
+import {recordCloudDevice} from "./cloud-save-conflict.mjs";
 
-export async function persistCloudSave(pool,userId,revision,data,{alwaysArchiveHistory=false}={}){
+export async function persistCloudSave(pool,userId,revision,data,{alwaysArchiveHistory=false,device=null}={}){
  const client=await pool.connect();
  try{
   await client.query("BEGIN");
@@ -26,6 +27,10 @@ export async function persistCloudSave(pool,userId,revision,data,{alwaysArchiveH
      await client.query("DELETE FROM pb_save_history WHERE user_id=$1 AND revision NOT IN (SELECT revision FROM pb_save_history WHERE user_id=$1 ORDER BY revision DESC LIMIT 10)",[userId]);
     }
    }
+  }
+  if(saved.rows[0]&&device){
+   await client.query("UPDATE pb_saves SET last_device_label=$2 WHERE user_id=$1",[userId,device.label]);
+   await recordCloudDevice(client,userId,device,saved.rows[0].revision,"synced");
   }
   await client.query("COMMIT");return saved.rows[0]||null;
  }catch(error){await client.query("ROLLBACK").catch(()=>{});throw error;}

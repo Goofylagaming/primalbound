@@ -1,0 +1,94 @@
+name: W88 exact-source cross-device saves acceptance
+on:
+  push:
+    branches: ['feature/web-w88-cross-device-saves-20261126']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: w88-cross-device-saves-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  cross-device-saves:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+      options: --ipc=host
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: pb_test
+          POSTGRES_PASSWORD: isolated-ci-only
+          POSTGRES_DB: primalbound_community_test
+        options: >-
+          --health-cmd "pg_isready -U pb_test -d primalbound_community_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        shell: bash
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact source and cross-device contract
+        run: |
+          mkdir -p evidence
+          test "$(pwd -P)" = "$(realpath "$GITHUB_WORKSPACE")"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse --show-toplevel)" = "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > evidence/tested-commit.txt
+          git diff --check
+          cd server
+          npm ci --no-audit --no-fund
+          node --test tests/cross-device-saves.test.mjs tests/account-core.test.mjs tests/exploration.test.mjs tests/difficulty-transition.test.mjs tests/progression-transition.test.mjs tests/compact-cloud-store.test.mjs > ../evidence/w88-server-tests.log 2>&1 || { cat ../evidence/w88-server-tests.log; exit 1; }
+          cd ../web
+          npm ci --no-audit --no-fund
+          node --test tests/crossDeviceSaves.test.mjs tests/cloudSyncQueue.test.mjs tests/cloudRecovery.test.mjs tests/cloudRevisionDownload.test.mjs tests/campaignRacks.test.mjs > ../evidence/w88-web-tests.log 2>&1 || { cat ../evidence/w88-web-tests.log; exit 1; }
+          node scripts/w88-cross-device-saves-acceptance.mjs --check-fixtures | tee ../evidence/w88-fixtures.log
+      - name: Build committed candidate and verify reviewed notes
+        run: |
+          cd web
+          npx vite build > ../evidence/w88-build.log 2>&1 || { tail -80 ../evidence/w88-build.log; exit 1; }
+          node scripts/bundle-budget.mjs | tee ../evidence/w88-bundle-budget.log
+          node scripts/release-info.mjs
+          cp update-notes.json ../evidence/reviewed-notes.json
+          cp dist/release-info.json ../evidence/release-info.json
+          sha256sum dist/build-manifest.json > ../evidence/manifest.sha256
+      - name: Create the isolated cross-device database
+        run: |
+          cd server
+          node --input-type=module <<'EOF'
+          import pg from 'pg';
+          const c=new pg.Client({connectionString:'postgresql://pb_test:isolated-ci-only@postgres:5432/primalbound_community_test'});
+          await c.connect();
+          const found=await c.query("SELECT 1 FROM pg_database WHERE datname='primalbound_cross_device_test'");
+          if(!found.rowCount) await c.query('CREATE DATABASE primalbound_cross_device_test');
+          await c.end();
+          EOF
+      - name: Two-device saves on desktop and phones
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/w88-browser/node_modules/playwright/index.mjs
+          CROSS_DEVICE_TEST_DATABASE_URL: postgresql://pb_test:isolated-ci-only@postgres:5432/primalbound_cross_device_test
+        run: |
+          npm install --prefix "$RUNNER_TEMP/w88-browser" playwright@1.56.1 --no-audit --no-fund
+          cd web
+          node scripts/w88-cross-device-saves-acceptance.mjs | tee ../evidence/w88-browser.log
+          git diff --exit-code
+      - name: Preserve private exact-source evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: w88-cross-device-saves-${{ github.sha }}
+          path: evidence/
+          retention-days: 7
+          if-no-files-found: error
+# Read-only candidate gate. No source generation, stamping, commits, pushes, deployment or production migration.
+# Disposable accounts and a fresh PostgreSQL schema only. No production databases, secrets or World saves.

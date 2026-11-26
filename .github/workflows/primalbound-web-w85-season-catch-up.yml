@@ -9,7 +9,7 @@ concurrency:
   group: w85-season-catch-up-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  season-titles:
+  season-catch-up:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     container:

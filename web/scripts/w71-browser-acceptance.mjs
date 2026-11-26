@@ -5,6 +5,7 @@ import {spawn} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
 import {pathToFileURL} from 'node:url';
 import {newSave,biomes} from '../src/game.js';
+import {decodeSave} from '../src/saveEncoding.js';
 import {compareExpeditionRoutes} from '../src/expeditionRouteChoices.js';
 const {chromium,webkit}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const origin='http://127.0.0.1:4181',key='primalbound-independent-v2',out=new URL('../../evidence/',import.meta.url);
@@ -32,7 +33,7 @@ try{
     const before=await read(page),panel=await comparison(page);
     assert.equal(await panel.getByRole('button',{name:'Prepare Deep Hunt',exact:true}).isDisabled(),true);assert.match(await panel.innerText(),/Logistics research level 1/);
     await panel.getByText('Inspect Recovery Trail encounters',{exact:true}).click();
-    const row=compareExpeditionRoutes(before,{biomeId:biomes[0].id,crew:before.formation,supply:'none'},Date.now()).find(r=>r.id==='recovery-trail');
+    const row=compareExpeditionRoutes(decodeSave(before),{biomeId:biomes[0].id,crew:before.formation,supply:'none'},Date.now()).find(r=>r.id==='recovery-trail');
     assert.ok((await panel.innerText()).includes(row.nodes[0].enemy));
     await panel.getByRole('button',{name:'Prepare Recovery Trail',exact:true}).click();
     assert.equal(await page.getByRole('combobox',{name:/^Operation type/}).inputValue(),'recover');
@@ -43,7 +44,7 @@ try{
    await check(browser,label,viewport,'dispatch-reload-and-retreat',seed(),async page=>{
     await page.getByRole('combobox',{name:/^Field supplies/}).selectOption('survey');const before=await read(page),panel=await comparison(page);
     await panel.getByRole('button',{name:'Prepare Recovery Trail',exact:true}).click();
-    const expected=compareExpeditionRoutes(before,{biomeId:biomes[0].id,crew:before.formation,supply:'survey'},Date.now()).find(r=>r.id==='recovery-trail');
+    const expected=compareExpeditionRoutes(decodeSave(before),{biomeId:biomes[0].id,crew:before.formation,supply:'survey'},Date.now()).find(r=>r.id==='recovery-trail');
     await page.getByRole('button',{name:'DISPATCH CREW',exact:true}).click();await page.waitForFunction(k=>Boolean(JSON.parse(localStorage.getItem(k)).operations.active),key);
     const dispatched=await read(page);assert.equal(dispatched.operations.active.typeId,'recover');assert.equal(dispatched.idle.stones,before.idle.stones-expected.costs.stones);assert.equal(dispatched.bones,before.bones);
     assert.deepEqual(dispatched.operations.active.nodes.map(({index,cleared,...n})=>n),expected.review.review.nodes);

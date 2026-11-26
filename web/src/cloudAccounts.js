@@ -26,7 +26,7 @@ export async function request(path,{method="GET",body}={}){
  return json;
 }
 const ACCOUNT_BACKUP=id=>"primalbound-cloud-local-"+id;
-const LOCAL_ACCOUNT_BACKUP_WARNING="Local recovery copy was not confirmed.";
+const LOCAL_ACCOUNT_BACKUP_WARNING="Recovery copy was not confirmed.";
 const DEVICE_SAVE_WARNING="Device save was not confirmed.";
 function browserStorage(){try{return globalThis.localStorage}catch{return null}}
 export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=null){
@@ -124,7 +124,7 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
     const base=Number.isSafeInteger(stored)&&stored>=0?stored:null;
     revision.current=base;setBaseRevision(base);
     await refreshRecord();
-    if(!cancelled)setOpen(true);
+    if(!cancelled){await refreshHistory().catch(()=>setHistory([]));if(!cancelled)setOpen(true);}
    }catch{
     if(!cancelled){setAvailability("external");const copy=await readOfflineCopy();if(!cancelled)setOfflineAccountCopy(copy);}
    }
@@ -269,7 +269,7 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
   }catch(err){
    restorePhase.current="idle";
    setError(err.message);setSync("error");
-   if(err.status===409){connectedRef.current=false;setConnected(false);await refreshRecord().catch(()=>{});}
+   if(err.status===409&&err.conflict&&!err.blocked){connectedRef.current=false;setConnected(false);await refreshRecord().catch(()=>{});}
    return false;
   }
  }

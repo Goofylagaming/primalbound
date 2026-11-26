@@ -46,11 +46,11 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git rev-parse HEAD > evidence/tested-commit.txt
           git diff --check
-          cd server
-          npm ci --no-audit --no-fund
+          cd server && npm ci --no-audit --no-fund
+          cd ../web && npm ci --no-audit --no-fund
+          cd ../server
           node --test tests/cross-device-saves.test.mjs tests/account-core.test.mjs tests/exploration.test.mjs tests/difficulty-transition.test.mjs tests/progression-transition.test.mjs tests/compact-cloud-store.test.mjs > ../evidence/w88-server-tests.log 2>&1 || { cat ../evidence/w88-server-tests.log; exit 1; }
           cd ../web
-          npm ci --no-audit --no-fund
           node --test tests/crossDeviceSaves.test.mjs tests/cloudSyncQueue.test.mjs tests/cloudRecovery.test.mjs tests/cloudRevisionDownload.test.mjs tests/campaignRacks.test.mjs > ../evidence/w88-web-tests.log 2>&1 || { cat ../evidence/w88-web-tests.log; exit 1; }
           node scripts/w88-cross-device-saves-acceptance.mjs --check-fixtures | tee ../evidence/w88-fixtures.log
       - name: Build committed candidate and verify reviewed notes

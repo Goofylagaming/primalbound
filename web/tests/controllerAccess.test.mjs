@@ -49,7 +49,7 @@ function guestSave() {
 }
 
 test('controller preferences stay out of the save format', () => {
-  assert.equal(SAVE_FORMAT_VERSION, 36);
+  assert.equal(SAVE_FORMAT_VERSION, 37);
   assert.equal(CONTROLLER_ACCESS_KEY.includes('save'), false);
   assert.deepEqual(parseControllerSettings(null), DEFAULT_CONTROLLER_SETTINGS);
   assert.deepEqual(parseControllerSettings('{"version":1,"navigation":false,"hint":true,"extra":1}'), DEFAULT_CONTROLLER_SETTINGS);
@@ -129,7 +129,7 @@ test('a disposable relic claim still pays once and a free survey still reviews',
   const before = JSON.stringify(save);
   const loaded = restore(structuredClone(save));
   assert.equal(JSON.stringify(save), before);
-  assert.equal(loaded.version, 36);
+  assert.equal(loaded.version, 37);
   assert.equal(loaded.bones, 450);
   assert.deepEqual(loaded.operations.exploration.steps, [3, 0, 0]);
   const review = reviewExploration(loaded, {kind: 'relic', index: 0}, null);

@@ -33,7 +33,7 @@ A fight still has to finish before the outpost can be closed. B and Escape do no
 
 ## Save compatibility
 
-Save format stays **36**. No field is added to the campaign save. The browser stores:
+Save format stays **37**. No field is added to the campaign save. The browser stores:
 
 | Key | Meaning |
 |---|---|

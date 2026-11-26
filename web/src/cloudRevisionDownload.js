@@ -7,11 +7,11 @@ async function downloadSaveAs(data,revision){
  return backup;
 }
 
-export async function downloadCloudRevision(revision,{user,connected,request,downloadSaveBackup=downloadSaveAs,onUnauthorized,setError}){
- if(!user||!connected){setError("Sign in and connect your progress before downloading a cloud backup.");return false;}
+export async function downloadCloudRevision(revision,{user,connected,archiveKind="checkpoint",request,downloadSaveBackup=downloadSaveAs,onUnauthorized,setError}){
+ if(!user){setError("Sign in before downloading a cloud backup.");return false;}
  if(!Number.isSafeInteger(revision)||revision<1){setError("That cloud backup revision is invalid.");return false;}
  try{
-  const record=await request("/api/cloud-save/history/"+revision);
+  const record=await request("/api/cloud-save/history/"+revision+(archiveKind==="device"?"?kind=device":""));
   if(!record?.data||record.revision!==revision)throw new Error("That cloud backup is no longer available.");
   const backup=await downloadSaveBackup(record.data,record.revision);
   setError("");

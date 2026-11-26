@@ -7,17 +7,5 @@
     "Controller settings and the control hint stay on this browser and do not change your save.",
     "The highlight stays readable on desktop screens and on 390 px and 320 px phones."
   ],
-  "gameplay_manifest_sha256": "70d9f1f71203cd8c6387072159be0577d05c6f12ab91067a8d7a1941794554e3"
-  "title": "Season catch-up",
-  "notes": [
-    "Missed Season Zero days and weeks are listed on a separate catch-up card.",
-    "Three extra discoveries recover one missed day. Twelve recover one missed week.",
-    "Recovery starts with the oldest missed period. Each discovery counts only once.",
-    "Review and confirm each reward. Nothing is paid automatically, and there is no login streak.",
-    "The season still pays at most 29 daily rewards and 5 weekly rewards.",
-    "The season record counts a catch-up reward that is ready or already recovered, including a missed period with no discoveries of its own.",
-    "Joining late does not restore days from before you enrolled.",
-    "Older saves open in this version. An older version cannot read a catch-up claim."
-  ],
-  "gameplay_manifest_sha256": "4d5a56488a376fcf3b017ae99c56660008fdaedce55841abd473a9ec77a9f4c1"
+  "gameplay_manifest_sha256": "c07f741a17b95ee60dea7ee29a8efa93d0433cd835f6ede4c39b3d86ec56c417"
 }

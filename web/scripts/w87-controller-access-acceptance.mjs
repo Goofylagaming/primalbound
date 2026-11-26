@@ -26,7 +26,7 @@ function guestSave() {
 }
 
 function checkFixtures() {
-  assert.equal(SAVE_FORMAT_VERSION, 36);
+  assert.equal(SAVE_FORMAT_VERSION, 37);
   assert.deepEqual(parseControllerSettings('{"version":1,"navigation":false,"hint":true}'), {version: 1, navigation: false, hint: true});
   assert.equal(nextFocusTarget({index: 0, left: 0, top: 0, right: 10, bottom: 10}, [{index: 0, left: 0, top: 0, right: 10, bottom: 10}, {index: 1, left: 20, top: 0, right: 30, bottom: 10}], 'right').index, 1);
   const state = createInputMemory();
@@ -35,7 +35,7 @@ function checkFixtures() {
   assert.equal(readGamepad({mapping: 'standard', buttons, axes: [0, 0]}, state, 0).confirm, true);
   const save = guestSave();
   const loaded = restore(structuredClone(save));
-  assert.equal(loaded.version, 36);
+  assert.equal(loaded.version, 37);
   assert.equal(loaded.bones, 450);
   assert.deepEqual(loaded.operations.exploration.steps, [3, 0, 0]);
   const review = reviewExploration(loaded, {kind: 'relic', index: 0}, null);
@@ -46,7 +46,7 @@ function checkFixtures() {
   assert.equal(reviewExploration(claimed.save, {kind: 'relic', index: 0}, null).ok, false);
   const crew = formationOrder(loaded).slice(0, 3);
   assert.equal(operationReview(loaded, {typeId: 'survey', modifierId: 'none', supply: 'none', biomeId: biomes[0].id, crew}, {biomes, encounters, now: 1_700_000_000_000}).ok, true);
-  console.log('PASS W87 settings, focus, gamepad edge, format 36 and one-time relic payout');
+  console.log('PASS W87 settings, focus, gamepad edge, format 37 and one-time relic payout');
 }
 
 async function startServer() {
@@ -206,7 +206,7 @@ async function drive(page, viewport) {
   await dialog.waitFor({state: 'detached'});
   await hint.waitFor({state: 'detached'});
   assert.deepEqual(await page.evaluate(key => JSON.parse(localStorage.getItem(key)), CONTROLLER_ACCESS_KEY), {version: 1, navigation: true, hint: false});
-  assert.equal((await read()).version, 36);
+  assert.equal((await read()).version, 37);
   assert.equal((await read()).bones, 450);
   await press(page, settingsButton);
   await page.keyboard.press('Tab');
@@ -278,7 +278,7 @@ async function drive(page, viewport) {
   const claimed = await read();
   assert.equal(claimed.essence, 2);
   assert.equal(claimed.shards, 1);
-  assert.equal(claimed.version, 36);
+  assert.equal(claimed.version, 37);
   assert.equal(await page.getByRole('button', {name: 'Relic claimed', exact: true}).first().isDisabled(), true);
 
   await press(page, page.getByRole('button', {name: 'Browse all activities', exact: true}));
@@ -308,7 +308,7 @@ async function drive(page, viewport) {
   assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')), stayed);
   assert.equal(await page.evaluate(() => document.documentElement.dataset.controllerAccess || ''), '');
   assert.equal((await read()).bones, 950);
-  assert.equal((await read()).version, 36);
+  assert.equal((await read()).version, 37);
   await page.screenshot({path: new URL('w87-' + viewport.width + '-keyboard.png', out).pathname});
 }
 

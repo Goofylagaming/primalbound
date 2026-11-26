@@ -33,6 +33,17 @@ test("transient cloud errors retain the unsaved queue entry",async()=>{
  assert.ok(state.events.some(event=>event[0]==="error"&&event[1]==="temporarily unavailable"));
 });
 
+test("an explicit conflict does not advance the base revision",async()=>{
+ const {state,options}=setup(),seen=[];
+ state.queue.current={payload:"stale",data:{stage:8}};
+ options.onConflict=()=>seen.push("conflict");
+ options.onSynced=value=>seen.push(value);
+ options.request=async()=>{throw Object.assign(new Error("choose"),{status:409,conflict:true});};
+ assert.equal(await flushCloudQueue(options),false);
+ assert.equal(state.revision.current,4);
+ assert.deepEqual(seen,["conflict"]);
+});
+
 test("revision conflicts pause cloud sync and refresh the current cloud record",async()=>{
  const {state,options}=setup();
  state.queue.current={payload:"conflict",data:{stage:4}};

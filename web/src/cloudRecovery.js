@@ -1,4 +1,5 @@
 import {serializeSave,decodeSave} from "./saveEncoding.js";
+import {rememberDevicePlayed} from "./deviceSaveGuard.js";
 import {archivePreviousFormat} from "./saveFormatArchive.js";
 import {getSaveFormatVersion} from "./saveVersion.js";
 
@@ -39,6 +40,7 @@ export function saveLocalAccountCopy(storage,id,save,savedAt=Date.now()){
   if(storage.getItem(backupKey)!==serialized){rollback();return false;}
   storage.setItem(savedAtKey,timestamp);
   if(storage.getItem(savedAtKey)!==timestamp){rollback();return false;}
+  rememberDevicePlayed(storage);
   return true;
  }catch{rollback();return false;}
 }
@@ -58,6 +60,7 @@ export function preserveDeviceSave(storage,saveKey,save){
  if((storage.getItem(saveKey)??null)!==previous)throw new Error("The device save changed while its original was being kept.");
  storage.setItem(saveKey,serialized);
  if(storage.getItem(saveKey)!==serialized)throw new Error("Browser storage did not confirm the current device save.");
+ rememberDevicePlayed(storage);
  return true;
 }
 

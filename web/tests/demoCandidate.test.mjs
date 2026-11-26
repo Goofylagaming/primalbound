@@ -16,7 +16,7 @@ function progressedSave() {
   save.wins = 10;
   save.sanctuaryHabitats = {rex: 'Forest'};
   save.operations = {...save.operations, history: [{id: 'operation-1', cleared: 1, total: 3}]};
-  save.inventory = {...save.inventory, items: [...save.inventory.items, {uid: 'boss-drop', baseId: 'serrated-blade', level: 1, obtainedAt: 1_700_000_000_000}]};
+  save.inventory = {...save.inventory, items: [...save.inventory.items, {uid: 'boss-drop', baseId: 'serrated-blade', level: 1, obtainedAt: 1_700_000_000_000}], equipped: {...save.inventory.equipped, rex: {...save.inventory.equipped.rex, fang: 'boss-drop'}}};
   return save;
 }
 
@@ -81,6 +81,14 @@ test('a packed format 37 demo save opens with its campaign, gear, operation and 
   assert.equal(progress.operation, true);
   assert.equal(progress.sanctuary, true);
   assert.equal(progress.gear, true);
+  assert.equal(loaded.inventory.equipped.rex.fang, 'boss-drop');
+});
+
+test('starter kit and an unequipped drop do not finish the Armoury step', () => {
+  assert.equal(demoProgress(newSave(), {stageCap: 10}).gear, false);
+  const held = progressedSave();
+  held.inventory = {...held.inventory, equipped: newSave().inventory.equipped};
+  assert.equal(demoProgress(held, {stageCap: 10}).gear, false);
 });
 
 test('fresh demo breeding and the first operation use the existing rules', () => {

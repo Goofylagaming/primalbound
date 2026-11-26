@@ -8,7 +8,7 @@ const checklist = [
   ["expedition", "Win a campaign encounter"],
   ["operation", "Dispatch an operation"],
   ["guardian", "Clear the chapter guardian"],
-  ["gear", "Keep gear in the Armoury"],
+  ["gear", "Fit recovered gear in the Armoury"],
   ["sanctuary", "Give a reserve a Sanctuary habitat"]
 ];
 

@@ -28,13 +28,22 @@ export function createDemoApi(config) {
   };
 }
 
+const STARTER_GEAR = new Set(["starter-weapon", "starter-armor", "starter-relic"]);
+
+/** True only after a piece earned on the trail is fitted. The starter kit does not count. */
+function fittedRecoveredGear(save) {
+  const equipped = save?.inventory?.equipped;
+  if (!equipped || typeof equipped !== "object") return false;
+  return Object.values(equipped).some(slots => slots && typeof slots === "object" && Object.values(slots).some(uid => typeof uid === "string" && !STARTER_GEAR.has(uid)));
+}
+
 export function demoProgress(save, config) {
   const history = Array.isArray(save?.operations?.history) ? save.operations.history.length : 0;
   return {
     expedition: (save?.wins || 0) > 0,
     guardian: Number.isInteger(save?.stage) && save.stage > config.stageCap,
     operation: Boolean(save?.operations?.active) || history > 0,
-    gear: Array.isArray(save?.inventory?.items) && save.inventory.items.length > 0,
+    gear: fittedRecoveredGear(save),
     sanctuary: Boolean(save?.sanctuaryHabitats) && Object.keys(save.sanctuaryHabitats).length > 0
   };
 }

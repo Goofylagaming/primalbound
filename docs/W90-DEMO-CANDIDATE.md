@@ -19,7 +19,7 @@ Stage 50 would finish the whole biome on PRIME GIGANOTOSAURUS. That is a later c
 1. A fresh guest sees “Welcome to the Verdant Expanse” and starts the expedition.
 2. The trail can be fought, including auto-advance, through Guardian Gate 1. Stage 11 and later cannot be started. Sweeps of an uncleared stage past the cap are refused. Offline Journey cannot be armed or settled, so it cannot skip the guardian. Cancelling a journey that the full game already prepared is still allowed.
 3. A field operation can be dispatched with the existing survey rules, fought, and extracted. Bones, fossils and the field log use the normal operation code.
-4. The Armoury still holds the starter gear and anything the trail dropped. Auto-equip uses the existing gear rules.
+4. The Armoury still holds the starter gear and anything the trail dropped. Auto-equip uses the existing gear rules. The end checklist marks gear done only after a recovered piece is fitted. The three starter pieces do not count.
 5. A reserve companion can be given a Sanctuary habitat. The starting pack is all on duty, so one companion has to leave the active pack first. That is the existing habitat rule.
 6. The Hatchery shows the existing breeding rules: two dinosaurs of the same diet, at least 25% growth, 1,400 Bones and 3 Herbs. The starter pair cannot meet that yet. The demo does not discount it or create an egg by itself. An egg created under those rules is part of the same save.
 7. The end panel says the chapter is complete and that this save continues in the full game from stage 11. Creatures, gear, operations, habitats and any eggs stay with it.

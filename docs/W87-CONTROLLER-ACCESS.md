@@ -14,7 +14,7 @@ The same highlight works with a keyboard and with a standard controller.
 | LB and RB | Switch the visible tabs on that screen |
 | Tab and Shift+Tab | Move through controls in page order |
 
-A controller is read after the browser reports that it connected. A button or stick that is already held at that moment is not treated as a new press. Controller navigation is on when you first open the game on a browser. A short hint sits above the activity bar. **Controller settings** can hide that hint or turn controller navigation off. Tab and Enter keep working either way. These two preferences stay on this browser only. They are not written into your save, and they do not change Bones, companions, gear or rewards.
+A controller is read after the browser reports that it connected. A button or stick that is already held at that moment is not treated as a new press. Controller navigation is on when you first open the game on a browser. A short hint sits at the top of the page, in the normal flow, so it does not cover other controls. **Controller settings** can hide that hint or turn controller navigation off. Tab and Enter keep working either way. These two preferences stay on this browser only. They are not written into your save, and they do not change Bones, companions, gear or rewards.
 
 On a phone, Expedition Operations keeps its section menu. Highlight that menu and use the arrows, or use LB and RB while the page is highlighted. The Armoury and Sanctuary keep their visible tabs at 390 px and 320 px.
 

@@ -4,21 +4,16 @@ html[data-controller-access="on"] .outpost-shell :focus {
   outline-offset: 3px;
   box-shadow: 0 0 0 2px #121a16, 0 0 0 7px #f2d48a;
   scroll-margin-top: var(--op-header-clearance, 96px);
-  scroll-margin-bottom: 120px;
+  scroll-margin-bottom: 24px;
 }
-.outpost-shell:has(.sw-navigation-layer) .controller-access { visibility: hidden; }
 .controller-access {
-  position: fixed;
-  z-index: 20;
-  left: 12px;
-  right: 12px;
-  bottom: 12px;
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
-  max-width: calc(100vw - 24px);
-  pointer-events: none;
+  max-width: 100%;
+  margin: 0 0 12px;
 }
 .controller-hint {
   margin: 0;
@@ -32,7 +27,6 @@ html[data-controller-access="on"] .outpost-shell :focus {
   overflow-wrap: anywhere;
 }
 .controller-access > button {
-  pointer-events: auto;
   min-height: 44px;
   padding: 8px 12px;
   border: 1px solid #e7c98a;
@@ -99,12 +93,6 @@ html[data-controller-access="on"] .outpost-shell :focus {
 .controller-settings button[aria-pressed="true"] {
   border-color: #e7c98a;
   background: #3d5234;
-}
-@media (min-width: 761px) {
-  .controller-access { left: 88px; max-width: calc(100vw - 100px); }
-}
-@media (max-width: 760px) {
-  .controller-access { bottom: calc(78px + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .controller-access, .controller-settings { scroll-behavior: auto; }

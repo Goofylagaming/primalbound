@@ -189,9 +189,7 @@ async function drive(page, viewport) {
   if (viewport.width <= 760) assert.ok(hintBox.y + hintBox.height <= railBox.y + 2, 'Hint covers the activity bar');
   else assert.ok(hintBox.x >= railBox.x + railBox.width - 2, 'Hint covers the activity rail');
   await noOverflow(page);
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
-  assert.equal(await settingsButton.evaluate(element => document.activeElement === element), true, 'Second tab stop should be Controller settings');
+  await tabTo(page, settingsButton);
   assertRing(await ring(page));
   await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog', {name: 'Controller settings', exact: true});

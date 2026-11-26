@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
+import {createPortal} from 'react-dom';
 import {safeLocalStorage} from './deviceSaveRecovery.js';
 import {
   controllerHint, createInputMemory, keyboardIntent, nextFocusTarget, readControllerSettings,
@@ -228,6 +229,6 @@ export default function ControllerAccess() {
       {settings.hint && <p className="controller-hint" id="controller-hint">{controllerHint(settings, gamepadConnected)}</p>}
       <button type="button" aria-label="Controller settings" aria-describedby={settings.hint ? 'controller-hint' : undefined} onClick={() => setOpen(true)}>Controller settings</button>
     </div>
-    {open && <SettingsDialog settings={settings} onChange={update} onClose={close}/>}
+    {open && createPortal(<SettingsDialog settings={settings} onChange={update} onClose={close}/>, document.body)}
   </>;
 }

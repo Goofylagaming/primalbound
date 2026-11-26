@@ -19,7 +19,7 @@ export function reviewExploration(save,choice,calendar){
   if(save.operations?.active)return fail('Finish and extract your current operation first.');
   const kind=choice.kind;
   if(kind==='challenge'){
-   const challenge=reviewSeasonChallenge(save,{cadence:choice.cadence,period:choice.period});
+   const challenge=reviewSeasonChallenge(save,{cadence:choice.cadence,period:choice.period,...(Object.hasOwn(choice,'observedAt')?{observedAt:choice.observedAt}:{})});
    if(!challenge.ok)return challenge;
    return {ok:true,review:{choice:{kind,...challenge.review.choice},ledger,details:{title:challenge.review.name,reward:{...challenge.review.reward},challenge}}};
   }

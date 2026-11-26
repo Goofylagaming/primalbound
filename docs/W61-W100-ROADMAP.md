@@ -4,9 +4,9 @@ These are development milestones, not calendar weeks or forty already-completed 
 
 Verified base: W60 `73db44a88f5473c5914a1ed305f383e982cdfdc9`. Its notes already include Auto Journey loadout/stop rules, Offline Journey, training projects, equipment set guidance and duplicate-based gear upgrades. W61–W100 extend existing systems rather than rebuilding them under new names. Audit each milestone against current code before implementation.
 
-## Delivery position — 20 November 2026
+## Delivery position — 27 November 2026
 
-The numbered roadmap has **W83** merged and **W84** as the current private candidate. The earlier W81.1 community safety update remains included. The last production deployment recorded below is still the W82 release; this status note does not deploy W83 or W84 and does not schedule Season Zero.
+The numbered roadmap has **W84** and **W86** merged, together with compact gear saves (PR #179) and campaign racks (PR #177). **W85** is ready for review and is not merged. The earlier W81.1 community safety update remains included. The last production deployment recorded below is still the W82 release. This status note does not deploy W83, W84, W85, W86, compact gear or campaign racks, and it does not schedule Season Zero.
 
 | Milestones | Verified delivery | Remaining boundary |
 |---|---|---|
@@ -17,9 +17,10 @@ The numbered roadmap has **W83** merged and **W84** as the current private candi
 | W81 | PR #159 merged. Versioned Season Zero configuration and safe close-out. | Framework delivery does not schedule or launch a season. The last production release verification recorded it as unscheduled. |
 | W82 | PR #169 merged and deployed to both Web/account-server services at `22fca6ae` on 18 November 2026. See [W82 guide and verification](W82-SEASON-CHALLENGES.md). | Candidate `7421c475` passed 1,762 Web tests, 226 server tests, 199 browser cases and 5 PostgreSQL tests. The live release has the identical source tree. No season dates were set. |
 | W83 | PR #175 merged on 20 November 2026 at `230212106371c9716d59b1d83df89b9ea797ebd0`. Authenticated Season Zero schedule controls. See [W83 guide](W83-LIVE-EVENT-CONTROLS.md). | Merging the controls does not schedule or launch a season. |
-| W84 | Current private candidate: deterministic titles for the three existing Season Zero milestones. See [W84 guide](W84-SEASON-TITLES.md). | Draft only. No season dates, borders, artwork, combat power or second resource payout. |
-| W85 | Next seasonal work: transparent catch-up. | Separate increment; no season dates or public launch are set by this plan. |
-| W86–W100 | Desktop/Steam access, cross-device and demo work; endgame; then performance, onboarding, persistence and conditional 1.0 readiness. | Planned, not implemented or scheduled by this status update. |
+| W84 | PR #176 merged on 21 November 2026 at `710d291ea4fac1b83b0bdcf5284702f56dba73e1`. Deterministic titles for the three existing Season Zero milestones. See [W84 guide](W84-SEASON-TITLES.md). | Merging titles does not schedule a season, add borders or artwork, or change combat power. |
+| W85 | Ready for review: transparent season catch-up. See [W85 guide](W85-SEASON-CATCH-UP.md). | Not merged. No season dates, paid pass or public launch. |
+| W86 | PR #180 merged on 27 November 2026 at `89e3f9705ca8c32f0df2d2d03c14d1b5642a594c`. Desktop shell plan for the existing Web build. See [W86 desktop shell](W86-DESKTOP-SHELL.md). | Merging the plan does not deploy a launcher or change the live World updater. The shell follows save format 37 and does not bump it. |
+| W87–W100 | Controller access, cross-device saves, Steam, a demo, endgame, then performance, onboarding, persistence and conditional 1.0 readiness. | Planned, not implemented or scheduled by this status update. |
 
 The approved **Stone & Wild** design is live through PRs #171 and #172 at `bf4603ded2eb09a3733cdaf84dd1f0ebfd3cfc7e`. The first pass covers the shared theme/navigation, Sanctuary gallery and individual dossiers, DNA Lab, seven approved portraits and selected encounter artwork. The W82.2 batch continues with Operations, Armoury, Journey milestones/settings and Sanctuary habitats; see [fieldwork UI scope and gates](STONE-WILD-FIELDWORK-UI.md). These interface passes do not advance the numbered seasonal roadmap or launch a season. Further activity layouts and artwork remain ongoing.
 
@@ -52,7 +53,7 @@ The approved **Stone & Wild** design is live through PRs #171 and #172 at `bf460
 | W83 | Live-event controls | Authenticated admin scheduling, preview, audit log and rollback. |
 | W84 | Season rewards | Deterministic cosmetic/title rewards; no paid random power. |
 | W85 | Season catch-up | Transparent caps and catch-up without pressure to log in daily. |
-| W86 | Desktop / Steam shell | Audit the existing unified launcher; reuse it where suitable, preserve browser access. |
+| W86 | Desktop / Steam shell | Audit the existing unified launcher; reuse it where suitable, preserve browser access. See [W86 desktop shell](W86-DESKTOP-SHELL.md). |
 | W87 | Controller access | Keyboard/controller paths, readable focus and supported screen sizes. |
 | W88 | Cross-device saves | Explicit conflict handling and account linking; no automatic merge with World saves. |
 | W89 | Steam integration | Platform capability audit, achievements/identity plan and tested adapter isolation. |

@@ -1,0 +1,151 @@
+name: W85 exact-source season catch-up acceptance
+on:
+  push:
+    branches: ['feature/web-w85-season-catch-up-20261126']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: w85-season-catch-up-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  season-catch-up:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+      options: --ipc=host
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: pb_test
+          POSTGRES_PASSWORD: isolated-ci-only
+          POSTGRES_DB: primalbound_community_test
+        options: >-
+          --health-cmd "pg_isready -U pb_test -d primalbound_community_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        shell: bash
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact source and season catch-up contract
+        run: |
+          mkdir -p evidence
+          test "$(pwd -P)" = "$(realpath "$GITHUB_WORKSPACE")"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse --show-toplevel)" = "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > evidence/tested-commit.txt
+          git diff --check
+          cd server
+          npm ci --no-audit --no-fund
+          node --test tests/season-titles.test.mjs tests/season-challenges.test.mjs tests/season-lifecycle.test.mjs tests/exploration.test.mjs tests/event-admin.test.mjs tests/account-core.test.mjs > ../evidence/w85-server-tests.log 2>&1 || { cat ../evidence/w85-server-tests.log; exit 1; }
+          cd ../web
+          npm ci --no-audit --no-fund
+          node --test tests/seasonTitles.test.mjs tests/seasonTitles.integration.test.mjs tests/seasonChallenges*.test.mjs tests/exploration.test.mjs > ../evidence/w85-season-tests.log 2>&1 || { cat ../evidence/w85-season-tests.log; exit 1; }
+          node scripts/w85-season-catch-up-acceptance.mjs --check-fixtures | tee ../evidence/w85-fixtures.log
+          node scripts/w84-season-titles-acceptance.mjs --check-fixtures | tee ../evidence/w84-fixtures.log
+      - name: Build committed candidate and verify reviewed notes
+        run: |
+          cd web
+          npx vite build > ../evidence/w85-build.log 2>&1 || { tail -80 ../evidence/w85-build.log; exit 1; }
+          node scripts/bundle-budget.mjs | tee ../evidence/w85-bundle-budget.log
+          node scripts/release-info.mjs
+          cp update-notes.json ../evidence/reviewed-notes.json
+          cp dist/release-info.json ../evidence/release-info.json
+          sha256sum dist/build-manifest.json > ../evidence/manifest.sha256
+      - name: Create the isolated event-admin database
+        run: |
+          cd server
+          node --input-type=module <<'EOF'
+          import pg from 'pg';
+          const c=new pg.Client({connectionString:'postgresql://pb_test:isolated-ci-only@postgres:5432/primalbound_community_test'});
+          await c.connect();
+          const found=await c.query("SELECT 1 FROM pg_database WHERE datname='primalbound_season_admin_test'");
+          if(!found.rowCount) await c.query('CREATE DATABASE primalbound_season_admin_test');
+          await c.end();
+          EOF
+      - name: Isolated PostgreSQL community and event-admin checks
+        env:
+          COMMUNITY_TEST_DATABASE_URL: postgresql://pb_test:isolated-ci-only@postgres:5432/primalbound_community_test
+          SEASON_ADMIN_TEST_DATABASE_URL: postgresql://pb_test:isolated-ci-only@postgres:5432/primalbound_season_admin_test
+        run: |
+          cd server
+          node --test tests/community-postgres.integration.mjs > ../evidence/postgres-tests.log 2>&1 || { cat ../evidence/postgres-tests.log; exit 1; }
+          cat ../evidence/postgres-tests.log
+          node --test tests/event-admin-postgres.integration.mjs > ../evidence/w83-postgres.log 2>&1 || { cat ../evidence/w83-postgres.log; exit 1; }
+          cat ../evidence/w83-postgres.log
+      - name: Install package matching pinned native browsers
+        run: npm install --prefix "$RUNNER_TEMP/w85-browser" playwright@1.56.1 --no-audit --no-fund
+      - name: Season catch-up on desktop and phones
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/w85-browser/node_modules/playwright/index.mjs
+        run: |
+          cd web
+          node scripts/w85-season-catch-up-acceptance.mjs | tee ../evidence/w85-browser.log
+      - name: Retained W84 season titles
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/w85-browser/node_modules/playwright/index.mjs
+        run: |
+          cd web
+          node scripts/w84-season-titles-acceptance.mjs | tee ../evidence/w84-browser.log
+      - name: Retained W83 event controls
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/w85-browser/node_modules/playwright/index.mjs
+          SEASON_ADMIN_TEST_DATABASE_URL: postgresql://pb_test:isolated-ci-only@postgres:5432/primalbound_season_admin_test
+        run: |
+          cd web
+          node scripts/w83-event-admin-acceptance.mjs --check-fixtures | tee ../evidence/w83-fixtures.log
+          node scripts/w83-event-admin-acceptance.mjs | tee ../evidence/w83-browser.log
+      - name: Retained W82 season flow
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/w85-browser/node_modules/playwright/index.mjs
+        run: |
+          cd web
+          node scripts/w82-season-acceptance.mjs --check-fixtures | tee ../evidence/w82-fixtures.log
+          node scripts/w82-season-acceptance.mjs | tee ../evidence/w82-browser.log
+      - name: Shared dungeon, treasury, vault and lodge UI
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/w85-browser/node_modules/playwright/index.mjs
+        run: |
+          cd web
+          node scripts/shared-dungeon-browser-acceptance.mjs | tee ../evidence/shared-dungeon-browser.log
+      - name: All retained W61-W80 browser cases
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/w85-browser/node_modules/playwright/index.mjs
+        run: |
+          cd web
+          node scripts/w76-w80-browser-acceptance.mjs | tee ../evidence/w76-w80-browser.log
+          node scripts/w73-w75-browser-acceptance.mjs | tee ../evidence/w73-w75-browser.log
+          node scripts/w71-browser-acceptance.mjs | tee ../evidence/w71-browser.log
+          node scripts/w72-browser-acceptance.mjs | tee ../evidence/w72-browser.log
+          node scripts/w61-browser-acceptance.mjs | tee ../evidence/w61-browser.log
+          node scripts/w61-2-browser-acceptance.mjs | tee ../evidence/w61-2-browser.log
+          node scripts/w62-browser-acceptance.mjs | tee ../evidence/w62-browser.log
+          node scripts/w64-browser-acceptance.mjs | tee ../evidence/w64-browser.log
+          node scripts/w65-browser-acceptance.mjs | tee ../evidence/w65-browser.log
+          node scripts/w66-w70-browser-acceptance.mjs | tee ../evidence/w66-w70-browser.log
+          node scripts/w66-completion-browser-acceptance.mjs | tee ../evidence/w66-completion-browser.log
+          node scripts/w70-compatibility-browser-acceptance.mjs | tee ../evidence/w70-compatibility-browser.log
+          git diff --exit-code
+      - name: Preserve private exact-source evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: w85-season-catch-up-${{ github.sha }}
+          path: evidence/
+          retention-days: 7
+          if-no-files-found: error
+# Read-only candidate gate. No source generation, stamping, commits, pushes or deployment.
+# W85 uses disposable guest saves and the real mounted calendar. W84 and W83 are retained.
+# W83 uses a fresh PostgreSQL schema. Retained community cases use isolated test accounts and local HTTPS.
+# No production databases, production secrets, season activation or external writes are used.

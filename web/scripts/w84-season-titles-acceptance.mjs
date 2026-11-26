@@ -148,6 +148,12 @@ async function openSection(page,name){
  const menu=page.getByRole('button',{name:'Open navigation',exact:true});
  await menu.click();
  await page.getByRole('button',{name,exact:true}).click();
+ const target=page.getByRole('button',{name,exact:true});
+ // After a reload the phone drawer is closed until the shell has painted.
+ // Checking visibility before that paint skips the menu and never reveals the section.
+ await menu.or(target).first().waitFor({state:'visible'});
+ if(!(await target.isVisible()))await menu.click();
+ await target.click();
 }
 async function openSeason(page){
  await openSection(page,'Expedition Operations');
@@ -222,7 +228,7 @@ async function main(){
     });
     const partial=legacySave(Date.parse('2026-06-07T12:01:00.000Z'),1,18);
     await runCase(browser,label,viewport,'format34-partial-backfill',unscheduled,partial,async page=>{
-     await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).version===36&&JSON.parse(localStorage.getItem(key)).operations.seasonRewards?.earned?.length===1,SAVE_KEY);
+     await page.waitForFunction(({key,version})=>JSON.parse(localStorage.getItem(key)).version===version&&JSON.parse(localStorage.getItem(key)).operations.seasonRewards?.earned?.length===1,{key:SAVE_KEY,version:SAVE_FORMAT_VERSION});
      const saved=await read(page);
      assert.equal(saved.bones,5000);assert.equal(saved.essence,20);assert.equal(saved.shards,8);
      assert.deepEqual(saved.operations.seasonRewards,{version:1,start:partial.operations.exploration.season.start,earned:['trail-seeker'],equipped:null});
@@ -240,7 +246,7 @@ async function main(){
     });
     const ready=legacySave(Date.parse('2026-06-07T12:01:00.000Z'),0,3);
     await runCase(browser,label,viewport,'claim-once-equip-unequip',unscheduled,ready,async page=>{
-     await page.waitForFunction(key=>{const save=JSON.parse(localStorage.getItem(key));return save.version===36&&save.operations.seasonRewards===undefined;},SAVE_KEY);
+     await page.waitForFunction(({key,version})=>{const save=JSON.parse(localStorage.getItem(key));return save.version===version&&save.operations.seasonRewards===undefined;},{key:SAVE_KEY,version:SAVE_FORMAT_VERSION});
      const profile=await openProfile(page);
      await profile.getByText('No Season Zero title earned.',{exact:true}).waitFor();
      const power=await page.getByText(/^Active pack power:/).innerText();

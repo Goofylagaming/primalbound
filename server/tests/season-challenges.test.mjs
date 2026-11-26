@@ -6,6 +6,8 @@ import {validateCloudSave} from '../account-core.mjs';
 import {encodeSave} from '../../web/src/saveEncoding.js';
 import {reviewExploration,applyExploration} from '../../web/src/explorationActions.js';
 import {seasonChallengePeriod} from '../../web/src/seasonChallengeState.js';
+import {SEASON_DURATION} from '../../web/src/explorationCatalog.js';
+import {validateCloudSaveVersionTransition} from '../account-core.mjs';
 import {SEASON_START as START,AEST_MONDAY as MONDAY,expeditionSave,completed} from '../../web/tests/helpers/season-challenge-fixtures.mjs';
 
 function claimed(){
@@ -80,6 +82,42 @@ test('format-33 upgrade retains an exact archived copy before challenge progress
  const next=claimed(),old=structuredClone(next);old.version=33;delete old.operations.seasonChallenges;
  const pool=memoryPool(old),result=await persistCloudSave(pool,'season-fixture',4,next);
  assert.equal(result.revision,5);assert.deepEqual(pool.data.history,[old]);assert.deepEqual(pool.data.save,next);
+});
+
+function withCatchUp(count=6){
+ const save=completed(count);save.dinos.filter(dino=>dino.owned).forEach(dino=>dino.behaviour='bold');
+ save.operations.seasonChallenges.dailyClaims=[seasonChallengePeriod('daily',START)+86400000];
+ return save;
+}
+
+test('cloud accepts one covered catch-up claim and rejects an open period, a second claim and a format-36 label',()=>{
+ const save=withCatchUp();
+ assert.equal(validateCloudSave(save),null);
+ assert.match(explorationTransitionProblem(undefined,save,START+1000),/before that period closed/);
+ assert.equal(explorationTransitionProblem(undefined,save,START+SEASON_DURATION),null);
+ const doubled=withCatchUp();doubled.operations.seasonChallenges.dailyClaims.push(seasonChallengePeriod('daily',START)+2*86400000);
+ assert.match(explorationTransitionProblem(undefined,doubled,START+SEASON_DURATION),/could not be verified/);
+ const labelled=withCatchUp();labelled.version=36;
+ assert.match(explorationTransitionProblem(undefined,labelled,START+SEASON_DURATION),/could not be verified/);
+ assert.ok(validateCloudSave(labelled));
+ const downgraded=withCatchUp();
+ assert.match(validateCloudSaveVersionTransition(downgraded,{...downgraded,version:36}),/newer game version/);
+});
+
+test('cloud still rejects a catch-up claim whose surplus receipts were removed or moved',()=>{
+ const before=withCatchUp(),after=structuredClone(before);
+ after.operations.seasonChallenges.receipts=[];
+ assert.ok(explorationTransitionProblem(before,after,START+SEASON_DURATION));
+ const moved=structuredClone(before),row=moved.operations.seasonChallenges.receipts[0];
+ row[2]=row[1];row[1]=0;
+ assert.ok(explorationTransitionProblem(before,moved,START+SEASON_DURATION));
+ assert.equal(explorationTransitionProblem(before,structuredClone(before),START+SEASON_DURATION),null);
+});
+
+test('format-36 upgrade archives the earlier challenge save before format 37 is stored',async()=>{
+ const next=claimed(),old=structuredClone(next);old.version=36;
+ const pool=memoryPool(old),result=await persistCloudSave(pool,'season-fixture',4,next);
+ assert.equal(result.revision,5);assert.deepEqual(pool.data.history,[old]);assert.equal(pool.data.save.version,37);
 });
 
 test('explicit archived recovery preserves the displaced W82 record and remains available',async()=>{

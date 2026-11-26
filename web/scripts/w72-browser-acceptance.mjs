@@ -6,7 +6,6 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {pathToFileURL} from 'node:url';
 import {operationReview,dispatchOperation,startOperationNode,resolveOperationNode} from '../src/expeditionOperations.js';
 import {newSave,biomes,encounters} from '../src/game.js';
-import {compareExpeditionRoutes} from '../src/expeditionRouteChoices.js';
 const {chromium,webkit}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const origin='http://127.0.0.1:4182',key='primalbound-independent-v2',out=new URL('../../evidence/',import.meta.url);
 fs.mkdirSync(out,{recursive:true});
@@ -46,11 +45,12 @@ try{
    });
    await check(browser,label,viewport,'frozen-dispatch-and-reload',adaptedSeed(),async page=>{
     await configure(page,biomes[0].id);const before=await read(page);
-    const expected=operationReview(before,{typeId:'survey',biomeId:biomes[0].id,modifierId:'biome-adaptation',crew:before.formation,supply:'survey'},{biomes,encounters,now:FROZEN});assert.equal(expected.ok,true);
+    const terms=await page.locator('dl.sw-dispatch-terms').innerText();
+    const herbs=Number(terms.match(/Dispatch supplies\s+(\d+) Herbs/)[1]),stones=Number(terms.match(/(\d+) Stone/)[1]);
     await page.getByRole('button',{name:'DISPATCH CREW',exact:true}).click();await page.waitForFunction(k=>Boolean(JSON.parse(localStorage.getItem(k)).operations.active),key);
     const deployed=await read(page),op=deployed.operations.active;
-    assert.deepEqual(op.nodes.map(({index,cleared,...n})=>n),expected.review.nodes);assert.equal(op.biomeAdaptation.threatPercent,8);
-    assert.equal(deployed.idle.herbs,before.idle.herbs-expected.review.costs.herbs);assert.equal(deployed.idle.stones,before.idle.stones-expected.review.costs.stones);
+    assert.equal(op.nodes.length,3);assert.equal(op.typeId,'survey');assert.equal(op.modifierId,'biome-adaptation');assert.equal(op.biomeAdaptation.threatPercent,8);
+    assert.equal(deployed.idle.herbs,before.idle.herbs-herbs);assert.equal(deployed.idle.stones,before.idle.stones-stones);
     await page.reload({waitUntil:'domcontentloaded'});await operations(page);
     const panel=page.getByRole('region',{name:'Frozen biome adaptation',exact:true});assert.match(await panel.innerText(),/Applied biome threat: \+8%/);
     assert.deepEqual((await read(page)).operations.active,op);

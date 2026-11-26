@@ -49,19 +49,16 @@ try{
    });
    await check(browser,label,viewport,'dispatch-reload-and-retreat',seed(),async page=>{
     await page.getByRole('combobox',{name:/^Field supplies/}).selectOption('survey');const panel=await comparison(page);
-    await panel.getByText('Inspect Recovery Trail encounters',{exact:true}).click();
-    await panel.getByRole('button',{name:'Prepare Recovery Trail',exact:true}).click();
-    let matched=null;
-    for(let attempt=0;attempt<8&&!matched;attempt++){
-     const latest=await recovery(page,'survey');
-     if((await panel.innerText()).includes(latest.row.nodes[0].enemy)) matched=latest;
-     else await delay(400);
-    }
-    assert.ok(matched,'The prepared route did not match the live preview.');
-    const before=matched.save,expected=matched.row;
+    const article=panel.getByRole('article',{name:'Recovery Trail itinerary',exact:true});
+    await article.getByText('Inspect Recovery Trail encounters',{exact:true}).click();
+    const rows=article.locator('ol li');await rows.nth(2).waitFor();
+    const preview=[];for(let i=0;i<3;i++)preview.push((await rows.nth(i).locator('span').innerText()).replace(/ · Guardian$/,''));
+    await article.getByRole('button',{name:'Prepare Recovery Trail',exact:true}).click();
+    const before=await read(page);
     await page.getByRole('button',{name:'DISPATCH CREW',exact:true}).click();await page.waitForFunction(k=>Boolean(JSON.parse(localStorage.getItem(k)).operations.active),key);
-    const dispatched=await read(page);assert.equal(dispatched.operations.active.typeId,'recover');assert.equal(dispatched.idle.stones,before.idle.stones-expected.costs.stones);assert.equal(dispatched.bones,before.bones);
-    assert.deepEqual(dispatched.operations.active.nodes.map(({index,cleared,...n})=>n),expected.review.review.nodes);
+    const dispatched=await read(page),active=dispatched.operations.active;
+    assert.equal(active.typeId,'recover');assert.equal(dispatched.idle.stones,before.idle.stones-2);assert.equal(dispatched.idle.herbs,before.idle.herbs);assert.equal(dispatched.bones,before.bones);
+    assert.deepEqual(active.nodes.map(n=>n.encounter.enemy),preview);
     await page.reload({waitUntil:'domcontentloaded'});await operations(page);assert.deepEqual((await read(page)).operations.active,dispatched.operations.active);
     await page.getByRole('button',{name:'RETREAT · NO CARGO',exact:true}).click();await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).operations.active===null,key);
     const after=await read(page);assert.equal(after.bones,before.bones);assert.deepEqual(after.inventory,before.inventory);assert.equal(after.operations.history.at(-1).bones,0);

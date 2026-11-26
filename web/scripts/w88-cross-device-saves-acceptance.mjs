@@ -188,6 +188,21 @@ function contextFor(browser,server,viewport,seed,deviceId,label){
  });
 }
 
+async function cloudRow(server,username){
+ const found=await server.pool.query("SELECT s.revision,s.save_data->>'stage' AS stage,s.last_device_label AS label FROM pb_saves s JOIN pb_users u ON u.id=s.user_id WHERE u.username=$1",[username]);
+ return found.rows[0]||null;
+}
+async function waitCloud(server,username,ready){
+ let row=null;
+ for(let attempt=0;attempt<50;attempt++){
+  row=await cloudRow(server,username);
+  if(row&&ready(row))return row;
+  await delay(100);
+ }
+ assert.ok(row,'No cloud save was stored for '+username);
+ assert.ok(ready(row),'Cloud save did not reach the expected state: '+JSON.stringify(row));
+ return row;
+}
 async function runDesktop(browser,server){
  const username='W88'+randomUUID().replaceAll('-','').slice(0,8);
  const password='isolated-w88-pass';
@@ -202,10 +217,12 @@ async function runDesktop(browser,server){
   await dialog.getByLabel('Device name',{exact:true}).fill('Field tent');
   await dialog.getByRole('region',{name:'Link this device',exact:true}).waitFor();
   await dialog.getByText(WORLD_SAVE_NOTE,{exact:true}).first().waitFor();
+  const uploaded=page.waitForResponse(response=>response.url().includes('/api/cloud-save')&&response.request().method()==='PUT');
   await dialog.getByRole('button',{name:"Link this device's save",exact:true}).click();
-  await page.getByRole('button',{name:new RegExp(username)}).waitFor();
-  const linked=await server.pool.query("SELECT s.revision,s.save_data->>'stage' AS stage,s.last_device_label AS label FROM pb_saves s JOIN pb_users u ON u.id=s.user_id WHERE u.username=$1",[username]);
-  assert.equal(linked.rows[0].revision,1);assert.equal(linked.rows[0].stage,'41');assert.equal(linked.rows[0].label,'Field tent');
+  const upload=await uploaded;assert.equal(upload.status(),200,await upload.text());
+  await dialog.waitFor({state:'hidden'});
+  const linked=await waitCloud(server,username,row=>row.revision===1&&row.stage==='41'&&row.label==='Field tent');
+  assert.equal(linked.revision,1);
   kitchen=await contextFor(browser,server,viewport,campaign(13,100),KITCHEN,'Kitchen tablet');
   const other=await kitchen.newPage();other.setDefaultTimeout(20000);
   other.on('pageerror',error=>errors.push(error.message));
@@ -233,10 +250,12 @@ async function runDesktop(browser,server){
   await chooser.getByRole('alert').getByText('Nothing was overwritten.',{exact:false}).waitFor();
   const unchanged=await server.pool.query("SELECT save_data->>'stage' AS stage,revision FROM pb_saves s JOIN pb_users u ON u.id=s.user_id WHERE u.username=$1",[username]);
   assert.equal(unchanged.rows[0].stage,'42');assert.equal(unchanged.rows[0].revision,2);
+  const replacedResponse=other.waitForResponse(response=>response.url().includes('/api/cloud-save/resolve')&&response.request().method()==='POST');
   await choice.getByRole('button',{name:'Keep this device',exact:true}).click();
-  await other.getByRole('button',{name:new RegExp(username)}).waitFor();
-  const replaced=await server.pool.query("SELECT revision,save_data->>'stage' AS stage FROM pb_saves s JOIN pb_users u ON u.id=s.user_id WHERE u.username=$1",[username]);
-  assert.equal(replaced.rows[0].revision,3);assert.equal(replaced.rows[0].stage,'13');
+  const resolved=await replacedResponse;assert.equal(resolved.status(),200,await resolved.text());
+  await chooser.waitFor({state:'hidden'});
+  const replaced=await waitCloud(server,username,row=>row.revision===3&&row.stage==='13');
+  assert.equal(replaced.revision,3);
   await page.reload({waitUntil:'domcontentloaded'});
   const again=await openAccount(page);
   await again.getByRole('region',{name:'Choose a save',exact:true}).waitFor();

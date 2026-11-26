@@ -5,6 +5,7 @@ import {spawn} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
 import {pathToFileURL} from 'node:url';
 import {newSave} from '../src/game.js';
+import {readStoredSave} from './lib/storedSave.mjs';
 import {SAVE_FORMAT_VERSION} from '../src/saveVersion.js';
 import {PROGRESSION_GOALS} from '../src/progressionMilestones.js';
 import {HABITATS} from '../src/sanctuaryHabitats.js';
@@ -13,7 +14,7 @@ const origin='http://127.0.0.1:4178',key='primalbound-independent-v2',evidence=n
 fs.mkdirSync(evidence,{recursive:true});
 const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4178','--strictPort'],{stdio:['ignore','pipe','pipe']});
 let log='';server.stdout.on('data',b=>log+=b);server.stderr.on('data',b=>log+=b);const results=[];
-const read=page=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+const read=page=>readStoredSave(page,key);
 const protect=s=>Object.fromEntries(['stage','wins','dinos','inventory','active','formation','bones','essence','shards','hatchery','sanctuaryHabitats','speciesMastery'].map(k=>[k,s[k]]));
 async function hub(page){
  const menu=page.getByRole('button',{name:'Open navigation',exact:true});

@@ -5,6 +5,7 @@ import {spawn} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
 import {pathToFileURL} from 'node:url';
 import {newSave} from '../src/game.js';
+import {readStoredSave} from './lib/storedSave.mjs';
 import {SAVE_FORMAT_VERSION} from '../src/saveVersion.js';
 import {freshExploration} from '../src/explorationState.js';
 import {explorationCalendar,discoveryAt,DISCOVERY_EPOCH as E,DISCOVERY_WINDOW as W,SEASON_DURATION} from '../src/explorationCatalog.js';
@@ -14,7 +15,7 @@ const {chromium,webkit}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE
 const origin='http://127.0.0.1:4183',key='primalbound-independent-v2',out=new URL('../../evidence/',import.meta.url);
 fs.mkdirSync(out,{recursive:true});const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4183','--strictPort'],{stdio:['ignore','pipe','pipe']});let log='';server.stdout.on('data',b=>log+=b);server.stderr.on('data',b=>log+=b);const results=[];
 const time=E+120*W+1000,base=()=>{const s=newSave(Date.now());s.stage=1001;s.idle.herbs=s.idle.stones=100;return s;};
-const read=page=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+const read=page=>readStoredSave(page,key);
 const protect=s=>Object.fromEntries(['bones','essence','shards','dinos','inventory','stage','operations','active','formation'].map(k=>[k,s[k]]));
 async function navigate(page){const menu=page.getByRole('button',{name:'Open navigation',exact:true});await menu.click();await page.getByRole('button',{name:'Expedition Operations',exact:true}).click();await page.getByLabel('Operations section',{exact:true}).waitFor({state:'attached'});const select=page.getByLabel('Operations section',{exact:true});if(await select.isVisible())await select.selectOption('discoveries');else await page.getByRole('navigation',{name:'Operations records',exact:true}).getByRole('button',{name:'Discoveries & Relics',exact:true}).click();const p=page.getByRole('region',{name:'Discoveries & Relics',exact:true});await p.waitFor();return p;}
 async function check(browser,label,viewport,name,seed,run){const context=await browser.newContext({viewport}),clock={now:time,start:time,fail:false,calls:0};await context.route('**/*',async r=>{const u=new URL(r.request().url());if(u.origin!==origin)return r.abort();if(u.pathname==='/api/exploration/calendar'){clock.calls++;return r.fulfill({status:clock.fail?503:200,contentType:'application/json',body:JSON.stringify(clock.fail?{error:'Unavailable'}:explorationCalendar(clock.now,clock.start))});}return r.continue();});await context.addInitScript(({key,seed})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(seed));},{key,seed});const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(15000);

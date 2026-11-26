@@ -6,6 +6,7 @@ import {spawn} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
 import {pathToFileURL} from 'node:url';
 import {newSave} from '../src/game.js';
+import {readStoredSave} from './lib/storedSave.mjs';
 import {PROGRESSION_GOAL_IDS} from '../src/progressionPerkState.js';
 import {sequenceGenome} from '../src/recessiveGenetics.js';
 import {armOfflineJourney} from '../src/offlineJourney.js';
@@ -14,7 +15,7 @@ const origin='http://127.0.0.1:4179',key='primalbound-independent-v2',evidence=n
 fs.mkdirSync(evidence,{recursive:true});
 const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4179','--strictPort'],{stdio:['ignore','pipe','pipe']});
 let log='';server.stdout.on('data',b=>log+=b);server.stderr.on('data',b=>log+=b);const results=[];
-const read=page=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+const read=page=>readStoredSave(page,key);
 const funds=s=>({bones:s.bones,essence:s.essence,shards:s.shards,idle:s.idle});
 const owned=s=>s.dinos.filter(d=>d.owned);
 function funded(){const s=newSave(Date.now());s.journey.earned=[...PROGRESSION_GOAL_IDS];s.speciesMastery={rex:250,tri:250,raptor:250};s.bones=100000;s.idle.herbs=100;s.idle.stones=1000;owned(s).forEach(d=>d.level=25);return s;}

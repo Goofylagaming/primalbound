@@ -9,6 +9,7 @@ import {pathToFileURL} from 'node:url';
 import {eventAdminFixture,eventFixtureRequest,fixtureSeasonConfiguration,isolatedEventDatabase,DAY} from '../../server/tests/fixtures/event-admin-fixture.mjs';
 import {validateCloudSave} from '../../server/account-core.mjs';
 import {newSave,restore} from '../src/game.js';
+import {readStoredSave} from './lib/storedSave.mjs';
 import {SEASON_DURATION,explorationCalendar,validateCalendar} from '../src/explorationCatalog.js';
 import {reviewExploration,applyExploration} from '../src/explorationActions.js';
 import {validateDiscovery} from '../src/discoveryReceipts.js';
@@ -18,7 +19,7 @@ import {expeditionSave,enroll,completed,dispatch,clearNodes,extract} from '../te
 
 const out=new URL('../../evidence/',import.meta.url),results=[];
 const SAVE_KEY='primalbound-independent-v2';
-const read=page=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),SAVE_KEY);
+const read=page=>readStoredSave(page,SAVE_KEY);
 const core=save=>Object.fromEntries(['stage','dinos','inventory','active','formation'].map(key=>[key,save[key]]));
 const protectedSave=save=>({...core(save),bones:save.bones,essence:save.essence,shards:save.shards,herbs:save.idle.herbs,stones:save.idle.stones,operations:save.operations});
 const region=(page,name)=>page.getByRole('region',{name,exact:true});

@@ -9,6 +9,7 @@ import {once} from 'node:events';
 import {setTimeout as delay} from 'node:timers/promises';
 import {pathToFileURL} from 'node:url';
 import {newSave,restore} from '../src/game.js';
+import {readStoredSave} from './lib/storedSave.mjs';
 import {SAVE_FORMAT_VERSION} from '../src/saveVersion.js';
 import {explorationCalendar,SEASON_DURATION,validateCalendar} from '../src/explorationCatalog.js';
 import {reviewExploration,applyExploration} from '../src/explorationActions.js';
@@ -20,7 +21,7 @@ const SAVE_KEY='primalbound-independent-v2';
 const DAY=24*60*60*1000;
 const out=new URL('../../evidence/',import.meta.url);
 const results=[];
-const read=page=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),SAVE_KEY);
+const read=page=>readStoredSave(page,SAVE_KEY);
 const core=save=>Object.fromEntries(['stage','dinos','inventory','active','formation'].map(key=>[key,save[key]]));
 const protectedSave=save=>({...core(save),bones:save.bones,essence:save.essence,shards:save.shards,
  herbs:save.idle.herbs,stones:save.idle.stones,operations:save.operations});

@@ -5,6 +5,7 @@ import {spawn} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
 import {pathToFileURL} from 'node:url';
 import {newSave} from '../src/game.js';
+import {readStoredSave} from './lib/storedSave.mjs';
 import {armOfflineJourney} from '../src/offlineJourney.js';
 const {chromium,webkit}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const origin='http://127.0.0.1:4176',key='primalbound-independent-v2',evidence=new URL('../../evidence/',import.meta.url);
@@ -15,11 +16,11 @@ const results=[];
 function fixture(){const s=newSave(Date.now());s.stage=1002;s.bones=100000;s.idle.stones=1000;
  s.inventory.items.push(...[['target','set-twinfang-2-fang',2],['spare','set-twinfang-2-fang',1],['reforge','set-ironhide-2-fang',1],['common','bone-claws',1],['reserved','bone-claws',1],['locked','old-amber',1]].map(([uid,baseId,level])=>({uid,baseId,level,obtainedAt:Date.now(),...(uid==='locked'?{locked:true}:{})})));
  s.equipmentBuilds={version:1,builds:[{slot:0,name:'Protected spare',crew:['rex'],gear:[{fang:'reserved'}]}]};return s;}
-const read=page=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+const read=page=>readStoredSave(page,key);
 const protectedFields=s=>Object.fromEntries(['stage','dinos','active','formation','essence','shards','wins','equipmentBuilds'].map(k=>[k,s[k]]));
 async function forge(page){const menu=page.getByRole('button',{name:'Open navigation',exact:true});await menu.click();await page.getByRole('button',{name:'Armoury',exact:true}).click();await page.getByRole('button',{name:'Gear Forge',exact:true}).click();await page.getByRole('region',{name:'Gear Forge',exact:true}).waitFor();}
 async function confirm(page,destructive=false){if(destructive)await page.getByLabel('I understand the listed item changes are permanent.',{exact:true}).check();await page.getByRole('button',{name:'Confirm forge changes',exact:true}).click();await page.getByText('Forge complete. The reviewed changes were applied.',{exact:true}).waitFor();}
-const waitItem=(page,uid,level,baseId)=>page.waitForFunction(({key,uid,level,baseId})=>{const item=JSON.parse(localStorage.getItem(key))?.inventory?.items?.find(x=>x.uid===uid);return item?.level===level&&(!baseId||item.baseId===baseId);},{key,uid,level,baseId});
+const waitItem=async(page,uid,level,baseId)=>{const start=Date.now();while(Date.now()-start<15000){const item=(await read(page)).inventory.items.find(x=>x.uid===uid);if(item?.level===level&&(!baseId||item.baseId===baseId))return;await delay(100);}throw Error(uid+' did not reach level '+level);};
 async function check(browser,label,viewport,name,seed,run){
  const context=await browser.newContext({viewport});await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
  await context.addInitScript(({key,seed})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(seed));},{key,seed});

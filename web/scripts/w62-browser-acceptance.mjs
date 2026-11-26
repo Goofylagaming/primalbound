@@ -5,6 +5,7 @@ import {spawn} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
 import {pathToFileURL} from 'node:url';
 import {newSave} from '../src/game.js';
+import {readStoredSave} from './lib/storedSave.mjs';
 import {armOfflineJourney} from '../src/offlineJourney.js';
 if(!process.env.PLAYWRIGHT_MODULE)throw Error('PLAYWRIGHT_MODULE is required.');
 const {chromium,webkit}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
@@ -13,7 +14,7 @@ fs.mkdirSync(evidence,{recursive:true});
 const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4175','--strictPort'],{stdio:['ignore','pipe','pipe']});
 let serverLog='';server.stdout.on('data',x=>serverLog+=x);server.stderr.on('data',x=>serverLog+=x);
 const results=[];
-const read=page=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+const read=page=>readStoredSave(page,key);
 // Device saves serialize through the Web Locks API; state commit is not disk completion.
 const waitSaved=(page,expected)=>page.waitForFunction(({key,expected})=>{const s=JSON.parse(localStorage.getItem(key));return Object.entries(expected).every(([k,v])=>s?.[k]===v);},{key,expected});
 const protectedFields=s=>Object.fromEntries(['stage','dinos','inventory','active','formation','bones','essence','shards','wins'].map(k=>[k,s[k]]));

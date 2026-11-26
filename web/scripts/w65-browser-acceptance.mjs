@@ -5,6 +5,7 @@ import {spawn} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
 import {pathToFileURL} from 'node:url';
 import {newSave} from '../src/game.js';
+import {readStoredSave} from './lib/storedSave.mjs';
 import {armOfflineJourney} from '../src/offlineJourney.js';
 import {reviewDifficultyBattle} from '../src/difficultyLadder.js';
 const {chromium,webkit}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
@@ -12,7 +13,7 @@ const origin='http://127.0.0.1:4177',key='primalbound-independent-v2',evidence=n
 fs.mkdirSync(evidence,{recursive:true});
 const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4177','--strictPort'],{stdio:['ignore','pipe','pipe']});
 let log='';server.stdout.on('data',b=>log+=b);server.stderr.on('data',b=>log+=b);const results=[];
-const read=page=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+const read=page=>readStoredSave(page,key);
 const protect=s=>Object.fromEntries(['stage','wins','dinos','inventory','active','formation','shards','equipmentBuilds','daily','weekly','journeyRunLimit'].map(k=>[k,s[k]]));
 function strong(){const s=newSave(Date.now());s.stage=11;s.autoMode='continuous';s.journeyRunLimit=2;s.dinos.forEach(d=>{if(d.owned){d.atk=1e6;d.hp=1e6;}});return s;}
 async function ladder(page){const menu=page.getByRole('button',{name:'Open navigation',exact:true});await menu.click();await page.getByRole('button',{name:'Expedition',exact:true}).click();await page.getByRole('button',{name:'Difficulty Ladder',exact:true}).click();await page.getByRole('region',{name:'Difficulty Ladder',exact:true}).waitFor();}

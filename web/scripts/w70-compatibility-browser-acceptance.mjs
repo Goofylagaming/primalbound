@@ -5,12 +5,13 @@ import {spawn} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
 import {pathToFileURL} from 'node:url';
 import {newSave} from '../src/game.js';
+import {readStoredSave} from './lib/storedSave.mjs';
 const {chromium,webkit}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const origin='http://127.0.0.1:4180',key='primalbound-independent-v2',out=new URL('../../evidence/',import.meta.url);
 fs.mkdirSync(out,{recursive:true});
 const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4180','--strictPort'],{stdio:['ignore','pipe','pipe']});
 let log='';server.stdout.on('data',b=>log+=b);server.stderr.on('data',b=>log+=b);const results=[];
-const read=page=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+const read=page=>readStoredSave(page,key);
 async function navigate(page,name){const menu=page.getByRole('button',{name:'Open navigation',exact:true});if(await menu.isVisible())await menu.click();await page.getByRole('button',{name,exact:true}).click();}
 async function persisted(page,field){await page.waitForFunction(({key,field})=>Boolean(JSON.parse(localStorage.getItem(key))[field]),{key,field});}
 try{

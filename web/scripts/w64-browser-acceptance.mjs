@@ -5,6 +5,7 @@ import {spawn} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
 import {pathToFileURL} from 'node:url';
 import {newSave} from '../src/game.js';
+import {readStoredSave} from './lib/storedSave.mjs';
 import {armOfflineJourney} from '../src/offlineJourney.js';
 const {chromium,webkit}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const origin='http://127.0.0.1:4176',key='primalbound-independent-v2',evidence=new URL('../../evidence/',import.meta.url);
@@ -15,11 +16,19 @@ const results=[];
 function fixture(){const s=newSave(Date.now());s.stage=1002;s.bones=100000;s.idle.stones=1000;
  s.inventory.items.push(...[['target','set-twinfang-2-fang',2],['spare','set-twinfang-2-fang',1],['reforge','set-ironhide-2-fang',1],['common','bone-claws',1],['reserved','bone-claws',1],['locked','old-amber',1]].map(([uid,baseId,level])=>({uid,baseId,level,obtainedAt:Date.now(),...(uid==='locked'?{locked:true}:{})})));
  s.equipmentBuilds={version:1,builds:[{slot:0,name:'Protected spare',crew:['rex'],gear:[{fang:'reserved'}]}]};return s;}
-const read=page=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+const read=page=>readStoredSave(page,key);
 const protectedFields=s=>Object.fromEntries(['stage','dinos','active','formation','essence','shards','wins','equipmentBuilds'].map(k=>[k,s[k]]));
 async function forge(page){const menu=page.getByRole('button',{name:'Open navigation',exact:true});if(await menu.isVisible())await menu.click();await page.getByRole('button',{name:'Armoury',exact:true}).click();await page.getByRole('button',{name:'Gear Forge',exact:true}).click();await page.getByRole('region',{name:'Gear Forge',exact:true}).waitFor();}
 async function confirm(page,destructive=false){if(destructive)await page.getByLabel('I understand the listed item changes are permanent.',{exact:true}).check();await page.getByRole('button',{name:'Confirm forge changes',exact:true}).click();await page.getByText('Forge complete. The reviewed changes were applied.',{exact:true}).waitFor();}
-const waitItem=(page,uid,level,baseId)=>page.waitForFunction(({key,uid,level,baseId})=>{const item=JSON.parse(localStorage.getItem(key))?.inventory?.items?.find(x=>x.uid===uid);return item?.level===level&&(!baseId||item.baseId===baseId);},{key,uid,level,baseId});
+const waitItem=async(page,uid,level,baseId)=>{
+ const start=Date.now();
+ while(Date.now()-start<15000){
+  const item=(await read(page)).inventory.items.find(x=>x.uid===uid);
+  if(item?.level===level&&(!baseId||item.baseId===baseId))return;
+  await delay(100);
+ }
+ throw Error(uid+' did not reach level '+level);
+};
 async function check(browser,label,viewport,name,seed,run){
  const context=await browser.newContext({viewport});await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
  await context.addInitScript(({key,seed})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(seed));},{key,seed});
@@ -60,7 +69,7 @@ try{
     for(const id of ['starter-weapon','reserved','locked'])assert.equal(await page.getByLabel('Salvage '+id,{exact:true}).isEnabled(),false);
     await page.getByRole('button',{name:'Select safe Common spares',exact:true}).click();assert.equal(await page.getByLabel('Salvage common',{exact:true}).isChecked(),true);assert.equal(await page.getByLabel('Salvage reserved',{exact:true}).isChecked(),false);
     await page.getByRole('button',{name:'Review forge changes',exact:true}).click();assert.match(await page.getByRole('region',{name:'Forge review',exact:true}).innerText(),/Receive: 45 Bones · 2 Stone/);await confirm(page,true);
-    await page.waitForFunction(k=>!JSON.parse(localStorage.getItem(k)).inventory.items.some(i=>i.uid==='common'),key);const after=await read(page);assert.equal(after.bones,before.bones+45);assert.equal(after.idle.stones,before.idle.stones+2);assert.deepEqual(after.equipmentBuilds,before.equipmentBuilds);
+    const salvageStart=Date.now();while((await read(page)).inventory.items.some(i=>i.uid==='common')){if(Date.now()-salvageStart>15000)throw Error('The common spare was not salvaged.');await delay(100);}const after=await read(page);assert.equal(after.bones,before.bones+45);assert.equal(after.idle.stones,before.idle.stones+2);assert.deepEqual(after.equipmentBuilds,before.equipmentBuilds);
    });
    await check(browser,label,viewport,'insufficient-resources',{...fixture(),bones:0},async page=>{
     const before=await read(page);await page.getByLabel('Forge equipment',{exact:true}).selectOption('starter-weapon');await page.getByLabel('Forge target level',{exact:true}).selectOption('5');await page.getByRole('button',{name:'Review forge changes',exact:true}).click();assert.equal(await page.getByRole('button',{name:'Confirm forge changes',exact:true}).isEnabled(),false);assert.match(await page.getByRole('alert').innerText(),/Requires 1200 Bones/);assert.deepEqual((await read(page)).inventory,before.inventory);

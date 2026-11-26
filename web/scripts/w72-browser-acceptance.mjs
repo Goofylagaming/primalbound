@@ -6,6 +6,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {pathToFileURL} from 'node:url';
 import {operationReview,dispatchOperation,startOperationNode,resolveOperationNode} from '../src/expeditionOperations.js';
 import {newSave,biomes,encounters} from '../src/game.js';
+import {decodeSave} from '../src/saveEncoding.js';
 import {compareExpeditionRoutes} from '../src/expeditionRouteChoices.js';
 const {chromium,webkit}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const origin='http://127.0.0.1:4182',key='primalbound-independent-v2',out=new URL('../../evidence/',import.meta.url);
@@ -45,7 +46,7 @@ try{
    });
    await check(browser,label,viewport,'frozen-dispatch-and-reload',adaptedSeed(),async page=>{
     await configure(page,biomes[0].id);const before=await read(page);
-    const expected=operationReview(before,{typeId:'survey',biomeId:biomes[0].id,modifierId:'biome-adaptation',crew:before.formation,supply:'survey'},{biomes,encounters,now:Date.now()});assert.equal(expected.ok,true);
+    const expected=operationReview(decodeSave(before),{typeId:'survey',biomeId:biomes[0].id,modifierId:'biome-adaptation',crew:before.formation,supply:'survey'},{biomes,encounters,now:Date.now()});assert.equal(expected.ok,true);
     await page.getByRole('button',{name:'DISPATCH CREW',exact:true}).click();await page.waitForFunction(k=>Boolean(JSON.parse(localStorage.getItem(k)).operations.active),key);
     const deployed=await read(page),op=deployed.operations.active;
     assert.deepEqual(op.nodes.map(({index,cleared,...n})=>n),expected.review.nodes);assert.equal(op.biomeAdaptation.threatPercent,8);

@@ -209,14 +209,14 @@ export class SqlitePgCompat {
    return result([]);
   }
   if(s.startsWith("DELETE FROM PB_SAVE_HISTORY WHERE USER_ID")){
-   run(d,"DELETE FROM pb_save_history WHERE user_id=? AND revision NOT IN (SELECT revision FROM pb_save_history WHERE user_id=? ORDER BY revision DESC LIMIT 10)",[args[0],args[0]]);return result([]);
+   run(d,"DELETE FROM pb_save_history WHERE user_id=? AND revision NOT IN (SELECT revision FROM (SELECT DISTINCT revision FROM pb_save_history WHERE user_id=? ORDER BY revision DESC LIMIT 10) AS kept_revisions)",[args[0],args[0]]);return result([]);
   }
   if(s.startsWith("SELECT SAVED_AT FROM PB_SAVE_HISTORY")){
    const v=one(d,"SELECT saved_at FROM pb_save_history WHERE user_id=? ORDER BY revision DESC LIMIT 1",[args[0]]);
    return result(v?[v]:[]);
   }
   if(s.startsWith("SELECT REVISION,SAVED_AT,")&&s.includes("ARCHIVE_KIND")){
-   const values=stmt(d,"SELECT revision,saved_at,json_extract(save_data,'$.stage') AS stage,json_extract(save_data,'$.bones') AS bones,json_extract(save_data,'$.wins') AS wins,json_extract(save_data,'$.version') AS version,archive_kind FROM pb_save_history WHERE user_id=? ORDER BY revision DESC LIMIT 10",[args[0]]);
+   const values=stmt(d,"SELECT revision,saved_at,json_extract(save_data,'$.stage') AS stage,json_extract(save_data,'$.bones') AS bones,json_extract(save_data,'$.wins') AS wins,json_extract(save_data,'$.version') AS version,archive_kind FROM pb_save_history WHERE user_id=? AND revision IN (SELECT revision FROM (SELECT DISTINCT revision FROM pb_save_history WHERE user_id=? ORDER BY revision DESC LIMIT 10) AS kept_revisions) ORDER BY revision DESC, archive_kind DESC",[args[0],args[0]]);
    return result(values);
   }
   if(s.startsWith("SELECT REVISION,ARCHIVE_KIND FROM PB_SAVE_HISTORY")){

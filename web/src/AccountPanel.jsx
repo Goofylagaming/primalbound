@@ -7,7 +7,7 @@ import {money} from "./game.js";
 import {cloudStatus,cloudRecoveryNotice} from "./cloudStatus.js";
 import {getSaveFormatVersion,SAVE_FORMAT_VERSION} from "./saveVersion.js";
 import {DeviceSyncList,SaveConflictChooser} from "./SaveConflictChooser.jsx";
-import {WORLD_SAVE_NOTE,saveConflictSummary,cleanDeviceLabel} from "./saveConflictSummary.js";
+import {WORLD_SAVE_NOTE,saveConflictSummary,cleanDeviceLabel,readDevicePlayedAt} from "./saveConflictSummary.js";
 
 export default function AccountPanel({cloud,save,onExportDevice,onOpenEventControls}){
  const [mode,setMode]=useState("login");
@@ -36,9 +36,21 @@ export default function AccountPanel({cloud,save,onExportDevice,onOpenEventContr
  const cloudRequiresUpdate=hasCloud&&(cloudVersion===null||cloudVersion>SAVE_FORMAT_VERSION);
  const cannotReplaceCloud=hasCloud&&(cloudVersion===null||deviceVersion===null||cloudVersion>deviceVersion);
  const signup=mode==="register";
- const localSummary=saveConflictSummary(save,{playedAt:(()=>{try{const key="primalbound-device-played-at";let value=localStorage.getItem(key);if(!value){value=new Date().toISOString();localStorage.setItem(key,value);}return value;}catch{return null;}})(),deviceLabel:cleanDeviceLabel(cloud.deviceLabel)||"This browser"});
+ const localSummary=saveConflictSummary(save,{playedAt:readDevicePlayedAt(browserStorage()),deviceLabel:cleanDeviceLabel(cloud.deviceLabel)||"This browser"});
  const cloudSummary=cloud.cloudRecord?.data?saveConflictSummary(cloud.cloudRecord.data,{playedAt:cloud.cloudRecord.updatedAt,deviceLabel:cloud.cloudRecord.deviceLabel||"Cloud save"}):null;
  const status=cloudStatus(cloud);
+ function browserStorage(){try{return globalThis.localStorage;}catch{return null;}}
+ function historySection(){
+  return <section hidden={view!=='history'}><section className="cloud-history">
+      <div><h3>RECOVER AN EARLIER SAVE</h3><button disabled={busy} onClick={()=>action(cloud.refreshHistory)}><RefreshCw size={14}/> REFRESH</button></div>
+      <p>Up to ten earlier cloud recovery points are kept. Restoring one preserves the current cloud save as a newer point and verifies a separate copy of this device's campaign in Legacy &amp; Saves before changing the cloud. The device copy is not uploaded as part of the restore. Downloading a point leaves cloud and device progress unchanged.</p>
+      {cloud.history.length>0&&<label className="aw-revision">Cloud recovery revision<select aria-label="Cloud recovery revision" disabled={busy} value={String(history.revision)+":"+(history.archiveKind||"checkpoint")} onChange={e=>{const [revision,archiveKind]=e.target.value.split(":");setSelectedCopy({revision:Number(revision),archiveKind});}}>{cloud.history.map(h=><option key={String(h.revision)+":"+(h.archiveKind||"checkpoint")} value={String(h.revision)+":"+(h.archiveKind||"checkpoint")}>Revision {h.revision} · Stage {h.stage} · {h.archiveKind==="device"?"Kept from a device":"Cloud checkpoint"} · Format {h.version??"unverified"}</option>)}</select></label>}
+      {cloud.history.length===0?<small>No earlier cloud revisions have been recorded.</small>:(()=>{const h=history;const version=getSaveFormatVersion({version:h.version}),unsupported=version===null||version>SAVE_FORMAT_VERSION;const restoreTitle=!cloud.connected?"Connect this cloud save before restoring. You can still download this copy.":unsupported?"Update Primalbound to restore this save format":"";return <div className="cloud-history-row" key={h.revision}>
+        <span><b>Revision {h.revision} · Stage {h.stage}</b><small>{h.archiveKind==="device"?"Kept from a device":"Cloud checkpoint"} · {money(h.bones)} Bones · Format {version===null?"unverified":"v"+version} · {new Date(h.savedAt).toLocaleString("en-AU")}</small></span>
+        <div className="cloud-history-actions"><button disabled={busy} aria-label={"Download revision "+h.revision} onClick={()=>downloadHistoryBackup(h.revision,h.archiveKind||"checkpoint")}><Download size={13}/> DOWNLOAD</button><button disabled={busy||unsupported||!cloud.connected} title={restoreTitle} onClick={()=>action(()=>cloud.recoverRevision(h.revision,h.archiveKind||"checkpoint"))}>{unsupported?"UPDATE TO RESTORE":"RESTORE"}</button></div>
+      </div>;})()}
+    </section></section>;
+ }
  const recoveryNotice=cloudRecoveryNotice(cloud.recoveryWindowDays);
  async function submit(e){
   e.preventDefault();if(actionLock.current)return;
@@ -107,6 +119,7 @@ export default function AccountPanel({cloud,save,onExportDevice,onOpenEventContr
     {cloud.hasLocalAccountBackup()&&<button className="account-local-recovery" disabled={busy} onClick={()=>action(async()=>{if(await cloud.loadDeviceBackup())setBackupNotice("Local account progress restored. Your previous device campaign is kept in Legacy & Saves; cloud progress was not changed.");})}><RefreshCw size={15}/> RESTORE AN UNSYNCED LOCAL BACKUP FROM THIS DEVICE</button>}
     <p className="account-footnote"><AlertTriangle size={14}/> Previous progress on primalbound-web-preview.onrender.com cannot automatically transfer to a different address. Export your JSON from the old game's Legacy tab, then import it on the cloud preview before uploading.</p>
     </section>
+    {historySection()}
    </div>:<div className="account-content">
     <div className="account-identity"><UserRound size={20}/><span><b>{cloud.user.username}</b><small>{status.detail}</small></span></div>
 
@@ -122,15 +135,8 @@ export default function AccountPanel({cloud,save,onExportDevice,onOpenEventContr
     <button type="button" className="account-local-recovery" disabled={busy} onClick={downloadDeviceBackup}><Download size={15}/> DOWNLOAD CURRENT DEVICE SAVE</button>
     <p className="account-footnote">Exports this device's current save in the Legacy &amp; Saves import format. It does not upload or change either save.</p>
     {backupNotice&&<p className="account-footnote" role="status">{backupNotice}</p>}
-    </section><section hidden={view!=='history'}><section className="cloud-history">
-      <div><h3>RECOVER AN EARLIER SAVE</h3><button disabled={busy} onClick={()=>action(cloud.refreshHistory)}><RefreshCw size={14}/> REFRESH</button></div>
-      <p>Up to ten earlier cloud recovery points are kept. Restoring one preserves the current cloud save as a newer point and verifies a separate copy of this device's campaign in Legacy &amp; Saves before changing the cloud. The device copy is not uploaded as part of the restore. Downloading a point leaves cloud and device progress unchanged.</p>
-      {cloud.history.length>0&&<label className="aw-revision">Cloud recovery revision<select aria-label="Cloud recovery revision" disabled={busy} value={String(history.revision)+":"+(history.archiveKind||"checkpoint")} onChange={e=>{const [revision,archiveKind]=e.target.value.split(":");setSelectedCopy({revision:Number(revision),archiveKind});}}>{cloud.history.map(h=><option key={String(h.revision)+":"+(h.archiveKind||"checkpoint")} value={String(h.revision)+":"+(h.archiveKind||"checkpoint")}>Revision {h.revision} · Stage {h.stage} · {h.archiveKind==="device"?"Kept from a device":"Cloud checkpoint"} · Format {h.version??"unverified"}</option>)}</select></label>}
-      {cloud.history.length===0?<small>No earlier cloud revisions have been recorded.</small>:(()=>{const h=history;const version=getSaveFormatVersion({version:h.version}),unsupported=version===null||version>SAVE_FORMAT_VERSION;return <div className="cloud-history-row" key={h.revision}>
-        <span><b>Revision {h.revision} · Stage {h.stage}</b><small>{h.archiveKind==="device"?"Kept from a device":"Cloud checkpoint"} · {money(h.bones)} Bones · Format {version===null?"unverified":"v"+version} · {new Date(h.savedAt).toLocaleString("en-AU")}</small></span>
-        <div className="cloud-history-actions"><button disabled={busy} aria-label={"Download revision "+h.revision} onClick={()=>downloadHistoryBackup(h.revision,h.archiveKind||"checkpoint")}><Download size={13}/> DOWNLOAD</button><button disabled={busy||unsupported} title={unsupported?"Update Primalbound to restore this save format":""} onClick={()=>action(()=>cloud.recoverRevision(h.revision,h.archiveKind||"checkpoint"))}>{unsupported?"UPDATE TO RESTORE":"RESTORE"}</button></div>
-      </div>;})()}
-    </section></section>
+    </section>
+    {historySection()}
     {cloud.sync==="error"&&<p className="account-footnote"><AlertTriangle size={15}/> Cloud saving was interrupted. Your browser copy is retained; download the last saved cloud copy here or export your device save from Legacy.</p>}
    </div>}
    {cloud.user&&<footer className="aw-footer"><EventAdminEntry accountId={cloud.user.id} onOpen={onOpenEventControls} disabled={busy}/><button disabled={busy} onClick={()=>action(cloud.logout)}><LogOut size={16}/> SIGN OUT</button></footer>}

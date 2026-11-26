@@ -23,7 +23,7 @@ When this device and the cloud save both differ, the panel shows both:
 - creatures and gear
 - the device name
 
-Last played for the cloud save is the last confirmed cloud write. Last played for this device is the last time this browser saved the campaign. Choose one:
+Last played for the cloud save is the last confirmed cloud write. Last played for this device is updated every time this browser saves the campaign. Choose one:
 
 | Choice | What you continue | What is kept in recovery history |
 |---|---|---|
@@ -31,9 +31,11 @@ Last played for the cloud save is the last confirmed cloud write. Last played fo
 | Keep cloud | This browser loads the cloud save | This browser's campaign |
 | Keep both | This browser stays on its own campaign and does not overwrite the cloud save | Both copies: the cloud snapshot and this device's campaign |
 
-Nothing is merged. Recorded discoveries, season claims and the save format still have to pass the existing checks before **Keep this device** can replace the cloud save. If those checks fail, neither save changes. **Keep cloud** and **Keep both** do not replace the live cloud save.
+Nothing is merged. Recorded discoveries, season claims and the save format still have to pass the existing checks before **Keep this device** can replace the cloud save. If those checks fail, neither save changes. **Keep cloud** and **Keep both** do not replace the live cloud save. Restoring a device copy from recovery history has to pass those same checks. Restoring an earlier cloud checkpoint can still return to that cloud save.
 
-The synced-devices list shows the name you chose, when it last synced, and whether that device is kept separately. It does not show tokens.
+After **Keep both**, recovery history stays available while this device is not connected. The archived copies can be reviewed and downloaded. Restoring one waits until this device is connected to the cloud save.
+
+The synced-devices list shows the name you chose, when it last synced, whether that device is kept separately, and which row is this browser. It does not show tokens or device ids.
 
 Primalbound World saves stay in that game. This account never reads or merges them.
 
@@ -64,7 +66,11 @@ An older client that sends the current revision can still upload that revision. 
 - Keep this device archives the cloud save, then writes this device if the existing anti-cheat and version checks pass.
 - Keep cloud leaves the cloud save in place and archives this device's campaign.
 - Keep both archives both copies and leaves the live cloud save unchanged. This device is marked kept separately and is not auto-uploaded.
-- Recovery history keeps the existing cap of ten revisions. A device copy shares the revision it was compared with, so it does not push the cloud checkpoint out by itself.
+- Recovery history keeps ten revisions, not ten rows. A device copy shares the revision it was compared with, and both copies at that revision stay in the list.
+- Restoring a device copy runs the version, difficulty, progression and exploration checks. `alwaysArchiveHistory` does not skip those checks for a device copy. A cloud checkpoint can still be restored on purpose.
+- This browser records a new last-played time whenever it saves the campaign.
+- Keep both leaves recovery history visible for review and download while the device is disconnected.
+- A cloud-save read sends this browser's device id in `x-primalbound-device` so the list can mark this device. The reply does not include device ids.
 - Device rows store a random local id and a 1–40 character label. The player view returns the label, the time and whether it is this device. It does not return the id.
 - At most eight device rows are kept per account.
 - World saves are not read, written or merged.

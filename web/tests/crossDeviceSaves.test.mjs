@@ -6,8 +6,15 @@ import {freshExploration} from '../src/explorationState.js';
 import {seasonTitleRecord} from '../src/seasonTitleState.js';
 import {denseGearBase,withGearCount,encodedGearBytes,GEAR_CLOUD_LIMIT,GEAR_HEADROOM_BYTES} from '../scripts/lib/dense-gear-capacity.mjs';
 import {CAMPAIGN_RACK_CAP} from '../src/facilityState.js';
-import {cloudSyncDecision,countCreatures,countGear,formatPlayedAest,publicDeviceList,saveConflictSummary,cleanDeviceLabel,WORLD_SAVE_NOTE} from '../src/saveConflictSummary.js';
+import {cloudSyncDecision,countCreatures,countGear,formatPlayedAest,publicDeviceList,saveConflictSummary,cleanDeviceLabel,WORLD_SAVE_NOTE,PLAYED_AT_KEY,readDevicePlayedAt,noteDevicePlayedAt,cloudReadHeaders,validDeviceId} from '../src/saveConflictSummary.js';
 import {newSave} from '../src/game.js';
+import {createDeviceSaveGuard} from '../src/deviceSaveGuard.js';
+import {saveLocalAccountCopy} from '../src/cloudRecovery.js';
+
+function memoryStorage(seed={}){
+ const map=new Map(Object.entries(seed));
+ return {getItem:key=>map.has(key)?map.get(key):null,setItem:(key,value)=>map.set(key,String(value)),removeItem:key=>map.delete(key)};
+}
 
 test('cross-device choices never merge and only continue a matching base revision',()=>{
  assert.equal(cloudSyncDecision({cloudExists:false,cloudRevision:0,baseRevision:null,sameSave:false}),'link');
@@ -51,4 +58,80 @@ test('cross-device metadata is outside the save, so the dense 947-item bag stays
  assert.equal(MAX_SAVE_BYTES,250000);
  assert.equal(measured.encoded.deviceLabel,undefined);
  assert.equal(measured.encoded.baseRevision,undefined);
+});
+
+test('saving the campaign replaces the last-played time instead of keeping the first visit',async()=>{
+ const storage=memoryStorage({[PLAYED_AT_KEY]:'2020-01-01T00:00:00.000Z'});
+ const save=newSave(1793133000000);
+ const guard=createDeviceSaveGuard(storage,'primalbound-independent-v2');
+ const before=Date.now();
+ assert.equal((await guard.write(save)).ok,true);
+ const played=readDevicePlayedAt(storage);
+ assert.notEqual(played,'2020-01-01T00:00:00.000Z');
+ assert.ok(Date.parse(played)>=before);
+ storage.setItem(PLAYED_AT_KEY,'2020-01-01T00:00:00.000Z');
+ assert.equal(saveLocalAccountCopy(storage,'account-1',save),true);
+ await import('../src/saveConflictSummary.js');
+ await Promise.resolve();
+ assert.notEqual(readDevicePlayedAt(storage),'2020-01-01T00:00:00.000Z');
+ assert.equal(noteDevicePlayedAt(storage,new Date('2026-11-26T01:00:00.000Z')),true);
+ assert.equal(readDevicePlayedAt(storage),'2026-11-26T01:00:00.000Z');
+ noteDevicePlayedAt(storage,new Date('2026-11-26T02:00:00.000Z'));
+ assert.equal(readDevicePlayedAt(storage),'2026-11-26T02:00:00.000Z');
+});
+
+test('a cloud save read names this device and the player view omits every device id',async()=>{
+ const storage=memoryStorage();
+ globalThis.localStorage=storage;
+ const calls=[];
+ const previous=globalThis.fetch;
+ globalThis.fetch=async(url,init)=>{
+  calls.push({url,init});
+  return {ok:true,status:200,json:async()=>{
+   const id=init.headers['x-primalbound-device'];
+   return {devices:publicDeviceList([
+    {device_id:id,label:'Field tent',last_revision:2,last_synced_at:'2026-11-26T10:04:00.000Z',sync_state:'synced'},
+    {device_id:'kitchen-tablet-0001',label:'Kitchen tablet',last_revision:2,last_synced_at:'2026-11-26T10:04:00.000Z',sync_state:'synced'}
+   ],id)};
+  }};
+ };
+ try{
+  const {request}=await import('../src/cloudAccounts.js');
+  const body=await request('/api/cloud-save');
+  assert.equal(calls[0].init.method,'GET');
+  const id=calls[0].init.headers['x-primalbound-device'];
+  assert.equal(validDeviceId(id),true);
+  assert.equal(cloudReadHeaders('/api/cloud-save','GET',storage)['x-primalbound-device'],id);
+  assert.deepEqual(cloudReadHeaders('/api/auth/me','GET',storage),{});
+  assert.equal(body.devices[0].thisDevice,true);
+  assert.equal(body.devices[1].thisDevice,false);
+  assert.equal(JSON.stringify(body.devices).includes(id),false);
+  assert.equal(JSON.stringify(body.devices).includes('kitchen-tablet-0001'),false);
+  await request('/api/auth/me');
+  assert.equal(calls[1].init.headers['x-primalbound-device'],undefined);
+ }finally{globalThis.fetch=previous;}
+});
+
+test('keep both still shows the archived copies for review and download while disconnected',async()=>{
+ const {build}=await import('esbuild');
+ const {createRequire}=await import('node:module');
+ const {fileURLToPath}=await import('node:url');
+ const React=(await import('react')).default;
+ const {renderToStaticMarkup}=await import('react-dom/server');
+ const storage=memoryStorage({[PLAYED_AT_KEY]:'2026-11-26T01:00:00.000Z'});
+ globalThis.localStorage=storage;
+ const built=await build({entryPoints:[fileURLToPath(new URL('../src/AccountPanel.jsx',import.meta.url))],bundle:true,platform:'node',format:'cjs',write:false,jsx:'automatic',external:['react','react/jsx-runtime'],loader:{'.css':'empty'}});
+ const module={exports:{}};
+ new Function('require','module','exports',built.outputFiles[0].text)(createRequire(import.meta.url),module,module.exports);
+ const save=newSave(1793133000000);
+ const cloud={availability:'available',open:true,user:{id:'account-1',username:'Dino'},connected:false,history:[{revision:3,archiveKind:'device',stage:12,bones:100,wins:0,version:37,savedAt:'2026-11-26T01:00:00.000Z'}],cloudRecord:null,decision:'link',devices:[],deviceLabel:'Field tent',error:'',temporary:false,localBackupWarning:'',deviceSaveConflict:false,deviceSaveWarning:'',recoveryWindowDays:null,choiceNotice:'',sync:'idle',lastSynced:null,setOpen(){},setError(){},setDeviceLabel(){},hasLocalAccountBackup(){return false;},refreshHistory(){},recoverRevision(){},downloadRevisionBackup(){},downloadCloudBackup(){},logout(){}};
+ const html=renderToStaticMarkup(React.createElement(module.exports.default,{cloud,save,onExportDevice(){return 'device.json';}}));
+ assert.match(html,/Recovery history/);
+ assert.match(html,/Kept from a device/);
+ assert.match(html,/Download revision 3/);
+ assert.match(html,/Last played[\s\S]*AEST/);
+ assert.equal(storage.getItem(PLAYED_AT_KEY),'2026-11-26T01:00:00.000Z');
+ assert.match(html,/disabled=""[^>]*>RESTORE|RESTORE/);
+ const restore=html.match(/<button[^>]*>RESTORE<\/button>/);
+ assert.match(restore[0],/disabled/);
 });

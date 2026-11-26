@@ -76,6 +76,22 @@ export function writeCloudBase(storage,id,revision){
  if(!storage||typeof id!=="string"||!Number.isSafeInteger(revision)||revision<0)return false;
  try{storage.setItem(cloudBaseKey(id),String(revision));return true;}catch{return false;}
 }
+export function readDevicePlayedAt(storage){
+ if(!storage)return null;
+ try{const value=storage.getItem(PLAYED_AT_KEY);return typeof value==="string"&&value?value:null;}catch{return null;}
+}
+/** Replace the stored time on every confirmed local save. A missing key is not a permanent first visit. */
+export function noteDevicePlayedAt(storage,when=new Date()){
+ if(!storage)return false;
+ const value=when instanceof Date?when.toISOString():typeof when==="string"?when:null;
+ if(!value||Number.isNaN(Date.parse(value)))return false;
+ try{storage.setItem(PLAYED_AT_KEY,value);return storage.getItem(PLAYED_AT_KEY)===value;}catch{return false;}
+}
+export function cloudReadHeaders(path,method,storage){
+ if(path!=="/api/cloud-save"||method!=="GET")return {};
+ const id=ensureDeviceId(storage);
+ return id?{"x-primalbound-device":id}:{};
+}
 export function publicDeviceList(rows,currentId=null){
  if(!Array.isArray(rows))return [];
  return rows.map(row=>{

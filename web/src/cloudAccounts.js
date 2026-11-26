@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from "react";
 import {gameApiPath} from "./gameLocation.js";
 import {restore} from "./game.js";
 import {cloudLoadNeedsConfirmation,rememberCloudAccount,saveLocalAccountCopy} from "./cloudRecovery.js";
-import {createDeviceSaveGuard} from "./deviceSaveGuard.js";
+import {createDeviceSaveGuard,loadConflictSummary} from "./deviceSaveGuard.js";
 import {SAVE_FORMAT_VERSION} from "./saveVersion.js";
 export const CLOUD_PREVIEW_URL="https://primalbound-cloud-preview.onrender.com";
 const DEVICE_LABEL_KEY="primalbound-device-label";
@@ -12,9 +12,10 @@ function cloudSyncDecision({baseRevision=null,cloudRevision=0,sameSave=false,clo
 export async function request(path,{method="GET",body}={}){
  const apiPath=gameApiPath(typeof window!=="undefined"?window.location.pathname:"/",path);
  const cloudWrite=(path==="/api/cloud-save"&&method==="PUT")||(path==="/api/cloud-save/resolve"&&method==="POST");
+ const headers=body===undefined?{}:{"Content-Type":"application/json"};
+ if(path==="/api/cloud-save"&&method==="GET")Object.assign(headers,(await loadConflictSummary()).cloudReadHeaders(path,method,browserStorage()));
  const response=await fetch(apiPath,{
-  method,credentials:"same-origin",cache:"no-store",
-  headers:body===undefined?{}:{"Content-Type":"application/json"},
+  method,credentials:"same-origin",cache:"no-store",headers,
   body:body===undefined?undefined:JSON.stringify(cloudWrite?{...body,data:encodeSave(body.data)}:body)
  });
  const json=await response.json().catch(()=>({error:"Invalid server response."}));
@@ -25,8 +26,8 @@ export async function request(path,{method="GET",body}={}){
  return json;
 }
 const ACCOUNT_BACKUP=id=>"primalbound-cloud-local-"+id;
-const LOCAL_ACCOUNT_BACKUP_WARNING="This browser could not confirm a separate local recovery copy. Cloud sync may still work; download the current device save here or from Legacy & Saves for another copy.";
-const DEVICE_SAVE_WARNING="This browser could not confirm saving your current device progress. Export a copy from Legacy & Saves before closing or reloading.";
+const LOCAL_ACCOUNT_BACKUP_WARNING="Local recovery copy was not confirmed.";
+const DEVICE_SAVE_WARNING="Device save was not confirmed.";
 function browserStorage(){try{return globalThis.localStorage}catch{return null}}
 export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=null){
  const latestSave=useRef(save);latestSave.current=save;
@@ -223,7 +224,7 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
   if(restorePhase.current==="restoring"||!connectedRef.current||!currentUser.current)return Promise.resolve(false);
   const task=import("./cloudSyncQueue.js").then(({flushCloudQueue})=>flushCloudQueue({
    queue,sending,connected:connectedRef,revision,lastPayload,currentUser,
-   request:async(entry,version)=>{const {ensureDeviceId}=await import("./saveConflictSummary.js");return request("/api/cloud-save",{method:"PUT",body:{revision:version,data:entry.data,deviceId:ensureDeviceId(browserStorage()),deviceLabel:activeLabel()}});},
+   request:async(entry,version)=>{const {ensureDeviceId}=await loadConflictSummary();return request("/api/cloud-save",{method:"PUT",body:{revision:version,data:entry.data,deviceId:ensureDeviceId(browserStorage()),deviceLabel:activeLabel()}});},
    setSync,setError,setLastSynced,setCloudRecord:holdCloudRecord,setOpen,setConnected,setUser,refreshRecord,
    onSynced:value=>rememberBase(currentUser.current?.id,value),onConflict:()=>setOpen(true)
   }));

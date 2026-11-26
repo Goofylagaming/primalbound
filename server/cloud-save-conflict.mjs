@@ -3,6 +3,7 @@ import {progressionTransitionProblem} from './progression-transition.mjs';
 import {difficultyTransitionProblem} from './difficulty-transition.mjs';
 import {validateCloudSave,validateCloudSaveVersionTransition,checkSaveRevision} from './account-core.mjs';
 import {cleanDeviceLabel,validDeviceId} from '../web/src/saveConflictSummary.js';
+import {trimCloudHistory} from './cloud-history.mjs';
 
 const STALE="The cloud save changed before this choice was saved. Compare the saves again. Nothing was overwritten.";
 
@@ -45,7 +46,7 @@ export async function resolveCloudConflict(pool,userId,body){
    const saved=await client.query("UPDATE pb_saves SET save_data=$3::jsonb,revision=revision+1,updated_at=now() WHERE user_id=$1 AND revision=$2 RETURNING revision,updated_at",[userId,current.revision,JSON.stringify(body.data)]);
    if(!saved.rowCount){await client.query("ROLLBACK");return {status:409,conflict:true,error:STALE};}
    await client.query("UPDATE pb_saves SET last_device_label=$2 WHERE user_id=$1",[userId,device.device.label]);
-   await client.query("DELETE FROM pb_save_history WHERE user_id=$1 AND revision NOT IN (SELECT revision FROM pb_save_history WHERE user_id=$1 ORDER BY revision DESC LIMIT 10)",[userId]);
+   await trimCloudHistory(client,userId);
    await recordCloudDevice(client,userId,device.device,saved.rows[0].revision,"synced");
    await client.query("COMMIT");
    return {status:200,choice,archived:"cloud",revision:saved.rows[0].revision,updatedAt:saved.rows[0].updated_at,data:body.data};
@@ -53,7 +54,7 @@ export async function resolveCloudConflict(pool,userId,body){
   await archive(client,userId,current.revision,body.data,"device",true);
   if(choice==="both")await archive(client,userId,current.revision,current.save_data,"checkpoint",false);
   else await client.query("UPDATE pb_saves SET last_device_label=$2 WHERE user_id=$1",[userId,device.device.label]);
-  await client.query("DELETE FROM pb_save_history WHERE user_id=$1 AND revision NOT IN (SELECT revision FROM pb_save_history WHERE user_id=$1 ORDER BY revision DESC LIMIT 10)",[userId]);
+  await trimCloudHistory(client,userId);
   await recordCloudDevice(client,userId,device.device,current.revision,choice==="both"?"separate":"synced");
   await client.query("COMMIT");
   return {status:200,choice,archived:choice==="both"?"both":"device",revision:current.revision,updatedAt:current.updated_at,data:current.save_data};

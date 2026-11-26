@@ -1,11 +1,10 @@
 {
-  "title": "Cross-device saves",
+  "title": "Verdant Expanse demo chapter",
   "notes": [
-    "When this device and your cloud save both change, you choose what to keep. They are not merged.",
-    "Keep this device, keep the cloud save, or keep both. The save you set aside stays in recovery history.",
-    "Link a guest campaign to your account and see which devices last synced, by the name you give them.",
-    "Primalbound World saves stay in that game. This account never reads or merges them.",
-    "A newer cloud save cannot be replaced by an older game, and recorded discoveries cannot be removed."
+    "A separate demo build plays the Verdant Expanse trail through the first guardian, an operation, the Armoury, Sanctuary and the Hatchery.",
+    "The demo stops after stage 10. The save is a normal save, and the full game continues from stage 11.",
+    "Guest play, sign-in and choosing which save to keep still work in the demo. The saves are not merged.",
+    "The ordinary game is unchanged when the demo build is not used."
   ],
-  "gameplay_manifest_sha256": "cbcd59d0170ffb3df2b0aafa918e6baf34cd736bab3f6340e980398f2a20a6ab"
+  "gameplay_manifest_sha256": "c8f3af9c49bab8f0b4602a8e43ca7d3426255a98c3b1d373699e7efb5051aafd"
 }

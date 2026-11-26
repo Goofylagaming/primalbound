@@ -6,7 +6,7 @@ Verified base: W60 `73db44a88f5473c5914a1ed305f383e982cdfdc9`. Its notes already
 
 ## Delivery position — 26 November 2026
 
-The numbered roadmap has **W84** merged, together with compact gear saves (PR #179) and campaign racks (PR #177). **W85** is the private season catch-up candidate. **W88** is a private draft for cross-device saves, stacked on that work. The earlier W81.1 community safety update remains included. The last production deployment recorded below is still the W82 release. This status note does not deploy W83, W84, W85, W88, compact gear or campaign racks, does not run the W88 database migration, and does not schedule Season Zero.
+The numbered roadmap has **W84** merged, together with compact gear saves (PR #179) and campaign racks (PR #177). **W85, W86, W87, W88 and W90** are private drafts. **W89** Steam integration is deferred by the owner, who has no resources for Steam, so store requirements, Steamworks and store pages are not part of the current work. The earlier W81.1 community safety update remains included. The last production deployment recorded below is still the W82 release. This status note does not deploy W83, W84, W85, W86, W87, W88, W90, compact gear or campaign racks, does not run the W88 database migration, does not publish a demo, and does not schedule Season Zero.
 
 | Milestones | Verified delivery | Remaining boundary |
 |---|---|---|
@@ -18,9 +18,13 @@ The numbered roadmap has **W84** merged, together with compact gear saves (PR #1
 | W82 | PR #169 merged and deployed to both Web/account-server services at `22fca6ae` on 18 November 2026. See [W82 guide and verification](W82-SEASON-CHALLENGES.md). | Candidate `7421c475` passed 1,762 Web tests, 226 server tests, 199 browser cases and 5 PostgreSQL tests. The live release has the identical source tree. No season dates were set. |
 | W83 | PR #175 merged on 20 November 2026 at `230212106371c9716d59b1d83df89b9ea797ebd0`. Authenticated Season Zero schedule controls. See [W83 guide](W83-LIVE-EVENT-CONTROLS.md). | Merging the controls does not schedule or launch a season. |
 | W84 | PR #176 merged on 21 November 2026 at `710d291ea4fac1b83b0bdcf5284702f56dba73e1`. Deterministic titles for the three existing Season Zero milestones. See [W84 guide](W84-SEASON-TITLES.md). | Merging titles does not schedule a season, add borders or artwork, or change combat power. |
-| W85 | Current private candidate: transparent season catch-up. See [W85 guide](W85-SEASON-CATCH-UP.md). | Draft only. No season dates, paid pass or public launch. |
-| W88 | Private draft: explicit cross-device save choices and account linking. See [W88 guide](W88-CROSS-DEVICE-SAVES.md). | Draft only. No production migration, deployment, or automatic merge with World saves. |
-| W86–W87, W89–W100 | Desktop/Steam access, demo work, endgame, then performance, onboarding, persistence and conditional 1.0 readiness. | Planned, not implemented or scheduled by this status update. |
+| W85 | Private draft: transparent season catch-up (PR #181). See [W85 guide](W85-SEASON-CATCH-UP.md). | Draft only. No season dates, paid pass or public launch. |
+| W86 | Private draft: desktop shell (PR #180). Not merged into the W90 demo branch. | Draft only. A later build can point that shell at the web demo. |
+| W87 | Private draft: controller access (PR #183). Not merged into the W90 demo branch. | Draft only. Controller focus would apply to the same web screens. |
+| W88 | Private draft: explicit cross-device save choices and account linking (PR #184). See [W88 guide](W88-CROSS-DEVICE-SAVES.md). | Draft only. No production migration, deployment, or automatic merge with World saves. |
+| W89 | Deferred by the owner. Steam store requirements, Steamworks and store pages are not in progress. | No Steam work is scheduled by this note. |
+| W90 | Private draft: Verdant Expanse demo candidate, independent of W86 and W87. See [W90 guide](W90-DEMO-CANDIDATE.md). | Draft only. No store page and no production deploy. |
+| W91–W100 | Endgame, then performance, onboarding, persistence and conditional 1.0 readiness. | Planned, not implemented or scheduled by this status update. |
 
 The approved **Stone & Wild** design is live through PRs #171 and #172 at `bf4603ded2eb09a3733cdaf84dd1f0ebfd3cfc7e`. The first pass covers the shared theme/navigation, Sanctuary gallery and individual dossiers, DNA Lab, seven approved portraits and selected encounter artwork. The W82.2 batch continues with Operations, Armoury, Journey milestones/settings and Sanctuary habitats; see [fieldwork UI scope and gates](STONE-WILD-FIELDWORK-UI.md). These interface passes do not advance the numbered seasonal roadmap or launch a season. Further activity layouts and artwork remain ongoing.
 
@@ -56,8 +60,8 @@ The approved **Stone & Wild** design is live through PRs #171 and #172 at `bf460
 | W86 | Desktop / Steam shell | Audit the existing unified launcher; reuse it where suitable, preserve browser access. |
 | W87 | Controller access | Keyboard/controller paths, readable focus and supported screen sizes. |
 | W88 | Cross-device saves | Explicit conflict handling and account linking; no automatic merge with World saves. Private draft in [W88 guide](W88-CROSS-DEVICE-SAVES.md). |
-| W89 | Steam integration | Platform capability audit, achievements/identity plan and tested adapter isolation. |
-| W90 | Demo candidate | A complete representative loop; offline/account behaviour and store requirements verified. |
+| W89 | Steam integration | Deferred by the owner. Platform capability audit, achievements and adapter isolation remain unscheduled. Store requirements, Steamworks and store pages are not in the current drafts. |
+| W90 | Demo candidate | Private draft: one Verdant Expanse trail through stage 10, with guest play, sign-in and the existing save choice. Store requirements stay deferred with W89. See [W90 guide](W90-DEMO-CANDIDATE.md). |
 | W91 | Endgame regions | Distinct encounter decisions rather than stat inflation alone. |
 | W92 | Ancient Rift II | Extend W60 routes/signatures; verify depth scaling and bank/claim safety. |
 | W93 | Endless trials | Seeded challenge rules, bounded numerical scaling and trustworthy score validation. |

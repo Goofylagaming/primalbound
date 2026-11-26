@@ -8,7 +8,8 @@ import {initializeEventAdministration,EventAdminStore} from './event-admin-store
 import {EventAdminService} from './event-admin-service.mjs';
 import {eventAdminRoutes} from './event-admin-routes.mjs';
 import {resolveEventAdministrators} from './event-admin-permissions.mjs';
-import {persistCloudSave as storeCloudSave} from "./cloud-save-store.mjs";
+import {persistCloudSave as storeCloudSave,restoreArchivedCloudSave} from "./cloud-save-store.mjs";
+import {listCloudHistory} from "./cloud-history.mjs";
 import {readOptionalDevice,resolveCloudConflict,noteMatchingDevice} from "./cloud-save-conflict.mjs";
 import {publicDeviceList,validDeviceId} from "../web/src/saveConflictSummary.js";
 import http from "node:http";
@@ -270,7 +271,7 @@ async function handleApi(req,res,pathname){
  if(pathname==="/api/cloud-save/history"&&req.method==="GET"){
   const user=await getAuthenticated(req);
   if(!user)return fail(res,401,"Sign in before viewing cloud save history.");
-  const rows=await pool.query("SELECT revision,saved_at,save_data->>'stage' AS stage,save_data->>'bones' AS bones,save_data->>'wins' AS wins,save_data->>'version' AS version,archive_kind FROM pb_save_history WHERE user_id=$1 ORDER BY revision DESC, archive_kind DESC LIMIT 10",[user.id]);
+  const rows=await listCloudHistory(pool,user.id);
    return json(res,200,{history:rows.rows.map(r=>{
     const version=r.version===null?0:/^\d+$/.test(r.version)&&Number.isSafeInteger(Number(r.version))?Number(r.version):null;
     return {revision:r.revision,savedAt:r.saved_at,stage:Number(r.stage)||1,bones:Number(r.bones)||0,wins:Number(r.wins)||0,version,archiveKind:r.archive_kind==="device"?"device":"checkpoint"};
@@ -301,7 +302,8 @@ async function handleApi(req,res,pathname){
   const saved=found.rows[0].save_data;
   const problem=validateCloudSave(saved,body.clientSaveVersion);
   if(problem)return fail(res,409,problem);
-  const restored=await persistCloudSave(user.id,body.revision,saved,{alwaysArchiveHistory:true});
+  const restored=await restoreArchivedCloudSave(pool,user.id,body.revision,saved,archiveKind);
+  if(restored?.blocked)return json(res,409,{error:restored.message,blocked:true});
   if(!restored)return fail(res,409,"Cloud progress changed on another device. Reload before recovering.");
   return json(res,200,{data:saved,revision:restored.revision,updatedAt:restored.updated_at});
  }

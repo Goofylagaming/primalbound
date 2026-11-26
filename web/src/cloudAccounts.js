@@ -3,26 +3,31 @@ import {useEffect,useRef,useState} from "react";
 import {gameApiPath} from "./gameLocation.js";
 import {restore} from "./game.js";
 import {cloudLoadNeedsConfirmation,rememberCloudAccount,saveLocalAccountCopy} from "./cloudRecovery.js";
-import {createDeviceSaveGuard} from "./deviceSaveGuard.js";
+import {createDeviceSaveGuard,loadConflictSummary} from "./deviceSaveGuard.js";
 import {SAVE_FORMAT_VERSION} from "./saveVersion.js";
 export const CLOUD_PREVIEW_URL="https://primalbound-cloud-preview.onrender.com";
+const DEVICE_LABEL_KEY="primalbound-device-label";
+function cleanDeviceLabel(value){if(typeof value!=="string")return null;const label=value.replace(/\s+/g," ").trim();return label&&label.length<=40&&!/[\u0000-\u001f<>]/.test(label)?label:null;}
+function cloudSyncDecision({baseRevision=null,cloudRevision=0,sameSave=false,cloudExists=false}={}){if(!cloudExists||cloudRevision===0)return "link";if(sameSave)return "adopt";if(baseRevision===cloudRevision)return "continue";return "choose";}
 export async function request(path,{method="GET",body}={}){
  const apiPath=gameApiPath(typeof window!=="undefined"?window.location.pathname:"/",path);
+ const cloudWrite=(path==="/api/cloud-save"&&method==="PUT")||(path==="/api/cloud-save/resolve"&&method==="POST");
+ const headers=body===undefined?{}:{"Content-Type":"application/json"};
+ if(path==="/api/cloud-save"&&method==="GET")Object.assign(headers,(await loadConflictSummary()).cloudReadHeaders(path,method,browserStorage()));
  const response=await fetch(apiPath,{
-  method,credentials:"same-origin",cache:"no-store",
-  headers:body===undefined?{}:{"Content-Type":"application/json"},
-  body:body===undefined?undefined:JSON.stringify(path==="/api/cloud-save"&&method==="PUT"?{...body,data:encodeSave(body.data)}:body)
+  method,credentials:"same-origin",cache:"no-store",headers,
+  body:body===undefined?undefined:JSON.stringify(cloudWrite?{...body,data:encodeSave(body.data)}:body)
  });
  const json=await response.json().catch(()=>({error:"Invalid server response."}));
  if(!response.ok){
   const err=new Error(json.error||"Request failed ("+response.status+").");
-  err.status=response.status;throw err;
+  err.status=response.status;err.conflict=json.conflict===true;err.blocked=json.blocked===true;throw err;
  }
  return json;
 }
 const ACCOUNT_BACKUP=id=>"primalbound-cloud-local-"+id;
-const LOCAL_ACCOUNT_BACKUP_WARNING="This browser could not confirm a separate local recovery copy. Cloud sync may still work; download the current device save here or from Legacy & Saves for another copy.";
-const DEVICE_SAVE_WARNING="This browser could not confirm saving your current device progress. Export a copy from Legacy & Saves before closing or reloading.";
+const LOCAL_ACCOUNT_BACKUP_WARNING="Recovery copy was not confirmed.";
+const DEVICE_SAVE_WARNING="Device save was not confirmed.";
 function browserStorage(){try{return globalThis.localStorage}catch{return null}}
 export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=null){
  const latestSave=useRef(save);latestSave.current=save;
@@ -42,7 +47,10 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
  const [deviceSaveConflict,setDeviceSaveConflict]=useState(false);
  const [offlineAccountCopy,setOfflineAccountCopy]=useState(null);
  const [offlineCopyRestored,setOfflineCopyRestored]=useState(false);
- const revision=useRef(0);
+ const [baseRevision,setBaseRevision]=useState(null);
+ const [deviceLabel,setDeviceLabelState]=useState(()=>cleanDeviceLabel(browserStorage()?.getItem(DEVICE_LABEL_KEY))||"This browser");
+ const [choiceNotice,setChoiceNotice]=useState("");
+ const revision=useRef(null);
  const lastPayload=useRef("");
  const queue=useRef(null);
  const sending=useRef(false);
@@ -75,14 +83,25 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
   const {downloadCloudSave}=await import("./cloudRevisionDownload.js");
   return downloadCloudSave({user,request,onUnauthorized:()=>{connectedRef.current=false;setConnected(false);setUser(null);currentUser.current=null;setCloudRecord(null);},setError});
  }
- async function downloadRevisionBackup(backupRevision){
+ async function downloadRevisionBackup(backupRevision,archiveKind="checkpoint"){
   const {downloadCloudRevision}=await import("./cloudRevisionDownload.js");
-  return downloadCloudRevision(backupRevision,{user,connected,request,onUnauthorized:()=>{connectedRef.current=false;setConnected(false);setUser(null);currentUser.current=null;setCloudRecord(null);},setError});
+  return downloadCloudRevision(backupRevision,{user,connected,archiveKind,request,onUnauthorized:()=>{connectedRef.current=false;setConnected(false);setUser(null);currentUser.current=null;setCloudRecord(null);},setError});
  }
+ function rememberBase(id,value){
+  revision.current=value;setBaseRevision(value);
+  if(id&&Number.isSafeInteger(value))try{browserStorage()?.setItem("primalbound-cloud-base-"+id,String(value));}catch{}
+ }
+ function holdCloudRecord(record){setCloudRecord(current=>{const previous=current||{};return {...previous,...record,devices:record.devices??previous.devices??[],deviceLabel:"deviceLabel"in record?record.deviceLabel??null:previous.deviceLabel??null};});}
+ function activeLabel(){return cleanDeviceLabel(deviceLabel)||"This browser";}
+ function changeDeviceLabel(value){
+  setDeviceLabelState(value);
+  const clean=cleanDeviceLabel(value);
+  if(clean)try{browserStorage()?.setItem(DEVICE_LABEL_KEY,clean);}catch{}
+ }
+ function syncChoice(record=cloudRecord,candidate=save){const cloudExists=Boolean(record?.data);return cloudSyncDecision({baseRevision:revision.current,cloudRevision:record?.revision||0,sameSave:cloudExists&&!cloudLoadNeedsConfirmation(candidate,record.data),cloudExists});}
  async function refreshRecord(){
   const result=await request("/api/cloud-save");
-  revision.current=result.revision;
-  setCloudRecord(result);
+  holdCloudRecord(result);
   return result;
  }
  useEffect(()=>{
@@ -101,8 +120,11 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
     if(!me.user){const copy=await readOfflineCopy();if(!cancelled)setOfflineAccountCopy(copy);return;}
     rememberCloudAccount(browserStorage(),me.user.id);
     setUser(me.user);currentUser.current=me.user;
+    const stored=Number(browserStorage()?.getItem("primalbound-cloud-base-"+me.user.id));
+    const base=Number.isSafeInteger(stored)&&stored>=0?stored:null;
+    revision.current=base;setBaseRevision(base);
     await refreshRecord();
-    if(!cancelled)setOpen(true);
+    if(!cancelled){await refreshHistory().catch(()=>setHistory([]));setOpen(true);}
    }catch{
     if(!cancelled){setAvailability("external");const copy=await readOfflineCopy();if(!cancelled)setOfflineAccountCopy(copy);}
    }
@@ -172,7 +194,9 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
    rememberCloudAccount(browserStorage(),result.user.id);
    setUser(result.user);currentUser.current=result.user;
    setConnected(false);connectedRef.current=false;
-   queue.current=null;revision.current=0;lastPayload.current="";
+   const storedBase=Number(browserStorage()?.getItem("primalbound-cloud-base-"+result.user.id));
+   const base=Number.isSafeInteger(storedBase)&&storedBase>=0?storedBase:null;
+   queue.current=null;revision.current=base;setBaseRevision(base);lastPayload.current="";setChoiceNotice("");
    const remote=await refreshRecord();
    setCloudRecord(remote);setOpen(true);setSync("idle");
    await refreshHistory().catch(()=>setHistory([]));
@@ -180,52 +204,29 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
   }catch(err){setError(err.message);return false;}
   finally{loading.current=false;}
  }
+ function conflictContext(){
+  return {user,cloudRecord,save,recovery:deviceSaveRecovery,restorePhase,revision,lastPayload,queue,connectedRef,campaignOwner,saveGuard,storage:browserStorage,label:activeLabel,latestSave:()=>latestSave.current,syncChoice,rememberBase,holdCloudRecord,refreshRecord,refreshHistory,storeLocalAccountCopy,request,setConnected,setSync,setChoiceNotice,setError,setOpen,setSave,setLastSynced,needsConfirmation:cloudLoadNeedsConfirmation,localBackupWarning:LOCAL_ACCOUNT_BACKUP_WARNING};
+ }
  async function loadRemote(){
-  if(restorePhase.current!=="idle")return false;
-  if(deviceSaveRecovery){setError("Download the unreadable device save and continue before switching to cloud progress.");return false;}
-  if(!cloudRecord?.data){setError("No cloud save exists yet. Upload this device's save instead.");return false;}
-  let loaded;
-  try{
-   const {inspectSaveImport}=await import("./saveTransfer.js");
-   loaded=inspectSaveImport(cloudRecord.data).restored;
-  }catch(err){setError(err.message);return false;}
-  if(cloudLoadNeedsConfirmation(save,cloudRecord.data)&&!window.confirm("Load the cloud save on this device? Your current device save will stay saved separately in this browser. The saves will not be merged, and this choice will not upload or change the cloud save. You can return to the device save by signing out. Continue?"))return false;
-  try{const {keepCampaignBeforeCloudSwitch}=await import("./accountCampaignRecovery.js");await keepCampaignBeforeCloudSwitch(browserStorage(),campaignOwner.current,latestSave.current,saveGuard,user.id);}
-  catch(err){setError(err.message||"The current device save could not be kept before switching.");return false;}
-  const payload=JSON.stringify(loaded);
-  revision.current=cloudRecord.revision;
-  lastPayload.current=payload;
-  queue.current=null;connectedRef.current=true;campaignOwner.current=user.id;
-  setSave(loaded);setConnected(true);setSync("saved");
-  setLastSynced(cloudRecord.updatedAt||null);setOpen(false);setError("");
-  return true;
+  const {loadCloudOnDevice}=await import("./cloudConflictClient.js");
+  return loadCloudOnDevice(conflictContext());
  }
  async function uploadDevice(){
-  if(restorePhase.current!=="idle")return false;
-  if(deviceSaveRecovery){setError("Download the unreadable device save and continue before uploading this campaign.");return false;}
-  if(!user)return false;
-  if(cloudRecord?.data&&!window.confirm("Replace this account's existing cloud progress with the current device's save? Export a backup first if unsure."))return false;
-  setError("");setSync("saving");
-  try{
-   if(campaignOwner.current&&!storeLocalAccountCopy())throw new Error(LOCAL_ACCOUNT_BACKUP_WARNING);
-   const payload=JSON.stringify(save);
-   const result=await request("/api/cloud-save",{method:"PUT",body:{revision:cloudRecord?.revision||0,data:save}});
-   revision.current=result.revision;
-   lastPayload.current=payload;
-   queue.current=null;connectedRef.current=true;campaignOwner.current=user.id;
-   setConnected(true);setCloudRecord({data:save,revision:result.revision,updatedAt:result.updatedAt});
-   setSync("saved");setLastSynced(result.updatedAt||null);setOpen(false);
-   await refreshHistory().catch(()=>{});
-   return true;
-  }catch(err){setSync("error");setError(err.message);if(err.status===409)await refreshRecord().catch(()=>{});return false;}
+  const {uploadCurrentDevice}=await import("./cloudConflictClient.js");
+  return uploadCurrentDevice(conflictContext());
+ }
+ async function resolveChoice(choice){
+  const {applyConflictChoice}=await import("./cloudConflictClient.js");
+  return applyConflictChoice(choice,conflictContext());
  }
  function flush(){
   if(flushTask.current)return flushTask.current;
   if(restorePhase.current==="restoring"||!connectedRef.current||!currentUser.current)return Promise.resolve(false);
   const task=import("./cloudSyncQueue.js").then(({flushCloudQueue})=>flushCloudQueue({
    queue,sending,connected:connectedRef,revision,lastPayload,currentUser,
-   request:(entry,version)=>request("/api/cloud-save",{method:"PUT",body:{revision:version,data:entry.data}}),
-   setSync,setError,setLastSynced,setCloudRecord,setOpen,setConnected,setUser,refreshRecord
+   request:async(entry,version)=>{const {ensureDeviceId}=await loadConflictSummary();return request("/api/cloud-save",{method:"PUT",body:{revision:version,data:entry.data,deviceId:ensureDeviceId(browserStorage()),deviceLabel:activeLabel()}});},
+   setSync,setError,setLastSynced,setCloudRecord:holdCloudRecord,setOpen,setConnected,setUser,refreshRecord,
+   onSynced:value=>rememberBase(currentUser.current?.id,value),onConflict:()=>setOpen(true)
   }));
   const pending=task.finally(()=>{flushTask.current=null;});
   flushTask.current=pending;
@@ -235,9 +236,9 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
   const timer=setInterval(()=>{if(queue.current&&connectedRef.current&&restorePhase.current==="idle")void flush()},15000);
   return ()=>clearInterval(timer);
  },[]);
- async function recoverRevision(restoreRevision){
+ async function recoverRevision(restoreRevision,archiveKind="checkpoint"){
   if(!user||!connected||restorePhase.current!=="idle")return false;
-  const found=history.find(h=>h.revision===restoreRevision);
+  const found=history.find(h=>h.revision===restoreRevision&&(h.archiveKind||"checkpoint")===archiveKind);
   if(!found){setError("That cloud backup is no longer available.");return false;}
   if(!window.confirm("Restore this revision? Device campaign is copied first; cloud history stays intact."))return false;
   setError("");setSync("saving");restorePhase.current="preparing";
@@ -248,27 +249,27 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
      clearAutosave:()=>{if(autosaveTimer.current){clearTimeout(autosaveTimer.current);autosaveTimer.current=null;}},
      getLatestSave:()=>latestSave.current,lastPayload,queue,flush,
      storage:browserStorage(),userId:user.id,
-     restoreCloud:()=>request("/api/cloud-save/restore",{method:"POST",body:{revision:revision.current,restoreRevision,clientSaveVersion:SAVE_FORMAT_VERSION}})
+     restoreCloud:()=>request("/api/cloud-save/restore",{method:"POST",body:{revision:revision.current,restoreRevision,archiveKind,clientSaveVersion:SAVE_FORMAT_VERSION}})
    });
    if(!outcome.ok){
-     if(outcome.value){const current=outcome.value;revision.current=current.revision;setCloudRecord({data:current.data,revision:current.revision,updatedAt:current.updatedAt});setLastSynced(current.updatedAt);await refreshHistory().catch(()=>{});}
+     if(outcome.value){const current=outcome.value;rememberBase(user.id,current.revision);holdCloudRecord({data:current.data,revision:current.revision,updatedAt:current.updatedAt});setLastSynced(current.updatedAt);await refreshHistory().catch(()=>{});}
     if(outcome.message){setError(outcome.message);setSync("error");}
     return false;
    }
    const result=outcome.value;
    const restored=restore(result.data);
    lastPayload.current=JSON.stringify(restored);
-   revision.current=result.revision;
+   rememberBase(user.id,result.revision);
    queue.current=null;
    setSave(restored);
-   setCloudRecord({data:restored,revision:result.revision,updatedAt:result.updatedAt});
+   holdCloudRecord({data:restored,revision:result.revision,updatedAt:result.updatedAt});
    setLastSynced(result.updatedAt);setSync("saved");setOpen(false);
    await refreshHistory().catch(()=>{});
    return true;
   }catch(err){
    restorePhase.current="idle";
    setError(err.message);setSync("error");
-   if(err.status===409){connectedRef.current=false;setConnected(false);await refreshRecord().catch(()=>{});}
+   if(err.conflict&&!err.blocked){connectedRef.current=false;setConnected(false);await refreshRecord().catch(()=>{});}
    return false;
   }
  }
@@ -307,6 +308,8 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
   await restorePreviousCampaign(browserStorage(),guestSaveKey,campaignOwner.current,latestSave.current,saveGuard,expectedBackupRaw);
   campaignOwner.current=null;setDeviceSaveConflict(false);return true;
  }
+ const decision=user?syncChoice():null;
  return {availability,temporary,recoveryWindowDays,user,open,setOpen,cloudRecord,connected,sync,error,setError,lastSynced,history,localBackupWarning,deviceSaveWarning,deviceSaveConflict,offlineAccountCopy,offlineCopyRestored,
-  submit,loadRemote,loadDeviceBackup,hasLocalAccountBackup,restoreOfflineAccountCopy,uploadDevice,syncNow,logout,refreshHistory,recoverRevision,downloadCloudBackup,downloadRevisionBackup,commitDeviceSaveImport,restorePreviousDeviceSave};
+  decision,deviceLabel,setDeviceLabel:changeDeviceLabel,choiceNotice,devices:cloudRecord?.devices||[],
+  submit,loadRemote,loadDeviceBackup,hasLocalAccountBackup,restoreOfflineAccountCopy,uploadDevice,resolveChoice,syncNow,logout,refreshHistory,recoverRevision,downloadCloudBackup,downloadRevisionBackup,commitDeviceSaveImport,restorePreviousDeviceSave};
 }

@@ -61,7 +61,7 @@ export async function signOutAccountCampaign(context){
   catch(err){setUser(null);currentUser.current=null;connectedRef.current=false;setConnected(false);queue.current=null;setSync('error');setError(err.message);setOpen(true);return;}
   campaignOwner.current=null;setUser(null);currentUser.current=null;connectedRef.current=false;
   setLocalBackupWarning("");setDeviceSaveWarning("");
-  setConnected(false);setCloudRecord(null);setHistory([]);revision.current=0;
+  setConnected(false);setCloudRecord(null);setHistory([]);revision.current=null;
   queue.current=null;lastPayload.current="";
   setDeviceSaveConflict(false);
   setSave(device.save);setSync("idle");setOpen(false);

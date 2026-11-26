@@ -6,7 +6,7 @@ Verified base: W60 `73db44a88f5473c5914a1ed305f383e982cdfdc9`. Its notes already
 
 ## Delivery position — 27 November 2026
 
-The numbered roadmap has **W84** and **W86** merged, together with compact gear saves (PR #179) and campaign racks (PR #177). **W85** is ready for review and is not merged. The earlier W81.1 community safety update remains included. The last production deployment recorded below is still the W82 release. This status note does not deploy W83, W84, W85, W86, compact gear or campaign racks, and it does not schedule Season Zero.
+The numbered roadmap has **W84** and **W86** merged, together with compact gear saves (PR #179) and campaign racks (PR #177). **W85** is ready for review and is not merged. **W88** is a private draft for cross-device saves, stacked on that work. The earlier W81.1 community safety update remains included. The last production deployment recorded below is still the W82 release. This status note does not deploy W83, W84, W85, W86, W88, compact gear or campaign racks, does not run the W88 database migration, and does not schedule Season Zero.
 
 | Milestones | Verified delivery | Remaining boundary |
 |---|---|---|
@@ -20,7 +20,8 @@ The numbered roadmap has **W84** and **W86** merged, together with compact gear 
 | W84 | PR #176 merged on 21 November 2026 at `710d291ea4fac1b83b0bdcf5284702f56dba73e1`. Deterministic titles for the three existing Season Zero milestones. See [W84 guide](W84-SEASON-TITLES.md). | Merging titles does not schedule a season, add borders or artwork, or change combat power. |
 | W85 | Ready for review: transparent season catch-up. See [W85 guide](W85-SEASON-CATCH-UP.md). | Not merged. No season dates, paid pass or public launch. |
 | W86 | PR #180 merged on 27 November 2026 at `89e3f9705ca8c32f0df2d2d03c14d1b5642a594c`. Desktop shell plan for the existing Web build. See [W86 desktop shell](W86-DESKTOP-SHELL.md). | Merging the plan does not deploy a launcher or change the live World updater. The shell follows save format 37 and does not bump it. |
-| W87–W100 | Controller access, cross-device saves, Steam, a demo, endgame, then performance, onboarding, persistence and conditional 1.0 readiness. | Planned, not implemented or scheduled by this status update. |
+| W88 | Private draft: explicit cross-device save choices and account linking. See [W88 guide](W88-CROSS-DEVICE-SAVES.md). | Draft only. No production migration, deployment, or automatic merge with World saves. |
+| W87, W89–W100 | Controller access, Steam, a demo, endgame, then performance, onboarding, persistence and conditional 1.0 readiness. | Planned, not implemented or scheduled by this status update. |
 
 The approved **Stone & Wild** design is live through PRs #171 and #172 at `bf4603ded2eb09a3733cdaf84dd1f0ebfd3cfc7e`. The first pass covers the shared theme/navigation, Sanctuary gallery and individual dossiers, DNA Lab, seven approved portraits and selected encounter artwork. The W82.2 batch continues with Operations, Armoury, Journey milestones/settings and Sanctuary habitats; see [fieldwork UI scope and gates](STONE-WILD-FIELDWORK-UI.md). These interface passes do not advance the numbered seasonal roadmap or launch a season. Further activity layouts and artwork remain ongoing.
 
@@ -55,7 +56,7 @@ The approved **Stone & Wild** design is live through PRs #171 and #172 at `bf460
 | W85 | Season catch-up | Transparent caps and catch-up without pressure to log in daily. |
 | W86 | Desktop / Steam shell | Audit the existing unified launcher; reuse it where suitable, preserve browser access. See [W86 desktop shell](W86-DESKTOP-SHELL.md). |
 | W87 | Controller access | Keyboard/controller paths, readable focus and supported screen sizes. |
-| W88 | Cross-device saves | Explicit conflict handling and account linking; no automatic merge with World saves. |
+| W88 | Cross-device saves | Explicit conflict handling and account linking; no automatic merge with World saves. Private draft in [W88 guide](W88-CROSS-DEVICE-SAVES.md). |
 | W89 | Steam integration | Platform capability audit, achievements/identity plan and tested adapter isolation. |
 | W90 | Demo candidate | A complete representative loop; offline/account behaviour and store requirements verified. |
 | W91 | Endgame regions | Distinct encounter decisions rather than stat inflation alone. |

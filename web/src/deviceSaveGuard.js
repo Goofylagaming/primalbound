@@ -1,6 +1,8 @@
 import {serializeSave} from "./saveEncoding.js";
 import {archivePreviousFormat} from "./saveFormatArchive.js";
 export function deviceSaveLockName(saveKey){return "primalbound-device-save:"+saveKey;}
+export function loadConflictSummary(){return import("./saveConflictSummary.js");}
+export function rememberDevicePlayed(storage){return loadConflictSummary().then(m=>m.noteDevicePlayedAt(storage));}
 
 function browserLocks(){return globalThis.window?.navigator?.locks;}
 
@@ -65,7 +67,7 @@ export function createDeviceSaveGuard(storage,saveKey,onConflict=()=>{},locks=br
     return {ok:true,conflict:false};
    }catch{return {ok:false,conflict:false};}
   };
-  try{return await withDeviceSaveLock(saveKey,persist,locks);}catch{return {ok:false,conflict:false};}
+  try{const result=await withDeviceSaveLock(saveKey,persist,locks);if(result?.ok)await rememberDevicePlayed(storage);return result;}catch{return {ok:false,conflict:false};}
  }
  return {check,handleStorageEvent,acceptRaw,acceptSave,write,isConflicted:()=>conflicted,expectedRaw:()=>expectedRaw};
 }

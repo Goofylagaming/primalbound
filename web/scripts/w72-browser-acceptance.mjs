@@ -6,13 +6,14 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {pathToFileURL} from 'node:url';
 import {operationReview,dispatchOperation,startOperationNode,resolveOperationNode} from '../src/expeditionOperations.js';
 import {newSave,biomes,encounters} from '../src/game.js';
+import {readStoredSave} from './lib/storedSave.mjs';
 import {compareExpeditionRoutes} from '../src/expeditionRouteChoices.js';
 const {chromium,webkit}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const origin='http://127.0.0.1:4182',key='primalbound-independent-v2',out=new URL('../../evidence/',import.meta.url);
 fs.mkdirSync(out,{recursive:true});
 const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4182','--strictPort'],{stdio:['ignore','pipe','pipe']});
 let log='';server.stdout.on('data',b=>log+=b);server.stderr.on('data',b=>log+=b);const results=[];
-const read=page=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+const read=page=>readStoredSave(page,key);
 const protectedFields=s=>Object.fromEntries(['stage','wins','bones','essence','shards','inventory','dinos','active','formation','hatchery','progressionPerks','operations'].map(k=>[k,s[k]]));
 const seed=()=>{const s=newSave(Date.now());s.stage=51;s.idle.herbs=10;s.idle.stones=10;return s;};
 async function operations(page){const menu=page.getByRole('button',{name:'Open navigation',exact:true});if(await menu.isVisible())await menu.click();await page.getByRole('button',{name:'Expedition Operations',exact:true}).click();await page.getByRole('heading',{name:'Plan your expedition',exact:true}).waitFor();}

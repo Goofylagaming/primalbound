@@ -11,16 +11,17 @@ const origin='http://127.0.0.1:4181',key='primalbound-independent-v2',out=new UR
 fs.mkdirSync(out,{recursive:true});
 const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4181','--strictPort'],{stdio:['ignore','pipe','pipe']});
 let log='';server.stdout.on('data',b=>log+=b);server.stderr.on('data',b=>log+=b);const results=[];
+const FROZEN=Date.parse('2026-06-07T12:00:00.000Z');
 const read=page=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
 const protectedFields=s=>Object.fromEntries(['stage','wins','bones','essence','shards','inventory','dinos','active','formation','hatchery','progressionPerks','operations'].map(k=>[k,s[k]]));
-const seed=()=>{const s=newSave(Date.now());s.stage=51;s.idle.herbs=10;s.idle.stones=10;return s;};
+const seed=()=>{const s=newSave(FROZEN);s.stage=51;s.idle.herbs=10;s.idle.stones=10;return s;};
+const recovery=async(page,supply)=>{const current=await read(page);return {save:current,row:compareExpeditionRoutes(current,{biomeId:biomes[0].id,crew:current.formation,supply},FROZEN).find(r=>r.id==='recovery-trail')};};
 async function operations(page){const menu=page.getByRole('button',{name:'Open navigation',exact:true});await menu.click();await page.getByRole('button',{name:'Expedition Operations',exact:true}).click();await page.getByRole('heading',{name:'Plan your expedition',exact:true}).waitFor();}
 async function comparison(page){await page.getByRole('button',{name:'Compare generated routes',exact:true}).click();return page.getByRole('region',{name:'Expedition route comparison',exact:true});}
 async function check(browser,label,viewport,name,s,run){
  const context=await browser.newContext({viewport});await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
- await context.addInitScript(({key,s})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(s));},{key,s});
+ await context.addInitScript(({key,s,frozen})=>{Date.now=()=>frozen;if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(s));},{key,s,frozen:FROZEN});
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(15000);
- await page.clock.install({time:new Date('2026-06-07T12:00:00.000Z')});
  try{await page.goto(origin,{waitUntil:'domcontentloaded'});await operations(page);await run(page);assert.deepEqual(errors,[]);results.push({browser:label,test:name,ok:true});console.log('PASS '+label+' '+name);}
  catch(error){results.push({browser:label,test:name,ok:false,error:String(error)});fs.writeFileSync(new URL(label+'-w71-'+name+'-failure.txt',out),String(error.stack)+'\n'+await page.locator('body').innerText());await page.screenshot({path:new URL(label+'-w71-'+name+'-failure.png',out).pathname,fullPage:true});throw error;}
  finally{await context.close();}
@@ -35,8 +36,7 @@ try{
     await panel.getByText('Inspect Recovery Trail encounters',{exact:true}).click();
     let shown=false;
     for(let attempt=0;attempt<8&&!shown;attempt++){
-     const current=await read(page);
-     const row=compareExpeditionRoutes(current,{biomeId:biomes[0].id,crew:current.formation,supply:'none'},await page.evaluate(()=>Date.now())).find(r=>r.id==='recovery-trail');
+     const row=(await recovery(page,'none')).row;
      shown=(await panel.innerText()).includes(row.nodes[0].enemy);
      if(!shown) await delay(400);
     }
@@ -49,9 +49,16 @@ try{
    });
    await check(browser,label,viewport,'dispatch-reload-and-retreat',seed(),async page=>{
     await page.getByRole('combobox',{name:/^Field supplies/}).selectOption('survey');const panel=await comparison(page);
+    await panel.getByText('Inspect Recovery Trail encounters',{exact:true}).click();
     await panel.getByRole('button',{name:'Prepare Recovery Trail',exact:true}).click();
-    const before=await read(page);
-    const expected=compareExpeditionRoutes(before,{biomeId:biomes[0].id,crew:before.formation,supply:'survey'},await page.evaluate(()=>Date.now())).find(r=>r.id==='recovery-trail');
+    let matched=null;
+    for(let attempt=0;attempt<8&&!matched;attempt++){
+     const latest=await recovery(page,'survey');
+     if((await panel.innerText()).includes(latest.row.nodes[0].enemy)) matched=latest;
+     else await delay(400);
+    }
+    assert.ok(matched,'The prepared route did not match the live preview.');
+    const before=matched.save,expected=matched.row;
     await page.getByRole('button',{name:'DISPATCH CREW',exact:true}).click();await page.waitForFunction(k=>Boolean(JSON.parse(localStorage.getItem(k)).operations.active),key);
     const dispatched=await read(page);assert.equal(dispatched.operations.active.typeId,'recover');assert.equal(dispatched.idle.stones,before.idle.stones-expected.costs.stones);assert.equal(dispatched.bones,before.bones);
     assert.deepEqual(dispatched.operations.active.nodes.map(({index,cleared,...n})=>n),expected.review.review.nodes);

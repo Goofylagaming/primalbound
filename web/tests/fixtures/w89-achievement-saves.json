@@ -1,0 +1,86 @@
+{
+  "cases": [
+    {
+      "name": "fresh starter roster",
+      "save": {"version": 36, "stage": 1, "wins": 0, "dinos": [{"id": "rex", "owned": true}, {"id": "tri", "owned": true}, {"id": "raptor", "owned": true}]},
+      "unlocks": []
+    },
+    {
+      "name": "one clear short of the first trail",
+      "save": {"version": 36, "stage": 10, "wins": 0, "dinos": []},
+      "unlocks": []
+    },
+    {
+      "name": "first trail from cleared stages",
+      "save": {"version": 36, "stage": 11, "wins": 0, "bones": 450, "dinos": []},
+      "unlocks": ["pb_milestone_first_trail"]
+    },
+    {
+      "name": "campaign stage cap",
+      "save": {"version": 36, "stage": 10001, "wins": 0, "dinos": []},
+      "unlocks": [
+        "pb_milestone_first_trail",
+        "pb_milestone_beyond_canopy",
+        "pb_milestone_long_road",
+        "pb_milestone_expedition_veteran",
+        "pb_milestone_horizon_seeker",
+        "pb_milestone_wildlands_legend",
+        "pb_milestone_legacy_two_expeditions"
+      ]
+    },
+    {
+      "name": "victory milestones",
+      "save": {"version": 36, "stage": 1, "wins": 1000, "dinos": []},
+      "unlocks": ["pb_milestone_battle_tested", "pb_milestone_legacy_thousand_wins"]
+    },
+    {
+      "name": "earned ledger survives a later stat drop",
+      "save": {"version": 36, "stage": 1, "wins": 0, "dinos": [], "journey": {"version": 1, "earned": ["wildlands-legend", "collection-hundred-species"], "claimed": [], "pinned": null}},
+      "unlocks": ["pb_milestone_wildlands_legend", "pb_collection_collection_hundred_species"]
+    },
+    {
+      "name": "claimed ledger counts when earned was not copied",
+      "save": {"version": 36, "stage": 1, "wins": 0, "dinos": [], "journey": {"version": 1, "earned": [], "claimed": ["masterwork"], "pinned": null}},
+      "unlocks": ["pb_milestone_masterwork"]
+    },
+    {
+      "name": "fifty distinct owned species",
+      "ownedSpecies": 50,
+      "save": {"version": 36, "stage": 1, "wins": 0},
+      "unlocks": [
+        "pb_collection_new_faces",
+        "pb_collection_sanctuary_keeper",
+        "pb_collection_living_collection",
+        "pb_collection_collection_fifty_species"
+      ]
+    },
+    {
+      "name": "six owned hybrids",
+      "ownedIds": ["hybrid-1", "hybrid-2", "hybrid-3", "hybrid-4", "hybrid-5", "hybrid-6"],
+      "save": {"version": 36, "stage": 1, "wins": 0},
+      "unlocks": ["pb_collection_new_faces", "pb_collection_anomaly_ally", "pb_collection_collection_six_hybrids"]
+    },
+    {
+      "name": "chronicle accolades use deed counts",
+      "save": {
+        "version": 36,
+        "stage": 1,
+        "wins": 0,
+        "dinos": [{"id": "rex", "owned": true}],
+        "companionChronicle": {"records": {"rex": {"campaign": 50, "guardians": 9}}, "recent": []}
+      },
+      "unlocks": ["pb_chronicle_trail_companion", "pb_chronicle_trailblazer"]
+    },
+    {
+      "name": "malformed companion id still honours a real ledger entry",
+      "save": {
+        "version": 36,
+        "stage": 1,
+        "dinos": [{"id": 1, "owned": true}],
+        "journey": {"earned": ["first-trail"]},
+        "companionChronicle": {"records": {"bad": {"campaign": "1"}, "also": null}}
+      },
+      "unlocks": ["pb_milestone_first_trail"]
+    }
+  ]
+}

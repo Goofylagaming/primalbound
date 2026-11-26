@@ -145,8 +145,12 @@ async function startServer(label,startsAt){
 
 async function openSection(page,name){
  const menu=page.getByRole('button',{name:'Open navigation',exact:true});
- if(await menu.isVisible())await menu.click();
- await page.getByRole('button',{name,exact:true}).click();
+ const target=page.getByRole('button',{name,exact:true});
+ // After a reload the phone drawer is closed until the shell has painted.
+ // Checking visibility before that paint skips the menu and never reveals the section.
+ await menu.or(target).first().waitFor({state:'visible'});
+ if(!(await target.isVisible()))await menu.click();
+ await target.click();
 }
 async function openSeason(page){
  await openSection(page,'Expedition Operations');

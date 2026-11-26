@@ -259,8 +259,16 @@ async function runDesktop(browser,server){
   await page.reload({waitUntil:'domcontentloaded'});
   const again=await openAccount(page);
   await again.getByRole('region',{name:'Choose a save',exact:true}).waitFor();
+  const keptCloud=page.waitForResponse(response=>response.url().includes('/api/cloud-save/resolve')&&response.request().method()==='POST');
   await again.getByRole('button',{name:'Keep cloud',exact:true}).click();
-  await page.waitForFunction(({key,stage})=>JSON.parse(localStorage.getItem(key)).stage===stage,{key:SAVE_KEY,stage:13});
+  const kept=await keptCloud;assert.equal(kept.status(),200,await kept.text());
+  await again.waitFor({state:'hidden'});
+  await page.waitForFunction(()=>Object.keys(localStorage).some(key=>{
+   if(!key.startsWith('primalbound-cloud-local-')||key.endsWith('-saved-at'))return false;
+   try{return JSON.parse(localStorage.getItem(key)).stage===13;}catch{return false;}
+  }));
+  const stillCloud=await waitCloud(server,username,row=>row.revision===3&&row.stage==='13');
+  assert.equal(stillCloud.stage,'13');
   const devices=await openAccount(other);
   await devices.getByRole('region',{name:'Synced devices',exact:true}).getByText('Kitchen tablet',{exact:false}).waitFor();
   await devices.getByText('Field tent',{exact:false}).waitFor();

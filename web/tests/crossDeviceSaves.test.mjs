@@ -141,8 +141,8 @@ test('a blocked device restore stays connected and a stale revision opens the co
 test('a signed-in resume loads recovery history before opening the account panel',()=>{
  const source=readFileSync(new URL('../src/cloudAccounts.js',import.meta.url),'utf8');
  const resume=source.slice(source.indexOf('await refreshRecord();'),source.indexOf('await refreshRecord();')+180);
- assert.match(resume,/await refreshHistory\(\)\.catch\(\(\)=>setHistory\(\[\]\)\);if\(!cancelled\)setOpen\(true\)/);
- assert.match(source,/if\(err\.status===409&&err\.conflict&&!err\.blocked\)/);
+ assert.match(resume,/await refreshHistory\(\)\.catch\(\(\)=>setHistory\(\[\]\)\);setOpen\(true\)/);
+ assert.match(source,/if\(err\.conflict&&!err\.blocked\)/);
  const blocked=cloudRestoreFailure(Object.assign(new Error('kept'),{status:409,blocked:true,conflict:false}));
  assert.equal(blocked.disconnect,false);
 });

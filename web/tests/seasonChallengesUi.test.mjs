@@ -69,7 +69,8 @@ test('stale calendar hides current periods while earned saved rewards stay revie
 });
 test('season close retains both earned challenges without promising new progress',()=>{
  const html=render({save:enrolled(12),calendar:explorationCalendar(START+SEASON_DURATION,START)});
- assert.match(html,/Season Zero is closed/);assert.match(html,/2 rewards ready/);
+ assert.match(html,/Season Zero is closed/);assert.match(html,/5 rewards ready/);
+ assert.equal((html.match(/Catch-up ready/g)||[]).length,3);
  assert.match(html,/original challenge period/);assert.match(html,/Saved rewards ready to claim/);
  assert.doesNotMatch(html,/In progress/);
 });

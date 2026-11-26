@@ -118,7 +118,10 @@ test('late eligible completion credits its original day and week and stays claim
  const save=completeMany(fresh(),end-1,12),points=save.operations.exploration.season.points;
  const view=seasonChallengeView(save,explorationCalendar(end+8*DAY,START));
  assert.equal(view.status,'closed');assert.deepEqual(view.current,{daily:null,weekly:null});
- assert.equal(view.ready,2);assert.equal(view.totalDiscoveries,12);
+ assert.equal(view.rows.filter(row=>row.ready).length,2);
+ assert.equal(view.catchUp.daily.offers.filter(offer=>offer.ready).length,3);
+ assert.equal(view.catchUp.weekly.offers.filter(offer=>offer.ready).length,0);
+ assert.equal(view.ready,5);assert.equal(view.totalDiscoveries,12);
  const daily=reviewSeasonChallenge(save,choice('daily',end-1));
  const claimed=applySeasonChallenge(save,daily);
  assert.equal(claimed.ok,true,claimed.reason);assert.equal(claimed.save.bones,400);
@@ -127,8 +130,11 @@ test('late eligible completion credits its original day and week and stays claim
  const weekly=applySeasonChallenge(claimed.save,reviewSeasonChallenge(claimed.save,choice('weekly',end-1)));
  assert.equal(weekly.ok,true);assert.equal(weekly.save.bones,1600);
  assert.equal(weekly.save.essence,5);assert.equal(weekly.save.shards,6);
- assert.equal(seasonChallengeView(weekly.save,null).ready,0);
- assert.equal(seasonChallengeView(weekly.save,null).claimed,2);
+ const offline=seasonChallengeView(weekly.save,null);
+ assert.equal(offline.rows.filter(row=>row.ready).length,0);
+ assert.equal(offline.catchUp.daily.offers.filter(offer=>offer.ready).length,3);
+ assert.equal(offline.ready,3);
+ assert.equal(offline.claimed,2);
 });
 
 test('an already credited region/slot never earns twice, including after reload or altered day bucket',()=>{
@@ -302,7 +308,11 @@ test('catch-up recovers the oldest missed day from surplus only and never counts
   assert.equal(plan.daily.offers.some(offer=>offer.period===day),false);
   assert.equal(plan.weekly.surplus,0);
  }
- const save=completeMany(fresh(),START,6),both=catchUpAt(save,monday+2*DAY);
+ const save=completeMany(fresh(),START,6),shown=seasonChallengeView(save,explorationCalendar(monday+DAY,START));
+ assert.equal(shown.rows.some(row=>row.cadence==='daily'&&row.period===monday),false);
+ assert.equal(shown.catchUp.daily.offers.find(offer=>offer.period===monday).ready,true);
+ assert.equal(shown.ready,shown.rows.filter(row=>row.ready).length+1);
+ const both=catchUpAt(save,monday+2*DAY);
  assert.deepEqual(both.daily.offers.slice(0,2).map(offer=>[offer.period,offer.ready,offer.shortfall]),[[monday,true,0],[monday+DAY,false,3]]);
  const older=reviewSeasonChallenge(save,{cadence:'daily',period:monday,observedAt:monday+2*DAY});
  assert.equal(older.ok,true,older.reason);

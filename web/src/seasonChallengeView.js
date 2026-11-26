@@ -6,6 +6,12 @@ import {readSeasonChallenges,freshSeasonChallenges,seasonChallengePeriod,seasonC
 import {SEASON_CHALLENGE_RULES} from './seasonChallengeCatalog.js';
 
 const DAY_MS=24*60*60*1000;
+const catchUpOffers=plan=>plan?SEASON_CHALLENGE_RULES.flatMap(rule=>plan[rule.cadence].offers):[];
+const catchUpReady=plan=>catchUpOffers(plan).filter(offer=>offer.ready).length;
+function catchUpClaimed(rows,plan){
+ const seen=new Set(rows.filter(row=>row.claimed).map(row=>row.cadence+':'+row.period));
+ return catchUpOffers(plan).filter(offer=>offer.claimed&&!seen.has(offer.cadence+':'+offer.period)).length;
+}
 
 /** Presentation is imported by the on-demand discovery board, independently of
  * synchronous startup save validation. Retained rewards need only saved evidence.
@@ -41,6 +47,7 @@ export function seasonChallengeView(save,calendar){
   startsAt:season?.start??(clockReady?configured?.startsAt:null)??null,
   endsAt:season?season.start+SEASON_DURATION:(clockReady?configured?.endsAt:null)??null,
   current,history:rows.filter(row=>row!==current.daily&&row!==current.weekly),rows,catchUp,
-  ready:rows.filter(row=>row.ready).length,claimed:rows.filter(row=>row.claimed).length,
+  ready:rows.filter(row=>row.ready).length+catchUpReady(catchUp),
+  claimed:rows.filter(row=>row.claimed).length+catchUpClaimed(rows,catchUp),
   totalDiscoveries:state?.receipts.reduce((sum,[,before,after])=>sum+countSeasonChallengeBits(before|after),0)||0};
 }

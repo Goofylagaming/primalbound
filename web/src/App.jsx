@@ -17,6 +17,7 @@ import {talentBonuses,talentRegen,titanPowerBonus} from "./legacySystems.js";
 import {useCloudAccount} from "./cloudAccounts.js";
 
 import {OutpostSidebar,OutpostHeader} from "./OutpostUI.jsx";
+const ControllerAccess=lazy(()=>import("./ControllerAccess.jsx"));
 import {bossDifficultyFor} from "./encounterMilestones.js";
 import "./expeditionTiers.css";
 import {loadDeviceSave,safeLocalStorage} from "./deviceSaveRecovery.js";
@@ -538,6 +539,7 @@ export default function App(){
  const items=[{label:"FIRST VICTORY",target:1,value:save.wins},{label:"TRAILBLAZER",target:50,value:save.stage-1},{label:"BIOME CONQUEROR",target:encounters.length,value:save.stage-1},{label:"SANCTUARY KEEPER",target:15,value:owned},{label:"PRIME AWAKENING",target:1,value:save.dinos.filter(isPrimeActive).length},{label:"GENETICIST",target:3,value:save.dinos.reduce((sum,d)=>sum+(d.mutations||[]).length,0)},{label:"DUNGEON DELVER",target:5,value:Object.values(save.dungeons?.clears||{}).reduce((a,b)=>a+b,0)}];
  return <div className="shell outpost-shell">
   <a className="op-skip" href="#outpost-content">Skip to game content</a>
+  <React.Suspense fallback={null}><ControllerAccess/></React.Suspense>
   <OutpostSidebar tab={tab} save={save} now={tick} open={navigationOpen} onOpen={()=>setMenuOpen(true)} onClose={closeMenu} onNavigate={changeTab}/>
   <main className="main" id="outpost-content" tabIndex={-1} inert={navigationOpen}>
   <OutpostHeader tab={tab} save={save} now={tick} cloud={cloud} open={navigationOpen} onMenu={()=>setMenuOpen(v=>!v)} onNavigate={changeTab} onExport={exportSave}/>

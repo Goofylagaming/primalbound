@@ -135,8 +135,10 @@ async function startServer(label,startsAt){
 
 async function openSeason(page){
  const menu=page.getByRole('button',{name:'Open navigation',exact:true});
- if(await menu.isVisible())await menu.click();
- await page.getByRole('button',{name:'Expedition Operations',exact:true}).click();
+ const target=page.getByRole('button',{name:'Expedition Operations',exact:true});
+ await menu.or(target).first().waitFor({state:'visible'});
+ if(!(await target.isVisible()))await menu.click();
+ await target.click();
  const select=page.getByLabel('Operations section',{exact:true});
  await select.waitFor({state:'attached'});
  if(await select.isVisible())await select.selectOption('discoveries');

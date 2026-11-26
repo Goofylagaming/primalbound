@@ -8,7 +8,7 @@ import {SAVE_FORMAT_VERSION} from "./saveVersion.js";
 export const CLOUD_PREVIEW_URL="https://primalbound-cloud-preview.onrender.com";
 const DEVICE_LABEL_KEY="primalbound-device-label";
 function cleanDeviceLabel(value){if(typeof value!=="string")return null;const label=value.replace(/\s+/g," ").trim();return label&&label.length<=40&&!/[\u0000-\u001f<>]/.test(label)?label:null;}
-function cloudSyncDecision({baseRevision=null,cloudRevision=0,sameSave=false,cloudExists=false}={}){if(!cloudExists||cloudRevision===0)return "link";if(sameSave)return "adopt";if(baseRevision===cloudRevision)return "continue";return "choose";}
+function cloudSyncDecision({cloudRevision=0,sameSave=false,cloudExists=false}={}){if(!cloudExists||cloudRevision===0)return "link";if(sameSave)return "adopt";return "choose";}
 export async function request(path,{method="GET",body}={}){
  const apiPath=gameApiPath(typeof window!=="undefined"?window.location.pathname:"/",path);
  const cloudWrite=(path==="/api/cloud-save"&&method==="PUT")||(path==="/api/cloud-save/resolve"&&method==="POST");
@@ -83,9 +83,9 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
   const {downloadCloudSave}=await import("./cloudRevisionDownload.js");
   return downloadCloudSave({user,request,onUnauthorized:()=>{connectedRef.current=false;setConnected(false);setUser(null);currentUser.current=null;setCloudRecord(null);},setError});
  }
- async function downloadRevisionBackup(backupRevision,archiveKind="checkpoint"){
+ async function downloadRevisionBackup(backupRevision,archiveKind="checkpoint",archiveId=""){
   const {downloadCloudRevision}=await import("./cloudRevisionDownload.js");
-  return downloadCloudRevision(backupRevision,{user,connected,archiveKind,request,onUnauthorized:()=>{connectedRef.current=false;setConnected(false);setUser(null);currentUser.current=null;setCloudRecord(null);},setError});
+  return downloadCloudRevision(backupRevision,{user,connected,archiveKind,archiveId,request,onUnauthorized:()=>{connectedRef.current=false;setConnected(false);setUser(null);currentUser.current=null;setCloudRecord(null);},setError});
  }
  function rememberBase(id,value){
   revision.current=value;setBaseRevision(value);
@@ -236,7 +236,7 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
   const timer=setInterval(()=>{if(queue.current&&connectedRef.current&&restorePhase.current==="idle")void flush()},15000);
   return ()=>clearInterval(timer);
  },[]);
- async function recoverRevision(restoreRevision,archiveKind="checkpoint"){
+ async function recoverRevision(restoreRevision,archiveKind="checkpoint",archiveId=""){
   if(!user||!connected||restorePhase.current!=="idle")return false;
   const found=history.find(h=>h.revision===restoreRevision&&(h.archiveKind||"checkpoint")===archiveKind);
   if(!found){setError("That cloud backup is no longer available.");return false;}
@@ -249,7 +249,7 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
      clearAutosave:()=>{if(autosaveTimer.current){clearTimeout(autosaveTimer.current);autosaveTimer.current=null;}},
      getLatestSave:()=>latestSave.current,lastPayload,queue,flush,
      storage:browserStorage(),userId:user.id,
-     restoreCloud:()=>request("/api/cloud-save/restore",{method:"POST",body:{revision:revision.current,restoreRevision,archiveKind,clientSaveVersion:SAVE_FORMAT_VERSION}})
+     restoreCloud:()=>request("/api/cloud-save/restore",{method:"POST",body:{revision:revision.current,restoreRevision,archiveKind,archiveId,clientSaveVersion:SAVE_FORMAT_VERSION}})
    });
    if(!outcome.ok){
      if(outcome.value){const current=outcome.value;rememberBase(user.id,current.revision);holdCloudRecord({data:current.data,revision:current.revision,updatedAt:current.updatedAt});setLastSynced(current.updatedAt);await refreshHistory().catch(()=>{});}
@@ -268,7 +268,7 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
    return true;
   }catch(err){
    restorePhase.current="idle";
-   setError(err.message);setSync("error");
+   setError(err.message);setSync(err.blocked?"saved":"error");
    if(err.conflict&&!err.blocked){connectedRef.current=false;setConnected(false);await refreshRecord().catch(()=>{});}
    return false;
   }

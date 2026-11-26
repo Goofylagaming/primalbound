@@ -1,7 +1,7 @@
 name: W88 exact-source cross-device saves acceptance
 on:
   push:
-    branches: ['feature/web-w88-cross-device-saves-20261126']
+    branches: ['feature/web-w88-cross-device-saves-20261126','feature/web-w88-save-fixes-20261127']
   workflow_dispatch:
 permissions:
   contents: read

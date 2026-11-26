@@ -16,7 +16,7 @@ Sign in, then name this device. The name is the label other sign-ins show. It is
 
 **Link this device's save** is offered when the account has no cloud save yet. The campaign on this browser becomes the account save. It is not merged with anything else.
 
-When this device and the cloud save both differ, the panel shows both:
+When this device and the cloud save differ, the panel shows the choice. A stored revision from an earlier sign-in does not allow this browser's other campaign to replace the cloud save. Signing out forgets that remembered revision for this account only. The comparison shows:
 
 - stage
 - last played, in AEST
@@ -29,11 +29,11 @@ Last played for the cloud save is the last confirmed cloud write. Last played fo
 |---|---|---|
 | Keep this device | This browser's campaign replaces the cloud save | The previous cloud save |
 | Keep cloud | This browser loads the cloud save | This browser's campaign |
-| Keep both | This browser stays on its own campaign and does not overwrite the cloud save | Both copies: the cloud snapshot and this device's campaign |
+| Keep both | This browser stays on its own campaign and does not overwrite the cloud save | Both copies: the cloud snapshot and this device's campaign. Another device's copy at the same revision stays as well |
 
 Nothing is merged. Recorded discoveries, season claims and the save format still have to pass the existing checks before **Keep this device** can replace the cloud save. If those checks fail, neither save changes. **Keep cloud** and **Keep both** do not replace the live cloud save. Restoring a device copy from recovery history has to pass those same checks. Restoring an earlier cloud checkpoint can still return to that cloud save.
 
-After **Keep both**, recovery history stays available while this device is not connected. The archived copies can be reviewed and downloaded. Restoring one waits until this device is connected to the cloud save.
+After **Keep both**, recovery history stays available while this device is not connected. The archived copies can be reviewed and downloaded. Restoring one waits until this device is connected to the cloud save. A recovery copy that the existing checks refuse does not mark the confirmed cloud save as unconfirmed.
 
 The synced-devices list shows the name you chose, when it last synced, whether that device is kept separately, and which row is this browser. It does not show tokens or device ids.
 

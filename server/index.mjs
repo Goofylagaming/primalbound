@@ -9,7 +9,7 @@ import {EventAdminService} from './event-admin-service.mjs';
 import {eventAdminRoutes} from './event-admin-routes.mjs';
 import {resolveEventAdministrators} from './event-admin-permissions.mjs';
 import {persistCloudSave as storeCloudSave,restoreArchivedCloudSave} from "./cloud-save-store.mjs";
-import {listCloudHistory} from "./cloud-history.mjs";
+import {listCloudHistory,publicHistoryEntry,selectArchivedSave,cleanArchiveId} from "./cloud-history.mjs";
 import {readOptionalDevice,resolveCloudConflict,noteMatchingDevice} from "./cloud-save-conflict.mjs";
 import {publicDeviceList,validDeviceId} from "../web/src/saveConflictSummary.js";
 import http from "node:http";
@@ -272,10 +272,7 @@ async function handleApi(req,res,pathname){
   const user=await getAuthenticated(req);
   if(!user)return fail(res,401,"Sign in before viewing cloud save history.");
   const rows=await listCloudHistory(pool,user.id);
-   return json(res,200,{history:rows.rows.map(r=>{
-    const version=r.version===null?0:/^\d+$/.test(r.version)&&Number.isSafeInteger(Number(r.version))?Number(r.version):null;
-    return {revision:r.revision,savedAt:r.saved_at,stage:Number(r.stage)||1,bones:Number(r.bones)||0,wins:Number(r.wins)||0,version,archiveKind:r.archive_kind==="device"?"device":"checkpoint"};
-   })});
+   return json(res,200,{history:rows.rows.map(publicHistoryEntry)});
  }
  const historyBackup=pathname.match(/^\/api\/cloud-save\/history\/(\d+)$/);
  if(historyBackup&&req.method==="GET"){
@@ -283,8 +280,12 @@ async function handleApi(req,res,pathname){
   if(!user)return fail(res,401,"Sign in before downloading a cloud backup.");
   const backupRevision=Number(historyBackup[1]);
   if(!checkSaveRevision(backupRevision)||backupRevision===0)return fail(res,400,"Invalid cloud backup revision.");
-  const archiveKind=new URL(req.url||"/","https://cloud.local").searchParams.get("kind")==="device"?"device":"checkpoint";
-  const found=await pool.query("SELECT save_data,archive_kind FROM pb_save_history WHERE user_id=$1 AND revision=$2 AND archive_kind=$3",[user.id,backupRevision,archiveKind]);
+  const historyUrl=new URL(req.url||"/","https://cloud.local");
+  const archiveKind=historyUrl.searchParams.get("kind")==="device"?"device":"checkpoint";
+  const archiveId=cleanArchiveId(historyUrl.searchParams.get("id"));
+  if(archiveId===null)return fail(res,400,"That recovery copy is invalid.");
+  const found=await selectArchivedSave(pool,user.id,backupRevision,archiveKind,archiveId);
+  if(found.ambiguous)return json(res,409,{error:"Choose the recovery copy again. Nothing was changed.",conflict:false,blocked:false});
   if(!found.rowCount)return fail(res,404,"That cloud backup was not found.");
   const saved=found.rows[0].save_data;
   if(!saved||typeof saved!=="object"||Array.isArray(saved))return fail(res,409,"That backup cannot be downloaded as a Primalbound save.");
@@ -297,7 +298,10 @@ async function handleApi(req,res,pathname){
   if(!checkSaveRevision(body?.revision)||!checkSaveRevision(body?.restoreRevision)||body.restoreRevision===0)return fail(res,400,"Invalid cloud recovery revision.");
   if(!Number.isSafeInteger(body?.clientSaveVersion)||body.clientSaveVersion<0||body.clientSaveVersion>ALLOWED_SAVE_VERSION)return fail(res,400,"Update Primalbound before restoring cloud history.");
   const archiveKind=body.archiveKind==="device"?"device":"checkpoint";
-  const found=await pool.query("SELECT save_data,archive_kind FROM pb_save_history WHERE user_id=$1 AND revision=$2 AND archive_kind=$3",[user.id,body.restoreRevision,archiveKind]);
+  const archiveId=cleanArchiveId(body.archiveId);
+  if(archiveId===null)return fail(res,400,"That recovery copy is invalid.");
+  const found=await selectArchivedSave(pool,user.id,body.restoreRevision,archiveKind,archiveId);
+  if(found.ambiguous)return json(res,409,{error:"Choose the recovery copy again. Nothing was changed.",conflict:false,blocked:false});
   if(!found.rowCount)return fail(res,404,"That cloud backup was not found.");
   const saved=found.rows[0].save_data;
   const problem=validateCloudSave(saved,body.clientSaveVersion);

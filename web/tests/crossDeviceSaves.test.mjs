@@ -7,7 +7,7 @@ import {seasonTitleRecord} from '../src/seasonTitleState.js';
 import {denseGearBase,withGearCount,encodedGearBytes,GEAR_CLOUD_LIMIT,GEAR_HEADROOM_BYTES} from '../scripts/lib/dense-gear-capacity.mjs';
 import {CAMPAIGN_RACK_CAP} from '../src/facilityState.js';
 import {readFileSync} from 'node:fs';
-import {cloudSyncDecision,countCreatures,countGear,formatPlayedAest,publicDeviceList,saveConflictSummary,cleanDeviceLabel,WORLD_SAVE_NOTE,PLAYED_AT_KEY,readDevicePlayedAt,noteDevicePlayedAt,cloudReadHeaders,validDeviceId,cloudRestoreFailure} from '../src/saveConflictSummary.js';
+import {cloudSyncDecision,countCreatures,countGear,formatPlayedAest,publicDeviceList,saveConflictSummary,cleanDeviceLabel,WORLD_SAVE_NOTE,PLAYED_AT_KEY,readDevicePlayedAt,noteDevicePlayedAt,cloudReadHeaders,validDeviceId,cloudRestoreFailure,clearCloudBase,cloudBaseKey} from '../src/saveConflictSummary.js';
 import {newSave} from '../src/game.js';
 import {createDeviceSaveGuard} from '../src/deviceSaveGuard.js';
 import {saveLocalAccountCopy} from '../src/cloudRecovery.js';
@@ -21,7 +21,7 @@ test('cross-device choices never merge and only continue a matching base revisio
  assert.equal(cloudSyncDecision({cloudExists:false,cloudRevision:0,baseRevision:null,sameSave:false}),'link');
  assert.equal(cloudSyncDecision({cloudExists:true,cloudRevision:4,baseRevision:null,sameSave:false}),'choose');
  assert.equal(cloudSyncDecision({cloudExists:true,cloudRevision:4,baseRevision:3,sameSave:false}),'choose');
- assert.equal(cloudSyncDecision({cloudExists:true,cloudRevision:4,baseRevision:4,sameSave:false}),'continue');
+ assert.equal(cloudSyncDecision({cloudExists:true,cloudRevision:4,baseRevision:4,sameSave:false}),'choose');
  assert.equal(cloudSyncDecision({cloudExists:true,cloudRevision:4,baseRevision:null,sameSave:true}),'adopt');
  assert.equal(WORLD_SAVE_NOTE.includes('Primalbound World'),true);
  assert.equal(cleanDeviceLabel('  Field tent  '),'Field tent');
@@ -113,12 +113,33 @@ test('a cloud save read names this device and the player view omits every device
  }finally{globalThis.fetch=previous;}
 });
 
+test('a matching stored revision cannot upload a different campaign',async()=>{
+ const {uploadCurrentDevice}=await import('../src/cloudConflictClient.js');
+ let called=false;
+ const ctx={recovery:null,restorePhase:{current:'idle'},user:{id:'account-a'},save:{stage:12},syncChoice:()=>'continue',setError(message){ctx.error=message;},setOpen(){},request(){called=true;}};
+ assert.equal(await uploadCurrentDevice(ctx),false);
+ assert.equal(called,false);
+ assert.match(ctx.error,/Choose which save/);
+ ctx.syncChoice=()=>'choose';
+ assert.equal(await uploadCurrentDevice(ctx),false);
+ assert.equal(called,false);
+ const storage={items:new Map(),getItem(key){return this.items.get(key)??null;},setItem(key,value){this.items.set(key,String(value));},removeItem(key){this.items.delete(key);}};
+ storage.setItem(cloudBaseKey('account-a'),'4');
+ storage.setItem(cloudBaseKey('account-b'),'9');
+ assert.equal(clearCloudBase(storage,'account-a'),true);
+ assert.equal(storage.getItem(cloudBaseKey('account-a')),null);
+ assert.equal(storage.getItem(cloudBaseKey('account-b')),'9');
+ assert.equal(cloudSyncDecision({cloudExists:true,cloudRevision:4,baseRevision:null,sameSave:false}),'choose');
+});
+
 test('a blocked device restore stays connected and a stale revision opens the conflict flow',async()=>{
  const blocked=cloudRestoreFailure(Object.assign(new Error('Recorded discoveries cannot be removed.'),{status:409,blocked:true,conflict:false}));
  assert.equal(blocked.disconnect,false);
+ assert.equal(blocked.sync,'saved');
  assert.match(blocked.message,/discoveries/);
  const stale=cloudRestoreFailure(Object.assign(new Error('Cloud progress changed on another device. Reload before recovering.'),{status:409,blocked:false,conflict:true}));
  assert.equal(stale.disconnect,true);
+ assert.equal(stale.sync,'error');
  assert.match(stale.message,/another device/);
  const calls=[];
  const previous=globalThis.fetch;
@@ -143,8 +164,10 @@ test('a signed-in resume loads recovery history before opening the account panel
  const resume=source.slice(source.indexOf('await refreshRecord();'),source.indexOf('await refreshRecord();')+180);
  assert.match(resume,/await refreshHistory\(\)\.catch\(\(\)=>setHistory\(\[\]\)\);setOpen\(true\)/);
  assert.match(source,/if\(err\.conflict&&!err\.blocked\)/);
+ assert.match(source,/setSync\(err\.blocked\?"saved":"error"\)/);
  const blocked=cloudRestoreFailure(Object.assign(new Error('kept'),{status:409,blocked:true,conflict:false}));
  assert.equal(blocked.disconnect,false);
+ assert.equal(blocked.sync,'saved');
 });
 
 test('keep both still shows the archived copies for review and download while disconnected',async()=>{

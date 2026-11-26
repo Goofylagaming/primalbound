@@ -6,6 +6,8 @@
 ALTER TABLE pb_saves ADD COLUMN IF NOT EXISTS last_device_label text;
 
 ALTER TABLE pb_save_history ADD COLUMN IF NOT EXISTS archive_kind text NOT NULL DEFAULT 'checkpoint';
+ALTER TABLE pb_save_history ADD COLUMN IF NOT EXISTS device_id text NOT NULL DEFAULT '';
+ALTER TABLE pb_save_history ADD COLUMN IF NOT EXISTS archive_id text NOT NULL DEFAULT '';
 
 DO $$
 BEGIN
@@ -13,10 +15,10 @@ BEGIN
   SELECT 1 FROM pg_constraint
   WHERE conrelid = 'pb_save_history'::regclass
    AND contype = 'p'
-   AND pg_get_constraintdef(oid) NOT LIKE '%archive_kind%'
+   AND pg_get_constraintdef(oid) NOT LIKE '%device_id%'
  ) THEN
   ALTER TABLE pb_save_history DROP CONSTRAINT pb_save_history_pkey;
-  ALTER TABLE pb_save_history ADD PRIMARY KEY (user_id, revision, archive_kind);
+  ALTER TABLE pb_save_history ADD PRIMARY KEY (user_id, revision, archive_kind, device_id);
  END IF;
 END $$;
 

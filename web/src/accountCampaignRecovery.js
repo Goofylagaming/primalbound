@@ -2,6 +2,7 @@ import {restore} from './game.js';
 import {saveLocalAccountCopy} from './cloudRecovery.js';
 import {inspectSaveImport,commitGuestImport} from './saveTransfer.js';
 import {createCloudRestoreCopy} from './cloudRestoreCopies.js';
+import {clearCloudBase} from './saveConflictSummary.js';
 
 /** Keep the loaded account and the actual device slot before an explicit replacement. */
 export function deviceCampaignForReplacement(storage,saveKey,ownerId,activeSave){
@@ -56,6 +57,7 @@ export async function signOutAccountCampaign(context){
   try{deviceCampaignForSignout(storage,guestSaveKey);}catch(err){setError(err.message);return;}
   try{await request("/api/auth/logout",{method:"POST",body:{}});}
   catch(err){setError(err.message);return;}
+  clearCloudBase(storage,currentUser?.current?.id||campaignOwner?.current);
   let device;
   try{device=deviceCampaignForSignout(storage,guestSaveKey);if(!saveGuard.acceptRaw(device.raw))throw new Error('The device campaign changed while signing out. Reload the latest campaign.');}
   catch(err){setUser(null);currentUser.current=null;connectedRef.current=false;setConnected(false);queue.current=null;setSync('error');setError(err.message);setOpen(true);return;}

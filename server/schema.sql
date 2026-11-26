@@ -28,6 +28,9 @@ CREATE TABLE IF NOT EXISTS pb_saves (
 -- Keep previous validated revisions for recovery from accidental overwrites.
 -- These are stored in the same database: external backups remain essential.
 -- archive_kind distinguishes a cloud checkpoint from a device save kept beside it.
+-- device_id is empty for a checkpoint. A device copy includes the device, so one
+-- device cannot replace another device's copy at the same revision.
+-- archive_id lets a player pick that copy. It is not the device id.
 -- Existing databases need server/migrations/w88-cross-device-saves.sql. This file
 -- does not alter a table that already exists, and the app does not run that migration.
 CREATE TABLE IF NOT EXISTS pb_save_history (
@@ -36,7 +39,9 @@ CREATE TABLE IF NOT EXISTS pb_save_history (
  save_data jsonb NOT NULL,
  saved_at timestamptz NOT NULL DEFAULT now(),
  archive_kind text NOT NULL DEFAULT 'checkpoint',
- PRIMARY KEY (user_id,revision,archive_kind)
+ device_id text NOT NULL DEFAULT '',
+ archive_id text NOT NULL DEFAULT '',
+ PRIMARY KEY (user_id,revision,archive_kind,device_id)
 );
 CREATE INDEX IF NOT EXISTS pb_save_history_recency
  ON pb_save_history(user_id,revision DESC);

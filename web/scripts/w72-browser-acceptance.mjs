@@ -15,7 +15,7 @@ let log='';server.stdout.on('data',b=>log+=b);server.stderr.on('data',b=>log+=b)
 const read=page=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
 const protectedFields=s=>Object.fromEntries(['stage','wins','bones','essence','shards','inventory','dinos','active','formation','hatchery','progressionPerks','operations'].map(k=>[k,s[k]]));
 const seed=()=>{const s=newSave(Date.now());s.stage=51;s.idle.herbs=10;s.idle.stones=10;return s;};
-async function operations(page){const menu=page.getByRole('button',{name:'Open navigation',exact:true});if(await menu.isVisible())await menu.click();await page.getByRole('button',{name:'Expedition Operations',exact:true}).click();await page.getByRole('heading',{name:'Plan your expedition',exact:true}).waitFor();}
+async function operations(page){const menu=page.getByRole('button',{name:'Open navigation',exact:true});await menu.click();await page.getByRole('button',{name:'Expedition Operations',exact:true}).click();await page.getByRole('heading',{name:'Plan your expedition',exact:true}).waitFor();}
 async function comparison(page){await page.getByRole('button',{name:'Compare generated routes',exact:true}).click();return page.getByRole('region',{name:'Expedition route comparison',exact:true});}
 async function check(browser,label,viewport,name,s,run){
  const context=await browser.newContext({viewport});await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());

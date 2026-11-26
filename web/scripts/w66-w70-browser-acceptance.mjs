@@ -17,7 +17,7 @@ const read=page=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
 const protect=s=>Object.fromEntries(['stage','wins','dinos','inventory','active','formation','bones','essence','shards','hatchery','sanctuaryHabitats','speciesMastery'].map(k=>[k,s[k]]));
 async function hub(page){
  const menu=page.getByRole('button',{name:'Open navigation',exact:true});
- if(await menu.isVisible())await menu.click();
+ await menu.click();
  await page.getByRole('button',{name:'Expedition Journal',exact:true}).click();
  const section=page.getByLabel('Journal section',{exact:true});
  // isVisible returns immediately. Wait for this lazy screen to mount before

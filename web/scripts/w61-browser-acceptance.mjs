@@ -25,7 +25,7 @@ function fixture(){
 async function readSave(page){return page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);}
 async function armoury(page){
  const menu=page.getByRole('button',{name:'Open navigation',exact:true});
- if(await menu.isVisible())await menu.click();
+ await menu.click();
  await page.getByRole('button',{name:'Armoury',exact:true}).click();
  await page.getByRole('button',{name:'Saved equipment builds',exact:true}).click();
  await page.getByRole('button',{name:'Manage equipment loadouts',exact:true}).click();

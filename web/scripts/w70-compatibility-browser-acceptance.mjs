@@ -11,7 +11,7 @@ fs.mkdirSync(out,{recursive:true});
 const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4180','--strictPort'],{stdio:['ignore','pipe','pipe']});
 let log='';server.stdout.on('data',b=>log+=b);server.stderr.on('data',b=>log+=b);const results=[];
 const read=page=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
-async function navigate(page,name){const menu=page.getByRole('button',{name:'Open navigation',exact:true});if(await menu.isVisible())await menu.click();await page.getByRole('button',{name,exact:true}).click();}
+async function navigate(page,name){const menu=page.getByRole('button',{name:'Open navigation',exact:true});await menu.click();await page.getByRole('button',{name,exact:true}).click();}
 async function persisted(page,field){await page.waitForFunction(({key,field})=>Boolean(JSON.parse(localStorage.getItem(key))[field]),{key,field});}
 try{
  let ready=false;for(let n=0;n<100;n++){try{if((await fetch(origin)).ok){ready=true;break;}}catch{}await delay(100);}assert.ok(ready,log);

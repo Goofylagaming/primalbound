@@ -21,7 +21,7 @@ function fixture(){
 const readSave=page=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
 const protectedFields=s=>Object.fromEntries(['active','formation','inventory','equipmentBuilds','dinos','bones','essence'].map(k=>[k,s[k]]));
 async function navigate(page){
- const menu=page.getByRole('button',{name:'Open navigation',exact:true});if(await menu.isVisible())await menu.click();
+ const menu=page.getByRole('button',{name:'Open navigation',exact:true});await menu.click();
  await page.getByRole('button',{name:'Armoury',exact:true}).click();
  await page.getByRole('button',{name:'Saved equipment builds',exact:true}).click();
  await page.getByRole('button',{name:'Manage equipment loadouts',exact:true}).click();

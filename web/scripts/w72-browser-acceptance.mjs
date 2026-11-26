@@ -21,6 +21,7 @@ async function check(browser,label,viewport,name,s,run){
  const context=await browser.newContext({viewport});await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
  await context.addInitScript(({key,s})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(s));},{key,s});
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(15000);
+ await page.clock.install({time:new Date('2026-06-07T12:00:00.000Z')});
  try{await page.goto(origin,{waitUntil:'domcontentloaded'});await operations(page);await run(page);assert.deepEqual(errors,[]);results.push({browser:label,test:name,ok:true});console.log('PASS '+label+' '+name);}
  catch(error){results.push({browser:label,test:name,ok:false,error:String(error)});fs.writeFileSync(new URL(label+'-w72-'+name+'-failure.txt',out),String(error.stack)+'\n'+await page.locator('body').innerText());await page.screenshot({path:new URL(label+'-w72-'+name+'-failure.png',out).pathname,fullPage:true});throw error;}
  finally{await context.close();}
@@ -45,7 +46,7 @@ try{
    });
    await check(browser,label,viewport,'frozen-dispatch-and-reload',adaptedSeed(),async page=>{
     await configure(page,biomes[0].id);const before=await read(page);
-    const expected=operationReview(before,{typeId:'survey',biomeId:biomes[0].id,modifierId:'biome-adaptation',crew:before.formation,supply:'survey'},{biomes,encounters,now:Date.now()});assert.equal(expected.ok,true);
+    const expected=operationReview(before,{typeId:'survey',biomeId:biomes[0].id,modifierId:'biome-adaptation',crew:before.formation,supply:'survey'},{biomes,encounters,now:await page.evaluate(()=>Date.now())});assert.equal(expected.ok,true);
     await page.getByRole('button',{name:'DISPATCH CREW',exact:true}).click();await page.waitForFunction(k=>Boolean(JSON.parse(localStorage.getItem(k)).operations.active),key);
     const deployed=await read(page),op=deployed.operations.active;
     assert.deepEqual(op.nodes.map(({index,cleared,...n})=>n),expected.review.nodes);assert.equal(op.biomeAdaptation.threatPercent,8);

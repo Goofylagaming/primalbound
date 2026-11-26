@@ -178,7 +178,7 @@ W86's web contract is already on this branch. `desktopShellPlan()` reports `stea
 
 ## Verification
 
-`web/tests/achievements.test.mjs` checks the 56 ids against Journey and the chronicle, then evaluates the fixture saves in `web/tests/fixtures/w89-achievement-saves.json` plus a live starter save. Each run is repeated. The save bytes, Bones and format 36 stay put.
+`web/tests/achievements.test.mjs` checks the 56 ids against Journey and the chronicle, then evaluates the fixture saves in `web/tests/fixtures/w89-achievement-saves.json` plus a live starter save. Each run is repeated. The save bytes and Bones stay put. Format 36 fixture saves stay on format 36, and the live starter stays on format 37.
 
 `web/tests/platformAdapter.test.mjs` checks the web default, a steam flag with no loader, Steam absent, a refused App ID, bridge throws, idempotent delivery, and a bridge that cannot mark the account linked. It also checks that `reviewSteamLink` never copies or merges saves.
 

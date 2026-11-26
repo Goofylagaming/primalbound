@@ -22,7 +22,9 @@ test('the browser build config does not select the desktop adapter',()=>{
  const pkg=JSON.parse(fs.readFileSync(path.join(webRoot,'package.json'),'utf8'));
  assert.equal(/steam|platform/i.test(vite),false);
  assert.equal(/steam|platform/i.test(html),false);
- assert.match(pkg.scripts.build,/assert-no-steam-bundle\.mjs/);
+ const raw=fs.readFileSync(path.join(webRoot,'package.json'),'utf8');
+ assert.equal(raw.match(/"build":/g).length,1);
+ assert.match(pkg.scripts.build,/bundle-budget\.mjs && node scripts\/assert-no-steam-bundle\.mjs && node scripts\/release-info\.mjs && node scripts\/package-desktop-shell\.mjs/);
  const dependencies={...pkg.dependencies,...pkg.devDependencies};
  assert.equal(Object.keys(dependencies).some(name=>/steam|greenworks/i.test(name)),false);
 });

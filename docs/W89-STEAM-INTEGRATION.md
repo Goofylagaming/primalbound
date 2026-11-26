@@ -4,7 +4,7 @@ Private draft. This milestone audits what Steam can honestly do for a web-techno
 
 It does not pay the Steam Direct fee, create a Steamworks account, add an App ID or publisher key, change gameplay, pay rewards, deploy, or publish. Save format stays **36**. The browser gameplay bundle is unchanged, so player patch notes are not restamped.
 
-W86 (`feature/web-w86-desktop-shell-20261126`) owns the desktop shell. That branch was not on the remote when this draft was written. W88 owns cross-device save conflicts. W100 still treats Steam publication as conditional on platform, commercial and acceptance gates.
+W86 has since merged onto this branch. Its shell contract is `web/src/desktopShell.js`: the existing PB-U01 WebView2 menu, with Electron and Tauri rejected. That contract sets `nativeBridge: false` and `steam: false`, and it refuses `steam-login`. W88 owns cross-device save conflicts. W100 still treats Steam publication as conditional on platform, commercial and acceptance gates.
 
 ## What the current game already is
 
@@ -12,7 +12,7 @@ Primalbound Web is a Vite and React game. Accounts are a username and a password
 
 The same repository also contains the native Unreal project described in the root readme. That is a separate World save. This milestone does not read it, write it, or merge it into an account save.
 
-This branch has no Electron, Tauri, or launcher project. Weather labels such as "Steam Drift" and "Steam Rain" are regional-condition names. They are not Steamworks references, and the production-bundle check allows them.
+The web tree still has no Electron or Tauri project. W86 records the Windows host on the World launcher line and keeps this web build as the page that host opens. Weather labels such as "Steam Drift" and "Steam Rain" are regional-condition names. They are not Steamworks references, and the production-bundle check allows them.
 
 ## Capability audit
 
@@ -26,18 +26,11 @@ Steamworks is a native Windows library. A normal browser page cannot call it. An
 | Identity and auth tickets | A Steam session ticket can be checked by our server with the Steam Web API. That can link a SteamID64 to an existing Primalbound account. The ticket expires, and the id claimed by the client is not proof. The publisher web API key must never ship in the client. | Policy only. No ticket endpoint, key, App ID, or database column. |
 | Rich presence | Cosmetic status text in the Steam client. It needs approved copy and must not include account or save details. | Stub accepts a short string and does not read the save. Leave it unused until copy is approved. |
 
-### Shell options for W86
+### Shell choice after W86
 
-The browser bundle must not contain any of these libraries. The shell process owns the native call and passes a small bridge into `createDesktopPlatform`.
+W86 rejected Electron and Tauri, so `steamworks.js`, `greenworks` and a Tauri Rust crate are not the path for this shell. The remaining place for Steamworks is the existing Windows launcher process, beside the WebView2 view, using the Steamworks redistributable. The page itself stays a normal browser build.
 
-| Option | Where it runs | Main risk |
-|---|---|---|
-| `steamworks.js` | Electron main process, not the renderer and not Vite. | Native addon, rebuilt for each Electron ABI. A dev `steam_appid.txt` must not be committed with a real id. |
-| `greenworks` | Older Electron and NW.js binding. | Poor default. It is less active than `steamworks.js`. |
-| Rust `steamworks` crate | Tauri command, with WebView2 showing the existing site. | The web view stays free of the SDK. Packaging and the overlay still need a W86 trial. |
-| Native helper | A small C++ or C# process next to the shell, using the Steamworks redistributable, talking over local IPC. | Clearest boundary, and the most packaging to maintain. |
-
-This draft does not choose the shell. The bridge shape is the same for all four: `ready`, `setAchievements`, `setPresence` and `currentUser`. No method receives the save, an App ID, or a key.
+`web/src/desktopShell.js` does not import the adapter. It has no native bridge, and it refuses a Steam sign-in. A later launcher change can pass a bridge into `createDesktopPlatform` from that process. The bridge shape is `ready`, `setAchievements`, `setPresence` and `currentUser`. No method receives the save, an App ID, or a key. Until that launcher change exists, the adapter stays unwired and Steam-absent behaviour is the one under test.
 
 ### Risks carried forward
 
@@ -52,14 +45,14 @@ This draft does not choose the shell. The bridge shape is the same for all four:
 
 `createPlatform()` in `web/src/platform/index.js` returns the web no-op adapter. The desktop stub is loaded only when the caller passes `platform: 'steam'` or the build flag `VITE_PRIMALBOUND_PLATFORM=steam`, and also passes `loadAdapter`. With no loader, a steam flag still returns the web adapter. `web/src/main.jsx` does not import this module. The browser entry graph contains no `src/platform/` file, so `vite build` does not ship it.
 
-`web/src/platform/desktopHook.js` is the W86 plug-in. It is the only module that imports the steam stub.
+`web/src/platform/desktopHook.js` is the only module that imports the steam stub. The Windows launcher, not the web page and not `desktopShell.js`, is the caller:
 
 ```js
 import {createDesktopPlatform} from './platform/desktopHook.js';
 const platform = await createDesktopPlatform(bridge);
 ```
 
-W86 should call that from the shell process after the window exists. It must not add the import to `main.jsx`, `App.jsx`, or `vite.config.js`. The browser production build stays `index.html`. A later desktop bundle, if it needs this hook, has to be a separate build input. The production web build scans `dist/` and fails if a store marker or `src/platform/` path appears. `npm run build` runs that scan after the existing bundle budget check.
+That import stays out of `main.jsx`, `App.jsx`, `vite.config.js` and `desktopShell.js`. The browser production build stays `index.html`. The production web build scans `dist/` and fails if a store marker or `src/platform/` path appears. `npm run build` runs that scan after the bundle budget check, then the release-note fingerprint, then the W86 shell packager.
 
 The public methods are `ready`, `syncAchievements(save)`, `setPresence(text)` and `currentIdentity()`. `syncAchievements` derives ids first, then passes only that id list to the inner adapter. A throw becomes `{ok:false, delivered:false}` and still returns the local unlock list. The save object is not passed through and is not modified. `currentIdentity()` always returns `linked: false` in this milestone. A bridge that claims the account is linked cannot make that true. The stub throws if it is given an App ID, and the selector then falls back to the web adapter. With no bridge, `ready()` is false and nothing is delivered.
 
@@ -173,13 +166,15 @@ W88 remains responsible for showing a conflict when two device copies disagree. 
 
 ## Where W86 plugs the adapter in
 
-1. Leave `web/src/main.jsx` and `web/vite.config.js` on the browser entry. Importing `desktopHook.js` or `steamAdapter.js` from there fails the entry-graph test and the production bundle scan.
-2. In the shell process, build the bridge. Do not put an App ID or a publisher key on it.
-3. Call `createDesktopPlatform(bridge)` from `web/src/platform/desktopHook.js`.
+W86's web contract is already on this branch. `desktopShellPlan()` reports `steamIntegrated: false`, and `webLauncherEntry()` sets `nativeBridge: false` and `steam: false`. The plug-in is the Windows launcher that hosts WebView2, described in `docs/W86-DESKTOP-SHELL.md`. It is not an import inside the page.
+
+1. Leave `web/src/main.jsx`, `web/vite.config.js` and `web/src/desktopShell.js` free of `desktopHook.js` and `steamAdapter.js`. An import there fails the entry-graph test and the production bundle scan.
+2. In the launcher process, after the WebView2 window exists, build the bridge. Do not put an App ID or a publisher key on it.
+3. Call `createDesktopPlatform(bridge)` from `web/src/platform/desktopHook.js` in that process only.
 4. If `ready()` is false, skip store calls. The page keeps playing.
 5. After a save transition the game already performs, call `platform.syncAchievements(save)`. Discard the result. Do not write it into the save and do not claim Journey rewards.
 6. Keep rich presence unused until its copy is approved.
-7. Do not enable Steam Auto-Cloud in the shell packaging.
+7. Do not enable Steam Auto-Cloud in the shell packaging. W86 already keeps World saves and the World updater outside this package.
 
 ## Verification
 
@@ -195,7 +190,7 @@ No production account, database, Render service, Steamworks login, or fee is use
 
 1. When, if ever, to pay the US$100 Steam Direct fee. This draft does not pay it. W100 still needs the platform, commercial and acceptance gates before publication.
 2. Steam Cloud. The recommendation is off: keep Primalbound account saves as the cross-device copy, and keep World saves separate. W88 still owns the conflict screen.
-3. The shell, after the W86 audit: `steamworks.js` in Electron, the Rust crate in Tauri, or a native helper. This adapter does not choose.
+3. W86 has chosen the PB-U01 WebView2 launcher and rejected Electron and Tauri. The remaining choice is whether a later launcher build adds a bridge that calls `createDesktopPlatform`, or Steam stays outside the shell. `steamworks.js` and the Tauri crate are no longer candidates for this host.
 4. Whether all 56 API ids are the public set, or a shorter one. Registered names should be treated as permanent.
 5. Whether any trophy-hall exhibits should be added before names are registered. They are not in the 56.
 6. The overlay is best-effort and never required for play. Confirm that this stays the rule.

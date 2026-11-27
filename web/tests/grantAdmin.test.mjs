@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {createGrantAdminClient,claimPendingGrants} from '../src/grantAdminClient.js';
+import {createGrantAdminClient,claimPendingGrants,claimAllPending,giftClaimReady,rememberClaimRequestId,batchClaimRequestId} from '../src/grantAdminClient.js';
 
 const ACCOUNT='11111111-1111-4111-8111-111111111111';
 const response=(data,status=200)=>({ok:status>=200&&status<300,status,json:async()=>data});
@@ -43,6 +43,33 @@ test('a full bag is not retried and the gift stays waiting',async()=>{
  const client=createGrantAdminClient({fetcher:async()=>{calls++;return response({error:'The equipment bag needs 2 more slots. The gift stays pending.',pending:true,slotsNeeded:2},409);}});
  await assert.rejects(claimPendingGrants({client,accountId:ACCOUNT,grantIds:['gift-1'],revision:1,requestId:'66666666-6666-4666-8666-666666666666',refreshRevision:async()=>{throw Error('should not refresh');}}),error=>error.slotsNeeded===2&&error.pending===true);
  assert.equal(calls,1);
+});
+
+test('more than twenty gifts are claimed in stable batches',async()=>{
+ const sent=[];
+ const client=createGrantAdminClient({fetcher:async(path,options)=>{
+  const body=JSON.parse(options.body);sent.push(body);
+  return response({revision:1+sent.length,save:{bones:sent.length},claimedIds:body.grantIds});
+ }});
+ const ids=Array.from({length:21},(_,index)=>'aaaaaaaa-aaaa-4aaa-8aaa-'+String(index).padStart(12,'0'));
+ const requestId='55555555-5555-4555-8555-555555555555';
+ await claimAllPending({client,accountId:ACCOUNT,grantIds:ids,revision:1,requestId,acceptSave(){}});
+ assert.equal(sent.length,2);
+ assert.equal(sent[0].grantIds.length,20);
+ assert.equal(sent[1].grantIds.length,1);
+ assert.equal(sent[0].requestId,requestId);
+ assert.equal(sent[1].requestId,batchClaimRequestId(requestId,1));
+ assert.equal(sent[1].revision,2);
+});
+
+test('a lost claim keeps the same request id for the next click',()=>{
+ const storage={items:new Map(),getItem(key){return this.items.get(key)||null;},setItem(key,value){this.items.set(key,value);},removeItem(key){this.items.delete(key);}};
+ const first=rememberClaimRequestId(ACCOUNT,storage);
+ assert.equal(rememberClaimRequestId(ACCOUNT,storage),first);
+ assert.equal(giftClaimReady({connected:true,decision:'continue'}),true);
+ assert.equal(giftClaimReady({connected:false,decision:'choose'}),false);
+ assert.equal(giftClaimReady({connected:true,decision:'choose'}),false);
+ assert.equal(giftClaimReady({connected:true,decision:'link'}),false);
 });
 
 test('keep this device is not a path that clears pending gifts',()=>{

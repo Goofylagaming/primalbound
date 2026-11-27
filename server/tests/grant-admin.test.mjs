@@ -107,6 +107,8 @@ test('claim applies a matching revision once, archives it, and replays the same 
  const again=await f.service.claim(PLAYER,{grantIds:[receipt.id],revision:2,requestId});
  assert.equal(again.replayed,true);assert.equal(again.save.bones,claimed.save.bones);
  assert.equal(f.receipts()[0].status,'claimed');
+ const recovered=await f.service.claim(PLAYER,{grantIds:[receipt.id],revision:1,requestId:randomUUID()});
+ assert.equal(recovered.replayed,true);assert.equal(recovered.save.bones,claimed.save.bones);
  const history=f.pool.raw.prepare('SELECT revision FROM pb_save_history WHERE user_id=?').all(PLAYER.id);
  assert.ok(history.some(row=>row.revision===1));
 });

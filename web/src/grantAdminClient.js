@@ -45,6 +45,27 @@ export function createGrantAdminClient({fetcher=globalThis.fetch,pathname=global
 }
 
 export const grantAdminClient=createGrantAdminClient();
+export const GIFT_CLAIM_BATCH=20;
+const CLAIM_REQUEST=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+/** Claim only after this device and the cloud save are the same confirmed campaign. */
+export function giftClaimReady(cloud){
+ return Boolean(cloud?.connected&&cloud.decision!=='choose'&&cloud.decision!=='link');
+}
+export function claimRequestKey(accountId){return 'primalbound-grant-claim-'+accountId;}
+export function rememberClaimRequestId(accountId,storage){
+ const key=claimRequestKey(accountId);
+ const existing=storage?.getItem?.(key);
+ if(typeof existing==='string'&&CLAIM_REQUEST.test(existing))return existing.toLowerCase();
+ const id=globalThis.crypto?.randomUUID?.()||'77777777-7777-4777-8777-777777777777';
+ storage?.setItem?.(key,id);
+ return id;
+}
+export function clearClaimRequestId(accountId,storage){storage?.removeItem?.(claimRequestKey(accountId));}
+export function batchClaimRequestId(base,index){
+ if(!index)return base;
+ return base.slice(0,24)+index.toString(16).padStart(12,'0').slice(-12);
+}
 
 /** Claim, and on a stale save refresh once and retry the same request. */
 export async function claimPendingGrants({client,accountId,grantIds,revision,requestId,refreshRevision,acceptSave}){
@@ -61,4 +82,16 @@ export async function claimPendingGrants({client,accountId,grantIds,revision,req
   if(acceptSave)await acceptSave(result);
   return result;
  }
+}
+
+/** Claim every waiting gift, twenty at a time, reusing each batch request if the response was lost. */
+export async function claimAllPending(options){
+ const ids=options.grantIds||[];
+ let revision=options.revision,last;
+ for(let index=0;index*GIFT_CLAIM_BATCH<ids.length;index++){
+  const grantIds=ids.slice(index*GIFT_CLAIM_BATCH,(index+1)*GIFT_CLAIM_BATCH);
+  last=await claimPendingGrants({...options,grantIds,revision,requestId:batchClaimRequestId(options.requestId,index)});
+  revision=last.revision;
+ }
+ return last;
 }

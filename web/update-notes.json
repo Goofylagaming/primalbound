@@ -1,10 +1,10 @@
 {
   "title": "Account gifts",
   "notes": [
-    "A signed-in gift waits in the outpost until you claim it.",
+    "A signed-in gift waits in the outpost until you claim it, after this device and the cloud save match.",
     "Claiming adds the listed Bones, Essence, Shards, Herbs, Stone, Insight, Tonics or gear to your cloud save.",
     "A full bag or an out-of-date save leaves the gift waiting and says how many slots are needed.",
     "Choosing Keep this device does not discard a gift you have not claimed."
   ],
-  "gameplay_manifest_sha256": "0064944c440e75bce848094c52a307edcdb7877093509270cde31ea58f340477"
+  "gameplay_manifest_sha256": "c842ce0684da32c45a3db1e11cf36fac1cd5de7a7e8bba16ec409ba49c657ddf"
 }

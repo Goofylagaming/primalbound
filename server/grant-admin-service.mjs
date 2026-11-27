@@ -189,8 +189,13 @@ export class GrantAdminService{
    const receipts=[];
    for(const id of ids){
     const receipt=await tx.lockReceipt(actor.id,id);
-    if(!receipt||receipt.status!=='pending')grantProblem(404,'That gift is no longer pending.');
-    receipts.push(receipt);
+    if(!receipt)grantProblem(404,'That gift is no longer pending.');
+    if(receipt.status==='pending')receipts.push(receipt);
+    else if(receipt.status!=='claimed')grantProblem(404,'That gift is no longer pending.');
+   }
+   if(!receipts.length){
+    const current=await tx.lockSave(actor.id);
+    return {replayed:true,revision:current?.revision??prior?.revision??requested,updatedAt:stamp(current?.updated_at)||new Date(now).toISOString(),save:current?.save_data??null,claimedIds:ids};
    }
    const saveRow=await tx.lockSave(actor.id);
    if(!saveRow)grantProblem(409,'Upload a cloud save before claiming this gift. It stays pending.',{needsSave:true,pending:true});

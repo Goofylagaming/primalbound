@@ -1,14 +1,15 @@
 import React,{useEffect,useState} from 'react';
-import {grantAdminClient,claimPendingGrants} from './grantAdminClient.js';
+import {grantAdminClient,claimAllPending,giftClaimReady,rememberClaimRequestId,clearClaimRequestId} from './grantAdminClient.js';
 import './grantAdmin.css';
 
-export function PendingGrantNoticeView({pending=[],busy=false,message='',onClaim}){
+export function PendingGrantNoticeView({pending=[],busy=false,message='',onClaim,canClaim=true}){
  if(!pending.length&&!message)return null;
  const count=pending.length;
  const waiting=count===1?'A gift is waiting on your account.':count+' gifts are waiting on your account.';
+ const text=message||(canClaim?waiting:waiting+' Choose which save to keep before claiming it.');
  return <div className="grant-notice" role="status">
-  <p>{message||waiting}{pending[0]?.reason&&!message?' '+pending[0].reason:''}</p>
-  {count>0&&<button type="button" disabled={busy} onClick={onClaim}>{busy?'Claiming…':'Claim'}</button>}
+  <p>{text}{pending[0]?.reason&&!message?' '+pending[0].reason:''}</p>
+  {count>0&&canClaim&&<button type="button" disabled={busy} onClick={onClaim}>{busy?'Claiming…':'Claim'}</button>}
  </div>;
 }
 
@@ -23,12 +24,14 @@ export default function PendingGrantNotice({cloud,client=grantAdminClient}){
   if(accountId)client.pending(accountId,controller.signal).then(result=>{if(current)setPending(result.pending||[]);}).catch(()=>{});
   return ()=>{current=false;controller.abort();};
  },[accountId,client]);
+ const canClaim=giftClaimReady(cloud);
+ const storage=typeof sessionStorage==='undefined'?null:sessionStorage;
  async function onClaim(){
-  if(!accountId||!pending.length||busy)return;
+  if(!accountId||!pending.length||busy||!canClaim)return;
   setBusy(true);setMessage('');
-  const requestId=globalThis.crypto?.randomUUID?.()||'claim-'+Date.now();
+  const requestId=rememberClaimRequestId(accountId,storage);
   try{
-   await claimPendingGrants({
+   await claimAllPending({
     client,accountId,grantIds:pending.map(item=>item.id),requestId,
     revision:cloud.cloudRecord?.revision??0,
     refreshRevision:()=>cloud.refreshRecord?.(),
@@ -36,10 +39,11 @@ export default function PendingGrantNotice({cloud,client=grantAdminClient}){
    });
    const next=await client.pending(accountId);
    setPending(next.pending||[]);
-   setMessage(next.pending?.length?'Claimed. More gifts are still waiting.':'Gift claimed.');
+   if(next.pending?.length)setMessage('Claimed. More gifts are still waiting.');
+   else{clearClaimRequestId(accountId,storage);setMessage('Gift claimed.');}
   }catch(error){
    setMessage(error.slotsNeeded?'The bag needs '+error.slotsNeeded+' more slots. The gift is still waiting.':error.needsSave?'Upload a cloud save first. The gift is still waiting.':error.message||'The gift is still waiting.');
   }finally{setBusy(false);}
  }
- return <PendingGrantNoticeView pending={pending} busy={busy} message={message} onClaim={onClaim}/>;
+ return <PendingGrantNoticeView pending={pending} busy={busy} message={message} onClaim={onClaim} canClaim={canClaim}/>;
 }

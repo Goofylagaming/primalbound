@@ -57,6 +57,12 @@ test('the claim notice appears for a waiting gift and stays after the device sav
  assert.equal(renderToStaticMarkup(React.createElement(PendingGrantNoticeView,{pending:[],onClaim(){}})),'');
 });
 
+test('claim stays hidden until this device and the cloud save are confirmed',()=>{
+ const html=renderToStaticMarkup(React.createElement(PendingGrantNoticeView,{pending:[{id:'gift-1',reason:'Compensation'}],canClaim:false,onClaim(){}}));
+ assert.match(html,/Choose which save to keep before claiming it/);
+ assert.doesNotMatch(html,/>Claim</);
+});
+
 test('a capacity refusal keeps the claim button and explains the missing slots',()=>{
  const html=renderToStaticMarkup(React.createElement(PendingGrantNoticeView,{pending:[{id:'gift-1'}],message:'The bag needs 2 more slots. The gift is still waiting.',onClaim(){}}));
  assert.match(html,/2 more slots/);

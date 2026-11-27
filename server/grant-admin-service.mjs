@@ -29,10 +29,11 @@ function pageCursor(value){
 }
 
 export class GrantAdminService{
- constructor(store,{pool=store.pool,ids='',usernames='',clock=Date.now,caps=grantCaps}={}){
+ constructor(store,{pool=store.pool,ids='',usernames='',clock=Date.now,caps=grantCaps,usernameAccountCreatedBefore=Date.now()}={}){
   this.store=store;this.pool=pool;this.ids=ids;this.usernames=usernames;this.clock=clock;this.caps=caps;
+  this.usernameAccountCreatedBefore=usernameAccountCreatedBefore;
  }
- async administrators(){return resolveGrantAdministrators(this.pool,{ids:this.ids,usernames:this.usernames});}
+ async administrators(){return resolveGrantAdministrators(this.pool,{ids:this.ids,usernames:this.usernames,usernameAccountCreatedBefore:this.usernameAccountCreatedBefore});}
  async status(actor){
   if(!actor?.id)return {enabled:true,authorized:false,accountId:null};
   const admins=await this.administrators();

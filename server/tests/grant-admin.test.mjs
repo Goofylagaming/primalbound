@@ -30,7 +30,7 @@ async function fixture(t,{usernames=ADMIN.username,ids='',users=[ADMIN,PLAYER],s
  const directory=await mkdtemp(path.join(tmpdir(),'pb-grants-'));
  const pool=openSqlitePool(path.join(directory,'grants.sqlite'));
  await initializeGrantAdministration(pool);
- const service=new GrantAdminService(new GrantAdminStore(pool),{pool,ids,usernames});
+ const service=new GrantAdminService(new GrantAdminStore(pool),{pool,ids,usernames,usernameAccountCreatedBefore:Date.now()+86400000});
  t.after(async()=>{await pool.end();await rm(directory,{recursive:true,force:true});});
  for(const user of users){
   await pool.query('INSERT INTO pb_users(id,username,username_lower,password_hash) VALUES ($1,$2,$3,$4)',[user.id,user.username,user.username.toLowerCase(),'fixture-only']);
@@ -53,15 +53,19 @@ test('gift caps use the documented defaults and ignore invalid env overrides',()
  assert.equal(grantCaps({PRIMALBOUND_GRANT_CAP_GEAR_LEVEL:'4'}).level,4);
 });
 
-test('a missing allowlist username does not throw and resolves after the account exists',async t=>{
+test('a missing allowlist username does not throw, and a later signup does not become an operator',async t=>{
  const directory=await mkdtemp(path.join(tmpdir(),'pb-grant-lazy-'));
  const pool=openSqlitePool(path.join(directory,'lazy.sqlite'));
  t.after(async()=>{await pool.end();await rm(directory,{recursive:true,force:true});});
  await initializeGrantAdministration(pool);
- assert.deepEqual(await resolveGrantAdministrators(pool,{usernames:'FutureAdmin',ids:'not-a-uuid'}),[]);
- await pool.query('INSERT INTO pb_users(id,username,username_lower,password_hash) VALUES ($1,$2,$3,$4)',[ADMIN.id,'FutureAdmin','futureadmin','fixture-only']);
- assert.deepEqual(await resolveGrantAdministrators(pool,{usernames:' futureadmin '}),[ADMIN.id]);
- const service=new GrantAdminService(new GrantAdminStore(pool),{pool,usernames:'FutureAdmin'});
+ const cutoff=Date.now();
+ assert.deepEqual(await resolveGrantAdministrators(pool,{usernames:'FutureAdmin',ids:'not-a-uuid',usernameAccountCreatedBefore:cutoff}),[]);
+ const past=new Date(cutoff-60_000).toISOString();
+ pool.raw.prepare('INSERT INTO pb_users(id,username,username_lower,password_hash,created_at) VALUES(?,?,?,?,?)').run(ADMIN.id,'FutureAdmin','futureadmin','fixture-only',past);
+ assert.deepEqual(await resolveGrantAdministrators(pool,{usernames:' futureadmin ',usernameAccountCreatedBefore:cutoff}),[ADMIN.id]);
+ await pool.query('INSERT INTO pb_users(id,username,username_lower,password_hash) VALUES ($1,$2,$3,$4)',[PLAYER.id,'Squatter','squatter','fixture-only']);
+ assert.deepEqual(await resolveGrantAdministrators(pool,{usernames:'Squatter',usernameAccountCreatedBefore:cutoff}),[]);
+ const service=new GrantAdminService(new GrantAdminStore(pool),{pool,usernames:'FutureAdmin,Squatter',usernameAccountCreatedBefore:cutoff});
  assert.equal((await service.status(ADMIN)).authorized,true);
  assert.equal((await service.status(PLAYER)).authorized,false);
 });

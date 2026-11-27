@@ -7,6 +7,8 @@ export const GRANT_SQL=Object.freeze({
  definitionById:'SELECT id,kind,target_user_id,cutoff,payload,reason,actor_id,request_id,created_at FROM pb_grant_definitions WHERE id=$1',
  userAccount:'SELECT id,username,username_lower,created_at FROM pb_users WHERE id=$1 LIMIT 2',
  userName:'SELECT id,username,username_lower,created_at FROM pb_users WHERE username_lower=$1 LIMIT 2',
+ usernameSeal:'SELECT username_lower,user_id FROM pb_grant_admin_usernames WHERE username_lower=$1',
+ insertUsernameSeal:'INSERT INTO pb_grant_admin_usernames(username_lower,user_id,sealed_at) VALUES($1,$2,$3) ON CONFLICT(username_lower) DO NOTHING',
  insertDefinition:'INSERT INTO pb_grant_definitions(id,kind,target_user_id,cutoff,payload,reason,actor_id,request_id,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)',
  insertReceipt:'INSERT INTO pb_grant_receipts(id,grant_id,user_id,status,claim_request_id,claimed_revision,created_at,claimed_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(grant_id, user_id) DO NOTHING',
  receiptsForGrant:'SELECT id,grant_id,user_id,status,claim_request_id,claimed_revision,created_at,claimed_at FROM pb_grant_receipts WHERE grant_id=$1 ORDER BY created_at,id',

@@ -48,3 +48,10 @@ CREATE TABLE IF NOT EXISTS pb_grant_audit (
 );
 CREATE INDEX IF NOT EXISTS pb_grant_audit_time ON pb_grant_audit(at, id);
 CREATE INDEX IF NOT EXISTS pb_grant_definitions_time ON pb_grant_definitions(created_at, id);
+-- A configured username is sealed the first time the server sees it.
+-- A missing name stays unbound across restarts. It does not follow a later signup.
+CREATE TABLE IF NOT EXISTS pb_grant_admin_usernames (
+ username_lower TEXT PRIMARY KEY,
+ user_id TEXT,
+ sealed_at TEXT NOT NULL
+);

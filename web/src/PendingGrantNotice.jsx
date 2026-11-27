@@ -29,10 +29,11 @@ export default function PendingGrantNotice({cloud,client=grantAdminClient}){
  async function onClaim(){
   if(!accountId||!pending.length||busy||!canClaim)return;
   setBusy(true);setMessage('');
-  const requestId=rememberClaimRequestId(accountId,storage);
+  const grantIds=pending.map(item=>item.id);
+  const requestId=rememberClaimRequestId(accountId,storage,grantIds);
   try{
    await claimAllPending({
-    client,accountId,grantIds:pending.map(item=>item.id),requestId,
+    client,accountId,grantIds,requestId,
     revision:cloud.cloudRecord?.revision??0,
     refreshRevision:()=>cloud.refreshRecord?.(),
     acceptSave:result=>cloud.acceptServerSave?.({data:result.save,revision:result.revision,updatedAt:result.updatedAt})
@@ -40,7 +41,7 @@ export default function PendingGrantNotice({cloud,client=grantAdminClient}){
    const next=await client.pending(accountId);
    setPending(next.pending||[]);
    if(next.pending?.length)setMessage('Claimed. More gifts are still waiting.');
-   else{clearClaimRequestId(accountId,storage);setMessage('Gift claimed.');}
+   else{clearClaimRequestId(accountId,storage,grantIds);setMessage('Gift claimed.');}
   }catch(error){
    setMessage(error.slotsNeeded?'The bag needs '+error.slotsNeeded+' more slots. The gift is still waiting.':error.needsSave?'Upload a cloud save first. The gift is still waiting.':error.message||'The gift is still waiting.');
   }finally{setBusy(false);}

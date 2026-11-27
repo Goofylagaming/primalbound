@@ -64,8 +64,9 @@ test('more than twenty gifts are claimed in stable batches',async()=>{
 
 test('a lost claim keeps the same request id for the next click',()=>{
  const storage={items:new Map(),getItem(key){return this.items.get(key)||null;},setItem(key,value){this.items.set(key,value);},removeItem(key){this.items.delete(key);}};
- const first=rememberClaimRequestId(ACCOUNT,storage);
- assert.equal(rememberClaimRequestId(ACCOUNT,storage),first);
+ const first=rememberClaimRequestId(ACCOUNT,storage,['gift-1']);
+ assert.equal(rememberClaimRequestId(ACCOUNT,storage,['gift-1']),first);
+ assert.notEqual(rememberClaimRequestId(ACCOUNT,storage,['gift-2']),first);
  assert.equal(giftClaimReady({connected:true,decision:'continue'}),true);
  assert.equal(giftClaimReady({connected:false,decision:'choose'}),false);
  assert.equal(giftClaimReady({connected:true,decision:'choose'}),false);

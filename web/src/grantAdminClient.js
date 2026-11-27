@@ -52,16 +52,16 @@ const CLAIM_REQUEST=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}
 export function giftClaimReady(cloud){
  return Boolean(cloud?.connected&&cloud.decision!=='choose'&&cloud.decision!=='link');
 }
-export function claimRequestKey(accountId){return 'primalbound-grant-claim-'+accountId;}
-export function rememberClaimRequestId(accountId,storage){
- const key=claimRequestKey(accountId);
+export function claimRequestKey(accountId,grantIds=[]){return 'primalbound-grant-claim-'+accountId+':'+(Array.isArray(grantIds)?[...grantIds].sort().join(','):'');}
+export function rememberClaimRequestId(accountId,storage,grantIds=[]){
+ const key=claimRequestKey(accountId,grantIds);
  const existing=storage?.getItem?.(key);
  if(typeof existing==='string'&&CLAIM_REQUEST.test(existing))return existing.toLowerCase();
  const id=globalThis.crypto?.randomUUID?.()||'77777777-7777-4777-8777-777777777777';
  storage?.setItem?.(key,id);
  return id;
 }
-export function clearClaimRequestId(accountId,storage){storage?.removeItem?.(claimRequestKey(accountId));}
+export function clearClaimRequestId(accountId,storage,grantIds=[]){storage?.removeItem?.(claimRequestKey(accountId,grantIds));}
 export function batchClaimRequestId(base,index){
  if(!index)return base;
  return base.slice(0,24)+index.toString(16).padStart(12,'0').slice(-12);

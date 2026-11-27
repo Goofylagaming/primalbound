@@ -22,6 +22,7 @@ test('cross-device choices never merge and only continue a matching base revisio
  assert.equal(cloudSyncDecision({cloudExists:true,cloudRevision:4,baseRevision:null,sameSave:false}),'choose');
  assert.equal(cloudSyncDecision({cloudExists:true,cloudRevision:4,baseRevision:3,sameSave:false}),'choose');
  assert.equal(cloudSyncDecision({cloudExists:true,cloudRevision:4,baseRevision:4,sameSave:false}),'choose');
+ assert.equal(cloudSyncDecision({cloudExists:true,cloudRevision:4,baseRevision:4,sameSave:false,connected:true}),'continue');
  assert.equal(cloudSyncDecision({cloudExists:true,cloudRevision:4,baseRevision:null,sameSave:true}),'adopt');
  assert.equal(WORLD_SAVE_NOTE.includes('Primalbound World'),true);
  assert.equal(cleanDeviceLabel('  Field tent  '),'Field tent');

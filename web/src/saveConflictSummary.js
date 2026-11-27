@@ -43,12 +43,13 @@ export function saveConflictSummary(save,{playedAt=null,deviceLabel="This browse
 }
 
 /** How this device may treat the account save without asking.
- * Differing campaigns always need a choice, even when a stored base revision still matches.
- * A matching campaign can be adopted. Only an empty cloud save can be linked from this device.
+ * A signed-out browser must choose when its campaign differs, even if a stored revision still matches.
+ * A connected browser with that same revision is continuing the cloud save, so pending edits sync instead.
  */
-export function cloudSyncDecision({cloudRevision=0,sameSave=false,cloudExists=false}={}){
+export function cloudSyncDecision({baseRevision=null,cloudRevision=0,sameSave=false,cloudExists=false,connected=false}={}){
  if(!cloudExists||cloudRevision===0)return "link";
  if(sameSave)return "adopt";
+ if(connected&&baseRevision===cloudRevision)return "continue";
  return "choose";
 }
 

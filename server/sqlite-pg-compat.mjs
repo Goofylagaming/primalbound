@@ -57,6 +57,7 @@ function ensureCrossDeviceSchema(db){
   db.exec("ALTER TABLE pb_save_history_w88 RENAME TO pb_save_history");
   db.exec("CREATE INDEX IF NOT EXISTS pb_save_history_recency ON pb_save_history(user_id, revision DESC)");
  }
+ db.exec("UPDATE pb_save_history SET archive_id = lower(hex(randomblob(16))) WHERE archive_id IS NULL OR archive_id = ''");
  db.exec(`CREATE TABLE IF NOT EXISTS pb_save_devices (
   user_id TEXT NOT NULL REFERENCES pb_users(id) ON DELETE CASCADE,
   device_id TEXT NOT NULL, label TEXT NOT NULL, last_revision INTEGER NOT NULL DEFAULT 0,

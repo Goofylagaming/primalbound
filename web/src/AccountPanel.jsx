@@ -128,7 +128,7 @@ export default function AccountPanel({cloud,save,onExportDevice,onOpenEventContr
     <div className="account-details"><div><b>Campaign Stage</b><span>{Math.max(1,save.stage-1)}</span></div><div><b>Dinosaur Collection</b><span>{save.dinos.filter(d=>d.owned).length}</span></div><div><b>Sync Status</b><span>{cloud.sync.toUpperCase()}</span></div><div><b>Last Saved</b><span>{cloud.lastSynced?new Date(cloud.lastSynced).toLocaleString("en-AU"):"Initialising"}</span></div></div>
     <div className="account-actions"><button disabled={busy||cloudRequiresUpdate} onClick={()=>action(cloud.syncNow)}><RefreshCw size={16}/> SAVE TO CLOUD NOW</button></div>
     <p>{WORLD_SAVE_NOTE}</p>
-    {(cloud.decision==="choose"||cloud.decision==="continue")&&cloudSummary&&<SaveConflictChooser local={localSummary} cloud={cloudSummary} busy={busy||cloudRequiresUpdate} note={WORLD_SAVE_NOTE} onChoose={choice=>action(()=>cloud.resolveChoice(choice))}/>}
+    {cloud.decision==="choose"&&cloudSummary&&<SaveConflictChooser local={localSummary} cloud={cloudSummary} busy={busy||cloudRequiresUpdate} note={WORLD_SAVE_NOTE} onChoose={choice=>action(()=>cloud.resolveChoice(choice))}/>}
     <DeviceSyncList devices={cloud.devices||[]} label={cloud.deviceLabel||""} onLabel={cloud.setDeviceLabel}/>
     </section><section hidden={view!=='backups'}>
     <button type="button" className="account-local-recovery" disabled={busy} onClick={downloadBackup}><Download size={15}/> DOWNLOAD SAVED CLOUD BACKUP</button>

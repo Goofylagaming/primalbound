@@ -8,7 +8,7 @@ import {SAVE_FORMAT_VERSION} from "./saveVersion.js";
 export const CLOUD_PREVIEW_URL="https://primalbound-cloud-preview.onrender.com";
 const DEVICE_LABEL_KEY="primalbound-device-label";
 function cleanDeviceLabel(value){if(typeof value!=="string")return null;const label=value.replace(/\s+/g," ").trim();return label&&label.length<=40&&!/[\u0000-\u001f<>]/.test(label)?label:null;}
-function cloudSyncDecision({cloudRevision=0,sameSave=false,cloudExists=false}={}){if(!cloudExists||cloudRevision===0)return "link";if(sameSave)return "adopt";return "choose";}
+function cloudSyncDecision({baseRevision,cloudRevision=0,sameSave=false,cloudExists=false,connected=false}={}){if(!cloudExists||!cloudRevision)return "link";if(sameSave)return "adopt";if(connected&&baseRevision===cloudRevision)return "continue";return "choose";}
 export async function request(path,{method="GET",body}={}){
  const apiPath=gameApiPath(typeof window!=="undefined"?window.location.pathname:"/",path);
  const cloudWrite=(path==="/api/cloud-save"&&method==="PUT")||(path==="/api/cloud-save/resolve"&&method==="POST");
@@ -98,7 +98,7 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
   const clean=cleanDeviceLabel(value);
   if(clean)try{browserStorage()?.setItem(DEVICE_LABEL_KEY,clean);}catch{}
  }
- function syncChoice(record=cloudRecord,candidate=save){const cloudExists=Boolean(record?.data);return cloudSyncDecision({baseRevision:revision.current,cloudRevision:record?.revision||0,sameSave:cloudExists&&!cloudLoadNeedsConfirmation(candidate,record.data),cloudExists});}
+ function syncChoice(record=cloudRecord,candidate=save){const cloudExists=Boolean(record?.data);return cloudSyncDecision({baseRevision:revision.current,cloudRevision:record?.revision||0,sameSave:cloudExists&&!cloudLoadNeedsConfirmation(candidate,record.data),cloudExists,connected:connectedRef.current});}
  async function refreshRecord(){
   const result=await request("/api/cloud-save");
   holdCloudRecord(result);
@@ -138,7 +138,7 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
  },[guestSaveKey]);
  useEffect(()=>{
   if(deviceSaveRecovery){
-   setDeviceSaveWarning(typeof deviceSaveRecovery.raw==="string"?"The previous device save is still protected. Download its original bytes before continuing with this campaign.":"Browser storage could not read your save. Autosaving is paused; reload after storage access returns.");
+   setDeviceSaveWarning(typeof deviceSaveRecovery.raw==="string"?"The previous device save is still protected. Download its original bytes before continuing.":"Browser storage could not read your save. Autosaving is paused; reload after storage access returns.");
    return;
   }
   if(campaignOwner.current){

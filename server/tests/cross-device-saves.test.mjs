@@ -175,6 +175,8 @@ test('boot applies the idempotent W88 upgrade after creating the base schema',()
  assert.match(migration,/ADD COLUMN IF NOT EXISTS last_device_label/);
  assert.match(migration,/ADD COLUMN IF NOT EXISTS archive_kind/);
  assert.match(migration,/ADD COLUMN IF NOT EXISTS device_id/);
+ assert.match(migration,/UPDATE pb_save_history\s+SET archive_id = md5\(/);
+ assert.match(migration,/WHERE archive_id = ''/);
  assert.match(migration,/NOT LIKE '%device_id%'/);
  assert.match(migration,/PRIMARY KEY \(user_id, revision, archive_kind, device_id\)/);
  const schemaAt=server.indexOf('schema.sql');

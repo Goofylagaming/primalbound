@@ -3,7 +3,8 @@
   "notes": [
     "If this browser's campaign differs from your cloud save, you choose what to keep. Signing out and back in cannot replace the cloud save without that choice.",
     "A copy kept from one device stays in recovery history when another device keeps its own copy from the same cloud save.",
-    "A recovery copy that cannot be restored leaves your confirmed cloud save confirmed."
+    "A recovery copy that cannot be restored leaves your confirmed cloud save confirmed.",
+    "While this device is signed in, new progress keeps syncing. The choice appears for a different campaign."
   ],
-  "gameplay_manifest_sha256": "4298ada71c5a8efadbd9787f04e636dc97ca0e8a09f5a4c7e6ae1d1e39e7130f"
+  "gameplay_manifest_sha256": "13f200fdd39926dae3e7cd4cbd7f87ab76c0c69ec270062244ad4031b38000b5"
 }

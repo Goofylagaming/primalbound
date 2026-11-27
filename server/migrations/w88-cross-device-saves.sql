@@ -8,6 +8,12 @@ ALTER TABLE pb_save_history ADD COLUMN IF NOT EXISTS archive_kind text NOT NULL 
 ALTER TABLE pb_save_history ADD COLUMN IF NOT EXISTS device_id text NOT NULL DEFAULT '';
 ALTER TABLE pb_save_history ADD COLUMN IF NOT EXISTS archive_id text NOT NULL DEFAULT '';
 
+-- Existing rows arrive with a blank id. A later device copy at the same revision would
+-- otherwise make the original copy impossible to select. Only blank ids are filled.
+UPDATE pb_save_history
+SET archive_id = md5(user_id::text || ':' || revision::text || ':' || archive_kind || ':' || device_id)
+WHERE archive_id = '';
+
 DO $$
 BEGIN
  IF EXISTS (

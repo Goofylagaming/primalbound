@@ -167,6 +167,7 @@ if(pool){
  grantService=new GrantAdminService(new GrantAdminStore(pool),{
   pool,ids:process.env.PRIMALBOUND_GRANT_ADMINS||'',usernames:process.env.PRIMALBOUND_GRANT_ADMIN_USERNAMES||''
  });
+ if(grantAdministrationEnabled)await grantService.seal();
 }
 const grantHandler=grantAdminRoutes({
  service:grantService,authenticate:getAuthenticated,enabled:grantAdministrationEnabled,

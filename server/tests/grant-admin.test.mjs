@@ -11,7 +11,7 @@ import {openSqlitePool} from '../sqlite-pg-compat.mjs';
 import {initializeGrantAdministration,GrantAdminStore} from '../grant-admin-store.mjs';
 import {GrantAdminService} from '../grant-admin-service.mjs';
 import {grantAdminRoutes} from '../grant-admin-routes.mjs';
-import {resolveGrantAdministrators} from '../grant-admin-permissions.mjs';
+import {resolveGrantAdministrators,sealGrantAdministratorUsernames} from '../grant-admin-permissions.mjs';
 import {applyGrantToSave} from '../grant-apply.mjs';
 import {grantCaps} from '../grant-admin-rules.mjs';
 import {validateCloudSave} from '../account-core.mjs';
@@ -36,6 +36,7 @@ async function fixture(t,{usernames=ADMIN.username,ids='',users=[ADMIN,PLAYER],s
   await pool.query('INSERT INTO pb_users(id,username,username_lower,password_hash) VALUES ($1,$2,$3,$4)',[user.id,user.username,user.username.toLowerCase(),'fixture-only']);
   if(saveFor.includes(user.id))await persistCloudSave(pool,user.id,0,newSave(1));
  }
+ await service.seal();
  return {pool,service,definitions:()=>pool.raw.prepare('SELECT * FROM pb_grant_definitions').all(),receipts:()=>pool.raw.prepare('SELECT * FROM pb_grant_receipts ORDER BY created_at,id').all()};
 }
 async function preview(service,body=giftBody(),actor=ADMIN){return service.preview(actor,body);}
@@ -53,20 +54,23 @@ test('gift caps use the documented defaults and ignore invalid env overrides',()
  assert.equal(grantCaps({PRIMALBOUND_GRANT_CAP_GEAR_LEVEL:'4'}).level,4);
 });
 
-test('a missing allowlist username stays unbound after signup and after a new server start',async t=>{
+test('a username missing at startup stays unbound after signup, without waiting for a signed-in lookup',async t=>{
  const directory=await mkdtemp(path.join(tmpdir(),'pb-grant-lazy-'));
  const pool=openSqlitePool(path.join(directory,'lazy.sqlite'));
  t.after(async()=>{await pool.end();await rm(directory,{recursive:true,force:true});});
  await initializeGrantAdministration(pool);
- assert.deepEqual(await resolveGrantAdministrators(pool,{usernames:'FutureAdmin',ids:'not-a-uuid'}),[]);
+ await sealGrantAdministratorUsernames(pool,{usernames:'FutureAdmin'});
  await pool.query('INSERT INTO pb_users(id,username,username_lower,password_hash) VALUES ($1,$2,$3,$4)',[ADMIN.id,'FutureAdmin','futureadmin','fixture-only']);
+ assert.deepEqual(await resolveGrantAdministrators(pool,{usernames:'FutureAdmin',ids:'not-a-uuid'}),[]);
  const restarted=new GrantAdminService(new GrantAdminStore(pool),{pool,usernames:'FutureAdmin'});
+ await restarted.seal();
  assert.equal((await restarted.status(ADMIN)).authorized,false);
  const ready=await mkdtemp(path.join(tmpdir(),'pb-grant-ready-'));
  const readyPool=openSqlitePool(path.join(ready,'ready.sqlite'));
  t.after(async()=>{await readyPool.end();await rm(ready,{recursive:true,force:true});});
  await initializeGrantAdministration(readyPool);
  await readyPool.query('INSERT INTO pb_users(id,username,username_lower,password_hash) VALUES ($1,$2,$3,$4)',[ADMIN.id,'FutureAdmin','futureadmin','fixture-only']);
+ await sealGrantAdministratorUsernames(readyPool,{usernames:' futureadmin '});
  assert.deepEqual(await resolveGrantAdministrators(readyPool,{usernames:' futureadmin '}),[ADMIN.id]);
 });
 

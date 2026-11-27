@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {EQUIPMENT} from '../web/src/equipmentCatalog.js';
 import {checkSaveRevision} from './account-core.mjs';
-import {resolveGrantAdministrators} from './grant-admin-permissions.mjs';
+import {resolveGrantAdministrators,sealGrantAdministratorUsernames} from './grant-admin-permissions.mjs';
 import {applyGrantToSave} from './grant-apply.mjs';
 import {GRANT_SQL} from './grant-admin-store.mjs';
 import {
@@ -32,7 +32,8 @@ export class GrantAdminService{
  constructor(store,{pool=store.pool,ids='',usernames='',clock=Date.now,caps=grantCaps}={}){
   this.store=store;this.pool=pool;this.ids=ids;this.usernames=usernames;this.clock=clock;this.caps=caps;
  }
- async administrators(){return resolveGrantAdministrators(this.pool,{ids:this.ids,usernames:this.usernames,now:this.clock()});}
+ seal(){return sealGrantAdministratorUsernames(this.pool,{usernames:this.usernames,now:this.clock()});}
+ async administrators(){return resolveGrantAdministrators(this.pool,{ids:this.ids,usernames:this.usernames});}
  async status(actor){
   if(!actor?.id)return {enabled:true,authorized:false,accountId:null};
   const admins=await this.administrators();

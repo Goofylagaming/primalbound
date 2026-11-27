@@ -1,11 +1,10 @@
 {
-  "title": "Cross-device saves",
+  "title": "Cross-device save fixes",
   "notes": [
-    "When this device and your cloud save both change, you choose what to keep. They are not merged.",
-    "Keep this device, keep the cloud save, or keep both. The save you set aside stays in recovery history.",
-    "Link a guest campaign to your account and see which devices last synced, by the name you give them.",
-    "Primalbound World saves stay in that game. This account never reads or merges them.",
-    "A newer cloud save cannot be replaced by an older game, and recorded discoveries cannot be removed."
+    "If this browser's campaign differs from your cloud save, you choose what to keep. Signing out and back in cannot replace the cloud save without that choice.",
+    "A copy kept from one device stays in recovery history when another device keeps its own copy from the same cloud save.",
+    "A recovery copy that cannot be restored leaves your confirmed cloud save confirmed.",
+    "While this device is signed in, new progress keeps syncing. The choice appears for a different campaign."
   ],
-  "gameplay_manifest_sha256": "d9cefe793323ca99a6e32fc7644f355cbd7454b88f390fa55d8ea3701ecb3194"
+  "gameplay_manifest_sha256": "13f200fdd39926dae3e7cd4cbd7f87ab76c0c69ec270062244ad4031b38000b5"
 }

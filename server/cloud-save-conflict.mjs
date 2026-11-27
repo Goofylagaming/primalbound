@@ -3,6 +3,7 @@ import {progressionTransitionProblem} from './progression-transition.mjs';
 import {difficultyTransitionProblem} from './difficulty-transition.mjs';
 import {validateCloudSave,validateCloudSaveVersionTransition,checkSaveRevision} from './account-core.mjs';
 import {cleanDeviceLabel,validDeviceId} from '../web/src/saveConflictSummary.js';
+import {randomBytes} from 'node:crypto';
 import {trimCloudHistory} from './cloud-history.mjs';
 
 const STALE="The cloud save changed before this choice was saved. Compare the saves again. Nothing was overwritten.";
@@ -18,11 +19,12 @@ export async function recordCloudDevice(client,userId,device,revision,state){
  await client.query("DELETE FROM pb_save_devices WHERE user_id=$1 AND device_id NOT IN (SELECT device_id FROM pb_save_devices WHERE user_id=$1 ORDER BY last_synced_at DESC LIMIT 8)",[userId]);
 }
 
-async function archive(client,userId,revision,save,kind,replace){
+async function archive(client,userId,revision,save,kind,deviceId,replace){
+ const device=kind==="device"?deviceId:"";
  const sql=replace
-  ?"INSERT INTO pb_save_history(user_id,revision,save_data,archive_kind) VALUES($1,$2,$3::jsonb,$4) ON CONFLICT(user_id,revision,archive_kind) DO UPDATE SET save_data=EXCLUDED.save_data,saved_at=now()"
-  :"INSERT INTO pb_save_history(user_id,revision,save_data,archive_kind) VALUES($1,$2,$3::jsonb,$4) ON CONFLICT(user_id,revision,archive_kind) DO NOTHING";
- await client.query(sql,[userId,revision,JSON.stringify(save),kind]);
+  ?"INSERT INTO pb_save_history(user_id,revision,save_data,archive_kind,device_id,archive_id) VALUES($1,$2,$3::jsonb,$4,$5,$6) ON CONFLICT(user_id,revision,archive_kind,device_id) DO UPDATE SET save_data=EXCLUDED.save_data,saved_at=now()"
+  :"INSERT INTO pb_save_history(user_id,revision,save_data,archive_kind,device_id,archive_id) VALUES($1,$2,$3::jsonb,$4,$5,$6) ON CONFLICT(user_id,revision,archive_kind,device_id) DO NOTHING";
+ await client.query(sql,[userId,revision,JSON.stringify(save),kind,device,randomBytes(16).toString("hex")]);
 }
 
 export async function resolveCloudConflict(pool,userId,body){
@@ -42,7 +44,7 @@ export async function resolveCloudConflict(pool,userId,body){
   if(choice==="device"){
    const blocked=validateCloudSaveVersionTransition(current.save_data,body.data)||difficultyTransitionProblem(current.save_data,body.data)||progressionTransitionProblem(current.save_data,body.data)||explorationTransitionProblem(current.save_data,body.data);
    if(blocked){await client.query("ROLLBACK");return {status:409,error:blocked,blocked:true};}
-   await archive(client,userId,current.revision,current.save_data,"checkpoint",false);
+   await archive(client,userId,current.revision,current.save_data,"checkpoint","",false);
    const saved=await client.query("UPDATE pb_saves SET save_data=$3::jsonb,revision=revision+1,updated_at=now() WHERE user_id=$1 AND revision=$2 RETURNING revision,updated_at",[userId,current.revision,JSON.stringify(body.data)]);
    if(!saved.rowCount){await client.query("ROLLBACK");return {status:409,conflict:true,error:STALE};}
    await client.query("UPDATE pb_saves SET last_device_label=$2 WHERE user_id=$1",[userId,device.device.label]);
@@ -51,8 +53,8 @@ export async function resolveCloudConflict(pool,userId,body){
    await client.query("COMMIT");
    return {status:200,choice,archived:"cloud",revision:saved.rows[0].revision,updatedAt:saved.rows[0].updated_at,data:body.data};
   }
-  await archive(client,userId,current.revision,body.data,"device",true);
-  if(choice==="both")await archive(client,userId,current.revision,current.save_data,"checkpoint",false);
+  await archive(client,userId,current.revision,body.data,"device",device.device.id,true);
+  if(choice==="both")await archive(client,userId,current.revision,current.save_data,"checkpoint","",false);
   else await client.query("UPDATE pb_saves SET last_device_label=$2 WHERE user_id=$1",[userId,device.device.label]);
   await trimCloudHistory(client,userId);
   await recordCloudDevice(client,userId,device.device,current.revision,choice==="both"?"separate":"synced");

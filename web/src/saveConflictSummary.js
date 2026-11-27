@@ -43,14 +43,13 @@ export function saveConflictSummary(save,{playedAt=null,deviceLabel="This browse
 }
 
 /** How this device may treat the account save without asking.
- * baseRevision is the revision this device last loaded or uploaded.
- * null means this device has not continued that cloud save.
- * A matching base may upload. Any other divergence must be chosen.
+ * A signed-out browser must choose when its campaign differs, even if a stored revision still matches.
+ * A connected browser with that same revision is continuing the cloud save, so pending edits sync instead.
  */
-export function cloudSyncDecision({baseRevision=null,cloudRevision=0,sameSave=false,cloudExists=false}={}){
+export function cloudSyncDecision({baseRevision=null,cloudRevision=0,sameSave=false,cloudExists=false,connected=false}={}){
  if(!cloudExists||cloudRevision===0)return "link";
  if(sameSave)return "adopt";
- if(baseRevision===cloudRevision)return "continue";
+ if(connected&&baseRevision===cloudRevision)return "continue";
  return "choose";
 }
 
@@ -76,6 +75,11 @@ export function writeCloudBase(storage,id,revision){
  if(!storage||typeof id!=="string"||!Number.isSafeInteger(revision)||revision<0)return false;
  try{storage.setItem(cloudBaseKey(id),String(revision));return true;}catch{return false;}
 }
+/** Sign-out forgets only this account's remembered revision. Another account on this browser keeps its own. */
+export function clearCloudBase(storage,id){
+ if(!storage||typeof id!=="string"||!id)return false;
+ try{storage.removeItem(cloudBaseKey(id));return storage.getItem(cloudBaseKey(id))==null;}catch{return false;}
+}
 export function readDevicePlayedAt(storage){
  if(!storage)return null;
  try{const value=storage.getItem(PLAYED_AT_KEY);return typeof value==="string"&&value?value:null;}catch{return null;}
@@ -92,10 +96,11 @@ export function cloudReadHeaders(path,method,storage){
  const id=ensureDeviceId(storage);
  return id?{"x-primalbound-device":id}:{};
 }
-/** A blocked device restore stays connected. Only an explicit stale-revision conflict disconnects. */
+/** A blocked device restore stays connected and confirmed. Only a stale-revision conflict is unconfirmed. */
 export function cloudRestoreFailure(error){
  const blocked=error?.blocked===true;
- return {message:error?.message||"",disconnect:error?.status===409&&error?.conflict===true&&!blocked};
+ const stale=error?.status===409&&error?.conflict===true&&!blocked;
+ return {message:error?.message||"",disconnect:stale,sync:blocked?"saved":"error"};
 }
 export function publicDeviceList(rows,currentId=null){
  if(!Array.isArray(rows))return [];

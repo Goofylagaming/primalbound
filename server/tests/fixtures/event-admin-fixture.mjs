@@ -50,7 +50,7 @@ async function unusedPort(){
 }
 
 export async function eventAdminFixture({
- label='event-admin',seasonStart=null,adminEnabled=true,communityEnabled=true,saves={},
+ label='event-admin',seasonStart=null,adminEnabled=true,communityEnabled=true,saves={},extraEnv={},
 }={}){
  const database=isolatedEventDatabase(),schema='w83_'+randomUUID().replaceAll('-','');
  assert.match(schema,/^[a-z][a-z0-9_]{1,62}$/);
@@ -134,7 +134,9 @@ export async function eventAdminFixture({
      PRIMALBOUND_EVENT_ADMIN_ENABLED:String(enabled),
      PRIMALBOUND_EVENT_ADMINS:'',
      PRIMALBOUND_EVENT_ADMIN_USERNAMES:roles.admin.user.username+','+roles.secondAdmin.user.username,
+     PRIMALBOUND_GRANT_ADMIN_ENABLED:'false',PRIMALBOUND_GRANT_ADMINS:'',PRIMALBOUND_GRANT_ADMIN_USERNAMES:'',
      PRIMALBOUND_SEASON_ZERO_START:'',PRIMALBOUND_SEASON_CONFIG:configuration,
+     ...(typeof extraEnv==='function'?extraEnv(roles):extraEnv),
     };
     child=spawn(process.execPath,['index.mjs'],{cwd:new URL('../../',import.meta.url),env,stdio:['ignore','pipe','pipe']});
     let spawnError=null;

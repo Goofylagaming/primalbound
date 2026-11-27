@@ -4,9 +4,11 @@ import {Cloud,CloudOff,UserRound,AlertTriangle,X} from "lucide-react";
 import ActivityBoundary from "./ActivityBoundary.jsx";
 const DeviceSaveOptions=lazy(()=>import("./DeviceSaveOptions.jsx"));
 import {cloudStatus} from "./cloudStatus.js";
+import PendingGrantNotice from "./PendingGrantNotice.jsx";
 
 export function AccountButton({cloud,onExportDevice}){
- const [optionsOpen,setOptionsOpen]=useState(false),dialog=useRef(null);
+ const [optionsOpen,setOptionsOpen]=useState(false),dialog=useRef(null),[header,setHeader]=useState(null);
+ useEffect(()=>{setHeader(document.querySelector(".op-top"));},[]);
  const fallback=cloud.availability==='external'||cloud.availability==='setup';
  useEffect(()=>{
   if(!optionsOpen||!fallback)return;
@@ -25,7 +27,8 @@ export function AccountButton({cloud,onExportDevice}){
  if(fallback)return <><button type="button" className="account-launch" title={recoveryWarning||"Open device backups and local account recovery"} onClick={()=>setOptionsOpen(true)}><CloudOff size={15}/> DEVICE SAVE{recoveryWarning&&<><AlertTriangle size={14}/><small className="account-backup-warning">WARNING</small></>}</button>
   {optionsOpen&&createPortal(<div className="account-overlay" role="presentation" onClick={()=>setOptionsOpen(false)}><section ref={dialog} tabIndex={-1} className="account-modal" role="dialog" aria-modal="true" aria-label="Device save options" onClick={e=>e.stopPropagation()}><header><div><CloudOff size={21}/><strong>DEVICE SAVE OPTIONS</strong></div><button type="button" aria-label="Close save options" onClick={()=>setOptionsOpen(false)}><X size={21}/></button></header><ActivityBoundary label="save options" onHome={()=>setOptionsOpen(false)} homeLabel="Close save options" onExport={onExportDevice}><DeviceSaveOptions cloud={cloud} onExportDevice={onExportDevice}/></ActivityBoundary></section></div>,document.body)}
  </>;
- return <button className="account-launch" title={recoveryWarning?status.detail+". "+recoveryWarning:(cloud.user?status.detail:undefined)} aria-label={recoveryWarning?("Player account. "+(cloud.user?status.detail+". ":"")+recoveryWarning):undefined} onClick={()=>cloud.setOpen(true)}>
+ const notice=cloud.user&&header?createPortal(<PendingGrantNotice cloud={cloud}/>,header):null;
+ return <>{notice}<button className="account-launch" title={recoveryWarning?status.detail+". "+recoveryWarning:(cloud.user?status.detail:undefined)} aria-label={recoveryWarning?("Player account. "+(cloud.user?status.detail+". ":"")+recoveryWarning):undefined} onClick={()=>cloud.setOpen(true)}>
   {cloud.user?<><UserRound size={15}/> {cloud.user.username} <small>{status.badge}</small>{recoveryWarning&&<><AlertTriangle size={14}/><small className="account-backup-warning">{warningBadge}</small></>}</>:<><Cloud size={16}/> PLAYER ACCOUNT{recoveryWarning&&<><AlertTriangle size={14}/><small className="account-backup-warning">{warningBadge}</small></>}</>}
- </button>;
+ </button></>;
 }

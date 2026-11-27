@@ -1,0 +1,12 @@
+.grant-notice{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin:8px 0 0;padding:10px 12px;background:#243528;border:1px solid #8d7a45;border-radius:8px;color:#f3ead4}
+.grant-notice p{margin:0;font-size:13px;line-height:1.45}
+.grant-notice button{min-height:40px;border:1px solid #d5b66b;border-radius:7px;padding:8px 12px;background:#d5b66b;color:#182820;font-weight:700;cursor:pointer}
+.grant-notice button:disabled{opacity:.55;cursor:default}
+.grant-admin-overlay{position:fixed;inset:0;z-index:160;overflow:auto;background:#07120ccc;padding:24px 16px 48px}
+.grant-admin-sheet{max-width:980px;margin:0 auto}
+.grant-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grant-admin-gear{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.grant-admin-gear select,.grant-admin-gear input{flex:1;min-width:140px}
+.grant-admin-selected{list-style:none;padding:0;margin:12px 0}
+.grant-admin-selected li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid rgba(197,181,128,.24)}
+@media(max-width:700px){.grant-admin-grid{grid-template-columns:1fr}}

@@ -23,25 +23,10 @@ export function OutpostSidebar({tab,save,now,open,onOpen,onClose,onNavigate}) {
  },[open,Drawer,attempt]);
  useEffect(()=>{
   if(!open)return;
-  const previous=opener.current||document.activeElement,overflow=document.body.style.overflow;opener.current=null;
-  document.body.style.overflow='hidden';
-  const buttons=()=>Array.from(panel.current?.querySelectorAll('button:not(:disabled),a[href],[tabindex="0"]')||[]).filter(node=>node.getClientRects().length);
-  buttons()[0]?.focus();
-  const handle=e=>{
-   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();onClose();}
-   if(e.key==='Tab'){
-    const items=buttons(),first=items[0],last=items.at(-1);
-    if(!panel.current?.contains(document.activeElement)){e.preventDefault();first?.focus();}
-    else if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}
-    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}
-   }
-  };
-  const contain=e=>{if(!panel.current?.contains(e.target))buttons()[0]?.focus();};
-  document.addEventListener('keydown',handle,true);document.addEventListener('focusin',contain);
-  return()=>{
-   document.body.style.overflow=overflow;document.removeEventListener('keydown',handle,true);document.removeEventListener('focusin',contain);
-   const target=previous?.isConnected&&previous!==document.body?previous:document.querySelector('[aria-label="Open navigation"]');target?.focus?.();
-  };
+  const previous=opener.current||document.activeElement;opener.current=null;
+  let cleanup=()=>{},current=true;
+  import('./drawerFocus.js').then(module=>{if(current)cleanup=module.bindDrawerFocus(panel,onClose,previous);});
+  return()=>{current=false;cleanup();};
  },[open,onClose]);
  return <>
   <aside className={'sw-primary-rail'+(open?' is-covered':'')} aria-label="Primary activities" aria-hidden={open||undefined} inert={open}>

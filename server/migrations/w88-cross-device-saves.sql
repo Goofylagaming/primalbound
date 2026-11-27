@@ -1,7 +1,6 @@
--- W88 cross-device saves. Additive migration for a database that already has pb_saves.
--- Do not run this from the application, from CI, or against a production database.
--- Fresh installs already create these objects from schema.sql.
--- Apply this file yourself before a build that serves account saves.
+-- W88 cross-device saves. Idempotent upgrade for a database created before these columns existed.
+-- Boot applies this file after schema.sql. Fresh installs already have the objects, so each statement is a no-op.
+-- Safe to rerun. It adds columns and widens the history key. It does not rewrite save data.
 
 ALTER TABLE pb_saves ADD COLUMN IF NOT EXISTS last_device_label text;
 

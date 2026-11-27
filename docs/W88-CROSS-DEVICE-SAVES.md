@@ -55,7 +55,7 @@ Save format stays **37**, so retained acceptance scripts keep the format 37 pack
 
 The measured dense 947-item bag remains **239,760 bytes**. Headroom under the unchanged 250,000-byte cloud limit remains **10,240 bytes**. The 260 KB request limit is unchanged.
 
-A server that already has `pb_saves` needs `server/migrations/w88-cross-device-saves.sql` before this build serves accounts. That file adds `last_device_label`, an `archive_kind` on history, and `pb_save_devices`. Fresh databases already get those objects from `schema.sql`. This draft does not run the migration against production. Until it is applied, a continuation write that does not select the new columns can still use the old tables; the new choice and device routes need the migration.
+Boot applies `schema.sql`, then `server/migrations/w88-cross-device-saves.sql`. The migration adds `last_device_label`, history columns for the archive kind and device, and `pb_save_devices` when those objects are missing. Every statement is safe to run again, and it does not rewrite a stored campaign. A fresh database already has the objects from `schema.sql`, so the upgrade changes nothing there. A database created by an older boot receives the W88 columns on the next start.
 
 An older client that sends the current revision can still upload that revision. This build does not treat a freshly fetched revision as permission to overwrite. This device remembers the revision it last loaded or uploaded, and a mismatch opens the chooser instead of writing.
 
@@ -81,4 +81,4 @@ Unit tests cover the choice rules, the AEST summary, creature and gear counts, a
 
 The W88 browser script uses two browser contexts as two devices. It registers a disposable account on a mounted server with a disposable PostgreSQL schema, links a guest save, opens the chooser on the second device, keeps both, rejects a stale choice, then keeps this device and keeps the cloud save. Narrow viewports check that the chooser does not overflow. The workflow does not repeat the older W61–W85 browser suites; those stay on their own workflows. No case uses a production database, production account, secret or Render service.
 
-Before any release, apply the migration to the intended database, then run the normal full Web build and regression, the server suite, and the exact-commit browser gate. Reviewed patch notes must be bound to the built assets. After an authorised merge, verify the deployment and HerbyBot's visible notes before calling the update live. W88 itself does not perform those steps.
+Before any release, run the normal full Web build and regression, the server suite, and the exact-commit browser gate. Reviewed patch notes must be bound to the built assets. The W88 column upgrade is applied by boot, so it does not need a separate SQL session. After an authorised merge, verify the deployment and HerbyBot's visible notes before calling the update live. This draft does not perform those steps.

@@ -31,8 +31,8 @@ CREATE TABLE IF NOT EXISTS pb_saves (
 -- device_id is empty for a checkpoint. A device copy includes the device, so one
 -- device cannot replace another device's copy at the same revision.
 -- archive_id lets a player pick that copy. It is not the device id.
--- Existing databases need server/migrations/w88-cross-device-saves.sql. This file
--- does not alter a table that already exists, and the app does not run that migration.
+-- A database created before these columns is upgraded when boot applies
+-- server/migrations/w88-cross-device-saves.sql. This file does not alter a table that already exists.
 CREATE TABLE IF NOT EXISTS pb_save_history (
  user_id uuid NOT NULL REFERENCES pb_users(id) ON DELETE CASCADE,
  revision integer NOT NULL,

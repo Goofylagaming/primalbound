@@ -47,7 +47,12 @@ const pool=sqliteMode?openSqlitePool(sqliteFilename):
    connectionString:process.env.DATABASE_URL,max:5,idleTimeoutMillis:15000,connectionTimeoutMillis:10000,
    ssl:process.env.DATABASE_SSL==="require"?{rejectUnauthorized:true}:undefined
   }):null;
-if(pool&&!sqliteMode)await pool.query(fs.readFileSync(path.join(__dirname,"schema.sql"),"utf8"));
+if(pool&&!sqliteMode){
+ await pool.query(fs.readFileSync(path.join(__dirname,"schema.sql"),"utf8"));
+ // Older databases already have the pre-W88 tables, so schema.sql cannot add the new columns.
+ // This upgrade is idempotent: a fresh database and a second boot both leave existing saves unchanged.
+ await pool.query(fs.readFileSync(path.join(__dirname,"migrations","w88-cross-device-saves.sql"),"utf8"));
+}
 const BACKUP_INTERVAL_MS=15*60*1000;
 const BACKUP_STALE_AFTER_MS=45*60*1000;
 let backingStore=null;

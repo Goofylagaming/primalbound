@@ -168,13 +168,17 @@ test('keep cloud and keep both leave every device copy at that revision',async t
  assert.equal(new Set(kept.map(row=>row.revision)).size<=10,true);
 });
 
-test('the W88 migration is present and is not applied by the server process',()=>{
+test('boot applies the idempotent W88 upgrade after creating the base schema',()=>{
  const migration=fs.readFileSync(new URL('../migrations/w88-cross-device-saves.sql',import.meta.url),'utf8');
  const server=fs.readFileSync(new URL('../index.mjs',import.meta.url),'utf8');
  assert.match(migration,/CREATE TABLE IF NOT EXISTS pb_save_devices/);
- assert.match(migration,/last_device_label/);
- assert.match(migration,/device_id text NOT NULL DEFAULT ''/);
+ assert.match(migration,/ADD COLUMN IF NOT EXISTS last_device_label/);
+ assert.match(migration,/ADD COLUMN IF NOT EXISTS archive_kind/);
+ assert.match(migration,/ADD COLUMN IF NOT EXISTS device_id/);
+ assert.match(migration,/NOT LIKE '%device_id%'/);
  assert.match(migration,/PRIMARY KEY \(user_id, revision, archive_kind, device_id\)/);
- assert.equal(server.includes('w88-cross-device-saves.sql'),false);
+ const schemaAt=server.indexOf('schema.sql');
+ const migrationAt=server.indexOf('migrations","w88-cross-device-saves.sql');
+ assert.equal(schemaAt>=0&&migrationAt>schemaAt,true);
  assert.equal(server.includes('MAX_SAVE_BYTES'),false);
 });

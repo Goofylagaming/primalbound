@@ -4,21 +4,21 @@ import ActivityBoundary from "./ActivityBoundary.jsx";
 import Portrait from "./CreaturePortrait.jsx";
 import {observeJourney} from "./journeyState.js";
 import React,{lazy,useCallback,useEffect,useRef,useState} from "react";
-import {Swords,Map,Users,Pickaxe,Flame,Trophy,Menu,X,Shield,Zap,Heart,Coins,Gift,ChevronRight,ChevronLeft,Lock,CheckCircle2,Search,Download,Upload,Play,Pause,RotateCcw,Crown,Star,ArrowUpCircle,Leaf,Dna,Castle} from "lucide-react";
 import {species,art,biomes,encounters,EXPEDITION_TIERS,STAGES_PER_TIER,STAGES_PER_BIOME,campaignPosition,expeditionAscension,money,newSave,idleYield,speciesForDino} from "./game.js";
 import {settleStamina,staminaNextIn,DAILY_MISSIONS,dailyForNow,STAMINA_REGEN_MS,SWEEP_COUNTS} from "./progressionState.js";
 import {expeditionCacheForTier,expeditionCacheProgress} from "./expeditionRewards.js";
 import {brewReadyIn,REST_AMOUNT,BREW_AMOUNT,BREW_HERBS,BREW_BONES} from './staminaRecovery.js';
 import {dnaAmount,HYBRID_SPECIES} from "./genetics.js";
 import {mutationBonus,combatPower} from "./endgame.js";
-import {EncounterSetLoot} from "./EncounterSetLoot.jsx";
 import {growthBonuses,growthPercent,isPrimeActive,growthCost,MAX_GROWTH,PRIME_GROWTH,nextGrowthReward,effectiveGrowthStats} from './growth.js';
 import {talentBonuses,talentRegen,titanPowerBonus} from "./legacySystems.js";
 import {useCloudAccount} from "./cloudAccounts.js";
 
 import {OutpostSidebar,OutpostHeader} from "./OutpostUI.jsx";
+const ControllerAccess=lazy(()=>import("./access.jsx"));
 import {bossDifficultyFor} from "./encounterMilestones.js";
 import "./expeditionTiers.css";
+import "./controllerAccess.css";
 import {loadDeviceSave,safeLocalStorage} from "./deviceSaveRecovery.js";
 
 const CommunityPage=lazy(()=>import("./CommunityPage.jsx"));
@@ -541,6 +541,7 @@ export default function App(){
   <OutpostSidebar tab={tab} save={save} now={tick} open={navigationOpen} onOpen={()=>setMenuOpen(true)} onClose={closeMenu} onNavigate={changeTab}/>
   <main className="main" id="outpost-content" tabIndex={-1} inert={navigationOpen}>
   <OutpostHeader tab={tab} save={save} now={tick} cloud={cloud} open={navigationOpen} onMenu={()=>setMenuOpen(v=>!v)} onNavigate={changeTab} onExport={exportSave}/>
+  <React.Suspense fallback={null}><ControllerAccess/></React.Suspense>
     {deviceSaveRecovery&&<React.Suspense fallback={<div className="device-save-recovery" role="alert">Protecting saved progress…</div>}><DeviceSaveRecoveryNotice recovery={deviceSaveRecovery} onDownload={exportUnreadableSave} onContinue={()=>setDeviceSaveRecovery(null)}/></React.Suspense>}
 
    <ActivityBoundary key={tab} label={tab==="events"?"Event controls":tab==="training"?"Training Grounds":tab==="roster"?"Sanctuary":tab==="equipment"?"Armoury":tab==="camp"?"Homestead":tab==="journal"?"Expedition Journal":tab==="contracts"?"Field Contracts":tab==="operations"?"Expedition Operations":tab} onHome={()=>changeTab("overview")} onExport={exportSave}>

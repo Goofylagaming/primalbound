@@ -62,5 +62,5 @@ test('the W89 note names every achievement id',()=>{
  const note=fs.readFileSync(new URL('../../docs/W89-STEAM-INTEGRATION.md',import.meta.url),'utf8');
  for(const entry of ACHIEVEMENTS)assert.equal(note.includes(entry.id),true,entry.id);
  assert.equal(note.includes('SAVE_FORMAT_VERSION'),false);
- assert.match(note,/format 36/);
+ assert.match(note,/format 37/);
 });

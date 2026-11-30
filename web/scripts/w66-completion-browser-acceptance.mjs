@@ -19,7 +19,7 @@ const read=page=>readStoredSave(page,key);
 const funds=s=>({bones:s.bones,essence:s.essence,shards:s.shards,idle:s.idle});
 const owned=s=>s.dinos.filter(d=>d.owned);
 function funded(){const s=newSave(Date.now());s.journey.earned=[...PROGRESSION_GOAL_IDS];s.speciesMastery={rex:250,tri:250,raptor:250};s.bones=100000;s.idle.herbs=100;s.idle.stones=1000;owned(s).forEach(d=>d.level=25);return s;}
-async function navigate(page,name){const menu=page.getByRole('button',{name:'Open navigation',exact:true});if(await menu.isVisible())await menu.click();await page.getByRole('button',{name,exact:true}).click();}
+async function navigate(page,name){const menu=page.getByRole('button',{name:'Open navigation',exact:true});await menu.click();await page.getByRole('button',{name,exact:true}).click();}
 async function hub(page){await navigate(page,'Expedition Journal');const select=page.getByLabel('Journal section',{exact:true});await select.waitFor({state:'attached'});if(await select.isVisible())await select.selectOption('progression');else await page.getByRole('button',{name:'Legacy & Collections',exact:true}).click();const panel=page.getByRole('region',{name:'Legacy & Collections',exact:true});await panel.waitFor();await panel.getByRole('region',{name:'Progression investments',exact:true}).waitFor();return panel;}
 const section=async(panel,name)=>{await panel.getByRole('button',{name,exact:true}).click();await panel.getByRole('region',{name:'Progression investments',exact:true}).waitFor();};
 const confirm=panel=>panel.getByRole('button',{name:'Confirm progression change',exact:true}).click();

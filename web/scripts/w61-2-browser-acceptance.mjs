@@ -5,7 +5,7 @@ import {spawn} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
 import {pathToFileURL} from 'node:url';
 import {newSave} from '../src/game.js';
-import {readStoredSave} from './lib/storedSave.mjs';
+import {readStoredSave,waitForStoredSave} from './lib/storedSave.mjs';
 import {reviewEquipmentBuild,applyEquipmentBuild} from '../src/equipmentBuilds.js';
 import {equipmentBuildComparison} from '../src/equipmentBuildComparison.js';
 if(!process.env.PLAYWRIGHT_MODULE)throw Error('PLAYWRIGHT_MODULE is required.');
@@ -22,7 +22,7 @@ function fixture(){
 const readSave=page=>readStoredSave(page,key);
 const protectedFields=s=>Object.fromEntries(['active','formation','inventory','equipmentBuilds','dinos','bones','essence'].map(k=>[k,s[k]]));
 async function navigate(page){
- const menu=page.getByRole('button',{name:'Open navigation',exact:true});if(await menu.isVisible())await menu.click();
+ const menu=page.getByRole('button',{name:'Open navigation',exact:true});await menu.click();
  await page.getByRole('button',{name:'Armoury',exact:true}).click();
  await page.getByRole('button',{name:'Saved equipment builds',exact:true}).click();
  await page.getByRole('button',{name:'Manage equipment loadouts',exact:true}).click();
@@ -68,6 +68,7 @@ async function scenario(browser,label,viewport,unavailable){
    assert.match(await panel.innerText(),/Ability:/);assert.match(await panel.innerText(),/Position:/);
    await page.getByRole('button',{name:'Confirm gear and battle-party switch',exact:true}).click();
    await page.getByText(/Battle build activated\. Saved equipment, crew and formation were applied together/).waitFor();
+   await waitForStoredSave(page,key,save=>JSON.stringify(save.active)===JSON.stringify(crew)&&JSON.stringify(save.formation)===JSON.stringify(crew));
    const after=await readSave(page);assert.deepEqual(after.active,crew);assert.deepEqual(after.formation,crew);assert.deepEqual(after.inventory.items,before.inventory.items);assert.equal(after.bones,before.bones);
   }
   assert.deepEqual(errors,[]);results.push({name,ok:true});console.log('PASS '+name);

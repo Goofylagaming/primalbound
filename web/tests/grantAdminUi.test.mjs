@@ -63,6 +63,12 @@ test('claim stays hidden until this device and the cloud save are confirmed',()=
  assert.doesNotMatch(html,/>Claim</);
 });
 
+test('unsynced local progress hides claim until the cloud copy matches',()=>{
+ const html=renderToStaticMarkup(React.createElement(PendingGrantNoticeView,{pending:[{id:'gift-1'}],canClaim:false,hold:'sync',onClaim(){}}));
+ assert.match(html,/Save this device to the cloud before claiming it/);
+ assert.doesNotMatch(html,/>Claim</);
+});
+
 test('a capacity refusal keeps the claim button and explains the missing slots',()=>{
  const html=renderToStaticMarkup(React.createElement(PendingGrantNoticeView,{pending:[{id:'gift-1'}],message:'The bag needs 2 more slots. The gift is still waiting.',onClaim(){}}));
  assert.match(html,/2 more slots/);

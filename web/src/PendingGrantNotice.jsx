@@ -1,12 +1,13 @@
 import React,{useEffect,useState} from 'react';
-import {grantAdminClient,claimAllPending,giftClaimReady,rememberClaimRequestId,clearClaimRequestId} from './grantAdminClient.js';
+import {grantAdminClient,claimAllPending,giftClaimReady,giftClaimHold,rememberClaimRequestId,clearClaimRequestId} from './grantAdminClient.js';
 import './grantAdmin.css';
 
-export function PendingGrantNoticeView({pending=[],busy=false,message='',onClaim,canClaim=true}){
+export function PendingGrantNoticeView({pending=[],busy=false,message='',onClaim,canClaim=true,hold='choose'}){
  if(!pending.length&&!message)return null;
  const count=pending.length;
  const waiting=count===1?'A gift is waiting on your account.':count+' gifts are waiting on your account.';
- const text=message||(canClaim?waiting:waiting+' Choose which save to keep before claiming it.');
+ const holdText=canClaim?'':hold==='sync'?' Save this device to the cloud before claiming it.':' Choose which save to keep before claiming it.';
+ const text=message||waiting+holdText;
  return <div className="grant-notice" role="status">
   <p>{text}{pending[0]?.reason&&!message?' '+pending[0].reason:''}</p>
   {count>0&&canClaim&&<button type="button" disabled={busy} onClick={onClaim}>{busy?'Claiming…':'Claim'}</button>}
@@ -25,6 +26,7 @@ export default function PendingGrantNotice({cloud,client=grantAdminClient}){
   return ()=>{current=false;controller.abort();};
  },[accountId,client]);
  const canClaim=giftClaimReady(cloud);
+ const hold=giftClaimHold(cloud);
  const storage=typeof sessionStorage==='undefined'?null:sessionStorage;
  async function onClaim(){
   if(!accountId||!pending.length||busy||!canClaim)return;
@@ -46,5 +48,5 @@ export default function PendingGrantNotice({cloud,client=grantAdminClient}){
    setMessage(error.slotsNeeded?'The bag needs '+error.slotsNeeded+' more slots. The gift is still waiting.':error.needsSave?'Upload a cloud save first. The gift is still waiting.':error.message||'The gift is still waiting.');
   }finally{setBusy(false);}
  }
- return <PendingGrantNoticeView pending={pending} busy={busy} message={message} onClaim={onClaim} canClaim={canClaim}/>;
+ return <PendingGrantNoticeView pending={pending} busy={busy} message={message} onClaim={onClaim} canClaim={canClaim} hold={hold}/>;
 }

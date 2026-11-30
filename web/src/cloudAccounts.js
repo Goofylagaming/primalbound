@@ -302,6 +302,7 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
   if(!connectedRef.current)campaignOwner.current=null;
   setDeviceSaveConflict(false);return true;
  }
+ function cloudSaveSettled(){return connectedRef.current&&restorePhase.current==="idle"&&!queue.current&&!autosaveTimer.current&&lastPayload.current!==""&&lastPayload.current===JSON.stringify(latestSave.current);}
  function acceptServerSave(record){
   if(!currentUser.current||!Number.isInteger(record?.revision))return false;
   const restored=restore(record.data);clearTimeout(autosaveTimer.current);autosaveTimer.current=null;queue.current=null;lastPayload.current=JSON.stringify(restored);
@@ -317,5 +318,5 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
  const decision=user?syncChoice():null;
  return {availability,temporary,recoveryWindowDays,user,open,setOpen,cloudRecord,connected,sync,error,setError,lastSynced,history,localBackupWarning,deviceSaveWarning,deviceSaveConflict,offlineAccountCopy,offlineCopyRestored,
   decision,deviceLabel,setDeviceLabel:changeDeviceLabel,choiceNotice,devices:cloudRecord?.devices||[],
-  submit,loadRemote,loadDeviceBackup,hasLocalAccountBackup,restoreOfflineAccountCopy,uploadDevice,resolveChoice,syncNow,logout,refreshHistory,refreshRecord,recoverRevision,downloadCloudBackup,downloadRevisionBackup,commitDeviceSaveImport,restorePreviousDeviceSave,acceptServerSave};
+  submit,loadRemote,loadDeviceBackup,hasLocalAccountBackup,restoreOfflineAccountCopy,uploadDevice,resolveChoice,syncNow,logout,refreshHistory,refreshRecord,recoverRevision,downloadCloudBackup,downloadRevisionBackup,commitDeviceSaveImport,restorePreviousDeviceSave,acceptServerSave,cloudSaveSettled};
 }

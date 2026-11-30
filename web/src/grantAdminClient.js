@@ -48,9 +48,14 @@ export const grantAdminClient=createGrantAdminClient();
 export const GIFT_CLAIM_BATCH=20;
 const CLAIM_REQUEST=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-/** Claim only after this device and the cloud save are the same confirmed campaign. */
+/** Claim only when this device's confirmed cloud copy has no unsynced local progress. */
 export function giftClaimReady(cloud){
- return Boolean(cloud?.connected&&cloud.decision!=='choose'&&cloud.decision!=='link');
+ if(!cloud?.connected||cloud.decision==='choose'||cloud.decision==='link')return false;
+ return typeof cloud.cloudSaveSettled!=='function'||cloud.cloudSaveSettled();
+}
+export function giftClaimHold(cloud){
+ if(giftClaimReady(cloud))return '';
+ return cloud?.connected&&cloud.decision!=='choose'&&cloud.decision!=='link'?'sync':'choose';
 }
 export function claimRequestKey(accountId,grantIds=[]){return 'primalbound-grant-claim-'+accountId+':'+(Array.isArray(grantIds)?[...grantIds].sort().join(','):'');}
 export function rememberClaimRequestId(accountId,storage,grantIds=[]){

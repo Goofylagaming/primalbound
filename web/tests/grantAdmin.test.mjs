@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {createGrantAdminClient,claimPendingGrants,claimAllPending,giftClaimReady,rememberClaimRequestId,batchClaimRequestId} from '../src/grantAdminClient.js';
+import {createGrantAdminClient,claimPendingGrants,claimAllPending,giftClaimReady,giftClaimHold,rememberClaimRequestId,batchClaimRequestId} from '../src/grantAdminClient.js';
 
 const ACCOUNT='11111111-1111-4111-8111-111111111111';
 const response=(data,status=200)=>({ok:status>=200&&status<300,status,json:async()=>data});
@@ -67,7 +67,9 @@ test('a lost claim keeps the same request id for the next click',()=>{
  const first=rememberClaimRequestId(ACCOUNT,storage,['gift-1']);
  assert.equal(rememberClaimRequestId(ACCOUNT,storage,['gift-1']),first);
  assert.notEqual(rememberClaimRequestId(ACCOUNT,storage,['gift-2']),first);
- assert.equal(giftClaimReady({connected:true,decision:'continue'}),true);
+ assert.equal(giftClaimReady({connected:true,decision:'continue',cloudSaveSettled:()=>true}),true);
+ assert.equal(giftClaimReady({connected:true,decision:'continue',cloudSaveSettled:()=>false}),false);
+ assert.equal(giftClaimHold({connected:true,decision:'continue',cloudSaveSettled:()=>false}),'sync');
  assert.equal(giftClaimReady({connected:false,decision:'choose'}),false);
  assert.equal(giftClaimReady({connected:true,decision:'choose'}),false);
  assert.equal(giftClaimReady({connected:true,decision:'link'}),false);

@@ -20,7 +20,6 @@ const read=page=>readStoredSave(page,key);
 const protectedFields=s=>Object.fromEntries(['stage','dinos','active','formation','essence','shards','wins','equipmentBuilds'].map(k=>[k,s[k]]));
 async function forge(page){const menu=page.getByRole('button',{name:'Open navigation',exact:true});await menu.click();await page.getByRole('button',{name:'Armoury',exact:true}).click();await page.getByRole('button',{name:'Gear Forge',exact:true}).click();await page.getByRole('region',{name:'Gear Forge',exact:true}).waitFor();}
 async function confirm(page,destructive=false){if(destructive)await page.getByLabel('I understand the listed item changes are permanent.',{exact:true}).check();await page.getByRole('button',{name:'Confirm forge changes',exact:true}).click();await page.getByText('Forge complete. The reviewed changes were applied.',{exact:true}).waitFor();}
-const waitItem=async(page,uid,level,baseId)=>{const start=Date.now();while(Date.now()-start<15000){const item=(await read(page)).inventory.items.find(x=>x.uid===uid);if(item?.level===level&&(!baseId||item.baseId===baseId))return;await delay(100);}throw Error(uid+' did not reach level '+level);};
 const waitItem=async(page,uid,level,baseId)=>{
  const start=Date.now();
  while(Date.now()-start<15000){

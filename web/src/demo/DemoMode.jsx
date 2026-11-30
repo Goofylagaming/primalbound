@@ -12,7 +12,7 @@ const checklist = [
   ["sanctuary", "Give a reserve a Sanctuary habitat"]
 ];
 
-export default function DemoMode({save, onReady, onBegin}) {
+export default function DemoMode({save, onBegin}) {
   const [runtime, setRuntime] = useState(null);
   const [dismissed, setDismissed] = useState(false);
   useEffect(() => {
@@ -20,10 +20,9 @@ export default function DemoMode({save, onReady, onBegin}) {
     loadDemoRuntime().then(value => {
       if (!live) return;
       setRuntime(value);
-      onReady(value.api);
     }).catch(() => { if (live) setRuntime(null); });
     return () => { live = false; };
-  }, [onReady]);
+  }, []);
   if (!runtime) return null;
   const {api} = runtime;
   const progress = demoProgress(save, api.config);

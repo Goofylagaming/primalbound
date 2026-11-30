@@ -4,7 +4,7 @@ Release status: private draft. This document is the player guide, patch-notes dr
 
 ## What this demo is
 
-The ordinary web build is unchanged. A second build, made with `VITE_PB_DEMO=1`, loads the demo module and reads `web/src/demo/demo-config.json` when the page opens. A host can replace the stage cap before that read by setting `window.__PB_DEMO_CONFIG__` to `{stageCap: N}`. An invalid cap is ignored and the shipped cap is used.
+The ordinary web build is unchanged. A second build, made with `VITE_PB_DEMO=1`, refuses a fight past the chapter and an Offline Journey arm, settle, or collect from the first render. That check is in the startup script and does not wait for the demo screen. The demo screen loads separately and only draws the introduction and the end panel. The check reads `web/src/demo/demo-config.json` when the action is attempted. A host can replace the stage cap before that read by setting `window.__PB_DEMO_CONFIG__` to `{stageCap: N}`. An invalid cap is ignored and the shipped cap is used.
 
 The demo does not add a save field and does not change save format 37. Progress is a normal campaign save. The full game opens it and continues from the next trail.
 
@@ -59,7 +59,7 @@ These notes are the candidate copy for this draft. They are not a published anno
 
 ## Verification
 
-Unit tests cover the stage 10 cap, rejected caps, the refusal to start stage 11 or an offline skip, and a packed format 37 save that still has its stage, gear, operation and habitat after restore.
+Unit tests cover the stage 10 cap, rejected caps, the refusal to start stage 11 or an offline skip before the demo screen loads, and a packed format 37 save that still has its stage, gear, operation and habitat after restore.
 
 The normal production build is checked for the demo sentinel and the end-panel sentence. They must be absent.
 

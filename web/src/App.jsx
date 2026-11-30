@@ -15,6 +15,7 @@ import {EncounterSetLoot} from "./EncounterSetLoot.jsx";
 import {growthBonuses,growthPercent,isPrimeActive,growthCost,MAX_GROWTH,PRIME_GROWTH,nextGrowthReward,effectiveGrowthStats} from './growth.js';
 import {talentBonuses,talentRegen,titanPowerBonus} from "./legacySystems.js";
 import {useCloudAccount} from "./cloudAccounts.js";
+import {synchronousDemoApi} from "./demo/demoGate.js";
 
 import {OutpostSidebar,OutpostHeader} from "./OutpostUI.jsx";
 import {bossDifficultyFor} from "./encounterMilestones.js";
@@ -51,8 +52,6 @@ const DeviceRecoveryCopies=lazy(()=>import("./DeviceRecoveryCopies.jsx"));
 const PrimeForgePage=lazy(()=>import("./PrimeForgePage.jsx"));
 const demoBuild=import.meta.env.VITE_PB_DEMO==="1";
 const DemoMode=demoBuild?lazy(()=>import("./demo/DemoMode.jsx")):null;
-let demoApi=null;
-function rememberDemo(api){demoApi=api;}
 
 const SAVE_KEY="primalbound-independent-v2";
 let combatEnginePromise=null;
@@ -271,7 +270,7 @@ export default function App(){
   showMessage(id?"Prime Mastery equipped for Prime Trials.":"Prime Mastery unequipped.");
  }
  async function sweepStage(runs){
-  if(import.meta.env.VITE_PB_DEMO==="1"&&demoApi?.campaignBlocked(current?.global)){showMessage(demoApi.campaignReason);return false;}
+  if(import.meta.env.VITE_PB_DEMO==="1"){const gate=synchronousDemoApi();if(gate.campaignBlocked(current?.global)){showMessage(gate.campaignReason);return false;}}
   try{
    const api=await import("./sweepQueue.js"),now=Date.now();
    if(currentCombatRef.current||battleStartLock.current)return false;
@@ -384,7 +383,7 @@ export default function App(){
  async function researchRegionalOutlook(review){try{const api=await loadOperationsController();if(currentCombatRef.current||battleStartLock.current){showMessage("Finish the current battle before researching.");return;}api.researchRegionalOutlook(dungeonSaveRef.current,review,setSave,showMessage);}catch(error){showMessage(error.message||"Could not research this region.");}}
  async function investResearch(id){try{const api=await loadOperationsController();api.investResearch(save,id,setSave,showMessage);}catch(error){showMessage(error.message||"Could not complete research.");}}
  async function manageOfflineJourney(action){
-  if(import.meta.env.VITE_PB_DEMO==="1"&&demoApi?.offlineBlocked(action)){showMessage(demoApi.offlineReason);return {ok:false,reason:demoApi.offlineReason};}
+  if(import.meta.env.VITE_PB_DEMO==="1"){const gate=synchronousDemoApi();if(gate.offlineBlocked(action)){showMessage(gate.offlineReason);return {ok:false,reason:gate.offlineReason};}}
   try{const api=await import('./offlineJourney.js');return api.requestOfflineJourney({action,readContext:()=>({battleActive:!!currentCombatRef.current,battlePreparing:battleStartLock.current}),commit:commitCheckedAction,showMessage});}
   catch(error){showMessage(error.message||"Unable to manage Offline Journey.");}
  }
@@ -393,7 +392,7 @@ export default function App(){
   catch(error){showMessage(error.message||'Unable to prepare Difficulty Ladder combat.');return {ok:false,reason:'Unable to prepare Difficulty Ladder combat.'};}
  }
  async function startBattle(index,autoFromVictory=false){
-  if(import.meta.env.VITE_PB_DEMO==="1"&&demoApi?.campaignBlocked(index)){showMessage(demoApi.campaignReason);return false;}
+  if(import.meta.env.VITE_PB_DEMO==="1"){const gate=synchronousDemoApi();if(gate.campaignBlocked(index)){showMessage(gate.campaignReason);return false;}}
   try{const api=await import('./campaignBattleController.js');return await api.launchCampaignBattle({index,autoFromVictory,battleStartLock,readSave:()=>dungeonSaveRef.current,readCombat:()=>currentCombatRef.current,setBattlePreparing,loadActionModule,loadCombatEngine,setCombat,setPaused,showMessage});}
   catch(error){showMessage(error.message||"Unable to prepare campaign combat.");return false;}
  }
@@ -548,7 +547,7 @@ export default function App(){
   <OutpostSidebar tab={tab} save={save} now={tick} open={navigationOpen} onOpen={()=>setMenuOpen(true)} onClose={closeMenu} onNavigate={changeTab}/>
   <main className="main" id="outpost-content" tabIndex={-1} inert={navigationOpen}>
   <OutpostHeader tab={tab} save={save} now={tick} cloud={cloud} open={navigationOpen} onMenu={()=>setMenuOpen(v=>!v)} onNavigate={changeTab} onExport={exportSave}/>
-    {import.meta.env.VITE_PB_DEMO==="1"&&DemoMode&&<React.Suspense fallback={null}><DemoMode save={save} onReady={rememberDemo} onBegin={()=>{chooseStage(Math.min(encounters.length,save.stage));changeTab("world");}}/></React.Suspense>}
+    {import.meta.env.VITE_PB_DEMO==="1"&&DemoMode&&<React.Suspense fallback={null}><DemoMode save={save} onBegin={()=>{chooseStage(Math.min(encounters.length,save.stage));changeTab("world");}}/></React.Suspense>}
     {deviceSaveRecovery&&<React.Suspense fallback={<div className="device-save-recovery" role="alert">Protecting saved progress…</div>}><DeviceSaveRecoveryNotice recovery={deviceSaveRecovery} onDownload={exportUnreadableSave} onContinue={()=>setDeviceSaveRecovery(null)}/></React.Suspense>}
 
    <ActivityBoundary key={tab} label={tab==="events"?"Event controls":tab==="training"?"Training Grounds":tab==="roster"?"Sanctuary":tab==="equipment"?"Armoury":tab==="camp"?"Homestead":tab==="journal"?"Expedition Journal":tab==="contracts"?"Field Contracts":tab==="operations"?"Expedition Operations":tab} onHome={()=>changeTab("overview")} onExport={exportSave}>

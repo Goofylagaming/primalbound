@@ -7,6 +7,7 @@ import {SAVE_FORMAT_VERSION} from '../src/saveVersion.js';
 import {breedingPlan} from '../src/breeding.js';
 import {operationReview} from '../src/expeditionOperations.js';
 import {DEMO_GATE_SENTINEL, createDemoApi, demoProgress, resolveDemoConfig} from '../src/demo/demoRules.js';
+import {synchronousDemoApi} from '../src/demo/demoGate.js';
 
 const shipped = JSON.parse(readFileSync(new URL('../src/demo/demo-config.json', import.meta.url), 'utf8'));
 
@@ -40,6 +41,42 @@ test('runtime config can select a campaign stage and rejects a cap outside it', 
   assert.equal(resolveDemoConfig(shipped, {stageCap: 50}, encounters.length).config.stageCap, 50);
   for (const stageCap of [0, 1.5, encounters.length + 1, '10', null]) {
     assert.equal(resolveDemoConfig(shipped, {stageCap}, encounters.length).ok, false, String(stageCap));
+  }
+});
+
+test('the demo gate refuses skips before the demo screen module resolves', () => {
+  const gateSource = readFileSync(new URL('../src/demo/demoGate.js', import.meta.url), 'utf8');
+  const appSource = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
+  const screenSource = readFileSync(new URL('../src/demo/DemoMode.jsx', import.meta.url), 'utf8');
+  assert.equal(gateSource.includes('DemoMode'), false);
+  assert.equal(gateSource.includes('loadDemoRuntime'), false);
+  assert.equal(appSource.includes('demoApi?.'), false);
+  assert.match(appSource, /if\(import\.meta\.env\.VITE_PB_DEMO==="1"\)\{const gate=synchronousDemoApi\(\)/);
+  assert.equal(screenSource.includes('onReady'), false);
+  const previous = globalThis.__PB_DEMO_CONFIG__;
+  delete globalThis.__PB_DEMO_CONFIG__;
+  try {
+    const gate = synchronousDemoApi();
+    const save = newSave();
+    const before = JSON.stringify(save);
+    assert.equal(gate.config.stageCap, 10);
+    assert.equal(gate.campaignBlocked(10), false);
+    assert.equal(gate.campaignBlocked(11), true);
+    assert.equal(gate.offlineBlocked('arm'), true);
+    assert.equal(gate.offlineBlocked('settle'), true);
+    assert.equal(gate.offlineBlocked('collect'), true);
+    assert.equal(gate.offlineBlocked('cancel'), false);
+    assert.match(gate.campaignReason, /stage 10/);
+    assert.match(gate.offlineReason, /cannot skip past the guardian/);
+    assert.equal(JSON.stringify(save), before);
+    const longer = synchronousDemoApi({stageCap: 50});
+    assert.equal(longer.campaignBlocked(11), false);
+    assert.equal(longer.campaignBlocked(51), true);
+    assert.equal(longer.offlineBlocked('collect'), true);
+    assert.equal(synchronousDemoApi({stageCap: 0}).config.stageCap, 10);
+  } finally {
+    if (previous === undefined) delete globalThis.__PB_DEMO_CONFIG__;
+    else globalThis.__PB_DEMO_CONFIG__ = previous;
   }
 });
 

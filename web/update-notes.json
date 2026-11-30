@@ -7,4 +7,12 @@
     "Choosing Keep this device does not discard a gift you have not claimed."
   ],
   "gameplay_manifest_sha256": "956769fa3e54a061277008ae571b686bf2b7ddcd873f00bc9af1df9470f8a0b8"
+  "title": "Away progress",
+  "notes": [
+    "Gathering and an armed Offline Journey share one away cap: 12 hours, plus 2 hours every 1,000 campaign stages, up to 24 hours.",
+    "Offline Journey stays opt-in. It can fight for the whole away window, and still stops for stamina, bag space, health and Guardians.",
+    "Welcome back shows time away, time lost past the cap, gathering rates, finished work, journey results and stamina. Nothing is paid until you collect.",
+    "Daily and weekly win totals are not backdated. Older offline wins still advance the campaign."
+  ],
+  "gameplay_manifest_sha256": "d785c2bd8d2972cb2a547cfea15e3aeaa9ec2a210a2b57f83e6c168783695ded"
 }

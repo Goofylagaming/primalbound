@@ -21,4 +21,19 @@ test('a failed account copy cannot fall back to overwriting the separate device 
 
 function signoutContext(storage){const events=[],ctx={connected:false,syncNow:async()=>{},queue:{current:null},connectedRef:{current:false},campaignOwner:{current:owner},storeLocalAccountCopy:()=>true,request:async()=>events.push('request'),storage,guestSaveKey:key,saveGuard:createDeviceSaveGuard(storage,key),currentUser:{current:{id:owner}},revision:{current:1},lastPayload:{current:''}};for(const name of ['setError','setUser','setConnected','setCloudRecord','setHistory','setSave','setSync','setOpen','setLocalBackupWarning','setDeviceSaveWarning','setDeviceSaveConflict'])ctx[name]=value=>events.push([name,value]);return {ctx,events};}
 test('sign-out refuses unreadable or newer device data and failed account retention before contacting the server',async()=>{for(const kind of ['invalid','future','account-copy-failure']){const {storage}=setup();if(kind==='invalid')storage.setItem(key,'invalid json');if(kind==='future')storage.setItem(key,JSON.stringify({...newSave(),version:999}));const raw=storage.getItem(key),{ctx,events}=signoutContext(storage);if(kind==='account-copy-failure')ctx.storeLocalAccountCopy=()=>false;await signOutAccountCampaign(ctx);assert.equal(events.includes('request'),false);assert.equal(events.some(e=>Array.isArray(e)&&e[0]==='setSave'),false);assert.equal(ctx.campaignOwner.current,owner);assert.equal(storage.getItem(key),raw);assert.ok(events.some(e=>Array.isArray(e)&&e[0]==='setError'&&e[1]));}});
+test('sign-out forgets only this account remembered cloud revision',async()=>{
+ const {storage}=setup(),{ctx}=signoutContext(storage);
+ storage.setItem('primalbound-cloud-base-account-a','4');
+ storage.setItem('primalbound-cloud-base-account-b','9');
+ await signOutAccountCampaign(ctx);
+ assert.equal(storage.getItem('primalbound-cloud-base-account-a'),null);
+ assert.equal(storage.getItem('primalbound-cloud-base-account-b'),'9');
+ assert.equal(ctx.revision.current,null);
+});
+test('a refused sign-out keeps the remembered cloud revision',async()=>{
+ const {storage}=setup();storage.setItem(key,'invalid json');storage.setItem('primalbound-cloud-base-account-a','4');
+ const {ctx}=signoutContext(storage);
+ await signOutAccountCampaign(ctx);
+ assert.equal(storage.getItem('primalbound-cloud-base-account-a'),'4');
+});
 test('a newer device save arriving during sign-out stays untouched and account ownership remains recoverable',async()=>{const {storage}=setup(),{ctx,events}=signoutContext(storage),future=JSON.stringify({...newSave(),version:999});ctx.request=async()=>storage.setItem(key,future);await signOutAccountCampaign(ctx);assert.equal(storage.getItem(key),future);assert.equal(ctx.campaignOwner.current,owner);assert.equal(events.some(e=>Array.isArray(e)&&e[0]==='setSave'),false);assert.ok(events.some(e=>Array.isArray(e)&&e[0]==='setUser'&&e[1]===null));assert.ok(events.some(e=>Array.isArray(e)&&e[0]==='setConnected'&&e[1]===false));});

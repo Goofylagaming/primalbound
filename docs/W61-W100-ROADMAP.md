@@ -4,9 +4,9 @@ These are development milestones, not calendar weeks or forty already-completed 
 
 Verified base: W60 `73db44a88f5473c5914a1ed305f383e982cdfdc9`. Its notes already include Auto Journey loadout/stop rules, Offline Journey, training projects, equipment set guidance and duplicate-based gear upgrades. W61–W100 extend existing systems rather than rebuilding them under new names. Audit each milestone against current code before implementation.
 
-## Delivery position — 27 November 2026
+## Delivery position — 30 November 2026
 
-The numbered roadmap has **W84** and **W86** merged, together with compact gear saves (PR #179) and campaign racks (PR #177). **W85** is ready for review and is not merged. **W88** is a private draft for cross-device saves, stacked on that work. The earlier W81.1 community safety update remains included. The last production deployment recorded below is still the W82 release. This status note does not deploy W83, W84, W85, W86, W88, compact gear or campaign racks, does not run the W88 database migration, and does not schedule Season Zero.
+The numbered roadmap has **W84**, **W85**, **W86** and **W88** merged on `ai/primalbound-independent-web`, together with compact gear saves (PR #179) and campaign racks (PR #177). W88 merged at `7f74df65`. A follow-up draft fixes three save-review findings and does not deploy. The earlier W81.1 community safety update remains included. The last production deployment recorded below is still the W82 release. This status note does not deploy the later milestones, does not run the W88 database migration, and does not schedule Season Zero.
 
 | Milestones | Verified delivery | Remaining boundary |
 |---|---|---|
@@ -18,10 +18,11 @@ The numbered roadmap has **W84** and **W86** merged, together with compact gear 
 | W82 | PR #169 merged and deployed to both Web/account-server services at `22fca6ae` on 18 November 2026. See [W82 guide and verification](W82-SEASON-CHALLENGES.md). | Candidate `7421c475` passed 1,762 Web tests, 226 server tests, 199 browser cases and 5 PostgreSQL tests. The live release has the identical source tree. No season dates were set. |
 | W83 | PR #175 merged on 20 November 2026 at `230212106371c9716d59b1d83df89b9ea797ebd0`. Authenticated Season Zero schedule controls. See [W83 guide](W83-LIVE-EVENT-CONTROLS.md). | Merging the controls does not schedule or launch a season. |
 | W84 | PR #176 merged on 21 November 2026 at `710d291ea4fac1b83b0bdcf5284702f56dba73e1`. Deterministic titles for the three existing Season Zero milestones. See [W84 guide](W84-SEASON-TITLES.md). | Merging titles does not schedule a season, add borders or artwork, or change combat power. |
-| W85 | Ready for review: transparent season catch-up. See [W85 guide](W85-SEASON-CATCH-UP.md). | Not merged. No season dates, paid pass or public launch. |
+| W85 | Merged with W88's base at `c68a820e`. Transparent season catch-up. See [W85 guide](W85-SEASON-CATCH-UP.md). | No season dates, paid pass or public launch. |
 | W86 | PR #180 merged on 27 November 2026 at `89e3f9705ca8c32f0df2d2d03c14d1b5642a594c`. Desktop shell plan for the existing Web build. See [W86 desktop shell](W86-DESKTOP-SHELL.md). | Merging the plan does not deploy a launcher or change the live World updater. The shell follows save format 37 and does not bump it. |
-| W88 | Private draft: explicit cross-device save choices and account linking. See [W88 guide](W88-CROSS-DEVICE-SAVES.md). | Draft only. No production migration, deployment, or automatic merge with World saves. |
-| W87, W89–W100 | Controller access, Steam, a demo, endgame, then performance, onboarding, persistence and conditional 1.0 readiness. | Planned, not implemented or scheduled by this status update. |
+| W88 | Merged at `7f74df65`. Explicit cross-device save choices and account linking. See [W88 guide](W88-CROSS-DEVICE-SAVES.md). | A follow-up draft applies the idempotent column upgrade at boot. No deployment and no automatic merge with World saves. |
+| W89 | Offline progress. Steam was skipped. See [W89 offline progress](W89-OFFLINE-PROGRESS.md). | Draft only. No deployment, no server-settled claims and no save-format bump. |
+| W87, W90–W100 | Controller access, a demo, endgame, then performance, onboarding, persistence and conditional 1.0 readiness. Steam publication stays a W100 gate. | Planned, not implemented or scheduled by this status update. |
 
 The approved **Stone & Wild** design is live through PRs #171 and #172 at `bf4603ded2eb09a3733cdaf84dd1f0ebfd3cfc7e`. The first pass covers the shared theme/navigation, Sanctuary gallery and individual dossiers, DNA Lab, seven approved portraits and selected encounter artwork. The W82.2 batch continues with Operations, Armoury, Journey milestones/settings and Sanctuary habitats; see [fieldwork UI scope and gates](STONE-WILD-FIELDWORK-UI.md). These interface passes do not advance the numbered seasonal roadmap or launch a season. Further activity layouts and artwork remain ongoing.
 
@@ -56,9 +57,9 @@ The approved **Stone & Wild** design is live through PRs #171 and #172 at `bf460
 | W85 | Season catch-up | Transparent caps and catch-up without pressure to log in daily. |
 | W86 | Desktop / Steam shell | Audit the existing unified launcher; reuse it where suitable, preserve browser access. See [W86 desktop shell](W86-DESKTOP-SHELL.md). |
 | W87 | Controller access | Keyboard/controller paths, readable focus and supported screen sizes. |
-| W88 | Cross-device saves | Explicit conflict handling and account linking; no automatic merge with World saves. Private draft in [W88 guide](W88-CROSS-DEVICE-SAVES.md). |
-| W89 | Steam integration | Platform capability audit, achievements/identity plan and tested adapter isolation. |
-| W90 | Demo candidate | A complete representative loop; offline/account behaviour and store requirements verified. |
+| W88 | Cross-device saves | Explicit conflict handling and account linking; no automatic merge with World saves. Merged at `7f74df65`. See [W88 guide](W88-CROSS-DEVICE-SAVES.md). |
+| W89 | Offline progress | One shared away cap for gathering and an armed Offline Journey. It grows with campaign stage and is never paid. Steam was skipped. See [W89 offline progress](W89-OFFLINE-PROGRESS.md). |
+| W90 | Demo candidate | A complete representative loop. Verify W89 offline progress, account behaviour and store requirements. |
 | W91 | Endgame regions | Distinct encounter decisions rather than stat inflation alone. |
 | W92 | Ancient Rift II | Extend W60 routes/signatures; verify depth scaling and bank/claim safety. |
 | W93 | Endless trials | Seeded challenge rules, bounded numerical scaling and trustworthy score validation. |

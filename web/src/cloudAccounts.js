@@ -302,7 +302,7 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
   if(!connectedRef.current)campaignOwner.current=null;
   setDeviceSaveConflict(false);return true;
  }
- function cloudSaveSettled(){return connectedRef.current&&restorePhase.current==="idle"&&!queue.current&&!autosaveTimer.current&&lastPayload.current!==""&&lastPayload.current===JSON.stringify(latestSave.current);}
+ function cloudSaveSettled(){return connectedRef.current&&restorePhase.current==="idle"&&!sending.current&&!queue.current&&!autosaveTimer.current&&lastPayload.current!==""&&lastPayload.current===JSON.stringify(latestSave.current);}
  function acceptServerSave(record){
   if(!currentUser.current||!Number.isInteger(record?.revision))return false;
   const restored=restore(record.data);clearTimeout(autosaveTimer.current);autosaveTimer.current=null;queue.current=null;lastPayload.current=JSON.stringify(restored);

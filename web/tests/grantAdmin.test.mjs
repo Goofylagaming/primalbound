@@ -81,4 +81,5 @@ test('keep this device is not a path that clears pending gifts',()=>{
  assert.equal(choice.includes('/api/grants'),false);
  assert.match(readFileSync(new URL('../src/PendingGrantNotice.jsx',import.meta.url),'utf8'),/client\.pending/);
  assert.match(readFileSync(new URL('../src/cloudAccounts.js',import.meta.url),'utf8'),/function acceptServerSave/);
+ assert.match(readFileSync(new URL('../src/cloudAccounts.js',import.meta.url),'utf8'),/function cloudSaveSettled\(\)\{return [^}]*!sending\.current/);
 });

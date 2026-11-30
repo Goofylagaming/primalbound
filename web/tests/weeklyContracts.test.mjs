@@ -123,7 +123,7 @@ test('offline gathering spanning Monday credits only completion times in the new
 test('old capped offline gathering is not moved into a new week by collecting late',()=>{
  const start=next-2*86400000,s=newSave(start),time=next+60000;
  const result=creditGatheringContracts(s,collectGathering(s,time),time);
- assert.equal(result.preview.cycles,480);assert.equal(result.save.weekly.counters.gather,0);
+ assert.equal(result.preview.cycles,12*60);assert.equal(result.save.weekly.counters.gather,0);
  assert.equal(result.save.weekly.week,next);
 });
 test('migration starts tracking now without retroactive credit from saved partial work',()=>{

@@ -40,6 +40,7 @@ function checkFixtures(){
  assert.equal(SAVE_FORMAT_VERSION,37);
  assert.equal(MAX_SAVE_BYTES,250_000);
  assert.equal(cloudSyncDecision({cloudExists:true,cloudRevision:4,baseRevision:1,sameSave:false}),'choose');
+ assert.equal(cloudSyncDecision({cloudExists:true,cloudRevision:4,baseRevision:4,sameSave:false}),'choose');
  assert.match(WORLD_SAVE_NOTE,/Primalbound World/);
  const dir=fs.mkdtempSync(path.join(tmpdir(),'pb-w88-fixture-'));
  const pool=openSqlitePool(path.join(dir,'primalbound.sqlite'));

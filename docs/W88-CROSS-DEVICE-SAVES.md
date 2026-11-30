@@ -16,7 +16,7 @@ Sign in, then name this device. The name is the label other sign-ins show. It is
 
 **Link this device's save** is offered when the account has no cloud save yet. The campaign on this browser becomes the account save. It is not merged with anything else.
 
-When this device and the cloud save both differ, the panel shows both:
+When this device and the cloud save differ, the panel shows the choice. A stored revision from an earlier sign-in does not allow this browser's other campaign to replace the cloud save. Signing out forgets that remembered revision for this account only. The comparison shows:
 
 - stage
 - last played, in AEST
@@ -29,11 +29,11 @@ Last played for the cloud save is the last confirmed cloud write. Last played fo
 |---|---|---|
 | Keep this device | This browser's campaign replaces the cloud save | The previous cloud save |
 | Keep cloud | This browser loads the cloud save | This browser's campaign |
-| Keep both | This browser stays on its own campaign and does not overwrite the cloud save | Both copies: the cloud snapshot and this device's campaign |
+| Keep both | This browser stays on its own campaign and does not overwrite the cloud save | Both copies: the cloud snapshot and this device's campaign. Another device's copy at the same revision stays as well |
 
 Nothing is merged. Recorded discoveries, season claims and the save format still have to pass the existing checks before **Keep this device** can replace the cloud save. If those checks fail, neither save changes. **Keep cloud** and **Keep both** do not replace the live cloud save. Restoring a device copy from recovery history has to pass those same checks. Restoring an earlier cloud checkpoint can still return to that cloud save.
 
-After **Keep both**, recovery history stays available while this device is not connected. The archived copies can be reviewed and downloaded. Restoring one waits until this device is connected to the cloud save.
+After **Keep both**, recovery history stays available while this device is not connected. The archived copies can be reviewed and downloaded. Restoring one waits until this device is connected to the cloud save. A recovery copy that the existing checks refuse does not mark the confirmed cloud save as unconfirmed.
 
 The synced-devices list shows the name you chose, when it last synced, whether that device is kept separately, and which row is this browser. It does not show tokens or device ids.
 
@@ -55,7 +55,7 @@ Save format stays **37**, so retained acceptance scripts keep the format 37 pack
 
 The measured dense 947-item bag remains **239,760 bytes**. Headroom under the unchanged 250,000-byte cloud limit remains **10,240 bytes**. The 260 KB request limit is unchanged.
 
-A server that already has `pb_saves` needs `server/migrations/w88-cross-device-saves.sql` before this build serves accounts. That file adds `last_device_label`, an `archive_kind` on history, and `pb_save_devices`. Fresh databases already get those objects from `schema.sql`. This draft does not run the migration against production. Until it is applied, a continuation write that does not select the new columns can still use the old tables; the new choice and device routes need the migration.
+Boot applies `schema.sql`, then `server/migrations/w88-cross-device-saves.sql`. The migration adds `last_device_label`, history columns for the archive kind and device, and `pb_save_devices` when those objects are missing. Every statement is safe to run again, and it does not rewrite a stored campaign. A fresh database already has the objects from `schema.sql`, so the upgrade changes nothing there. A database created by an older boot receives the W88 columns on the next start.
 
 An older client that sends the current revision can still upload that revision. This build does not treat a freshly fetched revision as permission to overwrite. This device remembers the revision it last loaded or uploaded, and a mismatch opens the chooser instead of writing.
 
@@ -81,4 +81,4 @@ Unit tests cover the choice rules, the AEST summary, creature and gear counts, a
 
 The W88 browser script uses two browser contexts as two devices. It registers a disposable account on a mounted server with a disposable PostgreSQL schema, links a guest save, opens the chooser on the second device, keeps both, rejects a stale choice, then keeps this device and keeps the cloud save. Narrow viewports check that the chooser does not overflow. The workflow does not repeat the older W61–W85 browser suites; those stay on their own workflows. No case uses a production database, production account, secret or Render service.
 
-Before any release, apply the migration to the intended database, then run the normal full Web build and regression, the server suite, and the exact-commit browser gate. Reviewed patch notes must be bound to the built assets. After an authorised merge, verify the deployment and HerbyBot's visible notes before calling the update live. W88 itself does not perform those steps.
+Before any release, run the normal full Web build and regression, the server suite, and the exact-commit browser gate. Reviewed patch notes must be bound to the built assets. The W88 column upgrade is applied by boot, so it does not need a separate SQL session. After an authorised merge, verify the deployment and HerbyBot's visible notes before calling the update live. This draft does not perform those steps.

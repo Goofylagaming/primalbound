@@ -2,23 +2,24 @@
  * Only completed gathering cycles / claimed crafting orders grant experience.
  */
 export const SKILL_CAP=50;
-export const OFFLINE_CAP_MS=8*60*60*1000;
+/** Base shared away cap. The same stage steps are in awayCap.js. */
+export const OFFLINE_CAP_MS=12*60*60*1000;
 export const SKILLS=[
- {id:'fossils',name:'Fossil Excavation',resource:'Bones',description:'Unearth the remains of the first giants.',icon:'Bone'},
- {id:'forage',name:'Foraging',resource:'Herbs',description:'Find useful plants in the wilds.',icon:'Leaf'},
- {id:'stone',name:'Quarrying',resource:'Stone',description:'Shape ancient rock into outpost supplies.',icon:'Pickaxe'},
- {id:'crafting',name:'Crafting',resource:'Equipment & supplies',description:'Turn gathered supplies into useful tools.',icon:'Hammer'}
+ {id:'fossils',name:'Fossil Excavation',resource:'Bones',description:'Unearth the first giants.',icon:'Bone'},
+ {id:'forage',name:'Foraging',resource:'Herbs',description:'Find useful wild plants.',icon:'Leaf'},
+ {id:'stone',name:'Quarrying',resource:'Stone',description:'Shape rock for the outpost.',icon:'Pickaxe'},
+ {id:'crafting',name:'Crafting',resource:'Equipment & supplies',description:'Turn supplies into tools.',icon:'Hammer'}
 ];
 export const ACTIVITIES=[
- {id:'bonefield',skill:'fossils',name:'Fossil Quarry',level:1,ms:60000,amount:10,xp:10,resource:'bones',description:'Carefully brush the exposed bone beds.'},
- {id:'amber-bed',skill:'fossils',name:'Amber Bonebeds',level:10,ms:60000,amount:15,xp:16,resource:'bones',description:'Follow amber seams to denser fossil deposits.'},
- {id:'titan-grave',skill:'fossils',name:'Titan Graveyard',level:25,ms:60000,amount:22,xp:24,resource:'bones',description:'Excavate the resting place of ancient giants.'},
- {id:'fern-trail',skill:'forage',name:'Forager’s Route',level:1,ms:60000,amount:1,xp:10,resource:'herbs',description:'Collect hardy ferns along the camp trail.'},
- {id:'moss-garden',skill:'forage',name:'Moonmoss Grove',level:10,ms:60000,amount:2,xp:16,resource:'herbs',description:'Harvest medicinal growth beneath the canopy.'},
- {id:'bloom-basin',skill:'forage',name:'Ancient Bloom Basin',level:25,ms:60000,amount:3,xp:24,resource:'herbs',description:'Gather rare blooms in a sheltered valley.'},
- {id:'stone-ridge',skill:'stone',name:'Ancient Stone',level:1,ms:120000,amount:1,xp:20,resource:'stones',description:'Split weathered stone from the nearby ridge.'},
- {id:'basalt-cut',skill:'stone',name:'Basalt Cut',level:10,ms:120000,amount:2,xp:32,resource:'stones',description:'Work the rich seams of a cooled lava flow.'},
- {id:'deep-quarry',skill:'stone',name:'Deepwild Quarry',level:25,ms:120000,amount:3,xp:48,resource:'stones',description:'Recover dense stone from the deep outcrops.'}
+ {id:'bonefield',skill:'fossils',name:'Fossil Quarry',level:1,ms:60000,amount:10,xp:10,resource:'bones',description:'Brush the bone beds.'},
+ {id:'amber-bed',skill:'fossils',name:'Amber Bonebeds',level:10,ms:60000,amount:15,xp:16,resource:'bones',description:'Follow the amber seams.'},
+ {id:'titan-grave',skill:'fossils',name:'Titan Graveyard',level:25,ms:60000,amount:22,xp:24,resource:'bones',description:'Excavate an ancient grave.'},
+ {id:'fern-trail',skill:'forage',name:'Forager’s Route',level:1,ms:60000,amount:1,xp:10,resource:'herbs',description:'Collect ferns on the trail.'},
+ {id:'moss-garden',skill:'forage',name:'Moonmoss Grove',level:10,ms:60000,amount:2,xp:16,resource:'herbs',description:'Harvest shade-grown moss.'},
+ {id:'bloom-basin',skill:'forage',name:'Ancient Bloom Basin',level:25,ms:60000,amount:3,xp:24,resource:'herbs',description:'Gather rare valley blooms.'},
+ {id:'stone-ridge',skill:'stone',name:'Ancient Stone',level:1,ms:120000,amount:1,xp:20,resource:'stones',description:'Split the nearby ridge.'},
+ {id:'basalt-cut',skill:'stone',name:'Basalt Cut',level:10,ms:120000,amount:2,xp:32,resource:'stones',description:'Work a cooled lava flow.'},
+ {id:'deep-quarry',skill:'stone',name:'Deepwild Quarry',level:25,ms:120000,amount:3,xp:48,resource:'stones',description:'Recover deep outcrop stone.'}
 ];
 export const MASTERY=[{actions:50,name:'Practised',gatherPercent:10,craftPercent:5},{actions:250,name:'Skilled',gatherPercent:20,craftPercent:10},{actions:1000,name:'Master',gatherPercent:30,craftPercent:15}];
 const MAX_ACTIONS=10000000;
@@ -63,11 +64,12 @@ export function gatheringPreview(save,now=Date.now()){
  const {state,activity}=activeGathering(save),current={...state.skills[activity.skill]};
  const stamp=Number.isSafeInteger(save.idle?.last)&&save.idle.last>=0?save.idle.last:now;
  const partial=state.partial[activity.id]||0;
- const elapsed=Math.max(0,now-stamp),worked=Math.min(OFFLINE_CAP_MS,elapsed)+partial;
+ const cap=OFFLINE_CAP_MS+2*36e5*Math.min(6,(save.stage/1000|0));
+ const elapsed=Math.max(0,now-stamp),worked=Math.min(cap,elapsed)+partial;
  const cycles=Math.floor(worked/activity.ms),remainder=worked%activity.ms,fromLevel=skillProgress(current).level;
  let amount=0;
- // Bounded at 480 cycles. Applying mastery per action makes one long claim
- // identical to many short claims, including mastery-threshold crossings.
+ // Bounded at 1,440 cycles (24 hours of one-minute actions). Applying mastery
+ // per action makes one long claim identical to many short claims.
  for(let i=0;i<cycles;i++){
   const rank=masteryProgress(current).rank;
   const units=activity.amount*(10+rank)+current.carry;
@@ -77,9 +79,9 @@ export function gatheringPreview(save,now=Date.now()){
  }
  const reward={bones:0,herbs:0,stones:0,[activity.resource]:amount};
  return {activity,state,cycles,reward,xp:current.xp-state.skills[activity.skill].xp,fromLevel,toLevel:skillProgress(current).level,
-  nextSkill:current,remainder,last:Math.max(stamp,now),minutes:Math.floor(Math.min(OFFLINE_CAP_MS,elapsed)/60000),
-  capReached:elapsed>=OFFLINE_CAP_MS,cyclePercent:elapsed>=OFFLINE_CAP_MS?100:remainder/activity.ms*100,
-  nextMs:elapsed>=OFFLINE_CAP_MS?0:activity.ms-remainder};
+  nextSkill:current,remainder,last:Math.max(stamp,now),minutes:Math.floor(Math.min(cap,elapsed)/60000),
+  capReached:elapsed>=cap,cyclePercent:elapsed>=cap?100:remainder/activity.ms*100,
+  nextMs:elapsed>=cap?0:activity.ms-remainder};
 }
 export {collectGathering, selectGatheringActivity} from './gatheringActions.js';
 import {isSupplyWeekend} from './eventWeekend.js';

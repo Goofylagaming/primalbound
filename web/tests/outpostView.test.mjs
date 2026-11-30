@@ -24,14 +24,17 @@ test('expedition tier boundaries use the real frontier, including completed camp
  s.stage=encounters.length+1;v=outpostView(s,now);
  assert.equal(v.complete,true);assert.equal(v.frontier.global,10000);assert.equal(v.tierCleared,1000);assert.equal(v.tierPercent,100);
 });
-test('gathering displays actual yield and respects the eight-hour cap',()=>{
+test('gathering displays actual yield and respects the away cap',()=>{
  const s=newSave(now);s.idle.job='stone';
  let v=outpostView(s,now+60000);assert.equal(v.hasSupplies,false);assert.equal(v.cycle,50);assert.equal(v.nextYield,60000);
  v=outpostView(s,now+120000);assert.equal(v.supplies.stones,1);assert.equal(v.hasSupplies,true);
- v=outpostView(s,now+10*3600000);
- // 240 cycles plus 10% mastery after action 50.
- assert.equal(v.supplies.stones,259);
- assert.equal(v.supplies.capReached,true);assert.equal(v.cycle,100);assert.equal(v.nextYield,0);
+ const cap=v.offlineCapMs;
+ v=outpostView(s,now+cap);
+ const past=outpostView(s,now+cap+8*3600000);
+ assert.equal(past.supplies.stones,v.supplies.stones);
+ assert.equal(v.supplies.capReached,true);assert.equal(past.supplies.capReached,true);
+ assert.equal(past.cycle,100);assert.equal(past.nextYield,0);
+ assert.equal(v.supplies.stones,402);
 });
 test('rest and tonic display existing eligibility without spending anything',()=>{
  const s=newSave(now);assert.equal(outpostView(s,now).restDisabled,true);

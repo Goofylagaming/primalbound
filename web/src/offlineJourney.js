@@ -8,9 +8,10 @@ import {awardCampaignVictory,firstClearGuardianGear,hasMutantLootCapacity,rollEn
 import {trainingRandom,trainingStateKey} from './trainingGrounds.js';
 import {formationOrder} from './packPresets.js';
 import {missionAwayIds} from './missionState.js';
+import {collectGathering} from './gatheringActions.js';
+import {creditGatheringContracts} from './weeklyContractActions.js';
 
 const minute=60000;
-const limit=20;
 function fingerprint(save){
  const rules=[save.autoAdvance,save.autoMode,!!save.guardianStop,!!save.tierStop,save.staminaStop||0,!!save.storageStop,save.healthStop||0,!!save.journeyEquip,save.journeyGrowthReserve||0];
  const limits=normalizeJourneyLimits(save);
@@ -30,10 +31,11 @@ export function settleOfflineJourney(save,now){
  const pending=save.offlineJourney;
  if(!Number.isSafeInteger(now)||now<0||now>=8e15||!Number.isSafeInteger(pending?.at)||now<pending.at)return fail('The Offline Journey clock could not be verified. Nothing was settled.');
  if(!pending||pending.key!==fingerprint(save))return fail('The Journey setup changed. Cancel this run and prepare it again.');
- const attempts=Math.min(limit,Math.floor((now-pending.at)/minute));
+ const capMs=432e5+72e5*Math.min(6,(save.stage/1000|0)),awayMs=now-pending.at;
+ const attempts=Math.min(Math.floor(capMs/minute),Math.floor(awayMs/minute));
  if(attempts<1)return fail('Allow one minute before resolving an offline fight.');
  const {offlineJourney,...initial}=save;
- let current=initial,wins=0,reason='Time allowance used.';
+ let current=initial,wins=0,reason=awayMs>=capMs?'Away cap reached. Time past the cap was not fought.':'Time allowance used.';
  for(let i=0;i<attempts;i++){
   const at=pending.at+(i+1)*minute,encounter=encounters[current.stage-1];
   if(!encounter||!hasMutantLootCapacity(current,encounter)){reason='No eligible next fight or insufficient gear space.';break;}
@@ -49,7 +51,22 @@ export function settleOfflineJourney(save,now){
   wins++;
   if(!decision.next){reason=decision.reason;break;}
  }
- return {ok:true,save:current,wins,reason};
+ return {ok:true,save:current,wins,reason,attempts,capMs,awayMs,lostMs:Math.max(0,awayMs-capMs)};
+}
+
+/** Pays gathering and an armed Offline Journey together. Preview never calls this. */
+export function collectAwayProgress(save,now=Date.now()){
+ const gathered=creditGatheringContracts(save,collectGathering(save,now),now);
+ const current=gathered.ok?gathered.save:save;
+ const journey=current.offlineJourney?settleOfflineJourney(current,now):null;
+ if(!gathered.ok&&!(journey&&journey.ok))return journey&&!journey.ok?journey:gathered;
+ const parts=[];
+ if(gathered.ok)parts.push('Collected '+gathered.preview.cycles+' cycles · +'+gathered.preview.xp+' skill XP');
+ if(journey&&journey.ok)parts.push(journey.wins+' offline victories. '+journey.reason);
+ if(journey&&!journey.ok)parts.push(journey.reason);
+ return {ok:true,save:journey&&journey.ok?journey.save:current,message:parts.join(' · ')||'Collected.',
+  gathering:gathered.ok?gathered.preview:null,
+  journey:journey&&journey.ok?{wins:journey.wins,reason:journey.reason}:null};
 }
 
 /** Revalidate current battle state at the synchronous save commit boundary. */
@@ -60,8 +77,9 @@ export function requestOfflineJourney({action,readContext,commit,showMessage,now
   if(action==='cancel'){const {offlineJourney,...rest}=save;return {ok:true,save:rest};}
   if(action==='arm')return armOfflineJourney(save,now);
   if(action==='settle')return settleOfflineJourney(save,now);
+  if(action==='collect')return collectAwayProgress(save,now);
   return fail('Choose a valid Offline Journey action.');
  });
- showMessage(!result.ok?result.reason:action==='arm'?'Offline Journey prepared.':action==='cancel'?'Offline Journey cancelled.':result.wins+' offline victories. '+result.reason);
+ showMessage(!result.ok?result.reason:result.message||(action==='arm'?'Offline Journey prepared.':action==='cancel'?'Offline Journey cancelled.':result.wins+' offline victories. '+result.reason));
  return result;
 }

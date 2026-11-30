@@ -1,6 +1,5 @@
 import {
   ACTIVITIES,
-  OFFLINE_CAP_MS,
   activeGathering,
   gatheringPreview,
   normalizeCampSkills,
@@ -27,7 +26,7 @@ export function homesteadPlotView(save, now = Date.now(), gathering = null) {
   return {
     activePlotId,
     workerCount: 1,
-    offlineCapMs: OFFLINE_CAP_MS,
+    offlineCapMs: (12+2*Math.min(6,((save?.stage|0)/1000)|0))*36e5,
     plots: HOMESTEAD_PLOTS.map((plot) => {
       const activity = ACTIVITIES.find((candidate) => candidate.id === state.nodes[plot.skill]);
       const working = plot.id === activePlotId;

@@ -39,7 +39,7 @@ export async function uploadCurrentDevice(ctx){
  if(ctx.restorePhase.current!=="idle")return false;
  if(!ctx.user)return false;
  const choice=ctx.syncChoice();
- if(choice==="choose"){ctx.setError("Choose which save to keep. Nothing was uploaded.");ctx.setOpen(true);return false;}
+ if(choice!=="link"&&choice!=="adopt"){ctx.setError("Choose which save to keep. Nothing was uploaded.");ctx.setOpen(true);return false;}
  if(choice==="adopt"){try{return await adoptMatchingCloud(ctx);}catch(err){ctx.setError(err.message);if(err.conflict)await ctx.refreshRecord().catch(()=>{});return false;}}
  ctx.setError("");ctx.setSync("saving");
  try{

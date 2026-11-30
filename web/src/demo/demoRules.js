@@ -21,7 +21,7 @@ export function createDemoApi(config) {
       return Number.isInteger(save?.stage) && save.stage > stageCap;
     },
     offlineBlocked(action) {
-      return action === "arm" || action === "settle";
+      return action === "arm" || action === "settle" || action === "collect";
     },
     campaignReason: "This demo chapter ends at stage " + stageCap + ". Your save is kept, and the full game continues from the next trail.",
     offlineReason: "Offline Journey stays in the full game, so this demo cannot skip past the guardian. You can cancel a prepared journey and fight the trail on the expedition screen."

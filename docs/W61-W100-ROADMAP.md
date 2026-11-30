@@ -4,9 +4,9 @@ These are development milestones, not calendar weeks or forty already-completed 
 
 Verified base: W60 `73db44a88f5473c5914a1ed305f383e982cdfdc9`. Its notes already include Auto Journey loadout/stop rules, Offline Journey, training projects, equipment set guidance and duplicate-based gear upgrades. W61–W100 extend existing systems rather than rebuilding them under new names. Audit each milestone against current code before implementation.
 
-## Delivery position — 27 November 2026
+## Delivery position — 30 November 2026
 
-The numbered roadmap has **W84**, **W85**, **W86** and **W88** merged into `ai/primalbound-independent-web`, together with compact gear saves (PR #179) and campaign racks (PR #177). **W89** has an adapter audit in that base (PR #182); Steam store requirements, Steamworks and store pages remain deferred. **W90** is the private Verdant Expanse demo. **W87** controller access is not in this branch. The earlier W81.1 community safety update remains included. The last production deployment recorded below is still the W82 release. This status note does not deploy W90, does not run the W88 database migration, does not publish a demo, and does not schedule Season Zero.
+The numbered roadmap has **W84**, **W85**, **W86**, **W88** and **W89** merged on `ai/primalbound-independent-web`, together with compact gear saves (PR #179) and campaign racks (PR #177). W88 merged at `7f74df65`. PR #187 merged at `cd8d70d` and applies the W88 column upgrade when the server boots. W89 offline progress merged in PR #189 at `4a3790ad`. Save format stays 37. Steam store requirements, Steamworks and store pages remain deferred. **W90** is the private Verdant Expanse demo on this branch, still capped at stage 10. **W87** controller access is not in this branch. The earlier W81.1 community safety update remains included. The last production deployment recorded below is still the W82 release. This status note does not deploy W90, does not run the W88 database migration against production, does not publish a demo, and does not schedule Season Zero.
 
 | Milestones | Verified delivery | Remaining boundary |
 |---|---|---|
@@ -21,9 +21,9 @@ The numbered roadmap has **W84**, **W85**, **W86** and **W88** merged into `ai/p
 | W85 | PR #181 merged on 27 November 2026 at `c68a820e`. Season catch-up. See [W85 guide](W85-SEASON-CATCH-UP.md). | No season dates, paid pass or public launch. |
 | W86 | PR #180 merged on 27 November 2026 at `89e3f9705ca8c32f0df2d2d03c14d1b5642a594c`. Desktop shell plan for the existing Web build. See [W86 desktop shell](W86-DESKTOP-SHELL.md). | Merging the plan does not deploy a launcher or change the live World updater. The shell follows save format 37 and does not bump it. |
 | W87 | Private draft: controller access (PR #183). Not in this branch. | Controller focus would apply to the same web screens. |
-| W88 | PR #184 merged on 27 November 2026 at `7f74df65`. Cross-device save choices. See [W88 guide](W88-CROSS-DEVICE-SAVES.md). | No production migration or automatic merge with World saves. |
-| W89 | PR #182 merged. Adapter audit is in the base and is not shipped to the browser. Store requirements, Steamworks and store pages remain deferred. | No store page is scheduled by this note. |
-| W90 | Private draft: Verdant Expanse demo candidate. See [W90 guide](W90-DEMO-CANDIDATE.md). | Draft only. No store page and no production deploy. |
+| W88 | PR #184 merged on 27 November 2026 at `7f74df65`. Cross-device save choices. PR #187 merged at `cd8d70d` and applies the idempotent column upgrade at boot. See [W88 guide](W88-CROSS-DEVICE-SAVES.md). | No production deployment and no automatic merge with World saves. |
+| W89 | PR #189 merged at `4a3790ad`. Offline progress: gathering and an armed Offline Journey share one stage-scaled away cap. Save format stays 37. Steam was skipped. See [W89 offline progress](W89-OFFLINE-PROGRESS.md). | No deployment from this note, no server-settled claims and no save-format bump. |
+| W90 | Private draft: Verdant Expanse demo candidate through stage 10. See [W90 guide](W90-DEMO-CANDIDATE.md). | Draft only. Stage 10 stays as this branch has it. No store page and no production deploy. |
 | W91–W100 | Endgame, then performance, onboarding, persistence and conditional 1.0 readiness. | Planned, not implemented or scheduled by this status update. |
 
 The approved **Stone & Wild** design is live through PRs #171 and #172 at `bf4603ded2eb09a3733cdaf84dd1f0ebfd3cfc7e`. The first pass covers the shared theme/navigation, Sanctuary gallery and individual dossiers, DNA Lab, seven approved portraits and selected encounter artwork. The W82.2 batch continues with Operations, Armoury, Journey milestones/settings and Sanctuary habitats; see [fieldwork UI scope and gates](STONE-WILD-FIELDWORK-UI.md). These interface passes do not advance the numbered seasonal roadmap or launch a season. Further activity layouts and artwork remain ongoing.
@@ -59,9 +59,9 @@ The approved **Stone & Wild** design is live through PRs #171 and #172 at `bf460
 | W85 | Season catch-up | Transparent caps and catch-up without pressure to log in daily. |
 | W86 | Desktop / Steam shell | Audit the existing unified launcher; reuse it where suitable, preserve browser access. See [W86 desktop shell](W86-DESKTOP-SHELL.md). |
 | W87 | Controller access | Keyboard/controller paths, readable focus and supported screen sizes. |
-| W88 | Cross-device saves | Explicit conflict handling and account linking; no automatic merge with World saves. Merged in [W88 guide](W88-CROSS-DEVICE-SAVES.md). |
-| W89 | Steam integration | Adapter audit is in the base and is not shipped to the browser. Store requirements, Steamworks and store pages remain deferred. |
-| W90 | Demo candidate | Private draft: one Verdant Expanse trail through stage 10, with guest play, sign-in and the existing save choice. Store requirements stay deferred with W89. See [W90 guide](W90-DEMO-CANDIDATE.md). |
+| W88 | Cross-device saves | Explicit conflict handling and account linking; no automatic merge with World saves. The boot migration from PR #187 is in the base. See [W88 guide](W88-CROSS-DEVICE-SAVES.md). |
+| W89 | Offline progress | One shared away cap for gathering and an armed Offline Journey. It grows with campaign stage and is never paid. Steam was skipped. Save format stays 37. See [W89 offline progress](W89-OFFLINE-PROGRESS.md). |
+| W90 | Demo candidate | Private draft: one Verdant Expanse trail through stage 10, with guest play, sign-in and the existing save choice. Offline Journey cannot be armed, settled or collected in the demo. See [W90 guide](W90-DEMO-CANDIDATE.md). |
 | W91 | Endgame regions | Distinct encounter decisions rather than stat inflation alone. |
 | W92 | Ancient Rift II | Extend W60 routes/signatures; verify depth scaling and bank/claim safety. |
 | W93 | Endless trials | Seeded challenge rules, bounded numerical scaling and trustworthy score validation. |

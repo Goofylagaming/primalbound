@@ -53,6 +53,7 @@ test('demo gating blocks the next trail and offline skips without changing the s
   assert.equal(api.chapterCleared({stage: 11}), true);
   assert.equal(api.offlineBlocked('arm'), true);
   assert.equal(api.offlineBlocked('settle'), true);
+  assert.equal(api.offlineBlocked('collect'), true);
   assert.equal(api.offlineBlocked('cancel'), false);
   assert.equal(JSON.stringify(fresh), before);
   assert.equal(Object.hasOwn(fresh, 'demo'), false);

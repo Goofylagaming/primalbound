@@ -75,7 +75,7 @@ export default function HomesteadPlotsPanel({ save, now, gathering, onOpenPlot, 
         })}
       </div>
 
-      <p className="hs-plots-note">Changing plots collects completed cycles, then pauses the previous plot and keeps its partial cycle. Offline production remains limited to 8 hours, and total gathering output is unchanged.</p>
+      <p className="hs-plots-note">Changing plots collects completed cycles, then pauses the previous plot and keeps its partial cycle. Offline production remains limited to {view.offlineCapMs/36e5} hours, and total gathering output is unchanged.</p>
     </section>
   );
 }

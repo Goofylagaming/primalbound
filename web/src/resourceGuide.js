@@ -12,7 +12,7 @@ const loginSummary=LOGIN_REWARDS.map(day=>`${day.label}: ${Object.entries(day.re
 export const RESOURCE_GUIDE=Object.freeze([
  {id:'bones',label:'Bones',balance:save=>save?.bones||0,summary:'The main supply for growing your pack and improving the outpost.',sources:[
   {title:'Campaign victories',text:'Win expedition encounters for the Bone reward shown before the fight. Tier multipliers and guardian rank bonuses are included in that amount.',actions:[['world','Open Expedition']]},
-  {title:'Fossil Quarry',text:`${ratesFor('fossils')}. Gathering can continue offline for up to ${offlineHours} hours; Fossil Excavation mastery raises the yield by up to ${maxGatherBonus}%.`,actions:[['camp','Open Homestead']]},
+  {title:'Fossil Quarry',text:`${ratesFor('fossils')}. Gathering can continue offline for up to ${offlineHours} hours at the start. Every 1,000 campaign stages adds 2 hours, up to 24 hours from stage 6,000; Fossil Excavation mastery raises the yield by up to ${maxGatherBonus}%.`,actions:[['camp','Open Homestead']]},
   {title:'Contracts and rewards',text:'Claim daily and weekly field contracts, Sanctuary mission returns, login rewards, and one-time tier completion caches.',actions:[['contracts','Open Field Contracts'],['roster','Open Sanctuary']]}
  ],uses:[{text:'Train creatures and increase growth',tab:'growth'},{text:'Recruit creatures and manage your roster',tab:'roster'},{text:'Craft gear and outpost supplies',tab:'camp'},{text:'Buy gene traits and other upgrades',tab:'mutations'}]},
  {id:'essence',label:'Prime Essence',balance:save=>save?.essence||0,summary:'A rare resource used to awaken Prime forms.',sources:[
@@ -24,11 +24,11 @@ export const RESOURCE_GUIDE=Object.freeze([
   {title:'Reward tracks',text:'Some login rewards, weekly contracts, and one-time tier completion caches award shards.',actions:[['contracts','Open Field Contracts'],['overview','View login reward']]}
  ],uses:[{text:'Unlock creature gene traits; each trait shows its shard and Bone cost.',tab:'mutations'}]},
  {id:'herbs',label:'Herbs',balance:save=>save?.idle?.herbs||0,summary:'Gathering material used for recovery and outpost recipes.',sources:[
-  {title:'Forager’s Route',text:`${ratesFor('forage')}. Gathering can continue offline for up to ${offlineHours} hours; Foraging mastery raises yield by up to ${maxGatherBonus}%.`,actions:[['camp','Open Homestead']]},
+  {title:'Forager’s Route',text:`${ratesFor('forage')}. Gathering can continue offline for up to ${offlineHours} hours at the start. Every 1,000 campaign stages adds 2 hours, up to 24 hours from stage 6,000; Foraging mastery raises yield by up to ${maxGatherBonus}%.`,actions:[['camp','Open Homestead']]},
   {title:'Field rewards',text:'Sanctuary missions, selected login rewards, and supply contracts also return Herbs.',actions:[['roster','Open Sanctuary'],['contracts','Open Field Contracts']]}
  ],uses:[{text:`Brew a tonic for +${BREW_AMOUNT} stamina using ${BREW_HERBS} Herbs and ${BREW_BONES} Bones`,tab:'camp'},{text:'Crafting, breeding, and outpost upgrades',tab:'camp'}]},
  {id:'stones',label:'Stone',balance:save=>save?.idle?.stones||0,summary:'A gathered building material for workshop and outpost progression.',sources:[
-  {title:'Ancient Stone quarry',text:`${ratesFor('stone')}. Gathering can continue offline for up to ${offlineHours} hours; Quarrying mastery raises yield by up to ${maxGatherBonus}%.`,actions:[['camp','Open Homestead']]},
+  {title:'Ancient Stone quarry',text:`${ratesFor('stone')}. Gathering can continue offline for up to ${offlineHours} hours at the start. Every 1,000 campaign stages adds 2 hours, up to 24 hours from stage 6,000; Quarrying mastery raises yield by up to ${maxGatherBonus}%.`,actions:[['camp','Open Homestead']]},
   {title:'Field rewards',text:'Sanctuary missions, selected login rewards, and supply contracts also return Stone.',actions:[['roster','Open Sanctuary'],['contracts','Open Field Contracts']]}
  ],uses:[{text:'Craft recipes and upgrade outpost facilities',tab:'camp'}]},
  {id:'stamina',label:'Stamina',balance:save=>save?.stamina?.value||0,summary:'Expedition energy. It is separate from your stored supplies.',sources:[

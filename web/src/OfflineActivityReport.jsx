@@ -1,38 +1,29 @@
-import React from 'react';
+import React,{useMemo} from 'react';
 import {previousVisitEndedAt,visitStartedAt} from './browserVisit.js';
-import {gatheringPreview} from './campSkills.js';
-import {missionSummary} from './missionState.js';
-import {normalizeWorkshop,RECIPES} from './workshopState.js';
+import {offlineActivityReport} from './offlineProgress.js';
 
-export default function OfflineActivityReport({save,now,gathering}){
- const workshop=normalizeWorkshop(save.workshop);
- const readyOrders=workshop.queue.filter(job=>job.readyAt<=now);
- const readyItems=readyOrders.reduce((total,job)=>total+job.quantity,0);
- const eggs=(save.hatchery?.eggs??[]).filter(egg=>egg.readyAt<=now);
- const missions=missionSummary(save,now).ready;
- const completedAway=job=>job.readyAt>previousVisitEndedAt&&job.readyAt<=visitStartedAt;
- const {bones,herbs,stones}=gathering.reward;
- const arrival=previousVisitEndedAt!==null&&save.idle.last<=previousVisitEndedAt
-  ? gatheringPreview(save,visitStartedAt) : null;
- const departure=arrival?gatheringPreview(save,previousVisitEndedAt):null;
- const awayCycles=arrival?arrival.cycles-departure.cycles:0;
- const awayResources=awayCycles>0
-  ? [['bones','Bones'],['herbs','Herbs'],['stones','Stone']]
-   .map(([key,label])=>[arrival.reward[key]-departure.reward[key],label])
-   .filter(([amount])=>amount>0)
-   .map(([amount,label])=>amount.toLocaleString('en-AU')+' '+label).join(', ')
-  : '';
+const number=value=>Math.floor(value||0).toLocaleString('en-AU');
 
-
- return <section className="op-panel" aria-label="Offline activity report">
-  <h2>Offline activity</h2>
-  <p>Review what is ready now. Collect each reward from its activity.</p>
-  {previousVisitEndedAt!==null&&<p>Still unclaimed from between visits on this browser: {readyOrders.filter(completedAway).length} Workshop orders, {eggs.filter(completedAway).length} eggs and {missions.filter(completedAway).length} missions.{awayCycles>0&&<> Gathering completed {awayCycles} additional cycles{awayResources ? " ("+awayResources+")" : ""}.</>}</p>}
+export default function OfflineActivityReport({save,now,gathering,onCollect,collectBlocked=false}){
+ const minute=Math.floor(now/60000);
+ const report=useMemo(()=>offlineActivityReport(save,now,{
+  previousVisitEndedAt,visitStartedAt,gathering
+ }),[save,minute,gathering.cycles,gathering.xp,gathering.capReached,gathering.reward.bones,gathering.reward.herbs,gathering.reward.stones]);
+ const resources=report.gathering.resources.filter(entry=>entry.amount>0);
+ return <section className="op-panel oa-report" aria-label="Offline activity report">
+  <h2>Welcome back</h2>
+  <p>{report.timeAwayLabel}. {report.lostLabel}. {report.capLabel}.</p>
+  {report.visitAwayMs!==null&&report.visitAwayMs!==report.awayMs&&<p>{report.gatheringAwayLabel}.</p>}
   <ul>
-   <li><strong>Gathering:</strong> {bones} Bones, {herbs} Herbs, {stones} Stone ready to collect. {gathering.cycles} completed cycles, {gathering.xp} skill XP{gathering.capReached ? " (eight-hour gathering cap reached)" : ""}.</li>
-   <li><strong>Workshop:</strong> {readyOrders.length} orders ready to collect ({readyItems} items){readyOrders.length>0&&<ul>{readyOrders.map(order=><li key={order.id}>{order.quantity} × {RECIPES.find(recipe=>recipe.id===order.recipeId).name}</li>)}</ul>}</li>
-   <li><strong>Hatchery:</strong> {eggs.length} eggs ready to hatch</li>
-   <li><strong>Sanctuary:</strong> {missions.length} missions ready to collect</li>
+   <li><strong>Gathering:</strong> {resources.length?resources.map(entry=>entry.text).join('; '):'Nothing is waiting.'} {report.gathering.cycles} completed cycles, {number(report.gathering.xp)} skill XP{report.gathering.xpPerHour>0?' ('+number(report.gathering.xpPerHour)+' XP per hour)':''}{report.gathering.capReached?' Cap reached.':''}</li>
+   <li><strong>Sanctuary:</strong> {report.missions.length?report.missions.map(mission=>mission.name).join(', '):'No missions finished'}{report.missions.length?' finished and still waiting':''}</li>
+   <li><strong>Workshop:</strong> {report.orders.length?report.orders.map(order=>order.quantity+' × '+order.name).join(', '):'No orders finished'}</li>
+   <li><strong>Hatchery:</strong> {report.eggs} {report.eggs===1?'egg':'eggs'} ready</li>
+   <li><strong>Offline Journey:</strong> {report.journey.armed&&report.journey.ok?report.journey.wins+' '+(report.journey.wins===1?'win':'wins')+'. '+report.journey.stoppedLabel:report.journey.stoppedLabel}</li>
+   <li><strong>Contracts:</strong> {report.dailyNote}</li>
+   <li><strong>Stamina:</strong> {report.staminaLabel}</li>
   </ul>
+  <p>Gathering and an armed Offline Journey are paid together. Finished missions, workshop orders and eggs stay in their own activities until you collect them there. Nothing on this list is paid until you collect.</p>
+  <button type="button" className="op-button op-button-primary oa-collect" disabled={!report.canCollect||collectBlocked} onClick={()=>onCollect("collect")}>Collect gains</button>
  </section>;
 }

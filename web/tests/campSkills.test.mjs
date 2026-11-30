@@ -51,11 +51,11 @@ test('frequent collections equal one offline collection across mastery boundarie
   assert.equal(JSON.stringify(s),original);
  }
 });
-test('eight hour offline limit cannot be claimed repeatedly, partial cycles are preserved',()=>{
- const s=fresh();const first=collectGathering(s,now+10*3600000);
- assert.equal(first.preview.cycles,480);assert.equal(first.preview.capReached,true);
- assert.equal(first.save.idle.last,now+10*3600000);
- assert.equal(collectGathering(first.save,now+10*3600000).ok,false);
+test('twelve hour offline limit cannot be claimed repeatedly, partial cycles are preserved',()=>{
+ const s=fresh();const first=collectGathering(s,now+20*3600000);
+ assert.equal(first.preview.cycles,12*60);assert.equal(first.preview.capReached,true);
+ assert.equal(first.save.idle.last,now+20*3600000);
+ assert.equal(collectGathering(first.save,now+20*3600000).ok,false);
  const small=collectGathering(s,now+90000);
  assert.equal(small.save.campSkills.partial.bonefield,30000);
  assert.equal(collectGathering(small.save,now+120000).preview.cycles,1);

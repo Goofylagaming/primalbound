@@ -1,10 +1,10 @@
 {
-  "title": "Cross-device save fixes",
+  "title": "Away progress",
   "notes": [
-    "If this browser's campaign differs from your cloud save, you choose what to keep. Signing out and back in cannot replace the cloud save without that choice.",
-    "A copy kept from one device stays in recovery history when another device keeps its own copy from the same cloud save.",
-    "A recovery copy that cannot be restored leaves your confirmed cloud save confirmed.",
-    "While this device is signed in, new progress keeps syncing. The choice appears for a different campaign."
+    "Gathering and an armed Offline Journey share one away cap: 12 hours, plus 2 hours every 1,000 campaign stages, up to 24 hours.",
+    "Offline Journey stays opt-in. It can fight for the whole away window, and still stops for stamina, bag space, health and Guardians.",
+    "Welcome back shows time away, time lost past the cap, gathering rates, finished work, journey results and stamina. Nothing is paid until you collect.",
+    "Daily and weekly win totals are not backdated. Older offline wins still advance the campaign."
   ],
-  "gameplay_manifest_sha256": "13f200fdd39926dae3e7cd4cbd7f87ab76c0c69ec270062244ad4031b38000b5"
+  "gameplay_manifest_sha256": "d785c2bd8d2972cb2a547cfea15e3aeaa9ec2a210a2b57f83e6c168783695ded"
 }

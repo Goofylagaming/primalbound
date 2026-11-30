@@ -16,7 +16,7 @@ let log='';server.stdout.on('data',b=>log+=b);server.stderr.on('data',b=>log+=b)
 const read=page=>readStoredSave(page,key);
 const protect=s=>Object.fromEntries(['stage','wins','dinos','inventory','active','formation','shards','equipmentBuilds','daily','weekly','journeyRunLimit'].map(k=>[k,s[k]]));
 function strong(){const s=newSave(Date.now());s.stage=11;s.autoMode='continuous';s.journeyRunLimit=2;s.dinos.forEach(d=>{if(d.owned){d.atk=1e6;d.hp=1e6;}});return s;}
-async function ladder(page){const menu=page.getByRole('button',{name:'Open navigation',exact:true});if(await menu.isVisible())await menu.click();await page.getByRole('button',{name:'Expedition',exact:true}).click();await page.getByRole('button',{name:'Difficulty Ladder',exact:true}).click();await page.getByRole('region',{name:'Difficulty Ladder',exact:true}).waitFor();}
+async function ladder(page){const menu=page.getByRole('button',{name:'Open navigation',exact:true});await menu.click();await page.getByRole('button',{name:'Expedition',exact:true}).click();await page.getByRole('button',{name:'Difficulty Ladder',exact:true}).click();await page.getByRole('region',{name:'Difficulty Ladder',exact:true}).waitFor();}
 const mode=(page,id)=>page.getByRole('group',{name:'Choose ladder difficulty',exact:true}).getByRole('button',{name:new RegExp('^'+id)}).click();
 async function fight(page,id){await page.getByRole('button',{name:'Review '+id+' battle',exact:true}).click();await page.getByRole('button',{name:'Confirm '+id+' battle',exact:true}).click();await page.getByRole('dialog').waitFor();await page.getByRole('button',{name:'RETURN TO DIFFICULTY LADDER',exact:false}).waitFor({timeout:20000});}
 async function check(browser,label,viewport,name,seed,run){

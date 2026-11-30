@@ -146,6 +146,8 @@ async function startServer(label,startsAt){
 
 async function openSection(page,name){
  const menu=page.getByRole('button',{name:'Open navigation',exact:true});
+ await menu.click();
+ await page.getByRole('button',{name,exact:true}).click();
  const target=page.getByRole('button',{name,exact:true});
  // After a reload the phone drawer is closed until the shell has painted.
  // Checking visibility before that paint skips the menu and never reveals the section.

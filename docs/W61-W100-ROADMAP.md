@@ -6,7 +6,7 @@ Verified base: W60 `73db44a88f5473c5914a1ed305f383e982cdfdc9`. Its notes already
 
 ## Delivery position — 30 November 2026
 
-The numbered roadmap has **W84**, **W85**, **W86** and **W88** merged on `ai/primalbound-independent-web`, together with compact gear saves (PR #179) and campaign racks (PR #177). W88 merged at `7f74df65`. A follow-up draft fixes three save-review findings and does not deploy. The earlier W81.1 community safety update remains included. The last production deployment recorded below is still the W82 release. This status note does not deploy the later milestones, does not run the W88 database migration, and does not schedule Season Zero.
+The numbered roadmap has **W84**, **W85**, **W86**, **W88** and **W89** merged on `ai/primalbound-independent-web`, together with compact gear saves (PR #179) and campaign racks (PR #177). W88 merged at `7f74df65`. PR #187 merged at `cd8d70d` and applies the W88 column upgrade when the server boots. W89 offline progress merged in PR #189 at `4a3790ad`. Save format stays 37. **W87** controller access is the private draft on this branch. The control hint and Controller settings stay under the header. The earlier W81.1 community safety update remains included. The last production deployment recorded below is still the W82 release. This status note does not deploy W87, does not run the W88 database migration against production, and does not schedule Season Zero.
 
 | Milestones | Verified delivery | Remaining boundary |
 |---|---|---|
@@ -20,9 +20,10 @@ The numbered roadmap has **W84**, **W85**, **W86** and **W88** merged on `ai/pri
 | W84 | PR #176 merged on 21 November 2026 at `710d291ea4fac1b83b0bdcf5284702f56dba73e1`. Deterministic titles for the three existing Season Zero milestones. See [W84 guide](W84-SEASON-TITLES.md). | Merging titles does not schedule a season, add borders or artwork, or change combat power. |
 | W85 | Merged with W88's base at `c68a820e`. Transparent season catch-up. See [W85 guide](W85-SEASON-CATCH-UP.md). | No season dates, paid pass or public launch. |
 | W86 | PR #180 merged on 27 November 2026 at `89e3f9705ca8c32f0df2d2d03c14d1b5642a594c`. Desktop shell plan for the existing Web build. See [W86 desktop shell](W86-DESKTOP-SHELL.md). | Merging the plan does not deploy a launcher or change the live World updater. The shell follows save format 37 and does not bump it. |
-| W88 | Merged at `7f74df65`. Explicit cross-device save choices and account linking. See [W88 guide](W88-CROSS-DEVICE-SAVES.md). | A follow-up draft applies the idempotent column upgrade at boot. No deployment and no automatic merge with World saves. |
-| W89 | Offline progress. Steam was skipped. See [W89 offline progress](W89-OFFLINE-PROGRESS.md). | Draft only. No deployment, no server-settled claims and no save-format bump. |
-| W87, W90–W100 | Controller access, a demo, endgame, then performance, onboarding, persistence and conditional 1.0 readiness. Steam publication stays a W100 gate. | Planned, not implemented or scheduled by this status update. |
+| W87 | Private draft on this branch: keyboard paths, readable focus and standard gamepads. See [W87 guide](W87-CONTROLLER-ACCESS.md). | Draft only. The hint stays under the header. No deployment and no save-format bump. |
+| W88 | PR #184 merged at `7f74df65`. PR #187 merged at `cd8d70d` and applies the idempotent column upgrade at boot. See [W88 guide](W88-CROSS-DEVICE-SAVES.md). | No production deployment and no automatic merge with World saves. |
+| W89 | PR #189 merged at `4a3790ad`. Offline progress: gathering and an armed Offline Journey share one stage-scaled away cap. Save format stays 37. Steam was skipped. See [W89 offline progress](W89-OFFLINE-PROGRESS.md). | No deployment from this note, no server-settled claims and no save-format bump. |
+| W90–W100 | A demo, endgame, then performance, onboarding, persistence and conditional 1.0 readiness. Steam publication stays a W100 gate. | Planned, not implemented or scheduled by this status update. |
 
 The approved **Stone & Wild** design is live through PRs #171 and #172 at `bf4603ded2eb09a3733cdaf84dd1f0ebfd3cfc7e`. The first pass covers the shared theme/navigation, Sanctuary gallery and individual dossiers, DNA Lab, seven approved portraits and selected encounter artwork. The W82.2 batch continues with Operations, Armoury, Journey milestones/settings and Sanctuary habitats; see [fieldwork UI scope and gates](STONE-WILD-FIELDWORK-UI.md). These interface passes do not advance the numbered seasonal roadmap or launch a season. Further activity layouts and artwork remain ongoing.
 
@@ -56,7 +57,7 @@ The approved **Stone & Wild** design is live through PRs #171 and #172 at `bf460
 | W84 | Season rewards | Deterministic cosmetic/title rewards; no paid random power. |
 | W85 | Season catch-up | Transparent caps and catch-up without pressure to log in daily. |
 | W86 | Desktop / Steam shell | Audit the existing unified launcher; reuse it where suitable, preserve browser access. See [W86 desktop shell](W86-DESKTOP-SHELL.md). |
-| W87 | Controller access | Keyboard/controller paths, readable focus and supported screen sizes. |
+| W87 | Controller access | Keyboard and controller paths, readable focus and supported screen sizes. This draft keeps the hint under the header. See [W87 guide](W87-CONTROLLER-ACCESS.md). |
 | W88 | Cross-device saves | Explicit conflict handling and account linking; no automatic merge with World saves. Merged at `7f74df65`. See [W88 guide](W88-CROSS-DEVICE-SAVES.md). |
 | W89 | Offline progress | One shared away cap for gathering and an armed Offline Journey. It grows with campaign stage and is never paid. Steam was skipped. See [W89 offline progress](W89-OFFLINE-PROGRESS.md). |
 | W90 | Demo candidate | A complete representative loop. Verify W89 offline progress, account behaviour and store requirements. |

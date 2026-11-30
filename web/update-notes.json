@@ -7,4 +7,13 @@
     "Choosing Keep this device does not discard a gift you have not claimed."
   ],
   "gameplay_manifest_sha256": "1d147d9952fe87fcdb761c798fa2c9e804d42f1779c39a2738d660dae7151dad"
+  "title": "Keyboard and controller access",
+  "notes": [
+    "Arrow keys and a connected controller move the same highlight through the outpost.",
+    "Enter or A confirms. Escape or B closes a menu or cancels a review.",
+    "LB and RB switch tabs on Operations, the Armoury, Sanctuary and similar screens.",
+    "Controller settings and the control hint stay on this browser and do not change your save.",
+    "The highlight stays readable on desktop screens and on 390 px and 320 px phones."
+  ],
+  "gameplay_manifest_sha256": "8ac6354ece6f8726e1f325a3097d78a2884a901d49effe343708d449887bba24"
 }

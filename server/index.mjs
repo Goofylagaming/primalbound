@@ -27,6 +27,10 @@ import {
  newSessionToken,hashSession,setSessionCookie,clearSessionCookie,tokenFromCookie,
  safeOrigin,validateCloudSave,validateCloudSaveVersionTransition,parseJsonPayload,checkSaveRevision,rateLimit,SESSION_SECONDS,ALLOWED_SAVE_VERSION
 } from "./account-core.mjs";
+import {initializeGrantAdministration,GrantAdminStore} from './grant-admin-store.mjs';
+import {GrantAdminService} from './grant-admin-service.mjs';
+import {grantAdminRoutes} from './grant-admin-routes.mjs';
+import {grantCaps} from './grant-admin-rules.mjs';
 
 const __dirname=path.dirname(fileURLToPath(import.meta.url));
 const publicDir=path.resolve(__dirname,"../web/dist");
@@ -160,9 +164,25 @@ if(pool){
 }
 const eventHandler=eventAdminRoutes({service:eventService,authenticate:getAuthenticated,enabled:eventAdministrationEnabled,healthy:()=>Boolean(pool)&&backupsHealthy()});
 
+const grantAdministrationEnabled=process.env.PRIMALBOUND_GRANT_ADMIN_ENABLED==='true';
+if(grantAdministrationEnabled&&!pool)throw Error('Gift administration requires durable Primalbound account storage.');
+let grantService=null;
+if(pool){
+ await initializeGrantAdministration(pool);
+ grantService=new GrantAdminService(new GrantAdminStore(pool),{
+  pool,ids:process.env.PRIMALBOUND_GRANT_ADMINS||'',usernames:process.env.PRIMALBOUND_GRANT_ADMIN_USERNAMES||''
+ });
+ if(grantAdministrationEnabled)await grantService.seal();
+}
+const grantHandler=grantAdminRoutes({
+ service:grantService,authenticate:getAuthenticated,enabled:grantAdministrationEnabled,
+ healthy:()=>Boolean(pool)&&backupsHealthy(),writeLimit:grantCaps().writes
+});
+
 async function handleApi(req,res,pathname){
  if(await communityHandler(req,res,pathname))return;
  if(await eventHandler(req,res,pathname))return;
+ if(await grantHandler(req,res,pathname))return;
  if(['/api/exploration/calendar','/api/exploration/season'].includes(pathname)&&req.method==='GET'){
   try{
    const now=Date.now(),runtime=eventService?await eventService.runtime({storageHealthy:backupsHealthy}):{calendar:explorationCalendar(now,seasonConfiguration?.startsAt??null),lifecycle:seasonLifecycle(now,seasonConfiguration)};

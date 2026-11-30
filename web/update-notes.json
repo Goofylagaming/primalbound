@@ -1,4 +1,12 @@
 {
+  "title": "Account gifts",
+  "notes": [
+    "A signed-in gift waits until you claim it, after this device's latest progress is already on the cloud save.",
+    "Claiming adds the listed Bones, Essence, Shards, Herbs, Stone, Insight, Tonics or gear to your cloud save.",
+    "A full bag or an out-of-date save leaves the gift waiting and says how many slots are needed.",
+    "Choosing Keep this device does not discard a gift you have not claimed."
+  ],
+  "gameplay_manifest_sha256": "1d147d9952fe87fcdb761c798fa2c9e804d42f1779c39a2738d660dae7151dad"
   "title": "Keyboard and controller access",
   "notes": [
     "Arrow keys and a connected controller move the same highlight through the outpost.",

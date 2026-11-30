@@ -31,7 +31,7 @@ export function outpostView(save,now=Date.now()) {
  const restUsed=save.recovery?.day===todayKey(now);
  const cooldown=brewReadyIn(save,now);
  return {position,frontier,biome:biomes[position.biome],cleared,tierCleared,tierPercent:tierCleared/STAGES_PER_TIER*100,
-  complete:cleared===encounters.length,job,supplies,cycle,nextYield,
+  complete:cleared===encounters.length,job,supplies,offlineCapMs:(12+2*Math.min(6,(save.stage/1000|0)))*36e5,cycle,nextYield,
   hasSupplies:supplies.bones+supplies.herbs+supplies.stones>0,
   stamina,nextStamina:staminaNextIn(save.stamina,now),full,contracts,
   readyContracts:contracts.filter(m=>m.ready).length,

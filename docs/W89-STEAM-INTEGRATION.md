@@ -1,3 +1,5 @@
+Steam integration was skipped. W89 on the roadmap is now offline progress. See [W89 offline progress](W89-OFFLINE-PROGRESS.md). This note remains the achievement catalogue.
+
 # W89 candidate — Steam integration
 
 Private draft. This milestone audits what Steam can honestly do for a web-technology game in a Windows shell, defines achievement and identity plans from data the game already stores, and isolates a desktop adapter so the browser build never loads it.

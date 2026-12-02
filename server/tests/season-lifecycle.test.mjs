@@ -43,9 +43,10 @@ import net from 'node:net';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {setTimeout as delay} from 'node:timers/promises';
+import {serverTestEnv} from './helpers/server-test-env.mjs';
 test('mounted HTTP lifecycle and legacy calendar agree without accounts',async()=>{
  const socket=net.createServer();socket.listen(0,'127.0.0.1');await once(socket,'listening');const port=socket.address().port;await new Promise(resolve=>socket.close(resolve));
- const child=spawn(process.execPath,['index.mjs'],{cwd:new URL('../',import.meta.url),env:{...process.env,PORT:String(port),GAME_BASE_PATH:'/web',DATABASE_URL:'',PRIMALBOUND_DB_ENGINE:'',STAGING_TEST_ONLY:'false',PRIMALBOUND_COMMUNITY_ENABLED:'false',PRIMALBOUND_SEASON_ZERO_START:'',PRIMALBOUND_SEASON_CONFIG:config},stdio:['ignore','pipe','pipe']});
+ const child=spawn(process.execPath,['index.mjs'],{cwd:new URL('../',import.meta.url),env:serverTestEnv({PORT:String(port),GAME_BASE_PATH:'/web',DATABASE_URL:'',PRIMALBOUND_DB_ENGINE:'',STAGING_TEST_ONLY:'false',PRIMALBOUND_SEASON_ZERO_START:'',PRIMALBOUND_SEASON_CONFIG:config}),stdio:['ignore','pipe','pipe']});
  let log='';child.stdout.on('data',b=>log+=b);child.stderr.on('data',b=>log+=b);
  try{
   let response;for(let i=0;i<100;i++){try{response=await fetch(`http://127.0.0.1:${port}/web/api/exploration/season`);break;}catch{await delay(40);}}
@@ -56,7 +57,7 @@ test('mounted HTTP lifecycle and legacy calendar agree without accounts',async()
  }finally{if(child.exitCode===null&&child.signalCode===null){const exited=once(child,'exit');child.kill('SIGTERM');await exited;}}
 });
 test('invalid versioned configuration prevents startup before storage/listen',async()=>{
- const child=spawn(process.execPath,['index.mjs'],{cwd:new URL('../',import.meta.url),env:{...process.env,DATABASE_URL:'',PRIMALBOUND_DB_ENGINE:'',PRIMALBOUND_SEASON_CONFIG:'{"version":2}',PRIMALBOUND_SEASON_ZERO_START:''},stdio:['ignore','pipe','pipe']});
+ const child=spawn(process.execPath,['index.mjs'],{cwd:new URL('../',import.meta.url),env:serverTestEnv({DATABASE_URL:'',PRIMALBOUND_DB_ENGINE:'',PRIMALBOUND_SEASON_CONFIG:'{"version":2}',PRIMALBOUND_SEASON_ZERO_START:''}),stdio:['ignore','pipe','pipe']});
  let log='';child.stderr.on('data',b=>log+=b);const [code]=await once(child,'exit');assert.notEqual(code,0);assert.match(log,/Unsupported season configuration/);
 });
 

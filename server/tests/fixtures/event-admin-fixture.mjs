@@ -14,6 +14,7 @@ import {once} from 'node:events';
 import {randomUUID} from 'node:crypto';
 import {setTimeout as delay} from 'node:timers/promises';
 import {Pool} from 'pg';
+import {serverTestEnv} from '../helpers/server-test-env.mjs';
 import {newSessionToken,hashSession,ACCOUNT_COOKIE,validateCloudSave} from '../../account-core.mjs';
 import {configuredSeason} from '../../season-lifecycle.mjs';
 import {newSave} from '../../../web/src/game.js';
@@ -125,8 +126,8 @@ export async function eventAdminFixture({
    for(let bind=0;bind<5&&!ready;bind++){
     currentLog='';
     port=await unusedPort();
-    const env={
-     PATH:process.env.PATH,LANG:'C.UTF-8',
+    const env=serverTestEnv({
+     LANG:'C.UTF-8',
      PORT:String(port),GAME_BASE_PATH:'/web',DATABASE_URL:scoped.href,PRIMALBOUND_DB_ENGINE:'postgres',
      DATABASE_SSL:'',STAGING_TEST_ONLY:'false',TEMP_DATABASE:'false',
      PRIMALBOUND_COMMUNITY_ENABLED:String(communityEnabled),PRIMALBOUND_COMMUNITY_MODERATORS:'',
@@ -137,7 +138,7 @@ export async function eventAdminFixture({
      PRIMALBOUND_GRANT_ADMIN_ENABLED:'false',PRIMALBOUND_GRANT_ADMINS:'',PRIMALBOUND_GRANT_ADMIN_USERNAMES:'',
      PRIMALBOUND_SEASON_ZERO_START:'',PRIMALBOUND_SEASON_CONFIG:configuration,
      ...(typeof extraEnv==='function'?extraEnv(roles):extraEnv),
-    };
+    });
     child=spawn(process.execPath,['index.mjs'],{cwd:new URL('../../',import.meta.url),env,stdio:['ignore','pipe','pipe']});
     let spawnError=null;
     child.on('error',error=>{spawnError=error;});

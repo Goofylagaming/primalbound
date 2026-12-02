@@ -19,11 +19,12 @@ import net from 'node:net';
 import {spawn} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
 import {once} from 'node:events';
+import {serverTestEnv} from './helpers/server-test-env.mjs';
 test('real mounted HTTP calendar works without database/accounts and is never cached',async()=>{
  const socket=net.createServer();socket.listen(0,'127.0.0.1');await once(socket,'listening');const port=socket.address().port;await new Promise(resolve=>socket.close(resolve));
- const child=spawn(process.execPath,['index.mjs'],{cwd:new URL('../',import.meta.url),env:{...process.env,PORT:String(port),GAME_BASE_PATH:'/web',DATABASE_URL:'',PRIMALBOUND_DB_ENGINE:'',STAGING_TEST_ONLY:'false',PRIMALBOUND_SEASON_ZERO_START:'2026-11-10T00:00:00.000Z'},stdio:['ignore','pipe','pipe']});let log='';child.stdout.on('data',b=>log+=b);child.stderr.on('data',b=>log+=b);
+ const child=spawn(process.execPath,['index.mjs'],{cwd:new URL('../',import.meta.url),env:serverTestEnv({PORT:String(port),GAME_BASE_PATH:'/web',DATABASE_URL:'',PRIMALBOUND_DB_ENGINE:'',STAGING_TEST_ONLY:'false',PRIMALBOUND_SEASON_ZERO_START:'2026-11-10T00:00:00.000Z'}),stdio:['ignore','pipe','pipe']});let log='';child.stdout.on('data',b=>log+=b);child.stderr.on('data',b=>log+=b);
  try{let response;for(let i=0;i<100;i++){try{response=await fetch(`http://127.0.0.1:${port}/web/api/exploration/calendar`);break;}catch{await delay(40);}}assert.ok(response,log);assert.equal(response.status,200);assert.equal(response.headers.get('cache-control'),'no-store');const data=await response.json();assert.ok(Math.abs(data.now-Date.now())<5000);assert.equal(data.season.id,'season-zero');const cap=await fetch(`http://127.0.0.1:${port}/web/api/capabilities`);assert.equal((await cap.json()).accounts,false);}
- finally{child.kill('SIGTERM');await once(child,'exit');}
+ finally{if(child.exitCode===null&&child.signalCode===null){const exited=once(child,'exit');child.kill('SIGTERM');await exited;}}
 });
 import {persistCloudSave} from '../cloud-save-store.mjs';
 function memoryPool(initial){const data={save:structuredClone(initial),revision:4,history:[]};let snapshot;return {data,connect:async()=>({release(){},async query(sql,args=[]){

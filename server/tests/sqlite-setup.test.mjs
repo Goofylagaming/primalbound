@@ -7,6 +7,7 @@ import {spawn} from "node:child_process";
 import {setTimeout as pause} from "node:timers/promises";
 import {fileURLToPath} from "node:url";
 import {DatabaseSync} from "node:sqlite";
+import {serverTestEnv} from "./helpers/server-test-env.mjs";
 
 async function awaitServer(port,child){
  for(let i=0;i<40;i++){
@@ -26,9 +27,8 @@ test("paid SQLite account server refuses writes if off-site storage is unverifie
  const port=23000+Math.floor(Math.random()*9000);
  const child=spawn(process.execPath,["index.mjs"],{
   cwd:fileURLToPath(new URL("../",import.meta.url)),
-  env:{...process.env,PORT:String(port),PRIMALBOUND_DB_ENGINE:"sqlite",PRIMALBOUND_DATA_ROOT:root,
-   PRIMALBOUND_COMMUNITY_ENABLED:"false",PRIMALBOUND_COMMUNITY_MODERATORS:"",PRIMALBOUND_COMMUNITY_MODERATOR_USERNAMES:"",
-   DATABASE_URL:"",STAGING_TEST_ONLY:"false",GAME_BASE_PATH:"",PRIMALBOUND_BACKUP_BUCKET:"",PRIMALBOUND_BACKUP_REGION:"",PRIMALBOUND_BACKUP_KEY:""},
+  env:serverTestEnv({PORT:String(port),PRIMALBOUND_DB_ENGINE:"sqlite",PRIMALBOUND_DATA_ROOT:root,
+   DATABASE_URL:"",STAGING_TEST_ONLY:"false",GAME_BASE_PATH:""}),
   stdio:"ignore"
  });
  t.after(async()=>{

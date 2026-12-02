@@ -6,6 +6,7 @@ import path from 'node:path';
 import {tmpdir} from 'node:os';
 import {Readable} from 'node:stream';
 import {spawn as spawnProcess} from 'node:child_process';
+import {serverTestEnv} from './helpers/server-test-env.mjs';
 import {setTimeout as delay} from 'node:timers/promises';
 import {openSqlitePool} from '../sqlite-pg-compat.mjs';
 import {initializeGrantAdministration,GrantAdminStore} from '../grant-admin-store.mjs';
@@ -244,12 +245,11 @@ test('HTTP auth refuses a disabled flag, a signed-out caller, another account, a
 test('the gift service boots while the allowlist username is still missing',async t=>{
  const root=await mkdtemp(path.join(tmpdir(),'pb-grant-boot-'));
  const port=25000+Math.floor(Math.random()*10000);
- const child=spawnProcess(process.execPath,['index.mjs'],{cwd:new URL('../',import.meta.url),env:{
-  PATH:process.env.PATH,LANG:'C.UTF-8',PORT:String(port),PRIMALBOUND_DB_ENGINE:'sqlite',PRIMALBOUND_DATA_ROOT:root,
-  DATABASE_URL:'',STAGING_TEST_ONLY:'false',GAME_BASE_PATH:'',PRIMALBOUND_BACKUP_BUCKET:'',PRIMALBOUND_BACKUP_REGION:'',PRIMALBOUND_BACKUP_KEY:'',
-  PRIMALBOUND_COMMUNITY_ENABLED:'false',PRIMALBOUND_EVENT_ADMIN_ENABLED:'false',
+ const child=spawnProcess(process.execPath,['index.mjs'],{cwd:new URL('../',import.meta.url),env:serverTestEnv({
+  LANG:'C.UTF-8',PORT:String(port),PRIMALBOUND_DB_ENGINE:'sqlite',PRIMALBOUND_DATA_ROOT:root,
+  DATABASE_URL:'',STAGING_TEST_ONLY:'false',GAME_BASE_PATH:'',
   PRIMALBOUND_GRANT_ADMIN_ENABLED:'true',PRIMALBOUND_GRANT_ADMINS:'',PRIMALBOUND_GRANT_ADMIN_USERNAMES:'MissingGiftAdmin'
- },stdio:['ignore','pipe','pipe']});
+ }),stdio:['ignore','pipe','pipe']});
  let log='';child.stdout.on('data',chunk=>log+=chunk);child.stderr.on('data',chunk=>log+=chunk);
  t.after(async()=>{if(child.exitCode===null)child.kill('SIGTERM');await delay(100);await rm(root,{recursive:true,force:true});});
  let ready=false;

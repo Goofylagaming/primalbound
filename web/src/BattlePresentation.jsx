@@ -76,7 +76,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
             <button type="button" className="pb-control" onClick={onSpeed} title="Battle speed" aria-label={"Battle speed "+speed+" times"}><FastForward size={14}/><span>{speed}×</span></button>
             <button type="button" className="pb-control" onClick={onPause} title={paused?"Resume battle":"Pause battle"} aria-label={paused?"Resume battle":"Pause battle"}>{paused?<Play size={16}/>:<Pause size={16}/>}</button>
           </>}
-          <button type="button" className="pb-control pb-close" onClick={onClose} title={combat.ended?"Close battle":"Finish the battle before leaving"} aria-label={combat.ended?"Close battle":"Battle in progress"}>{combat.ended?<X size={18}/>:<Lock size={15}/>}</button>
+          <button type="button" className="pb-control pb-close" onClick={onClose} title={showingResult?"Close battle":"Finish the battle before leaving"} aria-label={showingResult?"Close battle":"Battle in progress"}>{showingResult?<X size={18}/>:<Lock size={15}/>}</button>
         </div>
       </header>
 

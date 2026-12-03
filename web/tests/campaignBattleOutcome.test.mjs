@@ -51,6 +51,22 @@ test('stages 1-9 chain with no victory modal and stage 10 opens one summary',()=
  assert.equal(auto.get().current.autoNext,11);
  assert.equal(auto.get().current.campaignSummary.outcome,'victory');
 });
+test('a rack unlock on the block guardian counts gear that fits only after the stage advances',()=>{
+ const h=harness(),stage=100;
+ h.args.save.stage=stage;h.args.e=encounters[stage-1];
+ const before=gear.inventoryCapacity(h.args.save),after=gear.inventoryCapacity({...h.args.save,stage:stage+1});
+ assert.ok(after>before);
+ h.args.save.inventory={...h.args.save.inventory,items:Array.from({length:before},(_,i)=>({uid:'full-'+i,baseId:'flint-fangs',level:1}))};
+ const drop={uid:'rack-drop',baseId:'flint-fangs',level:1};
+ h.args.gear={...h.args.gear,rollEncounterLoot:()=>[drop],firstClearGuardianGear:()=>[]};
+ Object.assign(h.args.combat,{index:stage});
+ h.args.progressed={...h.args.progressed,index:stage,victory:true,ended:true};
+ assert.equal(finishCampaignBattle(h.args),true);
+ const shown=h.get();
+ assert.equal(shown.save.inventory.items.some(item=>item.uid==='rack-drop'),true);
+ assert.deepEqual(shown.current.campaignRun.entries.at(-1).loot,[{baseId:'flint-fangs',count:1}]);
+ assert.equal(shown.save.campaignRun,undefined);
+});
 test('a frontier defeat summarises cleared rewards without paying the lost stage',()=>{
  const h=harness();
  Object.assign(h.args.combat,{campaignRun:{start:1,blockStart:1,blockEnd:10,entries:[{global:1,bones:15,essence:2,shards:1,dna:4,loot:[{baseId:'flint-fangs',count:2}]},{global:2,bones:5,essence:0,shards:0,dna:0,loot:[{baseId:'stone-hide',count:1}]}]}});

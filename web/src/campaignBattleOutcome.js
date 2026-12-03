@@ -20,7 +20,8 @@ export function finishCampaignBattle({save,e,combat,progressed,won=true,packPowe
  const decision=engine.campaignJourneyDecision(combat.index,next,packPower,save,completedAt,drops.length,progressed.units,combat.journeyCount||1);
  const reward=firstClear?e.firstClear:{bones:0,essence:0,shards:0};
  const spotlightBones=gear.campaignSpotlightBones(e,progressed,save.stage,completedAt);
- const room=Math.max(0,gear.inventoryCapacity(save)-(save.inventory?.items?.length||0));
+ const settledStage=e.global===save.stage?e.global+1:save.stage;
+ const room=Math.max(0,gear.inventoryCapacity({...save,stage:settledStage})-(save.inventory?.items?.length||0));
  const granted=drops.slice(0,room).filter(item=>item&&gear.gearDefinition(item.baseId));
  const dna=firstClear&&e.mutation&&!(save.claimed||[]).includes(dnaKey(e))?dnaAmount(e):0;
  const run=appendClear(campaignRunForBattle(combat.campaignRun,e.global),campaignStageReceipt(e,{firstClear,spotlightBones,drops:granted,dna}));

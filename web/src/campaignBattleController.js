@@ -16,13 +16,13 @@ export async function launchCampaignBattle({index,autoFromVictory=false,battleSt
    if(!autoFromVictory&&readCombat()&&!readCombat().ended)return false;
    if(index>latest.stage){showMessage("Clear the previous stage first");return false;}
    const members=(latest.formation||latest.active),liveParty=members.map(id=>latest.dinos.find(d=>d.id===id&&d.owned)).filter(Boolean);
-   if(autoFromVictory){
+   if(autoFromVictory&&!autoFromVictory.blockChain){
     const livePower=combatPower(liveParty,latest.idle,latest.inventory,latest.titans,latest)*expeditionAscension(latest.stage);
     const decision=engine.reviewJourneyContinuation(latest,autoFromVictory,encounters[index-1],livePower,Date.now(),members);
     if(!decision.next){setCombat(previous=>previous===autoFromVictory?{...previous,autoNext:null,autoStopReason:decision.reason}:previous);showMessage(decision.reason);return false;}
    }
    if(!hasMutantLootCapacity(latest,encounters[index-1])){showMessage("Free gear space before this mutant fight: two slots for a first clear, one for a replay.");return false;}
-   const battle={...engine.createBattle(encounters[index-1],liveParty,latest),journeyCount:autoFromVictory?(autoFromVictory.journeyCount||1)+1:1};
+   const battle={...engine.createBattle(encounters[index-1],liveParty,latest),journeyCount:autoFromVictory?(autoFromVictory.journeyCount||1)+1:1,...(autoFromVictory?.blockChain&&autoFromVictory.campaignRun?{campaignRun:autoFromVictory.campaignRun}:{})};
    let committed=false;
    flushSync(()=>setCombat(previous=>{if(autoFromVictory&&previous!==autoFromVictory)return previous;committed=true;return battle;}));
    if(committed)setPaused(false);

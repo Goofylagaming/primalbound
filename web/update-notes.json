@@ -1,11 +1,12 @@
 {
-  "title": "Operator play counts",
+  "title": "Expedition trail summaries",
   "notes": [
-    "Gift administrators can open Player counts from the account panel.",
-    "Counts show accounts, new signups, recent cloud saves and open sessions.",
-    "Your own account is left out of a second set of the same counts.",
-    "Names, emails and account ids are not included in those counts.",
-    "The game page allows Cloudflare's own visitor beacon when it is enabled."
+    "Stages inside a 10-stage expedition trail now continue straight into the next fight.",
+    "A short note confirms the stage you cleared. No extra button press is needed.",
+    "One victory screen appears at the end of the trail and totals everything earned.",
+    "Bones, Prime Essence, Shards, DNA and gear from the whole run are added together.",
+    "Losing mid-trail stops the run and lists rewards from the stages you cleared.",
+    "Those rewards are still saved after every stage, including if you refresh."
   ],
-  "gameplay_manifest_sha256": "b9b025bb5864cb9210033678da7230df7036d1f4bfbfdb01fb261a2fe8a88e34"
+  "gameplay_manifest_sha256": "29e5b88e740df328ca2ac62137144b191a3c81a13a835b066d187e3a716764ed"
 }

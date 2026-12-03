@@ -29,6 +29,13 @@ test('a replaced battle during loading is never overwritten',async()=>{
 test('a stop immediately before the React updater commits is respected',async()=>{
  const s=setup(),stopped={...s.source,autoNext:null};s.props.setCombat=fn=>{s.combat=fn(stopped);};assert.equal(await launchCampaignBattle(s.props),false);assert.equal(s.combat,stopped);assert.equal(s.paused,true);
 });
+test('trail chaining ignores the auto-advance gate and carries the run',async()=>{
+ const s=setup(),run={start:1,blockStart:1,blockEnd:10,entries:[{global:1,bones:4,essence:0,shards:0,dna:0,loot:[]}]};
+ const current={...s.source,blockChain:true,campaignRun:run};
+ s.combat=current;s.props.autoFromVictory=current;s.save={...s.save,autoAdvance:false};
+ assert.equal(await launchCampaignBattle(s.props),true);
+ assert.equal(s.combat.index,2);assert.equal(s.combat.journeyCount,2);assert.equal(s.combat.campaignRun,run);assert.equal(s.messages.length,0);
+});
 test('manual restart resets the session count but cannot bypass the frontier',async()=>{
  const s=setup();s.props.autoFromVictory=false;assert.equal(await launchCampaignBattle(s.props),true);assert.equal(s.combat.journeyCount,1);
  const t=setup();t.props.index=3;t.props.autoFromVictory=false;assert.equal(await launchCampaignBattle(t.props),false);

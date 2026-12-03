@@ -31,6 +31,7 @@ import {initializeGrantAdministration,GrantAdminStore} from './grant-admin-store
 import {GrantAdminService} from './grant-admin-service.mjs';
 import {grantAdminRoutes} from './grant-admin-routes.mjs';
 import {grantCaps} from './grant-admin-rules.mjs';
+import {playerCountRoutes} from './player-count-routes.mjs';
 
 const __dirname=path.dirname(fileURLToPath(import.meta.url));
 const publicDir=path.resolve(__dirname,"../web/dist");
@@ -90,7 +91,7 @@ function secure(res){
  res.setHeader("Referrer-Policy","strict-origin-when-cross-origin");
  res.setHeader("X-Frame-Options","DENY");
  res.setHeader("Permissions-Policy","camera=(), microphone=(), geolocation=()");
- res.setHeader("Content-Security-Policy","default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self'; form-action 'self';");
+ res.setHeader("Content-Security-Policy","default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self' https://cloudflareinsights.com; form-action 'self';");
 }
 function json(res,status,data,extra={}){
  res.writeHead(status,{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store",...extra});
@@ -178,11 +179,16 @@ const grantHandler=grantAdminRoutes({
  service:grantService,authenticate:getAuthenticated,enabled:grantAdministrationEnabled,
  healthy:()=>Boolean(pool)&&backupsHealthy(),writeLimit:grantCaps().writes
 });
+const playerCountHandler=playerCountRoutes({
+ pool,authenticate:getAuthenticated,enabled:grantAdministrationEnabled&&Boolean(pool),
+ administrators:()=>grantService?grantService.administrators():Promise.resolve([])
+});
 
 async function handleApi(req,res,pathname){
  if(await communityHandler(req,res,pathname))return;
  if(await eventHandler(req,res,pathname))return;
  if(await grantHandler(req,res,pathname))return;
+ if(await playerCountHandler(req,res,pathname))return;
  if(['/api/exploration/calendar','/api/exploration/season'].includes(pathname)&&req.method==='GET'){
   try{
    const now=Date.now(),runtime=eventService?await eventService.runtime({storageHealthy:backupsHealthy}):{calendar:explorationCalendar(now,seasonConfiguration?.startsAt??null),lifecycle:seasonLifecycle(now,seasonConfiguration)};

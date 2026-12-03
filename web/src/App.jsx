@@ -437,10 +437,10 @@ export default function App(){
     const api=await import("./primeFrontier.js");api.finishPrimeFrontierBattle({save,combat,progressed,encounters,setSave,setCombat,showMessage});return;
    }
 
-   if(won){
+   if(won||progressed.ended){
     const api=await import('./campaignBattleOutcome.js');
-    api.finishCampaignBattle({save,e,combat,progressed,packPower,gear:actionModules.current.equipment,engine:combatEngineModule,setSave,setCombat,showMessage,readCombat:()=>currentCombatRef.current});
-   }else{setCombat(progressed);}
+    api.finishCampaignBattle({save,e,combat,progressed,won,packPower,gear:actionModules.current.equipment,engine:combatEngineModule,setSave,setCombat,showMessage,readCombat:()=>currentCombatRef.current});
+   }else setCombat(progressed);
   },speed===4?240:speed===2?450:940);
   return()=>clearTimeout(timer);
  },[combat,paused,speed,packPower,save.autoAdvance,save.autoMode,save.guardianStop,save.tierStop,save.staminaStop,save.storageStop,save.healthStop,save.journeyStopStage,save.journeyPowerMargin,save.journeyRunLimit,save.journeyStoragePercent,save.facilities,save.stamina,save.stage,save.inventory,save.titans]);
@@ -449,8 +449,8 @@ export default function App(){
   const timer=setTimeout(async()=>{
    const next=combat.autoNext;
    if(await startBattle(next,combat))chooseStage(next);
-   else setCombat(previous=>previous===combat?{...previous,autoNext:null}:previous);
-  },1750);
+   else setCombat(previous=>previous===combat?{...previous,autoNext:null,blockChain:false}:previous);
+  },combat.blockChain?0:1750);
   return()=>clearTimeout(timer);
  },[combat]);
  // Capture time once; functional updates revalidate the latest save without side effects.

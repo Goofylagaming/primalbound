@@ -3,7 +3,8 @@ import {battleResultView} from './battleResultView.js';
 import EnemyCombatEffects from './EnemyCombatEffects.jsx';
 import './battleResults.css';
 import {COMPANION_BEHAVIOURS} from './companionBehaviours.js';
-import React,{useState,useEffect,useRef} from "react";
+import React,{lazy,Suspense,useState,useEffect,useRef} from "react";
+const CampaignRunSummary=lazy(()=>import("./CampaignRunSummary.jsx"));
 import {Swords,Pause,Play,Lock,X,Zap,Shield,Heart,FastForward,VolumeX,ChevronRight,Skull,Crown,Leaf} from "lucide-react";
 import {art,biomes,encounters,money,speciesForDino} from "./game.js";
 import {isPrimeActive} from "./growth.js";
@@ -45,7 +46,7 @@ function HealthBar({value,max,enemy=false}){
 export default function BattlePresentation({combat,encounter,party,paused,speed,onSpeed,onPause,onClose,onContinue,onStopAuto}){
   const [minimalFx,setMinimalFx]=useState(false);
   const [showDetails,setShowDetails]=useState(false),resultRef=useRef(null),result=battleResultView(combat,encounter);
-  useEffect(()=>{setShowDetails(false);if(combat.ended){resultRef.current?.scrollIntoView({block:'nearest'});resultRef.current?.focus({preventScroll:true});}},[combat.ended,combat.index]);
+  useEffect(()=>{setShowDetails(false);if(combat.ended&&!combat.blockChain){resultRef.current?.scrollIntoView({block:'nearest'});resultRef.current?.focus({preventScroll:true});}},[combat.ended,combat.blockChain,combat.index]);
   const displayRound=Math.max(1,combat.turn+(combat.ended?0:1));
   const scene=battleAppearance(encounter.biome);
   const units=combat.units||[];
@@ -57,8 +58,9 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
   const leadDino=party.find(d=>d.id===lead);
   const skill=leadDino&&speciesForDino(leadDino)?.ability;
   const fx=event&&!minimalFx&&!paused;
+  const showingResult=combat.ended&&!combat.blockChain;
   return <div className="pb-battle-shade">
-    <section className={"pb-battle-modal"+(combat.ended?" is-finished":"")+(encounter.boss?" boss-battle":"")+(minimalFx?" minimal-fx":"")+(paused?" is-paused":"")} role="dialog" aria-modal="true" aria-labelledby="pb-battle-heading"
+    <section className={"pb-battle-modal"+(showingResult?" is-finished":"")+(encounter.boss?" boss-battle":"")+(minimalFx?" minimal-fx":"")+(paused?" is-paused":"")} role="dialog" aria-modal="true" aria-labelledby="pb-battle-heading"
       style={{"--pb-glow":scene.glow,"--pb-sky":scene.sky,"--pb-mist":scene.mist,"--pb-beat":(speed===4?240:speed===2?450:940)+"ms"}}>
       <header className="pb-battle-header">
         <div className="pb-battle-identity">
@@ -78,8 +80,8 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
         </div>
       </header>
 
-      {combat.ended&&<nav className="pb-result-views" aria-label="Battle result views"><button type="button" aria-pressed={!showDetails} onClick={()=>setShowDetails(false)}>Result</button><button type="button" aria-pressed={showDetails} onClick={()=>setShowDetails(true)}>Battle details</button></nav>}
-      <div hidden={combat.ended&&!showDetails} className="pb-cinematic-arena">
+      {showingResult&&<nav className="pb-result-views" aria-label="Battle result views"><button type="button" aria-pressed={!showDetails} onClick={()=>setShowDetails(false)}>Result</button><button type="button" aria-pressed={showDetails} onClick={()=>setShowDetails(true)}>Battle details</button></nav>}
+      <div hidden={showingResult&&!showDetails} className="pb-cinematic-arena">
         <div className="pb-arena-backdrop" style={{backgroundImage:'url("'+(art.biome[encounter.biome%art.biome.length]||"")+'")'}}/>
         <div className="pb-arena-atmosphere" aria-hidden="true"/>
         <div className="pb-arena-mist" aria-hidden="true"/>
@@ -122,7 +124,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
         {combat.groundHazardTurns>0&&!combat.ended&&<div className="pb-ground-hazard">UNSTABLE GROUND · {combat.groundHazardTurns} TURNS</div>}
         {combat.bossPhase!=="NORMAL"&&!combat.ended&&<div className="pb-guardian-enraged">{combat.bossPhaseLabel||"ENRAGED BOSS"}</div>}
         {paused&&<div className="pb-arena-paused"><Pause size={21}/><span>BATTLE PAUSED</span></div>}
-        {combat.ended&&<div className={"pb-arena-finished "+(combat.victory?"is-victory":"is-defeat")}>
+        {combat.ended&&!combat.blockChain&&<div className={"pb-arena-finished "+(combat.victory?"is-victory":"is-defeat")}>
           <div className="pb-result-emblem">{combat.victory?<Crown size={30}/>:<Skull size={29}/>}</div>
           <strong>{combat.victory?"VICTORY":"DEFEAT"}</strong>
           <small>{combat.victory?"THE WARPACK PREVAILS":"REGROUP AND RETURN STRONGER"}</small>
@@ -131,7 +133,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
       </div>
 
       <div className="pb-battle-bottom">
-        <div hidden={combat.ended&&!showDetails} className="pb-chronicle">
+        <div hidden={showingResult&&!showDetails} className="pb-chronicle">
           <BossTacticsPanel encounter={encounter} combat={combat}/>
           {combat.synergies?.length>0&&<div className="pb-synergy-bar"><Shield size={12}/> {combat.synergies.map(x=>x.name).join(" · ")}</div>}
           {combat.formationSynergy&&<div className="pb-synergy-bar pb-formation-synergy"><Shield size={12}/> {combat.formationSynergy.name} · {combat.formationSynergy.description}</div>}
@@ -145,17 +147,21 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
           <div className="pb-chronicle-messages" role="log" aria-live="off">{combat.feed.slice(-4).map((line,i)=><p key={i}>{line}</p>)}</div>
         </div>
         <div className="pb-battle-status" ref={resultRef} tabIndex={-1}>
-          {combat.ended?<>
-            <small>{combat.victory?"ENCOUNTER CLEARED":"ENCOUNTER FAILED"}</small>
-            <h3>{combat.victory?'VICTORY':'DEFEAT'}</h3><strong>{result.title}</strong>
-            {result.reward&&<p>{money(result.reward.bones)} Bones · {result.reward.essence} Prime Essence{result.showShards?' · '+result.reward.shards+' Shards':''}{result.loot.length?' · '+result.loot.map(item=>gearDefinition(item.baseId)?.name).filter(Boolean).join(' · '):''}</p>}
+          {combat.blockChain?<>
+            <small>EXPEDITION TRAIL</small>
+            <h3 role="status">{combat.chainNote||"Next stage"}</h3>
+          </>:combat.ended?<>
+            <small>{combat.campaignSummary?combat.campaignSummary.trail.toUpperCase():combat.victory?"ENCOUNTER CLEARED":"ENCOUNTER FAILED"}</small>
+            <h3>{combat.campaignSummary?combat.campaignSummary.title:combat.victory?'VICTORY':'DEFEAT'}</h3>
+            {combat.campaignSummary?<Suspense fallback={<p role="status">Adding up the trail…</p>}><CampaignRunSummary summary={combat.campaignSummary}/></Suspense>:<><strong>{result.title}</strong>
+            {result.reward&&<p>{money(result.reward.bones)} Bones · {result.reward.essence} Prime Essence{result.showShards?' · '+result.reward.shards+' Shards':''}{result.loot.length?' · '+result.loot.map(item=>gearDefinition(item.baseId)?.name).filter(Boolean).join(' · '):''}</p>}</>}
             <p>{combat.victory
               ? <>{units.filter(unit=>unit.hp>0).length} of {units.length} companions still standing after {combat.turn} rounds.</>
               : <>Your pack fell after {combat.turn} rounds. {encounter.enemy} had {money(combat.enemyHP)} health remaining.</>}</p>
             {result.heldCargo&&<p>{money(result.heldCargo.bones)} Bones · {result.heldCargo.fossils} fossil find</p>}{result.note&&<p>{result.note}</p>}
             {combat.autoStopReason&&<p role="status" className="journey-stop-reason">Auto Journey: {combat.autoStopReason}</p>}
-            <button className="pb-continue" onClick={onContinue}>{combat.ladder?"RETURN TO DIFFICULTY LADDER":combat.ancientRunId?"RETURN TO ANCIENT HUNTS":combat.dungeonRunId?"RETURN TO DUNGEON":combat.operationId?"RETURN TO OPERATION":combat.primeTrialId||combat.primeFrontierId?"RETURN TO PRIME FORGE":combat.autoNext?"AUTO-ADVANCE STARTING…":combat.victory?"CONTINUE JOURNEY":"RETURN TO EXPEDITION"} <ChevronRight size={16}/></button>
-            {combat.autoNext&&<button className="pb-stop-auto" onClick={onStopAuto}>STOP AUTO-ADVANCE</button>}
+            <button className="pb-continue" onClick={onContinue}>{combat.campaignSummary?.campaignComplete?"RETURN TO EXPEDITION":combat.ladder?"RETURN TO DIFFICULTY LADDER":combat.ancientRunId?"RETURN TO ANCIENT HUNTS":combat.dungeonRunId?"RETURN TO DUNGEON":combat.operationId?"RETURN TO OPERATION":combat.primeTrialId||combat.primeFrontierId?"RETURN TO PRIME FORGE":combat.autoNext?"AUTO-ADVANCE STARTING…":combat.victory?"CONTINUE JOURNEY":"RETURN TO EXPEDITION"} <ChevronRight size={16}/></button>
+            {combat.autoNext&&!combat.blockChain&&<button className="pb-stop-auto" onClick={onStopAuto}>STOP AUTO-ADVANCE</button>}
           </>:<>
             <div className="pb-status-orb"><Swords size={26}/></div>
             <strong>{paused?"HOLDING POSITION":"AUTO BATTLE ACTIVE"}</strong>

@@ -487,9 +487,9 @@ func _dismiss_stage_enemies() -> void:
 				retiring.append(node)
 	for node in retiring:
 		if is_instance_valid(node) and node.has_method("dismiss_corpse"):
-			node.dismiss_corpse()
-		elif is_instance_valid(node):
-			node.queue_free()
+			node.dismiss_corpse(true)
+		if is_instance_valid(node):
+			node.free()
 	enemies.clear()
 
 func _spawn_stage(stage: int,serial: int) -> void:

@@ -119,7 +119,7 @@ func _fade_corpse() -> void:
 	else:
 		dismiss_corpse()
 
-func dismiss_corpse() -> void:
+func dismiss_corpse(immediate: bool = false) -> void:
 	if _corpse_released or not is_instance_valid(self):
 		return
 	_corpse_released = true
@@ -137,7 +137,10 @@ func dismiss_corpse() -> void:
 		visual.visible = false
 	if is_instance_valid(adventure) and adventure.has_method("_forget_stage_enemy"):
 		adventure.call("_forget_stage_enemy", self)
-	queue_free()
+	# free() is illegal while this method is still on the stack. The world
+	# frees a replaced body after this returns. The fade path can queue itself.
+	if not immediate:
+		queue_free()
 
 # Later milestones can add status effects without replacing retained enemy rules.
 func movement_multiplier() -> float:

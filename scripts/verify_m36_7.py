@@ -19,6 +19,7 @@ from verify_m36_6 import CHECKS as M36_6_CHECKS, is_gdscript_cache_shutdown as _
 
 BASELINE = "f168991547de1b348a72f2810c8559f442171dd3"
 M36_7_CHECKS = [
+    ("carnotaurus-meshy", "[Primalbound World] CARNOTAURUS MESHY PASS:", 180),
     ("m36-7-exit", "[Primalbound World] M36.7 EXIT PASS:", 420),
     ("m36-7-models", "[Primalbound World] M36.7 MODELS PASS:", 420),
     ("m36-7-ui", "[Primalbound World] M36.7 UI PASS:", 420),
@@ -135,6 +136,8 @@ def run_with_windows_memory_sample(command: list[str], cwd: Path, env: dict[str,
 def is_gdscript_cache_shutdown(name: str, output: str) -> bool:
     # Verbose inspection found only the same cached script classes as M36.6,
     # with no leaked scene nodes. The runner independently verifies teardown.
+    # The Meshy mesh must not change this signature. world/m36-7-base accepts
+    # m33-ui only at 59 resources and 62 ObjectDB instances.
     if name in ("m36-7-models", "m36-7-atlas-sign", "m36-7-encounter") and "PASS:" in output and "FAIL:" not in output:
         errors = [line.strip() for line in output.splitlines() if line.startswith("ERROR:")]
         warnings = [line.strip() for line in output.splitlines() if line.startswith("WARNING:")]
@@ -165,7 +168,7 @@ def main() -> int:
     env = dict(os.environ, APPDATA=str(profile), LOCALAPPDATA=str(profile), XDG_DATA_HOME=str(profile), XDG_CONFIG_HOME=str(profile), GODOT_SILENCE_ROOT_WARNING="1")
     working_set: dict[str, dict[str, int]] = {}
     commands = [
-        (name, (["--audio-driver", "Dummy"] if name in ["m36-7-exit", "nursery-ui", "m36-7-models", "m36-7-ui", "m36-7-atlas-sign", "m36-7-encounter", "mini-rex-world-test", "m36-4-ui", "m36-3-audio", "m36-2-performance", "m36-1-ui", "m36-ui", "m35-ui", "genetics-ui"] else (["--verbose"] if name.endswith("-ui") else [])) + ["--fixed-fps", "60", "--", "--" + name], marker, timeout)
+        (name, (["--audio-driver", "Dummy"] if name in ["carnotaurus-meshy", "m36-7-exit", "nursery-ui", "m36-7-models", "m36-7-ui", "m36-7-atlas-sign", "m36-7-encounter", "mini-rex-world-test", "m36-4-ui", "m36-3-audio", "m36-2-performance", "m36-1-ui", "m36-ui", "m35-ui", "genetics-ui"] else (["--verbose"] if name.endswith("-ui") else [])) + ["--fixed-fps", "60", "--", "--" + name], marker, timeout)
         for name, marker, timeout in CHECKS
     ]
     if not args.packaged:

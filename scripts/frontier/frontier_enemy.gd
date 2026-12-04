@@ -134,6 +134,16 @@ func dismiss_corpse(immediate: bool = false) -> void:
 	if is_instance_valid(label):
 		label.visible = false
 	if is_instance_valid(visual):
+		# Drop the imported mesh before the corpse node is freed. Windows
+		# otherwise faults during engine shutdown after this queue_free.
+		if bool(visual.get_meta("meshy_carnotaurus", false)):
+			var renderers: Array = visual.get_meta("meshy_meshes", [])
+			for entry in renderers:
+				var renderer := entry as MeshInstance3D
+				if is_instance_valid(renderer):
+					renderer.material_override = null
+					renderer.mesh = null
+			visual.set_meta("meshy_meshes", [])
 		visual.visible = false
 	if is_instance_valid(adventure) and adventure.has_method("_forget_stage_enemy"):
 		adventure.call("_forget_stage_enemy", self)

@@ -1,7 +1,7 @@
 name: Primalbound World M36.7
 on:
   push:
-    branches: [ai/primalbound-world-m36-7, cursor/world-m367-slice1, feature/pb-c02-windows-packaged-models-20261105, fix/pb-c03-encounter-model-visibility-20261105, fix/pb-c04-restore-stylized-dinosaurs-20261105, feature/pb-c05-full-encounter-model-audit-20261105]
+    branches: [ai/primalbound-world-m36-7, cursor/world-m367-slice1, cursor/carnotaurus-meshy-1c1a, feature/pb-c02-windows-packaged-models-20261105, fix/pb-c03-encounter-model-visibility-20261105, fix/pb-c04-restore-stylized-dinosaurs-20261105, feature/pb-c05-full-encounter-model-audit-20261105]
   workflow_dispatch:
 permissions:
   contents: read

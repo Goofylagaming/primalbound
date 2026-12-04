@@ -11,6 +11,7 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	testing = (
 		args.has("--expedition-test") or args.has("--expedition-reload") or args.has("--expedition-capture") or args.has("--expedition-travel-test")
+		or args.has("--heightmap-region")
 		or args.has("--frontier-reload")
 		or args.has("--frontier-capture")
 		or args.has("--sanctuary-test")
@@ -68,7 +69,10 @@ func _build_zone() -> void:
 		_build_town()
 		_build_routes()
 		_build_landscape()
-	_build_navigation()
+	if preload("res://scripts/expedition/heightmap_region.gd").applies(self):
+		preload("res://scripts/expedition/heightmap_region.gd").bake_navigation(self)
+	else:
+		_build_navigation()
 	marker=MeshInstance3D.new()
 	var ring:=TorusMesh.new()
 	ring.inner_radius=0.4;ring.outer_radius=0.53
@@ -86,6 +90,9 @@ func _build_zone() -> void:
 	get_node("Sunlight").light_energy = 0.35 if in_dungeon else 0.6
 	get_node("Sunlight").light_color = Color("b8cecf") if in_dungeon else Color("fff3e0")
 func _create_frontier_ground() -> void:
+	if preload("res://scripts/expedition/heightmap_region.gd").applies(self):
+		preload("res://scripts/expedition/heightmap_region.gd").build_ground(self)
+		return
 	var ground:=VisualFactory.add_static_box(zone_root,"Ground",Vector3(180,0.4,180),Vector3(0,-0.2,0),Color("566e4d"),1)
 	var mat:=ShaderMaterial.new()
 	mat.shader=load("res://assets/expedition_ground.gdshader")

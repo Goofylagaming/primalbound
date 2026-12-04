@@ -10,6 +10,9 @@ func _ready() -> void:
 	if OS.get_cmdline_user_args().has("--mosswatch-density"):
 		add_child(load("res://tests/mosswatch_density.gd").new())
 		return
+	if OS.get_cmdline_user_args().has("--heightmap-region"):
+		add_child(load("res://tests/heightmap_region.gd").new())
+		return
 	if OS.get_cmdline_user_args().has("--pb-c05-encounter-audit"):
 		add_child(load("res://tests/pb_c05_encounter_audit.gd").new())
 		return

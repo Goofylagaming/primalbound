@@ -466,12 +466,36 @@ func begin_stage(group: int) -> bool:
 	call_deferred("_spawn_stage",stage,zone_serial)
 	return true
 
+func _forget_stage_enemy(enemy: WildEnemy) -> void:
+	if enemies.has(enemy):
+		enemies.erase(enemy)
+	if is_instance_valid(player) and player.combat_target == enemy:
+		player.combat_target = null
+
+func _dismiss_stage_enemies() -> void:
+	var retiring: Array[Node] = []
+	for enemy in enemies:
+		if is_instance_valid(enemy):
+			retiring.append(enemy)
+	if is_instance_valid(zone_root):
+		for node in zone_root.get_children():
+			if not node is FrontierEnemy or retiring.has(node):
+				continue
+			var foe := node as FrontierEnemy
+			var id := str(foe.enemy_id)
+			if id.begins_with("stage_") or id.begins_with("dungeon_"):
+				retiring.append(node)
+	for node in retiring:
+		if is_instance_valid(node) and node.has_method("dismiss_corpse"):
+			node.dismiss_corpse()
+		elif is_instance_valid(node):
+			node.queue_free()
+	enemies.clear()
+
 func _spawn_stage(stage: int,serial: int) -> void:
 	if serial!=zone_serial: return
 	pending_spawn=false
-	for enemy in enemies:
-		if is_instance_valid(enemy): enemy.free()
-	enemies.clear()
+	_dismiss_stage_enemies()
 	var info:=CampaignCatalog.encounter(stage)
 	var enemy:=FrontierEnemy.new()
 	enemy.adventure=self;enemy.stage=stage;enemy.boss=info.boss

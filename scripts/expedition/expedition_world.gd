@@ -362,9 +362,7 @@ func begin_stage(group: int) -> bool:
 func _spawn_stage(stage: int, serial: int) -> void:
 	if serial != zone_serial: return
 	pending_spawn = false
-	for enemy in enemies:
-		if is_instance_valid(enemy): enemy.free()
-	enemies.clear()
+	_dismiss_stage_enemies()
 	var info := ExpeditionCatalog.encounter(stage)
 	if info.is_empty(): return
 	var enemy := _make_enemy()

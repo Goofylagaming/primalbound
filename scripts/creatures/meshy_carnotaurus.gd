@@ -48,4 +48,8 @@ static func try_install(visual: Node, path: String = PATH) -> bool:
 		material.set_meta("base_albedo", material.albedo_color)
 		mesh.material_override = material
 	visual.set_meta("meshy_meshes", renderers)
+	# The stylised-default check looks at visual.meshes. These are the visible
+	# pieces now; the procedural surfaces stay hidden underneath.
+	for mesh in renderers:
+		visual.meshes.append(mesh)
 	return true

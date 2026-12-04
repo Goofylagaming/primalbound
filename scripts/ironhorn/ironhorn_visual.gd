@@ -150,9 +150,9 @@ func _bake_when_idle() -> void:
 func action(state: String, duration := 0.8) -> void:
 	if state in ["attack", "unarmed", "sword", "spear", "axe"]:
 		var kind := "staff" if using_staff else "axe"
-		if is_instance_valid(grip) and grip.start_swing(kind):
-			action_clock = grip.swing_length
-			current_state = "attack"
+		if is_instance_valid(grip):
+			grip.start_swing(kind)
+		# Leave action_clock alone so the legs keep idle, walk and run under the swing.
 		return
 	super.action(state, duration)
 
@@ -193,6 +193,7 @@ func use_staff_weapon(enabled: bool) -> void:
 	if is_instance_valid(staff_node):
 		staff_node.visible = enabled
 	if is_instance_valid(grip):
+		grip.cancel_swing()
 		grip.use_staff = enabled
 	weapon = staff_node if enabled else axe_node
 
@@ -226,6 +227,8 @@ func set_guard(value: bool) -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if is_instance_valid(grip):
+		grip.advance(_delta)
 	# Planted guard used to leave the last walk or run playing, because the player
 	# stops sending locomotion while the shield is up. Hold idle. The weapon pose stays on the arms.
 	if guarding:

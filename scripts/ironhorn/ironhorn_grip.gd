@@ -9,20 +9,26 @@ var swing_time := -1.0
 var swing_length := 0.0
 var preview_time := -1.0
 var hand_span := 0.0
-var _last_msec := 0
+var _step_ready := false
+
+func advance(delta: float) -> void:
+	# The melee hit uses the same physics delta. A pinned preview frame does not move.
+	if preview_time >= 0.0 or swing_time < 0.0:
+		return
+	if not _step_ready:
+		_step_ready = true
+		return
+	swing_time += delta
+	if swing_time >= swing_length:
+		swing_time = -1.0
+		swing_name = ""
+		_step_ready = false
+
 
 func _process_modification() -> void:
 	var skeleton := get_skeleton()
 	if skeleton == null or combat == null:
 		return
-	var now := Time.get_ticks_msec()
-	var delta := 0.0 if _last_msec == 0 else clampf(float(now - _last_msec) / 1000.0, 0.0, 0.05)
-	_last_msec = now
-	if preview_time < 0.0 and swing_time >= 0.0:
-		swing_time += delta
-		if swing_time >= swing_length:
-			swing_time = -1.0
-			swing_name = ""
 	var clip_name := "staff_hold" if use_staff else "axe_hold"
 	var sample := 0.0
 	if preview_time >= 0.0 and swing_name != "":
@@ -35,7 +41,7 @@ func _process_modification() -> void:
 	if animation == null:
 		return
 	_apply(skeleton, animation, sample)
-	if clip_name.begins_with("staff"):
+	if use_staff or clip_name.begins_with("staff"):
 		_aim_staff(skeleton)
 
 
@@ -48,6 +54,7 @@ func start_swing(kind: String) -> bool:
 		return false
 	swing_length = combat.get_animation(swing_name).length
 	swing_time = 0.0
+	_step_ready = false
 	return true
 
 
@@ -62,10 +69,19 @@ func show_frame(kind: String, time: float) -> void:
 		swing_length = combat.get_animation(swing_name).length
 
 
+func cancel_swing() -> void:
+	if preview_time >= 0.0:
+		return
+	swing_time = -1.0
+	swing_name = ""
+	_step_ready = false
+
+
 func clear_preview() -> void:
 	preview_time = -1.0
-	swing_name = ""
 	swing_time = -1.0
+	swing_name = ""
+	_step_ready = false
 
 
 func _apply(skeleton: Skeleton3D, animation: Animation, time: float) -> void:

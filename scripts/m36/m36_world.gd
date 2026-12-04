@@ -28,6 +28,7 @@ func _build_zone() -> void:
 	for plot in [[Vector3(-60.5, 0.013, 10), Vector3(47, 0.025, 26)], [Vector3(-75.5, 0.013, 20), Vector3(17, 0.025, 46)]]:
 		var courtyard := scenery.box(scenery, plot[0], plot[1], Color("8b8764"))
 		courtyard.add_to_group("mosswatch_service_courtyard")
+	preload("res://scripts/m36/mosswatch_density.gd").install(self)
 
 func mini_rex_encounter(stage: int) -> bool:
 	var info := ExpeditionCatalog.encounter(stage)

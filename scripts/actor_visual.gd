@@ -83,6 +83,19 @@ func configure(role: String, tint_override:Color=Color.WHITE) -> void:
 		return
 	_install_imported_model(preferred_scene, role, tint_override)
 
+func _exit_tree() -> void:
+	if not bool(get_meta("meshy_carnotaurus", false)):
+		return
+	# Windows faults if this imported mesh is still attached when the process
+	# tears the tree down, including a test that quits with the world alive.
+	var renderers: Array = get_meta("meshy_meshes", [])
+	for entry in renderers:
+		var renderer := entry as MeshInstance3D
+		if is_instance_valid(renderer):
+			renderer.material_override = null
+			renderer.mesh = null
+	set_meta("meshy_meshes", [])
+
 func _build_species_fallback(role: String) -> void:
 	var fallback_profile := CreatureVisualCatalog.profile_for_role(role)
 	if fallback_profile.is_empty():

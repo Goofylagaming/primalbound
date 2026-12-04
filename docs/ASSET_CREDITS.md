@@ -110,6 +110,12 @@ Supplied with this project from the Meshy community pack. 236 triangles. The haf
 ### Double-bladed staff
 Original low-poly mesh made for Primalbound (wrapped haft, a straight blade on each end, metal collars). About 316 triangles and 2.3 m long. Not a third-party model.
 
+### Ironhorn combat poses
+Original upper-body animation clips in `assets/ironhorn/animations/ironhorn_combat.tres`.
+They were keyed for this project on Ironhorn's existing skeleton. No new download and no Mixamo session.
+Axe hold, axe swing (wind-up, chop, recovery, about 0.62 seconds, impact at 0.32 seconds), staff hold, and staff sweep (about 0.66 seconds).
+The legs keep using the character's idle, walk and run clips. These poses only move the arms, hands and a little of the spine.
+
 ### Camp props
 Chest, bedroll and camp stool from "Rustic Expedition Gear" by razorpro055 on Meshy. Licence: CC0.
 https://www.meshy.ai/posts/01a15f22-b05d-76d1-934e-35408bb45faa

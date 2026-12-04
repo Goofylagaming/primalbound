@@ -38,7 +38,9 @@ func configure(role: String, tint_override: Color = Color.WHITE) -> void:
 	if is_instance_valid(axe_node):
 		# Shifts the haft from beside the forearm into the closed right hand.
 		axe_node.position += Vector3(0.0, 0.05, -0.18)
+		axe_node.rotation_degrees += Vector3(-80.0, 0.0, 0.0)
 	_install_grip()
+	call_deferred("_bake_when_idle")
 	_flatten_materials(model)
 	for child in model.find_children("*", "MeshInstance3D", true, false):
 		meshes.append(child as MeshInstance3D)
@@ -94,32 +96,29 @@ func _map_clips() -> void:
 
 
 func _fit_height() -> void:
-	# The glTF keeps the armature scale and the already-scaled mesh, so the
-	# imported body is taller than 2.25 m. Scale the rig, then undo that on the
-	# weapons so the 0.95 m axe and 2.3 m staff stay the right length.
-	var body_height := _body_height()
-	if body_height < 2.35:
+	# Highest bone is a horn tip. Fitting that to 2.40 m puts the head near 2.25 m,
+	# above the Explorer's 1.82 m capsule and 2.06 m mesh. Weapons keep their own length.
+	var span := _bone_span()
+	if span < 0.2:
 		return
-	var factor := 2.25 / body_height
-	model.scale = Vector3.ONE * factor
+	var factor := 2.40 / span
+	model.scale *= Vector3.ONE * factor
 	if is_instance_valid(axe_node):
 		axe_node.scale /= factor
 	if is_instance_valid(staff_node):
 		staff_node.scale /= factor
 
 
-func _body_height() -> float:
-	var height := 0.0
-	for child in model.find_children("*", "MeshInstance3D", true, false):
-		var mesh_node := child as MeshInstance3D
-		if mesh_node.mesh == null:
-			continue
-		var node_name := str(mesh_node.name)
-		if node_name.begins_with("Ironhorn") or node_name.begins_with("Double") or node_name.contains("viking"):
-			continue
-		var scale_y := mesh_node.global_transform.basis.get_scale().y
-		height = maxf(height, mesh_node.get_aabb().size.y * scale_y)
-	return height
+func _bone_span() -> float:
+	if skeleton == null:
+		return 0.0
+	var lowest := 1000.0
+	var highest := -1000.0
+	for index in skeleton.get_bone_count():
+		var point := skeleton.to_global(skeleton.get_bone_global_pose(index).origin)
+		lowest = minf(lowest, point.y)
+		highest = maxf(highest, point.y)
+	return highest - lowest
 
 
 func _claim_weapons() -> void:
@@ -137,8 +136,25 @@ func _claim_weapons() -> void:
 func _install_grip() -> void:
 	grip = IronhornGrip.new()
 	grip.name = "IronhornGrip"
-	grip.hold_rotations = _staff_hold_rotations()
+	grip.staff = staff_node
 	skeleton.add_child(grip)
+
+
+func _bake_when_idle() -> void:
+	await get_tree().process_frame
+	if not is_instance_valid(grip) or skeleton == null:
+		return
+	grip.combat = IronhornAnims.load_or_bake(skeleton)
+
+
+func action(state: String, duration := 0.8) -> void:
+	if state in ["attack", "unarmed", "sword", "spear", "axe"]:
+		var kind := "staff" if using_staff else "axe"
+		if is_instance_valid(grip) and grip.start_swing(kind):
+			action_clock = grip.swing_length
+			current_state = "attack"
+		return
+	super.action(state, duration)
 
 
 func _staff_hold_rotations() -> Dictionary:

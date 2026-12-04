@@ -2,7 +2,12 @@ extends Node
 
 func _ready() -> void:
 	if OS.get_cmdline_user_args().has("--ironhorn-capture"):
-		add_child(load("res://tests/ironhorn_capture.gd").new())
+		var runner := load("res://tests/ironhorn_capture.gd") as Script
+		if runner == null or not runner.can_instantiate():
+			push_error("Cannot start Ironhorn capture")
+			get_tree().quit(1)
+			return
+		add_child(runner.new())
 		return
 	if _start_shared_world_test():
 		return

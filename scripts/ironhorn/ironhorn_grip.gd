@@ -1,37 +1,132 @@
 class_name IronhornGrip
 extends SkeletonModifier3D
-## Keeps Ironhorn's fist closed on the axe, and holds the staff pose across the body.
-var hold_rotations: Dictionary = {}
+## Layers a saved upper-body pose over idle, walk and run. Legs are left alone.
+var combat: AnimationLibrary
 var use_staff := false
-var curl_radians := 1.05
+var staff: Node3D
+var swing_name := ""
+var swing_time := -1.0
+var swing_length := 0.0
+var preview_time := -1.0
+var hand_span := 0.0
+var _last_msec := 0
 
 func _process_modification() -> void:
 	var skeleton := get_skeleton()
-	if skeleton == null:
+	if skeleton == null or combat == null:
 		return
-	if use_staff and not hold_rotations.is_empty():
-		for bone_name in hold_rotations.keys():
-			var index := skeleton.find_bone(str(bone_name))
-			if index >= 0:
-				skeleton.set_bone_pose_rotation(index, hold_rotations[bone_name])
+	var now := Time.get_ticks_msec()
+	var delta := 0.0 if _last_msec == 0 else clampf(float(now - _last_msec) / 1000.0, 0.0, 0.05)
+	_last_msec = now
+	if preview_time < 0.0 and swing_time >= 0.0:
+		swing_time += delta
+		if swing_time >= swing_length:
+			swing_time = -1.0
+			swing_name = ""
+	var clip_name := "staff_hold" if use_staff else "axe_hold"
+	var sample := 0.0
+	if preview_time >= 0.0 and swing_name != "":
+		clip_name = swing_name
+		sample = preview_time
+	elif swing_time >= 0.0 and swing_name != "":
+		clip_name = swing_name
+		sample = swing_time
+	var animation := combat.get_animation(clip_name)
+	if animation == null:
 		return
-	_curl_side(skeleton, "Right")
+	_apply(skeleton, animation, sample)
+	if clip_name.begins_with("staff"):
+		_aim_staff(skeleton)
+
+
+func start_swing(kind: String) -> bool:
+	if is_swinging():
+		return false
+	swing_name = "staff_sweep" if kind == "staff" else "axe_swing"
+	if combat == null or combat.get_animation(swing_name) == null:
+		swing_name = ""
+		return false
+	swing_length = combat.get_animation(swing_name).length
+	swing_time = 0.0
+	return true
+
+
+func is_swinging() -> bool:
+	return swing_time >= 0.0 and swing_time < swing_length
+
+
+func show_frame(kind: String, time: float) -> void:
+	swing_name = "staff_sweep" if kind == "staff" else "axe_swing"
+	preview_time = time
+	if combat != null and combat.get_animation(swing_name) != null:
+		swing_length = combat.get_animation(swing_name).length
+
+
+func clear_preview() -> void:
+	preview_time = -1.0
+	swing_name = ""
+	swing_time = -1.0
+
+
+func _apply(skeleton: Skeleton3D, animation: Animation, time: float) -> void:
+	for track in animation.get_track_count():
+		if animation.track_get_type(track) != Animation.TYPE_ROTATION_3D:
+			continue
+		var bone_name := str(animation.track_get_path(track))
+		var index := skeleton.find_bone(bone_name)
+		if index < 0:
+			continue
+		skeleton.set_bone_pose_rotation(index, animation.rotation_track_interpolate(track, time))
+
+
+func _aim_staff(skeleton: Skeleton3D) -> void:
+	if not is_instance_valid(staff) or staff.get_parent() == null:
+		return
+	var right := _bone(skeleton, "RightHand")
+	var left := _bone(skeleton, "LeftHand")
+	if right < 0 or left < 0:
+		return
+	var right_world := skeleton.to_global(skeleton.get_bone_global_pose(right).origin)
+	var left_world := skeleton.to_global(skeleton.get_bone_global_pose(left).origin)
+	hand_span = right_world.distance_to(left_world)
+	var along := left_world - right_world
+	if along.length() < 0.2:
+		return
+	along = along.normalized()
+	var long_axis := Vector3(0, 0, 1)
+	var mesh_node := staff as MeshInstance3D if staff is MeshInstance3D else null
+	if mesh_node == null:
+		var meshes := staff.find_children("*", "MeshInstance3D", true, false)
+		if not meshes.is_empty():
+			mesh_node = meshes[0] as MeshInstance3D
+	if mesh_node != null and mesh_node.mesh != null:
+		var size := mesh_node.get_aabb().size
+		if size.y >= size.x and size.y >= size.z:
+			long_axis = Vector3(0, 1, 0)
+		elif size.x >= size.y and size.x >= size.z:
+			long_axis = Vector3(1, 0, 0)
+	var parent := staff.get_parent() as Node3D
+	var local_along := (parent.global_transform.basis.inverse() * along).normalized()
+	if local_along.length() < 0.001:
+		return
+	var z := local_along
+	var x := z.cross(Vector3.UP)
+	if x.length() < 0.01:
+		x = z.cross(Vector3.RIGHT)
+	x = x.normalized()
+	var y := z.cross(x).normalized()
+	var aligned := Basis(x, y, z)
+	if long_axis.is_equal_approx(Vector3(0, 1, 0)):
+		aligned = Basis(x, z, -y)
+	elif long_axis.is_equal_approx(Vector3(1, 0, 0)):
+		aligned = Basis(z, y, -x)
+	var kept := staff.scale
+	staff.basis = aligned.scaled(kept)
 
 
 func _bone(skeleton: Skeleton3D, short_name: String) -> int:
-	for prefix in ["mixamorig:", "mixamorig_"]:
+	for prefix in ["mixamorig_", "mixamorig:"]:
 		var index := skeleton.find_bone(prefix + short_name)
 		if index >= 0:
 			return index
 	return skeleton.find_bone(short_name)
-
-
-func _curl_side(skeleton: Skeleton3D, side: String) -> void:
-	for digit in ["Thumb", "Middle", "Ring", "Pinky"]:
-		for joint in [1, 2, 3]:
-			var index := _bone(skeleton, "%sHand%s%d" % [side, digit, joint])
-			if index < 0:
-				continue
-			var amount := curl_radians * (0.62 if digit == "Thumb" else 1.0)
-			var curl := Quaternion(Vector3(1, 0, 0), amount)
-			skeleton.set_bone_pose_rotation(index, skeleton.get_bone_pose_rotation(index) * curl)

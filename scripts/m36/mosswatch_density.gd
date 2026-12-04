@@ -1,4 +1,3 @@
-class_name MosswatchDensity
 extends RefCounted
 ## Extra trees, rocks and grass around Mosswatch. One MultiMesh per kind, no collision.
 ## Compatibility renderer, 1280x720, llvmpipe, same town camera:
@@ -6,7 +5,7 @@ extends RefCounted
 ## after 9.4 fps / 2137 draws (repeat 9.6 / 2137).
 ## The ring adds 3 draw calls. New meshes do not cast shadows.
 
-static func install(world: M36World) -> void:
+static func install(world) -> void:
 	if world.tier != 1 or world.region != 0 or world.in_dungeon or not is_instance_valid(world.zone_root):
 		return
 	var root := Node3D.new()
@@ -19,7 +18,7 @@ static func install(world: M36World) -> void:
 	_scatter(root, "Rocks", _rock_mesh(), world, rng, center, 18.0, 56.0, 70, 0.7, 1.8, Color("6d7264"), true)
 	_scatter(root, "Grass", _grass_mesh(), world, rng, center, 6.0, 58.0, 2200, 0.7, 1.5, Color("6e8a52"), false)
 
-static func _scatter(root: Node3D, node_name: String, mesh: ArrayMesh, world: M36World, rng: RandomNumberGenerator, center: Vector3, inner: float, outer: float, count: int, scale_min: float, scale_max: float, tint: Color, skip_routes: bool) -> void:
+static func _scatter(root: Node3D, node_name: String, mesh: ArrayMesh, world, rng: RandomNumberGenerator, center: Vector3, inner: float, outer: float, count: int, scale_min: float, scale_max: float, tint: Color, skip_routes: bool) -> void:
 	var multi := MultiMesh.new()
 	multi.transform_format = MultiMesh.TRANSFORM_3D
 	multi.use_colors = true
@@ -54,7 +53,7 @@ static func _scatter(root: Node3D, node_name: String, mesh: ArrayMesh, world: M3
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(node)
 
-static func _blocked(world: M36World, point: Vector3, skip_routes: bool) -> bool:
+static func _blocked(world, point: Vector3, skip_routes: bool) -> bool:
 	if world._mosswatch_courtyard_contains(point):
 		return true
 	if skip_routes and world._near_route(point):

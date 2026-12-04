@@ -255,6 +255,8 @@ func _ground_details(rng: RandomNumberGenerator) -> void:
 
 func _build_dungeon() -> void:
 	floor_rects.assign([Rect2(-6,-68,12,138),Rect2(-36,5,31,26),Rect2(5,-31,31,26),Rect2(-22,-70,44,28)])
+	if region == 0:
+		preload("res://scripts/expedition/rootbound_cave.gd").dress(self)
 	for rect in floor_rects:
 		for x in range(int(rect.position.x)+2,int(rect.end.x),4):
 			for z in range(int(rect.position.y)+2,int(rect.end.y),4):

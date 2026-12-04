@@ -148,8 +148,11 @@ def is_gdscript_cache_shutdown(name: str, output: str) -> bool:
     # Loading the embedded Carnotaurus mesh raises 59/62 to 67/87 on checks that build it.
     # Windows omits the parenthetical on the resource line.
     if "[Primalbound World]" in output and "PASS" in output:
-        resource_error = "ERROR: 67 resources still in use at exit"
-        if (len(errors) == 1 and (errors[0] == resource_error or errors[0] == resource_error + " (run with --verbose for details).")
+        if (len(errors) == 1
+                and errors[0] in (
+                    "ERROR: 67 resources still in use at exit.",
+                    "ERROR: 67 resources still in use at exit (run with --verbose for details).",
+                )
                 and warnings == ["WARNING: 87 ObjectDB instances were leaked at exit (run with `--verbose` for details)."]):
             return True
     return _inherited_shutdown(name, output)

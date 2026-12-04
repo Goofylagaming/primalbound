@@ -93,3 +93,26 @@ Licence: https://creativecommons.org/licenses/by/4.0/
 Asset receipt JSON and immutable upstream blob IDs are retained in the
 private Windows verification artifact. See docs/PB_C01_ASSET_REGISTER.md
 and docs/PB_C02_CREATURES.md.
+
+## Optional Ironhorn explorer
+
+The human Rogue_Hooded explorer stays the default. Ironhorn is chosen from the pause menu and is not written into campaign saves.
+
+### Ironhorn player
+Author: the Primalbound project owner. Made in Meshy and rigged with a Mixamo-style skeleton (idle, walk, run, jump).
+The source file supplied for this slice was `ironhorn_animated_1k.glb` (10,000 triangles, textured).
+Adaptation for the game: Blender Collapse decimate with symmetry, vertex weights kept, flat palette (brown scales, cream belly, bone horns, rust frill, dark loincloth, dark claws), flat shading, scaled to 2.25 m. The gameplay mesh is about 3,200 triangles.
+This is the owner's own character, not a store download.
+
+### Axe
+"Viking weapons" model `viking_10` / `axe_t1.glb` by Alex_Warcraft3_Project. Licence: CC0.
+Supplied with this project from the Meshy community pack. 236 triangles. The haft is scaled to about 0.95 m and the texture was flattened to a few metal and wood colours.
+`sword_t1.glb` from the same pack is included as a backup file and is not equipped.
+
+### Double-bladed staff
+Original low-poly mesh made for Primalbound (wrapped haft, a straight blade on each end, metal collars). About 316 triangles and 2.3 m long. Not a third-party model.
+
+### Ironhorn combat poses
+Original upper-body animation clips in `assets/ironhorn/animations/ironhorn_combat.tres`.
+They were keyed for this project on Ironhorn's existing skeleton. No new download and no Mixamo session.
+Axe hold, axe swing, staff hold, and staff sweep. The legs keep using the character's idle, walk and run clips.

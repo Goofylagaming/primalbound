@@ -4,6 +4,8 @@ extends M35World
 ## M36.6 adds 19 original creature silhouettes to existing World stage slots.
 ## M36.5 Mini Rex remains the fifth encounter, with identical stage rewards and saves.
 
+const EXPLORER_BODY_PATH := "user://explorer_body.txt"
+
 var mini_rex_spawn_stage := -1
 var world_species_spawn_id := ""
 var named_guardian_spawn_id := ""
@@ -65,16 +67,111 @@ func _make_enemy() -> FrontierEnemy:
 		return animal
 	return super._make_enemy()
 
+func explorer_body() -> String:
+	if not FileAccess.file_exists(EXPLORER_BODY_PATH):
+		return "human"
+	var text := FileAccess.get_file_as_string(EXPLORER_BODY_PATH).strip_edges()
+	return "ironhorn" if text == "ironhorn" else "human"
+
+func set_explorer_body(body: String) -> void:
+	var choice := "ironhorn" if body == "ironhorn" else "human"
+	var file := FileAccess.open(EXPLORER_BODY_PATH, FileAccess.WRITE)
+	if file != null:
+		file.store_string(choice)
+		file.close()
+	_apply_explorer_body()
 
 func _ready() -> void:
 	super._ready()
 	name = "PrimalboundWorldM36"
+	# Campaign saves do not store a body. A missing choice file stays the human Explorer.
+	if explorer_body() == "ironhorn":
+		_apply_explorer_body()
 	if is_instance_valid(hud):
 		for label in hud.root_control.find_children("*", "Label", true, false):
 			if label.text.begins_with("PRIMALBOUND / M36"):
 				label.text = "PRIMALBOUND / M" + str(ProjectSettings.get_setting("application/config/version", "0.36.7")).trim_prefix("0.").trim_suffix(".0")
 		if hud.has_method("set_status"):
 			hud.call("set_status", "Ready to explore. Open the Journal for routes and services.")
+
+func _apply_explorer_body() -> void:
+	if not is_instance_valid(player):
+		return
+	if explorer_body() == "ironhorn":
+		_use_ironhorn()
+	else:
+		_use_human_explorer()
+
+func _use_ironhorn() -> void:
+	if player._visual_root is IronhornVisual:
+		return
+	var previous: Node = player._visual_root
+	var visual := IronhornVisual.new()
+	visual.name = "IronhornVisual"
+	player.add_child(visual)
+	visual.configure("ironhorn")
+	player._visual_root = visual
+	player._spear_visual = visual.weapon
+	if player.has_method("sync_equipment"):
+		player.sync_equipment()
+	if is_instance_valid(previous):
+		previous.queue_free()
+	var collision := player.get_node_or_null("ExplorerCollision") as CollisionShape3D
+	if collision != null:
+		var shape := CapsuleShape3D.new()
+		shape.radius = 0.48
+		shape.height = 2.25
+		collision.shape = shape
+		collision.position.y = 1.125
+	if is_instance_valid(player._agent):
+		player._agent.radius = 0.48
+		player._agent.height = 2.2
+	player.interaction_range = 2.85
+	if is_instance_valid(camera_controller):
+		camera_controller.max_zoom = 24.0
+		camera_controller.set_zoom(minf(camera_controller.get_zoom(), 22.0))
+
+func _use_human_explorer() -> void:
+	if not (player._visual_root is IronhornVisual):
+		return
+	var previous: Node = player._visual_root
+	var visual := GearVisual.new()
+	visual.name = "ExplorerVisual"
+	player.add_child(visual)
+	visual.configure("human")
+	player._visual_root = visual
+	player._spear_visual = visual.weapon
+	if player.has_method("sync_equipment"):
+		player.sync_equipment()
+	if is_instance_valid(previous):
+		previous.queue_free()
+	var collision := player.get_node_or_null("ExplorerCollision") as CollisionShape3D
+	if collision != null:
+		var shape := CapsuleShape3D.new()
+		shape.radius = 0.36
+		shape.height = 1.82
+		collision.shape = shape
+		collision.position.y = 0.91
+	if is_instance_valid(player._agent):
+		player._agent.radius = 0.42
+		player._agent.height = 1.8
+	player.interaction_range = 2.15
+	if is_instance_valid(camera_controller):
+		camera_controller.max_zoom = 28.0
+		camera_controller.set_zoom(19.0)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey:
+		var key := event as InputEventKey
+		if key.pressed and not key.echo and key.keycode == KEY_Z and not key.ctrl_pressed and not key.alt_pressed and not key.meta_pressed:
+			var focus := get_viewport().gui_get_focus_owner()
+			if not (focus is LineEdit or focus is TextEdit) and is_instance_valid(player) and player._visual_root is IronhornVisual:
+				var visual := player._visual_root as IronhornVisual
+				visual.toggle_weapon()
+				player.emit_status("Ironhorn weapon: %s. Press Z to switch." % visual.weapon_label())
+				get_viewport().set_input_as_handled()
+				return
+	super._unhandled_input(event)
 
 func _make_mission_save() -> MissionLodgeSave:
 	return M36Save.new()

@@ -1,6 +1,9 @@
 extends Node
 
 func _ready() -> void:
+	if OS.get_cmdline_user_args().has("--carnotaurus-meshy"):
+		add_child(load("res://tests/carnotaurus_meshy.gd").new())
+		return
 	if OS.get_cmdline_user_args().has("--pb-c05-encounter-audit"):
 		add_child(load("res://tests/pb_c05_encounter_audit.gd").new())
 		return

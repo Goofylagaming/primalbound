@@ -21,6 +21,9 @@ func _ready() -> void:
 	if collision_values.size() >= 2:
 		var radius := maxf(0.25, float(collision_values[0]) * relative_size)
 		var height := maxf(0.8, float(collision_values[1]) * relative_size)
+		if species_id == "carnotaurus":
+			radius = 0.42
+			height = 1.40
 		for child in get_children():
 			if child is CollisionShape3D:
 				var hit := child as CollisionShape3D

@@ -40,6 +40,8 @@ func configure(role: String, tint_override:Color=Color.WHITE) -> void:
 						var material:=source.duplicate() as StandardMaterial3D
 						material.albedo_color*=tint_override
 						child.set_surface_override_material(surface,material)
+		if role == "field_carnotaurus":
+			MeshyCarnotaurus.try_install(self)
 		return
 	if role in ["crocodile","ceratopsian","stegosaur","pterosaur","deinocheirus"]:
 		model=Node3D.new();model.name="SpeciesModel";add_child(model)
@@ -543,6 +545,31 @@ func _physics_process(delta: float) -> void:
 		elif next == "walk": animator.speed_scale = clampf(locomotion_speed/2.0,0.7,1.5)
 		else: animator.speed_scale = 1.0
 
+func _animate_meshy(delta: float) -> void:
+	if not is_instance_valid(model):
+		return
+	species_clock += delta
+	var gait := clampf(locomotion_speed / 4.2, 0.0, 1.0)
+	var bob := sin(species_clock * (4.2 + gait * 3.5)) * (0.02 + 0.05 * gait)
+	var sway := sin(species_clock * 2.0) * (0.03 + 0.08 * gait)
+	model.position = Vector3(0.0, bob, 0.0)
+	model.rotation = Vector3(sin(species_clock * 3.2) * 0.02 * gait, sway, sin(species_clock * 1.6) * 0.02)
+	var flash := 0.0
+	var host := get_parent()
+	if host != null and host.get("flash") != null:
+		flash = float(host.flash)
+	var punch := clampf(flash / 0.2, 0.0, 1.0)
+	var renderers: Array = get_meta("meshy_meshes", [])
+	for entry in renderers:
+		var mesh := entry as MeshInstance3D
+		if mesh == null:
+			continue
+		var material := mesh.material_override as StandardMaterial3D
+		if material == null or not material.has_meta("base_albedo"):
+			continue
+		var base: Color = material.get_meta("base_albedo")
+		material.albedo_color = base.lerp(Color(1.0, 0.86, 0.72), punch)
+
 func _play(state: String, speed: float) -> void:
 	if not is_instance_valid(animator):return
 	if not clips.has(state) or not animator.has_animation(clips[state]):
@@ -553,6 +580,9 @@ func _play(state: String, speed: float) -> void:
 	animator.play(clips[state],0.12)
 
 func _animate_species(delta:float)->void:
+	if bool(get_meta("meshy_carnotaurus", false)):
+		_animate_meshy(delta)
+		return
 	species_clock+=delta
 	var gait:=clampf(locomotion_speed/4.2,0.0,1.0)
 	action_clock=maxf(0.0,action_clock-delta)

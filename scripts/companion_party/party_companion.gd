@@ -58,6 +58,9 @@ func configure_record(record:Dictionary,slot_index:int,owner_state:CompanionPart
 	if _visual_root!=null:
 		var safe_growth_scale:=clampf(GrowthCatalog.body_scale(int(growth),bool(record.get("prime",false))),0.96,1.25)
 		_visual_root.scale=Vector3.ONE*(1.45 if str(profile.get("body","small"))=="large" else 1.0)*safe_growth_scale
+		if _visual_root.kind == "field_carnotaurus":
+			var carno_scale := clampf(_visual_root.scale.x, 1.08, 1.25)
+			_visual_root.scale = Vector3.ONE * carno_scale
 	update_collision()
 
 static func _formation_offset(slot:int,body:String)->Vector3:

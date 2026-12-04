@@ -1,15 +1,17 @@
-class_name MeshyCarnotaurus
 extends RefCounted
 ## Josh's unrigged Meshy Carnotaurus. The procedural field model stays underneath
 ## and is shown again if this file cannot be instantiated.
 const PATH := "res://assets/creatures/meshy_carnotaurus/carnotaurus.glb"
 
-static func try_install(visual: ActorVisual, path: String = PATH) -> bool:
+static func try_install(visual: Node, path: String = PATH) -> bool:
 	if not is_instance_valid(visual) or visual.has_meta("skip_meshy"):
 		return false
 	if path.is_empty() or not ResourceLoader.exists(path):
 		return false
-	var packed := load(path) as PackedScene
+	# Keep the GLB and its textures out of the global resource cache. A cached
+	# load survives the creature being freed and raises the exit leak above
+	# the base 59 resources / 62 objects.
+	var packed := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as PackedScene
 	if packed == null:
 		return false
 	var imported := packed.instantiate() as Node3D

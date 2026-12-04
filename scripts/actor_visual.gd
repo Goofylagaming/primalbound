@@ -41,7 +41,11 @@ func configure(role: String, tint_override:Color=Color.WHITE) -> void:
 						material.albedo_color*=tint_override
 						child.set_surface_override_material(surface,material)
 		if role == "field_carnotaurus":
-			MeshyCarnotaurus.try_install(self)
+			# Loaded by path, not as a global class. A class_name here pins this
+			# script and its catalog dependencies for the whole process.
+			var installer = load("res://scripts/creatures/meshy_carnotaurus.gd")
+			if installer != null:
+				installer.try_install(self)
 		return
 	if role in ["crocodile","ceratopsian","stegosaur","pterosaur","deinocheirus"]:
 		model=Node3D.new();model.name="SpeciesModel";add_child(model)

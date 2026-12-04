@@ -136,24 +136,14 @@ def run_with_windows_memory_sample(command: list[str], cwd: Path, env: dict[str,
 def is_gdscript_cache_shutdown(name: str, output: str) -> bool:
     # Verbose inspection found only the same cached script classes as M36.6,
     # with no leaked scene nodes. The runner independently verifies teardown.
-    if "SCRIPT ERROR:" in output or "FAIL:" in output:
-        return _inherited_shutdown(name, output)
-    errors = [line.strip() for line in output.splitlines() if line.startswith("ERROR:")]
-    warnings = [line.strip() for line in output.splitlines() if line.startswith("WARNING:")]
-    # The waystone check does not build the Meshy mesh, so it keeps the old signature.
-    if name == "m36-7-atlas-sign" and "[Primalbound World] M36.7 ATLAS SIGN PASS:" in output:
+    # The Meshy mesh must not change this signature. world/m36-7-base accepts
+    # m33-ui only at 59 resources and 62 ObjectDB instances.
+    if name in ("m36-7-models", "m36-7-atlas-sign", "m36-7-encounter") and "PASS:" in output and "FAIL:" not in output:
+        errors = [line.strip() for line in output.splitlines() if line.startswith("ERROR:")]
+        warnings = [line.strip() for line in output.splitlines() if line.startswith("WARNING:")]
         if (errors == ["ERROR: 59 resources still in use at exit (run with --verbose for details)."]
-                and warnings == ["WARNING: 62 ObjectDB instances were leaked at exit (run with `--verbose` for details)."]):
-            return True
-    # Loading the embedded Carnotaurus mesh raises 59/62 to 67/87 on checks that build it.
-    # Windows omits the parenthetical on the resource line.
-    if "[Primalbound World]" in output and "PASS" in output:
-        if (len(errors) == 1
-                and errors[0] in (
-                    "ERROR: 67 resources still in use at exit.",
-                    "ERROR: 67 resources still in use at exit (run with --verbose for details).",
-                )
-                and warnings == ["WARNING: 87 ObjectDB instances were leaked at exit (run with `--verbose` for details)."]):
+                and warnings == ["WARNING: 62 ObjectDB instances were leaked at exit (run with `--verbose` for details)."]
+                and "SCRIPT ERROR:" not in output and "FAIL:" not in output):
             return True
     return _inherited_shutdown(name, output)
 

@@ -1,5 +1,6 @@
 extends Node
 ## Headless check for Josh's Meshy Carnotaurus, plus optional screenshots.
+const MeshyScript = preload("res://scripts/creatures/meshy_carnotaurus.gd")
 var checks := 0
 var failures: Array[String] = []
 
@@ -18,8 +19,8 @@ func frames(count: int) -> void:
 		await get_tree().process_frame
 
 func run() -> void:
-	check(ResourceLoader.exists(MeshyCarnotaurus.PATH), "Meshy Carnotaurus GLB is a project resource so export embeds it in the PCK")
-	var packed := load(MeshyCarnotaurus.PATH) as PackedScene
+	check(ResourceLoader.exists(MeshyScript.PATH), "Meshy Carnotaurus GLB is a project resource so export embeds it in the PCK")
+	var packed := load(MeshyScript.PATH) as PackedScene
 	check(packed != null, "Meshy Carnotaurus GLB instantiates")
 	var probe := packed.instantiate() as Node3D if packed != null else null
 	if probe != null:
@@ -46,7 +47,7 @@ func run() -> void:
 	add_child(fallback)
 	fallback.configure("field_carnotaurus")
 	check(not bool(fallback.get_meta("meshy_carnotaurus", false)) and fallback.meshes.size() > 0, "procedural field_carnotaurus remains when the Meshy install is skipped")
-	check(not MeshyCarnotaurus.try_install(fallback, "res://assets/creatures/meshy_carnotaurus/missing.glb"), "a missing GLB does not replace the procedural model")
+	check(not MeshyScript.try_install(fallback, "res://assets/creatures/meshy_carnotaurus/missing.glb"), "a missing GLB does not replace the procedural model")
 	var wild := WorldSpeciesEnemy.new()
 	wild.species_id = "carnotaurus"
 	wild.boss = false

@@ -11,8 +11,26 @@ func setup(world: Node) -> void:
 		if label.text == "PRIMALBOUND / M35":
 			label.text = "PRIMALBOUND / M36"
 	_button(pause_menu, "ACCOUNT & SAVE RECOVERY", open_account_recovery)
+	_button(pause_menu, _explorer_body_label(), _toggle_explorer_body)
 	_create_recovery_dialogs()
 	set_status("M36 / local profiles, optional cloud saves and recovery history.")
+
+func _explorer_body_label() -> String:
+	var body := "human"
+	if adventure is M36World:
+		body = (adventure as M36World).explorer_body()
+	return "EXPLORER BODY: IRONHORN" if body == "ironhorn" else "EXPLORER BODY: HUMAN"
+
+func _toggle_explorer_body() -> void:
+	if not adventure is M36World:
+		return
+	var world := adventure as M36World
+	world.set_explorer_body("human" if world.explorer_body() == "ironhorn" else "ironhorn")
+	for button in pause_menu.find_children("*", "Button", true, false):
+		var control := button as Button
+		if control.text.begins_with("EXPLORER BODY:"):
+			control.text = _explorer_body_label()
+	set_status("Playing as %s. Existing saves stay on the human Explorer unless you choose Ironhorn here." % world.explorer_body())
 
 func _default_welcome_status() -> String:
 	return "Ready to explore. Open the Journal for routes and services."

@@ -97,8 +97,13 @@ func run() -> void:
 	if not await settle():get_tree().quit(1);return
 	check(world.enemies.size()==3,"earned Tier 10 dungeon has three live enemies")
 	world.hud.modal.hide()
+	# Corpse fade removes a defeated body from enemies after 2.6s. This loop
+	# awaits between rooms, so it must walk a snapshot. Iterating the live
+	# array skips the next sentry once the previous corpse is erased, and the
+	# reliquary then sees fewer than three counted defeats.
+	var bodies: Array = world.enemies.duplicate()
 	var all_dead:=true
-	for enemy in world.enemies:
+	for enemy in bodies:
 		world.player.health=100
 		world.player.set_destination(enemy.global_position+Vector3(0,0,3))
 		for i in range(2200):

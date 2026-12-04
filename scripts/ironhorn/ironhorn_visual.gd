@@ -214,8 +214,25 @@ func apply_explorer_profile(profile: Dictionary) -> void:
 	explorer_profile = M31State.normalize_profile(profile)
 
 
-func set_guard(_value: bool) -> void:
-	guarding = false
+func set_guard(value: bool) -> void:
+	if guarding == value:
+		return
+	guarding = value
+	if guarding:
+		action_clock = 0.0
+		_play("idle", 1.0)
+	else:
+		cancel_action()
+
+
+func _physics_process(_delta: float) -> void:
+	# Planted guard used to leave the last walk or run playing, because the player
+	# stops sending locomotion while the shield is up. Hold idle. The weapon pose stays on the arms.
+	if guarding:
+		if animator != null and (not animator.is_playing() or current_state != "idle"):
+			_play("idle", 1.0)
+		return
+	super._physics_process(_delta)
 
 
 func _flatten_materials(root: Node) -> void:

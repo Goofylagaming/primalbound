@@ -105,6 +105,7 @@ func _adopt_ironhorn() -> void:
 	player.interaction_range = 2.85
 	if is_instance_valid(camera_controller):
 		camera_controller.focus_height = 1.62
+		camera_controller.max_zoom = 24.0
 		camera_controller.set_zoom(22.0)
 
 

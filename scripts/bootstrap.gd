@@ -1,6 +1,9 @@
 extends Node
 
 func _ready() -> void:
+	if OS.get_cmdline_user_args().has("--ironhorn-capture"):
+		add_child(load("res://tests/ironhorn_capture.gd").new())
+		return
 	if _start_shared_world_test():
 		return
 	if OS.get_cmdline_user_args().has("--pb-c05-encounter-audit"):

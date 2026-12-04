@@ -6,6 +6,7 @@ extends Node3D
 @export var zoom_step := 1.25
 @export var follow_smoothing := 8.0
 @export var rotation_sensitivity := 0.007
+@export var focus_height := 1.25
 
 var target: Node3D
 var _pitch_pivot: Node3D
@@ -36,11 +37,11 @@ func _ready() -> void:
 func setup(follow_target: Node3D) -> void:
 	target = follow_target
 	if is_instance_valid(target):
-		global_position = target.global_position + Vector3(0, 1.25, 0)
+		global_position = target.global_position + Vector3(0, focus_height, 0)
 
 func _process(delta: float) -> void:
 	if is_instance_valid(target):
-		var desired := target.global_position + Vector3(0, 1.25, 0)
+		var desired := target.global_position + Vector3(0, focus_height, 0)
 		var blend := 1.0 - exp(-follow_smoothing * delta)
 		global_position = global_position.lerp(desired, blend)
 	rotation.y = _yaw

@@ -21,3 +21,7 @@ __pycache__/
 # Hash-verified, CI-generated third-party preview GLBs; generated only at build time.
 assets/creatures/*/model.glb
 assets/creatures/*/asset-info.json
+
+# Textures extracted beside imported GLBs by the Godot importer
+assets/ironhorn/*.png
+assets/camp_props/*.png

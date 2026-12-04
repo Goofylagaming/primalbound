@@ -75,7 +75,7 @@ static func bake_navigation(world: Node) -> void:
 	mesh.cell_height = 0.25
 	mesh.agent_radius = 1.0
 	mesh.agent_height = 2.0
-	mesh.agent_max_climb = 0.4
+	mesh.agent_max_climb = 0.5
 	mesh.region_min_size = 1.0
 	var data := NavigationMeshSourceGeometryData3D.new()
 	data.add_faces(_faces(), Transform3D.IDENTITY)

@@ -50,12 +50,14 @@ func _physics_process(delta: float) -> void:
 		hover_ring.scale = Vector3(1.5,0.2,1.5) if hovered is WildEnemy and hovered.boss else Vector3(1,0.2,1)
 		var verb := "Interact"
 		if hovered is ResourceNode: verb = "Gather" if hovered.cooldown <= 0 else "Regrowing"
-		elif hovered is WildEnemy: verb = "Attack"
+		elif hovered is WildEnemy:
+			text = (hovered as WildEnemy).hover_line()
 		elif hovered is OutpostInteractable:
 			verb = {"keeper":"Talk","bench":"Craft","camp":"Rest","sanctuary":"Inspect"}.get(hovered.kind,"Interact")
-		text = "%s  /  %s" % [verb,hovered.get_display_name()]
-	elif is_instance_valid(enemy) and not enemy.dead:
-		text = "%s   %d / %d HP" % [enemy.display_name,ceili(enemy.health),ceili(enemy.max_health)]
+		if text.is_empty():
+			text = "%s  /  %s" % [verb,hovered.get_display_name()]
+	elif is_instance_valid(enemy) and enemy is WildEnemy and not enemy.dead:
+		text = (enemy as WildEnemy).hover_line()
 	world.hud.set_hover(text)
 	for group in ["resource_node","enemy","interactable"]:
 		for item in get_tree().get_nodes_in_group(group):
@@ -76,4 +78,7 @@ func pick_target(screen: Vector2) -> Node3D:
 	query.collide_with_areas = true
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty(): return null
-	return world._find_interactable(hit.collider) as Node3D
+	var found := world._find_interactable(hit.collider) as Node3D
+	if found is WildEnemy and (found as WildEnemy).dead:
+		return null
+	return found

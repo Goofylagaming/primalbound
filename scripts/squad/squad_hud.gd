@@ -146,7 +146,7 @@ func refresh() -> void:
 				target=candidate;alive=true;break
 	target_panel.visible=alive and not overlay
 	if alive:
-		target_name.text="%s / %d HP" % [target.display_name,ceili(target.health)]
+		target_name.text=target.hover_line()
 		target_health.value=100.0*target.health/maxf(1,target.max_health)
 		if target.windup>0:
 			target_state.text="STOMP IN %.1fs / MOVE OUT OF THE ORANGE CIRCLE" % target.windup

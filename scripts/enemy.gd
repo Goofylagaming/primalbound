@@ -75,7 +75,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var player: PlayerController = adventure.player
 	var unlocked: bool = not boss or adventure.state.quest >= 3
-	label.text = display_name + ("\nSpeak to Mara first" if not unlocked else "\n%d / %d HP" % [ceili(health),ceili(max_health)])
+	label.text = display_name + "\nSpeak to Mara first" if not unlocked else nameplate_text()
 	cooldown = maxf(0,cooldown-delta)
 	flash = maxf(0,flash-delta)
 	visual.locomotion(Vector2(velocity.x,velocity.z).length())
@@ -157,7 +157,7 @@ func defeat() -> void:
 	warning_ring.visible = false
 	collision_layer = 0
 	visual.set_dead(true)
-	label.text = display_name + "\nDefeated"
+	label.text = nameplate_text()
 	adventure.state.record_defeat(enemy_id,boss)
 	adventure.player.emit_status(display_name + " defeated. Ember gained bond XP.")
 	adventure.save_progress(false)
@@ -174,10 +174,21 @@ func apply_saved_defeat() -> void:
 	global_position = home
 	velocity = Vector3.ZERO
 	if dead:
-		label.text = display_name + "\nDefeated"
+		label.text = nameplate_text()
 
 func interact(player: Node) -> void:
 	player.attack(self)
+
+func nameplate_text() -> String:
+	if dead:
+		return display_name + "\nDefeated"
+	return "%s\n%d / %d HP" % [display_name, ceili(health), ceili(max_health)]
+
+func hover_line() -> String:
+	# Same live identity and hit points the floating nameplate is drawing.
+	if dead:
+		return display_name + " / Defeated"
+	return "%s / %d / %d HP" % [display_name, ceili(health), ceili(max_health)]
 
 func get_display_name() -> String:
 	return display_name

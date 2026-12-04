@@ -18,7 +18,7 @@ func _physics_process(delta: float) -> void:
 	var explorer: PlayerController = adventure.player
 	hybrid_status_remaining=maxf(0.0,hybrid_status_remaining-delta)
 	if hybrid_status_remaining<=0:hybrid_slow_multiplier=1.0;hybrid_damage_multiplier=1.0
-	label.text = display_name+"\n%d / %d HP" % [ceili(health),ceili(max_health)]
+	label.text = nameplate_text()
 	cooldown = maxf(0,cooldown-delta)
 	visual.locomotion(Vector2(velocity.x,velocity.z).length())
 	var distance := global_position.distance_to(explorer.global_position)
@@ -92,8 +92,55 @@ func defeat() -> void:
 	collision_layer = 0
 	velocity = Vector3.ZERO
 	visual.set_dead(true)
-	label.text = display_name+"\nDefeated"
+	label.text = nameplate_text()
 	adventure.encounter_defeated(self)
+	_schedule_corpse_cleanup()
+
+const CORPSE_HOLD_SECONDS := 2.6
+var _corpse_released := false
+
+func _schedule_corpse_cleanup() -> void:
+	if _corpse_released or not is_inside_tree():
+		return
+	var timer := get_tree().create_timer(CORPSE_HOLD_SECONDS)
+	timer.timeout.connect(_fade_corpse)
+
+func _fade_corpse() -> void:
+	if _corpse_released or not is_instance_valid(self) or not dead:
+		return
+	if is_instance_valid(visual):
+		visual.visible = false
+	if is_instance_valid(warning_ring):
+		warning_ring.visible = false
+	if is_instance_valid(label):
+		var tween := create_tween()
+		tween.tween_property(label, "modulate:a", 0.0, 0.35)
+		tween.tween_callback(dismiss_corpse)
+	else:
+		dismiss_corpse()
+
+func dismiss_corpse(immediate: bool = false) -> void:
+	if _corpse_released or not is_instance_valid(self):
+		return
+	_corpse_released = true
+	set_physics_process(false)
+	set_process(false)
+	collision_layer = 0
+	dead = true
+	# A top-level warning ring can keep the body from leaving the tree.
+	if is_instance_valid(warning_ring):
+		warning_ring.top_level = false
+		warning_ring.hide()
+	if is_instance_valid(label):
+		label.visible = false
+	if is_instance_valid(visual):
+		visual.visible = false
+	if is_instance_valid(adventure) and adventure.has_method("_forget_stage_enemy"):
+		adventure.call("_forget_stage_enemy", self)
+	# free() is illegal while this method is still on the stack. The world
+	# frees a replaced body after this returns. The fade path can queue itself.
+	if not immediate:
+		queue_free()
 
 # Later milestones can add status effects without replacing retained enemy rules.
 func movement_multiplier() -> float:

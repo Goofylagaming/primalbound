@@ -41,6 +41,17 @@ func _ready() -> void:
 	sign.outline_size = 4
 	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sign.modulate = PrimalPalette.AMBER_PALE
+	sign.no_depth_test = false
+	if kind == "atlas":
+		# This title sits under the follow camera. A world-sized Compatibility
+		# billboard grows to a screen-wide banner from close or overhead angles.
+		# Fixed size keeps the readable town-view caption and still depth-tests.
+		sign.font_size = 48
+		sign.pixel_size = 0.00058
+		sign.outline_size = 8
+		sign.fixed_size = true
+		sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		sign.no_depth_test = false
 	add_child(sign)
 
 func interact(explorer: Node) -> void:

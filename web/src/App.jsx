@@ -52,6 +52,7 @@ const DeviceRecoveryCopies=lazy(()=>import("./DeviceRecoveryCopies.jsx"));
 const PrimeForgePage=lazy(()=>import("./PrimeForgePage.jsx"));
 const demoBuild=import.meta.env.VITE_PB_DEMO==="1";
 const DemoMode=demoBuild?lazy(()=>import("./demo/DemoMode.jsx")):null;
+const FieldShell=lazy(()=>import("./fieldShell.jsx"));
 
 const SAVE_KEY="primalbound-independent-v2";
 let combatEnginePromise=null;
@@ -102,14 +103,13 @@ export default function App(){
  const [paused,setPaused]=useState(false);
  const [speed,setSpeed]=useState(1);
  const [tick,setTick]=useState(Date.now());
- const [message,setMessage]=useState("");
  const [importNotice,setImportNotice]=useState(null);
  const [migrationHidden,setMigrationHidden]=useState(()=>{try{return localStorage.getItem("primalbound-migration-hint-dismissed")==="yes";}catch{return false;}});
  const fileRef=useRef(null);
  const actionModules=useRef({equipment:null,crafting:null});
  // Guest and signed-in account backups are managed separately by useCloudAccount.
  useEffect(()=>{const timer=setInterval(()=>setTick(Date.now()),tab==="camp"?1000:5000);return()=>clearInterval(timer);},[tab]);
- const showMessage=(s)=>{setMessage(s);window.setTimeout(()=>setMessage(""),3300)};
+ const showMessage=text=>{try{window.dispatchEvent(new CustomEvent("pb-notice",{detail:text}))}catch{}};
  const loadActionModule=async kind=>{
   if(actionModules.current[kind])return actionModules.current[kind];
   try{
@@ -250,7 +250,7 @@ export default function App(){
    if(action.type==="apply")return applyPackPreset(state,action.id,action.expected);
    if(action.type==="move"){
     const order=state.formation||state.active;
-    if(JSON.stringify(order)!==JSON.stringify(action.expected))return {ok:false,reason:"Formation changed. Review the pack before moving companions."};
+    if(JSON.stringify(order)!==JSON.stringify(action.expected))return {ok:false,reason:"Formation changed. Review the pack."};
     return {ok:true,save:{...state,formation:action.formation}};
    }
    return {ok:false,reason:"Unknown pack action."};
@@ -258,7 +258,7 @@ export default function App(){
   const result=perform(save);
   if(!result.ok){showMessage(result.reason);return false;}
   setSave(previous=>{const next=perform(previous);return next.ok?next.save:previous;});
-  showMessage(action.type==="apply"?"Pack switched. Equipment and growth were kept.":action.type==="delete"?"Preset deleted. Your companions and active pack are unchanged.":action.type==="move"?"Formation updated.":"Pack preset saved.");
+  showMessage(action.type==="apply"?"Pack switched.":action.type==="delete"?"Preset deleted.":action.type==="move"?"Formation updated.":"Pack preset saved.");
   return true;
  }
 
@@ -517,7 +517,7 @@ export default function App(){
       const {inspectSaveImport}=await import("./saveTransfer.js");
       const {restored,summary,warning}=inspectSaveImport(source,rawText);
       if(restored.flootMigration&&cloud.connected)throw Error("Sign out before importing a Floot save. Then sign in and review which campaign to keep; an existing cloud campaign will not be replaced automatically.");
-      const action=cloud.connected?"Your account is connected to cloud saving, so importing will replace its current progress. ":"";
+      const action=cloud.connected?"Importing replaces this account's current progress. ":"";
       const message=(warning?warning+"\n\n":"")+action+"Import "+file.name+"?\n\nStage: "+summary.stage+" (currently "+save.stage+")\nDinosaurs: "+summary.dinosaurs+"\nBones: "+money(summary.bones)+"\n\nA local backup of your current save will be kept.";
       if(!window.confirm(message)){
         setImportNotice({ok:false,text:"Import cancelled. Your current save was not replaced."});return;
@@ -548,6 +548,7 @@ export default function App(){
   <main className="main" id="outpost-content" tabIndex={-1} inert={navigationOpen}>
   <OutpostHeader tab={tab} save={save} now={tick} cloud={cloud} open={navigationOpen} onMenu={()=>setMenuOpen(v=>!v)} onNavigate={changeTab} onExport={exportSave}/>
   <React.Suspense fallback={null}><ControllerAccess/></React.Suspense>
+  <React.Suspense fallback={null}><FieldShell save={save} now={tick} onCollect={claimIdle} onCollectAway={manageOfflineJourney} onNavigate={changeTab}/></React.Suspense>
   {import.meta.env.VITE_PB_DEMO==="1"&&DemoMode&&<React.Suspense fallback={null}><DemoMode save={save} onBegin={()=>{chooseStage(Math.min(encounters.length,save.stage));changeTab("world");}}/></React.Suspense>}
     {deviceSaveRecovery&&<React.Suspense fallback={<div className="device-save-recovery" role="alert">Protecting saved progress…</div>}><DeviceSaveRecoveryNotice recovery={deviceSaveRecovery} onDownload={exportUnreadableSave} onContinue={()=>setDeviceSaveRecovery(null)}/></React.Suspense>}
 
@@ -560,7 +561,7 @@ export default function App(){
    {tab==="resources"&&<ResourceGuidePage save={save} now={tick} selectedId={resourceView} onSelect={setResourceView} onNavigate={changeTab}/>}
    {tab==="operations"&&<React.Suspense fallback={<div role="status" className="toast">Opening expedition operations…</div>}><OperationsPage onDiscovery={apply=>commitCheckedAction(previous=>currentCombatRef.current||battleStartLock.current?{ok:false,reason:"Close the current battle first."}:apply(previous))} now={tick} initialBiomeId={journalTarget?.biomeId} initialTab={journalTarget?.view} initialOperationType={journalTarget?.operationType} initialSpeciesId={journalTarget?.speciesId} initialHuntId={journalTarget?.huntId} initialBranchId={journalTarget?.branchId} onAncientAction={manageAncient} save={save} onDispatch={dispatchFieldOperation} onStartNode={startOperationEncounter} onExtract={extractFieldOperation} onResearch={investResearch} onRegionalResearch={researchRegionalOutlook} onRecover={operations=>setSave(previous=>previous.operations?.active?.nodeStarted?{...previous,operations}:previous)} battleActive={Boolean(combat)||battlePreparing}/></React.Suspense>}
    {typeof window!=="undefined"&&window.location.pathname.startsWith("/primalbound")&&save.stage<=1&&!migrationHidden&&<div className="migration-banner">
-    <div><strong>Played Primalbound on the old Render website?</strong><p>Progress is stored per website address. Export your save from the old site, then import it here under Legacy. Your progress has not automatically transferred.</p>
+    <div><strong>Old website save?</strong><p>Export it from the old site, then import it under Legacy. It does not transfer on its own.</p>
     <div className="migration-actions"><a href="https://primalbound-web-preview.onrender.com/" target="_blank" rel="noopener noreferrer">OPEN OLD GAME ↗</a><button onClick={()=>changeTab("legacy")}>GO TO SAVE IMPORT</button></div></div>
     <button aria-label="Dismiss save migration reminder" className="migration-dismiss" onClick={()=>{setMigrationHidden(true);localStorage.setItem("primalbound-migration-hint-dismissed","yes");}}>✕</button>
    </div>}
@@ -574,7 +575,7 @@ export default function App(){
    {tab==="training"&&<TrainingGroundsPage initialPackId={journalTarget?.practicePack} save={save} initialStage={trainingStage} initialTrialId={trainingTrialId} initialDungeonId={trainingDungeonId} onInspect={n=>{chooseStage(n);changeTab("world");}} onNavigate={changeTab}/>}
    {tab==="journal"&&<ExpeditionJournal onProgression={manageProgression} battleActive={!!combat||battlePreparing} onTrophyDisplay={manageTrophyDisplay} save={save} now={tick} onClaim={claimJourneyRewards} onPin={trackJourney} onNavigate={changeTab} view={journalView} onView={setJournalView} filters={journalFilters} onFilters={setJournalFilters} onOpenRecord={openJournalRecord}/>}
    {tab==="contracts"&&<FieldContractsPage save={save} now={tick} onClaim={claimContract} onClaimAll={claimContracts} onNavigate={changeTab} onSurvey={n=>{chooseStage(n);changeTab("world");}}/>}
-   {tab==="camp"&&<CampPage save={save} now={tick} view={campView} onView={setCampView} onBuild={buildFacility} onSelect={chooseActivity} onCollect={claimIdle} onCollectAway={manageOfflineJourney} onQueue={queueCraft} onGoal={trackCraft} onClaim={claimCraft} onCancel={cancelCraft} onTonic={drinkStoredTonic}/>}
+   {tab==="camp"&&<CampPage save={save} now={tick} view={campView} onView={setCampView} onNavigate={changeTab} onBuild={buildFacility} onSelect={chooseActivity} onCollect={claimIdle} onCollectAway={manageOfflineJourney} onQueue={queueCraft} onGoal={trackCraft} onClaim={claimCraft} onCancel={cancelCraft} onTonic={drinkStoredTonic}/>}
    {tab==="equipment"&&<EquipmentPage onForgeCommit={commitCheckedAction} onForgeContext={()=>({battleActive:!!currentCombatRef.current||battleStartLock.current})} onDuplicateUpgrade={upgradeSetDuplicate} onBuildAction={manageEquipmentBuild} battleActive={!!combat||battlePreparing} onOpenWorkshop={()=>{changeTab("camp");setCampView("crafting:razor-claws");}} save={save} onEquip={equipToDino} onAutoEquip={autoEquip} onUnequip={removeFromDino} onUpgrade={upgradeItem} onSalvage={salvageItem} onSetLock={lockItem} onNavigate={changeTab} onFindBoss={n=>{chooseStage(n);changeTab("world");}}/>}
     {tab==="mutations"&&<MutationsPage save={save} onMutate={applyTrait}/>}
     {tab==="genetics"&&<GeneticLab key={hybridView||"default"} initialHybridId={hybridView} save={save} onRecover={claimPastDNA} onForge={evolveHybrid} modalBlocked={Boolean(cloud.open||combat)}/>}
@@ -590,6 +591,5 @@ export default function App(){
     <span>{importNotice.text}</span>
     <button aria-label="Dismiss import notice" onClick={()=>setImportNotice(null)}>✕</button>
   </div>}
-  {message&&<div role="status" className="toast">{message}</div>}
  </div>;
 }

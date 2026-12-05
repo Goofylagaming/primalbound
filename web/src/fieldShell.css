@@ -1,0 +1,32 @@
+.pb-field-hud { position: sticky; top: calc(var(--op-header-clearance, 128px) - 16px); z-index: 30; display: grid; gap: 6px; margin: 0 0 14px; }
+.pb-activity-banner, .pb-goal-strip { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 8px 10px; background: #1b261c; border: 1px solid #5c6a48; color: #eee8d8; }
+.pb-activity-copy { min-width: 140px; }
+.pb-activity-kicker, .pb-goal-strip span { display: block; color: #dbb66e; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+.pb-activity-copy strong, .pb-goal-strip strong { display: block; font: 600 14px Georgia, serif; color: #f3e7c8; }
+.pb-activity-copy small { display: block; color: #c5d0b8; font-size: 11px; }
+.pb-activity-meter, .pb-goal-meter { flex: 1; height: 8px; min-width: 48px; background: #121a16; border: 1px solid #45503f; }
+.pb-activity-meter > span, .pb-goal-meter > span { display: block; height: 100%; background: #d1b97c; }
+.pb-activity-actions { display: flex; gap: 6px; }
+.pb-activity-actions button, .pb-goal-strip > button, .pb-activity-banner.is-hidden > button { min-height: 36px; padding: 6px 10px; border: 1px solid #6e7754; background: #263223; color: #ead6ac; }
+.pb-activity-banner.is-hidden span { color: #c5d0b8; font-size: 12px; }
+.pb-goal-strip { min-height: 46px; }
+.pb-goal-strip svg { flex-shrink: 0; color: #dbb66e; }
+.pb-goal-strip > div:first-of-type { min-width: 140px; }
+.pb-gains { position: fixed; right: 18px; bottom: 24px; z-index: 40; display: grid; gap: 6px; justify-items: end; pointer-events: none; }
+.pb-gains p { margin: 0; padding: 7px 10px; background: #17221ae6; border: 1px solid #6e7754; color: #eee8d8; font-size: 13px; }
+.pb-gains p.is-gain { color: #e7d7a4; font-weight: 700; }
+.pb-welcome-layer { position: fixed; inset: 0; z-index: 1300; display: grid; place-items: center; padding: 16px; }
+.pb-welcome-backdrop { position: absolute; inset: 0; border: 0; background: #07120bc9; }
+.pb-welcome { position: relative; width: min(560px, 100%); max-height: min(80vh, 720px); overflow: auto; padding: 18px 16px 16px; background: #17221a; border: 1px solid #7b7a52; color: #eee8d8; }
+.pb-welcome-close { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border: 1px solid #6e7754; background: #263223; color: #ead6ac; }
+.pb-welcome h2 { margin: 0 36px 8px 0; font: 400 28px Georgia, serif; color: #f3e7c8; }
+.pb-welcome .oa-report h2 { display: none; }
+.pb-field-hud button:focus-visible, .pb-welcome button:focus-visible { outline: 2px solid #f2d48a; outline-offset: 2px; }
+@media (max-width: 760px) {
+  .pb-activity-banner, .pb-goal-strip { flex-wrap: wrap; }
+  .pb-activity-meter, .pb-goal-meter { flex-basis: 100%; }
+  .pb-gains { bottom: calc(84px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pb-activity-meter > span, .pb-goal-meter > span { transition: none; }
+}

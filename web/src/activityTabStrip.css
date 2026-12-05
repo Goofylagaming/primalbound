@@ -1,0 +1,4 @@
+.pb-tab-strip { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.pb-tab-strip button { min-height: 40px; padding: 8px 12px; border: 1px solid #5c6a48; background: #26392a; color: #dce4cc; }
+.pb-tab-strip button[aria-pressed="true"] { background: #405738; border-color: #cdb781; box-shadow: inset 0 -3px #d1b97c; }
+.pb-tab-strip button:focus-visible { outline: 2px solid #f2d48a; outline-offset: 2px; }

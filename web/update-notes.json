@@ -1,12 +1,12 @@
 {
-  "title": "Expedition trail summaries",
+  "title": "Homestead field bar",
   "notes": [
-    "Stages inside a 10-stage expedition trail now continue straight into the next fight.",
-    "A short note confirms the stage you cleared. No extra button press is needed.",
-    "One victory screen appears at the end of the trail and totals everything earned.",
-    "Bones, Prime Essence, Shards, DNA and gear from the whole run are added together.",
-    "Losing mid-trail stops the run and lists rewards from the stages you cleared.",
-    "Those rewards are still saved after every stage, including if you refresh."
+    "A gathering bar under the resources shows the current plot, its progress, Collect and Stop.",
+    "Stop hides that bar for this visit. The worker stays assigned, and finished cycles stay ready.",
+    "A pinned Journey goal sits under the bar. Gains stack as short notes such as +10 Bones.",
+    "Opening the game after about five minutes away shows the welcome-back report and Collect gains.",
+    "Homestead is on the main rail, with ready marks. Phones show five slots and More for every activity.",
+    "Homestead skills use the seven approved paintings, action rows and a Storehouse of current supplies."
   ],
-  "gameplay_manifest_sha256": "e85455f880d23d594811d9365b49424219e6b5632978ecb364dbd08caf177d36"
+  "gameplay_manifest_sha256": "ebf835f838c1b56b7abe4268fc0e8262afc814d42f3a8ceb6c5eac9f04509e37"
 }

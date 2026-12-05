@@ -1,0 +1,14 @@
+.hs-hero { display: grid; grid-template-columns: minmax(140px, 220px) minmax(0, 1fr); gap: 14px; align-items: center; padding: 12px; background: #17221a; border: 1px solid #5c6a48; margin-bottom: 12px; }
+.hs-hero img { width: 100%; height: 160px; object-fit: cover; border: 1px solid #6e7754; background: #121a16; }
+.hs-hero h2 { margin: 4px 0; }
+.hs-studies { display: flex; gap: 6px; margin-top: 8px; }
+.hs-studies img { width: 42px; height: 42px; object-fit: cover; border: 1px solid #45503f; }
+.hs-studies img.is-selected { border-color: #d1b97c; }
+.hs-storehouse { display: grid; gap: 8px; }
+.hs-storehouse button { display: flex; justify-content: space-between; gap: 12px; min-height: 44px; padding: 10px 12px; border: 1px solid #5c6a48; background: #1b261c; color: #eee8d8; text-align: left; }
+.hs-storehouse button:focus-visible, .hs-hero:focus-visible { outline: 2px solid #f2d48a; outline-offset: 2px; }
+.cs-locations.hs-action-rows button { align-items: center; }
+@media (max-width: 700px) {
+  .hs-hero { grid-template-columns: 1fr; }
+  .hs-hero img { height: 140px; }
+}

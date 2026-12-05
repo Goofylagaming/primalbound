@@ -4,7 +4,8 @@ export const OUTPOST_NAV = [
  {label:'Your creatures', items:[['roster','Sanctuary','PawPrint'],['codex','Creature Codex','BookOpen'],['growth','Growth','Sprout'],['equipment','Armoury','Shield'],['hatchery','Hatchery','Egg'],['talents','Talents','Star']]},
  {label:'Research & records', items:[['community','Community','Trophy'],['profile','Expedition Profile','Trophy'],['journal','Expedition Journal','BookOpen'],['mutations','Gene Traits','Dna'],['genetics','DNA Lab','FlaskConical'],['forge','Prime Forge','Flame'],['legacy','Legacy & Saves','BookOpen']]}
 ];
-export const PRIMARY_NAV=[["overview","Outpost"],["world","Explore"],["roster","Sanctuary"],["genetics","DNA Lab"],["operations","Operations"],["journal","Journey"]].map(([id,short])=>{
+export const PHONE_BAR=["overview","world","camp","roster","journal"];
+export const PRIMARY_NAV=[["overview","Outpost"],["world","Explore"],["camp","Homestead"],["roster","Sanctuary"],["journal","Journey"],["genetics","DNA Lab"],["operations","Operations"]].map(([id,short])=>{
  const [,label,icon]=OUTPOST_NAV.flatMap(group=>group.items).find(item=>item[0]===id);
  return [id,short,label,icon];
 });

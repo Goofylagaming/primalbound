@@ -2,11 +2,12 @@ import React, {lazy, Suspense, useEffect, useLayoutEffect, useRef, useState} fro
 import {LayoutDashboard,Compass,PawPrint,FlaskConical,BookOpen,Menu,X,ChevronRight,Coins,Zap,Leaf,Mountain,Dna,Flame} from 'lucide-react';
 import {money} from './game.js';
 const AccountButton=lazy(()=>import('./AccountButton.jsx').then(module=>({default:module.AccountButton})));
-import {OUTPOST_NAV,PRIMARY_NAV,formatWait} from './outpostNavigation.js';
+import {OUTPOST_NAV,PHONE_BAR,PRIMARY_NAV,formatWait} from './outpostNavigation.js';
 import {settleStamina,staminaNextIn,STAMINA_CAP} from './progressionState.js';
 import './outpostWorkspace.css';
 import './stoneWildNavigation.css';
-const primaryIcons={LayoutDashboard,Compass,PawPrint,FlaskConical,BookOpen};
+const primaryIcons={LayoutDashboard,Compass,PawPrint,FlaskConical,BookOpen,Pickaxe:Mountain};
+const phoneBar=new Set(PHONE_BAR);
 
 export function Meter({value,label}) {
  const safe=Math.max(0,Math.min(100,value||0));
@@ -14,13 +15,14 @@ export function Meter({value,label}) {
 }
 export function OutpostSidebar({tab,save,now,open,onOpen,onClose,onNavigate}) {
  const panel=useRef(null),opener=useRef(null);
- const [Drawer,setDrawer]=useState(null),[failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0);
+ const [Drawer,setDrawer]=useState(null),[failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0),[ready,setReady]=useState(null);
  useEffect(()=>{
   if(!open||Drawer)return;
   let current=true;setFailed(false);
   import('./ActivityNavigationDrawer.jsx').then(module=>{if(current)setDrawer(()=>module.default);},()=>{if(current)setFailed(true);});
   return()=>{current=false;};
  },[open,Drawer,attempt]);
+ useEffect(()=>{let live=true;import('./railReady.js').then(module=>{if(live)setReady(module.railReady(save,now));}).catch(()=>{});return()=>{live=false;};},[save,now]);
  useEffect(()=>{
   if(!open)return;
   const previous=opener.current||document.activeElement;opener.current=null;
@@ -33,7 +35,7 @@ export function OutpostSidebar({tab,save,now,open,onOpen,onClose,onNavigate}) {
    <div className="sw-rail-mark" aria-hidden="true"><PawPrint size={26}/></div>
    <nav className="sw-primary-nav" aria-label="Primary game activities">{PRIMARY_NAV.map(([id,short,label,icon])=>{
     const Icon=primaryIcons[icon];
-    return <button type="button" key={id} aria-label={label} title={label} aria-current={tab===id?'page':undefined} onClick={()=>onNavigate(id)}><Icon size={23}/><span>{short}</span></button>;
+    return <button type="button" key={id} className={phoneBar.has(id)?'':'sw-rail-desk'} aria-label={label} title={label} aria-current={tab===id?'page':undefined} onClick={()=>onNavigate(id)}><Icon size={23}/><span>{short}</span>{ready?.[id]?<span className="sw-ready-badge" aria-hidden="true">{ready[id]}</span>:null}</button>;
    })}</nav>
    <button type="button" className="sw-browse-activities" aria-label="Browse all activities" title="Browse all activities" aria-expanded={open} aria-controls="outpost-navigation" onClick={event=>{opener.current=event.currentTarget;onOpen();}}><Menu size={23}/><span>Browse all</span></button>
    <span className="sw-rail-wordmark" aria-hidden="true">HOLLOW VALLEY</span>

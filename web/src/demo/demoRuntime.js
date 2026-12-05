@@ -1,4 +1,4 @@
-import shipped from "./demo-config.json";
+import shipped from "./demo-config.json" with {type: "json"};
 import {encounters} from "../game.js";
 import {DEMO_GATE_SENTINEL, createDemoApi, resolveDemoConfig} from "./demoRules.js";
 

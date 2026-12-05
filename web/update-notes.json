@@ -1,10 +1,12 @@
 {
-  "title": "Verdant Expanse demo chapter",
+  "title": "Expedition trail summaries",
   "notes": [
-    "A separate demo build plays the Verdant Expanse trail through the first guardian, an operation, the Armoury, Sanctuary and the Hatchery.",
-    "The demo stops after stage 10. The save is a normal save, and the full game continues from stage 11.",
-    "Guest play, sign-in and choosing which save to keep still work in the demo. The saves are not merged.",
-    "The ordinary game is unchanged when the demo build is not used."
+    "Stages inside a 10-stage expedition trail now continue straight into the next fight.",
+    "A short note confirms the stage you cleared. No extra button press is needed.",
+    "One victory screen appears at the end of the trail and totals everything earned.",
+    "Bones, Prime Essence, Shards, DNA and gear from the whole run are added together.",
+    "Losing mid-trail stops the run and lists rewards from the stages you cleared.",
+    "Those rewards are still saved after every stage, including if you refresh."
   ],
-  "gameplay_manifest_sha256": "c52ab2e7fbc17a397b623bab5999c1cd0f548be0eece96c76bd5d15da3adb280"
+  "gameplay_manifest_sha256": "e85455f880d23d594811d9365b49424219e6b5632978ecb364dbd08caf177d36"
 }

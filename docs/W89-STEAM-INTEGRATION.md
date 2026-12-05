@@ -4,7 +4,7 @@ Steam integration was skipped. W89 on the roadmap is now offline progress. See [
 
 Private draft. This milestone audits what Steam can honestly do for a web-technology game in a Windows shell, defines achievement and identity plans from data the game already stores, and isolates a desktop adapter so the browser build never loads it.
 
-It does not pay the Steam Direct fee, create a Steamworks account, add an App ID or publisher key, change gameplay, pay rewards, deploy, or publish. Save format stays **36**. The browser gameplay bundle is unchanged, so player patch notes are not restamped.
+It does not pay the Steam Direct fee, create a Steamworks account, add an App ID or publisher key, change gameplay, pay rewards, deploy, or publish. Save format stays **37**. The browser gameplay bundle is unchanged, so player patch notes are not restamped.
 
 W86 has since merged onto this branch. Its shell contract is `web/src/desktopShell.js`: the existing PB-U01 WebView2 menu, with Electron and Tauri rejected. That contract sets `nativeBridge: false` and `steam: false`, and it refuses `steam-login`. W88 owns cross-device save conflicts. W100 still treats Steam publication as conditional on platform, commercial and acceptance gates.
 

@@ -1,6 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import {CalendarClock} from 'lucide-react';
 import {eventAdminClient} from './eventAdminClient.js';
+import GrantAdminEntry from './GrantAdminEntry.jsx';
 
 /** Capability discovery is lazy with the account panel, and pinned to that account. */
 export default function EventAdminEntry({accountId,onOpen,disabled=false}){
@@ -12,6 +13,8 @@ export default function EventAdminEntry({accountId,onOpen,disabled=false}){
   }).catch(()=>{});
   return()=>{current=false;controller.abort();};
  },[accountId]);
- if(!onOpen||!accountId||authorized!==accountId)return null;
- return <button type="button" disabled={disabled} onClick={onOpen}><CalendarClock size={16}/> Event controls</button>;
+ const eventButton=onOpen&&accountId&&authorized===accountId
+  ?<button type="button" disabled={disabled} onClick={onOpen}><CalendarClock size={16}/> Event controls</button>
+  :null;
+ return <>{eventButton}<GrantAdminEntry accountId={accountId} disabled={disabled}/></>;
 }

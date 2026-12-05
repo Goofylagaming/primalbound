@@ -4,22 +4,22 @@ import ActivityBoundary from "./ActivityBoundary.jsx";
 import Portrait from "./CreaturePortrait.jsx";
 import {observeJourney} from "./journeyState.js";
 import React,{lazy,useCallback,useEffect,useRef,useState} from "react";
-import {Swords,Map,Users,Pickaxe,Flame,Trophy,Menu,X,Shield,Zap,Heart,Coins,Gift,ChevronRight,ChevronLeft,Lock,CheckCircle2,Search,Download,Upload,Play,Pause,RotateCcw,Crown,Star,ArrowUpCircle,Leaf,Dna,Castle} from "lucide-react";
 import {species,art,biomes,encounters,EXPEDITION_TIERS,STAGES_PER_TIER,STAGES_PER_BIOME,campaignPosition,expeditionAscension,money,newSave,idleYield,speciesForDino} from "./game.js";
 import {settleStamina,staminaNextIn,DAILY_MISSIONS,dailyForNow,STAMINA_REGEN_MS,SWEEP_COUNTS} from "./progressionState.js";
 import {expeditionCacheForTier,expeditionCacheProgress} from "./expeditionRewards.js";
 import {brewReadyIn,REST_AMOUNT,BREW_AMOUNT,BREW_HERBS,BREW_BONES} from './staminaRecovery.js';
 import {dnaAmount,HYBRID_SPECIES} from "./genetics.js";
 import {mutationBonus,combatPower} from "./endgame.js";
-import {EncounterSetLoot} from "./EncounterSetLoot.jsx";
 import {growthBonuses,growthPercent,isPrimeActive,growthCost,MAX_GROWTH,PRIME_GROWTH,nextGrowthReward,effectiveGrowthStats} from './growth.js';
 import {talentBonuses,talentRegen,titanPowerBonus} from "./legacySystems.js";
 import {useCloudAccount} from "./cloudAccounts.js";
 import {synchronousDemoApi} from "./demo/demoGate.js";
 
 import {OutpostSidebar,OutpostHeader} from "./OutpostUI.jsx";
+const ControllerAccess=lazy(()=>import("./access.jsx"));
 import {bossDifficultyFor} from "./encounterMilestones.js";
 import "./expeditionTiers.css";
+import "./controllerAccess.css";
 import {loadDeviceSave,safeLocalStorage} from "./deviceSaveRecovery.js";
 
 const CommunityPage=lazy(()=>import("./CommunityPage.jsx"));
@@ -443,10 +443,10 @@ export default function App(){
     const api=await import("./primeFrontier.js");api.finishPrimeFrontierBattle({save,combat,progressed,encounters,setSave,setCombat,showMessage});return;
    }
 
-   if(won){
+   if(won||progressed.ended){
     const api=await import('./campaignBattleOutcome.js');
-    api.finishCampaignBattle({save,e,combat,progressed,packPower,gear:actionModules.current.equipment,engine:combatEngineModule,setSave,setCombat,showMessage,readCombat:()=>currentCombatRef.current});
-   }else{setCombat(progressed);}
+    api.finishCampaignBattle({save,e,combat,progressed,won,packPower,gear:actionModules.current.equipment,engine:combatEngineModule,setSave,setCombat,showMessage,readCombat:()=>currentCombatRef.current});
+   }else setCombat(progressed);
   },speed===4?240:speed===2?450:940);
   return()=>clearTimeout(timer);
  },[combat,paused,speed,packPower,save.autoAdvance,save.autoMode,save.guardianStop,save.tierStop,save.staminaStop,save.storageStop,save.healthStop,save.journeyStopStage,save.journeyPowerMargin,save.journeyRunLimit,save.journeyStoragePercent,save.facilities,save.stamina,save.stage,save.inventory,save.titans]);
@@ -455,8 +455,8 @@ export default function App(){
   const timer=setTimeout(async()=>{
    const next=combat.autoNext;
    if(await startBattle(next,combat))chooseStage(next);
-   else setCombat(previous=>previous===combat?{...previous,autoNext:null}:previous);
-  },1750);
+   else setCombat(previous=>previous===combat?{...previous,autoNext:null,blockChain:false}:previous);
+  },combat.blockChain?0:1750);
   return()=>clearTimeout(timer);
  },[combat]);
  // Capture time once; functional updates revalidate the latest save without side effects.
@@ -547,7 +547,8 @@ export default function App(){
   <OutpostSidebar tab={tab} save={save} now={tick} open={navigationOpen} onOpen={()=>setMenuOpen(true)} onClose={closeMenu} onNavigate={changeTab}/>
   <main className="main" id="outpost-content" tabIndex={-1} inert={navigationOpen}>
   <OutpostHeader tab={tab} save={save} now={tick} cloud={cloud} open={navigationOpen} onMenu={()=>setMenuOpen(v=>!v)} onNavigate={changeTab} onExport={exportSave}/>
-    {import.meta.env.VITE_PB_DEMO==="1"&&DemoMode&&<React.Suspense fallback={null}><DemoMode save={save} onBegin={()=>{chooseStage(Math.min(encounters.length,save.stage));changeTab("world");}}/></React.Suspense>}
+  <React.Suspense fallback={null}><ControllerAccess/></React.Suspense>
+  {import.meta.env.VITE_PB_DEMO==="1"&&DemoMode&&<React.Suspense fallback={null}><DemoMode save={save} onBegin={()=>{chooseStage(Math.min(encounters.length,save.stage));changeTab("world");}}/></React.Suspense>}
     {deviceSaveRecovery&&<React.Suspense fallback={<div className="device-save-recovery" role="alert">Protecting saved progress…</div>}><DeviceSaveRecoveryNotice recovery={deviceSaveRecovery} onDownload={exportUnreadableSave} onContinue={()=>setDeviceSaveRecovery(null)}/></React.Suspense>}
 
    <ActivityBoundary key={tab} label={tab==="events"?"Event controls":tab==="training"?"Training Grounds":tab==="roster"?"Sanctuary":tab==="equipment"?"Armoury":tab==="camp"?"Homestead":tab==="journal"?"Expedition Journal":tab==="contracts"?"Field Contracts":tab==="operations"?"Expedition Operations":tab} onHome={()=>changeTab("overview")} onExport={exportSave}>
@@ -582,7 +583,7 @@ export default function App(){
    {tab==="legacy"&&<LegacySavePage recoveryCopies={<React.Suspense fallback={<p role="status">Opening recovery copies…</p>}><DeviceRecoveryCopies showEmpty saveKey={SAVE_KEY} currentSave={save} cloud={cloud}/></React.Suspense>} save={save} items={items} daily={daily} readyDaily={readyDaily} claimReadyDaily={claimReadyDaily} claimMission={claimMission} downloadRecoveryCopy={downloadRecoveryCopy} exportSave={exportSave} fileRef={fileRef} importSave={importSave} onReset={()=>{if(confirm("Permanently reset progress on this browser?")){setSave(newSave());chooseStage(1);setCombat(null);}}}/>}
    </ActivityBoundary>
   </main>
-   {combat&&<React.Suspense fallback={<div role="status" className="toast">Preparing battle…</div>}><BattlePresentation combat={combat} encounter={combat.ladderEncounter||combat.ancientEncounter||combat.primeTrialEncounter||combat.primeFrontierEncounter||combat.dungeonEncounter||combat.operationEncounter||encounters[combat.index-1]} party={combat.ladderParty||combat.ancientParty||combat.dungeonParty||combat.operationParty||party} paused={paused} speed={speed} onSpeed={()=>setSpeed(v=>v===1?2:v===2?4:1)} onPause={()=>setPaused(v=>!v)} onClose={()=>combat.ended?setCombat(null):showMessage("Finish the fight first")} onContinue={()=>{if(combat.ancientRunId)changeTab("operations");if(combat.victory&&!combat.ladder&&!combat.primeTrialId&&!combat.primeFrontierId&&!combat.operationId&&!combat.dungeonRunId&&!combat.ancientRunId)chooseStage(Math.min(encounters.length,combat.index+1));setCombat(null);}} onStopAuto={()=>setCombat(x=>({...x,autoNext:null}))}/></React.Suspense>}
+   {combat&&<React.Suspense fallback={<div role="status" className="toast">Preparing battle…</div>}><BattlePresentation combat={combat} encounter={combat.ladderEncounter||combat.ancientEncounter||combat.primeTrialEncounter||combat.primeFrontierEncounter||combat.dungeonEncounter||combat.operationEncounter||encounters[combat.index-1]} party={combat.ladderParty||combat.ancientParty||combat.dungeonParty||combat.operationParty||party} paused={paused} speed={speed} onSpeed={()=>setSpeed(v=>v===1?2:v===2?4:1)} onPause={()=>setPaused(v=>!v)} onClose={()=>combat.ended&&!combat.blockChain?setCombat(null):showMessage("Finish the fight first")} onContinue={()=>{if(combat.ancientRunId)changeTab("operations");if(combat.victory&&!combat.ladder&&!combat.primeTrialId&&!combat.primeFrontierId&&!combat.operationId&&!combat.dungeonRunId&&!combat.ancientRunId)chooseStage(Math.min(encounters.length,combat.index+1));setCombat(null);}} onStopAuto={()=>setCombat(x=>({...x,autoNext:null}))}/></React.Suspense>}
   {cloud.open&&<React.Suspense fallback={<div role="status" className="toast">Opening account…</div>}><AccountPanel cloud={cloud} save={save} onExportDevice={exportSave} onOpenEventControls={()=>{cloud.setOpen(false);changeTab("events");}}/></React.Suspense>}
   {importNotice&&<div role={importNotice.ok?"status":"alert"} className={"save-import-notice "+(importNotice.ok?"success":"failure")}>
     <strong>{importNotice.ok?"SAVE IMPORT COMPLETE":"SAVE IMPORT NOT COMPLETED"}</strong>

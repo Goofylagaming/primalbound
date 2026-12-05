@@ -8,10 +8,12 @@ import {importSnapshotIntoNewSqlite,readPostgresSnapshot} from "../sqlite-migrat
 import {openSqlitePool} from "../sqlite-pg-compat.mjs";
 
 const stamp="2026-10-20T00:00:00.000Z";
+// Auth keeps a session only while expires_at is still after the database clock.
+const activeSessionExpiry=()=>new Date(Date.now()+14*86400000).toISOString();
 function fixture(){
  const uid="00000000-0000-4000-8000-000000000099";
  return {users:[{id:uid,username:"RexPlayer",username_lower:"rexplayer",password_hash:"scrypt$SAMPLE",failed_attempts:0,locked_until:null,created_at:stamp}],
-  sessions:[{token_hash:"f".repeat(64),user_id:uid,expires_at:"2026-12-01T00:00:00.000Z",created_at:stamp}],
+  sessions:[{token_hash:"f".repeat(64),user_id:uid,expires_at:activeSessionExpiry(),created_at:stamp}],
   saves:[{user_id:uid,revision:3,save_data:{version:7,stage:355,bones:78000,dinos:[{id:"rex",level:75}]},updated_at:stamp}],
   history:[{user_id:uid,revision:1,save_data:{version:7,stage:170,bones:20000},saved_at:stamp},
            {user_id:uid,revision:2,save_data:{version:7,stage:299,bones:42000},saved_at:stamp}]};

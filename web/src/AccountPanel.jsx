@@ -16,8 +16,13 @@ export default function AccountPanel({cloud,save,onExportDevice,onOpenEventContr
  const [busy,setBusy]=useState(false);
  const [reveal,setReveal]=useState(false);
  const [backupNotice,setBackupNotice]=useState("");
- const [workspace,setWorkspace]=useState('connection'),[selectedCopy,setSelectedCopy]=useState(null),dialog=useRef(null),actionLock=useRef(false);
+ const [workspace,setWorkspace]=useState('connection'),[selectedCopy,setSelectedCopy]=useState(null),[PlayerCounts,setPlayerCounts]=useState(null),dialog=useRef(null),actionLock=useRef(false);
  useEffect(()=>{setWorkspace('connection');},[cloud.user?.id,cloud.connected]);
+ useEffect(()=>{
+  let current=true;
+  import("./PlayerCountsEntry.jsx").then(mod=>{if(current)setPlayerCounts(()=>mod.default);}).catch(()=>{});
+  return()=>{current=false;};
+ },[]);
  useEffect(()=>{
   if(cloud.availability!=='available'||!cloud.open)return;
   const previous=document.activeElement,overflow=document.body.style.overflow;document.body.style.overflow='hidden';
@@ -140,7 +145,7 @@ export default function AccountPanel({cloud,save,onExportDevice,onOpenEventContr
     {historySection()}
     {cloud.sync==="error"&&<p className="account-footnote"><AlertTriangle size={15}/> Cloud saving was interrupted. Your browser copy is retained; download the last saved cloud copy here or export your device save from Legacy.</p>}
    </div>}
-   {cloud.user&&<footer className="aw-footer"><EventAdminEntry accountId={cloud.user.id} onOpen={onOpenEventControls} disabled={busy}/><button disabled={busy} onClick={()=>action(cloud.logout)}><LogOut size={16}/> SIGN OUT</button></footer>}
+   {cloud.user&&<footer className="aw-footer">{PlayerCounts&&<PlayerCounts accountId={cloud.user.id} disabled={busy}/>}<EventAdminEntry accountId={cloud.user.id} onOpen={onOpenEventControls} disabled={busy}/><button disabled={busy} onClick={()=>action(cloud.logout)}><LogOut size={16}/> SIGN OUT</button></footer>}
   </section>
  </div>;
 }

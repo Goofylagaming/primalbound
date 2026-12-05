@@ -26,6 +26,7 @@ func _build_zone() -> void:
 	for plot in [[Vector3(-60.5, 0.013, 10), Vector3(47, 0.025, 26)], [Vector3(-75.5, 0.013, 20), Vector3(17, 0.025, 46)]]:
 		var courtyard := scenery.box(scenery, plot[0], plot[1], Color("8b8764"))
 		courtyard.add_to_group("mosswatch_service_courtyard")
+	MosswatchDressing.add(self)
 
 func mini_rex_encounter(stage: int) -> bool:
 	var info := ExpeditionCatalog.encounter(stage)
@@ -69,12 +70,61 @@ func _make_enemy() -> FrontierEnemy:
 func _ready() -> void:
 	super._ready()
 	name = "PrimalboundWorldM36"
+	_adopt_ironhorn()
 	if is_instance_valid(hud):
 		for label in hud.root_control.find_children("*", "Label", true, false):
 			if label.text.begins_with("PRIMALBOUND / M36"):
 				label.text = "PRIMALBOUND / M" + str(ProjectSettings.get_setting("application/config/version", "0.36.7")).trim_prefix("0.").trim_suffix(".0")
 		if hud.has_method("set_status"):
 			hud.call("set_status", "Ready to explore. Open the Journal for routes and services.")
+
+func _adopt_ironhorn() -> void:
+	if not is_instance_valid(player):
+		return
+	var previous := player._visual_root
+	var visual := IronhornVisual.new()
+	visual.name = "IronhornVisual"
+	player.add_child(visual)
+	visual.configure("ironhorn")
+	player._visual_root = visual
+	player._spear_visual = visual.weapon
+	if player.has_method("sync_equipment"):
+		player.sync_equipment()
+	if is_instance_valid(previous):
+		previous.queue_free()
+	var collision := player.get_node_or_null("ExplorerCollision") as CollisionShape3D
+	if collision != null:
+		var shape := CapsuleShape3D.new()
+		shape.radius = 0.48
+		shape.height = 2.25
+		collision.shape = shape
+		collision.position.y = 1.125
+	if is_instance_valid(player._agent):
+		player._agent.radius = 0.48
+		player._agent.height = 2.2
+	player.interaction_range = 2.85
+	if is_instance_valid(camera_controller):
+		camera_controller.focus_height = 1.62
+		camera_controller.max_zoom = 24.0
+		camera_controller.set_zoom(22.0)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventKey):
+		return
+	var key := event as InputEventKey
+	if not key.pressed or key.echo or key.keycode != KEY_Z or key.ctrl_pressed or key.alt_pressed or key.meta_pressed:
+		return
+	var focus := get_viewport().gui_get_focus_owner()
+	if focus is LineEdit or focus is TextEdit:
+		return
+	if not is_instance_valid(player) or not (player._visual_root is IronhornVisual):
+		return
+	var visual := player._visual_root as IronhornVisual
+	visual.toggle_weapon()
+	player.emit_status("Ironhorn weapon: %s. Press Z to switch." % visual.weapon_label())
+	get_viewport().set_input_as_handled()
+
 
 func _make_mission_save() -> MissionLodgeSave:
 	return M36Save.new()

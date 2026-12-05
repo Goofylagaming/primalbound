@@ -93,3 +93,38 @@ Licence: https://creativecommons.org/licenses/by/4.0/
 Asset receipt JSON and immutable upstream blob IDs are retained in the
 private Windows verification artifact. See docs/PB_C01_ASSET_REGISTER.md
 and docs/PB_C02_CREATURES.md.
+
+## Mosswatch Ironhorn slice
+
+### Ironhorn player
+Author: the Primalbound project owner. Made in Meshy and rigged with a Mixamo-style skeleton (idle, walk, run, jump).
+The source file supplied for this slice was `ironhorn_animated_1k.glb` (10,000 triangles, textured).
+Adaptation for the game: Blender Collapse decimate with symmetry, vertex weights kept, flat palette (brown scales, cream belly, bone horns, rust frill, dark loincloth, dark claws), flat shading, scaled to 2.25 m. The gameplay mesh is about 3,200 triangles.
+This is the owner's own character, not a store download. No extra Meshy generation was run for this slice.
+
+### Axe
+"Viking weapons" model `viking_10` / `axe_t1.glb` by Alex_Warcraft3_Project. Licence: CC0.
+Supplied with this project from the Meshy community pack. 236 triangles. The haft is scaled to about 0.95 m and the texture was flattened to a few metal and wood colours.
+`sword_t1.glb` from the same pack is included as a backup file and is not equipped.
+
+### Double-bladed staff
+Original low-poly mesh made for Primalbound (wrapped haft, a straight blade on each end, metal collars). About 316 triangles and 2.3 m long. Not a third-party model.
+
+### Ironhorn combat poses
+Original upper-body animation clips in `assets/ironhorn/animations/ironhorn_combat.tres`.
+They were keyed for this project on Ironhorn's existing skeleton. No new download and no Mixamo session.
+Axe hold, axe swing (wind-up, chop, recovery, about 0.62 seconds, impact at 0.32 seconds), staff hold, and staff sweep (about 0.66 seconds).
+The legs keep using the character's idle, walk and run clips. These poses only move the arms, hands and a little of the spine.
+
+### Camp props
+Chest, bedroll and camp stool from "Rustic Expedition Gear" by razorpro055 on Meshy. Licence: CC0.
+https://www.meshy.ai/posts/01a15f22-b05d-76d1-934e-35408bb45faa
+They were flattened to a small wood, cloth and metal palette. The chest and bedroll were also decimated to about 500 triangles each. The stool is 264 triangles.
+
+### Quaternius Ultimate Nature Pack
+Creator: Quaternius. Licence: CC0 1.0.
+https://quaternius.com/packs/ultimatenature.html
+https://quaternius.itch.io/ultimate-nature-pack
+Original notice: `assets/nature/License.txt`.
+Only these models are imported: CommonTree_1, CommonTree_2, PineTree_1, Rock_1, Rock_Moss_1, Grass, Grass_Short.
+They are placed as a seeded ring around Mosswatch. The rest of the pack was not imported.

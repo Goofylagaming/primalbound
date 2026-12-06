@@ -1,0 +1,263 @@
+/* Stone & Wild Armoury. Imported with the lazy Equipment page, never the entry. */
+.stone-wild-equipment {
+  --sw-gear-paper: var(--stone-paper, #d8c9a7);
+  --sw-gear-amber: var(--stone-amber, #dbb66e);
+  --sw-gear-line: var(--stone-line, #4b5547);
+  color: var(--stone-text, #eee8d8);
+  min-width: 0;
+}
+.stone-wild-equipment :is(h1, h2, h3, h4) { font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
+.stone-wild-equipment :is(p, small, label) { line-height: 1.6; }
+.stone-wild-equipment :is(button, input, select) { border-radius: 2px; }
+.stone-wild-equipment :is(button, a, input, select) { touch-action: manipulation; }
+.stone-wild-equipment button { white-space: normal; }
+.stone-wild-equipment button:disabled { cursor: default; }
+.stone-wild-equipment :is(input, select) { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.stone-wild-equipment .sw-armoury-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(230px, .35fr);
+  gap: 28px;
+  align-items: center;
+  padding: 28px;
+  border-top: 3px solid #8c8057;
+  margin-bottom: 16px;
+  background: radial-gradient(ellipse at 80% 0%, #695c353b, transparent 65%), linear-gradient(120deg, #2f382b, #1a241d);
+}
+.stone-wild-equipment .sw-armoury-hero .page-title { margin: 0; min-width: 0; }
+.stone-wild-equipment .sw-armoury-hero .page-title > span { display: flex; align-items: center; gap: 8px; color: var(--sw-gear-amber); font-size: 11px; letter-spacing: .12em; }
+.stone-wild-equipment .sw-armoury-hero h1 { margin: 14px 0 12px; font-size: clamp(27px, 2.5vw, 38px); letter-spacing: .01em; line-height: 1.15; }
+.stone-wild-equipment .sw-armoury-hero p { max-width: 650px; margin: 0; font-size: 14px; color: #c4c9b7; }
+.sw-armoury-wallet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 20px; background: #18211be8; border: 1px solid #74694a; }
+.sw-armoury-wallet > div { min-width: 0; }
+.sw-armoury-wallet dt { display: flex; gap: 6px; align-items: center; color: #bfc4ae; font-size: 12px; }
+.sw-armoury-wallet dt svg { color: var(--sw-gear-amber); flex-shrink: 0; }
+.sw-armoury-wallet dd { margin: 10px 0 0; color: #f0dbad; font: 24px/1.25 Georgia, serif; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.stone-wild-equipment .gear-quick-guide { border-radius: 2px; border-color: var(--sw-gear-line); background: #1b251d; }
+.stone-wild-equipment .gear-quick-guide > summary { min-height: 48px; box-sizing: border-box; font-size: 13px; color: var(--sw-gear-paper); }
+.stone-wild-equipment .gear-quick-guide > summary small { font-size: 11px; }
+.stone-wild-equipment .gear-quick-guide-step { border-radius: 1px; background: #263025; border-color: #4a5742; }
+.stone-wild-equipment .gear-quick-guide-step strong { font-size: 13px; color: #e5dbbf; }
+.stone-wild-equipment .gear-quick-guide-step p { font-size: 12px; color: #b6bdaa; }
+.stone-wild-equipment .gear-quick-guide-actions button { min-height: 42px; font-size: 11px; border-radius: 2px; }
+.stone-wild-equipment .sw-armoury-summary { gap: 10px; margin: 0 0 20px; }
+.stone-wild-equipment .sw-armoury-summary > div { display: grid; grid-template-columns: 25px minmax(0, 1fr); align-items: center; gap: 5px 12px; padding: 15px 18px; background: #222d23; border: 1px solid var(--sw-gear-line); border-radius: 2px; }
+.stone-wild-equipment .sw-armoury-summary svg { grid-row: 1 / 3; color: #bca46b; }
+.stone-wild-equipment .sw-armoury-summary strong { font: 25px/1.2 Georgia, serif; color: #ede0bd; overflow-wrap: anywhere; }
+.stone-wild-equipment .sw-armoury-summary small { grid-column: 2; font-size: 10px; color: #b3bca8; letter-spacing: .07em; }
+.stone-wild-equipment .cw-armoury-modes { gap: 6px; padding: 7px; border: 1px solid var(--sw-gear-line); background: #172019; margin-bottom: 0; }
+.stone-wild-equipment .cw-armoury-modes button { min-height: 48px; justify-content: center; background: #222c23; border: 1px solid transparent; border-bottom: 2px solid transparent; font-size: 12px; color: #bfc4b1; }
+.stone-wild-equipment .cw-armoury-modes button[aria-pressed="true"] { background: #3b422e; border-color: #746e48; border-bottom-color: var(--sw-gear-amber); color: #f0d596; }
+.sw-armoury-workspace-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 24px 2px 20px; }
+.sw-armoury-workspace-heading > div { min-width: 0; max-width: 700px; }
+.sw-armoury-eyebrow { display: block; font-size: 10px; color: var(--sw-gear-amber); letter-spacing: .13em; }
+.stone-wild-equipment .sw-armoury-workspace-heading h2 { font-size: 26px; margin: 7px 0 6px; color: #e9dfc5; }
+.sw-armoury-workspace-heading p { margin: 0; font-size: 13px; color: #b9c0ad; }
+.sw-armoury-jumps { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: flex-end; min-width: 220px; }
+.sw-armoury-jumps a { display: inline-flex; align-items: center; min-height: 40px; font-size: 12px; color: #dbc795; text-underline-offset: 4px; }
+.equipment-page.stone-wild-equipment .cw-equipment-layout { grid-template-columns: minmax(0, 1fr) minmax(0, .95fr); align-items: start; gap: 18px; }
+.stone-wild-equipment .cw-equipment-layout .gear-loadout { grid-row: 1 / 3; grid-column: 1; }
+.stone-wild-equipment .cw-equipment-layout .gear-bag { grid-row: 1; grid-column: 2; }
+.stone-wild-equipment .cw-equipment-layout .cw-item-detail { grid-row: 2; grid-column: 2; }
+.stone-wild-equipment :is(.gear-loadout, .gear-bag, .cw-item-detail) { padding: 20px; scroll-margin-top: calc(var(--op-header-clearance, 150px) + 12px); }
+.stone-wild-equipment .gear-auto-head { align-items: flex-start; flex-wrap: wrap; gap: 8px; }
+.stone-wild-equipment :is(.gear-auto-head h2, .gear-bag-head h2) { display: inline-block; margin: 0 0 8px; padding: 6px 11px; font: 700 13px/1.5 Georgia, serif; background: var(--sw-gear-paper); color: #2c3024; letter-spacing: .04em; }
+.stone-wild-equipment .gear-auto-head > span { color: #afbba1; font-size: 9px; margin-top: 6px; }
+.stone-wild-equipment .gear-pack-toolbar { padding: 14px; background: #1b261d; border: 1px solid var(--sw-gear-line); border-radius: 1px; }
+.stone-wild-equipment .gear-pack-toolbar > div > small { color: var(--sw-gear-amber); font-size: 9px; font-weight: 400; }
+.stone-wild-equipment .gear-pack-toolbar > div > strong { font: 21px/1.3 Georgia, serif; color: #e6ddc3; }
+.stone-wild-equipment .gear-pack-toolbar p { font-size: 12px; color: #b5bdab; }
+.stone-wild-equipment .gear-pack-toolbar label { font-size: 12px; color: #c2c7b2; letter-spacing: 0; }
+.stone-wild-equipment .gear-pack-toolbar select { font-size: 14px; min-height: 44px; background: #293126; border-color: #667050; }
+.sw-gear-dossier { display: grid; grid-template-columns: minmax(100px, .68fr) minmax(0, 1fr); margin: 16px 0 18px; background: #18231c; border: 1px solid #71724e; }
+/* Let the image shrink within its frame instead of enlarging an implicit grid row. */
+.stone-wild-equipment .sw-gear-dossier > .gear-dino-portrait { grid-row: 1 / 3; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-height: 210px; width: 100%; height: 100%; border-radius: 0; background: radial-gradient(ellipse at 45% 65%, #516044, #223020 65%, #16221a); border-right: 1px solid #515b40; }
+.stone-wild-equipment .sw-gear-dossier > .gear-dino-portrait > img { width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; max-height: 100%; padding: 10px; box-sizing: border-box; }
+.stone-wild-equipment .sw-gear-dossier .gear-selected-strip { display: block; margin: 0; padding: 17px 16px 12px; border: 0; background: transparent; min-width: 0; }
+.stone-wild-equipment .sw-gear-dossier .gear-selected-strip > span { display: block; font-size: 9px; font-weight: 400; letter-spacing: .06em; color: var(--sw-gear-amber); }
+.stone-wild-equipment .sw-gear-dossier .gear-selected-strip > strong { display: block; font: 26px/1.1 Georgia, serif; margin: 9px 0; color: #f0e1bc; overflow-wrap: anywhere; }
+.stone-wild-equipment .sw-gear-dossier .gear-selected-strip > small { display: block; font-size: 12px; color: #c3c7b3; }
+.stone-wild-equipment .sw-gear-dossier .gear-selected-strip > .sw-gear-record { color: #aab59e; font-size: 10px; margin-top: 7px; overflow-wrap: anywhere; }
+.sw-gear-contribution { padding: 0 16px 16px; min-width: 0; }
+.sw-gear-contribution p { font-size: 11px; color: #b6c1aa; margin: 0 0 9px; }
+.sw-gear-contribution > div { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.sw-gear-contribution span { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #b8c3aa; }
+.sw-gear-contribution svg { color: #99c7b1; flex-shrink: 0; }
+.sw-gear-contribution b { font: 22px/1.1 Georgia, serif; color: #e5e2c4; overflow-wrap: anywhere; }
+.sw-armoury-section-caption { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 16px 0 10px; }
+.sw-armoury-section-caption > span { font-size: 10px; letter-spacing: .1em; color: #d6c394; }
+.sw-armoury-section-caption small { font-size: 11px; color: #b2bca7; text-align: right; overflow-wrap: anywhere; }
+.stone-wild-equipment .gear-pack-cards { gap: 9px; }
+.stone-wild-equipment :is(.gear-pack-card, .gear-pack-empty) { border-radius: 1px; border-color: #566148; background: #202b20; }
+.stone-wild-equipment .gear-pack-card.selected { border-color: var(--sw-gear-amber); box-shadow: inset 0 0 0 1px #b29760; background: #3b412b; }
+.stone-wild-equipment .gear-pack-photo { height: 130px; background: #1b271b; }
+.stone-wild-equipment .gear-pack-photo .gear-dino-portrait { border-radius: 0; background: radial-gradient(ellipse at 50% 70%, #4c593d, #1b281e 80%); }
+.stone-wild-equipment .gear-pack-photo > span { font-size: 9px; border-radius: 1px; background: #1a241be6; color: #d9d9b7; border-color: #65704a; }
+.stone-wild-equipment .gear-pack-card-name { padding: 11px 9px 5px; }
+.stone-wild-equipment .gear-pack-card-name strong { font: 17px/1.3 Georgia, serif; color: #e9dfc0; white-space: normal; overflow-wrap: anywhere; }
+.stone-wild-equipment .gear-pack-card-name small { font-size: 10px; color: #b5c0aa; white-space: normal; }
+.stone-wild-equipment .gear-pack-slots span { min-height: 30px; border-radius: 1px; background: #172319; border-color: #46563d; }
+.stone-wild-equipment .gear-pack-slots span.filled { background: #343e29; border-color: #7a8053; }
+.stone-wild-equipment .gear-pack-empty { min-height: 220px; }
+.stone-wild-equipment .gear-reserve-picker { border-radius: 1px; background: #1b251d; border-color: #4e5b45; }
+.stone-wild-equipment .gear-reserve-head { flex-direction: column; align-items: stretch; padding: 13px; border-color: #46523e; }
+.stone-wild-equipment .gear-reserve-head > div > small { color: #cbb783; font-size: 9px; }
+.stone-wild-equipment .gear-reserve-head strong { font-size: 12px; color: #c8cbb4; }
+.stone-wild-equipment .gear-reserve-head input { width: 100%; min-height: 44px; font-size: 13px; background: #263124; color: #e2e2cc; border-color: #667252; }
+.stone-wild-equipment .gear-reserve-list { max-height: 232px; padding: 6px; }
+.stone-wild-equipment .gear-reserve-list > button { grid-template-columns: minmax(0, 1fr) 44px 42px; min-height: 62px; padding: 10px; border-radius: 1px; gap: 4px 9px; }
+.stone-wild-equipment .gear-reserve-list > button.selected { background: #34412c; border-color: #a39760; }
+.stone-wild-equipment .gear-reserve-list strong { font-size: 13px; color: #e0dcc3; white-space: normal; overflow-wrap: anywhere; }
+.stone-wild-equipment .gear-reserve-list small { font-size: 10px; color: #b4bda8; }
+.stone-wild-equipment .gear-reserve-list b, .stone-wild-equipment .gear-reserve-list em { font-size: 11px; }
+.stone-wild-equipment .gear-reserve-list i { grid-column: 1 / -1; text-align: left; font-size: 10px; color: #c5bb95; }
+.stone-wild-equipment .gear-auto-actions { gap: 9px; }
+.stone-wild-equipment .gear-auto-actions button { min-height: 46px; background: linear-gradient(#5e7140, #42582f); border: 1px solid #8b9058; border-bottom: 3px solid #24321b; border-radius: 2px; color: #f0e6c6; font-size: 11px; font-weight: 600; padding: 10px; }
+.stone-wild-equipment .gear-auto-actions button:nth-child(2) { background: #29372a; color: #dce3c7; border-color: #6f8060; border-bottom-color: #17251c; }
+.stone-wild-equipment .gear-auto-note { font-size: 12px; color: #b4bfaa; line-height: 1.65; }
+.stone-wild-equipment .gear-equipped-slot { padding: 12px; border-color: #58634b; background: #1b281e; border-radius: 1px; gap: 10px; }
+.stone-wild-equipment .gear-equipped-slot .slot-symbol { width: 44px; height: 44px; background: #35402b; border-radius: 2px; border-color: #69774c; }
+.stone-wild-equipment .gear-equipped-slot small { color: #c7b889; font-size: 10px; }
+.stone-wild-equipment .gear-equipped-slot strong { color: #e7e0c5; font-size: 13px; overflow-wrap: anywhere; }
+.stone-wild-equipment .gear-equipped-slot em { font-size: 11px; color: #c0cbae; }
+.stone-wild-equipment .gear-equipped-slot button { min-height: 40px; padding: 8px 10px; font-size: 10px; background: #2a3827; border-color: #697651; color: #dce2c3; }
+.stone-wild-equipment .gear-bag-head p { font-size: 12px; color: #bac4ae; }
+.stone-wild-equipment .gear-sort { margin-top: 14px; }
+.stone-wild-equipment .gear-sort label { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12px; }
+.stone-wild-equipment .gear-sort select { min-height: 44px; min-width: 130px; font-size: 13px; background: #293224; border-color: #68724f; }
+.stone-wild-equipment .gear-filters { gap: 6px; }
+.stone-wild-equipment .gear-filters button { min-height: 42px; font-size: 12px; background: #222d21; border-color: #596746; }
+.stone-wild-equipment .gear-filters button.active { color: #f1dab0; background: #43472e; border-color: #ad9660; font-weight: 400; }
+.stone-wild-equipment .es-filter label { font-size: 12px; color: #c3cbb4; }
+.stone-wild-equipment .es-filter :is(input, select) { min-height: 44px; background: #1c271d; border-color: #65704e; font-size: 13px; color: #e0e4cf; }
+.stone-wild-equipment .cw-item-browser { margin: 17px 0; gap: 8px; max-height: 420px; padding: 2px; scrollbar-color: #667052 #19221a; }
+.stone-wild-equipment .cw-item-browser button { border: 1px solid #4e5e42; border-left: 3px solid var(--gear-rarity, #afbd9e); border-radius: 1px; background: #1e2a20; padding: 12px; min-height: 73px; }
+.stone-wild-equipment .cw-item-browser button[aria-pressed="true"] { background: #3b432c; border-color: #bba268; }
+.stone-wild-equipment .cw-item-browser strong { font: 17px/1.25 Georgia, serif; color: #e8e0c4; }
+.stone-wild-equipment .cw-item-browser small { font-size: 11px; color: #b7c1ab; }
+.stone-wild-equipment .cw-item-symbol { display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 46px; background: #34402b; border: 1px solid #596547; font-size: 24px; }
+.stone-wild-equipment .cw-pages { gap: 8px; }
+.stone-wild-equipment .cw-pages button { min-height: 42px; background: #2b3827; border-color: #6b7852; color: #e2dec0; font-size: 12px; }
+.stone-wild-equipment .cw-pages span { color: #bac5ad; font-size: 11px; }
+.stone-wild-equipment .gear-bag > a { min-height: 36px; line-height: 36px; color: #d4bf88; }
+.sw-gear-detail-heading { padding-bottom: 16px; }
+.stone-wild-equipment .sw-gear-detail-heading h2 { margin: 7px 0; font-size: 27px; color: #eee1c2; }
+.sw-gear-detail-heading p { margin: 0; color: #b7c1ab; font-size: 12px; }
+.stone-wild-equipment .gear-card { padding: 17px; border-radius: 1px; background: #1d2a20; }
+.stone-wild-equipment .gear-card-top { align-items: center; padding-top: 7px; gap: 14px; }
+.stone-wild-equipment .gear-card-top .gear-item-icon { width: 62px; height: 68px; border-radius: 1px; background: #39432d; border-color: #747b50; font-size: 32px; }
+.stone-wild-equipment .gear-card-top h3 { margin: 7px 0; font-size: 25px; line-height: 1.2; color: #f0dfba; overflow-wrap: anywhere; }
+.stone-wild-equipment .gear-card-top small { font-size: 11px; }
+.stone-wild-equipment .gear-card > p { font-size: 13px; color: #bec6b1; min-height: 0; }
+.stone-wild-equipment .gear-lock { min-height: 42px; background: #273725; color: #dce1c6; border-color: #65744d; }
+.stone-wild-equipment .gear-lock.is-locked { color: #e6cf97; border-color: #9e8b58; background: #3e3f28; }
+.stone-wild-equipment .gear-stat-badges { gap: 10px; padding: 15px 0; border-color: #4d5b43; }
+.stone-wild-equipment .gear-stat-badges span { font-size: 13px; border-radius: 1px; padding: 9px 12px; color: #dfdfbd; background: #31412c; }
+.stone-wild-equipment .gear-owner { color: #b7d3b1; font-size: 12px; }
+.stone-wild-equipment .gear-actions { gap: 8px; }
+.stone-wild-equipment .gear-actions button { min-height: 46px; font-size: 12px; background: #4c6436; border-color: #8b955b; color: #ede6c7; }
+.stone-wild-equipment .gear-actions button:disabled { color: #a4b199; background: #29382a; border-color: #536047; }
+.stone-wild-equipment .gear-footer small { font-size: 12px; color: #c6bc98; }
+.stone-wild-equipment .gear-single-breakdown { padding-top: 16px; margin-top: 15px; border-top: 1px solid #505a42; }
+.stone-wild-equipment .gear-single-breakdown > small { display: block; font-size: 12px; color: #b9c2ac; margin-bottom: 10px; }
+.stone-wild-equipment .gear-single-breakdown-warning { display: block; color: #ecd0a1; font-size: 13px; margin-bottom: 9px; }
+.stone-wild-equipment .gear-single-breakdown-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.equipment-page.stone-wild-equipment .gear-single-breakdown button { min-height: 44px; font-size: 12px; border-radius: 2px; }
+.stone-wild-equipment .es-loadout { background: #1c291f; border-radius: 1px; border-color: #526246; }
+.stone-wild-equipment .es-loadout h3 { font-family: Georgia, serif !important; font-size: 14px !important; color: #ded0a6; }
+.stone-wild-equipment .es-loadout :is(p, small), .stone-wild-equipment .es-equipped p { font-size: 12px !important; }
+.stone-wild-equipment .es-comparison { background: #16251b; border-color: #5f714e; border-radius: 1px; padding: 13px; }
+.stone-wild-equipment .es-comparison > small { color: #c3c49e; font-size: 10px; }
+.stone-wild-equipment .es-comparison > div { flex-wrap: wrap; font-size: 15px; }
+.stone-wild-equipment .es-comparison p { font-size: 12px !important; }
+.stone-wild-equipment .es-item-tag { color: #c3d2a2; font-size: 12px; }
+.stone-wild-equipment .es-replace-confirm { border-radius: 1px; border-color: #b69a60; }
+.stone-wild-equipment .es-replace-confirm p { font-size: 13px !important; }
+.stone-wild-equipment .es-replace-confirm button { min-height: 44px; font-size: 12px; }
+.stone-wild-equipment .muted-note { font-size: 12px; line-height: 1.65; color: #b1bda6; }
+/* Retained workshops share the same materials, parchment and readable controls. */
+.stone-wild-equipment :is(.gf-panel, .eb-panel, .es-set-card, .gear-breakdown) { background: #202d22; border-color: #5c694b; border-radius: 2px; }
+.stone-wild-equipment :is(.gf-heading h2, .eb-panel h2, .es-guide-heading h2) { color: #e9dec0; font-family: Georgia, serif; }
+.stone-wild-equipment .es-set-header h3 { font-family: Georgia, serif !important; }
+.stone-wild-equipment :is(.gf-review, .eb-review, .gf-controls, .es-guide-note, .es-emblem, .es-owned-slots > span) { border-radius: 2px; }
+.stone-wild-equipment :is(.gf-eyebrow, .es-guide-heading > div > span) { color: #cfb479; }
+.stone-wild-equipment :is(.gf-panel button, .eb-panel button) { background: #34472e; border-color: #7b8659; border-radius: 2px; color: #e8e2c3; }
+.stone-wild-equipment :is(.gf-panel .gf-primary, .gf-panel button[aria-pressed="true"], .es-find) { background: #5b7240; color: #f0e9ca; border-color: #99a16a; border-radius: 2px; }
+.stone-wild-equipment :is(.gf-panel input:not([type=checkbox]), .gf-panel select, .eb-panel input, .eb-panel select, .cw-build-workspace > label select) { background-color: #263324; border-color: #687650; border-radius: 2px; color: #e5e6cf; }
+.stone-wild-equipment .cw-build-workspace { padding: 22px; }
+.stone-wild-equipment .es-guide-heading p, .stone-wild-equipment .es-guide-note p, .stone-wild-equipment .es-guide-foot { font-size: 13px; }
+.stone-wild-equipment .es-set-card summary { font-size: 13px; min-height: 36px; }
+.stone-wild-equipment .es-set-card details p { font-size: 13px; color: #c5cdb7; }
+.stone-wild-equipment .es-set-card details button { min-height: 42px; white-space: normal; }
+.stone-wild-equipment .es-guide-controls label { font-size: 12px; }
+.stone-wild-equipment .es-guide-controls select { min-height: 44px; font-size: 14px; background: #203023; border-color: #65754c; }
+@media (min-width: 1720px) {
+  .equipment-page.stone-wild-equipment .cw-equipment-layout { grid-template-columns: minmax(0, 1.2fr) minmax(0, .9fr) minmax(0, 1fr); }
+  .stone-wild-equipment .cw-equipment-layout .gear-loadout { grid-row: 1; }
+  .stone-wild-equipment .cw-equipment-layout .cw-item-detail { grid-row: 1; grid-column: 3; }
+}
+@media (max-width: 1100px) {
+  .stone-wild-equipment .sw-armoury-hero { padding: 22px; gap: 20px; }
+  .sw-armoury-workspace-heading { align-items: flex-start; flex-direction: column; gap: 10px; }
+  .sw-armoury-jumps { justify-content: flex-start; min-width: 0; }
+  .stone-wild-equipment .sw-gear-dossier > .gear-dino-portrait { min-height: 195px; }
+  .stone-wild-equipment .sw-gear-dossier .gear-selected-strip { padding: 14px 12px 10px; }
+  .stone-wild-equipment .sw-gear-dossier .gear-selected-strip > strong { font-size: 24px; }
+  .sw-gear-contribution { padding: 0 12px 14px; }
+  .stone-wild-equipment :is(.gear-loadout, .gear-bag, .cw-item-detail) { padding: 16px; }
+}
+@media (max-width: 900px) {
+  .equipment-page.stone-wild-equipment .cw-equipment-layout { grid-template-columns: minmax(0, 1fr); }
+  .stone-wild-equipment .cw-equipment-layout :is(.gear-loadout, .gear-bag, .cw-item-detail) { grid-row: auto; grid-column: 1; }
+  .stone-wild-equipment .sw-armoury-hero { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .sw-armoury-wallet { max-width: 430px; padding: 14px 17px; }
+  .stone-wild-equipment .sw-armoury-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stone-wild-equipment .cw-armoury-modes button { flex: 1 1 28%; }
+  .stone-wild-equipment .sw-gear-dossier > .gear-dino-portrait { min-height: 210px; }
+}
+@media (max-width: 540px) {
+  .stone-wild-equipment .sw-armoury-hero { padding: 19px 16px; }
+  .stone-wild-equipment .sw-armoury-hero h1 { font-size: 27px; }
+  .stone-wild-equipment .sw-armoury-hero p { font-size: 13px; }
+  .stone-wild-equipment .sw-armoury-hero .page-title > span { font-size: 9px; letter-spacing: .09em; }
+  .sw-armoury-wallet { gap: 10px; padding: 14px; }
+  .sw-armoury-wallet dd { font-size: 23px; }
+  .stone-wild-equipment .sw-armoury-summary > div { grid-template-columns: 18px minmax(0, 1fr); padding: 12px; gap: 5px 8px; }
+  .stone-wild-equipment .sw-armoury-summary svg { width: 18px; height: 18px; }
+  .stone-wild-equipment .sw-armoury-summary strong { font-size: 23px; }
+  .stone-wild-equipment .sw-armoury-summary small { font-size: 9px; letter-spacing: .02em; }
+  .stone-wild-equipment .cw-armoury-modes { padding: 5px; gap: 5px; }
+  .stone-wild-equipment .cw-armoury-modes button { flex-basis: 42%; padding: 10px 7px; font-size: 12px; }
+  .stone-wild-equipment .sw-armoury-workspace-heading h2 { font-size: 25px; }
+  .sw-armoury-jumps { gap: 3px 15px; }
+  .sw-armoury-jumps a { font-size: 12px; min-height: 42px; }
+  .stone-wild-equipment :is(.gear-loadout, .gear-bag, .cw-item-detail) { padding: 14px; }
+  .sw-gear-dossier { grid-template-columns: minmax(0, 1fr); }
+  .stone-wild-equipment .sw-gear-dossier > .gear-dino-portrait { grid-row: auto; height: 180px; min-height: 0; border-right: 0; border-bottom: 1px solid #515b40; }
+  .stone-wild-equipment .sw-gear-dossier .gear-selected-strip { padding: 15px 16px 10px; }
+  .stone-wild-equipment .sw-gear-dossier .gear-selected-strip > strong { font-size: 28px; }
+  .sw-gear-contribution { padding: 0 16px 16px; }
+  .sw-armoury-section-caption { flex-direction: column; gap: 3px; }
+  .sw-armoury-section-caption small { text-align: left; }
+  .stone-wild-equipment .gear-pack-photo { height: 105px; }
+  .stone-wild-equipment .gear-pack-photo > span { left: 4px; bottom: 4px; padding: 3px; font-size: 8px; }
+  .stone-wild-equipment .gear-pack-card-name { padding: 9px 6px 4px; }
+  .stone-wild-equipment .gear-pack-card-name strong { font-size: 15px; }
+  .stone-wild-equipment .gear-pack-card-name small { font-size: 9px; }
+  .stone-wild-equipment .gear-pack-slots { gap: 3px; padding: 6px 5px 8px; }
+  .stone-wild-equipment .gear-pack-slots span { min-height: 25px; font-size: 12px; }
+  .stone-wild-equipment .gear-pack-empty { min-height: 195px; }
+  .stone-wild-equipment .gear-pack-empty small { font-size: 8px; line-height: 1.6; text-align: center; padding: 0 5px; }
+  .stone-wild-equipment .gear-auto-actions { grid-template-columns: minmax(0, 1fr); }
+  .stone-wild-equipment :is(.gear-pack-toolbar select, .gear-reserve-head input, .es-filter input, .es-filter select, .gear-sort select, .es-guide-controls select) { font-size: 16px; }
+  .stone-wild-equipment .cw-item-browser { max-height: 330px; }
+  .stone-wild-equipment .cw-pages span { flex: 1 1 100%; order: -1; text-align: center; }
+  .stone-wild-equipment .cw-pages button { flex: 1; }
+  .stone-wild-equipment .gear-card { padding: 13px; }
+  .stone-wild-equipment .gear-card-top { gap: 10px; }
+  .stone-wild-equipment .gear-card-top .gear-item-icon { width: 48px; height: 55px; font-size: 27px; }
+  .stone-wild-equipment .gear-card-top h3 { font-size: 23px; }
+  .stone-wild-equipment .gear-card-top small { font-size: 10px; }
+  .stone-wild-equipment .gear-actions { grid-template-columns: minmax(0, 1fr); }
+  .stone-wild-equipment .gear-single-breakdown-actions button { flex: 1 1 100%; }
+  .stone-wild-equipment .cw-build-workspace { padding: 14px; }
+}

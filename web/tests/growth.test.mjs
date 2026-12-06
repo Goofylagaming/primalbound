@@ -1,8 +1,11 @@
+import {DUNGEONS,dungeonFloors} from "../src/dungeonCatalog.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {newSave,restore,biomes,encounters} from "../src/game.js";
-import {GROWTH_BOOSTS,growthPercent,growthBonuses,nextGrowthReward,trainGrowth,awakenPrime,isPrimeActive,effectiveGrowthStats,growthCost,quoteGrowth,trainGrowthBulk} from "../src/growth.js";
-import {combatPower,mutationEligibility,MUTATIONS,DUNGEONS} from "../src/endgame.js";
+import {GROWTH_BOOSTS,growthPercent,growthBonuses,nextGrowthReward,isPrimeActive,effectiveGrowthStats,growthCost} from '../src/growth.js';
+import {trainGrowth,awakenPrime,quoteGrowth,trainGrowthBulk} from '../src/growthActions.js';
+import {combatPower,MUTATIONS} from '../src/endgame.js';
+import {mutationEligibility} from '../src/mutationActions.js';
 const start=1_000_000_000;
 function stocked(){
  const s=newSave(start);return {...s,bones:2_000_000,essence:100};
@@ -106,9 +109,10 @@ test("Prime mutation is unavailable even to grandfathered Prime below 75%",()=>{
  const later={...dino,level:75};
  assert.equal(mutationEligibility({...base,stage:180,shards:99,bones:99999},later,spec,trait),null);
 });
-test("the expanded campaign adds three new repeatable dungeons",()=>{
- assert.equal(DUNGEONS.length,6);
- assert.deepEqual(DUNGEONS.slice(3).map(x=>x.minStage),[260,420,620]);
+test("the expanded campaign provides thirty repeatable dungeons across its tiers",()=>{
+ assert.equal(DUNGEONS.length,30);
+ assert.deepEqual(DUNGEONS.slice(3,6).map(x=>x.minStage),[260,420,620]);
+ assert.equal(DUNGEONS.at(-1).minStage,10000);
 });
 
 test("bulk growth previews the exact intermediate costs for +1% and +10% across owned dinosaurs",()=>{

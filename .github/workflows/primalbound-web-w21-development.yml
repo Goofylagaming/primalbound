@@ -1,0 +1,55 @@
+name: Primalbound Web Development Validation
+
+on:
+  push:
+    branches:
+      - 'feature/web-*'
+      - 'feature/community-safety-port'
+      - 'codex/web-*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web-and-cloud-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install web dependencies
+        working-directory: web
+        run: npm install --no-audit --no-fund
+      - name: Full unmodified Web regression, assets, budget and committed fingerprint
+        working-directory: web
+        run: |
+          mkdir -p ../verification
+          npm run build > ../verification/web-build.log 2>&1 || { tail -100 ../verification/web-build.log; exit 1; }
+          grep -E '^# (tests|pass|fail|skipped)|BUNDLE BUDGET|Player update notes attached' ../verification/web-build.log
+          sha256sum dist/build-manifest.json
+      - name: Install cloud account API dependencies
+        working-directory: server
+        run: npm install --no-audit --no-fund
+      - name: Run cloud account regression tests
+        working-directory: server
+        run: |
+          PRIMALBOUND_COMMUNITY_ENABLED=true PRIMALBOUND_COMMUNITY_MODERATOR_USERNAMES=Goofy npm test > ../verification/cloud-tests.log 2>&1 || { tail -100 ../verification/cloud-tests.log; exit 1; }
+          tail -12 ../verification/cloud-tests.log
+      - name: Preserve private verification logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-release-verification-${{ github.sha }}
+          path: verification/
+          retention-days: 1
+          if-no-files-found: ignore
+
+# npm run build already runs ALL Web tests, Vite, bundle-budget and release-info.
+# Run the same complete production command once instead of duplicating it.
+# Never stamp or modify notes here: the committed fingerprint is a release gate.
+# This workflow cannot push, merge or deploy.

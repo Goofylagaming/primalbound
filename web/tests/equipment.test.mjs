@@ -1,16 +1,17 @@
+import {SAVE_FORMAT_VERSION} from '../src/saveVersion.js';
 import test from "node:test";
 import assert from "node:assert/strict";
 import {species,newSave,restore,encounters} from "../src/game.js";
 import {combatPower} from "../src/endgame.js";
 import {
  EQUIPMENT,EQUIPMENT_SLOTS,INVENTORY_CAP,gearDefinition,inventoryFresh,normalizeInventory,equipGear,unequipGear,
- equippedItems,equipmentStats,itemNumbers,upgradeGear,salvageGear,rollEncounterLoot,rollDungeonLoot,awardGear,makeGear,autoEquipBest,firstClearGuardianGear,TIER_LEGENDARIES,hasMutantLootCapacity
+ equippedItems,equipmentStats,itemNumbers,upgradeGear,salvageGear,rollEncounterLoot,rollDungeonLoot,awardGear,makeGear,autoEquipBest,firstClearGuardianGear,TIER_LEGENDARIES,hasMutantLootCapacity,inventoryCapacity
 } from "../src/equipment.js";
 const now=1_000_000_000;
 const fresh=()=>newSave(now);
 test("gear catalogue has standard items plus tier-exclusive legendary artifacts",()=>{
  assert.deepEqual(EQUIPMENT_SLOTS.map(x=>x.id),["fang","hide","relic"]);
- assert.equal(EQUIPMENT.length,18+27+108);
+ assert.equal(EQUIPMENT.length,18+27+108+5);
  for(const item of EQUIPMENT){
   assert.ok(EQUIPMENT_SLOTS.some(x=>x.id===item.slot));
   assert.ok(item.unlock>=1);
@@ -19,7 +20,7 @@ test("gear catalogue has standard items plus tier-exclusive legendary artifacts"
 });
 test("new save contains starter gear with three unique equipped slots",()=>{
  const save=fresh();
- assert.equal(save.version,7);
+ assert.equal(save.version,SAVE_FORMAT_VERSION);
  assert.equal(save.inventory.items.length,3);
  assert.equal(equippedItems("rex",save.inventory).length,1);
  assert.equal(equippedItems("tri",save.inventory).length,1);
@@ -119,9 +120,12 @@ test("later biomes can reward higher rarity and locked items never drop early",(
 test("dungeon loot only awarded for winning expeditions",()=>{
  const dungeon={minStage:120};
  assert.equal(rollDungeonLoot(dungeon,false,()=>0,now).length,0);
- const good=rollDungeonLoot(dungeon,true,()=>0,now);
+ assert.equal(rollDungeonLoot(dungeon,true,()=>0,now,0).length,0);
+ assert.equal(rollDungeonLoot(dungeon,true,()=>0,now,119).every(item=>gearDefinition(item.baseId).unlock<=119),true);
+ const good=rollDungeonLoot(dungeon,true,()=>0,now,120);
  assert.equal(good.length,1);
  assert.equal(gearDefinition(good[0].baseId).rarity,"Epic");
+ assert.ok(gearDefinition(good[0].baseId).unlock<=120);
 });
 test("restored equipment retains upgrades and strips invalid item references",()=>{
  let s=fresh();
@@ -194,9 +198,9 @@ test("legendary artifacts exist for every expedition tier from 2 to 10",()=>{
 
 test("mutant first-clear equipment is protected against a full inventory",()=>{
  const boss=encounters.find(x=>x.mutation);
- const s=fresh(),full={...s,inventory:{...s.inventory,items:Array.from({length:120},(_,i)=>({...makeGear("bone-claws",now),uid:"safe-"+i}))}};
- assert.equal(hasMutantLootCapacity({...full,stage:boss.global},boss),false);
- assert.equal(hasMutantLootCapacity({...full,stage:boss.global+1},boss),false);
- assert.equal(hasMutantLootCapacity({...s,stage:boss.global},boss),true);
- assert.equal(hasMutantLootCapacity(full,encounters[0]),true);
+ const filled=stage=>{const save={...fresh(),stage};save.inventory={...save.inventory,items:Array.from({length:inventoryCapacity(save)},(_,i)=>({...makeGear("bone-claws",now),uid:"safe-"+i}))};return save;};
+ assert.equal(hasMutantLootCapacity(filled(boss.global),boss),false);
+ assert.equal(hasMutantLootCapacity(filled(boss.global+1),boss),false);
+ assert.equal(hasMutantLootCapacity({...fresh(),stage:boss.global},boss),true);
+ assert.equal(hasMutantLootCapacity(filled(1),encounters[0]),true);
 });

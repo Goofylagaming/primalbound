@@ -12,3 +12,4 @@ Saved/
 *.user
 *.opensdf
 .DS_Store
+web/desktop-shell/out/

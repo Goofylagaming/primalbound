@@ -1,0 +1,10 @@
+import React from 'react';
+import {REGIONAL_PROJECTS,regionalStanding,reviewRegionalResearch} from './regionalResearch.js';
+const profiles=['Fair','Wet','Dry','Rough'];
+export default function RegionalResearchPanel({save,biomeId,onResearch,blocked=false}){
+ const {record,rank,next}=regionalStanding(save,biomeId);
+ return <section className="rr-panel" aria-label="Regional field standing and research"><header><div><small>REGIONAL FIELD STANDING</small><h3>{rank.name}</h3></div><strong>{record.points} standing · {record.returns} full returns</strong></header><p>{next?`${next.points-record.points} more standing to ${next.name}.`:'Trailkeeper standing reached.'} Full Survey or Recover returns earn 2 standing; other complete ordinary routes earn 1. Partial and Challenge returns do not count. Standing never expires.</p><div className="rr-proof"><span>Survey: {record.survey?'recorded':'needed'}</span><span>Recover: {record.recover?'recorded':'needed'}</span>{profiles.map((name,i)=><span key={name}>{name}: {record.outlooks&(1<<i)?'full return recorded':'not recorded'}</span>)}</div><p>Research uses your shared Research Insight ({save.researchArchive?.insight||0} available). These optional projects apply only to future regional-weather dispatches.</p><div className="rr-projects">{REGIONAL_PROJECTS.map(project=>{
+  const quote=reviewRegionalResearch(save,biomeId,project.id),owned=!!(record.projects&project.bit);
+  return <article key={project.id}><h4>{project.name}</h4><p>{project.description}</p><p>Requires {project.points} standing, a full Survey and Recover{project.bit===2?', and full returns in all four outlooks':''}.</p><button type="button" className={owned?"rr-researched":""} disabled={owned||blocked||!quote.ok} onClick={()=>onResearch(quote)}>{owned?'Researched':`Research ${project.name} · ${project.cost} Insight`}</button>{!owned&&<small>{blocked?'Finish the current battle before researching.':quote.ok?'Ready to research. The displayed Insight cost is spent once.':quote.reason}</small>}</article>;
+ })}</div></section>;
+}

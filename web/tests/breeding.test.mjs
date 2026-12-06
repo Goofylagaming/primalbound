@@ -1,13 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {newSave,restore,species,speciesForDino,biomes} from "../src/game.js";
-import {combatPower,mutationBonus,acquireMutation} from "../src/endgame.js";
-import {growthPercent,trainGrowth} from "../src/growth.js";
+import {combatPower,mutationBonus} from '../src/endgame.js';
+import {acquireMutation} from '../src/mutationActions.js';
+import {growthPercent} from '../src/growth.js';
+import {trainGrowth} from '../src/growthActions.js';
 import {assignTalent} from "../src/legacySystems.js";
 import {equipGear} from "../src/equipment.js";
 import {
  GENES,geneBonuses,speciesIdOf,breedEgg,hatchEgg,normalizeHatchery,normalizeOffspring,
- BREED_COST_BONES,BREED_COST_HERBS,BREED_COOLDOWN_MS,INCUBATION_MS,renameOffspring
+ BREED_COST_BONES,BREED_COST_HERBS,BREED_COOLDOWN_MS,INCUBATION_MS,renameOffspring,lineageRecord,breedingPlan,sharedBreedingAncestors,heritableGenePool,heritableGeneOdds,heritableGeneDetails
 } from "../src/breeding.js";
 
 const now=1_700_000_000_000;
@@ -31,6 +33,57 @@ test("breeding cannot occur between different diets or juvenile parents",()=>{
  assert.match(breedEgg(s,"rex","rex",species,now).reason,/two different/);
  const juvenile={...s,dinos:s.dinos.map(d=>d.id==="raptor"?{...d,level:24}:d)};
  assert.match(breedEgg(juvenile,"rex","raptor",species,now).reason,/25%/);
+});
+test("breeding blocks parent-child, sibling and first-cousin pairings from saved lineage",()=>{
+ const s=parents(),rex=s.dinos.find(d=>d.id==="rex");
+ const offspring=(id,parents=[])=>({...rex,id,name:id,speciesId:"rex",parents,level:50,generation:2});
+ const parentChild={...s,dinos:[...s.dinos,offspring("bred-child",["rex"])]};
+ assert.match(breedEgg(parentChild,"rex","bred-child",species,now).reason,/close ancestry/);
+ const siblings={...s,dinos:[...s.dinos,offspring("bred-sibling-a",["rex","raptor"]),offspring("bred-sibling-b",["rex","raptor"])]};
+ assert.match(breedEgg(siblings,"bred-sibling-a","bred-sibling-b",species,now).reason,/close ancestry/);
+ const cousins={...s,dinos:[...s.dinos,offspring("bred-shared-grandparent"),offspring("bred-parent-a",["bred-shared-grandparent"]),offspring("bred-parent-b",["bred-shared-grandparent"]),offspring("bred-cousin-a",["bred-parent-a","bred-other-a"]),offspring("bred-cousin-b",["bred-parent-b","bred-other-b"])]};
+ assert.match(breedEgg(cousins,"bred-cousin-a","bred-cousin-b",species,now).reason,/close ancestry/);
+ assert.equal(breedEgg(s,"rex","raptor",species,now,()=>.2).ok,true,"unrelated compatible founders remain breedable");
+});
+test("family record lists every rostered partner blocked by shared parents or grandparents",()=>{
+ const s=parents(),rex=s.dinos.find(d=>d.id==="rex"),offspring=(id,parents=[])=>({...rex,id,name:id,speciesId:"rex",parents,level:50,generation:2});
+ const cousins={...s,dinos:[...s.dinos,offspring("bred-shared-grandparent"),offspring("bred-parent-a",["bred-shared-grandparent"]),offspring("bred-parent-b",["bred-shared-grandparent"]),offspring("bred-cousin-a",["bred-parent-a","bred-other-a"]),offspring("bred-cousin-b",["bred-parent-b","bred-other-b"])]};
+ const family=lineageRecord(cousins,"bred-cousin-a");
+ assert.ok(family.closeRelatives.some(d=>d.id==="bred-shared-grandparent"));
+ assert.ok(family.closeRelatives.some(d=>d.id==="bred-parent-a"));
+ assert.ok(family.closeRelatives.some(d=>d.id==="bred-parent-b"));
+ assert.ok(family.closeRelatives.some(d=>d.id==="bred-cousin-b"));
+ assert.equal(family.closeRelatives.some(d=>d.id==="rex"),false);
+});
+test("breeding preview names the shared ancestor without changing eligibility rules",()=>{
+ const s=parents(),rex=s.dinos.find(d=>d.id==="rex"),offspring=(id,parents=[])=>({...rex,id,name:id,speciesId:"rex",parents,level:50,generation:2});
+ const cousins={...s,dinos:[...s.dinos,offspring("bred-shared-grandparent",[]),offspring("bred-parent-a",["bred-shared-grandparent"]),offspring("bred-parent-b",["bred-shared-grandparent"]),offspring("bred-cousin-a",["bred-parent-a","bred-other-a"]),offspring("bred-cousin-b",["bred-parent-b","bred-other-b"]) ]};
+ const plan=breedingPlan(cousins,"bred-cousin-a","bred-cousin-b",species,now);
+ assert.equal(plan.ok,false);
+ assert.deepEqual(plan.sharedAncestors.map(ancestor=>ancestor.name),["bred-shared-grandparent"]);
+ assert.deepEqual(sharedBreedingAncestors(cousins.dinos,cousins.dinos.find(d=>d.id==="bred-cousin-a"),cousins.dinos.find(d=>d.id==="bred-cousin-b")).map(ancestor=>ancestor.id),["bred-shared-grandparent"]);
+ assert.equal(breedEgg(s,"rex","raptor",species,now,()=>.2).ok,true);
+});
+test("parent gene cards use the same inherited or natural gene pool as the forecast",()=>{
+ const s=parents(),rex=s.dinos.find(d=>d.id==="rex"),tri=s.dinos.find(d=>d.id==="tri");
+ assert.deepEqual(heritableGenePool(rex,species),["apex"]);
+ assert.deepEqual(heritableGenePool(tri,species),["shell"]);
+ assert.deepEqual(heritableGenePool({...rex,genes:["shell","apex"]},species),["shell","apex"]);
+ assert.deepEqual(heritableGenePool({...rex,genes:["apex","apex"]},species),["apex","apex"]);
+});
+test("parent gene odds preserve duplicate-entry selection weights",()=>{
+ const rex=parents().dinos.find(d=>d.id==="rex");
+ assert.deepEqual(heritableGeneOdds(rex,species),[{id:"apex",chance:1}]);
+ assert.deepEqual(heritableGeneOdds({...rex,genes:["shell","apex"]},species),[{id:"shell",chance:.5},{id:"apex",chance:.5}]);
+ assert.deepEqual(heritableGeneOdds({...rex,genes:["apex","apex"]},species),[{id:"apex",chance:1}]);
+});
+test("parent gene details pair each pass-on chance with its existing trait effect",()=>{
+ const rex=parents().dinos.find(d=>d.id==="rex");
+ assert.deepEqual(heritableGeneDetails(rex,species),[{id:"apex",chance:1,name:"Apex Instinct",description:"+8% attack"}]);
+ assert.deepEqual(heritableGeneDetails({...rex,genes:["shell","apex"]},species).map(({id,chance,name,description})=>({id,chance,name,description})),[
+  {id:"shell",chance:.5,name:"Ancient Hide",description:"+10% health"},
+  {id:"apex",chance:.5,name:"Apex Instinct",description:"+8% attack"}
+ ]);
 });
 test("breeding requires crafting resources; parent cooldown blocks repeat breeding",()=>{
  const s=parents();

@@ -48,6 +48,8 @@ nav button:hover,nav button.active{background:#28472e;color:#d9f1c4}
 .panel-footer{padding:14px 16px;color:#b9cdb5;font-size:10px}
 .encounter{padding:17px}.encounter>.panel-heading{padding:0 0 13px}.encounter-art{height:142px;overflow:hidden;border-radius:9px;margin-bottom:15px}
 .portrait{width:100%;height:100%;position:relative;overflow:hidden;border-radius:8px;background:radial-gradient(circle at 50% 65%,#486245,#172d24 72%)}
+.pb-species-art{display:block;width:100%;height:100%}.pb-species-art--hybrid{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 65%,#57745080,transparent 72%)}.pb-species-art--hybrid img{position:absolute;top:5%;width:62%;height:90%;object-fit:contain;filter:drop-shadow(0 3px 5px #0009)}.pb-species-art--hybrid img:first-child{left:-4%;transform:scaleX(-1)}.pb-species-art--hybrid img:last-child{right:-4%}.pb-species-art--hybrid img:only-child{left:19%;right:19%;width:62%}
+.gene-portrait .pb-species-art--hybrid{height:100%}.gene-portrait .pb-species-art--hybrid img{height:94%;width:60%;top:3%}
 .portrait img{display:block;width:92%;height:92%;margin:4%;object-fit:contain;object-position:center;border-radius:7px;animation:float 3s infinite alternate ease-in-out}
 .silhouette{display:grid;place-items:center;width:100%;height:100%;font-size:clamp(35px,6vw,65px)}
 .prime-ribbon{position:absolute;top:8px;right:8px;color:#ffe5a1;background:#44341bdc;border:1px solid #dabb74;border-radius:4px;padding:5px 7px;font-size:9px;font-weight:800}
@@ -88,7 +90,7 @@ nav button:hover,nav button.active{background:#28472e;color:#d9f1c4}
 .forge-banner{background:linear-gradient(100deg,#493d21,#173123);border:1px solid #8e7851;border-radius:11px;display:flex;align-items:center;gap:20px;padding:20px;margin-bottom:22px}.forge-banner>span{font-size:61px;color:#f0d294}.forge-banner>div{flex:1}.forge-banner h2{font-size:20px}.forge-banner p{color:#d1c7a7;font-size:12px}.forge-banner strong{font-size:25px;color:#efd494}
 .milestones>div{padding:17px 20px;border-bottom:1px solid #405e48;display:flex;align-items:center;gap:18px}.milestones svg{color:#dfbd75}.milestones b{flex:1;font:600 15px Cinzel,serif}.milestones span{color:#cbe5ae;font-size:13px}
 .vip{display:flex;align-items:center;gap:17px;padding:20px;margin-top:20px}.vip svg{color:#f2c77a;flex-shrink:0}.vip h3{font-size:15px;margin:0 0 7px}.vip p{font-size:12px;color:#bdccb5;margin:0}
-.save-tools{padding:20px;margin-top:20px}.save-tools p{font-size:12px;color:#bfd0bd}.save-tools>button{display:inline-flex;align-items:center;gap:7px;border:1px solid #7a9d77;border-radius:7px;background:#284b34;color:#e7f0df;padding:11px 13px;margin:5px;font-size:11px;font-weight:700}.save-tools>button.restart{color:#d9adad;border-color:#8a5757;background:#412b28}
+.save-tools{padding:20px;margin-top:20px}.save-tools p{font-size:12px;color:#bfd0bd}.save-tools>button{display:inline-flex;align-items:center;gap:7px;border:1px solid #7a9d77;border-radius:7px;background:#284b34;color:#e7f0df;padding:11px 13px;margin:5px;font-size:11px;font-weight:700}.save-tools>button.restart{color:#d9adad;border-color:#8a5757;background:#412b28}.cloud-recovery-copy{border-top:1px solid #3b5745;margin-top:12px;padding-top:8px}.cloud-recovery-copy>button{display:inline-flex;align-items:center;gap:7px;border:1px solid #7a9d77;border-radius:7px;background:#284b34;color:#e7f0df;padding:11px 13px;margin:5px;font-size:11px;font-weight:700}.cloud-recovery-copy>button.restart{color:#d9adad;border-color:#8a5757;background:#412b28}
 .combat-shade{position:fixed;inset:0;background:#030b06ec;z-index:80;display:grid;place-items:center;padding:15px}
 .combat-modal{max-width:800px;width:100%;background:#172c20;border:1px solid #71906b;border-radius:13px;box-shadow:0 25px 80px #000a;overflow:hidden}
 .combat-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;background:#274331;font-size:12px;color:#dbeed0;letter-spacing:.6px;font-weight:700}
@@ -121,15 +123,18 @@ nav button:hover,nav button.active{background:#28472e;color:#d9f1c4}
 .repeat-runs{padding:15px 0 5px;border-bottom:1px solid #40583f}
 .repeat-title{display:flex;align-items:center;gap:7px;color:#f0d69b;font-size:10px;letter-spacing:.6px}
 .repeat-title small{margin-left:auto;color:#c7d4bf;letter-spacing:0}
-.repeat-buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.repeat-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
 .repeat-buttons button{border:1px solid #b8ac75;border-radius:7px;background:linear-gradient(140deg,#3d472e,#223a2a);color:#e8efce;padding:11px 6px;display:flex;flex-direction:column;gap:8px;align-items:center}
 .repeat-buttons button:hover:not(:disabled){background:linear-gradient(140deg,#52603c,#30513c)}
 .repeat-buttons button>b{font-size:12px}
 .repeat-buttons button small{display:flex;align-items:center;gap:5px;color:#f1cf94;font-size:10px}
 .repeat-tip{color:#9fb9a3;font-size:10px;line-height:1.5;margin:10px 0}
 .daily-missions{margin:20px 0}
-.daily-head{padding:19px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #405b49}
-.daily-head h3{font-size:17px;margin:0}.daily-head small{color:#b7c9b8}
+.daily-head{padding:19px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #405b49}
+.daily-head h3{font-size:17px;margin:0;flex:1 1 auto}.daily-head small{color:#b7c9b8;margin-left:auto}
+.daily-claim-all{display:flex;align-items:center;gap:6px;border:1px solid #83a87b;border-radius:7px;padding:9px 12px;background:#355b38;color:#dcefcf;font-size:10px;font-weight:800;letter-spacing:.4px;cursor:pointer}
+.daily-claim-all:hover:not(:disabled){background:#426d43}
+.daily-claim-all:disabled{opacity:.45;cursor:not-allowed}
 .daily-row{display:flex;align-items:center;gap:17px;padding:15px 20px;border-bottom:1px solid #36513f}
 .daily-row>svg{color:#e7c58d;flex-shrink:0}
 .daily-row>div{flex:1;min-width:0}.daily-row strong{display:block;font-size:13px;color:#e3eed6}
@@ -149,8 +154,9 @@ nav button:hover,nav button.active{background:#28472e;color:#d9f1c4}
  .daily-row>svg{width:17px}
  .daily-row button{padding:8px 6px;font-size:9px}
  .daily-head{padding:14px}
- .daily-head h3{font-size:14px}
+ .daily-head h3{font-size:14px;flex-basis:100%}
  .daily-head small{font-size:9px}
+ .daily-claim-all{padding:8px 9px;font-size:9px}
  .wallet span:last-child{padding:8px 4px;font-size:10px}
 }
 
@@ -200,11 +206,20 @@ nav button:hover,nav button.active{background:#28472e;color:#d9f1c4}
 .dungeon-overview{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
 .dungeon-overview>div{background:#1c3528;border:1px solid #48664d;border-radius:9px;padding:14px;display:flex;flex-direction:column;gap:8px}
 .dungeon-overview svg{color:#c4dd9a}.dungeon-overview strong{font:700 15px Cinzel,serif}.dungeon-overview small{font-size:10px;color:#bdcbb8}
+.dungeon-tier-groups{display:flex;flex-direction:column;gap:22px}
+.dungeon-tier-group{padding:16px;border:1px solid #344b3d;border-radius:12px;background:#111e19}
+.dungeon-tier-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #344b3d}
+.dungeon-tier-heading small{color:#d5b976;font-size:10px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase}
+.dungeon-tier-heading h2{margin:4px 0 0;color:#e4e5cf;font:700 20px Cinzel,serif}
+.dungeon-tier-heading>span{flex:0 0 auto;color:#b9c9b5;font-size:11px}
 .dungeon-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
 .dungeon-card{padding:16px;position:relative;min-width:0}
 .dungeon-card.forest{background:linear-gradient(135deg,#25442c,#10271d)}
 .dungeon-card.delta{background:linear-gradient(135deg,#244651,#102a2d)}
-.dungeon-card:not(.forest):not(.delta){background:linear-gradient(135deg,#42304c,#172334)}
+.dungeon-card.ember{background:linear-gradient(135deg,#4b3527,#28201c)}
+.dungeon-card.rift{background:linear-gradient(135deg,#35314c,#172334)}
+.dungeon-card.prime{background:linear-gradient(135deg,#3b3b27,#1b2720)}
+.dungeon-card:not(.forest):not(.delta):not(.ember):not(.rift):not(.prime){background:linear-gradient(135deg,#42304c,#172334)}
 .dungeon-card header{display:flex;align-items:flex-start;gap:11px;min-height:123px}
 .dungeon-icon{width:54px;height:54px;flex-shrink:0;display:grid;place-items:center;font-size:30px;background:#b4cb9c1e;border:1px solid #ffffff2b;border-radius:10px}
 .dungeon-card header>div:last-child{min-width:0}
@@ -235,6 +250,7 @@ nav button:hover,nav button.active{background:#28472e;color:#d9f1c4}
 @media(max-width:1250px){.dungeon-list{grid-template-columns:repeat(2,minmax(0,1fr))}.genome-layout{grid-template-columns:228px minmax(0,1fr)}}
 @media(max-width:1000px){.dungeon-list{grid-template-columns:1fr}.genome-layout{grid-template-columns:1fr}.genome-select{max-height:330px}.genome-list{display:grid;grid-template-columns:repeat(3,1fr)}.dungeon-card header{min-height:95px}.dungeon-overview{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:720px){.genome-banner{padding:13px;gap:10px;flex-wrap:wrap}.genome-emblem{width:48px;min-width:48px;height:48px}.genome-emblem svg{width:27px}.genome-banner strong{font-size:13px}.genome-banner p{font-size:10px}.shards-counter{min-width:100%;justify-content:flex-start}.shards-counter small{flex-basis:auto}.genome-list{grid-template-columns:repeat(2,minmax(0,1fr))}.genome-list>button{gap:6px}.genome-list button b{font-size:10px}.genome-detail{padding:12px}.genome-head .mutation-portrait{width:65px;height:65px}.genome-head h2{font-size:19px}.genome-stats{gap:5px}.genome-stats>span{padding:8px;font-size:9px}.genome-stats b{font-size:14px}.mutation-grid{grid-template-columns:1fr}.genome-heading{align-items:flex-start;flex-wrap:wrap}.dungeon-overview{gap:7px}.dungeon-overview>div{padding:9px}.dungeon-overview strong{font-size:12px}.dungeon-card{padding:13px}.dungeon-card h2{font-size:17px}}
+@media(max-width:720px){.dungeon-tier-group{padding:11px}.dungeon-tier-heading{align-items:flex-start}.dungeon-tier-heading h2{font-size:17px}.dungeon-tier-heading>span{font-size:9px}}
 
 
 /* Equipment inventory / three-slot dinosaur loadouts */
@@ -480,6 +496,7 @@ nav button:hover,nav button.active{background:#28472e;color:#d9f1c4}
 .nursery-egg-title small{font-size:10px;color:#d4c5a1}
 .nursery-genes{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0}
 .nursery-genes>span{display:inline-block;border:1px solid #7f916a;border-radius:5px;background:#334a32;color:#d2ecb9;font-size:9px;padding:5px 7px}
+.nursery-parent-genes>span{max-width:100%;overflow-wrap:anywhere}.nursery-parent-genes small{display:block;margin-top:3px;color:#b8c9a8;font-size:8px;line-height:1.25}
 .nursery-egg button{border:1px solid #b3d39d;border-radius:7px;background:#add58e;color:#19301e;font-size:11px;font-weight:800;width:100%;padding:11px}
 .nursery-egg button:disabled{border-color:#596c55;background:#324534;color:#96b095}
 .nursery-gene-guide{border-top:1px solid #577153;margin-top:20px;padding-top:16px}
@@ -516,6 +533,7 @@ nav button:hover,nav button.active{background:#28472e;color:#d9f1c4}
 .account-launch{display:flex;align-items:center;gap:6px;background:#2c5237;color:#d6f0c6;border:1px solid #6b956b;padding:10px 13px;text-decoration:none;border-radius:8px;font-weight:800;font-size:10px;letter-spacing:.35px;white-space:nowrap}
 .account-launch:hover{background:#3b6345;color:#f2ffe4}
 .account-launch small{font-size:8px;color:#e8d197;margin-left:4px}
+.account-launch small.account-backup-warning{color:#ffd28a}
 .account-status{font-size:10px;color:#a4bfa8}
 .account-overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#030b08e8;z-index:130;padding:15px;overflow-y:auto}
 .account-modal{width:min(620px,100%);max-height:min(92vh,900px);overflow-y:auto;border:1px solid #7e9c78;border-radius:12px;background:linear-gradient(140deg,#213e2b,#0c241c);box-shadow:0 30px 90px #000b;color:#f0efde}
@@ -527,6 +545,9 @@ nav button:hover,nav button.active{background:#28472e;color:#d9f1c4}
 .account-warning{display:flex;gap:11px;align-items:flex-start;background:#443b26;border-bottom:1px solid #ab8451;color:#f0d3a2;padding:12px 17px}
 .account-warning>svg{flex-shrink:0}
 .account-warning p{font-size:11px;margin:0;line-height:1.55}
+.account-recovery{display:flex;gap:11px;align-items:flex-start;background:#17382f;border-bottom:1px solid #4f896b;color:#cce9d5;padding:12px 17px}
+.account-recovery>svg{flex-shrink:0}
+.account-recovery p{font-size:11px;margin:0;line-height:1.55}
 .account-error{display:flex;gap:8px;align-items:flex-start;padding:12px 17px;background:#62332d;color:#fff0db;font-size:12px;line-height:1.4}
 .account-error svg{flex-shrink:0}
 .account-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;background:#132f22;border:1px solid #507653;border-radius:8px;margin-bottom:22px}
@@ -590,6 +611,15 @@ nav button:hover,nav button.active{background:#28472e;color:#d9f1c4}
 .save-import-notice button{background:transparent;border:0;color:inherit;font-size:18px;padding:0 3px}
 @media(max-width:720px){.save-import-notice{top:64px;flex-wrap:wrap;padding:11px}.save-import-notice strong{flex-basis:calc(100% - 25px)}.save-import-notice span{order:3;flex-basis:100%}.save-import-notice button{margin-left:auto}}
 
+.device-save-recovery{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 16px;padding:13px 15px;color:#ffe5d3;background:#603328;border:2px solid #db9179;border-radius:9px;box-shadow:0 8px 25px #0004}
+.device-save-recovery>div{display:flex;align-items:flex-start;gap:10px;flex:1;min-width:230px}
+.device-save-recovery>div>svg{flex:none}
+.device-save-recovery strong{font-size:11px;letter-spacing:.3px}
+.device-save-recovery p{font-size:12px;line-height:1.5;margin:4px 0 0}
+.device-save-recovery button{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 11px;border:1px solid #db9179;border-radius:6px;background:#37241f;color:#ffe5d3;font-size:10px;font-weight:800}
+.device-save-recovery button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:720px){.device-save-recovery{margin:8px;padding:11px}.device-save-recovery button{flex:1}}
+
 
 /* Account cloud revision history and offline recovery */
 .cloud-history{border-top:1px solid #54765a;margin-top:22px;padding-top:17px}
@@ -601,7 +631,16 @@ nav button:hover,nav button.active{background:#28472e;color:#d9f1c4}
 .cloud-history>small{font-size:11px;color:#acc4a6}
 .cloud-history-row{border:1px solid #45694d;border-radius:7px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;margin:7px 0;background:#1c3928}
 .cloud-history-row>span{display:flex;flex-direction:column;gap:5px}
+.cloud-history-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
 .cloud-history-row b{font-size:11px}
 .cloud-history-row small{font-size:10px;color:#bfd6b9}
-.cloud-history-row button{font-size:10px;font-weight:800;background:#456e49;border:1px solid #8eb980;border-radius:6px;color:#e5f1d5;padding:10px}
+.cloud-history-row button{display:flex;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:800;background:#456e49;border:1px solid #8eb980;border-radius:6px;color:#e5f1d5;padding:10px}
 .cloud-history-row button:disabled{opacity:.5}
+@media(max-width:520px){.cloud-history-row{align-items:flex-start;flex-wrap:wrap}.cloud-history-row>span{flex:1;min-width:0}.cloud-history-actions{width:100%}.cloud-history-actions button{flex:1}}
+.season-titles{margin:16px;padding:16px;border:1px solid #405b46;border-radius:12px;min-width:0}
+.season-titles h2{font-size:18px;margin:0 0 8px}
+.season-titles p,.season-titles li{overflow-wrap:anywhere}
+.season-titles button{min-height:44px;white-space:normal;max-width:100%;margin:4px 4px 4px 0}
+@media(max-width:600px){.season-titles{margin:12px;padding:12px}.season-titles button{width:100%;margin-right:0}}
+.portrait .pb-species-art--hybrid img{top:5%;width:62%;height:90%;margin:0;object-fit:contain}
+.mutation-portrait .pb-species-art--hybrid img,.gear-dino-portrait .pb-species-art--hybrid img,.growth-portrait .pb-species-art--hybrid img,.legacy-portrait .pb-species-art--hybrid img,.nursery-thumb .pb-species-art--hybrid img{top:5%;width:62%;height:90%;object-fit:contain}

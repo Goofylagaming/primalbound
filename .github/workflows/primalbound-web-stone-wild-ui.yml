@@ -1,0 +1,70 @@
+name: Stone and Wild native UI acceptance
+on:
+  push:
+    branches: ['feature/web-stone-wild-ui-20261118', 'feature/web-stone-wild-fieldwork-20261119', 'feature/web-stone-wild-creature-art-20261119', 'feature/web-w83-chatgpt-event-controls-20261120']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: stone-wild-ui-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  interface-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+      options: --ipc=host
+    defaults:
+      run:
+        shell: bash
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact source and real guest fixtures
+        run: |
+          mkdir -p evidence
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse --show-toplevel)" = "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > evidence/tested-commit.txt
+          git diff --check
+          cd server
+          npm ci --no-audit --no-fund
+          cd ../web
+          npm ci --no-audit --no-fund
+          node scripts/stone-wild-browser-acceptance.mjs --check-fixtures | tee ../evidence/stone-wild-fixtures.log
+          node --test tests/creatureArtwork.test.mjs tests/speciesPortraits.test.mjs tests/stoneWildArtwork.test.mjs > ../evidence/stone-wild-artwork-tests.log 2>&1 || { cat ../evidence/stone-wild-artwork-tests.log; exit 1; }
+      - name: Build committed interface and verify reviewed notes
+        run: |
+          cd web
+          npx vite build > ../evidence/stone-wild-build.log 2>&1 || { tail -80 ../evidence/stone-wild-build.log; exit 1; }
+          node scripts/bundle-budget.mjs | tee ../evidence/stone-wild-budget.log
+          node scripts/release-info.mjs
+          cp update-notes.json ../evidence/reviewed-notes.json
+          cp dist/release-info.json ../evidence/release-info.json
+          sha256sum dist/build-manifest.json > ../evidence/manifest.sha256
+      - name: Install package matching pinned native browsers
+        run: npm install --prefix "$RUNNER_TEMP/stone-wild-browser" playwright@1.56.1 --no-audit --no-fund
+      - name: Real interface on desktop and phone browsers
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/stone-wild-browser/node_modules/playwright/index.mjs
+        run: |
+          cd web
+          node scripts/stone-wild-browser-acceptance.mjs | tee ../evidence/stone-wild-browser.log
+          git diff --exit-code
+      - name: Preserve private review evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stone-wild-ui-${{ github.sha }}
+          path: evidence/
+          retention-days: 7
+          if-no-files-found: error
+# Candidate verification only: no source generation, commits, pushes or deployment.

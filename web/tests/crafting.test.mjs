@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {newSave,restore} from '../src/game.js';
 import {RECIPES,freshWorkshop,normalizeWorkshop,craftingQuote,startCrafting,collectCrafting,cancelCrafting,useCraftedTonic} from '../src/crafting.js';
 import {xpForLevel,skillProgress} from '../src/campSkills.js';
-import {brewStamina,BREW_COOLDOWN_MS} from '../src/staminaRecovery.js';
+import {BREW_COOLDOWN_MS} from '../src/staminaRecovery.js';
+import {brewStamina} from '../src/staminaRecoveryActions.js';
 import {gearDefinition} from '../src/equipment.js';
 import {validateCloudSave} from '../../server/account-core.mjs';
 const now=Date.UTC(2026,9,21,10);
@@ -31,7 +32,7 @@ test('crafting unlocks require skill level and stage, with no spend on failure',
  const s=rich();assert.equal(startCrafting(s,'bone-kit',1,now).ok,false);
  s.campSkills.skills.crafting.xp=xpForLevel(20);
  assert.equal(startCrafting(s,'iron-kit',1,now).ok,false);
- s.stage=10;assert.equal(startCrafting(s,'emblem-kit',1,now).ok,true);
+ s.stage=11;assert.equal(startCrafting(s,'emblem-kit',1,now).ok,true);
  s.bones=0;assert.equal(startCrafting(s,'field-tonic',1,now).ok,false);
 });
 test('cancellation refunds all materials once without experience or partial output',()=>{
@@ -51,7 +52,7 @@ test('crafting preserves existing global camp upgrades and awards each new tier 
  assert.equal(restore(done.save).idle.claws,22);
 });
 test('gear outputs are unique and not destroyed when storage fills before collection',()=>{
- const s=rich(),a=startCrafting(s,'flint-kit',5,now);
+ const s=rich();s.stage=2;const a=startCrafting(s,'flint-kit',5,now);
  const full={...a.save,inventory:{...a.save.inventory,items:Array.from({length:120},(_,i)=>({uid:'full-'+i,baseId:'flint-fangs',level:1}))}};
  assert.equal(collectCrafting(full,a.job.id,a.job.readyAt).ok,false);assert.equal(full.workshop.job.id,a.job.id);
  const space={...full,inventory:{...full.inventory,items:full.inventory.items.slice(0,115)}};
@@ -70,7 +71,7 @@ test('craft mastery shortens future orders; an active order keeps its duration a
 test('stored tonics share the old brew cooldown, never spend at full stamina and keep partial regen',()=>{
  const s=rich();s.workshop.tonics=2;s.stamina={value:20,updatedAt:now};
  const used=useCraftedTonic(s,now+120000);assert.equal(used.ok,true);assert.equal(used.gained,25);assert.equal(used.save.workshop.tonics,1);
- assert.equal(used.save.bones,s.bones);assert.equal(used.save.idle.herbs,s.idle.herbs);assert.equal(used.save.stamina.updatedAt,now);
+ assert.equal(used.save.bones,s.bones);assert.equal(used.save.idle.herbs,s.idle.herbs);assert.equal(used.save.stamina.value,46);assert.equal(used.save.stamina.updatedAt,now+120000);
  assert.equal(useCraftedTonic(used.save,now+120001).ok,false);assert.equal(brewStamina(used.save,now+120001).ok,false);
  assert.equal(useCraftedTonic({...s,stamina:{value:100,updatedAt:now}},now).ok,false);
  assert.equal(useCraftedTonic(used.save,now+120000+BREW_COOLDOWN_MS).ok,true);

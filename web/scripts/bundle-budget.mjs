@@ -17,8 +17,10 @@ const report={startupJavaScriptBytes:total(startupFiles),startupJavaScriptGzipBy
 if(report.startupJavaScriptBytes>450000)throw new Error('Startup JavaScript budget exceeded: '+report.startupJavaScriptBytes);
 if(report.startupJavaScriptGzipBytes>148000)throw new Error('Compressed startup budget exceeded.');
 if(dynamic.length<11)throw new Error('Expected eleven on-demand activity modules.');
-for(const screen of ['SanctuaryPage','CampPage','EquipmentPage','JourneyJournal','FieldContractsPage','HatcheryPage','TrainingGroundsPage']){
+for(const screen of ['AccountPanel','SanctuaryPage','CampPage','EquipmentPage','JourneyJournal','FieldContractsPage','HatcheryPage','TrainingGroundsPage']){
  const item=Object.entries(manifest).find(([key])=>key.endsWith('/'+screen+'.jsx'));
  if(!item||startup.has(item[0]))throw new Error(screen+' is no longer an on-demand activity.');
 }
+const combat=Object.entries(manifest).find(([key])=>key.endsWith('/combatV2.js'));
+if(!combat||!combat[1].isDynamicEntry||startup.has(combat[0]))throw new Error('Combat calculations are no longer loaded on demand.');
 console.log('BUNDLE BUDGET PASS',JSON.stringify(report));

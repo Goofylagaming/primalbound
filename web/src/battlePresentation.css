@@ -50,6 +50,7 @@
 .pb-actor-enemy .pb-actor-plinth{border-color:#efb28169;box-shadow:0 0 18px #ffae7937}
 .pb-actor-name{position:absolute;bottom:-23px;font-size:10px;font-weight:800;letter-spacing:.5px;color:#e5efcf;text-shadow:0 2px 5px #000,0 0 12px #000;white-space:nowrap;max-width:124px;overflow:hidden;text-overflow:ellipsis;z-index:5}
 .pb-actor-name span{color:#ffe59c}
+.pb-actor-position{position:absolute;bottom:-10px;font-size:7px;font-weight:900;letter-spacing:1px;color:#f1d78f;text-shadow:0 2px 5px #000,0 0 9px #000;white-space:nowrap;z-index:5}
 .pb-actor.is-lead .pb-actor-plinth{box-shadow:0 0 23px #ccff9c8c;border-color:#efffbc}
 .pb-actor.is-prime .pb-actor-glow{background:radial-gradient(ellipse,#f5d48e61,transparent 68%)}
 .pb-battle-sigil{position:absolute;z-index:7;left:50%;bottom:27%;transform:translate(-50%,0);display:grid;place-items:center;width:48px;height:48px;border:1px solid #efca8978;border-radius:50%;background:#0c1a1ac2;color:#f3d8a0;box-shadow:0 0 20px #efd7a22d;opacity:.8}
@@ -160,3 +161,6 @@
 @keyframes pbMutantHeadA{from{transform:rotate(-12deg) translateY(0)}to{transform:rotate(-3deg) translateY(-8px)}}
 @keyframes pbMutantHeadB{from{transform:scaleX(-1) rotate(-9deg)}to{transform:scaleX(-1) rotate(3deg) translateY(-9px)}}
 @media(prefers-reduced-motion:reduce){.pb-mutant-portrait img{animation:none!important}}
+.pb-actor-model .pb-species-art--hybrid{width:100%;height:100%;filter:drop-shadow(0 0 12px #85a56980)}.pb-actor-model .pb-species-art--hybrid img{top:5%;width:62%;height:90%;object-fit:contain;mask-image:none;-webkit-mask-image:none;filter:contrast(1.13) saturate(1.09) drop-shadow(1px 13px 13px #000b)}
+
+.pb-actor-behaviour{position:absolute;bottom:7px;z-index:6;font-size:9px;color:#dfc789;padding:3px 8px;background:#17291de8;border-radius:5px;max-width:140px;text-align:center}

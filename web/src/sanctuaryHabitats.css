@@ -1,0 +1,9 @@
+.habitat-decoration { padding: 1rem; margin: .75rem 0; border: 1px solid currentColor; border-radius: .5rem; }
+.habitat-decoration[data-unlocked="true"] { border-color: var(--habitat-accent, #d8b978); background: linear-gradient(110deg, #18271f, #2b3324); }
+.habitat-decoration[data-habitat="Forest"] { --habitat-accent: #89c386; }
+.habitat-decoration[data-habitat="Wetlands"] { --habitat-accent: #7bd2c9; }
+.habitat-decoration[data-habitat="Desert"] { --habitat-accent: #efa766; }
+.habitat-decoration[data-habitat="Alpine"] { --habitat-accent: #9fd4f0; }
+.habitat-family { margin: .75rem 0; padding: .5rem 1rem; border-left: 2px solid #7a9379; }
+.habitat-family ul { margin: 0; padding-left: 1rem; }
+.habitat-family li { margin: .5rem 0; }

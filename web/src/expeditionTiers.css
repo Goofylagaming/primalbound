@@ -40,10 +40,30 @@
 .tier-cache-claim:disabled{cursor:default;opacity:.61;background:#334138;border-color:#687968;color:#c0cebb}
 @media(max-width:720px){.tier-cache{gap:11px;padding:13px}.tier-cache-prizes{flex-basis:100%}.tier-cache-prizes span{font-size:10px}.tier-cache-claim{width:100%}}
 
+.tier-reward-preview{margin:-10px 0 22px;border:1px solid #526b58;border-radius:10px;background:#14271f;color:#dce8d5}
+.tier-reward-preview>summary{padding:12px 15px;color:#e9d39d;font-size:12px;font-weight:850;cursor:pointer}
+.tier-reward-preview>p{margin:0;padding:0 15px 11px;color:#b6cbb8;font-size:11px;line-height:1.5}
+.tier-reward-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 15px 11px}.tier-reward-actions small{color:#bfd0be;font-size:10px}
+.tier-reward-actions button{min-height:34px;border:1px solid #d4b866;border-radius:7px;padding:7px 11px;background:#735e30;color:#fff0be;font-size:9px;font-weight:900;cursor:pointer}
+.tier-reward-actions button:disabled{opacity:.62;cursor:default}
+.tier-reward-list{display:grid;gap:6px;padding:0 10px 10px}
+.tier-reward-row{display:grid;grid-template-columns:minmax(145px,1.2fr) repeat(3,minmax(112px,1fr)) minmax(112px,.9fr) auto;align-items:center;gap:10px;padding:8px 10px;border:1px solid #334b3c;border-radius:8px;background:#192f24;font-size:10px}
+.tier-reward-row.selected{border-color:#c3d894;background:#254130}
+.tier-reward-name{display:grid;gap:3px}.tier-reward-name strong{color:#eddda9}.tier-reward-name small{color:#afc4b1;font-size:9px}
+.tier-reward-row>span{display:inline-flex;align-items:center;gap:5px;color:#e8d39a;white-space:nowrap}
+.tier-reward-status{font-size:9px;font-weight:850;color:#b9c5b7;white-space:nowrap}.tier-reward-status.ready{color:#c8e79e}.tier-reward-status.claimed{color:#adcfbb}
+.tier-reward-row button{border:1px solid #718969;border-radius:6px;padding:7px 9px;background:#294536;color:#e8edce;font-size:9px;font-weight:850;white-space:nowrap;cursor:pointer}
+.tier-reward-row button:disabled{opacity:.7;cursor:default}
+@media(max-width:900px){.tier-reward-list{overflow-x:auto}.tier-reward-row{min-width:760px}}
+
 .pb-encounter-mutation{display:flex;flex-direction:column;gap:5px;border:1px solid #cb6d76;background:linear-gradient(125deg,#432631,#26242b);border-radius:9px;padding:11px 12px;margin:10px 0;color:#ffd3ce}
 .pb-encounter-mutation strong{font-size:11px;letter-spacing:.4px}
 .pb-encounter-mutation span{font-size:11px;line-height:1.45;color:#e1c4c5}
 .pb-encounter-mutation small{font-size:10px;color:#f5b6b0;font-weight:750}
+.pb-encounter-mechanic{display:flex;flex-direction:column;gap:5px;border:1px solid #b98f4c;background:linear-gradient(125deg,#393522,#252b24);border-radius:9px;padding:11px 12px;margin:10px 0;color:#f6dfab}
+.pb-encounter-mechanic strong{font-size:11px;letter-spacing:.4px}
+.pb-encounter-mechanic span{font-size:11px;line-height:1.45;color:#e4d8b8}
+.pb-encounter-mechanic small{font-size:10px;color:#f5cc7b;font-weight:750}
 
 .stamina-recovery{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:12px 0 18px;padding:13px 16px;border:1px solid #667d4d;background:linear-gradient(110deg,#1d3929,#1a2c24)}
 .stamina-recovery-copy{flex:1 1 210px;display:grid;gap:5px}.stamina-recovery-copy strong{display:flex;align-items:center;gap:7px;color:#e8c994;font-size:13px}

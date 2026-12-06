@@ -1,0 +1,37 @@
+[
+  {
+    "name": "raptor.webp",
+    "bytes": 56624,
+    "sha256": "124196441b53ae75e506889f17af3127a24736c2b8f17b644428ca513cc2e764"
+  },
+  {
+    "name": "trike.webp",
+    "bytes": 60804,
+    "sha256": "4c9d543c259112c8aed8609ab4882186e3ce9f75faf0f9db4c0e3b6dbc8f17ab"
+  },
+  {
+    "name": "anky.webp",
+    "bytes": 59086,
+    "sha256": "a01c45c28f8e8f43c4e19e23a5ae0c24b3f518987d7e7f761f6f271519baf981"
+  },
+  {
+    "name": "veilstalker.webp",
+    "bytes": 69534,
+    "sha256": "71b2656270f4c80c048cca68a1959b55f63a3c7d0ab05647b7ce0e8c33e9dcc8"
+  },
+  {
+    "name": "tidefang.webp",
+    "bytes": 66946,
+    "sha256": "58b4c2eb5a52673dcb1d07b1ec900db927524a51002c6674ca3e9450ef31367c"
+  },
+  {
+    "name": "ironhide.webp",
+    "bytes": 65324,
+    "sha256": "fe843dbe30ae9f1c32af72c6b4f73b76972b04c4b7c563e33ba6d2d2fba9824a"
+  },
+  {
+    "name": "bicephalon.webp",
+    "bytes": 58928,
+    "sha256": "b7750055c28460f0b8e1d0e063532add011a358e16e7d6479a8cc9b415fd5c08"
+  }
+]

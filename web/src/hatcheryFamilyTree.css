@@ -1,0 +1,6 @@
+.family-tree-filters { display: flex; gap: .75rem; flex-wrap: wrap; margin: .75rem 0; }
+.family-tree-filters label { display: grid; gap: .25rem; max-width: 100%; }
+.family-tree { display: grid; gap: .5rem; text-align: center; }
+.family-tree-branch { padding: .5rem; }
+.family-tree-branch ul { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; padding: 0; list-style: none; }
+.family-tree-focus { border-block: 1px solid currentColor; font-weight: bold; padding: .5rem; }

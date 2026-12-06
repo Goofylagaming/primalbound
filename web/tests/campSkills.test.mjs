@@ -4,14 +4,26 @@ import {newSave,restore} from '../src/game.js';
 import {ACTIVITIES,SKILLS,SKILL_CAP,OFFLINE_CAP_MS,freshCampSkills,normalizeCampSkills,skillProgress,masteryProgress,gatheringPreview,collectGathering,selectGatheringActivity,xpForLevel} from '../src/campSkills.js';
 const now=Date.UTC(2026,9,21,10),minute=60000;
 const fresh=()=>newSave(now);
-test('four skills and nine real locations have bounded unlocks and valid outputs',()=>{
- assert.equal(SKILLS.length,4);assert.equal(ACTIVITIES.length,9);
+test('Supply Weekend doubles only cycles completed inside the event, even when collected later',()=>{
+ const end=Date.parse('2026-12-06T14:00:00Z');
+ const save=newSave(end-2*minute);
+ const full=collectGathering(save,end+minute);
+ assert.equal(full.preview.cycles,3);
+ assert.equal(full.preview.reward.bones,40);
+ assert.equal(full.preview.xp,30);
+ const early=collectGathering(save,end-minute);
+ const later=collectGathering(early.save,end+minute);
+ assert.equal(later.save.bones,full.save.bones);
+ assert.deepEqual(later.save.campSkills,full.save.campSkills);
+});
+test('six skills and nine real locations have bounded unlocks and valid outputs',()=>{
+ assert.equal(SKILLS.length,6);assert.equal(ACTIVITIES.length,9);
  assert.equal(new Set(ACTIVITIES.map(a=>a.id)).size,9);
  for(const key of ['fossils','forage','stone'])assert.deepEqual(ACTIVITIES.filter(a=>a.skill===key).map(a=>a.level),[1,10,25]);
  assert.equal(skillProgress({xp:0}).level,1);
  assert.equal(skillProgress({xp:xpForLevel(2)}).level,2);
- assert.equal(skillProgress({xp:xpForLevel(50)}).level,50);
- assert.equal(skillProgress({xp:1e20}).level,50);
+ assert.equal(skillProgress({xp:xpForLevel(50)}).level,50);assert.equal(skillProgress({xp:xpForLevel(99)}).level,99);
+ assert.equal(skillProgress({xp:1e20}).level,99);
  assert.equal(masteryProgress({actions:49}).gatherPercent,0);
  assert.equal(masteryProgress({actions:50}).gatherPercent,10);
  assert.equal(masteryProgress({actions:250}).gatherPercent,20);
@@ -39,11 +51,11 @@ test('frequent collections equal one offline collection across mastery boundarie
   assert.equal(JSON.stringify(s),original);
  }
 });
-test('eight hour offline limit cannot be claimed repeatedly, partial cycles are preserved',()=>{
- const s=fresh();const first=collectGathering(s,now+10*3600000);
- assert.equal(first.preview.cycles,480);assert.equal(first.preview.capReached,true);
- assert.equal(first.save.idle.last,now+10*3600000);
- assert.equal(collectGathering(first.save,now+10*3600000).ok,false);
+test('twelve hour offline limit cannot be claimed repeatedly, partial cycles are preserved',()=>{
+ const s=fresh();const first=collectGathering(s,now+20*3600000);
+ assert.equal(first.preview.cycles,12*60);assert.equal(first.preview.capReached,true);
+ assert.equal(first.save.idle.last,now+20*3600000);
+ assert.equal(collectGathering(first.save,now+20*3600000).ok,false);
  const small=collectGathering(s,now+90000);
  assert.equal(small.save.campSkills.partial.bonefield,30000);
  assert.equal(collectGathering(small.save,now+120000).preview.cycles,1);

@@ -1,0 +1,20 @@
+# Next identity work — reversible companion retirement
+
+Design/preflight only. The Future Feature Design Backlog names retirement/legacy without deleting a dinosaur. Exact rules below are proposed under the continuing roadmap goal. Retirement is not implemented or delivered by W41.3, and the Notion roadmap has not been changed.
+
+## Intended player behaviour
+
+- Retire an exact owned reserve companion from its profile, after review and confirmation. Return it to availability freely from the same profile. Never delete, replace or reroll it; no reward/currency, passive production or repeated-retirement bonus.
+- Preserve its individual ID, species, Growth/Prime investment, genes, mutations, talents/builds, equipped UIDs, name/title, history, Bonds, lineage and favourite flag. It still counts as owned, including toward the existing offspring cap. Retirement never creates a new offspring slot or releases equipped gear for stealing.
+- Reject retirement during battle/preparation, while active, in any held mission/operation/dungeon/Ancient, or resting after breeding. Remove it from the active pack explicitly first; never silently replace party or formation. Ready/uncollected assignments remain held.
+- Keep retired companions visible and searchable with a dedicated collection filter/status and a clear return action. Saved packs retain their IDs but cannot deploy retired members. Mission rows explain the status. Hatchery parent selection excludes retired companions; already-produced eggs and family records survive.
+- Enforce retirement at domain boundaries for toggle/preset deployment, mission quotes/dispatch, operation reviews/dispatch, dungeon/Ancient snapshots, breeding and actual combat/practice. UI restrictions alone are insufficient. Review and final application must revalidate exact identity, current status and latest context; stale or duplicate changes must not touch unrelated progress.
+- Old saves have no invented retired individuals. New hatchlings start available independently of parent status. Unsupported states and active/held conflicts in imports must preserve/quarantine the original rather than guess a party or discard rewards. Save-version downgrade protection and original recovery copies remain required.
+
+## Capacity and loading prerequisites
+
+The existing synthetic dense fixture has 192 individuals, 18336 Bonds pairs, simultaneous held jobs and fully populated behaviours. It uses 247086 encoded bytes. Filling the existing twelve favourite slots with the longest IDs in that fixture uses 247565. A hypothetical plain `retired: true` flag on the 183 individuals outside its nine protected active/held crew uses **250309**, exceeding the unchanged 250000 cap. This is a future storage projection, not a valid retirement save, acquisition proof, or a reported live-save failure. Arbitrary imported strings remain outside the bounded fixture.
+
+Before enabling retirement, implement a strictly versioned compact representation that preserves exact identities and round-trips to plain runtime state. One candidate is a per-dinosaur status vector packed by the encoded array's order, decoded before roster normalization; it can also compact the existing finite behaviour values. Unknown/ambiguous fields must stay plain or reject safely, never be coerced into progress. A compact format must support existing v1 envelopes, protect originals, reject malformed vector lengths/codes and preserve absent/explicit field distinctions. Do not raise cloud limits or prune companions/records.
+
+W41.3 separates mission transactions from startup and frees 1363 gzip bytes for these validators. Required retirement verification still includes all domain entry points, exact distinct offspring, gear/history preservation, free round-trip return, stale/battle/held/resting conflicts, original-byte recovery, separate-process clocks, a dense capacity case and real client/database/reload transport, full inherited suites/budgets, browser retire/reload/return and exact-commit CI. Publish only as part of the verified release batch.

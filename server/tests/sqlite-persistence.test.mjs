@@ -48,6 +48,8 @@ test("new SQLite db persists accounts, sessions, dinosaur saves and revisions af
  assert.equal(state.rows[0].revision,2);
  const history=await restarted.query("SELECT revision,saved_at,save_data->>'stage' AS stage,save_data->>'bones' AS bones,save_data->>'wins' AS wins FROM pb_save_history WHERE user_id=$1 ORDER BY revision DESC LIMIT 10",["u1"]);
  assert.equal(history.rows[0].stage,152);
+ const latestHistory=await restarted.query("SELECT saved_at FROM pb_save_history WHERE user_id=$1 ORDER BY revision DESC LIMIT 1",["u1"]);
+ assert.ok(latestHistory.rows[0].saved_at,"SQLite history checkpoints expose their timestamp for retention spacing");
  assert.equal(restarted.countUsers(),1);
  await restarted.end();
 });

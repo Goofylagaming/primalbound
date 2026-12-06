@@ -1,3 +1,4 @@
+import {PROGRESSION_GOALS,PROGRESSION_CHAPTERS} from '../src/progressionMilestones.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newSave,restore,species} from '../src/game.js';
@@ -15,10 +16,13 @@ function setGear(){
  return s;
 }
 function freeze(value){if(value&&typeof value==='object'){Object.freeze(value);Object.values(value).forEach(freeze);}return value;}
-test('thirty unique, positive-reward goals cover five six-goal chapters',()=>{
- assert.equal(JOURNEY_GOALS.length,30);assert.equal(new Set(JOURNEY_GOALS.map(g=>g.id)).size,30);
- assert.equal(JOURNEY_CHAPTERS.length,5);
- for(const c of JOURNEY_CHAPTERS)assert.equal(JOURNEY_GOALS.filter(g=>g.chapter===c.id).length,6);
+test('original thirty goals retain five six-goal chapters; fifteen foundations add five three-goal chapters',()=>{
+ const added=new Set(PROGRESSION_GOALS.map(g=>g.id)),chapters=new Set(PROGRESSION_CHAPTERS.map(c=>c.id));
+ assert.equal(JOURNEY_GOALS.filter(g=>!added.has(g.id)).length,30);
+ assert.equal(JOURNEY_GOALS.length,45);assert.equal(new Set(JOURNEY_GOALS.map(g=>g.id)).size,45);
+ assert.equal(JOURNEY_CHAPTERS.filter(c=>!chapters.has(c.id)).length,5);
+ assert.equal(JOURNEY_CHAPTERS.length,10);
+ for(const c of JOURNEY_CHAPTERS)assert.equal(JOURNEY_GOALS.filter(g=>g.chapter===c.id).length,chapters.has(c.id)?3:6);
  for(const g of JOURNEY_GOALS){assert.ok(g.target>0);assert.ok(Number.isSafeInteger(g.reward.bones));assert.ok(g.reward.bones>0);assert.ok(g.activity);}
 });
 test('a new save has no free earned or claimable milestones',()=>{
@@ -52,7 +56,7 @@ test('duplicated selections cannot multiply rewards',()=>{
 });
 test('unknown, empty or oversized selections are rejected without state changes',()=>{
  const s=readySave(),before=snapshot(s);
- for(const ids of [[],['unknown'],['first-trail',null],{},null,Array(31).fill('first-trail')])assert.equal(claimJourney(s,ids).ok,false);
+ for(const ids of [[],['unknown'],['first-trail',null],{},null,Array(JOURNEY_GOALS.length+1).fill('first-trail')])assert.equal(claimJourney(s,ids).ok,false);
  assert.equal(snapshot(s),before);
 });
 test('one unearned or already claimed item aborts an entire bulk selection',()=>{

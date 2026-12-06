@@ -1,0 +1,15 @@
+{
+  "title": "Quest chains, field skills and a guided first session",
+  "notes": [
+    "Quest chains: 112 quests across all 20 biomes, from scouting to Warden, with Bones rewards.",
+    "Finish a chain to earn a title and a banner, then pick which ones show on your Outpost.",
+    "Two new skills, Tracking and Beastcraft. Tracking boosts campaign Bones and Beastcraft refunds part of growth costs.",
+    "Skill levels now go up to 99 instead of 50.",
+    "New players get a Next step card, and the busier menus stay hidden until the early game is done.",
+    "Phone layout fixes: no sideways scrolling in the bottom bar and a tidier resource bar.",
+    "Coming back after time away opens a summary of what happened while you were gone.",
+    "Every species now has its own page on the site so it can be found in search.",
+    "This update moves saves to format 38. Older saves upgrade automatically, but older game versions cannot open them."
+  ],
+  "gameplay_manifest_sha256": "6bc7b66e77d4bece6312f57418ab57ce5526fb729e3d210774f78616ffa11330"
+}

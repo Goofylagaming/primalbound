@@ -1,17 +1,55 @@
-import {freshPackPresets,normalizePackPresets} from "./packPresets.js";
-import {freshJourney,normalizeJourney} from "./journey.js";
-import {freshWeekly,normalizeWeekly} from "./weeklyContracts.js";
-import {freshCampSkills,normalizeCampSkills} from "./campSkills.js";
-import {freshWorkshop,normalizeWorkshop} from "./crafting.js";
-import {staminaFresh,settleStamina,newDaily,dailyForNow} from "./progression.js";
-import {MUTATIONS,MUTATION_LIMIT,DUNGEONS} from "./endgame.js";
-import {inventoryFresh,normalizeInventory} from "./equipment.js";
+import {freshQuests,normalizeQuests} from './questState.js';
+import {readExploration} from './explorationState.js';
+import {readSeasonChallenges} from './seasonChallengeState.js';
+import {migrateSeasonRewards,readSeasonRewards} from './seasonTitleState.js';
+import {savedProgressionPerks} from './progressionPerkState.js';
+import {savedRecessiveGenome,validateRecessiveSave} from './recessiveState.js';
+import {readDifficultyLadder} from './difficultyLadderState.js';
+import {normalizeJourneyLimits} from './journeyAutomationState.js';
+import {normalizeJourneyLoadout} from './journeyLoadoutState.js';
+import {normalizeTrainingProject} from './trainingProjectState.js';
+import {readAncientRift} from './ancientRiftState.js';
+import {normalizeBreedingProject} from './breedingProjectState.js';
+import {normalizeHabitats,normalizeHabitatDecorations} from './habitatState.js';
+import {normalizeSpeciesMastery} from './speciesMastery.js';
+import {freshAscentSession,readAscentSession} from './primeAscentSessionState.js';
+import {validateBreedingPairs} from './breedingPairState.js';
+import {validateSpecialisations} from './specialisationState.js';
+import {savedRetirement,validateRetirementState} from './retirementState.js';
+import {savedBehaviour} from './behaviourState.js';
+import {freshPackBonds,normalizePackBonds} from './packBondState.js';
+import {decodeSave} from "./saveEncoding.js";
+import {freshEquipmentBuilds,normalizeEquipmentBuilds} from './equipmentBuildState.js';
+import {freshFieldOpportunities,normalizeFieldOpportunities} from './fieldOpportunityState.js';
+import {freshRegionalResearch,normalizeRegionalResearch} from './regionalResearchState.js';
+import {freshRegionalConditions,normalizeRegionalConditions} from "./regionalConditionState.js";
+import {freshTrophyHall,normalizeTrophyHall} from "./trophyHallState.js";
+import {freshChronicle,normalizeChronicle,validCompanionName} from "./companionChronicle.js";
+import {freshAncientHunts,normalizeAncientHunts} from './ancientHuntState.js';
+import {freshFacilities,normalizeFacilities,inventoryCapacity} from "./facilityState.js";
+import {freshMissions,restoreMissions} from "./missionState.js";
+import {freshPackPresets,normalizePackPresets} from "./packPresetState.js";
+import {freshJourney,normalizeJourney} from "./journeyState.js";
+import {freshWeekly,normalizeWeekly} from "./weeklyContractCore.js";
+import {freshCampSkills,normalizeCampSkills,OFFLINE_CAP_MS} from "./campSkills.js";
+import {freshWorkshop,normalizeWorkshop} from "./workshopState.js";
+import {staminaFresh,settleStamina,newDaily,dailyForNow} from "./progressionState.js";
+import {MUTATIONS,MUTATION_LIMIT} from "./endgame.js";
+import {inventoryFresh,normalizeInventory} from "./equipmentCatalog.js";
 import {normalizeTalents,normalizeMastery,normalizeTitans} from "./legacySystems.js";
-import {freshHatchery,normalizeHatchery,normalizeOffspring} from "./breeding.js";
+import {freshHatchery,normalizeHatchery,normalizeOffspring} from "./breedingState.js";
 import {EXPANDED_SPECIES} from "./prehistoricRoster.js";
 import {mutantForStage} from "./mutantBosses.js";
+import {encounterMilestone,bossDifficultyFor} from "./encounterMilestones.js";
 import {normalizeRecovery} from "./staminaRecovery.js";
+import {freshLoginRewards,normalizeLoginRewards} from "./dailyLogin.js";
 import {HYBRID_SPECIES,normalizeGenetics} from "./genetics.js";
+import {freshPrimeTrials,normalizePrimeTrials,unlockedPrimeGrowthCap} from "./primeTrialState.js";
+
+import {restoreFlootRecord} from "./flootRecoveryRecord.js";
+import {freshDungeons,normalizeDungeons} from "./dungeonRunState.js";
+import {SAVE_FORMAT_VERSION,getSaveFormatVersion} from "./saveVersion.js";
+import {freshChallengeExpeditions,normalizeChallengeExpeditions} from "./challengeExpeditionState.js";
 // Independent Primalbound campaign catalog. No Floot imports.
 export const species=[
 ["rex","Tyrannosaurus","Ragnar","Carnivore","Apex","burst","Primal Roar",160,23,1,"Legendary"],
@@ -65,7 +103,7 @@ export const species=[
 ["monolopho","Monolophosaurus","Crestfang","Carnivore","Debuffer","venom","Crest Venom",177,26,119,"Epic"]
 ].map(([id,species,name,diet,role,skill,ability,hp,atk,unlock,rarity])=>({id,species,name,diet,role,skill,ability,hp,atk,unlock,rarity,group:"Dinosaurs",origin:"Primalbound"})).concat(EXPANDED_SPECIES,HYBRID_SPECIES);
 
-const assetBase="https://primalbound-game.floot.app/_cdn/static/";
+const assetBase="./art/floot/";
 export const art={
   biome:[
     assetBase+"a81472b5-5a5a-404b-b3ab-4e043426175c.png",
@@ -76,14 +114,14 @@ export const art={
   ],
   creature:{
     rex:assetBase+"b6c59849-304d-40b1-b740-1d86e239f5b9.png",
-    tri:assetBase+"089ef83f-904d-479c-b3cf-aa282395a40a.png",
-    raptor:assetBase+"9e23b15c-f7e0-4033-a112-403499863ed7.png",
+    tri:"./art/stone-wild/trike.webp",
+    raptor:"./art/stone-wild/raptor.webp",
     omni:assetBase+"8df24931-73c7-400d-a21f-6c58d6664b02.png",
     stego:assetBase+"2817ffff-8d06-4239-b084-e6bfd616a201.png",
     spino:assetBase+"1692daef-7147-432f-b62f-125dbbc2b7ef.png",
     deino:assetBase+"ae9ae092-c04d-4bc4-87fd-ca5599bc26c1.png",
     ptera:assetBase+"b210e214-b3f1-47ee-9be0-3423ca68dbb6.png",
-    anky:assetBase+"3072d6ac-b9fa-4502-b561-7f35db129bab.png",
+    anky:"./art/stone-wild/anky.webp",
     pachy:assetBase+"5586f438-4897-4d31-94ee-71309263a23c.png",
     maia:assetBase+"d9363f9a-3984-4bd4-8d46-8ce8254f7938.png",
     galli:assetBase+"bfe3faa4-f947-4a78-838f-9bba3247cdc7.png",
@@ -120,17 +158,19 @@ export const biomes=[
 // All original stages 1–1,000 retain IDs, enemy catalogs and exact balancing.
 export const STAGES_PER_BIOME=50;
 export const STAGES_PER_TIER=biomes.length*STAGES_PER_BIOME;
+// Tier 1 keeps its legacy bands; Tier 2 starts the high-tier base, then later tiers scale by 2.15.
+const tierBoneRewardMultiplier=tierId=>tierId<=2?1:Math.pow(2.15,tierId-2);
 export const EXPEDITION_TIERS=[
  {id:1,name:"Expedition Tier 1",title:"The Wildlands",min:1,max:1000,rewardMultiplier:1,ascensionMultiplier:1},
- {id:2,name:"Expedition Tier 2",title:"Savage Reawakening",min:1001,max:2000,rewardMultiplier:2.15,ascensionMultiplier:1.65},
- {id:3,name:"Expedition Tier 3",title:"Ancient Dominion",min:2001,max:3000,rewardMultiplier:4.62,ascensionMultiplier:2.72},
- {id:4,name:"Expedition Tier 4",title:"Prime Ascension",min:3001,max:4000,rewardMultiplier:9.94,ascensionMultiplier:4.49},
- {id:5,name:"Expedition Tier 5",title:"The Sovereigns",min:4001,max:5000,rewardMultiplier:21.38,ascensionMultiplier:7.41},
- {id:6,name:"Expedition Tier 6",title:"Extinction Storm",min:5001,max:6000,rewardMultiplier:45.97,ascensionMultiplier:12.23},
- {id:7,name:"Expedition Tier 7",title:"The First Ancients",min:6001,max:7000,rewardMultiplier:98.84,ascensionMultiplier:20.18},
- {id:8,name:"Expedition Tier 8",title:"Oblivion Rift",min:7001,max:8000,rewardMultiplier:212.51,ascensionMultiplier:33.30},
- {id:9,name:"Expedition Tier 9",title:"Apex Eternity",min:8001,max:9000,rewardMultiplier:456.91,ascensionMultiplier:54.95},
- {id:10,name:"Expedition Tier 10",title:"Primalbound Zenith",min:9001,max:10000,rewardMultiplier:982.36,ascensionMultiplier:90.67}
+ {id:2,name:"Expedition Tier 2",title:"Savage Reawakening",min:1001,max:2000,rewardMultiplier:tierBoneRewardMultiplier(2),ascensionMultiplier:1.65},
+ {id:3,name:"Expedition Tier 3",title:"Ancient Dominion",min:2001,max:3000,rewardMultiplier:tierBoneRewardMultiplier(3),ascensionMultiplier:2.72},
+ {id:4,name:"Expedition Tier 4",title:"Prime Ascension",min:3001,max:4000,rewardMultiplier:tierBoneRewardMultiplier(4),ascensionMultiplier:4.49},
+ {id:5,name:"Expedition Tier 5",title:"The Sovereigns",min:4001,max:5000,rewardMultiplier:tierBoneRewardMultiplier(5),ascensionMultiplier:7.41},
+ {id:6,name:"Expedition Tier 6",title:"Extinction Storm",min:5001,max:6000,rewardMultiplier:tierBoneRewardMultiplier(6),ascensionMultiplier:12.23},
+ {id:7,name:"Expedition Tier 7",title:"The First Ancients",min:6001,max:7000,rewardMultiplier:tierBoneRewardMultiplier(7),ascensionMultiplier:20.18},
+ {id:8,name:"Expedition Tier 8",title:"Oblivion Rift",min:7001,max:8000,rewardMultiplier:tierBoneRewardMultiplier(8),ascensionMultiplier:33.30},
+ {id:9,name:"Expedition Tier 9",title:"Apex Eternity",min:8001,max:9000,rewardMultiplier:tierBoneRewardMultiplier(9),ascensionMultiplier:54.95},
+ {id:10,name:"Expedition Tier 10",title:"Primalbound Zenith",min:9001,max:10000,rewardMultiplier:tierBoneRewardMultiplier(10),ascensionMultiplier:90.67}
 ];
 export const CAMPAIGN_STAGES=STAGES_PER_TIER*EXPEDITION_TIERS.length;
 export function expeditionTier(global){
@@ -152,10 +192,12 @@ export function expeditionAscension(stage){
  return EXPEDITION_TIERS[Math.min(EXPEDITION_TIERS.length-1,Math.max(0,Math.floor((Math.max(1,Number(stage)||1)-1)/STAGES_PER_TIER)))].ascensionMultiplier;
 }
 const places=["Trail","Crossing","Hollow","Ridge","Glen","Outpost","Approach","Basin","Passage","Sanctum"];
+export const HIGH_TIER_GUARDIAN_TUNING=Object.freeze({guardianPower:1.18,finalPower:1.28,guardianReward:1.12,finalReward:1.22,guardianEssence:1.10,finalEssence:1.15});
 export const encounters=EXPEDITION_TIERS.flatMap((tier,tierIndex)=>biomes.flatMap((b,biome)=>
  Array.from({length:STAGES_PER_BIOME},(_,i)=>{
   const level=i+1,tierLevel=biome*STAGES_PER_BIOME+level,global=tierIndex*STAGES_PER_TIER+tierLevel;
   const boss=level%10===0,finalGuardian=level===50;
+  const milestone=encounterMilestone(tierLevel);
   const mutation=boss?mutantForStage(tierIndex,biome,level):null;
   const enemy=mutation?.name||(boss?b.elites[Math.floor((level-1)/10)]:b.mobs[(i+biome)%b.mobs.length]);
   const e=enemy.toLowerCase();
@@ -168,23 +210,27 @@ export const encounters=EXPEDITION_TIERS.flatMap((tier,tierIndex)=>biomes.flatMa
   const localThreat=Math.round(36+tierLevel*4.9+Math.pow(tierLevel,1.17)*.6+(boss?tierLevel*1.9:0));
   const basePower=tierIndex===0?Math.round(originalPower*(1+(Math.min(4,Math.floor((global-1)/200)))*.08)):
    Math.round((10100+localThreat*1.23)*Math.pow(1.85,tierIndex-1));
-  const power=mutation?Math.round(basePower*mutation.threat):basePower;
+  const guardianPower=tierIndex>0&&boss&&!mutation?(finalGuardian?HIGH_TIER_GUARDIAN_TUNING.finalPower:HIGH_TIER_GUARDIAN_TUNING.guardianPower):1;
+  const power=mutation?Math.round(basePower*mutation.threat):Math.round(basePower*guardianPower);
+  const rankRewardMultiplier=bossDifficultyFor({boss,milestone,tier:tier.id,global}).rewardMultiplier;
   const originalBones=Math.round(85+global*22+(boss?global*19:0));
   const baseReward=tierIndex===0?Math.round(originalBones*oldMultiplier):
-   Math.round((91000+tierLevel*100+(boss?tierLevel*47:0))*Math.pow(2.15,tierIndex-1));
-  const reward=mutation?Math.round(baseReward*mutation.bonus):baseReward;
+   Math.round((91000+tierLevel*100+(boss?tierLevel*47:0))*tier.rewardMultiplier);
+  const guardianReward=tierIndex>0&&boss&&!mutation?(finalGuardian?HIGH_TIER_GUARDIAN_TUNING.finalReward:HIGH_TIER_GUARDIAN_TUNING.guardianReward):1;
+  const reward=Math.round((mutation?baseReward*mutation.bonus:baseReward*guardianReward)*rankRewardMultiplier);
   const baseEssence=tierIndex===0?
    Math.round((boss?2+biome*3+Math.floor(level/10):Math.floor(level/9))*Math.sqrt(oldMultiplier)):
    Math.round((65+tierLevel*.04+(boss?20+tierLevel*.05:0))*Math.pow(1.8,tierIndex-1));
-  const essence=mutation?Math.round(baseEssence*mutation.bonus):baseEssence;
+  const guardianEssence=tierIndex>0&&boss&&!mutation?(finalGuardian?HIGH_TIER_GUARDIAN_TUNING.finalEssence:HIGH_TIER_GUARDIAN_TUNING.guardianEssence):1;
+  const essence=Math.round((mutation?baseEssence*mutation.bonus:baseEssence*guardianEssence)*rankRewardMultiplier);
   const baseShards=boss?(tierIndex===0?Math.floor((global-1)/200)+1:Math.round(4*Math.pow(1.55,tierIndex-1))):0;
-  const shards=mutation?Math.max(baseShards+1,Math.round(baseShards*mutation.bonus)):baseShards;
+  const shards=Math.round((mutation?Math.max(baseShards+1,Math.round(baseShards*mutation.bonus)):baseShards)*rankRewardMultiplier);
   const firstClear={bones:boss?Math.round(reward*(finalGuardian?.9:.35)):0,
-   essence:boss?(tierIndex===0?(Math.floor((global-1)/200)+1)*(finalGuardian?3:1):tier.id*(finalGuardian?4:2)):0,
+   essence:boss?Math.round((tierIndex===0?(Math.floor((global-1)/200)+1)*(finalGuardian?3:1):tier.id*(finalGuardian?4:2))*rankRewardMultiplier):0,
    shards:boss?(tierIndex===0?(Math.floor((global-1)/200)+1)*(finalGuardian?4:2):Math.round(shards*(finalGuardian?4:2))):0};
   return {id:tierIndex===0?b.id+"-"+String(level).padStart(2,"0"):
      b.id+"-tier-"+tier.id+"-"+String(level).padStart(2,"0"),
-   biome,global,level,tierLevel,boss,finalGuardian,tier:tier.id,
+   biome,global,level,tierLevel,boss,finalGuardian,milestone,tier:tier.id,
    name:mutation?.name||(finalGuardian?b.elites[4]:boss?"Guardian Gate "+level/10:b.name.split(" ")[0]+" "+places[Math.floor(i/5)%10]+" "+(i%5+1)),
    enemy,creature,power,reward,essence,shards,firstClear,...(mutation?{mutation}:{} )};
  })));
@@ -192,23 +238,33 @@ export const encounters=EXPEDITION_TIERS.flatMap((tier,tierIndex)=>biomes.flatMa
 export const speciesForDino=d=>species.find(s=>s.id===(d?.speciesId||d?.id));
 export const money=n=>Math.floor(n).toLocaleString("en-AU");
 export const recruitCost=s=>Math.round(340+s.unlock*35+({Common:0,Rare:160,Epic:390,Legendary:850}[s.rarity]));
-export function newSave(now=Date.now()){return {version:7,packPresets:freshPackPresets(),journey:freshJourney(),weekly:freshWeekly(now),stage:1,bones:450,essence:0,shards:0,wins:0,dinos:species.map(s=>({id:s.id,level:1,atk:s.atk,hp:s.hp,prime:false,mutations:[],talents:{ferocity:0,fortitude:0,instinct:0},owned:["rex","tri","raptor"].includes(s.id)})),active:["rex","tri","raptor"],claimed:[],idle:{job:"fossils",last:now,herbs:0,stones:0,claws:0,guard:0},campSkills:freshCampSkills(),workshop:freshWorkshop(),stamina:staminaFresh(now),recovery:normalizeRecovery(null),genetics:normalizeGenetics(null),autoAdvance:true,autoMode:"cautious",daily:newDaily(now),dungeons:{runs:0,clears:{},best:{}},inventory:inventoryFresh(),mastery:normalizeMastery(null,biomes.map(x=>x.id)),titans:normalizeTitans(null,biomes.map(x=>x.id)),hatchery:freshHatchery(),vip:null};}
-export function restore(raw,now=Date.now()){const fresh=newSave(now);if(!raw||typeof raw!=="object")return fresh;const map=new Map(Array.isArray(raw.dinos)?raw.dinos.map(d=>[d.id,d]):[]);const dinos=species.map(s=>{const d=map.get(s.id)||{};return {id:s.id,level:Math.max(1,Math.min(100,Number(d.level)||1)),atk:Math.max(s.atk,Number(d.atk)||s.atk),hp:Math.max(s.hp,Number(d.hp)||s.hp),prime:!!d.prime,
+export function newSave(now=Date.now()){return {version:SAVE_FORMAT_VERSION,primeAscent:freshAscentSession(),packBonds:freshPackBonds(),equipmentBuilds:freshEquipmentBuilds(),fieldOpportunities:freshFieldOpportunities(),regionalResearch:freshRegionalResearch(),regionalConditions:freshRegionalConditions(),trophyHall:freshTrophyHall(),companionChronicle:freshChronicle(),ancientHunts:freshAncientHunts(),challengeExpeditions:freshChallengeExpeditions(),facilities:freshFacilities(),missions:freshMissions(),operations:{nextId:1,active:null,history:[],primeTerritoryAncientTrailClears:0},researchArchive:{},packPresets:freshPackPresets(),journey:freshJourney(),weekly:freshWeekly(now),loginRewards:freshLoginRewards(),stage:1,bones:450,essence:0,shards:0,wins:0,dinos:species.map(s=>({id:s.id,level:1,primeGrowth:0,atk:s.atk,hp:s.hp,prime:false,mutations:[],talents:{ferocity:0,fortitude:0,instinct:0},owned:["rex","tri","raptor"].includes(s.id)})),active:["rex","tri","raptor"],formation:["rex","tri","raptor"],claimed:[],idle:{job:"fossils",last:now,herbs:0,stones:0,claws:0,guard:0},campSkills:freshCampSkills(),workshop:freshWorkshop(),stamina:staminaFresh(now),recovery:normalizeRecovery(null),genetics:normalizeGenetics(null),primeTrials:freshPrimeTrials(now),primeFrontier:0,autoAdvance:true,autoMode:"cautious",daily:newDaily(now),dungeons:freshDungeons(),inventory:inventoryFresh(),mastery:normalizeMastery(null,biomes.map(x=>x.id)),titans:normalizeTitans(null,biomes.map(x=>x.id)),hatchery:freshHatchery(),quests:freshQuests(),vip:null};}
+export function restore(raw,now=Date.now()){raw=decodeSave(raw);const format=getSaveFormatVersion(raw);if(raw?.operations?.exploration!==undefined&&(format===null||format<33))throw Error("Exploration data requires save format 33.");readExploration(raw?.operations?.exploration);if(raw?.operations?.seasonChallenges!==undefined&&(format===null||format<34))throw Error("Season challenges require save format 34.");readSeasonChallenges(raw?.operations?.seasonChallenges,raw?.operations?.exploration,format);if(raw?.operations?.seasonRewards!==undefined&&(format===null||format<35))throw Error("Season titles require save format 35. No progress changed.");readSeasonRewards(raw?.operations?.seasonRewards,raw?.operations?.exploration);if(raw&&typeof raw==="object")validateRecessiveSave(raw);const fresh=newSave(now);if(!raw||typeof raw!=="object")return fresh;validateBreedingPairs(raw);validateRetirementState(raw);validateSpecialisations(raw,speciesForDino);const ascent=readAscentSession(raw.primeAscent);if(!ascent.ok)throw Error(ascent.reason);const normalizedPrimeTrials=normalizePrimeTrials(raw.primeTrials,now),primeGrowthCap=unlockedPrimeGrowthCap({primeTrials:normalizedPrimeTrials,stage:Math.max(1,Math.min(encounters.length+1,Number(raw.stage)||1))},now);const map=new Map(Array.isArray(raw.dinos)?raw.dinos.map(d=>[d.id,d]):[]);const dinos=species.map(s=>{const d=map.get(s.id)||{},level=Math.max(1,Math.min(100,Number(d.level)||1)),prime=!!d.prime;return {id:s.id,...savedRecessiveGenome(d),...savedBehaviour(d),...savedRetirement(d),...(validCompanionName(d.name)?{name:d.name}:{}),level,primeGrowth:prime&&level===100?Math.max(0,Math.min(primeGrowthCap,Math.floor(Number(d.primeGrowth)||0))):0,atk:Math.max(s.atk,Number(d.atk)||s.atk),hp:Math.max(s.hp,Number(d.hp)||s.hp),prime,...(d.legacyPrime===true&&raw.flootMigration?{legacyPrime:true}:{}),
 mutations:Array.isArray(d.mutations)?[...new Set(d.mutations.filter(id=>typeof id==="string"&&MUTATIONS.some(m=>m.id===id&&(m.diet==="Any"||m.diet===s.diet))))].slice(0,MUTATION_LIMIT):[],
 talents:normalizeTalents(d.talents,Math.floor(Math.max(1,Math.min(100,Number(d.level)||1))/10)),
 owned:!!d.owned||["rex","tri","raptor"].includes(s.id)}});
-const children=normalizeOffspring(raw.dinos,species,MUTATIONS.map(m=>m.id)).map(d=>{
+const children=normalizeOffspring(raw.dinos,species,MUTATIONS.map(m=>m.id),primeGrowthCap).map(d=>{
   const archetype=speciesForDino(d);
   return {...d,talents:normalizeTalents(d.talents,Math.floor(d.level/10)),
     mutations:d.mutations.filter(id=>MUTATIONS.some(m=>m.id===id&&(m.diet==="Any"||m.diet===archetype.diet))).slice(0,MUTATION_LIMIT)};
  });
  dinos.push(...children);
- const owned=new Set(dinos.filter(d=>d.owned).map(d=>d.id));const active=Array.isArray(raw.active)?raw.active.filter(id=>owned.has(id)).slice(0,3):["rex","tri","raptor"];
+if((raw.dinos||[]).some(d=>d.retired===true&&!dinos.some(n=>n.id===d.id&&n.retired)))throw Error('A retired companion is unavailable. The original save was kept.');
+const owned=new Set(dinos.filter(d=>d.owned).map(d=>d.id));const active=Array.isArray(raw.active)?raw.active.filter(id=>owned.has(id)).slice(0,3):["rex","tri","raptor"],activePack=active.length?active:["rex","tri","raptor"],formation=Array.isArray(raw.formation)?[...new Set(raw.formation.filter(id=>activePack.includes(id)))]:dinos.filter(d=>d.owned&&activePack.includes(d.id)).map(d=>d.id);
+for(const d of dinos)if(d.owned&&activePack.includes(d.id)&&!formation.includes(d.id))formation.push(d.id);
+validateRetirementState({...raw,dinos,active:activePack});validateSpecialisations(raw,speciesForDino,dinos);validateSpecialisations({...raw,dinos},speciesForDino);
 const idle=raw.idle&&typeof raw.idle==="object"?{...fresh.idle,...raw.idle}:fresh.idle;
-return {...fresh,packPresets:normalizePackPresets(raw.packPresets),journey:normalizeJourney(raw.journey),weekly:normalizeWeekly(raw.weekly,now,raw.stage),campSkills:normalizeCampSkills(raw.campSkills),workshop:normalizeWorkshop(raw.workshop),stage:Math.max(1,Math.min(encounters.length+1,Number(raw.stage)||1)),bones:Math.max(0,Number(raw.bones)||0),essence:Math.max(0,Number(raw.essence)||0),shards:Math.max(0,Math.floor(Number(raw.shards)||0)),wins:Math.max(0,Number(raw.wins)||0),dinos,active:active.length?active:["rex","tri","raptor"],claimed:Array.isArray(raw.claimed)?raw.claimed:[],idle:{job:["fossils","forage","stone"].includes(idle.job)?idle.job:"fossils",last:Math.max(0,Number(idle.last)||Date.now()),herbs:Math.max(0,Number(idle.herbs)||0),stones:Math.max(0,Number(idle.stones)||0),claws:Math.max(0,Number(idle.claws)||0),guard:Math.max(0,Number(idle.guard)||0)},stamina:settleStamina(raw.stamina),recovery:normalizeRecovery(raw.recovery),genetics:normalizeGenetics(raw.genetics),autoAdvance:raw.autoAdvance!==false,autoMode:raw.autoMode==="continuous"?"continuous":"cautious",daily:dailyForNow(raw.daily),dungeons:{runs:Math.max(0,Number(raw.dungeons?.runs)||0),
- clears:Object.fromEntries(Object.entries(raw.dungeons?.clears||{}).filter(([id])=>DUNGEONS.some(d=>d.id===id)).map(([id,n])=>[id,Math.max(0,Math.floor(Number(n)||0))])),
- best:Object.fromEntries(Object.entries(raw.dungeons?.best||{}).filter(([id])=>DUNGEONS.some(d=>d.id===id)).map(([id,n])=>[id,Math.min(5,Math.max(0,Math.floor(Number(n)||0)))]))},inventory:normalizeInventory(raw.inventory,[...owned]),mastery:normalizeMastery(raw.mastery,biomes.map(x=>x.id)),titans:normalizeTitans(raw.titans,biomes.map(x=>x.id)),hatchery:normalizeHatchery(raw.hatchery,owned),vip:null};}
-export function idleYield(idle,now=Date.now()){const elapsed=Math.min(8*3600000,Math.max(0,now-idle.last));const minutes=Math.floor(elapsed/60000);return {minutes,bones:idle.job==="fossils"?minutes*10:0,herbs:idle.job==="forage"?minutes:0,stones:idle.job==="stone"?Math.floor(minutes/2):0,capReached:now-idle.last>=8*3600000};}
+const ancientRift=readAncientRift(raw.ancientRift);
+const offline=raw.offlineJourney;
+const offlineJourney=Number.isSafeInteger(offline?.at)&&offline.at>=0&&offline.at<8e15&&Number.isInteger(offline.key)&&offline.key>=0&&offline.key<=0xffffffff?{at:offline.at,key:offline.key,stamina:settleStamina(offline.stamina,offline.at)}:null;
+const journeyLoadout=normalizeJourneyLoadout(raw.journeyLoadout);
+const trainingProject=normalizeTrainingProject(raw.trainingProject,dinos);
+const breedingProject=normalizeBreedingProject(raw.breedingProject,species);
+const habitatDecorations=normalizeHabitatDecorations(raw.habitatDecorations);
+const sanctuaryHabitats=normalizeHabitats(raw.sanctuaryHabitats,dinos);
+const speciesMastery=normalizeSpeciesMastery(raw.speciesMastery,species);
+return {...fresh,...savedProgressionPerks(raw,species),...(raw.difficultyLadder!==undefined?{difficultyLadder:readDifficultyLadder(raw.difficultyLadder,Math.max(1,Math.min(encounters.length+1,Number(raw.stage)||1)))}:{}),...restoreFlootRecord(raw),...normalizeJourneyLimits(raw),primeAscent:ascent.state,...(ancientRift?{ancientRift}:{}),...(offlineJourney?{offlineJourney}:{}),...(journeyLoadout?{journeyLoadout}:{}),...(Number.isInteger(raw.healthStop)&&raw.healthStop>0&&raw.healthStop<=100?{healthStop:raw.healthStop}:{}),...(trainingProject?{trainingProject}:{}),...(breedingProject?{breedingProject}:{}),...(habitatDecorations.length?{habitatDecorations}:{}),...(Object.keys(sanctuaryHabitats).length?{sanctuaryHabitats}:{}),...(Object.keys(speciesMastery).length?{speciesMastery}:{}),packBonds:normalizePackBonds(raw.packBonds,dinos),equipmentBuilds:normalizeEquipmentBuilds(raw.equipmentBuilds),fieldOpportunities:normalizeFieldOpportunities(raw.fieldOpportunities),regionalResearch:normalizeRegionalResearch(raw.regionalResearch),regionalConditions:normalizeRegionalConditions(raw.regionalConditions),trophyHall:normalizeTrophyHall(raw.trophyHall),companionChronicle:normalizeChronicle(raw.companionChronicle,dinos),ancientHunts:normalizeAncientHunts(raw.ancientHunts),challengeExpeditions:normalizeChallengeExpeditions(raw.challengeExpeditions),sound:raw.sound!==false,facilities:normalizeFacilities(raw.facilities),missions:restoreMissions(raw.missions,dinos,activePack),operations:migrateSeasonRewards(raw.operations?.active?.nodeStarted?{...raw.operations,active:{...raw.operations.active,status:"interrupted",nodeStarted:false}}:raw.operations||fresh.operations,format),researchArchive:raw.researchArchive||fresh.researchArchive,packPresets:normalizePackPresets(raw.packPresets),journey:normalizeJourney(raw.journey),quests:normalizeQuests(raw.quests),weekly:normalizeWeekly(raw.weekly,now,raw.stage),loginRewards:normalizeLoginRewards(raw.loginRewards),campSkills:normalizeCampSkills(raw.campSkills),workshop:normalizeWorkshop(raw.workshop),stage:Math.max(1,Math.min(encounters.length+1,Number(raw.stage)||1)),bones:Math.max(0,Number(raw.bones)||0),essence:Math.max(0,Number(raw.essence)||0),shards:Math.max(0,Math.floor(Number(raw.shards)||0)),wins:Math.max(0,Number(raw.wins)||0),dinos,active:activePack,formation:formation.slice(0,3),claimed:Array.isArray(raw.claimed)?raw.claimed:[],idle:{job:["fossils","forage","stone"].includes(idle.job)?idle.job:"fossils",last:Math.max(0,Number(idle.last)||Date.now()),herbs:Math.max(0,Number(idle.herbs)||0),stones:Math.max(0,Number(idle.stones)||0),claws:Math.max(0,Number(idle.claws)||0),guard:Math.max(0,Number(idle.guard)||0)},stamina:settleStamina(raw.stamina),recovery:normalizeRecovery(raw.recovery),genetics:normalizeGenetics(raw.genetics),primeTrials:normalizedPrimeTrials,primeFrontier:Math.max(0,raw.primeFrontier|0)&31,autoAdvance:raw.autoAdvance!==false,...(raw.guardianStop===true&&{guardianStop:true}),...(raw.tierStop===true&&{tierStop:true}),...(Number.isInteger(raw.staminaStop)&&raw.staminaStop>0&&raw.staminaStop<=100&&{staminaStop:raw.staminaStop}),...(raw.storageStop===true&&{storageStop:true}),...(raw.journeyEquip===true&&{journeyEquip:true}),...(Number.isSafeInteger(raw.journeyGrowthReserve)&&raw.journeyGrowthReserve>0&&{journeyGrowthReserve:raw.journeyGrowthReserve}),autoMode:raw.autoMode==="continuous"?"continuous":"cautious",daily:dailyForNow(raw.daily),dungeons:normalizeDungeons(raw.dungeons),inventory:normalizeInventory(raw.inventory,[...owned],inventoryCapacity(raw)),mastery:normalizeMastery(raw.mastery,biomes.map(x=>x.id)),titans:normalizeTitans(raw.titans,biomes.map(x=>x.id)),hatchery:normalizeHatchery(raw.hatchery,owned),vip:null};}
+export function idleYield(idle,now=Date.now()){const elapsed=Math.min(OFFLINE_CAP_MS,Math.max(0,now-idle.last));const minutes=Math.floor(elapsed/60000);return {minutes,bones:idle.job==="fossils"?minutes*10:0,herbs:idle.job==="forage"?minutes:0,stones:idle.job==="stone"?Math.floor(minutes/2):0,capReached:now-idle.last>=OFFLINE_CAP_MS};}
 export function abilityEffect(skill,turn,enemyFraction){const round=turn+1;switch(skill){
  case "twin-jaws":return {bonus:round%3===0?.52:.08,dot:round%3===0?14:0};
  case "camouflage":return {bonus:round%4===1?.31:0,guard:round%4===1?.4:.06};

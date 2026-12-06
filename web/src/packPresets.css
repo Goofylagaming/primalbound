@@ -5,5 +5,8 @@
 @media(max-width:540px){.pp-panel{padding:15px}.pp-heading{flex-wrap:wrap;gap:10px}.pp-heading h2{font-size:24px;line-height:1.2}.pp-heading p{font-size:11px}.pp-count{padding:7px 10px}.pp-presets{grid-template-columns:1fr}.pp-save-form{flex-wrap:wrap;gap:10px}.pp-save-form label{flex-basis:100%;max-width:none}.pp-save-form>.pp-button{width:100%}.pp-active-head{flex-wrap:wrap;gap:7px}.pp-preset{padding:17px}.pp-tools button{min-height:40px;font-size:10px;padding:9px}.sc-controls{flex-wrap:wrap;gap:12px}.sc-controls>label:first-child{flex-basis:100%}.sc-controls>label{flex-basis:100%}.sc-filters{gap:5px}.sc-filters button{font-size:10px;padding:8px 9px}.sc-results{font-size:10px}.sc-pagination{gap:12px}.sc-pagination .pp-button{padding:10px;font-size:11px}.pp-review>div>.pp-button{flex:1}.sc-empty{padding:25px 14px}.activity-loading,.activity-error{padding:20px}}
 
 .pp-heading-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}.pp-collapsed{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0;color:#c4d4b0;font-size:12px;line-height:1.6}.pp-collapsed small{color:#9fb596;font-size:10px;margin-left:auto}
+.pp-active-tools{display:flex;gap:4px;flex-shrink:0}.pp-active-tools button{width:32px;height:34px}.pp-active small strong{color:#e0bd73;font-weight:700;letter-spacing:.04em}
 @media(max-width:1150px){.pp-heading-actions{flex-direction:column;align-items:flex-end}.pp-heading-actions .pp-button{font-size:10px}}
 @media(max-width:540px){.pp-heading-actions{width:100%;flex-direction:row;align-items:center;justify-content:space-between}.pp-heading-actions .pp-button{min-height:40px;padding:8px 10px}.pp-collapsed small{flex-basis:100%;margin-left:0}}
+
+.sanctuary-collection .dino-card{overflow-wrap:anywhere}

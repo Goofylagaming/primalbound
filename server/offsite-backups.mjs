@@ -37,7 +37,8 @@ export async function s3BackingStore(config){
   credentials:{accessKeyId:config.accessKeyId,secretAccessKey:config.secretAccessKey}});
  return {
   async put(key,data){await s3.send(new PutObjectCommand({Bucket:config.bucket,Key:key,Body:data,ContentType:"application/octet-stream",Metadata:{sha256:hash(data)}}));},
-  async get(key){const obj=await s3.send(new GetObjectCommand({Bucket:config.bucket,Key:key}));return Buffer.from(await obj.Body.transformToByteArray());}
+  async get(key){const obj=await s3.send(new GetObjectCommand({Bucket:config.bucket,Key:key}));return Buffer.from(await obj.Body.transformToByteArray());},
+  close(){s3.destroy();}
  };
 }
 function examineSqliteBytes(data,{requirePrimalbound=false}={}){

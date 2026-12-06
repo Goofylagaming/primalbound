@@ -1,0 +1,10 @@
+.player-counts{flex:1 0 100%;margin-top:4px;padding:12px;border:1px solid #62734f;border-radius:8px;background:#182d22;color:#e7ecdf}
+.player-counts h2,.player-counts h3,.player-counts p{margin:0}
+.player-counts h2{font-size:16px}
+.player-counts h3{margin:12px 0 6px;font-size:13px;color:#f0ddaa}
+.player-counts p{margin-top:8px;font-size:13px;line-height:1.45}
+.player-counts-bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.player-counts dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin:0}
+.player-counts dt{color:#c5d4c0}
+.player-counts dd{margin:0;font-variant-numeric:tabular-nums;text-align:right}
+.player-counts button{margin-top:12px}

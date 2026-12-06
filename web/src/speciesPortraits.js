@@ -2,8 +2,17 @@
  * Artwork is hosted with the existing art library; this does not publish the
  * separate Floot app. Existing portraits and stable species/save IDs stay intact.
  */
-const CDN="https://primalbound-game.floot.app/_cdn/static/";
+import {ROSTER_PORTRAITS} from "./rosterPortraits.generated.js";
+const CDN="./art/floot/";
+const PAINTED="./art/stone-wild/";
+export const STONE_WILD_PORTRAITS=Object.freeze({
+ raptor:PAINTED+"raptor.webp",tri:PAINTED+"trike.webp",anky:PAINTED+"anky.webp",
+ "hybrid-apex-chimera":PAINTED+"veilstalker.webp","hybrid-abyss-splicer":PAINTED+"tidefang.webp",
+ "hybrid-ironjaw":PAINTED+"ironhide.webp","hybrid-twin-rex":PAINTED+"bicephalon.webp"
+});
 export const SPECIES_PORTRAITS=Object.freeze({
+ ...STONE_WILD_PORTRAITS,
+ "ark-mammoth":"./art/ancients/pale-thunderer-v1.png",
  bary:CDN+"2b10b56b-bfbf-43b2-a9fc-d492daa03b41-portrait-baryonyx.png",
  "ark-amargasaurus":CDN+"2d1a5c08-49e6-4f3e-8112-a78a1c350550-portrait-amargasaurus.png",
  "ark-brontosaurus":CDN+"2733d576-69de-4d9a-bf4b-367fa8182ef5-portrait-brontosaurus.png",
@@ -34,20 +43,24 @@ export const SPECIES_PORTRAITS=Object.freeze({
  brachio:CDN+"b4544a12-faab-4a0a-9d4b-2225b1c7dcf0.png",
  iguanodon:CDN+"628b69b6-f374-49c1-b03f-33af9195ede8.png",
  shantu:CDN+"3947e683-1c4d-4c0c-a6eb-6e5f6d14d4ec.png",
- quetr:CDN+"2131f30e-a909-44c0-9d51-b242b4282fd5.png"
+ quetr:CDN+"2131f30e-a909-44c0-9d51-b242b4282fd5.png",
+ ...ROSTER_PORTRAITS
 });
 /** Keep an explicit generation ledger so later batches do not duplicate art. */
 export const PORTRAIT_BATCHES=Object.freeze({
+ stoneWild:Object.freeze(Object.keys(STONE_WILD_PORTRAITS)),
+ ancientHunts:Object.freeze(["ark-mammoth"]),
  example:Object.freeze(["bary"]),
  batch1:Object.freeze(["ark-amargasaurus","ark-brontosaurus","ark-carcharodontosaurus","ark-diplodocus","ark-megalosaurus","ark-microraptor","ark-yutyrannus","ark-titanosaur","ark-lystrosaurus","ark-dimetrodon"]),
  batch2:Object.freeze(["cerato","herra","troodon","austro","utah","achillo","acro","dryo","hypsi","tenonto"]),
- batch3:Object.freeze(["diablo","kentro","bei","oviraptor","ava","para","brachio","iguanodon","shantu","quetr"])
+ batch3:Object.freeze(["diablo","kentro","bei","oviraptor","ava","para","brachio","iguanodon","shantu","quetr"]),
+ rosterCompletion:Object.freeze(Object.keys(ROSTER_PORTRAITS))
 });
 export function applySpeciesPortraits(art){
  if(!art?.creature||typeof art.creature!=="object")throw new TypeError("Creature art catalogue is required.");
  let added=0;
  for(const [id,url] of Object.entries(SPECIES_PORTRAITS)){
-  if(!art.creature[id]){art.creature[id]=url;added++;}
+  if(art.creature[id]!==url&&(!art.creature[id]||STONE_WILD_PORTRAITS[id]||ROSTER_PORTRAITS[id])){art.creature[id]=url;added++;}
  }
  return added;
 }

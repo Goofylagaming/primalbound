@@ -1,3 +1,7 @@
+import {sqliteCommunityQuery} from './community-store.mjs';
+import {sqliteEventAdminQuery} from './event-admin-store.mjs';
+import {sqliteGrantAdminQuery} from './grant-admin-store.mjs';
+import {sqlitePlayerCountRow} from './player-counts.mjs';
 import fs from "node:fs";
 import path from "node:path";
 import {DatabaseSync} from "node:sqlite";
@@ -18,15 +22,51 @@ CREATE INDEX IF NOT EXISTS pb_sessions_expiry ON pb_sessions(expires_at);
 CREATE TABLE IF NOT EXISTS pb_saves (
  user_id TEXT PRIMARY KEY REFERENCES pb_users(id) ON DELETE CASCADE,
  save_data TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 1,
- updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+ updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+ last_device_label TEXT
 );
 CREATE TABLE IF NOT EXISTS pb_save_history (
  user_id TEXT NOT NULL REFERENCES pb_users(id) ON DELETE CASCADE, revision INTEGER NOT NULL,
  save_data TEXT NOT NULL, saved_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
- PRIMARY KEY(user_id,revision)
+ archive_kind TEXT NOT NULL DEFAULT 'checkpoint',
+ device_id TEXT NOT NULL DEFAULT '',
+ archive_id TEXT NOT NULL DEFAULT '',
+ PRIMARY KEY(user_id,revision,archive_kind,device_id)
 );
 CREATE INDEX IF NOT EXISTS pb_save_history_recency ON pb_save_history(user_id, revision DESC);
+CREATE TABLE IF NOT EXISTS pb_save_devices (
+ user_id TEXT NOT NULL REFERENCES pb_users(id) ON DELETE CASCADE,
+ device_id TEXT NOT NULL, label TEXT NOT NULL, last_revision INTEGER NOT NULL DEFAULT 0,
+ last_synced_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+ sync_state TEXT NOT NULL DEFAULT 'synced',
+ PRIMARY KEY(user_id,device_id)
+);
+CREATE INDEX IF NOT EXISTS pb_save_devices_recent ON pb_save_devices(user_id, last_synced_at DESC);
 `;
+function ensureCrossDeviceSchema(db){
+ const saves=db.prepare("PRAGMA table_info(pb_saves)").all();
+ if(saves.length&&!saves.some(column=>column.name==="last_device_label"))db.exec("ALTER TABLE pb_saves ADD COLUMN last_device_label TEXT");
+ const history=db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='pb_save_history'").get()?.sql||"";
+ if(history&&!history.includes("device_id")){
+  db.exec(`CREATE TABLE pb_save_history_w88 (
+   user_id TEXT NOT NULL REFERENCES pb_users(id) ON DELETE CASCADE, revision INTEGER NOT NULL,
+   save_data TEXT NOT NULL, saved_at TEXT NOT NULL, archive_kind TEXT NOT NULL DEFAULT 'checkpoint',
+   device_id TEXT NOT NULL DEFAULT '', archive_id TEXT NOT NULL DEFAULT '',
+   PRIMARY KEY(user_id,revision,archive_kind,device_id))`);
+  const kind=history.includes("archive_kind")?"COALESCE(archive_kind,'checkpoint')":"'checkpoint'";
+  db.exec("INSERT INTO pb_save_history_w88(user_id,revision,save_data,saved_at,archive_kind) SELECT user_id,revision,save_data,saved_at,"+kind+" FROM pb_save_history");
+  db.exec("DROP TABLE pb_save_history");
+  db.exec("ALTER TABLE pb_save_history_w88 RENAME TO pb_save_history");
+  db.exec("CREATE INDEX IF NOT EXISTS pb_save_history_recency ON pb_save_history(user_id, revision DESC)");
+ }
+ db.exec("UPDATE pb_save_history SET archive_id = lower(hex(randomblob(16))) WHERE archive_id IS NULL OR archive_id = ''");
+ db.exec(`CREATE TABLE IF NOT EXISTS pb_save_devices (
+  user_id TEXT NOT NULL REFERENCES pb_users(id) ON DELETE CASCADE,
+  device_id TEXT NOT NULL, label TEXT NOT NULL, last_revision INTEGER NOT NULL DEFAULT 0,
+  last_synced_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  sync_state TEXT NOT NULL DEFAULT 'synced', PRIMARY KEY(user_id,device_id))`);
+ db.exec("CREATE INDEX IF NOT EXISTS pb_save_devices_recent ON pb_save_devices(user_id, last_synced_at DESC)");
+}
 const now=()=>new Date().toISOString();
 const row=(record)=>record?{...record,
   ...(typeof record.save_data==="string"?{save_data:JSON.parse(record.save_data)}:{})
@@ -54,6 +94,7 @@ export class SqlitePgCompat {
   this.db=new DatabaseSync(this.filename);
   this.db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;");
   this.db.exec(CREATE_SCHEMA);
+  ensureCrossDeviceSchema(this.db);
   this.db.prepare("INSERT OR IGNORE INTO pb_meta(key,value) VALUES('application','primalbound-cloud-v1')").run();
   if(this.db.prepare("PRAGMA quick_check").get()?.quick_check!=="ok")throw Error("SQLite quick_check failed");
   this.tail=Promise.resolve();
@@ -84,6 +125,10 @@ export class SqlitePgCompat {
   if(!this.open)throw Error("SQLite connection closed");
   const s=String(sql).trim().replace(/\s+/g," ").toUpperCase();
   const d=this.db;
+  const community=sqliteCommunityQuery(d,sql,args);if(community)return community;
+  const eventControls=sqliteEventAdminQuery(d,sql,args);if(eventControls)return eventControls;
+  const gifts=sqliteGrantAdminQuery(d,sql,args);if(gifts)return gifts;
+  if(s.includes("PRIMALBOUND-PLAYER-COUNTS"))return result([sqlitePlayerCountRow(d,args)]);
   if(s==="BEGIN"){d.exec("BEGIN IMMEDIATE");return result([]);}
   if(s==="COMMIT"){d.exec("COMMIT");return result([]);}
   if(s==="ROLLBACK"){if(d.isTransaction)d.exec("ROLLBACK");return result([]);}
@@ -104,6 +149,12 @@ export class SqlitePgCompat {
    const v=one(d,"SELECT id,username,password_hash,failed_attempts,locked_until FROM pb_users WHERE username_lower=?",[args[0]]);
    return result(v?[v]:[]);
   }
+  if(s==="SELECT ID,USERNAME_LOWER FROM PB_USERS WHERE USERNAME_LOWER=$1 LIMIT 2"){
+   return result(d.prepare("SELECT id,username_lower FROM pb_users WHERE username_lower=? LIMIT 2").all(args[0]));
+  }
+  if(s==="SELECT ID,USERNAME_LOWER FROM PB_USERS WHERE ID=$1 LIMIT 2"){
+   return result(d.prepare("SELECT id,username_lower FROM pb_users WHERE id=? LIMIT 2").all(args[0]));
+  }
   if(s.startsWith("UPDATE PB_USERS SET FAILED_ATTEMPTS=FAILED_ATTEMPTS+1")){
    run(d,"UPDATE pb_users SET failed_attempts=failed_attempts+1,locked_until=CASE WHEN failed_attempts+1>=8 THEN ? ELSE locked_until END WHERE id=?",[new Date(Date.now()+15*60000).toISOString(),args[0]]);
    return result([]);
@@ -114,6 +165,22 @@ export class SqlitePgCompat {
   }
   if(s.startsWith("DELETE FROM PB_SESSIONS WHERE TOKEN_HASH")){
    run(d,"DELETE FROM pb_sessions WHERE token_hash=?",[args[0]]);return result([]);
+  }
+  if(s.startsWith("SELECT SAVE_DATA,REVISION,UPDATED_AT,LAST_DEVICE_LABEL FROM PB_SAVES")){
+   const v=one(d,"SELECT save_data,revision,updated_at,last_device_label FROM pb_saves WHERE user_id=?",[args[0]]);
+   return result(v?[v]:[]);
+  }
+  if(s.startsWith("SELECT REVISION,SAVE_DATA,UPDATED_AT,LAST_DEVICE_LABEL FROM PB_SAVES")){
+   const v=one(d,"SELECT revision,save_data,updated_at,last_device_label FROM pb_saves WHERE user_id=?",[args[0]]);
+   return result(v?[v]:[]);
+  }
+  if(s.startsWith("SELECT REVISION,LAST_DEVICE_LABEL FROM PB_SAVES")){
+   const v=one(d,"SELECT revision,last_device_label FROM pb_saves WHERE user_id=?",[args[0]]);
+   return result(v?[v]:[]);
+  }
+  if(s.startsWith("SELECT REVISION,UPDATED_AT,LAST_DEVICE_LABEL FROM PB_SAVES")){
+   const v=one(d,"SELECT revision,updated_at,last_device_label FROM pb_saves WHERE user_id=?",[args[0]]);
+   return result(v?[v]:[]);
   }
   if(s.startsWith("SELECT SAVE_DATA,REVISION,UPDATED_AT FROM PB_SAVES")){
    const v=one(d,"SELECT save_data,revision,updated_at FROM pb_saves WHERE user_id=?",[args[0]]);
@@ -129,22 +196,74 @@ export class SqlitePgCompat {
    const v=one(d,"SELECT revision,save_data FROM pb_saves WHERE user_id=?",[args[0]]);
    return result(v?[v]:[]);
   }
+  if(s.startsWith("UPDATE PB_SAVES SET LAST_DEVICE_LABEL")){
+   run(d,"UPDATE pb_saves SET last_device_label=? WHERE user_id=?",[args[1],args[0]]);
+   return result([]);
+  }
   if(s.startsWith("UPDATE PB_SAVES SET SAVE_DATA")){
    const changed=run(d,"UPDATE pb_saves SET save_data=?,revision=revision+1,updated_at=? WHERE user_id=? AND revision=?",[args[2],now(),args[0],args[1]]);
    if(!changed)return result([]);
    const v=one(d,"SELECT revision,updated_at FROM pb_saves WHERE user_id=?",[args[0]]);
    return result([v]);
   }
+  if(s.startsWith("INSERT INTO PB_SAVE_HISTORY(")&&s.includes("ARCHIVE_KIND")){
+   const kind=args[3]||"checkpoint";
+   if(s.includes("DEVICE_ID")){
+    const device=args[4]||"",archiveId=args[5]||"";
+    if(s.includes("DO UPDATE"))run(d,"INSERT INTO pb_save_history(user_id,revision,save_data,archive_kind,device_id,archive_id,saved_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(user_id,revision,archive_kind,device_id) DO UPDATE SET save_data=excluded.save_data, saved_at=excluded.saved_at",[args[0],args[1],args[2],kind,device,archiveId,now()]);
+    else run(d,"INSERT OR IGNORE INTO pb_save_history(user_id,revision,save_data,archive_kind,device_id,archive_id) VALUES(?,?,?,?,?,?)",[args[0],args[1],args[2],kind,device,archiveId]);
+    return result([]);
+   }
+   if(s.includes("DO UPDATE"))run(d,"INSERT INTO pb_save_history(user_id,revision,save_data,archive_kind,saved_at) VALUES(?,?,?,?,?) ON CONFLICT(user_id,revision,archive_kind,device_id) DO UPDATE SET save_data=excluded.save_data, saved_at=excluded.saved_at",[args[0],args[1],args[2],kind,now()]);
+   else run(d,"INSERT OR IGNORE INTO pb_save_history(user_id,revision,save_data,archive_kind) VALUES(?,?,?,?)",[args[0],args[1],args[2],kind]);
+   return result([]);
+  }
   if(s.startsWith("INSERT INTO PB_SAVE_HISTORY(")){
    run(d,"INSERT OR IGNORE INTO pb_save_history(user_id,revision,save_data) VALUES(?,?,?)",[args[0],args[1],args[2]]);
    return result([]);
   }
   if(s.startsWith("DELETE FROM PB_SAVE_HISTORY WHERE USER_ID")){
-   run(d,"DELETE FROM pb_save_history WHERE user_id=? AND revision NOT IN (SELECT revision FROM pb_save_history WHERE user_id=? ORDER BY revision DESC LIMIT 10)",[args[0],args[0]]);return result([]);
+   run(d,"DELETE FROM pb_save_history WHERE user_id=? AND revision NOT IN (SELECT revision FROM (SELECT DISTINCT revision FROM pb_save_history WHERE user_id=? ORDER BY revision DESC LIMIT 10) AS kept_revisions)",[args[0],args[0]]);return result([]);
+  }
+  if(s.startsWith("SELECT SAVED_AT FROM PB_SAVE_HISTORY")){
+   const v=one(d,"SELECT saved_at FROM pb_save_history WHERE user_id=? ORDER BY revision DESC LIMIT 1",[args[0]]);
+   return result(v?[v]:[]);
+  }
+  if(s.startsWith("SELECT REVISION,SAVED_AT,")&&s.includes("ARCHIVE_KIND")){
+   const values=stmt(d,"SELECT revision,saved_at,json_extract(save_data,'$.stage') AS stage,json_extract(save_data,'$.bones') AS bones,json_extract(save_data,'$.wins') AS wins,json_extract(save_data,'$.version') AS version,archive_kind,archive_id FROM pb_save_history WHERE user_id=? AND revision IN (SELECT revision FROM (SELECT DISTINCT revision FROM pb_save_history WHERE user_id=? ORDER BY revision DESC LIMIT 10) AS kept_revisions) ORDER BY revision DESC, archive_kind DESC, archive_id",[args[0],args[0]]);
+   return result(values);
+  }
+  if(s.startsWith("SELECT REVISION,ARCHIVE_KIND,DEVICE_ID,SAVE_DATA FROM PB_SAVE_HISTORY")){
+   return result(stmt(d,"SELECT revision,archive_kind,device_id,save_data FROM pb_save_history WHERE user_id=? ORDER BY revision,archive_kind,device_id",[args[0]]));
+  }
+  if(s.startsWith("SELECT REVISION,ARCHIVE_KIND FROM PB_SAVE_HISTORY")){
+   return result(stmt(d,"SELECT revision,archive_kind FROM pb_save_history WHERE user_id=? ORDER BY revision,archive_kind",[args[0]]));
   }
   if(s.startsWith("SELECT REVISION,SAVED_AT,SAVE_DATA->>")){
    const values=stmt(d,"SELECT revision,saved_at,json_extract(save_data,'$.stage') AS stage,json_extract(save_data,'$.bones') AS bones,json_extract(save_data,'$.wins') AS wins FROM pb_save_history WHERE user_id=? ORDER BY revision DESC LIMIT 10",[args[0]]);
    return result(values);
+  }
+  if(s.startsWith("INSERT INTO PB_SAVE_DEVICES(")){
+   run(d,"INSERT INTO pb_save_devices(user_id,device_id,label,last_revision,last_synced_at,sync_state) VALUES(?,?,?,?,?,?) ON CONFLICT(user_id,device_id) DO UPDATE SET label=excluded.label,last_revision=excluded.last_revision,last_synced_at=excluded.last_synced_at,sync_state=excluded.sync_state",[args[0],args[1],args[2],args[3],now(),args[4]]);
+   return result([]);
+  }
+  if(s.startsWith("DELETE FROM PB_SAVE_DEVICES")){
+   run(d,"DELETE FROM pb_save_devices WHERE user_id=? AND device_id NOT IN (SELECT device_id FROM pb_save_devices WHERE user_id=? ORDER BY last_synced_at DESC LIMIT 8)",[args[0],args[0]]);
+   return result([]);
+  }
+  if(s.startsWith("SELECT DEVICE_ID,LABEL,LAST_REVISION,LAST_SYNCED_AT,SYNC_STATE FROM PB_SAVE_DEVICES")){
+   return result(stmt(d,"SELECT device_id,label,last_revision,last_synced_at,sync_state FROM pb_save_devices WHERE user_id=? ORDER BY last_synced_at DESC LIMIT 8",[args[0]]));
+  }
+  if(s.startsWith("SELECT DEVICE_ID,LABEL,LAST_REVISION,SYNC_STATE FROM PB_SAVE_DEVICES")){
+   return result(stmt(d,"SELECT device_id,label,last_revision,sync_state FROM pb_save_devices WHERE user_id=?",[args[0]]));
+  }
+  if(s.startsWith("SELECT SAVE_DATA,ARCHIVE_KIND,ARCHIVE_ID FROM PB_SAVE_HISTORY")){
+   if(s.includes("ARCHIVE_ID=$4"))return result(stmt(d,"SELECT save_data,archive_kind,archive_id FROM pb_save_history WHERE user_id=? AND revision=? AND archive_kind=? AND archive_id=?",[args[0],args[1],args[2],args[3]]));
+   return result(stmt(d,"SELECT save_data,archive_kind,archive_id FROM pb_save_history WHERE user_id=? AND revision=? AND archive_kind=?",[args[0],args[1],args[2]]));
+  }
+  if(s.startsWith("SELECT SAVE_DATA,ARCHIVE_KIND FROM PB_SAVE_HISTORY")){
+   const v=one(d,"SELECT save_data,archive_kind FROM pb_save_history WHERE user_id=? AND revision=? AND archive_kind=?",[args[0],args[1],args[2]]);
+   return result(v?[v]:[]);
   }
   if(s.startsWith("SELECT SAVE_DATA FROM PB_SAVE_HISTORY")){
    const v=one(d,"SELECT save_data FROM pb_save_history WHERE user_id=? AND revision=?",[args[0],args[1]]);

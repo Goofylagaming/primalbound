@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {newSave,restore,biomes,encounters,EXPEDITION_TIERS,STAGES_PER_TIER,CAMPAIGN_STAGES,expeditionTier,expeditionAscension,campaignPosition} from "../src/game.js";
+import {newSave,restore,biomes,encounters,EXPEDITION_TIERS,STAGES_PER_TIER,CAMPAIGN_STAGES,expeditionTier,expeditionAscension,campaignPosition,HIGH_TIER_GUARDIAN_TUNING} from "../src/game.js";
 import {repeatStage} from "../src/progression.js";
 
 test("all 10 tiers contain 20 biomes and 1000 levels apiece",()=>{
@@ -27,6 +27,15 @@ test("all 10 tiers contain 20 biomes and 1000 levels apiece",()=>{
   assert.equal(expeditionTier(tier.max).id,tier.id);
  }
  assert.equal(encounters.at(-1).enemy,"THE PRIMALBOUND EMPEROR");
+});
+test("tier cards use the same Bone rate multipliers as encounter rewards",()=>{
+ for(const tier of EXPEDITION_TIERS){
+  const expected=tier.id<=2?1:Math.pow(2.15,tier.id-2);
+  assert.equal(tier.rewardMultiplier,expected,"tier "+tier.id+" multiplier");
+  if(tier.id===1)continue;
+  const opening=encounters[tier.min-1];
+  assert.equal(opening.reward,Math.round(91100*expected),"tier "+tier.id+" opening Bones");
+ }
 });
 test("original stage 1-1000 IDs and balances stay unchanged, including old 200-stage reward bands",()=>{
  const oldMultipliers=[1.2,1.6,2.2,3,4];
@@ -81,4 +90,14 @@ test("later tiers are tougher and pay more while first-clear guardian bonuses re
  assert.equal(result.save.bones,start.bones+e.reward*5);
  assert.equal(result.save.essence,start.essence+e.essence*5);
  assert.equal(result.save.shards,start.shards);
+});
+
+
+test("tier 2-10 normal guardians have meaningful gate pressure and matching rewards",()=>{
+ assert.deepEqual(HIGH_TIER_GUARDIAN_TUNING,{guardianPower:1.18,finalPower:1.28,guardianReward:1.12,finalReward:1.22,guardianEssence:1.10,finalEssence:1.15});
+ for(let tier=2;tier<=10;tier++)for(let biome=0;biome<20;biome++){
+  const base=(tier-1)*1000+biome*50;
+  for(const level of [10,30]){const gate=encounters[base+level-1],previous=encounters[base+level-2];assert.equal(gate.boss,true);assert.equal(gate.mutation,undefined);assert.ok(gate.power>=previous.power*1.15,"tier "+tier+" biome "+biome+" guardian "+level);assert.ok(gate.reward>=previous.reward*1.1);}
+  const final=encounters[base+49],previous=encounters[base+48];if(!final.mutation){assert.ok(final.power>=previous.power*1.25,"tier "+tier+" biome "+biome+" final");assert.ok(final.reward>=previous.reward*1.2);}
+ }
 });

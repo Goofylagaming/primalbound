@@ -1,0 +1,43 @@
+import {readFileSync} from 'node:fs';
+import {breedingParitySummary} from './helpers/breedingReviewParity.mjs';
+import {spawnSync} from 'node:child_process';
+import {serializeSave} from '../src/saveEncoding.js';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {newSave,species,restore} from '../src/game.js';
+import {reviewBreeding,reviewedBreedingAction} from '../src/breedingReviews.js';
+import {requestReviewedBreeding} from '../src/breedingController.js';
+import {BREED_COOLDOWN_MS} from '../src/breeding.js';
+const now=1793133000000;
+function prepared(){const s=newSave(now);s.bones=10000;s.idle.herbs=100;for(const id of ['rex','raptor']){const d=s.dinos.find(d=>d.id===id);d.level=50;d.genes=['apex','adapt'];d.mutations=['predator-instinct'];}return s;}
+const review=s=>reviewBreeding(s,'rex','raptor',species,{},now);
+function harness(initial){let current=initial;const messages=[];return {readSave:()=>current,commit:apply=>{const r=apply(current);if(r.ok)current=r.save;return r;},showMessage:m=>messages.push(m),get current(){return current;},messages};}
+
+test('review tokens bind parent identity, inherited terms and incubation, while clocks and unrelated progress stay readable',()=>{
+ const s=prepared(),r=review(s);assert.equal(r.ok,true);assert.equal(reviewBreeding({...s,bones:s.bones+1,essence:55},'rex','raptor',species,{},now+1000).review.token,r.review.token);
+ for(const alter of [x=>x.dinos[0].name='New name',x=>x.dinos[0].genes.reverse(),x=>x.dinos[0].mutations=[],x=>x.dinos[0].level++,x=>x.dinos[0].generation=2,x=>x.dinos[0].speciesId='raptor',x=>x.facilities.levels.nursery=1]){const next=structuredClone(s);alter(next);const q=review(next);assert.ok(!q.ok||q.review.token!==r.review.token);}
+ assert.equal(reviewBreeding(s,'rex','raptor',species,{battleActive:true},now).ok,false);assert.equal(reviewBreeding(s,'rex','raptor',species,{battlePreparing:true},now).ok,false);assert.equal(reviewBreeding(s,'rex','raptor',species,{},NaN).ok,false);
+});
+
+test('loading tools reads current parents and rejects changed terms or eligibility without drawing or committing',async()=>{
+ for(const conflict of ['genes','name','growth','ancestry','retired','away','wallet','eggs','battle']){const s=prepared(),h=harness(s),planned=review(s);let draws=0,commits=0,context={};const result=await requestReviewedBreeding({...h,planned,catalog:species,readContext:()=>context,clock:()=>now,random:()=>{draws++;return .2;},commit:()=>commits++,loadApi:async()=>{const d=s.dinos[0];if(conflict==='genes')d.genes.reverse();if(conflict==='name')d.name='Changed';if(conflict==='growth')d.level=24;if(conflict==='ancestry'){d.parents=['tri'];s.dinos.find(d=>d.id==='raptor').parents=['tri'];}if(conflict==='retired')d.retired=true;if(conflict==='away')s.missions.active=[{id:'mission-1',edition:1,missionId:'fernwood-foraging',members:['rex'],startedAt:now,readyAt:now+900000,bonus:0}];if(conflict==='wallet')s.bones=0;if(conflict==='eggs')s.hatchery.eggs=[{},{}];if(conflict==='battle')context.battlePreparing=true;return await import('../src/breedingReviews.js');}});assert.equal(result.ok,false,conflict);assert.equal(draws,0);assert.equal(commits,0);assert.equal(h.messages.some(m=>m.startsWith('Egg created')),false);}
+});
+
+test('final commit revalidates current parents and combat, not just the after-loading precheck',()=>{
+ for(const conflict of ['genes','resources','battle','missing']){const s=prepared(),planned=review(s);let context={},draws=0;const result=reviewedBreedingAction({planned,catalog:species,readSave:()=>s,readContext:()=>context,clock:()=>now,random:()=>{draws++;return .2;},commit:apply=>{const next=structuredClone(s);if(conflict==='genes')next.dinos[0].genes.reverse();if(conflict==='resources')next.idle.herbs=0;if(conflict==='battle')context.battleActive=true;if(conflict==='missing')next.dinos=next.dinos.filter(d=>d.id!=='rex');const r=apply(next);assert.equal(r.ok,false,conflict);return r;}});assert.equal(result.ok,false);assert.equal(draws,0);assert.equal(s.hatchery.eggs.length,0);assert.equal(s.bones,10000);}
+});
+
+test('strict updater replay retains one exact egg and charges the latest wallet once without rerolling or losing unrelated progress',()=>{
+ const s=prepared(),planned=review(s);let draws=0,committed;const result=reviewedBreedingAction({planned,catalog:species,readSave:()=>s,clock:()=>now+5000,random:()=>{draws++;return .2;},commit:apply=>{const a=apply(s),after=draws,b=apply({...s,bones:12000,essence:77});assert.equal(a.ok,true);assert.equal(b.ok,true);assert.equal(draws,after);assert.deepEqual(a.egg,b.egg);assert.equal(a.egg.startedAt,now+5000);committed=b.save;return b;}});assert.equal(result.ok,true);assert.equal(draws,5);assert.equal(committed.bones,10600);assert.equal(committed.idle.herbs,97);assert.equal(committed.essence,77);assert.equal(committed.hatchery.eggs.length,1);assert.equal(committed.hatchery.cooldowns.rex,now+5000+BREED_COOLDOWN_MS);assert.equal(reviewedBreedingAction({planned,catalog:species,...harness(committed),clock:()=>now+5000}).ok,false);assert.deepEqual(restore(committed,now).hatchery.eggs,committed.hatchery.eggs);
+});
+
+test('reviewed breeding matches 96 outcomes captured from the unmodified verified W41.6 parent',()=>{const fixture=JSON.parse(readFileSync(new URL('./fixtures/w41-6-breeding-parity.json',import.meta.url),'utf8'));assert.equal(fixture.parent,'01484774ce46e61de43cf691b0147ff472789b75');const {parent,sourceSha256,...expected}=fixture;assert.match(sourceSha256,/^[a-f0-9]{64}$/);assert.deepEqual(breedingParitySummary((s,a,b,c,at,random)=>reviewedBreedingAction({planned:reviewBreeding(s,a,b,c,{},at),catalog:c,...harness(s),clock:()=>at,random})),expected);});
+
+test('missing review, changed parent IDs and load failure never report an egg',async()=>{
+ const s=prepared(),h=harness(s),planned=review(s);for(const request of [null,{...planned,review:{...planned.review,first:'tri'}}])assert.equal(reviewedBreedingAction({...h,planned:request,catalog:species,clock:()=>now}).ok,false);
+ const result=await requestReviewedBreeding({...h,planned,catalog:species,loadApi:async()=>{throw Error('offline');}});assert.equal(result.ok,false);assert.match(result.reason,/Unable to load/);assert.equal(h.current.hatchery.eggs.length,0);assert.equal(h.messages.some(m=>m.startsWith('Egg created')),false);
+});
+
+test('old accepted reviews cannot replay after recovery and independent clock reloads preserve the exact egg',()=>{const s=prepared(),planned=review(s),h=harness(s),r=reviewedBreedingAction({...h,planned,catalog:species,clock:()=>now,random:()=>.2});assert.equal(r.ok,true);let draws=0;const repeated=reviewedBreedingAction({...h,planned,catalog:species,clock:()=>now+BREED_COOLDOWN_MS+1,random:()=>{draws++;return .9;}});assert.equal(repeated.ok,false);assert.equal(draws,0);assert.equal(h.current.hatchery.eggs.length,1);assert.equal(reviewBreeding(h.current,'rex','raptor',species,{},now+BREED_COOLDOWN_MS+1).ok,true);for(const delta of [-31536000000,31536000000]){const code=`import fs from 'node:fs';import {restore} from ${JSON.stringify(new URL('../src/game.js',import.meta.url).href)};console.log(JSON.stringify(restore(JSON.parse(fs.readFileSync(0,'utf8')),${now+delta}).hatchery));`;const child=spawnSync(process.execPath,['--input-type=module','-e',code],{input:serializeSave(h.current),encoding:'utf8'});assert.equal(child.status,0,child.stderr);const out=JSON.parse(child.stdout);assert.deepEqual(out.eggs,[r.egg]);assert.deepEqual(out.cooldowns,h.current.hatchery.cooldowns);}});
+
+test('the actual Hatchery keeps a retired selected parent visible instead of substituting a different dinosaur',async()=>{const {createServer}=await import('vite'),{fileURLToPath}=await import('node:url'),React=await import('react'),{renderToStaticMarkup}=await import('react-dom/server');const vite=await createServer({root:fileURLToPath(new URL('..',import.meta.url)),logLevel:'silent',server:{middlewareMode:true,hmr:false,watch:null}});try{const {default:Page}=await vite.ssrLoadModule('/src/HatcheryPage.jsx'),s=prepared();s.active=['tri'];s.formation=['tri'];s.dinos[0].retired=true;const html=renderToStaticMarkup(React.createElement(Page,{save:s,now,onBreed:()=>{},onHatch:()=>{},onActivate:()=>{},onRename:()=>{},onFavorite:()=>{}})),select=html.match(/<select[^>]*id="breeding-PARENT-A"[^>]*>([\s\S]*?)<\/select>/)[1],selected=select.match(/<option[^>]*value="([^"]*)"[^>]*selected[^>]*>/)[1];assert.equal(selected,'rex');assert.match(select,/Ragnar · unavailable/);assert.match(html,/Return retired parents/);assert.doesNotMatch(select,/<option value="tri" selected/);}finally{await vite.close();}});

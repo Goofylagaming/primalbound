@@ -1,0 +1,38 @@
+{
+  "parent": "1c0b421effaf3a591e807e075e2f877d73a20118",
+  "cases": 384,
+  "rows": [
+    {
+      "route": "fernwood-foraging",
+      "digest": "5de572014e7f25a4f858d341265c109f108fa817ba0ff4e759409155929878b4"
+    },
+    {
+      "route": "fossil-recovery",
+      "digest": "5cdbedf7db87fa97dd0ac9eaa979a6edcd22e1563355d226851fb95a1e7cdabc"
+    },
+    {
+      "route": "supply-run",
+      "digest": "143ad0495287578d674ece9a2b56e65e085ade01e2dc86c1f7ba0fb1c7b78a0e"
+    },
+    {
+      "route": "guardian-recon",
+      "digest": "9fd649ff045b635b2b8fb3780560ebb97518283a491b1c9c1ed450ede1beedd7"
+    },
+    {
+      "route": "amber-survey",
+      "digest": "24e105d818e3a29a24ed78a068a39d06abc084b367b3640d2e19defb96572618"
+    },
+    {
+      "route": "ancient-quarry",
+      "digest": "d74e4ca6a684c5368dc4946a9085816cf09810d9e763fdd73b8a888e94b5003b"
+    },
+    {
+      "route": "riftwatch-patrol",
+      "digest": "fb5abe412d3163beec4812128119ab1157465aa9ce803f86e83cb9799732615d"
+    },
+    {
+      "route": "prime-frontier",
+      "digest": "6451ef9fdf94ace9e6574b87db2675a5d26e90fae67bc7ae2142f09e547d97bc"
+    }
+  ]
+}

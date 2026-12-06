@@ -1,0 +1,13 @@
+.expedition-map { padding: clamp(1rem, 3vw, 2rem); }
+.expedition-map-trail {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+ gap: .75rem;
+ list-style: none;
+ padding: 0;
+}
+.expedition-map-trail button { width: 100%; min-height: 4.5rem; text-align: left; }
+.expedition-map-trail small { display: block; margin-top: .25rem; }
+.expedition-map-trail button[aria-pressed="true"] { outline: 2px solid currentColor; }
+.expedition-map-region { border-top: 1px solid currentColor; margin-top: 1rem; padding-top: 1rem; }
+.expedition-map-actions { display: flex; flex-wrap: wrap; gap: .5rem; }

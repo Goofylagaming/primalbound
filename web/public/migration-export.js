@@ -1,0 +1,4 @@
+const code="javascript:(()=>{if(location.hostname!=='primalbound-game.floot.app'){alert('Open the original Primalbound Floot game first.');return}const raw=localStorage.getItem('primalbound-save-v1');if(!raw){alert('No Primalbound save was found in this browser.');return}try{const s=JSON.parse(raw);if(!Array.isArray(s.dinos))throw Error()}catch{alert('This save needs recovery. Keep your browser data.');return}const u=URL.createObjectURL(new Blob([raw],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='primalbound-original-floot-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),10000)})()";
+document.querySelector('#exporter').href=code;document.querySelector('#code').value=code;
+
+if(location.hostname==="primalbound-web-route-staging.onrender.com")document.querySelector("#guide").href="./wiki/";

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {EQUIPMENT_SETS,SET_EQUIPMENT,setsForItems,setBonusesForItems,setsForBoss,setSources,setTurnEffect,setIncomingMultiplier} from '../src/equipmentSets.js';
-import {EQUIPMENT,TIER_LEGENDARIES,equipmentSetBonuses,equipmentStats,gearDefinition,itemNumbers,equipGear,unequipGear,compareGear,autoEquipBest,rollEncounterLoot,rollDungeonLoot,awardGear,hasMutantLootCapacity,firstClearGuardianGear,salvageGear,setGearLocked,upgradeGear} from '../src/equipment.js';
+ import {EQUIPMENT,TIER_LEGENDARIES,equipmentSetBonuses,equipmentStats,gearDefinition,itemNumbers,equipGear,unequipGear,compareGear,autoEquipBest,rollEncounterLoot,rollDungeonLoot,awardGear,hasMutantLootCapacity,firstClearGuardianGear,salvageGear,setGearLocked,upgradeGear,inventoryCapacity} from '../src/equipment.js';
 import {newSave,restore,encounters} from '../src/game.js';
 import {createBattle,advanceBattle} from '../src/combatV2.js';
 import {repeatStage} from '../src/progression.js';
@@ -100,7 +100,7 @@ test('boss loot tables cover all six mutations and never leak into normal encoun
  for(const e of [encounters[9],encounters.find(e=>e.tier===5&&e.boss&&!e.mutation)]){
   assert.ok(rollEncounterLoot(e,10,()=>0,now).every(i=>!gearDefinition(i.baseId).setId));
  }
- assert.ok(rollDungeonLoot({minStage:5000},true,()=>0,now).every(i=>!gearDefinition(i.baseId).setId));
+ assert.ok(rollDungeonLoot({minStage:5000},true,()=>0,now,5000).every(i=>!gearDefinition(i.baseId).setId));
 });
 test('shared loot tables give each set-slot pair one equal interval, including boundary rolls',()=>{
  const e=boss('apex-chimera'),bins=setsForBoss(e.mutation.id).flatMap(s=>['fang','hide','relic'].map(slot=>`${s.id}:${slot}`));
@@ -129,14 +129,18 @@ test('source guide has real encounter sources for every set in every tier withou
 test('capacity reserves first-clear artifact, replay set drop, and every sweep before spending stamina',()=>{
  const e=boss('twin-rex'),base=newSave(now);
  const inventory=count=>({items:Array.from({length:count},(_,i)=>({uid:`bag-${i}`,baseId:'bone-claws',level:1})),equipped:{}});
- assert.equal(hasMutantLootCapacity({...base,stage:e.global,inventory:inventory(119)},e),false);
- assert.equal(hasMutantLootCapacity({...base,stage:e.global,inventory:inventory(118)},e),true);
- assert.equal(hasMutantLootCapacity({...base,stage:e.global+1,inventory:inventory(119)},e),true);
- assert.equal(hasMutantLootCapacity({...base,stage:e.global+1,inventory:inventory(120)},e),false);
- let s={...base,stage:e.global+1,inventory:inventory(116)},before=JSON.stringify(s);
+ const cap=inventoryCapacity({...base,stage:e.global});
+ assert.equal(hasMutantLootCapacity({...base,stage:e.global,inventory:inventory(cap-1)},e),false);
+ assert.equal(hasMutantLootCapacity({...base,stage:e.global,inventory:inventory(cap-2)},e),true);
+ assert.equal(hasMutantLootCapacity({...base,stage:e.global+1,inventory:inventory(cap-1)},e),true);
+ assert.equal(hasMutantLootCapacity({...base,stage:e.global+1,inventory:inventory(cap)},e),false);
+ let s={...base,stage:e.global+1,inventory:inventory(cap-3)},before=JSON.stringify(s);
  assert.equal(repeatStage(s,e,5,now).ok,false);assert.equal(JSON.stringify(s),before);
- s.inventory=inventory(115);const sweep=repeatStage(s,e,5,now);assert.equal(sweep.ok,true);
- const awarded=awardGear(sweep.save,rollEncounterLoot(e,5,half,now));assert.equal(awarded.inventory.items.length,120);
+ s.inventory=inventory(cap-2);const quickSweep=repeatStage(s,e,2,now);assert.equal(quickSweep.ok,true);
+ const quickDrops=awardGear(quickSweep.save,rollEncounterLoot(e,2,half,now));assert.equal(quickDrops.inventory.items.length,cap);
+ assert.equal(quickDrops.stamina.value,98);
+ s.inventory=inventory(cap-5);const sweep=repeatStage(s,e,5,now);assert.equal(sweep.ok,true);
+ const awarded=awardGear(sweep.save,rollEncounterLoot(e,5,half,now));assert.equal(awarded.inventory.items.length,cap);
  assert.equal(awarded.stamina.value,95);
 });
 test('repeatable set loot does not duplicate first-clear DNA or remove old artifact rewards',()=>{
@@ -184,9 +188,9 @@ test('Venomheart adds 12% Attack on each living wearer strike, without stacking 
  assert.ok(b.feed.some(x=>x.includes('VENOMHEART')));
  assert.equal(fixture('venom').units[0].attack,100);
 });
-test('Ironhide reduces normal hits, guardian sweeps and mutant extra attacks',()=>{
+test('Ironhide reduces normal hits, rank signature attacks and mutant extra attacks',()=>{
  assert.equal(setIncomingMultiplier(null),1);assert.equal(setIncomingMultiplier('bulwark'),.9);
- for(const [e,turn] of [[enemy,0],[{...enemy,boss:true},3],[{...enemy,boss:true,mutation:boss('twin-rex').mutation},1],[{...enemy,boss:true,mutation:boss('abyss-splicer').mutation},2]]){
+ for(const [e,turn] of [[enemy,0],[{...enemy,boss:true},2],[{...enemy,boss:true,mutation:boss('twin-rex').mutation},1],[{...enemy,boss:true,mutation:boss('abyss-splicer').mutation},2]]){
   const normal=advanceBattle(fixture(null,turn),e,half),armored=advanceBattle(fixture('bulwark',turn),e,half);
   assert.ok(armored.last.reply<normal.last.reply);
   assert.ok(Math.abs(armored.last.reply-normal.last.reply*.9)<=2);
@@ -207,4 +211,24 @@ test('battle freezes the set loadout at start and ended battles cannot reapply p
  s=unequipGear(s,'rex','relic').save;assert.equal(equipmentSetBonuses('rex',s.inventory).proc,null);
  assert.equal(battle.units.find(u=>u.id==='rex').setBonus.proc,'barrage');
  const ended={...fixture('bloom'),ended:true};assert.equal(advanceBattle(ended,enemy,half),ended);
+});
+
+test('a reviewed spare upgrade replaces Stone and consumes only the exact unprotected copy',async()=>{
+ const {duplicateSetUpgrade}=await import('../src/equipment.js');
+ const {newSave}=await import('../src/game.js');
+ const save={...newSave(0),stage:1002};
+ const baseId='set-twinfang-2-fang';
+ const target={uid:'target',baseId,level:1},spare={uid:'spare',baseId,level:1};
+ save.inventory.items.push(target,spare);
+ const apply=state=>duplicateSetUpgrade(state,'target','spare',1);
+ assert.equal(apply({...save,stage:1001}).ok,false);
+ assert.equal(apply({...save,inventory:{...save.inventory,items:[target,{...spare,locked:true}]}}).ok,false);
+ assert.equal(apply({...save,inventory:{...save.inventory,equipped:{rex:{fang:'spare'}}}}).ok,false);
+ const result=apply(save);
+ assert.ok(result.ok,result.reason);
+ assert.equal(result.save.inventory.items.find(item=>item.uid==='target').level,2);
+ assert.equal(result.save.inventory.items.some(item=>item.uid==='spare'),false);
+ assert.equal(result.save.bones,save.bones-120);
+ assert.deepEqual(result.save.idle,save.idle);
+ assert.equal(apply(result.save).ok,false);
 });

@@ -1,12 +1,15 @@
 {
-  "title": "Expedition trail summaries",
+  "title": "Quest chains, field skills and a guided first session",
   "notes": [
-    "Stages inside a 10-stage expedition trail now continue straight into the next fight.",
-    "A short note confirms the stage you cleared. No extra button press is needed.",
-    "One victory screen appears at the end of the trail and totals everything earned.",
-    "Bones, Prime Essence, Shards, DNA and gear from the whole run are added together.",
-    "Losing mid-trail stops the run and lists rewards from the stages you cleared.",
-    "Those rewards are still saved after every stage, including if you refresh."
+    "Quest chains: 112 quests across all 20 biomes, from scouting to Warden, with Bones rewards.",
+    "Finish a chain to earn a title and a banner, then pick which ones show on your Outpost.",
+    "Two new skills, Tracking and Beastcraft. Tracking boosts campaign Bones and Beastcraft refunds part of growth costs.",
+    "Skill levels now go up to 99 instead of 50.",
+    "New players get a Next step card, and the busier menus stay hidden until the early game is done.",
+    "Phone layout fixes: no sideways scrolling in the bottom bar and a tidier resource bar.",
+    "Coming back after time away opens a summary of what happened while you were gone.",
+    "Every species now has its own page on the site so it can be found in search.",
+    "This update moves saves to format 38. Older saves upgrade automatically, but older game versions cannot open them."
   ],
-  "gameplay_manifest_sha256": "29e5b88e740df328ca2ac62137144b191a3c81a13a835b066d187e3a716764ed"
+  "gameplay_manifest_sha256": "6bc7b66e77d4bece6312f57418ab57ce5526fb729e3d210774f78616ffa11330"
 }

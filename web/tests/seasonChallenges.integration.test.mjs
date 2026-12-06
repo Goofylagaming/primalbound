@@ -145,7 +145,7 @@ test('format 36 challenge saves upgrade in place and a catch-up claim is not rea
  const current=completed(6),legacy=structuredClone(current);legacy.version=36;
  const before=JSON.stringify(legacy),loaded=restore(structuredClone(legacy),START);
  assert.equal(JSON.stringify(legacy),before);
- assert.equal(loaded.version,SAVE_FORMAT_VERSION);assert.equal(SAVE_FORMAT_VERSION,37);
+ assert.equal(loaded.version,SAVE_FORMAT_VERSION);assert.equal(SAVE_FORMAT_VERSION,38);
  assert.equal(loaded.bones,legacy.bones);assert.equal(loaded.idle.herbs,legacy.idle.herbs);
  assert.deepEqual(loaded.operations.seasonChallenges,legacy.operations.seasonChallenges);
  assert.deepEqual(Object.keys(loaded.operations.seasonChallenges).sort(),['dailyClaims','enrolled','receipts','start','version','weeklyClaims']);

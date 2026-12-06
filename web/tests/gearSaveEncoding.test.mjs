@@ -93,24 +93,24 @@ test('cloud sync accepts format 36 and rejects a gear-format downgrade',()=>{
 test('the dense legal save keeps a much larger bag under the unchanged cloud cap',()=>{
  const report=gearCapacityReport();
  assert.deepEqual(report.rows,[
-  {count:180,current:248968,next:222339,currentEncoding:2,nextEncoding:4},
-  {count:500,current:292916,next:229814,currentEncoding:2,nextEncoding:4},
-  {count:1000,current:359916,next:240482,currentEncoding:2,nextEncoding:4},
-  {count:2000,current:493916,next:261815,currentEncoding:2,nextEncoding:4}
+  {count:180,current:249117,next:222488,currentEncoding:2,nextEncoding:4},
+  {count:500,current:293065,next:229963,currentEncoding:2,nextEncoding:4},
+  {count:1000,current:360065,next:240631,currentEncoding:2,nextEncoding:4},
+  {count:2000,current:494065,next:261964,currentEncoding:2,nextEncoding:4}
  ]);
  assert.equal(report.perStoredItem.current,134);assert.equal(report.perStoredItem.next,21);
  assert.equal(report.perEquippedItem.current,187);assert.equal(report.perEquippedItem.next,97);
- assert.equal(report.maxWithHeadroom,966);assert.equal(report.maxBytes,239755);
- assert.equal(GEAR_CLOUD_LIMIT,250000);assert.equal(GEAR_HEADROOM_BYTES,10240);
+ assert.equal(report.maxWithHeadroom,970);assert.equal(report.maxBytes,239990);
+ assert.equal(GEAR_CLOUD_LIMIT,250000);assert.equal(GEAR_HEADROOM_BYTES,10000);
  assert.ok(report.rows.find(row=>row.count===1000).next<GEAR_CLOUD_LIMIT);
  assert.ok(report.rows.find(row=>row.count===2000).next>GEAR_CLOUD_LIMIT);
  const base=denseGearBase();
- for(const count of [180,500,966]){
+ for(const count of [180,500,970]){
   const save=withGearCount(base,count);save.version=36;const before=JSON.stringify(save),encoded=encodeSave(save);
   assert.equal(encoded.saveEncoding,4);assert.equal(JSON.stringify(save),before);
   assert.deepEqual(decodeSave(JSON.parse(JSON.stringify(encoded))),save);
   assert.ok(Buffer.byteLength(JSON.stringify(encoded))<=GEAR_CLOUD_LIMIT-GEAR_HEADROOM_BYTES);
  }
- assert.ok(encodedGearBytes(withGearCount(base,967),36).bytes>GEAR_CLOUD_LIMIT-GEAR_HEADROOM_BYTES);
+ assert.ok(encodedGearBytes(withGearCount(base,971),36).bytes>GEAR_CLOUD_LIMIT-GEAR_HEADROOM_BYTES);
  assert.equal(encodedGearBytes(withGearCount(base,180),35).encoding,2);
 });

@@ -16,14 +16,14 @@ test('Supply Weekend doubles only cycles completed inside the event, even when c
  assert.equal(later.save.bones,full.save.bones);
  assert.deepEqual(later.save.campSkills,full.save.campSkills);
 });
-test('four skills and nine real locations have bounded unlocks and valid outputs',()=>{
- assert.equal(SKILLS.length,4);assert.equal(ACTIVITIES.length,9);
+test('six skills and nine real locations have bounded unlocks and valid outputs',()=>{
+ assert.equal(SKILLS.length,6);assert.equal(ACTIVITIES.length,9);
  assert.equal(new Set(ACTIVITIES.map(a=>a.id)).size,9);
  for(const key of ['fossils','forage','stone'])assert.deepEqual(ACTIVITIES.filter(a=>a.skill===key).map(a=>a.level),[1,10,25]);
  assert.equal(skillProgress({xp:0}).level,1);
  assert.equal(skillProgress({xp:xpForLevel(2)}).level,2);
- assert.equal(skillProgress({xp:xpForLevel(50)}).level,50);
- assert.equal(skillProgress({xp:1e20}).level,50);
+ assert.equal(skillProgress({xp:xpForLevel(50)}).level,50);assert.equal(skillProgress({xp:xpForLevel(99)}).level,99);
+ assert.equal(skillProgress({xp:1e20}).level,99);
  assert.equal(masteryProgress({actions:49}).gatherPercent,0);
  assert.equal(masteryProgress({actions:50}).gatherPercent,10);
  assert.equal(masteryProgress({actions:250}).gatherPercent,20);

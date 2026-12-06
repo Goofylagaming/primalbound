@@ -85,7 +85,7 @@ if(backupMonitor)await backupMonitor.start();
 const backupsHealthy=()=>!sqliteMode||backupMonitor.healthy();
 const loginLimit=rateLimit(18,10*60*1000);
 const signupLimit=rateLimit(6,60*60*1000);
-const contentTypes={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".png":"image/png",".jpg":"image/jpeg",".jpeg":"image/jpeg",".webp":"image/webp",".svg":"image/svg+xml",".ico":"image/x-icon",".json":"application/json; charset=utf-8",".woff2":"font/woff2"};
+const contentTypes={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".png":"image/png",".jpg":"image/jpeg",".jpeg":"image/jpeg",".webp":"image/webp",".svg":"image/svg+xml",".ico":"image/x-icon",".json":"application/json; charset=utf-8",".woff2":"font/woff2",".xml":"application/xml; charset=utf-8",".webmanifest":"application/manifest+json; charset=utf-8"};
 function secure(res){
  res.setHeader("X-Content-Type-Options","nosniff");
  res.setHeader("Referrer-Policy","strict-origin-when-cross-origin");
@@ -351,6 +351,7 @@ function serveStatic(req,res,pathname){
  const resolved=path.resolve(publicDir,"."+filename);
  if(!resolved.startsWith(publicDir+path.sep))return fail(res,403,"Forbidden.");
  let file=resolved;
+ if(fs.existsSync(file)&&fs.statSync(file).isDirectory()&&fs.existsSync(path.join(file,"index.html")))file=path.join(file,"index.html");
  if(!fs.existsSync(file)||!fs.statSync(file).isFile()){
   if(pathname.includes("."))return fail(res,404,"File not found.");
   file=path.join(publicDir,"index.html");

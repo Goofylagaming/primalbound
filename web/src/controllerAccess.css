@@ -1,10 +1,15 @@
 /* Readable highlight for keyboard and controller focus. The dark halo keeps the amber ring visible on parchment. */
-html[data-controller-access="on"] .outpost-shell :focus {
+html[data-controller-access="on"]:not([data-input="pointer"]) .outpost-shell :focus {
   outline: 3px solid #f2d48a;
   outline-offset: 3px;
   box-shadow: 0 0 0 2px #121a16, 0 0 0 7px #f2d48a;
   scroll-margin-top: var(--op-header-clearance, 96px);
   scroll-margin-bottom: 24px;
+}
+.controller-settings-layer :focus-visible {
+  outline: 3px solid #f2d48a;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px #121a16;
 }
 .controller-access {
   position: relative;

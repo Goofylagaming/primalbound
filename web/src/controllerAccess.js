@@ -41,8 +41,20 @@ export function writeControllerSettings(storage, settings) {
     navigation: settings?.navigation !== false,
     hint: settings?.hint !== false,
   };
-  storage?.setItem?.(CONTROLLER_ACCESS_KEY, JSON.stringify(next));
+  try {
+    storage?.setItem?.(CONTROLLER_ACCESS_KEY, JSON.stringify(next));
+  } catch {
+    // Full or blocked browser storage must not break the click that changed the setting.
+  }
   return next;
+}
+
+/** Only a connected pad that reports the standard mapping is read, even when another device is listed first. */
+export function pickStandardGamepad(pads) {
+  for (const pad of Array.from(pads || [])) {
+    if (pad && pad.mapping === 'standard' && pad.connected !== false) return pad;
+  }
+  return null;
 }
 
 export function controllerHint(settings, gamepadConnected) {

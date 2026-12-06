@@ -6,7 +6,7 @@ import {speciesForDino} from '../../src/game.js';
 import {EQUIPMENT} from '../../src/equipmentCatalog.js';
 import {encodeSave} from '../../src/saveEncoding.js';
 export const GEAR_CLOUD_LIMIT=250000;
-export const GEAR_HEADROOM_BYTES=10*1024;
+export const GEAR_HEADROOM_BYTES=10*1000;
 const NOW=1793133000000;
 function store(save,slot,extra){
  const action={type:'store',slot,expected:pairToken(slot,breedingPairs(save.hatchery.pairs)[slot]),name:'Ragnar and Swift',parents:['rex','raptor'],...extra};

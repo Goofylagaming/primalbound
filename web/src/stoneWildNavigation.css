@@ -68,3 +68,25 @@
   .sw-drawer-header { padding: 16px; }
   .sw-activity-drawer { width: min(365px, 92vw); }
 }
+
+/* Phone layout: bottom bar fits without sideways scrolling, resources fit on one row, controller hint stays out of touch screens. */
+@media (max-width: 760px) {
+  .sw-primary-rail { overflow: visible; justify-content: space-around; }
+  .sw-primary-nav { flex: 1; justify-content: space-around; }
+  .sw-primary-rail button { width: auto; flex: 1 1 0; min-width: 0; }
+  .sw-primary-nav button:nth-child(4), .sw-primary-nav button:nth-child(5) { display: none; }
+  .sw-primary-rail .sw-browse-activities { flex: 0 0 72px; width: 72px; }
+  .sw-primary-rail .sw-browse-activities > span { font-size: 0; }
+  .sw-primary-rail .sw-browse-activities > span::after { content: "More"; font-size: 10px; }
+  .outpost-shell .op-resource-bar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; min-height: 0; overflow: visible; margin-right: 0; padding: 6px 0; }
+  .outpost-shell .op-resource { flex: none; width: auto; min-width: 0; flex-direction: column; justify-content: center; gap: 2px; padding: 6px 2px; text-align: center; min-height: 44px; }
+  .op-resource svg { width: 16px; height: 16px; }
+  .op-resource > span { flex: none; }
+  .op-resource small { display: none; }
+  .outpost-shell .op-resource strong { font-size: 12px; white-space: nowrap; }
+}
+@media (hover: none) and (pointer: coarse) {
+  .controller-hint { display: none; }
+  .controller-access { margin: 0 0 8px; }
+  .controller-access > button { min-height: 44px; padding: 6px 10px; }
+}

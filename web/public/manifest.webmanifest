@@ -1,0 +1,16 @@
+{
+  "name": "Primalbound | Rise of the Ancients",
+  "short_name": "Primalbound",
+  "description": "A prehistoric dinosaur idle RPG. Gather, raise companions and explore.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1911",
+  "theme_color": "#0b1911",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "favicon.svg", "sizes": "any", "type": "image/svg+xml"}
+  ]
+}

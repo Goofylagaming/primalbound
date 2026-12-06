@@ -1,0 +1,46 @@
+name: Primalbound Wiki Access Sync
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '15 2 * * *'
+permissions:
+  contents: read
+jobs:
+  wiki-sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache/restore@v4
+        with:
+          path: wiki_database/primalbound_wiki.sqlite
+          key: wiki-db-${{ github.run_id }}
+          restore-keys: wiki-db-
+      - name: Install HTML parser
+        run: python -m pip install beautifulsoup4==4.12.3
+      - name: Fetch and import wiki
+        run: python tools/wiki_autosync/sync.py
+      - name: Build typed Access catalogs
+        run: python tools/wiki_autosync/catalog.py
+      - name: Extract reviewable entity candidates
+        run: python tools/wiki_autosync/candidates.py
+      - name: Audit candidate evidence quality
+        run: python tools/wiki_autosync/evidence_audit.py
+      - name: Export authoritative game definitions
+        run: node tools/wiki_autosync/export_game_data.mjs
+      - name: Build relational Access exports
+        run: python tools/wiki_autosync/build_access_exports.py
+      - uses: actions/cache/save@v4
+        if: success()
+        with:
+          path: wiki_database/primalbound_wiki.sqlite
+          key: wiki-db-${{ github.run_id }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: primalbound-wiki-access-data
+          path: wiki_database/
+          retention-days: 30

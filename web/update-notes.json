@@ -1,15 +1,15 @@
 {
-  "title": "Quest chains, field skills and a guided first session",
+  "title": "Skill Works: fishing, cooking, smithing and more",
   "notes": [
-    "Quest chains: 112 quests across all 20 biomes, from scouting to Warden, with Bones rewards.",
-    "Finish a chain to earn a title and a banner, then pick which ones show on your Outpost.",
-    "Two new skills, Tracking and Beastcraft. Tracking boosts campaign Bones and Beastcraft refunds part of growth costs.",
-    "Skill levels now go up to 99 instead of 50.",
-    "New players get a Next step card, and the busier menus stay hidden until the early game is done.",
-    "Phone layout fixes: no sideways scrolling in the bottom bar and a tidier resource bar.",
-    "Coming back after time away opens a summary of what happened while you were gone.",
-    "Every species now has its own page on the site so it can be found in search.",
-    "This update moves saves to format 38. Older saves upgrade automatically, but older game versions cannot open them."
+    "New Skill works tab at the Homestead with six new skills: Fishing, Woodcraft, Cooking, Firekeeping, Fletching and Smithing, each up to level 99.",
+    "A second crew runs Skill works alongside your gathering team, including while you are away, up to the same offline limit.",
+    "Fishing and Woodcraft gather fish and logs. Cooking turns fish into meals, Fletching makes arrows from logs and Stone, and Smithing turns Stone into bars.",
+    "Eat a cooked meal for stamina, once every 10 minutes. Better meals restore more.",
+    "Firekeeping burns logs, and every 5 levels makes Cooking, Fletching and Smithing 1% faster.",
+    "Skill tools: from level 10, buy a tool for 500 Bones for +1 item and +5% XP on each of its next 500 actions, with an optional automatic restock.",
+    "Sell anything your crew makes for Bones.",
+    "Activities follow the usual mastery ranks, and workshop skills stop on their own when materials run out.",
+    "Saves stay on format 38. Skill works only adds to your save once you use it."
   ],
-  "gameplay_manifest_sha256": "6bc7b66e77d4bece6312f57418ab57ce5526fb729e3d210774f78616ffa11330"
+  "gameplay_manifest_sha256": "431cbdeadbcee9f5da528308cbf0130233662c6f5f4dd1bf9cc139e4ed0fb361"
 }

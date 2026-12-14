@@ -21,3 +21,6 @@ __pycache__/
 # Hash-verified, CI-generated third-party preview GLBs; generated only at build time.
 assets/creatures/*/model.glb
 assets/creatures/*/asset-info.json
+
+# Written by tools/film/record_film.ps1 while recording; never commit
+override.cfg

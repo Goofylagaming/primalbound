@@ -18,7 +18,8 @@ test('the browser entry graph never reaches the platform adapter',()=>{
 
 test('the browser build config does not select the desktop adapter',()=>{
  const vite=fs.readFileSync(path.join(webRoot,'vite.config.js'),'utf8');
- const html=fs.readFileSync(path.join(webRoot,'index.html'),'utf8');
+ // Search data (JSON-LD) is never executed and legitimately names the gamePlatform field.
+ const html=fs.readFileSync(path.join(webRoot,'index.html'),'utf8').replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g,'');
  const pkg=JSON.parse(fs.readFileSync(path.join(webRoot,'package.json'),'utf8'));
  assert.equal(/steam|platform/i.test(vite),false);
  assert.equal(/steam|platform/i.test(html),false);

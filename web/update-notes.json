@@ -1,12 +1,25 @@
 {
-  "title": "Homestead field bar",
+  "title": "Cross-device saves, away progress and trail summaries",
   "notes": [
-    "A gathering bar under the resources shows the current plot, its progress, Collect and Stop.",
-    "Stop hides that bar for this visit. The worker stays assigned, and finished cycles stay ready.",
-    "A pinned Journey goal sits under the bar. Gains stack as short notes such as +10 Bones.",
-    "Opening the game after about five minutes away shows the welcome-back report and Collect gains.",
-    "Homestead is on the main rail, with ready marks. Phones show five slots and More for every activity.",
-    "Homestead skills use the seven approved paintings, action rows and a Storehouse of current supplies."
+    "Stages inside a 10-stage expedition trail now go straight into the next fight, with a short note for each stage cleared.",
+    "One victory screen at the end of the trail totals the Bones, Prime Essence, Shards, DNA and gear from the whole run.",
+    "Losing mid-trail stops the run and lists what you earned from the stages you cleared. Rewards are still saved after every stage.",
+    "Gathering and an armed Offline Journey share one away cap: 12 hours, plus 2 hours per 1,000 campaign stages, up to 24 hours.",
+    "Offline Journey stays opt-in. Welcome back shows time away, time past the cap, gathering, journey results and stamina.",
+    "Nothing from your time away is paid until you collect it.",
+    "A Homestead gathering bar under the resources shows the current plot, its progress, Collect and Stop, with your pinned Journey goal.",
+    "Homestead is on the main rail with ready marks. Phones show five slots plus More for every activity.",
+    "Missed Season Zero days and weeks appear on a catch-up card. Three extra discoveries recover a day; twelve recover a week.",
+    "Catch-up stays within the season's 29 daily and 5 weekly rewards, and nothing is paid automatically.",
+    "When this device and your cloud save have both changed, you choose: keep this device, keep the cloud save, or keep both.",
+    "Saves are never merged. The copy you set aside stays in recovery history.",
+    "Link a guest campaign to your account and see which devices last synced, by the name you give them.",
+    "Primalbound World saves are never read or changed by your Web account.",
+    "Gifts sent to your account wait in the outpost until you claim them. A full bag keeps the gift waiting and says how many slots you need.",
+    "Arrow keys and a connected controller move a highlight through the outpost. Enter or A confirms; Escape or B closes.",
+    "LB and RB switch tabs on Operations, the Armoury, Sanctuary and similar screens. Control settings stay on this browser.",
+    "A new page at primalboundgame.com/web/about/ explains the game for new players.",
+    "Saves move to format 37. Older saves open in this version, but an older version of the game cannot open a save made after this update."
   ],
   "gameplay_manifest_sha256": "ebf835f838c1b56b7abe4268fc0e8262afc814d42f3a8ceb6c5eac9f04509e37"
 }

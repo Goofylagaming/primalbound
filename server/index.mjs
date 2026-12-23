@@ -351,6 +351,8 @@ function serveStatic(req,res,pathname){
  const resolved=path.resolve(publicDir,"."+filename);
  if(!resolved.startsWith(publicDir+path.sep))return fail(res,403,"Forbidden.");
  let file=resolved;
+ // A folder with its own index.html (for example /about/) is a real page, not the game.
+ if(fs.existsSync(file)&&fs.statSync(file).isDirectory()&&fs.existsSync(path.join(file,"index.html")))file=path.join(file,"index.html");
  if(!fs.existsSync(file)||!fs.statSync(file).isFile()){
   if(pathname.includes("."))return fail(res,404,"File not found.");
   file=path.join(publicDir,"index.html");

@@ -161,6 +161,51 @@
 @keyframes pbMutantHeadA{from{transform:rotate(-12deg) translateY(0)}to{transform:rotate(-3deg) translateY(-8px)}}
 @keyframes pbMutantHeadB{from{transform:scaleX(-1) rotate(-9deg)}to{transform:scaleX(-1) rotate(3deg) translateY(-9px)}}
 @media(prefers-reduced-motion:reduce){.pb-mutant-portrait img{animation:none!important}}
+
+/* Illustrated field layout: full-screen arena, pack rail, brighter biome art. Combat rules stay unchanged. */
+.pb-battle-shade{padding:0;align-items:stretch;background:#07110c}
+.pb-battle-modal{width:100%;min-height:100dvh;margin:0;border:0;border-radius:0;display:flex;flex-direction:column;background:#0b1612}
+.pb-battle-header{background:linear-gradient(180deg,#10241c,#0d1a14);border-bottom:1px solid #c6b27a55}
+.pb-battle-identity h2{font-family:Cinzel,serif;letter-spacing:1.4px}
+.pb-cinematic-arena{flex:1;height:auto;min-height:min(68vh,720px);display:grid;grid-template-columns:minmax(210px,250px) minmax(0,1fr)}
+.pb-arena-backdrop{inset:0;filter:saturate(1.08) contrast(1.04) brightness(.92);transform:none;animation:pbCamera 28s ease-in-out infinite alternate}
+.pb-arena-atmosphere{background:linear-gradient(180deg,#10201855 0%,transparent 38%,#0c181066 100%);mix-blend-mode:normal;opacity:1}
+.pb-arena-ground{opacity:.55}
+.pb-party-rail.pb-team-hud{position:relative;top:auto;left:auto;width:auto;z-index:8;display:flex;flex-direction:column;gap:10px;padding:14px 12px;border:0;border-right:1px solid #d7c48a44;border-radius:0;background:linear-gradient(180deg,#102018f2,#0a1410f5);box-shadow:none;backdrop-filter:blur(8px);overflow:auto}
+.pb-party-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.pb-party-list li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:center;padding:7px;border:1px solid #8eaa7a55;border-radius:10px;background:#13241ccc}
+.pb-party-list li.is-lead{border-color:#e2c98a;box-shadow:0 0 0 1px #e2c98a55}
+.pb-party-list li.is-fallen{opacity:.55}
+.pb-party-portrait{width:52px;height:52px;border-radius:8px;overflow:hidden;background:#0c1812;display:grid;place-items:center}
+.pb-party-portrait img,.pb-party-portrait .pb-species-art{width:100%;height:100%;object-fit:cover}
+.pb-party-copy{min-width:0;display:flex;flex-direction:column;gap:2px}
+.pb-party-copy b{font-size:12px;color:#f4f0df;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb-party-copy small,.pb-party-copy em{font-size:10px;color:#c5d5c0;font-style:normal}
+.pb-party-health{height:7px;border-radius:99px;background:#1c2c24;overflow:hidden;border:1px solid #7ea56e88}
+.pb-party-health i{display:block;height:100%;background:linear-gradient(90deg,#3f9a58,#b6ef86)}
+.pb-enemy-hud{top:16px;right:16px;background:linear-gradient(270deg,#2a1c14ee,#1a140fcc);border-color:#e0b27a88}
+.pb-arena-field{position:relative;min-height:100%;overflow:hidden}
+.pb-combat-actors{position:absolute;inset:0}
+.pb-battle-sigil{display:none}
+.pb-scene-caption{left:auto;right:18px;bottom:16px;transform:none;background:#102018d9;border-color:#e2c98a66;color:#f3edd8}
+.pb-battle-bottom{background:linear-gradient(180deg,#122018,#0c1612);border-top:1px solid #c6b27a44}
+.pb-battle-status strong{letter-spacing:1.2px}
+@media(max-width:800px){
+ .pb-battle-shade{padding:0}
+ .pb-battle-modal{border-radius:0;min-height:100dvh}
+ .pb-cinematic-arena{grid-template-columns:1fr;min-height:0;height:auto}
+ .pb-party-rail.pb-team-hud{border-right:0;border-bottom:1px solid #d7c48a44;max-height:168px}
+ .pb-party-list{flex-direction:row;overflow-x:auto}
+ .pb-party-list li{min-width:168px}
+ .pb-arena-field{min-height:340px}
+ .pb-combat-actors{min-height:340px}
+ .pb-enemy-hud{top:12px}
+}
+@media(max-width:560px){
+ .pb-cinematic-arena{height:auto}
+ .pb-party-rail.pb-team-hud{width:auto;left:auto}
+ .pb-arena-field,.pb-combat-actors{min-height:300px}
+}
 .pb-actor-model .pb-species-art--hybrid{width:100%;height:100%;filter:drop-shadow(0 0 12px #85a56980)}.pb-actor-model .pb-species-art--hybrid img{top:5%;width:62%;height:90%;object-fit:contain;mask-image:none;-webkit-mask-image:none;filter:contrast(1.13) saturate(1.09) drop-shadow(1px 13px 13px #000b)}
 
 .pb-actor-behaviour{position:absolute;bottom:7px;z-index:6;font-size:9px;color:#dfc789;padding:3px 8px;background:#17291de8;border-radius:5px;max-width:140px;text-align:center}

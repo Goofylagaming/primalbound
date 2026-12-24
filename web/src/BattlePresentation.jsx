@@ -82,6 +82,24 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
 
       {showingResult&&<nav className="pb-result-views" aria-label="Battle result views"><button type="button" aria-pressed={!showDetails} onClick={()=>setShowDetails(false)}>Result</button><button type="button" aria-pressed={showDetails} onClick={()=>setShowDetails(true)}>Battle details</button></nav>}
       <div hidden={showingResult&&!showDetails} className="pb-cinematic-arena">
+        <aside className="pb-party-rail pb-team-hud" aria-label="Your pack">
+          <div className="pb-hud-kicker"><Leaf size={11}/> YOUR PACK <strong>{units.filter(u=>u.hp>0).length} / {units.length} ALIVE</strong></div>
+          <HealthBar value={combat.heroHP} max={combat.heroMax}/>
+          <ul className="pb-party-list">
+            {units.map(u=><li key={u.id} className={(u.hp===0?"is-fallen ":"")+(u.id===lead?"is-lead":"")}>
+              <div className="pb-party-portrait">
+                {creatureArtworkSources(u.speciesId,art)?<SpeciesArtwork id={u.speciesId} name={u.name} draggable="false"/>:<span aria-hidden="true">{fallback[u.speciesId]||"🦖"}</span>}
+              </div>
+              <div className="pb-party-copy">
+                <b>{u.prime?"✦ ":""}{u.name}</b>
+                <small>{[u.position,u.behaviour&&COMPANION_BEHAVIOURS.find(b=>b.id===u.behaviour)?.name].filter(Boolean).join(" · ")||"Companion"}</small>
+                <div className="pb-party-health" title={u.name+" "+u.hp+" / "+u.max+" HP"}><i style={{width:healthPercent(u.hp,u.max)+"%"}}/></div>
+                <em>{money(u.hp)} / {money(u.max)}</em>
+              </div>
+            </li>)}
+          </ul>
+        </aside>
+        <div className="pb-arena-field">
         <div className="pb-arena-backdrop" style={{backgroundImage:'url("'+(art.biome[encounter.biome%art.biome.length]||"")+'")'}}/>
         <div className="pb-arena-atmosphere" aria-hidden="true"/>
         <div className="pb-arena-mist" aria-hidden="true"/>
@@ -89,11 +107,6 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
         <div className="pb-arena-ground" aria-hidden="true"/>
         <div className="pb-arena-ring" aria-hidden="true"/>
         <div className="pb-arena-particles" aria-hidden="true">{Array.from({length:10},(_,i)=><i key={i} style={{"--i":i}}/>)}</div>
-
-        <div className="pb-team-hud">
-          <div className="pb-hud-kicker"><Leaf size={11}/> YOUR WARPACK <strong>{units.filter(u=>u.hp>0).length} / {units.length} ALIVE</strong></div>
-          <HealthBar value={combat.heroHP} max={combat.heroMax}/>
-        </div>
         <div className="pb-enemy-hud">
           <div className="pb-hud-kicker">{encounter.boss?<Crown size={13}/>:<Skull size={13}/>} {encounter.primeTrial?"PRIME TRIAL RANK "+encounter.primeTrial.rank:encounter.primeFrontier?"PRIME FRONTIER HUNT "+encounter.primeFrontier.rank:encounter.boss?encounter.milestone.label.toUpperCase():"ENEMY"} <strong>LV {encounter.level}</strong></div>
           <h3>{name}</h3>
@@ -130,6 +143,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
           <small>{combat.victory?"THE WARPACK PREVAILS":"REGROUP AND RETURN STRONGER"}</small>
         </div>}
         {!combat.ended&&<div className="pb-scene-caption"><span className="pb-live-dot"/> {paused?"BATTLE HALTED":event?battleHeadline(event,leadDino&&speciesForDino(leadDino)):"YOUR PACK TAKES THE FIELD"} </div>}
+        </div>
       </div>
 
       <div className="pb-battle-bottom">

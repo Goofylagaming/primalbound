@@ -27,7 +27,7 @@ try{
   await page.locator(".expedition-tiers button").first().click();
   await page.getByRole("button",{name:/ENTER AUTO BATTLE/i}).click();
   await page.locator(".pb-battle-modal").waitFor({timeout:15000});
-  assert.equal(await page.locator(".pb-unit-health").count(),3);
+  assert.equal(await page.locator(".pb-party-health").count(),3);
   await page.waitForFunction(()=>/ROUND\s+[2-9]/.test(document.querySelector("#pb-battle-heading")?.textContent||""),{timeout:18000});
   await page.locator(".pb-attack-summary").waitFor({timeout:18000});
   assert.equal(errors.length,0,"Runtime exceptions: "+errors.join(" | "));

@@ -12,16 +12,18 @@ import {gearDefinition} from "./equipmentCatalog.js";
 import {battleAppearance,battleHeadline,healthPercent} from "./battleView.js";
 import SpeciesArtwork from "./SpeciesArtwork.jsx";
 import {creatureArtworkSources,encounterArtworkId} from "./creatureArtwork.js";
+import {hasPaintedBackground,groundOffset} from "./battleArtwork.js";
 import "./battlePresentation.css";
 import "./combatV2.css";
 
 const fallback={rex:"🦖",tri:"🦕",stego:"🦕",deino:"🐊",ptera:"🪽",anky:"🦕",giga:"🦖"};
-function DinoActor({id,name,prime=false,enemy=false,index=0,lead=false,hp,max,mutation=null,position=null,positionBonus=null,behaviour=null}){
+function DinoActor({id,name,prime=false,enemy=false,index=0,lead=false,hp,mutation=null,position=null,positionBonus=null,behaviour=null}){
   const [failed,setFailed]=useState(false);
   useEffect(()=>setFailed(false),[id]);
   const image=creatureArtworkSources(id,art);
-  return <div className={["pb-actor",enemy?"pb-actor-enemy":"pb-actor-hero",prime?"is-prime":"",lead?"is-lead":"",hp===0?"is-fallen":""].filter(Boolean).join(" ")}
-    style={{"--actor-index":index}} aria-label={name} title={name}>
+  const single=image?.length===1&&!failed?image[0]:null;
+  return <div className={["pb-actor",enemy?"pb-actor-enemy":"pb-actor-hero",prime?"is-prime":"",lead?"is-lead":"",hp===0?"is-fallen":"",single&&hasPaintedBackground(single)?"is-painted":""].filter(Boolean).join(" ")}
+    style={{"--actor-index":index,"--ground":(single?groundOffset(single):0)+"%"}} aria-label={name} title={name}>
     <div className="pb-actor-glow" aria-hidden="true"/>
     <div className="pb-actor-shadow" aria-hidden="true"/>
     <div className="pb-actor-model">
@@ -31,7 +33,7 @@ function DinoActor({id,name,prime=false,enemy=false,index=0,lead=false,hp,max,mu
        </div>:image&&!failed?<SpeciesArtwork id={id} name={name} draggable="false" onError={()=>setFailed(true)}/>:<span role="img" aria-label={name}>{fallback[id]||({"Oceans":"🐋","Fliers":"🦅","Mammals":"🐾","Deepwilds":"👾","Mythic Beasts":"🐉"}[speciesForDino({id})?.group])||"🦖"}</span>}
     </div>
     <div className="pb-actor-plinth" aria-hidden="true"/>
-    {!enemy&&<>{position&&<div className="pb-actor-position" title={positionBonus?.label||position}>{position.toUpperCase()}</div>}{behaviour&&<div className="pb-actor-behaviour" title={COMPANION_BEHAVIOURS.find(b=>b.id===behaviour)?.description}>{COMPANION_BEHAVIOURS.find(b=>b.id===behaviour)?.name}</div>}<div className="pb-actor-name">{prime&&<span>✦ </span>}{name}</div><div className="pb-unit-health" title={name+" "+hp+" / "+max+" HP"}><div style={{width:healthPercent(hp,max)+"%"}}/></div></>}
+    {!enemy&&<>{position&&<div className="pb-actor-position" title={positionBonus?.label||position}>{position.toUpperCase()}</div>}{behaviour&&<div className="pb-actor-behaviour" title={COMPANION_BEHAVIOURS.find(b=>b.id===behaviour)?.description}>{COMPANION_BEHAVIOURS.find(b=>b.id===behaviour)?.name}</div>}<div className="pb-actor-name">{prime&&<span>✦ </span>}{name}</div></>}
   </div>;
 }
 function HealthBar({value,max,enemy=false}){
@@ -61,7 +63,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
   const showingResult=combat.ended&&!combat.blockChain;
   return <div className="pb-battle-shade">
     <section className={"pb-battle-modal"+(showingResult?" is-finished":"")+(encounter.boss?" boss-battle":"")+(minimalFx?" minimal-fx":"")+(paused?" is-paused":"")} role="dialog" aria-modal="true" aria-labelledby="pb-battle-heading"
-      style={{"--pb-glow":scene.glow,"--pb-sky":scene.sky,"--pb-mist":scene.mist,"--pb-beat":(speed===4?240:speed===2?450:940)+"ms"}}>
+      style={{"--pb-glow":scene.glow,"--pb-sky":scene.sky,"--pb-mist":scene.mist,"--pb-scene":'url("'+(art.biome[encounter.biome%art.biome.length]||"")+'")',"--pb-beat":(speed===4?240:speed===2?450:940)+"ms"}}>
       <header className="pb-battle-header">
         <div className="pb-battle-identity">
           <div className="pb-battle-mark"><Swords size={23}/></div>
@@ -118,7 +120,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
 
         <div className="pb-combat-actors">
           <div className={"pb-player-formation pb-party-"+Math.min(units.length,3)}>
-            {units.map((u,i)=><DinoActor key={u.id} id={u.speciesId} name={u.name} prime={u.prime} index={i} lead={u.id===lead} hp={u.hp} max={u.max} position={u.position} positionBonus={u.positionBonus} behaviour={u.behaviour}/>)}
+            {units.map((u,i)=><DinoActor key={u.id} id={u.speciesId} name={u.name} prime={u.prime} index={i} lead={u.id===lead} hp={u.hp} position={u.position} positionBonus={u.positionBonus} behaviour={u.behaviour}/>)}
           </div>
           <div className="pb-battle-sigil" aria-hidden="true"><Swords size={23}/></div>
           <div className="pb-enemy-formation"><DinoActor id={encounterArtworkId(encounter)} name={name} enemy prime={encounter.boss} mutation={encounter.mutation}/></div>
@@ -133,9 +135,11 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
           {event?.stunned&&<div className="pb-status-stun"><Zap size={14}/> STUNNED</div>}{event?.mechanicAbility&&<div className="pb-mutant-hit">✦ {event.mechanicAbility}</div>}{event?.mutationAbility&&<div className="pb-mutant-hit">☣ {event.mutationAbility}</div>}
         </div>}
 
+        <div className="pb-arena-alerts">
         {combat.signatureForecast&&!combat.ended&&<div className="pb-guardian-warning"><Zap size={15}/> {combat.signatureForecast.label||"BOSS SIGNATURE"} INCOMING {combat.signatureForecast.rounds>1?"IN "+combat.signatureForecast.rounds+" ROUNDS":"NEXT ROUND"}</div>}
         {combat.groundHazardTurns>0&&!combat.ended&&<div className="pb-ground-hazard">UNSTABLE GROUND · {combat.groundHazardTurns} TURNS</div>}
         {combat.bossPhase!=="NORMAL"&&!combat.ended&&<div className="pb-guardian-enraged">{combat.bossPhaseLabel||"ENRAGED BOSS"}</div>}
+        </div>
         {paused&&<div className="pb-arena-paused"><Pause size={21}/><span>BATTLE PAUSED</span></div>}
         {combat.ended&&!combat.blockChain&&<div className={"pb-arena-finished "+(combat.victory?"is-victory":"is-defeat")}>
           <div className="pb-result-emblem">{combat.victory?<Crown size={30}/>:<Skull size={29}/>}</div>
@@ -170,8 +174,8 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
             {combat.campaignSummary?<Suspense fallback={<p role="status">Adding up the trail…</p>}><CampaignRunSummary summary={combat.campaignSummary}/></Suspense>:<><strong>{result.title}</strong>
             {result.reward&&<p>{money(result.reward.bones)} Bones · {result.reward.essence} Prime Essence{result.showShards?' · '+result.reward.shards+' Shards':''}{result.loot.length?' · '+result.loot.map(item=>gearDefinition(item.baseId)?.name).filter(Boolean).join(' · '):''}</p>}</>}
             <p>{combat.victory
-              ? <>{units.filter(unit=>unit.hp>0).length} of {units.length} companions still standing after {combat.turn} rounds.</>
-              : <>Your pack fell after {combat.turn} rounds. {encounter.enemy} had {money(combat.enemyHP)} health remaining.</>}</p>
+              ? <>{units.filter(unit=>unit.hp>0).length} of {units.length} companions still standing after {combat.turn} {combat.turn===1?"round":"rounds"}.</>
+              : <>Your pack fell after {combat.turn} {combat.turn===1?"round":"rounds"}. {encounter.enemy} had {money(combat.enemyHP)} health remaining.</>}</p>
             {result.heldCargo&&<p>{money(result.heldCargo.bones)} Bones · {result.heldCargo.fossils} fossil find</p>}{result.note&&<p>{result.note}</p>}
             {combat.autoStopReason&&<p role="status" className="journey-stop-reason">Auto Journey: {combat.autoStopReason}</p>}
             <button className="pb-continue" onClick={onContinue}>{combat.campaignSummary?.campaignComplete?"RETURN TO EXPEDITION":combat.ladder?"RETURN TO DIFFICULTY LADDER":combat.ancientRunId?"RETURN TO ANCIENT HUNTS":combat.dungeonRunId?"RETURN TO DUNGEON":combat.operationId?"RETURN TO OPERATION":combat.primeTrialId||combat.primeFrontierId?"RETURN TO PRIME FORGE":combat.autoNext?"AUTO-ADVANCE STARTING…":combat.victory?"CONTINUE JOURNEY":"RETURN TO EXPEDITION"} <ChevronRight size={16}/></button>

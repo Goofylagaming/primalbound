@@ -1,7 +1,5 @@
-/* Combat V2 individual dinosaur bars, signature turns and guardian warning */
-.pb-unit-health{position:absolute;bottom:-35px;left:0;right:0;height:6px;border:1px solid #adce9a99;border-radius:7px;background:#0d1a16ea;overflow:hidden;z-index:6}
-.pb-unit-health>div{height:100%;background:linear-gradient(90deg,#539f72,#b9e88f);border-radius:6px;transition:width .4s}
-.pb-actor.is-fallen .pb-actor-model{opacity:.25;filter:grayscale(1)}.pb-actor.is-fallen .pb-actor-name{opacity:.5}.pb-actor.is-fallen .pb-unit-health>div{width:0!important}
+/* Combat V2 signature turns and guardian warning */
+.pb-actor.is-fallen .pb-actor-model{opacity:.25;filter:grayscale(1)}.pb-actor.is-fallen .pb-actor-name{opacity:.5}
 .pb-actor.is-fallen .pb-actor-glow,.pb-actor.is-fallen .pb-actor-plinth{opacity:.1}
 .pb-synergy-bar{display:flex;align-items:center;gap:7px;margin-bottom:10px;background:#32533855;border:1px solid #7bab6a70;border-radius:6px;padding:7px 9px;font-size:10px;color:#d8edb8;font-weight:800}
 .pb-attack-summary{display:flex;flex-wrap:wrap;gap:5px 8px;margin:7px 0 9px}
@@ -12,5 +10,5 @@
 .pb-rank-mechanic{max-width:250px;margin-top:4px;color:#f5d598;font-size:9px;font-weight:850;letter-spacing:.35px;text-shadow:0 1px 3px #172219}
 .pb-ground-hazard{position:absolute;z-index:11;right:18px;bottom:77px;border:1px solid #db9c54;background:#5c3b1be8;color:#ffe1aa;border-radius:6px;padding:6px 9px;font-size:9px;font-weight:900;letter-spacing:.8px}
 @keyframes pbWarningPulse{from{box-shadow:0 0 8px #c5574677}to{box-shadow:0 0 25px #e5a15dbb}}
-@media(max-width:600px){.pb-unit-health{bottom:-31px;height:5px}.pb-synergy-bar{font-size:8px}.pb-attack-summary>span{font-size:8px}.pb-guardian-warning{white-space:normal;width:max-content;max-width:95%;font-size:8px;text-align:center;bottom:38px}.pb-guardian-enraged{top:97px;right:8px;font-size:8px}.pb-rank-mechanic{max-width:160px;font-size:7px}.pb-ground-hazard{right:8px;bottom:58px;font-size:7px}}
+@media(max-width:600px){.pb-synergy-bar{font-size:8px}.pb-attack-summary>span{font-size:8px}.pb-guardian-warning{white-space:normal;width:max-content;max-width:95%;font-size:8px;text-align:center;bottom:38px}.pb-guardian-enraged{top:97px;right:8px;font-size:8px}.pb-rank-mechanic{max-width:160px;font-size:7px}.pb-ground-hazard{right:8px;bottom:58px;font-size:7px}}
 @media(prefers-reduced-motion:reduce){.pb-guardian-warning{animation:none}}

@@ -1,12 +1,12 @@
 import React, {lazy, Suspense, useEffect, useLayoutEffect, useRef, useState} from 'react';
-import {LayoutDashboard,Compass,PawPrint,FlaskConical,BookOpen,Menu,X,ChevronRight,Coins,Zap,Leaf,Mountain,Dna,Flame} from 'lucide-react';
+import {LayoutDashboard,Compass,PawPrint,FlaskConical,BookOpen,Menu,X,ChevronRight,Coins,Zap,Leaf,Mountain,MapPin,Dna,Flame} from 'lucide-react';
 import {money} from './game.js';
 const AccountButton=lazy(()=>import('./AccountButton.jsx').then(module=>({default:module.AccountButton})));
 import {OUTPOST_NAV,PHONE_BAR,PRIMARY_NAV,formatWait} from './outpostNavigation.js';
 import {settleStamina,staminaNextIn,STAMINA_CAP} from './progressionState.js';
 import './outpostWorkspace.css';
 import './stoneWildNavigation.css';
-const primaryIcons={LayoutDashboard,Compass,PawPrint,FlaskConical,BookOpen,Pickaxe:Mountain};
+const primaryIcons={MapPin,LayoutDashboard,Compass,PawPrint,FlaskConical,BookOpen,Pickaxe:Mountain};
 const phoneBar=new Set(PHONE_BAR);
 
 export function Meter({value,label}) {
@@ -61,7 +61,7 @@ export function OutpostHeader({tab,save,now,cloud,open,onMenu,onNavigate,onExpor
   return()=>{observer?.disconnect();window.removeEventListener('resize',measure);shell.style.removeProperty('--op-header-clearance');};
  },[]);
  const stamina=settleStamina(save.stamina,now);
- const title=tab==='events'?'Event controls':OUTPOST_NAV.flatMap(g=>g.items).find(x=>x[0]===tab)?.[1]||'Outpost';
+ const title=tab==='events'?'Event controls':OUTPOST_NAV.flatMap(g=>g.items).find(x=>x[0]===tab)?.[1]||'Trail Map';
  const resources=[
   {label:'Bones',value:money(save.bones),display:compactBalance(save.bones),Icon:Coins,to:'resources:bones',tip:'Where to find and spend Bones'},
   {label:'Prime',value:money(save.essence),display:compactBalance(save.essence),Icon:Zap,to:'resources:essence',tip:'Where to find and spend Prime Essence'},

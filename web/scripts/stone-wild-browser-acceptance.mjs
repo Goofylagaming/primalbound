@@ -36,7 +36,7 @@ const representativeIds=['comps','ark-argentavis','ark-mosasaurus','ark-direwolf
 let portraitManifest;
 const routes=OUTPOST_NAV.flatMap(group=>group.items);
 const headings={
- overview:'The wilds are calling.',operations:'Plan your expedition',rift:'Ancient Rift',
+ overview:'Trail map',outpost:'The wilds are calling.',operations:'Plan your expedition',rift:'Ancient Rift',
  training:'Scout the fight. Shape your pack.',camp:'Build a stronger homestead.',
  contracts:'Make this week count.',resources:'Resource Guide',dungeons:'FIVE FLOORS. ONE EXPEDITION.',
  hunts:'TITAN HUNTS & BIOME MASTERY',roster:'Every creature has a story.',

@@ -1,14 +1,15 @@
 import React from 'react';
-import {LayoutDashboard,Compass,Pickaxe,Castle,Swords,PawPrint,Sprout,Shield,Egg,Star,Dna,FlaskConical,Flame,BookOpen,Trophy,CalendarDays,Target} from 'lucide-react';
+import {MapPin,LayoutDashboard,Compass,Pickaxe,Castle,Swords,PawPrint,Sprout,Shield,Egg,Star,Dna,FlaskConical,Flame,BookOpen,Trophy,CalendarDays,Target} from 'lucide-react';
 import {OUTPOST_NAV,outpostView} from './outpostView.js';
 import {missionSummary} from './missionState.js';
 import {journeyStateView} from './journeyState.js';
 import {weeklyReadyCount} from './weeklyContractCore.js';
 import {Meter} from './OutpostUI.jsx';
-const icons={Target,Trophy,CalendarDays,LayoutDashboard,Compass,Pickaxe,Castle,Swords,PawPrint,Sprout,Shield,Egg,Star,Dna,FlaskConical,Flame,BookOpen};
+import {outpostReadiness} from './outpostReadiness.js';
+const icons={MapPin,Target,Trophy,CalendarDays,LayoutDashboard,Compass,Pickaxe,Castle,Swords,PawPrint,Sprout,Shield,Egg,Star,Dna,FlaskConical,Flame,BookOpen};
 
 export default function ActivityNavigationDrawer({tab,save,now,onNavigate}){
- const view=outpostView(save,now),badges={roster:missionSummary(save,now).ready.length,journal:journeyStateView(save).ready.length,contracts:weeklyReadyCount(save,now),hatchery:view.readyEggs,legacy:view.readyContracts};
+ const view=outpostView(save,now),badges={outpost:outpostReadiness(save,now,view).rewards,roster:missionSummary(save,now).ready.length,journal:journeyStateView(save).ready.length,contracts:weeklyReadyCount(save,now),hatchery:view.readyEggs,legacy:view.readyContracts};
  return <>
   <nav className="op-nav" aria-label="Game activities">{OUTPOST_NAV.map(group=><section key={group.label}><h2>{group.label}</h2>{group.items.map(([id,label,icon])=>{
    const Icon=icons[icon],badge=badges[id];

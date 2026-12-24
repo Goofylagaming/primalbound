@@ -1,6 +1,14 @@
 {
-  "title": "Illustrated battles with a pack panel",
+  "title": "New trail map home screen and illustrated battles",
   "notes": [
+    "The game now opens on a trail map of your current region, with all 50 stages along the trail and your lead dinosaur marking where you are up to.",
+    "One Fight button on the map starts your next stage straight away. It shows the enemy, its power and your pack power.",
+    "The Outpost and Sanctuary are places on the map. Tap one to go in. A number shows when something there is ready.",
+    "The map names the next region and the stage that opens it.",
+    "Each of the 20 regions has its own map colours.",
+    "The old home screen is now the Outpost, with your pack, supplies, rewards and services.",
+    "Open the Outpost from the map or the full menu. Tablets and computers also have it in the side bar.",
+    "The gathering bar and pinned goal are on every screen except the map. On phones, so is Controller settings.",
     "Battles have a new illustrated layout, with your pack listed beside the arena on wide screens and above it on phones and tablets.",
     "The pack panel shows each dinosaur's portrait, position and health, so health is no longer repeated under every dinosaur.",
     "Your pack lines up across the arena in rear, centre and frontline order, facing the enemy.",
@@ -8,7 +16,7 @@
     "On phones, all three dinosaurs, the enemy card and boss warnings each have their own space.",
     "Boss warnings and the enraged badge sit in the open sky, clear of the fight.",
     "Victory and defeat results appear on a card over the region you fought in. Battle details still shows the arena and the log.",
-    "This update changes how battles look. Combat, rewards and saves work as before."
+    "Everything you have unlocked stays open. Combat, rewards and saves work as before."
   ],
-  "gameplay_manifest_sha256": "be72fbb0813950a96ae42a41b9fd2d94bd0aa36f4722cae38653df3fbd3f4ed2"
+  "gameplay_manifest_sha256": "a1427d2323cb2e24d746bcfb56bcaba99716b70cfaf1a714b1b66b967fa1bbe7"
 }

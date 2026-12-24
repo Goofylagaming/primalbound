@@ -13,7 +13,7 @@ export function Meter({value,label}) {
  const safe=Math.max(0,Math.min(100,value||0));
  return <div className="op-meter" role="progressbar" aria-label={label} aria-valuenow={Math.round(safe)} aria-valuemin={0} aria-valuemax={100}><span style={{width:safe+'%'}}/></div>;
 }
-export function OutpostSidebar({tab,save,now,open,onOpen,onClose,onNavigate}) {
+export function OutpostSidebar({tab,save,now,open,onOpen,onClose,onNavigate,gate}) {
  const panel=useRef(null),opener=useRef(null);
  const [Drawer,setDrawer]=useState(null),[failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0),[ready,setReady]=useState(null);
  useEffect(()=>{
@@ -34,8 +34,8 @@ export function OutpostSidebar({tab,save,now,open,onOpen,onClose,onNavigate}) {
   <aside className={'sw-primary-rail'+(open?' is-covered':'')} aria-label="Primary activities" aria-hidden={open||undefined} inert={open}>
    <div className="sw-rail-mark" aria-hidden="true"><PawPrint size={26}/></div>
    <nav className="sw-primary-nav" aria-label="Primary game activities">{PRIMARY_NAV.map(([id,short,label,icon])=>{
-    const Icon=primaryIcons[icon];
-    return <button type="button" key={id} className={phoneBar.has(id)?'':'sw-rail-desk'} aria-label={label} title={label} aria-current={tab===id?'page':undefined} onClick={()=>onNavigate(id)}><Icon size={23}/><span>{short}</span>{ready?.[id]?<span className="sw-ready-badge" aria-hidden="true">{ready[id]}</span>:null}</button>;
+    const Icon=primaryIcons[icon],lock=gate?.(id)?.short;
+    return <button type="button" key={id} className={(phoneBar.has(id)?'':'sw-rail-desk')+(lock?' is-locked':'')} aria-label={lock?label+', locked. '+lock:label} title={lock||label} aria-current={tab===id?'page':undefined} onClick={()=>onNavigate(id)}><Icon size={23}/><span>{short}</span>{ready?.[id]?<span className="sw-ready-badge" aria-hidden="true">{ready[id]}</span>:null}</button>;
    })}</nav>
    <button type="button" className="sw-browse-activities" aria-label="Browse all activities" title="Browse all activities" aria-expanded={open} aria-controls="outpost-navigation" onClick={event=>{opener.current=event.currentTarget;onOpen();}}><Menu size={23}/><span>Browse all</span></button>
    <span className="sw-rail-wordmark" aria-hidden="true">HOLLOW VALLEY</span>
@@ -44,7 +44,7 @@ export function OutpostSidebar({tab,save,now,open,onOpen,onClose,onNavigate}) {
    <button type="button" className="sw-navigation-backdrop" aria-label="Close navigation backdrop" onClick={onClose} tabIndex={-1}/>
    <section id="outpost-navigation" ref={panel} className="sw-activity-drawer" role="dialog" aria-modal="true" aria-labelledby="sw-navigation-title">
     <header className="sw-drawer-header"><div><small>PRIMALBOUND</small><h2 id="sw-navigation-title">All activities</h2></div><button type="button" aria-label="Close navigation" onClick={onClose}><X size={22}/></button></header>
-    <div className="sw-drawer-body">{Drawer?<Drawer tab={tab} save={save} now={now} onNavigate={id=>{onNavigate(id);onClose();}}/>:failed?<div className="sw-navigation-message" role="alert"><h3>Activities could not be loaded.</h3><p>Check your connection and try again, or return to your game.</p><button type="button" onClick={()=>{panel.current?.querySelector('button')?.focus();setAttempt(value=>value+1);}}>Try loading activities again</button><button type="button" onClick={onClose}>Return to game</button></div>:<div className="sw-navigation-message" role="status" aria-busy="true"><h3>Opening your field guide…</h3><p>Loading all activities.</p></div>}</div>
+    <div className="sw-drawer-body">{Drawer?<Drawer gate={gate} tab={tab} save={save} now={now} onNavigate={id=>{onNavigate(id);onClose();}}/>:failed?<div className="sw-navigation-message" role="alert"><h3>Activities could not be loaded.</h3><p>Check your connection and try again, or return to your game.</p><button type="button" onClick={()=>{panel.current?.querySelector('button')?.focus();setAttempt(value=>value+1);}}>Try loading activities again</button><button type="button" onClick={onClose}>Return to game</button></div>:<div className="sw-navigation-message" role="status" aria-busy="true"><h3>Opening your field guide…</h3><p>Loading all activities.</p></div>}</div>
    </section>
   </div>}
  </>;

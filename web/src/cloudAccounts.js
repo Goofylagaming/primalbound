@@ -316,7 +316,7 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
   campaignOwner.current=null;setDeviceSaveConflict(false);return true;
  }
  const decision=user?syncChoice():null;
- return {availability,temporary,recoveryWindowDays,user,open,setOpen,cloudRecord,connected,sync,error,setError,lastSynced,history,localBackupWarning,deviceSaveWarning,deviceSaveConflict,offlineAccountCopy,offlineCopyRestored,
+ return {campaignOwner:campaignOwner.current,availability,temporary,recoveryWindowDays,user,open,setOpen,cloudRecord,connected,sync,error,setError,lastSynced,history,localBackupWarning,deviceSaveWarning,deviceSaveConflict,offlineAccountCopy,offlineCopyRestored,
   decision,deviceLabel,setDeviceLabel:changeDeviceLabel,choiceNotice,devices:cloudRecord?.devices||[],
   submit,loadRemote,loadDeviceBackup,hasLocalAccountBackup,restoreOfflineAccountCopy,uploadDevice,resolveChoice,syncNow,logout,refreshHistory,refreshRecord,recoverRevision,downloadCloudBackup,downloadRevisionBackup,commitDeviceSaveImport,restorePreviousDeviceSave,acceptServerSave,cloudSaveSettled};
 }

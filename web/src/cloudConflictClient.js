@@ -1,4 +1,5 @@
 import {ensureDeviceId} from "./saveConflictSummary.js";
+import {carryStory} from "./storyMarker.js";
 const deviceId=ctx=>ensureDeviceId(ctx.storage());
 /** Loaded only when a player links, adopts, loads or chooses a save. */
 export async function loadCloudOnDevice(ctx){
@@ -28,6 +29,7 @@ export async function adoptMatchingCloud(ctx){
  const result=await ctx.request("/api/cloud-save/devices",{method:"POST",body:{deviceId:deviceId(ctx),deviceLabel:ctx.label(),revision:ctx.cloudRecord.revision}});
  ctx.rememberBase(ctx.user.id,ctx.cloudRecord.revision);
  ctx.lastPayload.current=JSON.stringify(ctx.latestSave());
+ carryStory(ctx.storage(),ctx.campaignOwner.current,ctx.user.id);
  ctx.queue.current=null;ctx.connectedRef.current=true;ctx.campaignOwner.current=ctx.user.id;
  ctx.setConnected(true);ctx.setSync("saved");ctx.setChoiceNotice("");ctx.setError("");
  ctx.holdCloudRecord({data:ctx.cloudRecord.data,revision:ctx.cloudRecord.revision,updatedAt:ctx.cloudRecord.updatedAt,deviceLabel:result.deviceLabel,devices:result.devices});
@@ -48,6 +50,7 @@ export async function uploadCurrentDevice(ctx){
   const result=await ctx.request("/api/cloud-save",{method:"PUT",body:{revision:choice==="link"?0:ctx.revision.current,data:ctx.save,deviceId:deviceId(ctx),deviceLabel:ctx.label()}});
   ctx.rememberBase(ctx.user.id,result.revision);
   ctx.lastPayload.current=payload;
+  carryStory(ctx.storage(),ctx.campaignOwner.current,ctx.user.id);
   ctx.queue.current=null;ctx.connectedRef.current=true;ctx.campaignOwner.current=ctx.user.id;
   ctx.setConnected(true);ctx.holdCloudRecord({data:ctx.save,revision:result.revision,updatedAt:result.updatedAt,deviceLabel:ctx.label()});
   ctx.setSync("saved");ctx.setLastSynced(result.updatedAt||null);ctx.setChoiceNotice("");ctx.setOpen(false);
@@ -82,6 +85,7 @@ export async function applyConflictChoice(choice,ctx){
   }
   ctx.rememberBase(ctx.user.id,result.revision);
   ctx.lastPayload.current=JSON.stringify(ctx.latestSave());
+  carryStory(ctx.storage(),ctx.campaignOwner.current,ctx.user.id);
   ctx.queue.current=null;ctx.connectedRef.current=true;ctx.campaignOwner.current=ctx.user.id;
   ctx.setConnected(true);ctx.holdCloudRecord({data:ctx.latestSave(),revision:result.revision,updatedAt:result.updatedAt,deviceLabel:ctx.label()});
   ctx.setSync("saved");ctx.setLastSynced(result.updatedAt||null);ctx.setChoiceNotice("");ctx.setOpen(false);

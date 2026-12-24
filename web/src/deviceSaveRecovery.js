@@ -23,7 +23,11 @@ export function loadDeviceSave(storage,saveKey,now=Date.now()){
  if(!storage)return {save:newSave(now),recovery:{raw:null,backupKey:null,archived:false,downloaded:false,reason:"storage"}};
  let raw;
  try{raw=storage.getItem(saveKey)??null}catch{return {save:newSave(now),recovery:{raw:null,backupKey:null,archived:false,downloaded:false,reason:"storage"}};}
- if(raw===null)return {save:newSave(now),recovery:null};
+ if(raw===null){
+  // A brand-new game starts The Lost Outpost. storyMarker.js reads this mark; without it, everything is open.
+  try{storage.setItem("primalbound-outpost-story",'{"guest":0}')}catch{}
+  return {save:newSave(now),recovery:null};
+ }
  try{
   const parsed=JSON.parse(raw);
   if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))throw new Error("Unrecognized save.");

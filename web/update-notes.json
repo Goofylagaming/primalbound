@@ -1,6 +1,13 @@
 {
-  "title": "New trail map home screen and illustrated battles",
+  "title": "The Lost Outpost story, trail map and illustrated battles",
   "notes": [
+    "New story: The Lost Outpost. New games begin at an empty ranger outpost and rebuild it as you clear stages, over five short chapters.",
+    "Rebuilding the outpost opens places one at a time, from the Sanctuary at stage 1 to the DNA Lab at stage 100. Repairs are free.",
+    "Locked places show the stage that opens them on the map, side bar and full menu.",
+    "Your first new dinosaur, Nibble, can be recruited straight after stage 1.",
+    "Nine pages of the ranger's journal can be found along the trail. Read them again any time in Journey, under The ranger's journal.",
+    "Every story scene can be skipped. If battles are set to continue automatically, they stop when a scene is ready.",
+    "Season Zero, community, accounts and saves are open from the start of a new game.",
     "The game now opens on a trail map of your current region, with all 50 stages along the trail and your lead dinosaur marking where you are up to.",
     "One Fight button on the map starts your next stage straight away. It shows the enemy, its power and your pack power.",
     "The Outpost and Sanctuary are places on the map. Tap one to go in. A number shows when something there is ready.",
@@ -16,7 +23,8 @@
     "On phones, all three dinosaurs, the enemy card and boss warnings each have their own space.",
     "Boss warnings and the enraged badge sit in the open sky, clear of the fight.",
     "Victory and defeat results appear on a card over the region you fought in. Battle details still shows the arena and the log.",
-    "Everything you have unlocked stays open. Combat, rewards and saves work as before."
+    "Phone menu labels no longer run into each other.",
+    "Existing games keep every place open and can read the journal pages for stages already cleared. Combat, rewards and saves work as before."
   ],
-  "gameplay_manifest_sha256": "a1427d2323cb2e24d746bcfb56bcaba99716b70cfaf1a714b1b66b967fa1bbe7"
+  "gameplay_manifest_sha256": "4d27b9a3e081f9ba1d50525ee3aaa2c87fe51a8219111735bb4110e70318a48f"
 }

@@ -34,6 +34,8 @@ function sampleTrail(count) {
 /** One point per stage in a region, evenly spaced along the trail. */
 export const TRAIL_POINTS = sampleTrail(STAGES_PER_BIOME);
 
+const withStory = (place, lock) => lock ? {...place, open: false, note: lock.short} : place;
+
 /** The Verdant Expanse map in each region's colours: ground, forest, treetop, water, rock. */
 export const REGION_COLOURS = {
   'verdant-expanse': ['#3f5a35', '#2c4529', '#6d8f4a', '#3f7f86', '#737a68'],
@@ -58,7 +60,7 @@ export const REGION_COLOURS = {
   'primordial-throne': ['#5c3a34', '#422825', '#a5794a', '#d4a24c', '#77605a'],
 };
 
-export function trailMapView(save) {
+export function trailMapView(save, gate) {
   const complete = save.stage > encounters.length;
   const {tierIndex, biome} = campaignPosition(save.stage);
   const region = expeditionMapRegions(save, tierIndex)[biome];
@@ -77,8 +79,8 @@ export function trailMapView(save) {
         state: number < save.stage ? 'cleared' : number === save.stage ? 'current' : 'ahead',
       };
     }),
-    outpost: placeOpening('outpost', save),
-    sanctuary: placeOpening('sanctuary', save),
+    outpost: withStory(placeOpening('outpost', save), gate?.('outpost')),
+    sanctuary: withStory(placeOpening('sanctuary', save), gate?.('roster')),
     next: following && placeOpening('region', save, {name: biomes[nextPosition.biome].name, stage: following}),
   };
 }

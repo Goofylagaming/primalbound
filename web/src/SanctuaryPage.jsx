@@ -16,9 +16,12 @@ import {companionFavourites} from './companionShortlist.js';
 import './stoneWildSanctuary.css';
 const SanctuaryHabitats=React.lazy(()=>import("./SanctuaryHabitats.jsx"));
 export default function SanctuaryPage({save,packPower,onHabitatAssign,onTrainingProject,onProjectPractice,onTrain,onToggle,onRecruit,onPresetAction,battleActive=false,now=Date.now(),onMissionAction,initialProfileId=null,onCompanionAction,onFamily,onFavorite,onTalents,initialWorkspace="collection"}){
+ // The story can point at one creature: roster:comps opens the collection with it on show.
+ const [shownId]=useState(()=>save.dinos.some(d=>d.id===initialWorkspace)?initialWorkspace:null);
+ useEffect(()=>{if(shownId)document.querySelector('#sanctuary-selected-companion .small-action')?.scrollIntoView({block:'center'});},[shownId]);
  const [profileId,setProfileId]=useState(initialProfileId);
- const [filter,setFilter]=useState('All'),[query,setQuery]=useState(''),[sort,setSort]=useState('Unlock order'),[page,setPage]=useState(()=>initialProfileId?sanctuaryView(save,{focusId:initialProfileId}).page:1);
- const [workspace,setWorkspace]=useState(()=>['collection','pack','missions'].includes(initialWorkspace)?initialWorkspace:'collection'),[selectedId,setSelectedId]=useState(initialProfileId),browserRef=useRef(null);
+ const [filter,setFilter]=useState('All'),[query,setQuery]=useState(''),[sort,setSort]=useState('Unlock order'),[page,setPage]=useState(()=>initialProfileId||shownId?sanctuaryView(save,{focusId:initialProfileId||shownId}).page:1);
+ const [workspace,setWorkspace]=useState(()=>['collection','pack','missions'].includes(initialWorkspace)?initialWorkspace:'collection'),[selectedId,setSelectedId]=useState(initialProfileId||shownId),browserRef=useRef(null);
  const [favouriteBusy,setFavouriteBusy]=useState(false),[favouriteMessage,setFavouriteMessage]=useState('');
  const listRef=useRef(null),favouriteFocus=useRef(null),away=missionAwayIds(save),favourites=companionFavourites(save);
  async function favourite(id){if(favouriteBusy)return;favouriteFocus.current=id;setFavouriteBusy(true);try{setFavouriteMessage(await onFavorite(id)?'Companion favourites updated.':'Unable to change this favourite. Check the message above.');}catch{setFavouriteMessage('Unable to change this favourite. Please try again.');}finally{setFavouriteBusy(false);}}

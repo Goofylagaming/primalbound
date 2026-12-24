@@ -1,3 +1,4 @@
+import {forgetStory} from "./storyMarker.js";
 import {species,encounters,restore} from "./game.js";
 import {isFlootSave,convertFlootSave} from "./flootMigration.js";
 import {assertSupportedSaveVersion} from "./saveVersion.js";
@@ -43,5 +44,7 @@ export function inspectSaveImport(source,rawText=JSON.stringify(source),now=Date
 }
 export async function commitGuestImport(storage,saveKey,restored,options={}){
  const {commitGuestImportTransaction}=await import("./saveReplacement.js");
- return commitGuestImportTransaction(storage,saveKey,restored,{...options,flootImport:flootImports.has(restored)});
+ const committed=await commitGuestImportTransaction(storage,saveKey,restored,{...options,flootImport:flootImports.has(restored)});
+ forgetStory(storage);
+ return committed;
 }

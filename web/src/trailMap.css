@@ -74,3 +74,7 @@ button.tm-place:hover .tm-plate { background: #34442c; border-color: #f0c56a; }
 @media (min-width: 1100px) {
   .tm-fight { position: absolute; z-index: 4; right: 22px; bottom: 22px; width: 290px; margin: 0; }
 }
+.tm-repair { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 10px; color: #dfe6cd; font-size: 14px; line-height: 1.4; }
+.tm-repair svg { flex: none; margin-top: 2px; color: var(--stone-amber); }
+/* Make room for the repair line so the Fight button still fits a phone screen. */
+@media (max-width: 760px) { .tm-page:has(.tm-repair) .tm-frame { width: 92%; } .tm-repair { margin-bottom: 7px; } }

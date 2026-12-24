@@ -8,8 +8,8 @@ import SeasonChallengesPanel,{seasonChallengeRewardText} from './SeasonChallenge
 import './discoveryBoard.css';
 const date=n=>new Date(n).toLocaleString('en-AU',{timeZone:'Australia/Brisbane',dateStyle:'medium',timeStyle:'short'})+' AEST';
 const rewards=r=>`${r.bones} Bones · ${r.essence} Prime Essence · ${r.shards} Shards`;
-export default function DiscoveryBoard({save,setup,onApply,onOperations,battleActive}){
- const [mode,setMode]=useState('events'),[clock,setClock]=useState(null),[loading,setLoading]=useState(false),[message,setMessage]=useState(''),[hunt,setHunt]=useState(-1),[planned,setPlanned]=useState(null),[busy,setBusy]=useState(false),[pulse,setPulse]=useState(0);
+export default function DiscoveryBoard({initialMode='events',fixedSetup=false,save,setup,onApply,onOperations,battleActive}){
+ const [mode,setMode]=useState(initialMode),[clock,setClock]=useState(null),[loading,setLoading]=useState(false),[message,setMessage]=useState(''),[hunt,setHunt]=useState(-1),[planned,setPlanned]=useState(null),[busy,setBusy]=useState(false),[pulse,setPulse]=useState(0);
  const locked=useRef(false),alive=useRef(true),generation=useRef(0),reviewPanel=useRef(null);
  const ledger=readExploration(save.operations?.exploration);
  async function refresh(){const n=++generation.current;setLoading(true);setPlanned(null);try{const data=await loadExplorationCalendar();if(alive.current&&n===generation.current){setClock({data,at:performance.now()});setMessage('Server calendar refreshed.');}}catch(error){if(alive.current&&n===generation.current){setClock(null);setMessage(error.message);}}finally{if(alive.current&&n===generation.current)setLoading(false);}}
@@ -36,7 +36,7 @@ export default function DiscoveryBoard({save,setup,onApply,onOperations,battleAc
   <nav aria-label="Discovery sections">{[['events','World Events'],['relics','Relic Hunts'],['season','Season Zero']].map(([id,label])=><button type="button" key={id} aria-pressed={mode===id} disabled={busy} onClick={()=>{setMode(id);setPlanned(null);}}>{label}</button>)}</nav>
   <p role="status">{message}</p>
   {save.operations?.active&&<p>An expedition is already held. <button type="button" onClick={onOperations}>Open active operation</button> Finish and extract it before making another exploration change.</p>}
-  {mode==='events'&&<><h3>World discovery</h3><p>Selected region: <strong>{biomes.find(b=>b.id===setup.biomeId)?.name}</strong>. Crew: {setup.crew.join(', ')}. Supply kit: {setup.supply}. <button type="button" onClick={onOperations}>Change region, crew or supplies</button></p>
+  {mode==='events'&&<><h3>World discovery</h3><p>Selected region: <strong>{biomes.find(b=>b.id===setup.biomeId)?.name}</strong>. Crew: {setup.crew.join(', ')}. Supply kit: {setup.supply}. {!fixedSetup&&<button type="button" onClick={onOperations}>Change region, crew or supplies</button>}</p>
    <button type="button" disabled={loading||busy} onClick={refresh}>{loading?'Reading server calendar…':'Refresh discovery calendar'}</button>
    {!clock&&<p>New discoveries require the game server calendar. Reconnect through the cloud game to begin; held cargo can still be extracted offline.</p>}
    {clock&&!fresh&&<p>Calendar check expired. Refresh before preparing another discovery.</p>}

@@ -1,5 +1,5 @@
 import React from 'react';
-import {ArrowRight, Compass, Crown, Lock, PawPrint, Swords} from 'lucide-react';
+import {ArrowRight, Compass, Crown, Hammer, Lock, PawPrint, Swords} from 'lucide-react';
 import {money, speciesForDino} from './game.js';
 import {encounterArtworkId} from './creatureArtwork.js';
 import {missionSummary} from './missionState.js';
@@ -7,6 +7,7 @@ import {outpostReadiness} from './outpostReadiness.js';
 import Portrait from './CreaturePortrait.jsx';
 import TrailMapScene from './TrailMapScene.jsx';
 import {MAP_HEIGHT, MAP_WIDTH, trailMapView} from './trailMap.js';
+import {nextRepair} from './outpostStory.js';
 import './trailMap.css';
 
 const at = (x, y) => ({left: `${x / MAP_WIDTH * 100}%`, top: `${y / MAP_HEIGHT * 100}%`});
@@ -24,8 +25,8 @@ function Place({place, x, y, ready, Art, onOpen}) {
     aria-label={place.name + (ready ? `, ${ready} ready` : '')}>{body}{ready > 0 && <b className="tm-ready" aria-hidden="true">{ready > 9 ? '9+' : ready}</b>}</button>;
 }
 
-export default function TrailMapPage({save, now, party, packPower, preparing, onFight, onNavigate}) {
-  const view = trailMapView(save), {region, encounter, next} = view;
+export default function TrailMapPage({gate, save, now, party, packPower, preparing, onFight, onNavigate}) {
+  const view = trailMapView(save, gate), {region, encounter, next} = view, repair = gate && nextRepair(save.stage);
   const readiness = outpostReadiness(save, now);
   const here = view.stages[Math.min(region.cleared, view.stages.length - 1)];
   // Hang the pack marker under the trail wherever a place label sits just above it.
@@ -36,6 +37,7 @@ export default function TrailMapPage({save, now, party, packPower, preparing, on
       <div><h1>Trail map</h1><h2>{region.biome.name}</h2></div>
       <p><strong>{region.cleared} / {view.stages.length}</strong><span>stages cleared</span></p>
     </header>
+    {repair && <p className="tm-repair"><Hammer size={16}/><span>{repair.repair}: clear stage {repair.clear} to open {repair.opens.join(', ')}.</span></p>}
     <div className="tm-board">
       <div className="tm-map">
         <div className="tm-frame">

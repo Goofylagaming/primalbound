@@ -3,6 +3,7 @@ import {saveLocalAccountCopy} from './cloudRecovery.js';
 import {inspectSaveImport,commitGuestImport} from './saveTransfer.js';
 import {createCloudRestoreCopy} from './cloudRestoreCopies.js';
 import {clearCloudBase} from './saveConflictSummary.js';
+import {forgetStory} from './storyMarker.js';
 
 /** Keep the loaded account and the actual device slot before an explicit replacement. */
 export function deviceCampaignForReplacement(storage,saveKey,ownerId,activeSave){
@@ -24,6 +25,7 @@ export async function commitAccountDeviceImport(storage,saveKey,ownerId,activeSa
  const result=await guard.write(device);
  if(!result.ok)throw new Error(result.conflict?'A newer device save was written in another tab. Reload the latest campaign before importing.':'This browser could not confirm saving your current device progress. Export a copy from Legacy & Saves before closing or reloading.');
  await commitGuestImport(storage,saveKey,restored,{expectedCurrentRaw:guard.expectedRaw()});
+ forgetStory(storage,ownerId);
  if(!guard.acceptSave(restored))throw new Error('The save was imported, but another tab changed it immediately afterward. Reload the latest campaign before continuing.');
 }
 
@@ -38,6 +40,7 @@ export async function restorePreviousCampaign(storage,saveKey,ownerId,activeSave
  prepareDeviceCampaignReplacement(storage,saveKey,ownerId,activeSave);
  const {restoreGuestImportBackup}=await import('./guestImportRecovery.js');
  await restoreGuestImportBackup(storage,saveKey,expectedBackupRaw,{expectedCurrentRaw:guard.expectedRaw()});
+ forgetStory(storage);
  if(!guard.acceptRaw(expectedBackupRaw))throw new Error('The backup was restored, but a newer device save appeared in another tab. Reload Legacy & Saves and review the latest campaign.');
 }
 

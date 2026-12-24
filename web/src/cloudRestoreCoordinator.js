@@ -1,3 +1,4 @@
+import {forgetStory} from "./storyMarker.js";
 export async function performCloudRevisionRestore({phase,clearAutosave,getLatestSave,lastPayload,queue,flush,storage,userId,restoreCloud,backupCloudBeforeRestore,preserveAdditionalProgress}){
  if(phase.current!=="preparing")return {ok:false,reason:"busy"};
  phase.current="flushing";
@@ -22,6 +23,7 @@ export async function performCloudRevisionRestore({phase,clearAutosave,getLatest
    if(!preserve?.(storage,userId,current))return {ok:false,reason:"late-copy-failed",value:result,message:"The selected revision is now in cloud history, but this device kept its current campaign because new progress could not be copied."};
    try{if(typeof window!=="undefined")window.dispatchEvent(new Event("primalbound:cloud-recovery-copy-saved"));}catch{}
   }
+  forgetStory(storage,userId); // The older revision may be a different campaign.
   return {ok:true,value:result};
  }finally{phase.current="idle";}
 }

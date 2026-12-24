@@ -16,7 +16,7 @@ function bannerHidden() {
 }
 
 /** `quiet` is the trail map: messages and Welcome back still work, but the bars stay on the other screens. */
-export default function FieldShell({quiet = false, save, now, notices: seededNotices = [], onCollect, onCollectAway, onNavigate, onNotify = () => {}, forceWelcome = false, forceHidden = false}) {
+export default function FieldShell({gate, quiet = false, save, now, notices: seededNotices = [], onCollect, onCollectAway, onNavigate, onNotify = () => {}, forceWelcome = false, forceHidden = false}) {
   const [heard, setHeard] = useState([]);
   useEffect(() => {
     const onNotice = event => {
@@ -61,7 +61,7 @@ export default function FieldShell({quiet = false, save, now, notices: seededNot
   }
   return <>
     {!quiet && <div className="pb-field-hud">
-      {hidden ? <div className="pb-activity-banner is-hidden"><button type="button" onClick={showBanner}>Show gathering</button><span>The worker is still on {gather.activity.name}. Finished cycles stay ready.</span></div> : <section className="pb-activity-banner" aria-label="Current gathering">
+      {gate?.('camp') ? null : hidden ? <div className="pb-activity-banner is-hidden"><button type="button" onClick={showBanner}>Show gathering</button><span>The worker is still on {gather.activity.name}. Finished cycles stay ready.</span></div> : <section className="pb-activity-banner" aria-label="Current gathering">
         <div className="pb-activity-copy">
           <span className="pb-activity-kicker">Gathering now</span>
           <strong>{gather.activity.name}</strong>
@@ -73,7 +73,7 @@ export default function FieldShell({quiet = false, save, now, notices: seededNot
           <button type="button" onClick={hideBanner} title="Hides this bar for the visit. The worker stays on this plot, and finished cycles stay ready to collect.">Stop</button>
         </div>
       </section>}
-      <section className="pb-goal-strip" aria-label="Tracked Journey goal">
+      {!gate?.('journal') && <section className="pb-goal-strip" aria-label="Tracked Journey goal">
         {pinned ? <>
           <Pin size={15}/>
           <div><span>Pinned goal</span><strong>{focus.name}</strong></div>
@@ -84,7 +84,7 @@ export default function FieldShell({quiet = false, save, now, notices: seededNot
           <div><span>Journey</span><strong>No goal is pinned</strong></div>
           <button type="button" onClick={() => onNavigate('journal')}>Pin a goal</button>
         </>}
-      </section>
+      </section>}
     </div>}
     <div className="pb-gains" aria-live="polite" role="status">{notices.map(notice => <p key={notice.id} className={notice.text.startsWith('+') ? 'is-gain' : ''}>{notice.text}</p>)}</div>
     {welcome && <WelcomeBack save={save} now={now} gathering={gather} onClose={() => setWelcome(false)} onCollect={collectAway}/>}

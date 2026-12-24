@@ -55,6 +55,7 @@ const PrimeForgePage=lazy(()=>import("./PrimeForgePage.jsx"));
 const demoBuild=import.meta.env.VITE_PB_DEMO==="1";
 const DemoMode=demoBuild?lazy(()=>import("./demo/DemoMode.jsx")):null;
 const FieldShell=lazy(()=>import("./fieldShell.jsx"));
+const OutpostStory=lazy(()=>import("./OutpostStory.jsx").catch(()=>({default:()=>null})));
 
 const SAVE_KEY="primalbound-independent-v2";
 let combatEnginePromise=null;
@@ -89,7 +90,7 @@ export default function App(){
  const [trainingStage,setTrainingStage]=useState(Math.min(encounters.length,save.stage));
  const [trainingTrialId,setTrainingTrialId]=useState(null);
  const [trainingDungeonId,setTrainingDungeonId]=useState(null);
- const [menuOpen,setMenuOpen]=useState(false);
+ const [menuOpen,setMenuOpen]=useState(false),[gate,setGate]=useState(null);
  const closeMenu=useCallback(()=>setMenuOpen(false),[]);
  const [biome,setBiome]=useState(Math.min(biomes.length-1,campaignPosition(save.stage).biome));
  const [group,setGroup]=useState(campaignPosition(save.stage).group);
@@ -139,7 +140,7 @@ export default function App(){
  const [resourceView,setResourceView]=useState("bones"),[hybridView,setHybridView]=useState(null),[growthView,setGrowthView]=useState(null);
  const [campView,setCampView]=useState("skills");
  const [journalView,setJournalView]=useState("overview"),[journalFilters,setJournalFilters]=useState({}),[journalTarget,setJournalTarget]=useState(null);
- function changeTab(key){if(key.startsWith("growth:")){const id=key.slice(7);setGrowthView(save.dinos.some(d=>d.owned&&d.id===id)?id:null);key="growth";}else if(key==="growth")setGrowthView(null);if(key.startsWith("genetics:")){const id=key.slice(9);setHybridView(HYBRID_SPECIES.some(h=>h.id===id)?id:null);key="genetics";}else if(key==="genetics")setHybridView(null);const missionBoard=key==="roster:missions";if(missionBoard)key="roster";if(key.startsWith("resources:")){setResourceView(key.slice(10));key="resources";}if(key==="milestones"){setJournalView("milestones");key="journal";}setJournalTarget(missionBoard?{focus:"missions"}:null);setCampView(key==="facilities"?"facilities":"skills");setTab(key==="facilities"?"camp":key);setMenuOpen(false);window.scrollTo({top:0,behavior:"instant"});}
+ function changeTab(key){const shut=gate?.(key);if(shut){showMessage(shut.message);return;}if(key.startsWith("growth:")){const id=key.slice(7);setGrowthView(save.dinos.some(d=>d.owned&&d.id===id)?id:null);key="growth";}else if(key==="growth")setGrowthView(null);if(key.startsWith("genetics:")){const id=key.slice(9);setHybridView(HYBRID_SPECIES.some(h=>h.id===id)?id:null);key="genetics";}else if(key==="genetics")setHybridView(null);const focus=key.startsWith("roster:")&&key.slice(7);if(focus)key="roster";if(key.startsWith("resources:")){setResourceView(key.slice(10));key="resources";}if(key==="milestones"||key==="ranger"){setJournalView(key);key="journal";}setJournalTarget(focus?{focus}:key==="season"?{view:key}:null);if(key==="season")key="operations";setCampView(key==="facilities"?"facilities":"skills");setTab(key==="facilities"?"camp":key);setMenuOpen(false);window.scrollTo({top:0,behavior:"instant"});}
  async function openJournalRecord(target){try{const api=await import("./expeditionJournal.js"),destination=api.resolveJournalDestination(dungeonSaveRef.current,target);if(!destination){showMessage("This record changed. Review the current Journal before continuing.");return;}changeTab(destination.tab);setJournalTarget(destination);if(destination.stage)chooseStage(destination.stage);if(destination.tab==="camp"&&destination.view)setCampView(destination.view);}catch(error){showMessage(error.message||"Unable to open this Journal record. Please try again.");}}
  function openMapActivity(biomeId,view,target){changeTab("operations");setJournalTarget({biomeId,view,...target});}
  function openDungeonPractice(id){setTrainingDungeonId(id);setTrainingTrialId(null);changeTab("training");}
@@ -508,35 +509,10 @@ export default function App(){
   setDeviceSaveRecovery(value=>value?{...value,downloaded:true}:null);
   return true;
  }
-  async function importSave(event){
-    const file=event.target.files?.[0];
-    if(!file)return;
-    try{
-      if(file.size>1000000)throw new Error("Save exceeds the 1 MB import limit.");
-      const rawText=await file.text();
-      const source=JSON.parse(rawText);
-      const {inspectSaveImport}=await import("./saveTransfer.js");
-      const {restored,summary,warning}=inspectSaveImport(source,rawText);
-      if(restored.flootMigration&&cloud.connected)throw Error("Sign out before importing a Floot save. Then sign in and review which campaign to keep; an existing cloud campaign will not be replaced automatically.");
-      const action=cloud.connected?"Importing replaces this account's current progress. ":"";
-      const message=(warning?warning+"\n\n":"")+action+"Import "+file.name+"?\n\nStage: "+summary.stage+" (currently "+save.stage+")\nDinosaurs: "+summary.dinosaurs+"\nBones: "+money(summary.bones)+"\n\nA local backup of your current save will be kept.";
-      if(!window.confirm(message)){
-        setImportNotice({ok:false,text:"Import cancelled. Your current save was not replaced."});return;
-      }
-      await cloud.commitDeviceSaveImport(restored);
-      setSave(restored);
-      setCombat(null);
-      chooseStage(Math.max(1,Math.min(encounters.length,restored.stage)));
-      setTab("world");
-      setImportNotice({ok:true,text:"Save restored to stage "+summary.stage+" · "+summary.dinosaurs+" dinosaurs · "+money(summary.bones)+" Bones."+(warning?" "+warning:"")+" A local backup of your previous save is retained."});
-      showMessage("Imported stage "+summary.stage+" successfully!");
-    }catch(e){
-      setImportNotice({ok:false,text:"Import failed: "+(e.message||"Unrecognized save")+". Your previous progress was kept."});
-      setTab("legacy");
-    }finally{
-      event.target.value="";
-    }
-  }
+ async function importSave(event){
+  try{await (await import("./saveImportAction.js")).importSaveFile(event,{save,cloud,setSave,setCombat,chooseStage,setTab,setImportNotice,showMessage});}
+  catch{setImportNotice({ok:false,text:"Import tools could not load. Your current save was not replaced."});}
+ }
  const tierCache=expeditionCacheForTier(EXPEDITION_TIERS[expeditionTierIndex].id);
  const tierCacheProgress=expeditionCacheProgress(save);
  const readyTierCacheCount=tierCacheProgress.filter(cache=>cache.status==="ready").length;
@@ -544,23 +520,24 @@ export default function App(){
  const tierCacheClaimed=(save.claimed||[]).includes(tierCache.key);
  return <div className="shell outpost-shell">
   <a className="op-skip" href="#outpost-content">Skip to game content</a>
-  <OutpostSidebar tab={tab} save={save} now={tick} open={navigationOpen} onOpen={()=>setMenuOpen(true)} onClose={closeMenu} onNavigate={changeTab}/>
+  <OutpostSidebar tab={tab} save={save} now={tick} open={navigationOpen} onOpen={()=>setMenuOpen(true)} onClose={closeMenu} onNavigate={changeTab} gate={gate}/>
   <main className="main" id="outpost-content" tabIndex={-1} inert={navigationOpen}>
   <OutpostHeader tab={tab} save={save} now={tick} cloud={cloud} open={navigationOpen} onMenu={()=>setMenuOpen(v=>!v)} onNavigate={changeTab} onExport={exportSave}/>
   <React.Suspense fallback={null}><ControllerAccess/></React.Suspense>
-  <React.Suspense fallback={null}><FieldShell quiet={tab==="overview"} save={save} now={tick} onCollect={claimIdle} onCollectAway={manageOfflineJourney} onNavigate={changeTab}/></React.Suspense>
+  <React.Suspense fallback={null}><FieldShell gate={gate} quiet={tab==="overview"} save={save} now={tick} onCollect={claimIdle} onCollectAway={manageOfflineJourney} onNavigate={changeTab}/></React.Suspense>
   {import.meta.env.VITE_PB_DEMO==="1"&&DemoMode&&<React.Suspense fallback={null}><DemoMode save={save} onBegin={()=>{chooseStage(Math.min(encounters.length,save.stage));changeTab("world");}}/></React.Suspense>}
     {deviceSaveRecovery&&<React.Suspense fallback={<div className="device-save-recovery" role="alert">Protecting saved progress…</div>}><DeviceSaveRecoveryNotice recovery={deviceSaveRecovery} onDownload={exportUnreadableSave} onContinue={()=>setDeviceSaveRecovery(null)}/></React.Suspense>}
 
+   <React.Suspense fallback={null}><OutpostStory save={save} tab={tab} owner={cloud.campaignOwner} quiet={cloud.open||battlePreparing} combat={combat} onGate={setGate} onHold={()=>setCombat(x=>x&&{...x,autoNext:null,blockChain:false})} onFight={startBattle} onNavigate={changeTab}/></React.Suspense>
    <ActivityBoundary key={tab} label={tab==="events"?"Event controls":tab==="training"?"Training Grounds":tab==="roster"?"Sanctuary":tab==="equipment"?"Armoury":tab==="camp"?"Homestead":tab==="journal"?"Expedition Journal":tab==="contracts"?"Field Contracts":tab==="operations"?"Expedition Operations":tab} onHome={()=>changeTab("overview")} onExport={exportSave}>
    {tab==="rift"&&<AncientRiftPage save={save} now={tick} blocked={Boolean(combat)||battlePreparing} onAction={manageRift}/>}
    {tab==="community"&&<CommunityPage cloud={cloud}/> }
    {tab==="events"&&<EventAdminPage cloud={cloud} onBack={()=>changeTab("overview")}/>}
    {tab==="profile"&&<ExpeditionProfile save={save} blocked={Boolean(combat)||battlePreparing} onApplyFormation={applyPackShare} onApplyTitle={applySeasonTitle}/> }
-   {tab==="overview"&&<TrailMapPage save={save} now={tick} party={party} packPower={packPower} preparing={battlePreparing} onFight={startBattle} onNavigate={changeTab}/>}
+   {tab==="overview"&&<TrailMapPage gate={gate} save={save} now={tick} party={party} packPower={packPower} preparing={battlePreparing} onFight={startBattle} onNavigate={changeTab}/>}
    {tab==="outpost"&&<OutpostOverview save={save} now={tick} cloud={cloud} party={party} packPower={packPower} onNavigate={changeTab} onContinue={()=>{chooseStage(Math.min(encounters.length,save.stage));changeTab("world");}} onCollect={claimIdle} onRecover={recoverEnergy} onClaimMission={claimMission} onClaimLogin={claimDailyLogin}/>}
    {tab==="resources"&&<ResourceGuidePage save={save} now={tick} selectedId={resourceView} onSelect={setResourceView} onNavigate={changeTab}/>}
-   {tab==="operations"&&<React.Suspense fallback={<div role="status" className="toast">Opening expedition operations…</div>}><OperationsPage onDiscovery={apply=>commitCheckedAction(previous=>currentCombatRef.current||battleStartLock.current?{ok:false,reason:"Close the current battle first."}:apply(previous))} now={tick} initialBiomeId={journalTarget?.biomeId} initialTab={journalTarget?.view} initialOperationType={journalTarget?.operationType} initialSpeciesId={journalTarget?.speciesId} initialHuntId={journalTarget?.huntId} initialBranchId={journalTarget?.branchId} onAncientAction={manageAncient} save={save} onDispatch={dispatchFieldOperation} onStartNode={startOperationEncounter} onExtract={extractFieldOperation} onResearch={investResearch} onRegionalResearch={researchRegionalOutlook} onRecover={operations=>setSave(previous=>previous.operations?.active?.nodeStarted?{...previous,operations}:previous)} battleActive={Boolean(combat)||battlePreparing}/></React.Suspense>}
+   {tab==="operations"&&<React.Suspense fallback={<div role="status" className="toast">Opening expedition operations…</div>}><OperationsPage seasonOnly={!!gate?.("operations")} onDiscovery={apply=>commitCheckedAction(previous=>currentCombatRef.current||battleStartLock.current?{ok:false,reason:"Close the current battle first."}:apply(previous))} now={tick} initialBiomeId={journalTarget?.biomeId} initialTab={journalTarget?.view} initialOperationType={journalTarget?.operationType} initialSpeciesId={journalTarget?.speciesId} initialHuntId={journalTarget?.huntId} initialBranchId={journalTarget?.branchId} onAncientAction={manageAncient} save={save} onDispatch={dispatchFieldOperation} onStartNode={startOperationEncounter} onExtract={extractFieldOperation} onResearch={investResearch} onRegionalResearch={researchRegionalOutlook} onRecover={operations=>setSave(previous=>previous.operations?.active?.nodeStarted?{...previous,operations}:previous)} battleActive={Boolean(combat)||battlePreparing}/></React.Suspense>}
    {typeof window!=="undefined"&&window.location.pathname.startsWith("/primalbound")&&save.stage<=1&&!migrationHidden&&<React.Suspense fallback={null}><MigrationReminder onOpenImport={()=>changeTab("legacy")} onDismiss={()=>{setMigrationHidden(true);localStorage.setItem("primalbound-migration-hint-dismissed","yes");}}/></React.Suspense>}
    {tab==="world"&&<WorldExpeditionPage onDifficultyBattle={startDifficultyBattle} onOfflineJourney={manageOfflineJourney} battleActive={Boolean(combat)} battlePreparing={battlePreparing} biome={biome} changeBiome={changeBiome} changeTier={changeTier} claimReadyTierRewards={claimReadyTierRewards} claimTierReward={claimTierReward} current={current} currentBossDifficulty={currentBossDifficulty} expeditionTierIndex={expeditionTierIndex} group={group} openMapActivity={openMapActivity} openTraining={openTraining} packPower={packPower} readyTierCacheCount={readyTierCacheCount} recoverEnergy={recoverEnergy} save={save} setGroup={setGroup} setSave={setSave} setStage={setStage} stage={stage} stamina={stamina} staminaNext={staminaNext} startBattle={startBattle} sweepStage={sweepStage} tick={tick} tierCache={tierCache} tierCacheClaimed={tierCacheClaimed} tierCacheProgress={tierCacheProgress} tierCacheReady={tierCacheReady}/>}
    {tab==="growth"&&<GrowthPage key={growthView||"growth"} initialId={growthView} save={save} onTrain={train} onGrow={grow} onPrime={awaken} onPrimeGrow={growPrime}/>}
@@ -568,7 +545,7 @@ export default function App(){
    {tab==="talents"&&<TalentPage initialId={journalTarget?.talentId} save={save} onTalent={investTalent} onBuildAction={manageTalentBuild} battleActive={Boolean(combat)||battlePreparing}/>}
    {tab==="hunts"&&<HuntsPage save={save} stamina={stamina} packPower={packPower} onSave={setSave} onMessage={showMessage} onClaim={claimBiomeMastery}/>}
    {tab==="codex"&&<CreatureCodex initialSearch={journalTarget?.search} save={save} onNavigate={changeTab} onOpenRecord={openJournalRecord}/>}
-   {tab==="roster"&&<SanctuaryPage onTrainingProject={commitCheckedAction} onProjectPractice={()=>{openTraining(null);setJournalTarget({practicePack:'project'});}} onHabitatAssign={assignSanctuaryHabitat} initialWorkspace={journalTarget?.focus==="missions"?"missions":undefined} onTalents={openCompanionTalents} initialProfileId={journalTarget?.profileId} onCompanionAction={updateCompanionRecord} onFamily={openCompanionFamily} onFavorite={favoriteBreeder} save={save} packPower={packPower} onTrain={train} onToggle={toggle} onRecruit={recruit} onPresetAction={managePreset} battleActive={Boolean(combat)} now={tick} onMissionAction={manageMission}/>}
+   {tab==="roster"&&<SanctuaryPage onTrainingProject={commitCheckedAction} onProjectPractice={()=>{openTraining(null);setJournalTarget({practicePack:'project'});}} onHabitatAssign={assignSanctuaryHabitat} initialWorkspace={journalTarget?.focus} onTalents={openCompanionTalents} initialProfileId={journalTarget?.profileId} onCompanionAction={updateCompanionRecord} onFamily={openCompanionFamily} onFavorite={favoriteBreeder} save={save} packPower={packPower} onTrain={train} onToggle={toggle} onRecruit={recruit} onPresetAction={managePreset} battleActive={Boolean(combat)} now={tick} onMissionAction={manageMission}/>}
    {tab==="training"&&<TrainingGroundsPage initialPackId={journalTarget?.practicePack} save={save} initialStage={trainingStage} initialTrialId={trainingTrialId} initialDungeonId={trainingDungeonId} onInspect={n=>{chooseStage(n);changeTab("world");}} onNavigate={changeTab}/>}
    {tab==="journal"&&<ExpeditionJournal onProgression={manageProgression} battleActive={!!combat||battlePreparing} onTrophyDisplay={manageTrophyDisplay} save={save} now={tick} onClaim={claimJourneyRewards} onPin={trackJourney} onNavigate={changeTab} view={journalView} onView={setJournalView} filters={journalFilters} onFilters={setJournalFilters} onOpenRecord={openJournalRecord}/>}
    {tab==="contracts"&&<FieldContractsPage save={save} now={tick} onClaim={claimContract} onClaimAll={claimContracts} onNavigate={changeTab} onSurvey={n=>{chooseStage(n);changeTab("world");}}/>}

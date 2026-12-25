@@ -7,7 +7,7 @@ const {portraits}=JSON.parse(readFileSync(new URL('../public/art/stone-wild/rost
 
 test('painted scenes and cut-outs are told apart for the whole roster',()=>{
  for(const row of portraits)assert.equal(hasPaintedBackground(row.src),!row.alpha,row.id);
- assert.equal(hasPaintedBackground('./art/floot/a.png?v=123'),true);
+ assert.equal(hasPaintedBackground('./art/floot/a.webp?v=123'),true);
 });
 
 test('every cut-out has a measured ground line',()=>{

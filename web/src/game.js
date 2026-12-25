@@ -105,30 +105,30 @@ export const species=[
 const assetBase="./art/floot/";
 export const art={
   biome:[
-    assetBase+"a81472b5-5a5a-404b-b3ab-4e043426175c.png",
-    assetBase+"10f417b9-230f-4767-bc98-5092297b321e.png",
-    assetBase+"35c4c055-c671-4892-9b3b-17aaeb2a5bda.png",
-    assetBase+"e025ef6b-785b-47e4-b4f4-8d27d3d523e2.png",
-    assetBase+"ec914ebb-ebdc-4ae3-8d4d-0dc422d91820.png"
+    assetBase+"a81472b5-5a5a-404b-b3ab-4e043426175c.webp",
+    assetBase+"10f417b9-230f-4767-bc98-5092297b321e.webp",
+    assetBase+"35c4c055-c671-4892-9b3b-17aaeb2a5bda.webp",
+    assetBase+"e025ef6b-785b-47e4-b4f4-8d27d3d523e2.webp",
+    assetBase+"ec914ebb-ebdc-4ae3-8d4d-0dc422d91820.webp"
   ],
   creature:{
-    rex:assetBase+"b6c59849-304d-40b1-b740-1d86e239f5b9.png",
+    rex:assetBase+"b6c59849-304d-40b1-b740-1d86e239f5b9.webp",
     tri:"./art/stone-wild/trike.webp",
     raptor:"./art/stone-wild/raptor.webp",
-    omni:assetBase+"8df24931-73c7-400d-a21f-6c58d6664b02.png",
-    stego:assetBase+"2817ffff-8d06-4239-b084-e6bfd616a201.png",
-    spino:assetBase+"1692daef-7147-432f-b62f-125dbbc2b7ef.png",
-    deino:assetBase+"ae9ae092-c04d-4bc4-87fd-ca5599bc26c1.png",
-    ptera:assetBase+"b210e214-b3f1-47ee-9be0-3423ca68dbb6.png",
+    omni:assetBase+"8df24931-73c7-400d-a21f-6c58d6664b02.webp",
+    stego:assetBase+"2817ffff-8d06-4239-b084-e6bfd616a201.webp",
+    spino:assetBase+"1692daef-7147-432f-b62f-125dbbc2b7ef.webp",
+    deino:assetBase+"ae9ae092-c04d-4bc4-87fd-ca5599bc26c1.webp",
+    ptera:assetBase+"b210e214-b3f1-47ee-9be0-3423ca68dbb6.webp",
     anky:"./art/stone-wild/anky.webp",
-    pachy:assetBase+"5586f438-4897-4d31-94ee-71309263a23c.png",
-    maia:assetBase+"d9363f9a-3984-4bd4-8d46-8ce8254f7938.png",
-    galli:assetBase+"bfe3faa4-f947-4a78-838f-9bba3247cdc7.png",
-    theri:assetBase+"722d00e6-7c96-4020-b998-4d12110725dd.png",
-    dilo:assetBase+"3dd21b0f-a906-4353-b6f8-e023f879ed42.png",
-    allo:assetBase+"1f62a996-020a-4d0f-8359-dac5c11d449e.png",
-    carno:assetBase+"84ddd0d2-e546-4a24-a8bf-20e32655539b.png",
-    giga:assetBase+"ea59925e-6fd2-4d75-86cd-fc2a64872172.png"
+    pachy:assetBase+"5586f438-4897-4d31-94ee-71309263a23c.webp",
+    maia:assetBase+"d9363f9a-3984-4bd4-8d46-8ce8254f7938.webp",
+    galli:assetBase+"bfe3faa4-f947-4a78-838f-9bba3247cdc7.webp",
+    theri:assetBase+"722d00e6-7c96-4020-b998-4d12110725dd.webp",
+    dilo:assetBase+"3dd21b0f-a906-4353-b6f8-e023f879ed42.webp",
+    allo:assetBase+"1f62a996-020a-4d0f-8359-dac5c11d449e.webp",
+    carno:assetBase+"84ddd0d2-e546-4a24-a8bf-20e32655539b.webp",
+    giga:assetBase+"ea59925e-6fd2-4d75-86cd-fc2a64872172.webp"
   }
 };
 export const biomes=[

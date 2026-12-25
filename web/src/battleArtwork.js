@@ -6,8 +6,8 @@ const rows="alberto:14 anky:3 argent:5 ark-abyssal-reaver:17 ark-achatina:13 ark
 const GROUND=new Map(rows.split(" ").map(row=>{const at=row.lastIndexOf(":");return [row.slice(0,at),Number(row.slice(at+1))];}));
 const fileOf=src=>String(src||"").split("?")[0].split("/").pop();
 
-/** Older portraits are square PNG paintings with their own scenery; newer ones are WebP cut-outs. */
-export function hasPaintedBackground(src){return /\.png$/i.test(fileOf(src));}
+/** Older portraits are square paintings with their own scenery; the stone-wild set are cut-outs. */
+export function hasPaintedBackground(src){return /\/art\/(?:floot|ancients)\//.test(String(src||""));}
 
 /** Percentage of its own height to lower a picture so its feet meet the ground. */
 export function groundOffset(src){

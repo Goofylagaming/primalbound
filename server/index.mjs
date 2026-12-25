@@ -18,6 +18,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {Pool} from "pg";
 import {mountedGamePath,assertStagingDatabase} from "./route-base.mjs";
+import {cacheControlFor,entityTag,isUnchanged} from "./static-cache.mjs";
 import {openSqlitePool} from "./sqlite-pg-compat.mjs";
 import {backupConfig,s3BackingStore,preserveLegacyDisk,snapshotPrimalbound} from "./offsite-backups.mjs";
 import {createBackupMonitor} from "./backup-monitor.mjs";
@@ -358,7 +359,11 @@ function serveStatic(req,res,pathname){
   file=path.join(publicDir,"index.html");
  }
  const type=contentTypes[path.extname(file).toLowerCase()]||"application/octet-stream";
- res.writeHead(200,{"Content-Type":type,"Cache-Control":path.basename(file)==="index.html"?"no-cache":"public, max-age=3600"});
+ const headers={"Cache-Control":cacheControlFor(path.relative(publicDir,file).split(path.sep).join("/"))};
+ // The page itself can be altered on staging, so only the other files carry a tag.
+ if(path.basename(file)!=="index.html")headers.ETag=entityTag(file);
+ if(headers.ETag&&isUnchanged(req.headers["if-none-match"],headers.ETag)){res.writeHead(304,headers);return res.end();}
+ res.writeHead(200,{"Content-Type":type,...headers});
  if(req.method==="HEAD")return res.end();
  if(stagingOnly&&path.basename(file)==="index.html")return res.end(fs.readFileSync(file,"utf8").replace("<body>","<body><aside>STAGING — TEST ACCOUNTS ONLY. Separate temporary database; do not import real saves.</aside>"));
  fs.createReadStream(file).on("error",()=>res.destroy()).pipe(res);

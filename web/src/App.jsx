@@ -1,7 +1,6 @@
 import "./browserVisit.js";
 import {flushSync} from 'react-dom';
 import ActivityBoundary from "./ActivityBoundary.jsx";
-import Portrait from "./CreaturePortrait.jsx";
 import {observeJourney} from "./journeyState.js";
 import React,{lazy,useCallback,useEffect,useRef,useState} from "react";
 import {species,art,biomes,encounters,EXPEDITION_TIERS,STAGES_PER_TIER,STAGES_PER_BIOME,campaignPosition,expeditionAscension,money,newSave,idleYield,speciesForDino} from "./game.js";
@@ -15,7 +14,8 @@ import {talentBonuses,talentRegen,titanPowerBonus} from "./legacySystems.js";
 import {useCloudAccount} from "./cloudAccounts.js";
 import {synchronousDemoApi} from "./demo/demoGate.js";
 
-import {OutpostSidebar,OutpostHeader} from "./OutpostUI.jsx";
+import {OutpostSidebar,OutpostHeader,HubTabs} from "./OutpostUI.jsx";
+import {hubFor,pageOnShow,pageTitle} from "./outpostNavigation.js";
 const ControllerAccess=lazy(()=>import("./access.jsx"));
 import {bossDifficultyFor} from "./encounterMilestones.js";
 import "./expeditionTiers.css";
@@ -518,18 +518,20 @@ export default function App(){
  const readyTierCacheCount=tierCacheProgress.filter(cache=>cache.status==="ready").length;
  const tierCacheReady=save.stage>tierCache.max;
  const tierCacheClaimed=(save.claimed||[]).includes(tierCache.key);
+ const page=pageOnShow(tab,journalTarget?.view,gate);
  return <div className="shell outpost-shell">
   <a className="op-skip" href="#outpost-content">Skip to game content</a>
-  <OutpostSidebar tab={tab} save={save} now={tick} open={navigationOpen} onOpen={()=>setMenuOpen(true)} onClose={closeMenu} onNavigate={changeTab} gate={gate}/>
+  <OutpostSidebar page={page} save={save} now={tick} open={navigationOpen} onOpen={()=>setMenuOpen(true)} onClose={closeMenu} onNavigate={changeTab} gate={gate}/>
   <main className="main" id="outpost-content" tabIndex={-1} inert={navigationOpen}>
-  <OutpostHeader tab={tab} save={save} now={tick} cloud={cloud} open={navigationOpen} onMenu={()=>setMenuOpen(v=>!v)} onNavigate={changeTab} onExport={exportSave}/>
+  <OutpostHeader page={page} save={save} now={tick} cloud={cloud} open={navigationOpen} onMenu={()=>setMenuOpen(v=>!v)} onNavigate={changeTab} onExport={exportSave}/>
+  <HubTabs page={page} save={save} now={tick} gate={gate} onNavigate={changeTab}/>
   <React.Suspense fallback={null}><ControllerAccess/></React.Suspense>
-  <React.Suspense fallback={null}><FieldShell gate={gate} quiet={tab==="overview"} save={save} now={tick} onCollect={claimIdle} onCollectAway={manageOfflineJourney} onNavigate={changeTab}/></React.Suspense>
+  <React.Suspense fallback={null}><FieldShell gate={gate} hub={hubFor(page)?.id} save={save} now={tick} onCollect={claimIdle} onCollectAway={manageOfflineJourney} onNavigate={changeTab}/></React.Suspense>
   {import.meta.env.VITE_PB_DEMO==="1"&&DemoMode&&<React.Suspense fallback={null}><DemoMode save={save} onBegin={()=>{chooseStage(Math.min(encounters.length,save.stage));changeTab("world");}}/></React.Suspense>}
     {deviceSaveRecovery&&<React.Suspense fallback={<div className="device-save-recovery" role="alert">Protecting saved progress…</div>}><DeviceSaveRecoveryNotice recovery={deviceSaveRecovery} onDownload={exportUnreadableSave} onContinue={()=>setDeviceSaveRecovery(null)}/></React.Suspense>}
 
    <React.Suspense fallback={null}><OutpostStory save={save} tab={tab} owner={cloud.campaignOwner} quiet={cloud.open||battlePreparing} combat={combat} onGate={setGate} onHold={()=>setCombat(x=>x&&{...x,autoNext:null,blockChain:false})} onFight={startBattle} onNavigate={changeTab}/></React.Suspense>
-   <ActivityBoundary key={tab} label={tab==="events"?"Event controls":tab==="training"?"Training Grounds":tab==="roster"?"Sanctuary":tab==="equipment"?"Armoury":tab==="camp"?"Homestead":tab==="journal"?"Expedition Journal":tab==="contracts"?"Field Contracts":tab==="operations"?"Expedition Operations":tab} onHome={()=>changeTab("overview")} onExport={exportSave}>
+   <ActivityBoundary key={page} label={pageTitle(page)} onHome={()=>changeTab("overview")} onExport={exportSave}>
    {tab==="rift"&&<AncientRiftPage save={save} now={tick} blocked={Boolean(combat)||battlePreparing} onAction={manageRift}/>}
    {tab==="community"&&<CommunityPage cloud={cloud}/> }
    {tab==="events"&&<EventAdminPage cloud={cloud} onBack={()=>changeTab("overview")}/>}

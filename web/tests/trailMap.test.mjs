@@ -7,7 +7,9 @@ import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {build} from 'esbuild';
 import {biomes, encounters, newSave} from '../src/game.js';
-import {OUTPOST_NAV, PHONE_BAR, PRIMARY_NAV} from '../src/outpostNavigation.js';
+import {HUBS, OUTPOST_NAV, hubEntry, hubFor, pageOnShow} from '../src/outpostNavigation.js';
+import {hubReady, readyMarks} from '../src/railReady.js';
+import {storyLock} from '../src/placeOpenings.js';
 import {placeOpening} from '../src/placeOpenings.js';
 import {MAP_HEIGHT, MAP_WIDTH, REGION_COLOURS, TRAIL_POINTS, trailMapView} from '../src/trailMap.js';
 import {expeditionMapRegions} from '../src/expeditionWorldMap.js';
@@ -23,7 +25,7 @@ async function loadComponent(path) {
   const built = await build({
     entryPoints: [fileURLToPath(new URL(path, import.meta.url))],
     bundle: true, platform: 'node', format: 'cjs', write: false, jsx: 'automatic',
-    external: ['react', 'react/jsx-runtime'], loader: {'.css': 'empty'},
+    external: ['react', 'react/jsx-runtime'], loader: {'.css': 'empty', '.webp': 'dataurl'},
   });
   const module = {exports: {}};
   new Function('require', 'module', 'exports', built.outputFiles[0].text)(require, module, module.exports);
@@ -91,14 +93,32 @@ test('every region has its own colours for the shared map', () => {
   assert.ok(Object.values(REGION_COLOURS).flat().every(colour => /^#[0-9a-f]{6}$/.test(colour)));
 });
 
-test('the old Outpost screen keeps a place in the full menu and the desktop rail', () => {
+test('every screen keeps a place in the menu, and five hubs hold all but the account pages', () => {
   const ids = OUTPOST_NAV.flatMap(group => group.items).map(item => item[0]);
   const before = ['world', 'operations', 'rift', 'training', 'camp', 'contracts', 'resources', 'dungeons', 'hunts', 'roster', 'codex', 'growth', 'equipment', 'hatchery', 'talents', 'community', 'profile', 'journal', 'mutations', 'genetics', 'forge', 'legacy'];
-  assert.deepEqual([...ids].sort(), ['overview', 'outpost', ...before].sort());
-  assert.ok(PRIMARY_NAV.some(item => item[0] === 'outpost'));
-  assert.ok(!PHONE_BAR.includes('outpost'));
+  assert.deepEqual([...ids].sort(), ['overview', 'outpost', 'season', ...before].sort());
+  assert.deepEqual(HUBS.map(hub => hub.label), ['World', 'Quests', 'Pack', 'Town & Home', 'Challenges']);
+  assert.deepEqual(ids.filter(id => !hubFor(id)), ['community', 'profile', 'legacy']);
   const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
-  for (const id of ids) assert.ok(app.includes(`tab==="${id}"&&<`), id + ' has a screen');
+  for (const id of ids) if (id !== 'season') assert.ok(app.includes(`tab==="${id}"&&<`), id + ' has a screen');
+});
+
+test('a hub opens with its first place, and Quests always has Season Zero', () => {
+  const opens = stage => HUBS.filter(hub => !hubEntry(hub, key => storyLock(key, stage)).lock).map(hub => hub.id);
+  assert.deepEqual(opens(1), ['world', 'quests']);
+  assert.deepEqual(opens(2), ['world', 'quests', 'pack']);
+  assert.deepEqual(opens(6), ['world', 'quests', 'pack', 'town']);
+  assert.deepEqual(opens(11), HUBS.map(hub => hub.id));
+  const quests = HUBS[1];
+  assert.equal(hubEntry(quests, key => storyLock(key, 1)).target, 'season');
+  assert.equal(hubEntry(quests, null).target, 'journal');
+  assert.equal(pageOnShow('operations', undefined, null), 'operations');
+  assert.equal(pageOnShow('operations', 'season', null), 'season');
+  assert.equal(pageOnShow('operations', undefined, key => storyLock(key, 1)), 'season');
+  assert.equal(hubReady(HUBS[3], {camp: '2', outpost: '3'}), '5');
+  assert.equal(hubReady(HUBS[3], {camp: '9+'}), '9+');
+  assert.equal(hubReady(HUBS[3], null), '');
+  assert.deepEqual(Object.keys(readyMarks(at(38), now).hubs), HUBS.map(hub => hub.id));
 });
 
 test('Outpost counts match the figures its tabs showed before', () => {

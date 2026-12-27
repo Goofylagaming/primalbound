@@ -1,3 +1,4 @@
+import {HUBS} from './outpostNavigation.js';
 import {gatheringPreview} from './campSkills.js';
 import {journeyStateView} from './journeyState.js';
 import {missionSummary} from './missionState.js';
@@ -27,4 +28,17 @@ export function railReady(save, now) {
     if (label) badges.roster = label;
   } catch { /* Sanctuary stays unmarked when missions cannot be read. */ }
   return badges;
+}
+
+/** Adds up the ready marks of every place in a hub. */
+export function hubReady(hub,ready){
+ const marks=hub.items.map(item=>ready?.[item[0]]).filter(Boolean);
+ const total=marks.reduce((sum,mark)=>sum+parseInt(mark,10),0);
+ return total>9||marks.includes('9+')?'9+':total?String(total):'';
+}
+
+/** Marks for the tabs, and their totals for the bar. */
+export function readyMarks(save, now) {
+  const places = railReady(save, now);
+  return {places, hubs: Object.fromEntries(HUBS.map(hub => [hub.id, hubReady(hub, places)]))};
 }

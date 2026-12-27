@@ -7,7 +7,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {build} from 'esbuild';
 import {SEASON_DURATION} from '../src/explorationClock.js';
 
-const built=await build({entryPoints:[fileURLToPath(new URL('../src/EventAdminPage.jsx',import.meta.url))],bundle:true,platform:'node',format:'cjs',write:false,external:['react'],loader:{'.css':'empty'}});
+const built=await build({entryPoints:[fileURLToPath(new URL('../src/EventAdminPage.jsx',import.meta.url))],bundle:true,platform:'node',format:'cjs',write:false,external:['react'],loader: {'.css': 'empty', '.webp': 'dataurl'}});
 const module={exports:{}};
 new Function('require','module','exports',built.outputFiles[0].text)(createRequire(import.meta.url),module,module.exports);
 const {EventAdminWorkspace,EventChangeReview,default:EventAdminPage}=module.exports;

@@ -2,7 +2,7 @@
 html[data-controller-access="on"] .outpost-shell :focus {
   outline: 3px solid #f2d48a;
   outline-offset: 3px;
-  box-shadow: 0 0 0 2px #121a16, 0 0 0 7px #f2d48a;
+  box-shadow: 0 0 0 2px #1d150e, 0 0 0 7px #f2d48a;
   scroll-margin-top: var(--op-header-clearance, 96px);
   scroll-margin-bottom: 24px;
 }
@@ -19,7 +19,7 @@ html[data-controller-access="on"] .outpost-shell :focus {
   margin: 0;
   padding: 8px 10px;
   max-width: min(100%, 560px);
-  background: #17241ce6;
+  background: #281c12e6;
   color: #f6edd8;
   border: 1px solid #e7c98a;
   font-size: 12px;
@@ -31,7 +31,7 @@ html[data-controller-access="on"] .outpost-shell :focus {
   padding: 8px 12px;
   border: 1px solid #e7c98a;
   border-radius: 2px;
-  background: #243528;
+  background: #3a2b1d;
   color: #f6edd8;
   font: 600 12px "Trebuchet MS", Arial, sans-serif;
 }
@@ -49,7 +49,7 @@ html[data-controller-access="on"] .outpost-shell :focus {
   width: 100%;
   height: 100%;
   border: 0;
-  background: #07120bc9;
+  background: #120c07c9;
 }
 .controller-settings {
   position: relative;
@@ -58,7 +58,7 @@ html[data-controller-access="on"] .outpost-shell :focus {
   max-height: min(640px, calc(100dvh - 32px));
   overflow: auto;
   padding: 20px;
-  background: #17221a;
+  background: #251b12;
   color: #f3ead8;
   border: 1px solid #e7c98a;
   box-shadow: 0 16px 50px #000a;
@@ -83,17 +83,20 @@ html[data-controller-access="on"] .outpost-shell :focus {
   min-height: 44px;
   margin-top: 10px;
   padding: 10px 12px;
-  border: 1px solid #7d8a62;
+  border: 1px solid #9e7b4a;
   border-radius: 2px;
-  background: #243528;
+  background: #3a2b1d;
   color: #f6edd8;
   font: 600 14px "Trebuchet MS", Arial, sans-serif;
   text-align: left;
 }
 .controller-settings button[aria-pressed="true"] {
   border-color: #e7c98a;
-  background: #3d5234;
+  background: #5a4029;
 }
 @media (prefers-reduced-motion: reduce) {
   .controller-access, .controller-settings { scroll-behavior: auto; }
 }
+
+/* A phone shows controller settings once a controller is connected. */
+@media (max-width: 760px) { .controller-access:not(.is-connected) { display: none; } }

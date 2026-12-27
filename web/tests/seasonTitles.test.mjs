@@ -212,7 +212,7 @@ test('normalizing operations keeps a valid record and rejects a bad one untouche
 });
 
 const built=await build({entryPoints:[fileURLToPath(new URL('../src/ExpeditionProfile.jsx',import.meta.url))],
- bundle:true,platform:'node',format:'cjs',write:false,external:['react'],loader:{'.css':'empty'}});
+ bundle:true,platform:'node',format:'cjs',write:false,external:['react'],loader: {'.css': 'empty', '.webp': 'dataurl'}});
 const module={exports:{}};
 new Function('require','module','exports',built.outputFiles[0].text)(createRequire(import.meta.url),module,module.exports);
 const Profile=module.exports.default;

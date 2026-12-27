@@ -1,14 +1,24 @@
 /** Shared navigation labels and timers; no game-state selectors are loaded here. */
-export const OUTPOST_NAV = [
- {label:'Fieldwork', items:[['overview','Trail Map','MapPin'],['outpost','Outpost','LayoutDashboard'],['world','Expedition','Compass'],['operations','Expedition Operations','Compass'],['rift','Ancient Rift','Flame'],['training','Training Grounds','Target'],['camp','Homestead','Pickaxe'],['contracts','Field Contracts','CalendarDays'],['resources','Resource Guide','BookOpen'],['dungeons','Dungeons','Castle'],['hunts','Titan Hunts','Swords']]},
- {label:'Your creatures', items:[['roster','Sanctuary','PawPrint'],['codex','Creature Codex','BookOpen'],['growth','Growth','Sprout'],['equipment','Armoury','Shield'],['hatchery','Hatchery','Egg'],['talents','Talents','Star']]},
- {label:'Research & records', items:[['community','Community','Trophy'],['profile','Expedition Profile','Trophy'],['journal','Expedition Journal','BookOpen'],['mutations','Gene Traits','Dna'],['genetics','DNA Lab','FlaskConical'],['forge','Prime Forge','Flame'],['legacy','Legacy & Saves','BookOpen']]}
+/** The five hubs, in the order the bar shows them. The first place in a hub is where it opens. */
+export const HUBS = [
+ {id:'world',label:'World', items:[['overview','Trail Map'],['world','Expedition'],['codex','Creature Codex'],['resources','Resource Guide']]},
+ {id:'quests',label:'Quests', items:[['journal','Expedition Journal'],['contracts','Field Contracts'],['season','Season Zero']]},
+ {id:'pack',label:'Pack', items:[['roster','Sanctuary'],['growth','Growth'],['equipment','Armoury'],['talents','Talents'],['hatchery','Hatchery'],['genetics','DNA Lab'],['mutations','Gene Traits'],['forge','Prime Forge']]},
+ {id:'town',label:'Town & Home', items:[['outpost','Outpost'],['camp','Homestead'],['operations','Expedition Operations']]},
+ {id:'challenges',label:'Challenges', items:[['dungeons','Dungeons'],['hunts','Titan Hunts'],['training','Training Grounds'],['rift','Ancient Rift']]}
 ];
-export const PHONE_BAR=["overview","world","camp","roster","journal"];
-export const PRIMARY_NAV=[["overview","Map"],["outpost","Outpost"],["world","Explore"],["camp","Homestead"],["roster","Sanctuary"],["journal","Journey"],["genetics","DNA Lab"],["operations","Operations"]].map(([id,short])=>{
- const [,label,icon]=OUTPOST_NAV.flatMap(group=>group.items).find(item=>item[0]===id);
- return [id,short,label,icon];
-});
+export const OUTPOST_NAV = [...HUBS,
+ {id:'account',label:'Account & records', items:[['community','Community'],['profile','Expedition Profile'],['legacy','Legacy & Saves']]}
+];
+export const pageTitle=page=>page==='events'?'Event controls':OUTPOST_NAV.flatMap(group=>group.items).find(item=>item[0]===page)?.[1]||'Trail Map';
+/** Season Zero is a view of the operations screen, so the page on show can carry either name. */
+export const pageOnShow=(tab,view,gate)=>tab==='operations'&&(view==='season'||gate?.('operations'))?'season':tab;
+export const hubFor=page=>HUBS.find(hub=>hub.items.some(item=>item[0]===page))||null;
+/** A hub opens with its first place. Quests always has Season Zero, so it never locks. */
+export function hubEntry(hub,gate){
+ const lock=hub.id==='quests'?null:gate?.(hub.items[0][0])||null;
+ return {lock,target:lock?hub.items[0][0]:hub.items.find(item=>!gate?.(item[0]))?.[0]};
+}
 export function formatWait(ms) {
  const seconds=Math.max(0,Math.ceil((Number(ms)||0)/1000));
  if(seconds>=3600)return `${Math.floor(seconds/3600)}h ${Math.floor(seconds%3600/60)}m`;

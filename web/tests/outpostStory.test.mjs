@@ -30,7 +30,7 @@ class Storage {
   key(index) { return [...this.data.keys()][index] ?? null; }
 }
 async function load(path) {
-  const built = await build({entryPoints: [fileURLToPath(new URL(path, import.meta.url))], bundle: true, platform: 'node', format: 'cjs', write: false, jsx: 'automatic', external: ['react', 'react/jsx-runtime'], loader: {'.css': 'empty'}});
+  const built = await build({entryPoints: [fileURLToPath(new URL(path, import.meta.url))], bundle: true, platform: 'node', format: 'cjs', write: false, jsx: 'automatic', external: ['react', 'react/jsx-runtime'], loader: {'.css': 'empty', '.webp': 'dataurl'}});
   const module = {exports: {}};
   new Function('require', 'module', 'exports', built.outputFiles[0].text)(require, module, module.exports);
   return module.exports;

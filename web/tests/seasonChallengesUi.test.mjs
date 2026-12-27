@@ -10,7 +10,7 @@ import {discoverySlot,explorationCalendar,SEASON_DURATION} from '../src/explorat
 
 // Render the real JSX and state helpers without a browser or production bundle.
 const built=await build({entryPoints:[fileURLToPath(new URL('../src/SeasonChallengesPanel.jsx',import.meta.url))],
- bundle:true,platform:'node',format:'cjs',write:false,external:['react'],loader:{'.css':'empty'}});
+ bundle:true,platform:'node',format:'cjs',write:false,external:['react'],loader: {'.css': 'empty', '.webp': 'dataurl'}});
 const module={exports:{}};
 new Function('require','module','exports',built.outputFiles[0].text)(createRequire(import.meta.url),module,module.exports);
 const {default:SeasonChallengesPanel,seasonChallengeRewardText}=module.exports;

@@ -15,6 +15,8 @@ import {creatureArtworkSources,encounterArtworkId} from "./creatureArtwork.js";
 import {hasPaintedBackground,groundOffset} from "./battleArtwork.js";
 import "./battlePresentation.css";
 import "./combatV2.css";
+import "./battleWorld.css";
+import CreaturePortrait from "./CreaturePortrait.jsx";
 
 const fallback={rex:"🦖",tri:"🦕",stego:"🦕",deino:"🐊",ptera:"🪽",anky:"🦕",giga:"🦖"};
 function DinoActor({id,name,prime=false,enemy=false,index=0,lead=false,hp,mutation=null,position=null,positionBonus=null,behaviour=null}){
@@ -90,7 +92,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
           <ul className="pb-party-list">
             {units.map(u=><li key={u.id} className={(u.hp===0?"is-fallen ":"")+(u.id===lead?"is-lead":"")}>
               <div className="pb-party-portrait">
-                {creatureArtworkSources(u.speciesId,art)?<SpeciesArtwork id={u.speciesId} name={u.name} draggable="false"/>:<span aria-hidden="true">{fallback[u.speciesId]||"🦖"}</span>}
+                <CreaturePortrait id={u.speciesId} name={u.name}/>
               </div>
               <div className="pb-party-copy">
                 <b>{u.prime?"✦ ":""}{u.name}</b>

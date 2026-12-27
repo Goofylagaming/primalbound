@@ -6,11 +6,11 @@ import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {build} from 'esbuild';
 
-const built=await build({entryPoints:[fileURLToPath(new URL('../src/GrantAdminPage.jsx',import.meta.url))],bundle:true,platform:'node',format:'cjs',write:false,external:['react','react-dom'],loader:{'.css':'empty'}});
+const built=await build({entryPoints:[fileURLToPath(new URL('../src/GrantAdminPage.jsx',import.meta.url))],bundle:true,platform:'node',format:'cjs',write:false,external:['react','react-dom'],loader: {'.css': 'empty', '.webp': 'dataurl'}});
 const module={exports:{}};
 new Function('require','module','exports',built.outputFiles[0].text)(createRequire(import.meta.url),module,module.exports);
 const {GrantAdminWorkspace,grantRequest}=module.exports;
-const noticeBuilt=await build({entryPoints:[fileURLToPath(new URL('../src/PendingGrantNotice.jsx',import.meta.url))],bundle:true,platform:'node',format:'cjs',write:false,external:['react','react-dom'],loader:{'.css':'empty'}});
+const noticeBuilt=await build({entryPoints:[fileURLToPath(new URL('../src/PendingGrantNotice.jsx',import.meta.url))],bundle:true,platform:'node',format:'cjs',write:false,external:['react','react-dom'],loader: {'.css': 'empty', '.webp': 'dataurl'}});
 const noticeModule={exports:{}};
 new Function('require','module','exports',noticeBuilt.outputFiles[0].text)(createRequire(import.meta.url),noticeModule,noticeModule.exports);
 const {PendingGrantNoticeView}=noticeModule.exports;

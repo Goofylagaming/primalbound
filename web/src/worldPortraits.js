@@ -1,0 +1,4 @@
+/** Painted portraits shared with Primalbound World, for cards and lists. Battles keep the cut-out creatures. */
+export const WORLD_PORTRAIT_IDS = "rex tri raptor stego spino carno cerato deino ptera dilo herra troodon omni allo bary austro giga utah achillo acro pachy dryo hypsi tenonto diablo kentro maia galli bei oviraptor anky para theri brachio iguanodon quetr comps deinonychus sucho argent styraco alberto deinocheirus pachyrhino protoceratops monolopho ark-brontosaurus ark-carcharodontosaurus ark-diplodocus ark-megalosaurus ark-microraptor ark-pegomastax ark-yutyrannus ark-lystrosaurus ark-dimetrodon ark-moschops ark-titanoboa ark-megalania ark-carbonemys ark-sarcosuchus ark-kaprosuchus ark-dimorphodon ark-tapejara".split(" ");
+const known = new Set(WORLD_PORTRAIT_IDS);
+export const worldPortrait = id => known.has(id) ? "./art/world/" + id.replace("ark-", "") + ".webp" : null;

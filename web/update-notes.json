@@ -1,6 +1,13 @@
 {
-  "title": "The Lost Outpost story, trail map and illustrated battles",
+  "title": "World's look, five hubs, The Lost Outpost story and trail map",
   "notes": [
+    "Primalbound Web has a new look to match Primalbound World: dark wood, brass frames and painted icons on every screen.",
+    "Five hubs replace the long menu: World, Quests, Pack, Town & Home, and Challenges. Each one shows its places as tabs across the top.",
+    "Everything is still in the full menu, including community, your profile and saves. Open it from the button at the top left.",
+    "63 dinosaurs have World's painted portraits on their cards. Battles keep the full-body dinosaurs.",
+    "The Pack hub opens on your active pack. Tap a dinosaur to see its details.",
+    "Boss fights have World's brass boss health bar.",
+    "The gathering bar is now in Town & Home and the pinned goal is in Quests. On phones, Controller settings appear when a controller is connected.",
     "New story: The Lost Outpost. New games begin at an empty ranger outpost and rebuild it as you clear stages, over five short chapters.",
     "Rebuilding the outpost opens places one at a time, from the Sanctuary at stage 1 to the DNA Lab at stage 100. Repairs are free.",
     "Locked places show the stage that opens them on the map, side bar and full menu.",
@@ -14,8 +21,6 @@
     "The map names the next region and the stage that opens it.",
     "Each of the 20 regions has its own map colours.",
     "The old home screen is now the Outpost, with your pack, supplies, rewards and services.",
-    "Open the Outpost from the map or the full menu. Tablets and computers also have it in the side bar.",
-    "The gathering bar and pinned goal are on every screen except the map. On phones, so is Controller settings.",
     "Battles have a new illustrated layout, with your pack listed beside the arena on wide screens and above it on phones and tablets.",
     "The pack panel shows each dinosaur's portrait, position and health, so health is no longer repeated under every dinosaur.",
     "Your pack lines up across the arena in rear, centre and frontline order, facing the enemy.",
@@ -23,9 +28,8 @@
     "On phones, all three dinosaurs, the enemy card and boss warnings each have their own space.",
     "Boss warnings and the enraged badge sit in the open sky, clear of the fight.",
     "Victory and defeat results appear on a card over the region you fought in. Battle details still shows the arena and the log.",
-    "Phone menu labels no longer run into each other.",
     "Faster loading: older dinosaur portraits and region backgrounds are much smaller downloads, and pictures are kept on your device for longer.",
     "Existing games keep every place open and can read the journal pages for stages already cleared. Combat, rewards and saves work as before."
   ],
-  "gameplay_manifest_sha256": "686ac751d8c05b0d2052f348c446e9a3e5b1ac14890c41c520c332d96ff838c8"
+  "gameplay_manifest_sha256": "8eeac6cbf282c5bec49282e4241523df79a89c6c50e0093256bee3672dead353"
 }

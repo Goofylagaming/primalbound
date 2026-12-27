@@ -1,0 +1,22 @@
+/* World's frame, boss bar and wood on the battle screen. */
+.pb-battle-shade{background:#120b06}
+.pb-battle-modal{--wl-brass:#d8a94f;--wl-brass-dim:#7d6133;background:#1b110a}
+.pb-battle-header{background:linear-gradient(#33210f,#1e130a);border-bottom:2px solid var(--wl-brass-dim)}
+.pb-battle-mark{border-color:var(--wl-brass);background:linear-gradient(145deg,#5e4020,#2b1a0d);color:#fbd26a}
+.pb-control{border-color:var(--wl-brass-dim);background:#2f1f12;color:#f2e2bd}.pb-control:hover{background:#4d341c;border-color:var(--wl-brass)}
+.pb-party-rail.pb-team-hud{border-color:var(--wl-brass-dim);background:linear-gradient(#2a1b10f5,#180f08f7)}
+.pb-party-list li{border-color:#6b5230;border-radius:6px;background:#21150cd9}.pb-party-list li.is-lead{border-color:var(--wl-brass);box-shadow:none}
+.pb-party-portrait{border:1px solid var(--wl-brass);border-radius:5px;background:#150d07}
+.pb-party-portrait .portrait{width:100%;height:100%;margin:0;padding:0;border:0;background:none}.pb-party-portrait .portrait img{width:100%;height:100%;object-fit:cover}
+.pb-enemy-hud{border:1px solid var(--wl-brass);border-radius:6px;background:linear-gradient(#38200fee,#1c1008ee)}
+.pb-enemy-hud h3{font-size:15px;color:#ffe9bf}
+.pb-enemy-hud .pb-health-track{height:11px;border-color:var(--wl-brass-dim);background:#1a0d08}
+.pb-health.enemy .pb-health-fill{background:linear-gradient(#e2452f,#9c1f15);box-shadow:none}
+.boss-battle .pb-enemy-hud{width:min(430px,62%);text-align:center}
+.boss-battle .pb-enemy-hud .pb-health-track{height:34px;padding:0;border:0;border-radius:0;background:url("./assets/world/bossbar_frame.webp") center/100% 100% no-repeat;box-shadow:none;position:relative}
+.boss-battle .pb-enemy-hud .pb-health-fill{position:relative;z-index:-1;height:9px;margin:12.5px 0 0 11%;max-width:78%;border-radius:0}
+.pb-battle-bottom{border-top:2px solid var(--wl-brass-dim);background:linear-gradient(#26180e,#170e07)}
+.pb-result-views{background:#22160d;border-color:var(--wl-brass-dim)}
+.pb-scene-caption{border-color:var(--wl-brass-dim);background:#23160cdd}
+.pb-health:not(.enemy) .pb-health-fill,.pb-party-health i{background:linear-gradient(#8fce63,#43883a);box-shadow:none}
+@media(max-width:560px){.boss-battle .pb-enemy-hud{width:auto}}

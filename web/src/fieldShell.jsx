@@ -15,8 +15,8 @@ function bannerHidden() {
   try { return sessionStorage.getItem(HIDDEN_KEY) === 'hidden'; } catch { return false; }
 }
 
-/** `quiet` is the trail map: messages and Welcome back still work, but the bars stay on the other screens. */
-export default function FieldShell({gate, quiet = false, save, now, notices: seededNotices = [], onCollect, onCollectAway, onNavigate, onNotify = () => {}, forceWelcome = false, forceHidden = false}) {
+/** Each bar belongs to one hub: gathering to Town & Home, the pinned goal to Quests. Messages and Welcome back work everywhere. */
+export default function FieldShell({gate, hub, save, now, notices: seededNotices = [], onCollect, onCollectAway, onNavigate, onNotify = () => {}, forceWelcome = false, forceHidden = false}) {
   const [heard, setHeard] = useState([]);
   useEffect(() => {
     const onNotice = event => {
@@ -60,8 +60,8 @@ export default function FieldShell({gate, quiet = false, save, now, notices: see
     return onCollectAway(action);
   }
   return <>
-    {!quiet && <div className="pb-field-hud">
-      {gate?.('camp') ? null : hidden ? <div className="pb-activity-banner is-hidden"><button type="button" onClick={showBanner}>Show gathering</button><span>The worker is still on {gather.activity.name}. Finished cycles stay ready.</span></div> : <section className="pb-activity-banner" aria-label="Current gathering">
+    {(hub === 'town' || hub === 'quests') && <div className="pb-field-hud">
+      {hub !== 'town' || gate?.('camp') ? null : hidden ? <div className="pb-activity-banner is-hidden"><button type="button" onClick={showBanner}>Show gathering</button><span>The worker is still on {gather.activity.name}. Finished cycles stay ready.</span></div> : <section className="pb-activity-banner" aria-label="Current gathering">
         <div className="pb-activity-copy">
           <span className="pb-activity-kicker">Gathering now</span>
           <strong>{gather.activity.name}</strong>
@@ -73,7 +73,7 @@ export default function FieldShell({gate, quiet = false, save, now, notices: see
           <button type="button" onClick={hideBanner} title="Hides this bar for the visit. The worker stays on this plot, and finished cycles stay ready to collect.">Stop</button>
         </div>
       </section>}
-      {!gate?.('journal') && <section className="pb-goal-strip" aria-label="Tracked Journey goal">
+      {hub === 'quests' && !gate?.('journal') && <section className="pb-goal-strip" aria-label="Tracked Journey goal">
         {pinned ? <>
           <Pin size={15}/>
           <div><span>Pinned goal</span><strong>{focus.name}</strong></div>

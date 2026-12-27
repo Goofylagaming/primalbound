@@ -223,7 +223,7 @@ export default function ControllerAccess() {
     return () => { alive = false; cancelAnimationFrame(frame); window.removeEventListener('gamepadconnected', markConnected); };
   }, [settings.navigation]);
   return <>
-    <div className="controller-access">
+    <div className={'controller-access' + (gamepadConnected ? ' is-connected' : '')}>
       {settings.hint && <p className="controller-hint" id="controller-hint">{controllerHint(settings, gamepadConnected)}</p>}
       <button type="button" aria-label="Controller settings" aria-describedby={settings.hint ? 'controller-hint' : undefined} onClick={() => setOpen(true)}>Controller settings</button>
     </div>

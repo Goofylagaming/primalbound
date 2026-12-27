@@ -2,7 +2,7 @@ import {earnedAccolades} from "./companionChronicle.js";
 import SanctuaryMissionsPanel from "./SanctuaryMissionsPanel.jsx";
 import {missionAwayIds,missionSummary} from "./missionState.js";
 import React,{useEffect,useMemo,useRef,useState} from 'react';
-import {Search,Swords,Heart,Lock,Zap,ArrowUpCircle,ChevronLeft,ChevronRight,SlidersHorizontal} from 'lucide-react';
+import {PawPrint,Search,Swords,Heart,Lock,Zap,ArrowUpCircle,ChevronLeft,ChevronRight,SlidersHorizontal} from 'lucide-react';
 import {money,species} from './game.js';
 import {growthPercent,isPrimeActive,nextGrowthReward,MAX_GROWTH,growthCost,primeGrowthPercent,totalGrowthPercent} from './growth.js';
 import {speciesIdOf} from './breeding.js';
@@ -29,10 +29,17 @@ export default function SanctuaryPage({save,packPower,onHabitatAssign,onTraining
  useEffect(()=>{const id=favouriteFocus.current;if(!id||favouriteBusy)return;if(filter==='Favourites'&&!companionFavourites(save).has(id))listRef.current?.focus({preventScroll:true});favouriteFocus.current=null;},[favouriteBusy,filter,save.hatchery]);
  const selected=view.items.find(row=>row.dino.id===selectedId)||view.items[0],missions=missionSummary(save,now);
  useEffect(()=>{browserRef.current?.scrollTo({top:0});},[view.page,filter,query,sort]);
+ const pack=save.active.map(id=>save.dinos.find(d=>d.id===id)).filter(Boolean);
+ function showCompanion(id){chooseWorkspace('collection');setFilter('All');setQuery('');setSort('Unlock order');setPage(sanctuaryView(save,{focusId:id}).page);setSelectedId(id);requestAnimationFrame(()=>document.getElementById('sanctuary-selected-companion')?.scrollIntoView({block:'start',behavior:'smooth'}));}
  function chooseWorkspace(id){setProfileId(null);setWorkspace(id);}
  function move(next){setPage(next);setSelectedId(null);listRef.current?.scrollIntoView({block:'start'});listRef.current?.focus({preventScroll:true});}
- return <div className="sanctuary-page stone-wild-sanctuary"><div className="page-title"><span>THE SANCTUARY · YOUR COMPANIONS</span><h1>Every creature has a story.</h1><p>Explore your collection, care for each companion and prepare your next pack. Your creatures and saved teams travel with your game save.</p></div>
-  <div className="stats"><div><b>{view.owned}</b><small>CREATURES OWNED · {species.length} SPECIES</small></div><div><b>{save.active.length}/3</b><small>ACTIVE PARTY</small></div><div><b>{money(packPower)}</b><small>PACK POWER</small></div></div>
+ return <div className="sanctuary-page stone-wild-sanctuary">
+  <header className="wp-head"><h1>Your pack</h1><p><span>Pack power <b>{money(packPower)}</b></span><span>Owned <b>{view.owned} / {species.length}</b></span></p></header>
+  <div className="wp-pack" aria-label="Active pack">{[0,1,2].map(slot=>{
+   const dino=pack[slot],entry=dino&&species.find(s=>s.id===speciesIdOf(dino));
+   if(!dino)return <button type="button" key={slot} className="wp-card is-empty" onClick={()=>chooseWorkspace('pack')}><PawPrint size={30}/><strong>Empty place</strong><small>Choose a dinosaur</small></button>;
+   return <button type="button" key={slot} className="wp-card" aria-label={'Inspect '+(dino.name||entry?.name)} onClick={()=>showCompanion(dino.id)}><CreaturePortrait id={speciesIdOf(dino)} name={entry?.species||''} prime={isPrimeActive(dino)}/><strong>{dino.name||entry?.name}</strong><small>Level {dino.level} · {entry?.role}</small></button>;
+  })}</div>
   <nav className="sw-workspaces" aria-label="Sanctuary workspaces">{[['collection','Collection'],['pack','Pack & presets'],['missions','Sanctuary missions'],['habitats','Habitats']].map(([id,label])=><button type="button" key={id} aria-pressed={workspace===id} aria-controls={'sanctuary-'+id} onClick={()=>chooseWorkspace(id)}>{label}{id==='missions'&&missions.ready.length>0?<small>{missions.ready.length} returned</small>:null}</button>)}</nav>
   {profileId&&<CompanionProfile onTrainingProject={onTrainingProject} onProjectPractice={onProjectPractice} battleActive={battleActive} key={profileId} id={profileId} save={save} onAction={onCompanionAction} onClose={()=>setProfileId(null)} onFamily={onFamily} onFavorite={onFavorite} onTalents={onTalents}/> }
   {workspace==="habitats"&&<div id="sanctuary-habitats"><React.Suspense fallback={<p role="status">Loading habitats…</p>}><SanctuaryHabitats save={save} blocked={battleActive} onAssign={onHabitatAssign} onFamily={onFamily}/></React.Suspense></div>}

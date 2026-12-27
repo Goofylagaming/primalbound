@@ -8,18 +8,14 @@ import Portrait from './CreaturePortrait.jsx';
 import TrailMapScene from './TrailMapScene.jsx';
 import {MAP_HEIGHT, MAP_WIDTH, trailMapView} from './trailMap.js';
 import {nextRepair} from './outpostStory.js';
+import townArt from './assets/world/hub_town_home.webp';
+import sanctuaryArt from './assets/world/hub_pack.webp';
 import './trailMap.css';
 
 const at = (x, y) => ({left: `${x / MAP_WIDTH * 100}%`, top: `${y / MAP_HEIGHT * 100}%`});
 
-function OutpostArt() {
-  return <svg viewBox="0 0 64 44" aria-hidden="true"><ellipse cx="32" cy="40" rx="29" ry="4" fill="#0005"/><path d="M8 39 24 13 40 39Z" fill="#cdb27d"/><path d="M24 13 40 39H30Z" fill="#9c7d4d"/><path d="M19 39 24 25 28 39Z" fill="#3a2a1c"/><path d="M36 39V23H57V39Z" fill="#6d4c30"/><path d="M33 24 46 12 60 24Z" fill="#a4573a"/><path d="M43 39V29H50V39Z" fill="#f0c56a"/><path d="M24 13V3" stroke="#e8dcb8" strokeWidth="1.6"/><path d="M24 3 34 6 24 9Z" fill="#d9774a"/></svg>;
-}
-function SanctuaryArt() {
-  return <svg viewBox="0 0 64 44" aria-hidden="true"><ellipse cx="32" cy="38" rx="30" ry="6" fill="#0004"/><ellipse cx="32" cy="34" rx="28" ry="8" fill="#8fa75c"/><path d="M4 34V24M12 39V28M22 41V31M42 41V31M52 39V28M60 34V24M4 28 12 32 22 35H42L52 32 60 28" stroke="#d8bf8b" strokeWidth="2.4" fill="none"/><path d="M15 31C17 24 26 21 34 23 40 23 41 14 43 9 45 5 51 6 52 9L46 11C46 19 45 27 38 30L37 34H34L33 31H25L24 34H21L20 30Z" fill="#e6dcb4"/></svg>;
-}
-function Place({place, x, y, ready, Art, onOpen}) {
-  const body = <><Art/><span className="tm-plate"><strong>{place.name}</strong>{place.note && <small><Lock size={11}/>{place.note}</small>}</span></>;
+function Place({place, x, y, ready, art, onOpen}) {
+  const body = <><img src={art} alt=""/><span className="tm-plate"><strong>{place.name}</strong>{place.note && <small><Lock size={11}/>{place.note}</small>}</span></>;
   if (!place.open) return <div className={'tm-place is-locked tm-' + place.id} style={at(x, y)}>{body}</div>;
   return <button type="button" className={'tm-place tm-' + place.id} style={at(x, y)} onClick={onOpen}
     aria-label={place.name + (ready ? `, ${ready} ready` : '')}>{body}{ready > 0 && <b className="tm-ready" aria-hidden="true">{ready > 9 ? '9+' : ready}</b>}</button>;
@@ -49,9 +45,9 @@ export default function TrailMapPage({gate, save, now, party, packPower, prepari
             </g>)}
           </svg>
           <div className={'tm-here' + (below ? ' is-below' : '')} style={at(here.x, here.y)} aria-hidden="true"><i/><span>{leader ? <Portrait id={leader.speciesId || leader.id} name={leaderSpecies?.species || 'Dinosaur'}/> : <PawPrint size={20}/>}</span></div>
-          <Place place={view.outpost} x={66} y={292} ready={readiness.rewards} Art={OutpostArt} onOpen={() => onNavigate('outpost')}/>
-          <Place place={view.sanctuary} x={208} y={186} ready={missionSummary(save, now).ready.length} Art={SanctuaryArt} onOpen={() => onNavigate('roster')}/>
-          {next && <div className={'tm-next' + (next.open ? '' : ' is-locked')} style={at(272, 34)}><small>Next region</small><strong>{next.name}</strong><span><Lock size={11}/>{next.note}</span></div>}
+          <Place place={view.outpost} x={66} y={292} ready={readiness.rewards} art={townArt} onOpen={() => onNavigate('outpost')}/>
+          <Place place={view.sanctuary} x={176} y={188} ready={missionSummary(save, now).ready.length} art={sanctuaryArt} onOpen={() => onNavigate('roster')}/>
+          {next && <div className={'tm-next' + (next.open ? '' : ' is-locked')} style={at(272, 40)}><small>Next region</small><strong>{next.name}</strong><span><Lock size={11}/>{next.note}</span></div>}
         </div>
       </div>
       <section className="tm-fight" aria-label="Next fight">

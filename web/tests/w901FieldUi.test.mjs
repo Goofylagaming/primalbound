@@ -8,7 +8,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {build} from 'esbuild';
 import {newSave} from '../src/game.js';
 import {SAVE_FORMAT_VERSION} from '../src/saveVersion.js';
-import {PHONE_BAR, PRIMARY_NAV} from '../src/outpostNavigation.js';
+import {HUBS, hubFor} from '../src/outpostNavigation.js';
 import {gainLines} from '../src/gainLines.js';
 import {HOMESTEAD_PAINTINGS, heroPainting} from '../src/homesteadArt.js';
 import {railReady} from '../src/railReady.js';
@@ -22,7 +22,7 @@ async function loadComponent(path) {
     entryPoints: [fileURLToPath(new URL(path, import.meta.url))],
     bundle: true, platform: 'node', format: 'cjs', write: false, jsx: 'automatic',
     external: ['react', 'react/jsx-runtime'],
-    loader: {'.css': 'empty'},
+    loader: {'.css': 'empty', '.webp': 'dataurl'},
   });
   const module = {exports: {}};
   new Function('require', 'module', 'exports', built.outputFiles[0].text)(require, module, module.exports);
@@ -54,11 +54,10 @@ test('welcome back opens after five minutes away and stays closed before that', 
   assert.equal(shouldWelcomeBack(2_000, 1_000), false);
 });
 
-test('the rail keeps Homestead and the phone bar is five slots', () => {
-  assert.deepEqual(PHONE_BAR, ['overview', 'world', 'camp', 'roster', 'journal']);
-  assert.equal(PRIMARY_NAV.find(item => item[0] === 'camp')[2], 'Homestead');
-  assert.equal(PHONE_BAR.length, 5);
-  assert.equal(PRIMARY_NAV.some(item => item[0] === 'genetics'), true);
+test('the bar is five hubs, with Homestead under Town & Home', () => {
+  assert.equal(HUBS.length, 5);
+  assert.equal(hubFor('camp').label, 'Town & Home');
+  assert.equal(hubFor('genetics').label, 'Pack');
   const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
   const shell = readFileSync(new URL('../src/OutpostUI.jsx', import.meta.url), 'utf8');
   assert.match(app, /import\("\.\/fieldShell\.jsx"\)/);
@@ -85,28 +84,34 @@ test('the gathering banner, pinned goal and gain stack render from existing data
   const FieldShell = await loadComponent('../src/fieldShell.jsx');
   const pinned = pinJourney(newSave(now), 'first-trail');
   assert.equal(pinned.ok, true);
-  const html = renderToStaticMarkup(React.createElement(FieldShell, {
-    save: pinned.save, now, notices: [{id: 1, text: '+10 Bones'}, {id: 2, text: '+2 Stone'}],
+  const show = hub => renderToStaticMarkup(React.createElement(FieldShell, {
+    hub, save: pinned.save, now, notices: [{id: 1, text: '+10 Bones'}, {id: 2, text: '+2 Stone'}],
     onCollect() {}, onCollectAway() {}, onNavigate() {}, onNotify() {},
   }));
+  const html = show('town'), quests = show('quests'), pack = show('pack');
+  assert.doesNotMatch(html, /Pinned goal/);
+  assert.doesNotMatch(quests, /Current gathering/);
+  assert.doesNotMatch(pack, /Current gathering|Pinned goal/);
+  assert.match(pack, /\+10 Bones/);
   assert.match(html, /Current gathering/);
   assert.match(html, /Fossil Quarry/);
   assert.match(html, /role="progressbar"/);
   assert.match(html, />Collect</);
   assert.match(html, />Stop</);
-  assert.match(html, /Pinned goal/);
-  assert.match(html, /First Trail/);
+  assert.match(quests, /Pinned goal/);
+  assert.match(quests, /First Trail/);
   assert.match(html, /\+10 Bones/);
   assert.match(html, /\+2 Stone/);
   assert.doesNotMatch(html, /Welcome back/);
-  const away = renderToStaticMarkup(React.createElement(FieldShell, {
-    save: newSave(now), now, forceWelcome: true, forceHidden: true,
+  const awayIn = hub => renderToStaticMarkup(React.createElement(FieldShell, {
+    hub, save: newSave(now), now, forceWelcome: true, forceHidden: true,
     onCollect() {}, onCollectAway() {}, onNavigate() {}, onNotify() {},
   }));
+  const away = awayIn('town');
   assert.match(away, /Welcome back/);
   assert.match(away, /Collect gains/);
   assert.match(away, /Show gathering/);
-  assert.match(away, /No goal is pinned/);
+  assert.match(awayIn('quests'), /No goal is pinned/);
   assert.doesNotMatch(away, /aria-label="Current gathering"/);
 });
 

@@ -3,7 +3,7 @@ import {MAP_HEIGHT, MAP_WIDTH, REGION_COLOURS, TRAIL_PATH, TRAIL_POINTS} from '.
 
 /* The drawing runs past the 360 × 400 frame on both sides so wide screens fill without a second map. */
 const EDGE = 620;
-const CLEARINGS = [[66, 292, 62, 46], [208, 188, 66, 42], [262, 46, 104, 44], [352, 168, 74, 56], [66, 60, 150, 62]];
+const CLEARINGS = [[66, 292, 62, 46], [184, 188, 84, 42], [262, 46, 104, 44], [352, 168, 74, 56], [66, 60, 150, 62]];
 
 function plantTrees() {
   let seed = 91;

@@ -18,8 +18,8 @@ export function StoryScene({scene, remaining = 0, onDone, onSkip, onAction}) {
   useEffect(() => { const node = dialog.current; if (node && !node.open) node.showModal(); }, []);
   const opens = sceneOpens(scene);
   return <dialog ref={dialog} className="os-scene" aria-labelledby="os-title" onCancel={event => { event.preventDefault(); onSkip(); }}>
-    <div className="os-picture" style={{backgroundImage: `linear-gradient(transparent 45%, #17221a), url("${art.biome[scene.biome]}")`}}>
-      {scene.cast.map(id => <Portrait key={id} id={id} name={species.find(entry => entry.id === id)?.species || 'Dinosaur'}/>)}
+    <div className="os-picture" style={{backgroundImage: `linear-gradient(transparent 45%, #22170f), url("${art.biome[scene.biome]}")`}}>
+      {scene.cast.map(id => <Portrait cutout key={id} id={id} name={species.find(entry => entry.id === id)?.species || 'Dinosaur'}/>)}
     </div>
     <div className="os-copy">
       <small>Chapter {scene.chapter}: {CHAPTERS[scene.chapter - 1]}</small>

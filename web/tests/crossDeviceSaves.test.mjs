@@ -179,7 +179,7 @@ test('keep both still shows the archived copies for review and download while di
  const {renderToStaticMarkup}=await import('react-dom/server');
  const storage=memoryStorage({[PLAYED_AT_KEY]:'2026-11-26T01:00:00.000Z'});
  globalThis.localStorage=storage;
- const built=await build({entryPoints:[fileURLToPath(new URL('../src/AccountPanel.jsx',import.meta.url))],bundle:true,platform:'node',format:'cjs',write:false,jsx:'automatic',external:['react','react/jsx-runtime'],loader:{'.css':'empty'}});
+ const built=await build({entryPoints:[fileURLToPath(new URL('../src/AccountPanel.jsx',import.meta.url))],bundle:true,platform:'node',format:'cjs',write:false,jsx:'automatic',external:['react','react/jsx-runtime'],loader: {'.css': 'empty', '.webp': 'dataurl'}});
  const module={exports:{}};
  new Function('require','module','exports',built.outputFiles[0].text)(createRequire(import.meta.url),module,module.exports);
  const save=newSave(1793133000000);

@@ -54,7 +54,7 @@ test('the account panel loads player counts on demand',async()=>{
  assert.doesNotMatch(panel,/Player counts/);
  assert.doesNotMatch(app,/PlayerCounts/);
  assert.doesNotMatch(main,/PlayerCounts/);
- const built=await build({entryPoints:[fileURLToPath(new URL('../src/PlayerCountsEntry.jsx',import.meta.url))],bundle:true,platform:'node',format:'cjs',write:false,jsx:'automatic',external:['react','react/jsx-runtime'],loader:{'.css':'empty'}});
+ const built=await build({entryPoints:[fileURLToPath(new URL('../src/PlayerCountsEntry.jsx',import.meta.url))],bundle:true,platform:'node',format:'cjs',write:false,jsx:'automatic',external:['react','react/jsx-runtime'],loader: {'.css': 'empty', '.webp': 'dataurl'}});
  const module={exports:{}};
  new Function('require','module','exports',built.outputFiles[0].text)(createRequire(import.meta.url),module,module.exports);
  const html=renderToStaticMarkup(React.createElement(module.exports.PlayerCountsPanel,{report,onClose(){},onRefresh(){}}));

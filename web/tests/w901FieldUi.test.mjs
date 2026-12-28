@@ -31,13 +31,13 @@ async function loadComponent(path) {
 
 const now = Date.UTC(2026, 11, 5, 1, 0, 0);
 
-test('the field batch keeps save format 37 and does not add a save field', () => {
+test('the field batch keeps the save format and does not add a save field', () => {
   const save = newSave(now);
   const before = JSON.stringify(save);
   railReady(save, now + OFFLINE_CAP_MS);
   gainLines({bones: 10, herbs: 0, stones: 2});
-  assert.equal(SAVE_FORMAT_VERSION, 37);
-  assert.equal(save.version, 37);
+  assert.equal(SAVE_FORMAT_VERSION, 38);
+  assert.equal(save.version, 38);
   assert.equal(JSON.stringify(save), before);
 });
 

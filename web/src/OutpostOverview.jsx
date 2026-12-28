@@ -23,13 +23,14 @@ function CreatureImage({dino}) {
  const [failed,setFailed]=useState(false);
  return <div className="op-creature-image">{creatureArtworkSources(id,art)&&!failed?<SpeciesArtwork portrait id={id} name={s?.species||'Dinosaur'} onError={()=>setFailed(true)}/>:<PawPrint size={38} aria-label={s?.species||'Dinosaur'}/>}</div>;
 }
+const OutpostBadge=lazy(()=>import('./OutpostBadge.jsx'));
 const CraftingGoalSummary=lazy(loadWorkshopGoalSummary);
 const JourneySummary=lazy(()=>import("./OutpostSummaries.jsx").then(module=>({default:module.JourneySummary})));
 const WeeklySummary=lazy(()=>import("./OutpostSummaries.jsx").then(module=>({default:module.WeeklySummary})));
 function PanelTitle({Icon,title,action,onAction}) {
  return <div className="op-panel-title"><h2><Icon size={18}/>{title}</h2>{action&&<button className="op-text-button" onClick={onAction}>{action}<ArrowUpRight size={14}/></button>}</div>;
 }
-export default function OutpostOverview({save,now,cloud,party,packPower,onNavigate,onContinue,onCollect,onRecover,onClaimMission,onClaimLogin}) {
+export default function OutpostOverview({commit,save,now,cloud,party,packPower,onNavigate,onContinue,onCollect,onRecover,onClaimMission,onClaimLogin}) {
  const [workspace,setWorkspace]=useState('expedition');
  const v=outpostView(save,now),sync=cloudStatus(cloud),login=loginRewardView(save,now),readiness=outpostReadiness(save,now,v);
  const workshop=workshopSummary(save,now);
@@ -38,7 +39,8 @@ export default function OutpostOverview({save,now,cloud,party,packPower,onNaviga
  const cloudLabel=cloud.connected?sync.badge:cloud.user?'Choose your save':cloud.availability==='checking'?'Checking account…':'Guest · this device';
  return <div className="op-overview">
   <div className="op-page-heading"><div><span className="op-kicker">YOUR TOWN</span><h1>{TOWNS[v.position.biome].town}</h1><p>Gather supplies. Grow your pack. Venture further.</p></div><span className="op-day-tag"><MapPin size={15}/>{v.biome.name}</span></div>
-  <Townsperson key={v.position.biome} stage={save.stage} region={v.position.biome}/>
+  <Suspense fallback={null}><OutpostBadge save={save}/></Suspense>
+  <Townsperson key={v.position.biome} save={save} region={v.position.biome} commit={commit}/>
   <nav className="op-overview-workspaces" aria-label="Town pages">{[['expedition','Expedition & pack'],['supplies','Supplies & recovery'],['rewards','Rewards & records'],['services','Town services']].map(([id,label])=>{const ready=readiness[id]||0;return <button type="button" key={id} aria-pressed={workspace===id} onClick={()=>setWorkspace(id)}>{label}{ready>0&&<small> · {ready} ready</small>}</button>;})}</nav>
   <div className={'op-dashboard-grid overview-'+workspace}>
    <div className="op-dashboard-main" hidden={workspace!=='expedition'&&workspace!=='rewards'}>

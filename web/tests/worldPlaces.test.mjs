@@ -92,7 +92,7 @@ test('the town, sea chart and boat scene draw at every point in the campaign', a
   const [Townsperson, SeaChart, BoatScene] = [await load('../src/Townsperson.jsx'), await load('../src/SeaChart.jsx'), await load('../src/WorldStory.jsx', 'BoatScene')];
   for (const stage of [1, 51, 1000, 1001, 10001]) {
     const {biome} = campaignPosition(stage);
-    const html = renderToStaticMarkup(React.createElement(Townsperson, {stage, region: biome}));
+    const html = renderToStaticMarkup(React.createElement(Townsperson, {save: {stage}, region: biome, commit() {}}));
     assert.ok(html.includes(TOWNS[biome].person));
     assert.equal((html.match(/<option/g) || []).length, stage === 1 ? 0 : townsReached(stage).length);
     const chart = renderToStaticMarkup(React.createElement(SeaChart, {stage, onClose() {}, onExplore() {}}));

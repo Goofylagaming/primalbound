@@ -17,7 +17,7 @@ function saveFrom(entry){
 }
 
 test('catalogue maps every journey goal and chronicle accolade once',()=>{
- assert.equal(SAVE_FORMAT_VERSION,37);
+ assert.equal(SAVE_FORMAT_VERSION,38);
  assert.equal(ACHIEVEMENTS.length,JOURNEY_GOALS.length+ACCOLADES.length);
  assert.equal(new Set(ACHIEVEMENTS.map(entry=>entry.id)).size,ACHIEVEMENTS.length);
  assert.deepEqual(ACHIEVEMENTS.filter(entry=>entry.source!=='chronicle').map(entry=>entry.sourceId),JOURNEY_GOALS.map(goal=>goal.id));
@@ -41,9 +41,9 @@ for(const entry of fixture.cases)test('fixture save: '+entry.name,()=>{
  assert.equal(save.version??36,36);
 });
 
-test('a live starter save unlocks nothing and keeps format 37',()=>{
+test('a live starter save unlocks nothing and keeps format 38',()=>{
  const save=newSave(1794220800000),before=JSON.stringify(save);
- assert.equal(save.version,37);
+ assert.equal(save.version,38);
  assert.deepEqual(evaluateAchievements(save),[]);
  assert.equal(JSON.stringify(save),before);
  save.stage=11;
@@ -51,7 +51,7 @@ test('a live starter save unlocks nothing and keeps format 37',()=>{
  assert.deepEqual(once,['pb_milestone_first_trail']);
  assert.deepEqual(twice,once);
  assert.equal(save.bones,450);
- assert.equal(save.version,37);
+ assert.equal(save.version,38);
 });
 
 test('empty and non-object saves unlock nothing',()=>{

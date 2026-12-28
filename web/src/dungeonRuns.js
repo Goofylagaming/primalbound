@@ -1,3 +1,4 @@
+import {creditFloor} from './worldCredits.js';
 import {snapshotProgression} from './progressionPerkState.js';
 import {recordCompanionDeed} from "./companionChronicle.js";
 import {encounters as campaignEncounters} from "./game.js";
@@ -89,7 +90,7 @@ export function resolveDungeonFloor(save,id,floorIndex,battle){
  if(!Array.isArray(battle.units)||battle.units.length!==run.crew.length||battle.units.some((u,i)=>u.id!==run.crew[i]||!Number.isFinite(u.hp)||!Number.isFinite(u.max)||u.max<=0))return {ok:false,reason:"Invalid dungeon crew result."};
  const won=battle.victory===true&&battle.enemyHP===0,cleared=run.cleared+(won?1:0),status=won?(cleared===5?"ready":"active"):"failed";
  const health=battle.units.map(u=>({id:u.id,max:u.max,hp:Math.max(0,Math.min(u.max,u.hp+(won&&cleared<5&&u.hp>0?Math.ceil(u.max*DUNGEON_RECOVERY):0)))}));
- return {ok:true,won,save:{...save,dungeons:{...save.dungeons,best:{...save.dungeons.best,[run.dungeonId]:Math.max(cleared,save.dungeons.best?.[run.dungeonId]||0)},active:{...run,health,cleared,status,floorStarted:false}}}};
+ return {ok:true,won,save:{...(won?creditFloor(save,run.dungeonId,cleared):save),dungeons:{...save.dungeons,best:{...save.dungeons.best,[run.dungeonId]:Math.max(cleared,save.dungeons.best?.[run.dungeonId]||0)},active:{...run,health,cleared,status,floorStarted:false}}}};
 }
 
 /** Full reward and frozen gear are collected atomically. Retreat grants Bones only. */

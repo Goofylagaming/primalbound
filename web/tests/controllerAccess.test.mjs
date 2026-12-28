@@ -7,7 +7,7 @@ import {operationReview} from '../src/expeditionOperations.js';
 import {reviewExploration, applyExploration} from '../src/explorationActions.js';
 import {
   CONTROLLER_ACCESS_KEY, DEFAULT_CONTROLLER_SETTINGS, FOCUS_RING, controllerHint, createInputMemory,
-  keyboardIntent, nextFocusTarget, parseControllerSettings, readControllerSettings, readGamepad,
+  keyboardIntent, nextFocusTarget, parseControllerSettings, pickStandardGamepad, readControllerSettings, readGamepad,
   stepEnabledIndex, stepIndex, writeControllerSettings,
 } from '../src/controllerAccess.js';
 
@@ -49,7 +49,7 @@ function guestSave() {
 }
 
 test('controller preferences stay out of the save format', () => {
-  assert.equal(SAVE_FORMAT_VERSION, 37);
+  assert.equal(SAVE_FORMAT_VERSION, 38);
   assert.equal(CONTROLLER_ACCESS_KEY.includes('save'), false);
   assert.deepEqual(parseControllerSettings(null), DEFAULT_CONTROLLER_SETTINGS);
   assert.deepEqual(parseControllerSettings('{"version":1,"navigation":false,"hint":true,"extra":1}'), DEFAULT_CONTROLLER_SETTINGS);
@@ -129,7 +129,7 @@ test('a disposable relic claim still pays once and a free survey still reviews',
   const before = JSON.stringify(save);
   const loaded = restore(structuredClone(save));
   assert.equal(JSON.stringify(save), before);
-  assert.equal(loaded.version, 37);
+  assert.equal(loaded.version, 38);
   assert.equal(loaded.bones, 450);
   assert.deepEqual(loaded.operations.exploration.steps, [3, 0, 0]);
   const review = reviewExploration(loaded, {kind: 'relic', index: 0}, null);
@@ -144,4 +144,20 @@ test('a disposable relic claim still pays once and a free survey still reviews',
   const operation = operationReview(loaded, {typeId: 'survey', modifierId: 'none', supply: 'none', biomeId: biomes[0].id, crew}, {biomes, encounters, now: 1_700_000_000_000});
   assert.equal(operation.ok, true);
   assert.deepEqual(operation.review.costs, {herbs: 0, stones: 0});
+});
+
+test('a standard pad is chosen even when another device is listed first', () => {
+  const wheel = pad({mapping: 'wheel'});
+  const real = pad();
+  assert.equal(pickStandardGamepad([wheel, real]), real);
+  assert.equal(pickStandardGamepad([null, wheel, null, real]), real);
+  assert.equal(pickStandardGamepad([wheel]), null);
+  assert.equal(pickStandardGamepad([{...real, connected: false}]), null);
+  assert.equal(pickStandardGamepad(null), null);
+});
+
+test('a blocked or full browser store cannot break changing a preference', () => {
+  const blocked = {setItem() { throw new Error('QuotaExceededError'); }};
+  assert.deepEqual(writeControllerSettings(blocked, {navigation: false, hint: true}), {version: 1, navigation: false, hint: true});
+  assert.deepEqual(writeControllerSettings(null, {navigation: true, hint: false}), {version: 1, navigation: true, hint: false});
 });

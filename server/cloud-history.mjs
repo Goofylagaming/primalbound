@@ -1,7 +1,9 @@
-/** Recovery history is capped by revision. A device copy shares its revision and must not consume a slot. */
+/** Recovery history is capped by revision. A device copy shares its revision and must not consume a slot.
+ * On top of the cap, the last cloud checkpoint of every save format is kept for good, so the copy taken
+ * just before a format change can always be restored. The SQLite adapter repeats this rule. */
 export const CLOUD_HISTORY_REVISION_CAP=10;
 
-const keptRevisions=`SELECT revision FROM (SELECT DISTINCT revision FROM pb_save_history WHERE user_id=$1 ORDER BY revision DESC LIMIT ${CLOUD_HISTORY_REVISION_CAP}) AS kept_revisions`;
+const keptRevisions=`SELECT revision FROM (SELECT DISTINCT revision FROM pb_save_history WHERE user_id=$1 ORDER BY revision DESC LIMIT ${CLOUD_HISTORY_REVISION_CAP}) AS kept_revisions UNION SELECT MAX(revision) FROM pb_save_history WHERE user_id=$1 AND archive_kind='checkpoint' GROUP BY save_data->>'version'`;
 
 export async function trimCloudHistory(client,userId){
  await client.query(`DELETE FROM pb_save_history WHERE user_id=$1 AND revision NOT IN (${keptRevisions})`,[userId]);

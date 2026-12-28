@@ -22,7 +22,7 @@ function progressedSave() {
 }
 
 test('shipped demo cap is the first Verdant Expanse guardian', () => {
-  assert.equal(SAVE_FORMAT_VERSION, 37);
+  assert.equal(SAVE_FORMAT_VERSION, 38);
   assert.equal(DEMO_GATE_SENTINEL, 'PB-W90-DEMO-ONLY-GATE');
   const resolved = resolveDemoConfig(shipped, null, encounters.length);
   assert.equal(resolved.ok, true);
@@ -98,15 +98,15 @@ test('demo gating blocks the next trail and offline skips without changing the s
   assert.match(api.offlineReason, /cannot skip past the guardian/);
 });
 
-test('a packed format 37 demo save opens with its campaign, gear, operation and habitat', () => {
+test('a packed demo save opens with its campaign, gear, operation and habitat', () => {
   const save = progressedSave();
   const packed = encodeSave(save);
   assert.equal(packed.saveEncoding, 4);
-  assert.equal(packed.version, 37);
+  assert.equal(packed.version, SAVE_FORMAT_VERSION);
   const decoded = decodeSave(structuredClone(packed));
   const loaded = restore(structuredClone(packed));
   assert.equal(decoded.stage, 11);
-  assert.equal(loaded.version, 37);
+  assert.equal(loaded.version, SAVE_FORMAT_VERSION);
   assert.equal(loaded.stage, 11);
   assert.equal(loaded.wins, 10);
   assert.equal(loaded.sanctuaryHabitats.rex, 'Forest');

@@ -1,3 +1,4 @@
+import {applyBeastcraft} from './fieldSkills.js';
 import {growthPercent,growthCost,MAX_GROWTH,GROWTH_BOOSTS,PRIME_GROWTH,PRIME_ESSENCE_COST} from './growth.js';
 export function trainGrowth(save,dinoId){
  const d=save.dinos?.find(x=>x.id===dinoId);
@@ -7,8 +8,8 @@ export function trainGrowth(save,dinoId){
  if(save.bones<cost)return {ok:false,reason:"Requires "+cost.toLocaleString("en-AU")+" Bones."};
  const from=growthPercent(d),to=from+1;
  const unlocked=GROWTH_BOOSTS.filter(x=>x.at>from&&x.at<=to);
- return {ok:true,cost,unlocked,save:{...save,bones:save.bones-cost,
-  dinos:save.dinos.map(x=>x.id===dinoId?{...x,level:to,atk:x.atk+6,hp:x.hp+35}:x)}};
+ return applyBeastcraft(save,{ok:true,cost,unlocked,save:{...save,bones:save.bones-cost,
+  dinos:save.dinos.map(x=>x.id===dinoId?{...x,level:to,atk:x.atk+6,hp:x.hp+35}:x)}},1);
 }
 /**
  * Preview a growth purchase without mutating the save. "All" purchases apply
@@ -43,8 +44,8 @@ export function trainGrowthBulk(save,dinoIds,steps=1){
   for(const reward of GROWTH_BOOSTS)if(reward.at>change.from&&reward.at<=change.to)unlocked.push({dinoId:d.id,...reward});
   return {...d,level:change.to,atk:d.atk+6*change.count,hp:d.hp+35*change.count};
  });
- return {ok:true,cost:quote.cost,levels:quote.levels,changes:quote.changes,unlocked,
-  save:{...save,bones:save.bones-quote.cost,dinos}};
+ return applyBeastcraft(save,{ok:true,cost:quote.cost,levels:quote.levels,changes:quote.changes,unlocked,
+  save:{...save,bones:save.bones-quote.cost,dinos}},quote.levels);
 }
 export function awakenPrime(save,dinoId){
  const d=save.dinos?.find(x=>x.id===dinoId);

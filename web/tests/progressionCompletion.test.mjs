@@ -30,7 +30,7 @@ function apply(s,choice){const p=reviewProgressionAction(s,choice);assert.equal(
 function habitatSave(){const s=funded();s.active=['tri'];s.formation=['tri'];s.dinos.find(d=>d.id==='stego').owned=true;s.sanctuaryHabitats={rex:'Forest',raptor:'Forest',stego:'Forest'};return s;}
 const money=s=>({bones:s.bones,idle:s.idle,essence:s.essence,shards:s.shards});
 
-test('completion keeps the same 15 Legacy point sources and caps',()=>{assert.deepEqual(PROGRESSION_GOAL_IDS,PROGRESSION_GOALS.map(g=>g.id));assert.equal(SAVE_FORMAT_VERSION,37);assert.equal(LEGACY_TRACKS.length,3);assert.equal(MASTERY_NODES.length,9);assert.equal(legacyPoints(funded()),15);});
+test('completion keeps the same 15 Legacy point sources and caps',()=>{assert.deepEqual(PROGRESSION_GOAL_IDS,PROGRESSION_GOALS.map(g=>g.id));assert.equal(SAVE_FORMAT_VERSION,38);assert.equal(LEGACY_TRACKS.length,3);assert.equal(MASTERY_NODES.length,9);assert.equal(legacyPoints(funded()),15);});
 test('new and old saves invent no investments or sequenced genomes',()=>{
  for(const version of [20,30,31,32]){const s=newSave(now);s.version=version;const before=structuredClone(s),loaded=restore(s,now);assert.equal(loaded.version,CURRENT_FORMAT);assert.equal(loaded.progressionPerks,undefined);assert.ok(loaded.dinos.every(d=>d.recessiveGenome===undefined));assert.deepEqual(money(loaded),money(s));assert.deepEqual(s,before);}
 });

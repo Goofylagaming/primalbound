@@ -1,3 +1,4 @@
+import {creditCrafted} from './worldCredits.js';
 export {creditWeekly} from './weeklyContractActions.js';
 import {addSkillActions,normalizeCampSkills} from './campSkills.js';
 import {inventoryCapacity,gearDefinition} from './equipmentCatalog.js';
@@ -36,7 +37,7 @@ export function collectCrafting(save,expectedId,now=Date.now()){
   idle[r.output]=current+quantity;
  }
  const before=normalizeCampSkills(save.campSkills),campSkills=addSkillActions(before,'crafting',r.xp*quantity,quantity),queue=work.queue.filter((_,i)=>i!==index);
- return {ok:true,recipe:r,quantity,xp:campSkills.skills.crafting.xp-before.skills.crafting.xp,completedAt:j.readyAt,save:{...save,idle,inventory,campSkills,workshop:{...work,tonics,queue,job:queue[0]||null}}};
+ return {ok:true,recipe:r,quantity,xp:campSkills.skills.crafting.xp-before.skills.crafting.xp,completedAt:j.readyAt,save:{...creditCrafted(save,r,quantity),idle,inventory,campSkills,workshop:{...work,tonics,queue,job:queue[0]||null}}};
 }
 export function cancelCrafting(save,expectedId,now=Date.now()){
  const work=normalizeWorkshop(save.workshop),index=work.queue.findIndex(j=>j.id===expectedId),j=work.queue[index];

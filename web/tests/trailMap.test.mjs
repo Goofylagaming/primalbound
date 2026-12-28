@@ -97,7 +97,7 @@ test('every region has its own colours for the shared map', () => {
 test('every screen keeps a place in the menu, and five hubs hold all but the account pages', () => {
   const ids = OUTPOST_NAV.flatMap(group => group.items).map(item => item[0]);
   const before = ['world', 'operations', 'rift', 'training', 'camp', 'contracts', 'resources', 'dungeons', 'hunts', 'roster', 'codex', 'growth', 'equipment', 'hatchery', 'talents', 'community', 'profile', 'journal', 'mutations', 'genetics', 'forge', 'legacy'];
-  assert.deepEqual([...ids].sort(), ['overview', 'outpost', 'season', ...before].sort());
+  assert.deepEqual([...ids].sort(), ['overview', 'outpost', 'season', 'quests', ...before].sort());
   assert.deepEqual(HUBS.map(hub => hub.label), ['World', 'Quests', 'Pack', 'Town & Home', 'Challenges']);
   assert.deepEqual(ids.filter(id => !hubFor(id)), ['community', 'profile', 'legacy']);
   const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');

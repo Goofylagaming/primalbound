@@ -40,7 +40,7 @@ const at = stage => ({...newSave(), stage});
 const gateAt = stage => key => storyLock(key, stage);
 
 test('places open at the approved stages and nothing else is locked', () => {
-  const plan = {1: ['roster'], 5: ['outpost', 'journal'], 10: ['camp', 'dungeons'], 18: ['equipment'], 25: ['growth', 'talents', 'training'], 35: ['operations'], 50: ['hatchery'], 75: ['contracts'], 100: ['genetics', 'mutations']};
+  const plan = {1: ['roster'], 5: ['outpost', 'journal'], 10: ['camp', 'dungeons', 'quests'], 18: ['equipment'], 25: ['growth', 'talents', 'training'], 35: ['operations'], 50: ['hatchery'], 75: ['contracts'], 100: ['genetics', 'mutations']};
   const ids = OUTPOST_NAV.flatMap(group => group.items).map(item => item[0]);
   for (const [clear, places] of Object.entries(plan)) for (const id of places) {
     assert.ok(ids.includes(id), id);

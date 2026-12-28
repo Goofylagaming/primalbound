@@ -4,6 +4,7 @@ import {encounters,biomes} from '../../src/game.js';
 import {createBattle,advanceBattle} from '../../src/combatV2.js';
 import {totalGrowthPercent} from '../../src/growth.js';
 import {trainGrowth} from '../../src/growthActions.js';
+import {fieldPerk} from '../../src/fieldSkills.js';
 import {trainPrimeGrowth} from '../../src/primeGrowth.js';
 import {PRIME_TRIALS,beginPrimeTrial,completePrimeTrial,selectPrimeMastery} from '../../src/primeTrials.js';
 import {PRIME_FRONTIER_HUNTS,primeFrontierBoard,beginPrimeFrontier,completePrimeFrontier} from '../../src/primeFrontier.js';
@@ -57,7 +58,7 @@ export function continueEarnedEndgameSession(session,{policy='proof-only',seed=1
   const id='hybrid-apex-chimera',forged=forgeHybrid(save,id);if(!forged.ok)return forged.reason;
   const dnaBefore=save.genetics.dna['apex-chimera'];apply('forge-hybrid',forged,{bones:-forged.cost.bones,shards:-forged.cost.shards});assert.equal(save.genetics.dna['apex-chimera'],dnaBefore-forged.cost.dna);
   acquisition.hybrid={id,cost:forged.cost,naturalGrowthCost:0};
-  while(save.dinos.find(d=>d.id===id).level<100){const grown=trainGrowth(save,id);if(!grown.ok)return grown.reason;apply('hybrid-growth',grown,{bones:-grown.cost});acquisition.hybrid.naturalGrowthCost+=grown.cost;}
+  while(save.dinos.find(d=>d.id===id).level<100){const grown=trainGrowth(save,id);if(!grown.ok)return grown.reason;apply('hybrid-growth',grown,{bones:-grown.cost+Math.floor(grown.cost*fieldPerk(save,'beastcraft')/100)});acquisition.hybrid.naturalGrowthCost+=grown.cost;}
   const replaced=save.formation.at(-1);apply('remove-starter',togglePackMember(save,replaced));apply('deploy-hybrid',togglePackMember(save,id));return null;
  };
  const route=prime=>{

@@ -1,3 +1,5 @@
+import {creditBattles} from './worldTally.js';
+import {applyTracking} from './fieldSkills.js';
 import {trainGrowthBulk} from './growthActions.js';
 import {awardGear,autoEquipBest} from './equipment.js';
 import {recordCompanionDeed} from './companionChronicle.js';
@@ -18,6 +20,10 @@ export function campaignSpotlightBones(encounter,battle,frontier,now){
 }
 /** Apply the finished campaign battle against the current pre-reward frontier. */
 export function awardCampaignVictory(save,e,battle,drops,at,settledAt=at){
+ const won=awardCampaignVictoryBase(save,e,battle,drops,at,settledAt);
+ return won===save?save:creditBattles(applyTracking(save,won,e),e,1,battle.units.length);
+}
+function awardCampaignVictoryBase(save,e,battle,drops,at,settledAt=at){
  if(battle?.ladder||e?.difficultyChallenge||!battle?.ended||!battle.victory||battle.index!==e.global||e.global>save.stage)return save;
  const first=e.global===save.stage,bonus=first?e.firstClear:{bones:0,essence:0,shards:0};
  const spotlightBones=campaignSpotlightBones(e,battle,save.stage,at);

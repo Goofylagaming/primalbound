@@ -2,7 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {safeLocalStorage} from './deviceSaveRecovery.js';
 import {
-  controllerHint, createInputMemory, keyboardIntent, nextFocusTarget, readControllerSettings,
+  controllerHint, createInputMemory, keyboardIntent, nextFocusTarget, pickStandardGamepad, readControllerSettings,
   readGamepad, stepEnabledIndex, writeControllerSettings,
 } from './controllerAccess.js';
 const FOCUSABLE = [
@@ -17,7 +17,9 @@ function available(element) {
     if (node.getAttribute?.('aria-hidden') === 'true') return false;
   }
   const rect = element.getBoundingClientRect();
-  return rect.width > 0 && rect.height > 0;
+  if (!(rect.width > 0 && rect.height > 0)) return false;
+  const style = window.getComputedStyle(element);
+  return style.visibility !== 'hidden' && style.display !== 'none';
 }
 
 function focusRoot() {
@@ -37,10 +39,23 @@ function moveFocus(direction) {
     return {index, left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom};
   });
   const currentIndex = items.indexOf(document.activeElement);
-  const next = currentIndex >= 0 ? nextFocusTarget(rects[currentIndex], rects, direction) : rects[0];
-  if (!next) return false;
-  items[next.index].focus();
-  return true;
+  // A control can pass the checks above and still refuse focus. Try the next candidate instead of stalling.
+  let pool = rects;
+  for (let attempt = 0; attempt < rects.length; attempt += 1) {
+    const next = currentIndex >= 0 ? nextFocusTarget(rects[currentIndex], pool, direction) : pool[0];
+    if (!next) return false;
+    items[next.index].focus();
+    if (document.activeElement === items[next.index]) return true;
+    pool = pool.filter(candidate => candidate.index !== next.index);
+  }
+  return false;
+}
+
+/** Hide the heavy ring after a mouse or touch press; any key or pad input brings it back. */
+function setInputMode(mode) {
+  const root = document.documentElement;
+  if (mode === 'pointer') root.dataset.input = 'pointer';
+  else delete root.dataset.input;
 }
 
 function reviewCancel(root) {
@@ -163,7 +178,9 @@ export default function ControllerAccess() {
   }, [settings.navigation]);
   useEffect(() => {
     if (!settings.navigation) return undefined;
+    const onPointer = () => setInputMode('pointer');
     const onKey = event => {
+      if (!['Shift', 'Control', 'Alt', 'Meta'].includes(event.key)) setInputMode('keys');
       if (event.defaultPrevented) return;
       const intent = keyboardIntent(event);
       if (!intent) return;
@@ -183,7 +200,12 @@ export default function ControllerAccess() {
       if (moveFocus(intent.direction)) { event.preventDefault(); event.stopPropagation(); }
     };
     document.addEventListener('keydown', onKey, true);
-    return () => document.removeEventListener('keydown', onKey, true);
+    document.addEventListener('pointerdown', onPointer, true);
+    return () => {
+      document.removeEventListener('keydown', onKey, true);
+      document.removeEventListener('pointerdown', onPointer, true);
+      setInputMode('keys');
+    };
   }, [settings.navigation]);
   useEffect(() => {
     if (!settings.navigation) return undefined;
@@ -200,7 +222,7 @@ export default function ControllerAccess() {
       const injected = window.__PRIMALBOUND_TEST_GAMEPAD || null;
       let pad = injected;
       if (!pad && hardware && typeof navigator.getGamepads === 'function') {
-        try { pad = [...navigator.getGamepads()].find(Boolean) || null; } catch { pad = null; }
+        try { pad = pickStandardGamepad(navigator.getGamepads()); } catch { pad = null; }
       }
       const nextConnected = Boolean(pad);
       if (nextConnected !== connected) { connected = nextConnected; setGamepadConnected(nextConnected); }
@@ -212,6 +234,7 @@ export default function ControllerAccess() {
         if (memory.current.held) memory.current.heldAt = Number.POSITIVE_INFINITY;
       } else if (settingsRef.current.navigation) {
         const intent = readGamepad(pad, memory.current, now);
+        if (intent.back || intent.confirm || intent.shoulder || intent.move) setInputMode('keys');
         if (intent.back) runBack(false);
         else if (intent.confirm) activateFocused();
         else if (intent.shoulder) switchTabs(intent.shoulder);

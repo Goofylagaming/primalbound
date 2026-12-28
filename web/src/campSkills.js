@@ -1,25 +1,27 @@
 /** Deterministic, single-player camp progression. Preview never changes a save.
  * Only completed gathering cycles / claimed crafting orders grant experience.
  */
-export const SKILL_CAP=50;
+export const SKILL_CAP=99;
 /** Base shared away cap. The same stage steps are in awayCap.js. */
 export const OFFLINE_CAP_MS=12*60*60*1000;
 export const SKILLS=[
- {id:'fossils',name:'Fossil Excavation',resource:'Bones',description:'Unearth the first giants.',icon:'Bone'},
- {id:'forage',name:'Foraging',resource:'Herbs',description:'Find useful wild plants.',icon:'Leaf'},
- {id:'stone',name:'Quarrying',resource:'Stone',description:'Shape rock for the outpost.',icon:'Pickaxe'},
- {id:'crafting',name:'Crafting',resource:'Equipment & supplies',description:'Turn supplies into tools.',icon:'Hammer'}
+ {id:'fossils',name:'Fossil Excavation',resource:'Bones'},
+ {id:'forage',name:'Foraging',resource:'Herbs'},
+ {id:'stone',name:'Quarrying',resource:'Stone'},
+ {id:'crafting',name:'Crafting',resource:'Equipment & supplies'},
+ {id:'tracking',kind:'field',name:'Tracking',resource:'Trail knowledge'},
+ {id:'beastcraft',kind:'field',name:'Beastcraft',resource:'Companion bond'}
 ];
 export const ACTIVITIES=[
- {id:'bonefield',skill:'fossils',name:'Fossil Quarry',level:1,ms:60000,amount:10,xp:10,resource:'bones',description:'Brush the bone beds.'},
- {id:'amber-bed',skill:'fossils',name:'Amber Bonebeds',level:10,ms:60000,amount:15,xp:16,resource:'bones',description:'Follow the amber seams.'},
- {id:'titan-grave',skill:'fossils',name:'Titan Graveyard',level:25,ms:60000,amount:22,xp:24,resource:'bones',description:'Excavate an ancient grave.'},
- {id:'fern-trail',skill:'forage',name:'Forager’s Route',level:1,ms:60000,amount:1,xp:10,resource:'herbs',description:'Collect ferns on the trail.'},
- {id:'moss-garden',skill:'forage',name:'Moonmoss Grove',level:10,ms:60000,amount:2,xp:16,resource:'herbs',description:'Harvest shade-grown moss.'},
- {id:'bloom-basin',skill:'forage',name:'Ancient Bloom Basin',level:25,ms:60000,amount:3,xp:24,resource:'herbs',description:'Gather rare valley blooms.'},
- {id:'stone-ridge',skill:'stone',name:'Ancient Stone',level:1,ms:120000,amount:1,xp:20,resource:'stones',description:'Split the nearby ridge.'},
- {id:'basalt-cut',skill:'stone',name:'Basalt Cut',level:10,ms:120000,amount:2,xp:32,resource:'stones',description:'Work a cooled lava flow.'},
- {id:'deep-quarry',skill:'stone',name:'Deepwild Quarry',level:25,ms:120000,amount:3,xp:48,resource:'stones',description:'Recover deep outcrop stone.'}
+ {id:'bonefield',skill:'fossils',name:'Fossil Quarry',level:1,ms:60000,amount:10,xp:10,resource:'bones'},
+ {id:'amber-bed',skill:'fossils',name:'Amber Bonebeds',level:10,ms:60000,amount:15,xp:16,resource:'bones'},
+ {id:'titan-grave',skill:'fossils',name:'Titan Graveyard',level:25,ms:60000,amount:22,xp:24,resource:'bones'},
+ {id:'fern-trail',skill:'forage',name:'Forager’s Route',level:1,ms:60000,amount:1,xp:10,resource:'herbs'},
+ {id:'moss-garden',skill:'forage',name:'Moonmoss Grove',level:10,ms:60000,amount:2,xp:16,resource:'herbs'},
+ {id:'bloom-basin',skill:'forage',name:'Ancient Bloom Basin',level:25,ms:60000,amount:3,xp:24,resource:'herbs'},
+ {id:'stone-ridge',skill:'stone',name:'Ancient Stone',level:1,ms:120000,amount:1,xp:20,resource:'stones'},
+ {id:'basalt-cut',skill:'stone',name:'Basalt Cut',level:10,ms:120000,amount:2,xp:32,resource:'stones'},
+ {id:'deep-quarry',skill:'stone',name:'Deepwild Quarry',level:25,ms:120000,amount:3,xp:48,resource:'stones'}
 ];
 export const MASTERY=[{actions:50,name:'Practised',gatherPercent:10,craftPercent:5},{actions:250,name:'Skilled',gatherPercent:20,craftPercent:10},{actions:1000,name:'Master',gatherPercent:30,craftPercent:15}];
 const MAX_ACTIONS=10000000;
@@ -36,7 +38,7 @@ export function masteryProgress(raw){
  return {actions,rank,name:rank?MASTERY[rank-1].name:'Novice',next:MASTERY[rank]||null,gatherPercent:rank*10,craftPercent:rank*5};
 }
 export function freshCampSkills(){
- return {version:1,skills:Object.fromEntries(SKILLS.map(s=>[s.id,{xp:0,actions:0,carry:0}])),nodes:{fossils:'bonefield',forage:'fern-trail',stone:'stone-ridge'},partial:{}};
+ return {version:2,skills:Object.fromEntries(SKILLS.map(s=>[s.id,{xp:0,actions:0,carry:0}])),nodes:{fossils:'bonefield',forage:'fern-trail',stone:'stone-ridge'},partial:{}};
 }
 export function normalizeCampSkills(raw){
  const result=freshCampSkills();

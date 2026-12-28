@@ -114,10 +114,10 @@ test('cloud still rejects a catch-up claim whose surplus receipts were removed o
  assert.equal(explorationTransitionProblem(before,structuredClone(before),START+SEASON_DURATION),null);
 });
 
-test('format-36 upgrade archives the earlier challenge save before format 37 is stored',async()=>{
+test('format-36 upgrade archives the earlier challenge save before the new format is stored',async()=>{
  const next=claimed(),old=structuredClone(next);old.version=36;
  const pool=memoryPool(old),result=await persistCloudSave(pool,'season-fixture',4,next);
- assert.equal(result.revision,5);assert.deepEqual(pool.data.history,[old]);assert.equal(pool.data.save.version,37);
+ assert.equal(result.revision,5);assert.deepEqual(pool.data.history,[old]);assert.equal(pool.data.save.version,next.version);
 });
 
 test('explicit archived recovery preserves the displaced W82 record and remains available',async()=>{

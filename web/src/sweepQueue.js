@@ -1,3 +1,4 @@
+import {creditBattles} from './worldTally.js';
 import {biomes} from './game.js';
 import {SWEEP_COUNTS} from './progressionState.js';
 import {repeatStage,creditDaily} from './progressionActions.js';
@@ -26,6 +27,7 @@ export function settleSweepQueue(save,encounter,batches,now){
   current=creditWeekly({...recordMastery(awardGear(batch.save,drops),biomes[encounter.biome].id,count),
    daily:creditDaily(current.daily,{wins:count,sweeps:count},now)},
    {type:'battle',count,biome:encounter.biome,mutant:!!encounter.mutation},now);
+  current=creditBattles(current,encounter,count);
   runs+=count;
   bones+=batch.reward.bones;
   gear+=drops.length;

@@ -1,0 +1,36 @@
+/* World's quests and the townspeople's jobs. */
+.wq-count, .wq-message, .wq-empty { margin: 10px 0; color: #d8c49c; font-size: 15px; line-height: 1.5; }
+.wq-message:empty { margin: 0; }
+.wq-message { color: var(--wl-gold); }
+.wq-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); align-items: start; gap: 14px; }
+.wq-quest { padding: 14px 18px 16px; border: 1px solid var(--wl-brass-dim); border-radius: 6px; background: var(--wl-wood); color: var(--wl-parchment); }
+.wq-quest.is-ready { border-color: #ffd98a; }
+.outpost-shell .wq-quest h3 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; margin: 0; color: var(--wl-gold); font: 600 19px/1.35 Cinzel, Georgia, serif; }
+.wq-quest h3 small { color: #d8c49c; font: 400 13px "Trebuchet MS", Arial, sans-serif; }
+.outpost-shell .wq-quest p { margin: 6px 0 0; color: var(--wl-parchment); font-size: 15px; line-height: 1.5; }
+.outpost-shell .wq-quest .wq-reward { margin-top: 10px; color: #e9c983; font-size: 14px; }
+.outpost-shell .wq-quest .wq-locked { display: flex; align-items: flex-start; gap: 8px; color: #d8c49c; font-size: 14px; }
+.wq-locked svg { flex: none; margin-top: 3px; }
+.wq-steps { margin: 10px 0 0; padding: 0; list-style: none; }
+.wq-steps li { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 3px 0; border-top: 1px solid #ffffff14; font-size: 15px; line-height: 1.4; }
+.wq-steps li.is-done { color: #b7ad95; }
+.wq-mark { display: grid; flex: none; place-items: center; width: 20px; height: 20px; border: 1px solid var(--wl-brass); border-radius: 50%; color: #9fd08c; }
+.wq-step { flex: 1; min-width: 0; }
+.wq-step small { margin-left: 8px; color: #e9c983; font-size: 14px; white-space: nowrap; }
+.outpost-shell .wq-small { display: inline-flex; flex: none; align-items: center; gap: 4px; min-width: 56px; min-height: 44px; justify-content: center; padding: 4px 12px; border: 1px solid #ffe3a0; border-radius: 5px; background: linear-gradient(#f0c66b, #b9812f); color: #24150a; font: 600 14px "Trebuchet MS", Arial, sans-serif; }
+.outpost-shell .wq-small.is-quiet { border-color: var(--wl-brass-dim); background: #37291c; color: #f1e0b8; }
+.wq-small:focus-visible { outline: 2px solid #f2d48a; outline-offset: 2px; }
+.wq-quest > .op-button { min-height: 44px; margin-top: 12px; }
+.wq-more { margin-top: 16px; }
+.wq-more summary { min-height: 44px; padding: 10px 0; color: var(--wl-gold); font: 600 16px Cinzel, Georgia, serif; cursor: pointer; }
+.wq-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.wt-job { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding-top: 12px; border-top: 1px solid var(--wl-brass-dim); }
+.wt-job > div { flex: 1 1 280px; min-width: 0; }
+.outpost-shell .wt-job h3 { margin: 0; color: var(--wl-gold); font: 600 16px/1.35 Cinzel, Georgia, serif; }
+.outpost-shell .wt-job p { font-size: 15px; }
+.outpost-shell .wt-job .wt-ask { color: #e9c983; font-size: 14px; }
+.outpost-shell .wt-job .wt-trust { max-width: none; flex-basis: 100%; margin: 0; color: #d8c49c; font-size: 14px; }
+.wt-job .op-button { min-height: 44px; }
+.wt-keepsakes { margin: 0 0 16px; color: #d8c49c; font-size: 14px; line-height: 1.5; }
+.wt-keepsakes strong { color: var(--wl-gold); }

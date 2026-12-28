@@ -67,11 +67,11 @@ test("the shell refuses updater, Steam, save merge and format changes",()=>{
 });
 
 test("the shell uses the current save format and does not select another",()=>{
- assert.equal(SAVE_FORMAT_VERSION,37);
+ assert.equal(SAVE_FORMAT_VERSION,38);
  assert.equal(EXPECTED_SAVE_FORMAT,SAVE_FORMAT_VERSION);
  assert.equal(desktopShellPlan().saveFormatVersion,SAVE_FORMAT_VERSION);
  const source=fs.readFileSync(path.join(root,"src","saveVersion.js"),"utf8");
- assert.match(source,/export const SAVE_FORMAT_VERSION=37;/);
+ assert.match(source,/export const SAVE_FORMAT_VERSION=38;/);
  assert.equal(fs.readFileSync(path.join(root,"src","main.jsx"),"utf8").includes("desktopShell"),false);
  assert.equal(fs.readFileSync(path.join(root,"vite.config.js"),"utf8").includes("desktopShell"),false);
 });

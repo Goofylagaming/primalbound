@@ -1,3 +1,4 @@
+import {fieldPerk} from '../../src/fieldSkills.js';
 import * as growthActions from '../../src/growthActions.js';
 import {AUDIT_INVENTORY_POLICIES,auditSalvageSelection} from './inventory-policy.mjs';
 import * as game from '../../src/game.js';
@@ -98,8 +99,8 @@ export function runEarnedProgressionSession({target=1000,seed=1,maxBattles=5000,
   }
   while(true){const selected=pack().filter(d=>growth.growthPercent(d)<100).sort((a,b)=>a.level-b.level||crew.indexOf(a.id)-crew.indexOf(b.id))[0];
    if(!selected)break;const result=growthActions.trainGrowth(save,selected.id);if(!result.ok)break;
-   apply('growth',result,{bones:-result.cost},{id:selected.id,from:selected.level,to:selected.level+1});
-   ledger.bones.growth+=result.cost;counts.growth++;
+   const rebate=Math.floor(result.cost*fieldPerk(save,'beastcraft')/100);apply('growth',result,{bones:-result.cost+rebate},{id:selected.id,from:selected.level,to:selected.level+1});
+   ledger.bones.growth+=result.cost-rebate;counts.growth++;
   }
   for(const id of crew){
    for(const branch of [id==='tri'?'fortitude':'ferocity','instinct'])for(let n=0;n<5;n++){
@@ -129,7 +130,7 @@ export function runEarnedProgressionSession({target=1000,seed=1,maxBattles=5000,
   }
   const drops=[...gear.rollEncounterLoot(encounter,1,random,clock),...(first?gear.firstClearGuardianGear(encounter,clock):[])];
   const bonus=first?encounter.firstClear:{bones:0,essence:0,shards:0};
-  const bones=encounter.reward+bonus.bones,essence=encounter.essence+bonus.essence;
+  const bones=encounter.reward+bonus.bones+Math.floor(encounter.reward*fieldPerk(save,'tracking')/100),essence=encounter.essence+bonus.essence;
   const ownedGear=new Set(save.inventory.items.map(item=>item.uid));
   const credited=gear.awardCampaignVictory(save,encounter,battle,drops,clock);
   const received=credited.inventory.items.filter(item=>!ownedGear.has(item.uid));

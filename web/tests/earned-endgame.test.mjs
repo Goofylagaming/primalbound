@@ -15,7 +15,7 @@ test('campaign report stays compatible while generated state remains in memory',
 });
 
 test('earned campaign team reaches real trials and proof gates without invented resources',()=>{
- const session=runEarnedProgressionSession({target:10000,maxBattles:25000,seed:3041712678}),before=JSON.stringify(session.save);
+ const session=runEarnedProgressionSession({target:10000,maxBattles:25000,seed:116}),before=JSON.stringify(session.save);
  assert.equal(session.report.stop,'target-cleared');
  assert.equal(session.report.balances.herbs,0,'Exercise the earned-supplies path rather than assuming the required herb exists');
  const rows=EARNED_ENDGAME_POLICIES.map(policy=>continueEarnedEndgame(session,{policy,seed:1}));

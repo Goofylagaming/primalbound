@@ -1,0 +1,26 @@
+.quest-board { display: grid; gap: 14px; }
+.qb-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.qb-heading h2 { margin: 2px 0 4px; }
+.qb-heading p, .qb-cosmetics p { margin: 0; color: var(--op-muted, #a9b8a4); font-size: 13px; }
+.qb-filter { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.qb-message { min-height: 1.2em; margin: 0; color: #dbb66e; }
+.qb-cosmetics { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px; border: 1px solid #3f4f3c; }
+.qb-cosmetics label { display: grid; gap: 4px; font-size: 12px; }
+.qb-cosmetics select { min-height: 44px; }
+.qb-cosmetics p { flex: 1 1 220px; }
+.qb-list { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 8px; }
+.qb-quest { display: grid; grid-template-columns: 24px 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid #36453a; }
+.qb-quest p { margin: 2px 0 4px; font-size: 13px; color: var(--op-muted, #a9b8a4); }
+.qb-quest.is-ready { border-color: #dbb66e; }
+.qb-quest.is-locked { opacity: .6; }
+.qb-quest.is-claimed { opacity: .75; }
+.qb-state { display: grid; place-items: center; color: #8fc08a; }
+.qb-tag { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #91a699; }
+.qb-reward { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: #dbb66e; }
+.qb-reward span { display: inline-flex; align-items: center; gap: 4px; }
+.qb-meter { height: 6px; margin: 6px 0 2px; background: #1c261f; }
+.qb-meter span { display: block; height: 100%; background: #8fc08a; }
+.qb-chain { border: 1px solid #36453a; margin: 8px 0; padding: 0 12px; }
+.qb-chain summary { display: flex; justify-content: space-between; min-height: 44px; align-items: center; cursor: pointer; }
+.ob-badge { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 8px 12px; border-left: 4px solid var(--ob-color, #dbb66e); background: rgba(255, 255, 255, .04); font-size: 13px; }
+@media (max-width: 760px) { .qb-quest { grid-template-columns: 24px 1fr; } .qb-quest .op-button, .qb-quest .qb-tag { grid-column: 2; justify-self: start; } }

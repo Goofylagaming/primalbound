@@ -83,9 +83,9 @@ test('new orders survive import with original timing, refund exactly and preserv
   assert.deepEqual(cancelled.save.missions,s.missions);assert.deepEqual(cancelled.save.weekly,s.weekly);assert.deepEqual(cancelled.save.inventory,s.inventory);
  }
 });
-test('master-level recipe gives mastery actions without exceeding the XP cap',()=>{
+test('master-level recipe still earns XP and mastery actions below the level 99 cap',()=>{
  const s=rich(),start=startCrafting(s,'crown-kit',10,now),done=collectCrafting(start.save,start.job.id,start.job.readyAt);
- assert.equal(done.ok,true);assert.equal(done.xp,0);assert.equal(done.save.campSkills.skills.crafting.xp,xpForLevel(50));assert.equal(done.save.campSkills.skills.crafting.actions,10);
+ assert.equal(done.ok,true);assert.equal(done.xp,5000);assert.equal(done.save.campSkills.skills.crafting.xp,xpForLevel(50)+5000);assert.equal(done.save.campSkills.skills.crafting.actions,10);
 });
 test('advanced gear remains in the completed order when the armoury fills',()=>{
  const s=rich(),start=startCrafting(s,'sovereign-kit',5,now);

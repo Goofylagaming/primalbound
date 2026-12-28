@@ -1,5 +1,5 @@
 {
-  "title": "World's look and story, 20 towns, a trail map and a sea chart",
+  "title": "World's look, story, quests and town jobs, with a trail map and a sea chart",
   "notes": [
     "Primalbound Web has a new look to match Primalbound World: dark wood, brass frames and painted icons on every screen.",
     "Five hubs replace the long menu: World, Quests, Pack, Town & Home, and Challenges. Each one shows its places as tabs across the top.",
@@ -39,7 +39,16 @@
     "Boss warnings and the enraged badge sit in the open sky, clear of the fight.",
     "Victory and defeat results appear on a card over the region you fought in. Battle details still shows the arena and the log.",
     "Faster loading: older dinosaur portraits and region backgrounds are much smaller downloads, and pictures are kept on your device for longer.",
-    "Existing games keep every place open and can read the story up to the stage they've reached. Combat, rewards and saves work as before."
+    "New Quest Board in the Quests hub, with 66 side quests from Primalbound World for Mosswatch, Cinderrest and Reedhaven. It opens after stage 10.",
+    "Quests pay Bones, skill XP and sometimes items or a title. Every open quest counts by itself, nothing runs out, and Go takes you to the right place.",
+    "The board also has 112 region and landmark quests, with titles and banners to show in your town.",
+    "The 20 townspeople now have 92 jobs between them, one at a time each. Some want goods, some want help, and some have a message to send.",
+    "Win battles in a region to be Known, Trusted and then a Friend in its town. Trust opens more jobs, and some jobs give you a keepsake.",
+    "New Skill Works in the Homestead: a second crew can train Fishing, Woodcraft, Cooking, Firekeeping, Fletching and Smithing.",
+    "New Tracking and Beastcraft skills grow as you win battles and raise your dinosaurs.",
+    "Three dungeons have World's names: Rootbound Catacombs, The Embervault and The Sunken Archive. Your clears and their rewards are unchanged.",
+    "Saves move to a new format. Your device and cloud account each keep a copy of your save from before the update. Older versions can't open the new format.",
+    "Existing games keep every place open and can read the story up to the stage they've reached. Your progress carries over."
   ],
-  "gameplay_manifest_sha256": "193295820ce0a3867b8c03dced3e620f1c9e04f5c77858ac4cd01a52300fee85"
+  "gameplay_manifest_sha256": "7d295300ff0d4254920697fb566e173957ffb95fa1988c2daa466ae2647bc399"
 }

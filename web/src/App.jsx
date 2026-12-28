@@ -35,6 +35,7 @@ const AccountPanel=lazy(()=>import("./AccountPanel.jsx"));
 const EventAdminPage=lazy(()=>import("./EventAdminPage.jsx"));
 const TrainingGroundsPage=lazy(()=>import("./TrainingGroundsPage.jsx"));
 const ExpeditionJournal=lazy(()=>import("./ExpeditionJournal.jsx"));
+const QuestsPage=lazy(()=>import("./QuestsPage.jsx"));
 const FieldContractsPage=lazy(()=>import("./FieldContractsPage.jsx"));
 const CampPage=lazy(()=>import("./CampPage.jsx"));
 const GeneticLab=lazy(()=>import("./GeneticLab.jsx"));
@@ -82,11 +83,15 @@ export default function App(){
  const [deviceSaveRecovery,setDeviceSaveRecovery]=useState(startupSave.recovery);
  const [save,updateSave]=useState(()=>observeJourney(startupSave.save));
  // Record earned milestones in the same state transition as the triggering action.
- const setSave=useCallback(action=>updateSave(previous=>observeJourney(typeof action==="function"?action(previous):action)),[]);
+ // World's quests note their starting counts the same way, once their list has loaded.
+ const observeWorld=useRef(null);
+ const setSave=useCallback(action=>updateSave(previous=>{const next=observeJourney(typeof action==="function"?action(previous):action);return observeWorld.current?observeWorld.current(next):next;}),[]);
+ useEffect(()=>{const timer=setTimeout(()=>import("./worldQuests.js").then(module=>{observeWorld.current=module.observeWorldQuests;setSave(current=>current);}).catch(()=>{}),1200);return()=>clearTimeout(timer);},[setSave]);
  const cloud=useCloudAccount(save,setSave,SAVE_KEY,deviceSaveRecovery);
  const dungeonSaveRef=useRef(save);
  useEffect(()=>{dungeonSaveRef.current=save;},[save]);
- const [tab,setTab]=useState(()=>/^#community-profile=[A-Za-z0-9_-]{24}$/.test(window.location.hash)?"community":"overview");
+ const [away]=useState(()=>Date.now()-startupSave.save.idle?.last>9e5);
+ const [tab,setTab]=useState(()=>/^#community-profile=[A-Za-z0-9_-]{24}$/.test(window.location.hash)?"community":away?"camp":"overview");
  const [trainingStage,setTrainingStage]=useState(Math.min(encounters.length,save.stage));
  const [trainingTrialId,setTrainingTrialId]=useState(null);
  const [trainingDungeonId,setTrainingDungeonId]=useState(null);
@@ -138,7 +143,7 @@ export default function App(){
  const daily=dailyForNow(save.daily,tick);
  const readyDaily=DAILY_MISSIONS.filter(m=>!daily.claimed.includes(m.id)&&(daily[m.key]||0)>=m.target).length;
  const [resourceView,setResourceView]=useState("bones"),[hybridView,setHybridView]=useState(null),[growthView,setGrowthView]=useState(null);
- const [campView,setCampView]=useState("skills");
+ const [campView,setCampView]=useState(away?"offline":"skills");
  const [journalView,setJournalView]=useState("overview"),[journalFilters,setJournalFilters]=useState({}),[journalTarget,setJournalTarget]=useState(null);
  function changeTab(key){const shut=gate?.(key);if(shut){showMessage(shut.message);return;}if(key.startsWith("growth:")){const id=key.slice(7);setGrowthView(save.dinos.some(d=>d.owned&&d.id===id)?id:null);key="growth";}else if(key==="growth")setGrowthView(null);if(key.startsWith("genetics:")){const id=key.slice(9);setHybridView(HYBRID_SPECIES.some(h=>h.id===id)?id:null);key="genetics";}else if(key==="genetics")setHybridView(null);const focus=key.startsWith("roster:")&&key.slice(7);if(focus)key="roster";if(key.startsWith("resources:")){setResourceView(key.slice(10));key="resources";}if(key==="milestones"||key==="story"){setJournalView(key);key="journal";}setJournalTarget(focus?{focus}:key==="season"?{view:key}:null);if(key==="season")key="operations";setCampView(key==="facilities"?"facilities":"skills");setTab(key==="facilities"?"camp":key);setMenuOpen(false);window.scrollTo({top:0,behavior:"instant"});}
  async function openJournalRecord(target){try{const api=await import("./expeditionJournal.js"),destination=api.resolveJournalDestination(dungeonSaveRef.current,target);if(!destination){showMessage("This record changed. Review the current Journal before continuing.");return;}changeTab(destination.tab);setJournalTarget(destination);if(destination.stage)chooseStage(destination.stage);if(destination.tab==="camp"&&destination.view)setCampView(destination.view);}catch(error){showMessage(error.message||"Unable to open this Journal record. Please try again.");}}
@@ -537,7 +542,7 @@ export default function App(){
    {tab==="events"&&<EventAdminPage cloud={cloud} onBack={()=>changeTab("overview")}/>}
    {tab==="profile"&&<ExpeditionProfile save={save} blocked={Boolean(combat)||battlePreparing} onApplyFormation={applyPackShare} onApplyTitle={applySeasonTitle}/> }
    {tab==="overview"&&<TrailMapPage gate={gate} save={save} now={tick} party={party} preparing={battlePreparing} onFight={startBattle} onNavigate={changeTab} onExplore={i=>{changeTier(i);changeTab("world");}}/>}
-   {tab==="outpost"&&<OutpostOverview save={save} now={tick} cloud={cloud} party={party} packPower={packPower} onNavigate={changeTab} onContinue={()=>{chooseStage(Math.min(encounters.length,save.stage));changeTab("world");}} onCollect={claimIdle} onRecover={recoverEnergy} onClaimMission={claimMission} onClaimLogin={claimDailyLogin}/>}
+   {tab==="outpost"&&<OutpostOverview commit={commitCheckedAction} save={save} now={tick} cloud={cloud} party={party} packPower={packPower} onNavigate={changeTab} onContinue={()=>{chooseStage(Math.min(encounters.length,save.stage));changeTab("world");}} onCollect={claimIdle} onRecover={recoverEnergy} onClaimMission={claimMission} onClaimLogin={claimDailyLogin}/>}
    {tab==="resources"&&<ResourceGuidePage save={save} now={tick} selectedId={resourceView} onSelect={setResourceView} onNavigate={changeTab}/>}
    {tab==="operations"&&<React.Suspense fallback={<div role="status" className="toast">Opening expedition operations…</div>}><OperationsPage seasonOnly={!!gate?.("operations")} onDiscovery={apply=>commitCheckedAction(previous=>currentCombatRef.current||battleStartLock.current?{ok:false,reason:"Close the current battle first."}:apply(previous))} now={tick} initialBiomeId={journalTarget?.biomeId} initialTab={journalTarget?.view} initialOperationType={journalTarget?.operationType} initialSpeciesId={journalTarget?.speciesId} initialHuntId={journalTarget?.huntId} initialBranchId={journalTarget?.branchId} onAncientAction={manageAncient} save={save} onDispatch={dispatchFieldOperation} onStartNode={startOperationEncounter} onExtract={extractFieldOperation} onResearch={investResearch} onRegionalResearch={researchRegionalOutlook} onRecover={operations=>setSave(previous=>previous.operations?.active?.nodeStarted?{...previous,operations}:previous)} battleActive={Boolean(combat)||battlePreparing}/></React.Suspense>}
    {typeof window!=="undefined"&&window.location.pathname.startsWith("/primalbound")&&save.stage<=1&&!migrationHidden&&<React.Suspense fallback={null}><MigrationReminder onOpenImport={()=>changeTab("legacy")} onDismiss={()=>{setMigrationHidden(true);localStorage.setItem("primalbound-migration-hint-dismissed","yes");}}/></React.Suspense>}
@@ -550,8 +555,9 @@ export default function App(){
    {tab==="roster"&&<SanctuaryPage onTrainingProject={commitCheckedAction} onProjectPractice={()=>{openTraining(null);setJournalTarget({practicePack:'project'});}} onHabitatAssign={assignSanctuaryHabitat} initialWorkspace={journalTarget?.focus} onTalents={openCompanionTalents} initialProfileId={journalTarget?.profileId} onCompanionAction={updateCompanionRecord} onFamily={openCompanionFamily} onFavorite={favoriteBreeder} save={save} packPower={packPower} onTrain={train} onToggle={toggle} onRecruit={recruit} onPresetAction={managePreset} battleActive={Boolean(combat)} now={tick} onMissionAction={manageMission}/>}
    {tab==="training"&&<TrainingGroundsPage initialPackId={journalTarget?.practicePack} save={save} initialStage={trainingStage} initialTrialId={trainingTrialId} initialDungeonId={trainingDungeonId} onInspect={n=>{chooseStage(n);changeTab("world");}} onNavigate={changeTab}/>}
    {tab==="journal"&&<ExpeditionJournal onProgression={manageProgression} battleActive={!!combat||battlePreparing} onTrophyDisplay={manageTrophyDisplay} save={save} now={tick} onClaim={claimJourneyRewards} onPin={trackJourney} onNavigate={changeTab} view={journalView} onView={setJournalView} filters={journalFilters} onFilters={setJournalFilters} onOpenRecord={openJournalRecord}/>}
+   {tab==="quests"&&<QuestsPage save={save} commit={commitCheckedAction} onGo={place=>{changeTab(place==="works"?"camp":place);if(place==="works")setCampView("works");}}/>}
    {tab==="contracts"&&<FieldContractsPage save={save} now={tick} onClaim={claimContract} onClaimAll={claimContracts} onNavigate={changeTab} onSurvey={n=>{chooseStage(n);changeTab("world");}}/>}
-   {tab==="camp"&&<CampPage save={save} now={tick} view={campView} onView={setCampView} onNavigate={changeTab} onBuild={buildFacility} onSelect={chooseActivity} onCollect={claimIdle} onCollectAway={manageOfflineJourney} onQueue={queueCraft} onGoal={trackCraft} onClaim={claimCraft} onCancel={cancelCraft} onTonic={drinkStoredTonic}/>}
+   {tab==="camp"&&<CampPage save={save} now={tick} view={campView} onView={setCampView} onNavigate={changeTab} onBuild={buildFacility} onSelect={chooseActivity} onCollect={claimIdle} onCollectAway={manageOfflineJourney} onQueue={queueCraft} onGoal={trackCraft} onClaim={claimCraft} onCancel={cancelCraft} onTonic={drinkStoredTonic} onWorks={applyCampOperation}/>}
    {tab==="equipment"&&<EquipmentPage onForgeCommit={commitCheckedAction} onForgeContext={()=>({battleActive:!!currentCombatRef.current||battleStartLock.current})} onDuplicateUpgrade={upgradeSetDuplicate} onBuildAction={manageEquipmentBuild} battleActive={!!combat||battlePreparing} onOpenWorkshop={()=>{changeTab("camp");setCampView("crafting:razor-claws");}} save={save} onEquip={equipToDino} onAutoEquip={autoEquip} onUnequip={removeFromDino} onUpgrade={upgradeItem} onSalvage={salvageItem} onSetLock={lockItem} onNavigate={changeTab} onFindBoss={n=>{chooseStage(n);changeTab("world");}}/>}
     {tab==="mutations"&&<MutationsPage save={save} onMutate={applyTrait}/>}
     {tab==="genetics"&&<GeneticLab key={hybridView||"default"} initialHybridId={hybridView} save={save} onRecover={claimPastDNA} onForge={evolveHybrid} modalBlocked={Boolean(cloud.open||combat)}/>}

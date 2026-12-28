@@ -34,7 +34,7 @@ async function loadComponent(path) {
 const at = stage => ({...newSave(now), stage});
 const page = await loadComponent('../src/TrailMapPage.jsx');
 const render = save => renderToStaticMarkup(React.createElement(page, {
-  save, now, party: save.dinos.filter(dino => dino.owned).slice(0, 3), packPower: 195, preparing: false, onFight() {}, onNavigate() {},
+  save, now, party: save.dinos.filter(dino => dino.owned).slice(0, 3), preparing: false, onFight() {}, onNavigate() {},
 }));
 
 test('the map screen offers three actions at every point in the campaign', () => {

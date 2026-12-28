@@ -6,6 +6,7 @@
     "Everything is still in the full menu, including community, your profile and saves. Open it from the button at the top left.",
     "New story guide: while you follow the story, a card shows your next step and why. A gold mark shows which menu, tab, place or button to press.",
     "When a new place opens, the guide takes you there and says what to do first. If a stage beats your pack, it points you to the Sanctuary to grow stronger.",
+    "The map now rates your pack and the enemy on the same scale, counting growth, gear and team bonuses, so the stronger side usually wins. Battles are unchanged.",
     "63 dinosaurs have World's painted portraits on their cards, including the Outpost, Growth, Armoury, Hatchery and Codex. Battles keep the full-body dinosaurs.",
     "The Pack hub opens on your active pack. Tap a dinosaur to see its details.",
     "Boss fights have World's brass boss health bar.",
@@ -33,5 +34,5 @@
     "Faster loading: older dinosaur portraits and region backgrounds are much smaller downloads, and pictures are kept on your device for longer.",
     "Existing games keep every place open and can read the journal pages for stages already cleared. Combat, rewards and saves work as before."
   ],
-  "gameplay_manifest_sha256": "3a3fdf682210086d6d27d7c1c08dec54be12f31d2c4895e2028415f22fc68b4e"
+  "gameplay_manifest_sha256": "834b3675f37d7005329b546e2712678a3ce646d05e012a9415e05c6badd1bfe9"
 }

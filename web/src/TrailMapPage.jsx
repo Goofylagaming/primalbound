@@ -6,6 +6,7 @@ import {missionSummary} from './missionState.js';
 import {outpostReadiness} from './outpostReadiness.js';
 import Portrait from './CreaturePortrait.jsx';
 import TrailMapScene from './TrailMapScene.jsx';
+import {battleStrength} from './battleStrength.js';
 import {MAP_HEIGHT, MAP_WIDTH, trailMapView} from './trailMap.js';
 import townArt from './assets/world/hub_town_home.webp';
 import sanctuaryArt from './assets/world/hub_pack.webp';
@@ -20,13 +21,14 @@ function Place({place, x, y, ready, art, onOpen}) {
     aria-label={place.name + (ready ? `, ${ready} ready` : '')}>{body}{ready > 0 && <b className="tm-ready" aria-hidden="true">{ready > 9 ? '9+' : ready}</b>}</button>;
 }
 
-export default function TrailMapPage({gate, save, now, party, packPower, preparing, onFight, onNavigate}) {
+export default function TrailMapPage({gate, save, now, party, preparing, onFight, onNavigate}) {
   const view = trailMapView(save, gate), {region, encounter, next} = view;
   const readiness = outpostReadiness(save, now);
   const here = view.stages[Math.min(region.cleared, view.stages.length - 1)];
   // Hang the pack marker under the trail wherever a place label sits just above it.
   const step = here.number - region.first, below = step < 4 || (step > 18 && step < 31) || step > 43;
   const leader = party[0], leaderSpecies = leader && speciesForDino(leader);
+  const strength = battleStrength(party, encounter, save);
   return <div className="tm-page">
     <header className="tm-heading">
       <div><h1>Trail map</h1><h2>{region.biome.name}</h2></div>
@@ -53,7 +55,7 @@ export default function TrailMapPage({gate, save, now, party, packPower, prepari
         <div className="tm-fight-copy">
           <small>{view.complete ? 'Every stage cleared' : `Stage ${money(view.stage)}`}{encounter.boss && !view.complete && <em><Crown size={12}/>{encounter.milestone.label}</em>}</small>
           <strong>{encounter.enemy}</strong>
-          <span>Your pack {money(packPower)} · Enemy {money(encounter.power)}</span>
+          {strength && <span>Your strength {money(strength.pack)} · Enemy {money(strength.enemy)}</span>}
         </div>
         {view.complete
           ? <button type="button" className="tm-fight-button" onClick={() => onNavigate('world')}><Compass size={19}/>Revisit the trail<ArrowRight size={18}/></button>

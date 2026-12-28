@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import {persistCloudSave} from '../cloud-save-store.mjs';
 import {openSqlitePool} from '../sqlite-pg-compat.mjs';
 import {assertRestoredCopy,rehearse,LIVE_DATABASE_ID} from '../../tools/rehearse-save-restore.mjs';
 import * as game from '../../web/src/game.js';
@@ -37,4 +38,17 @@ test('it reports lost progress',async t=>{
  const broken={...current,restore:(save,at)=>({...current.restore(save,at),bones:0})};
  const report=await rehearse(await copy(t),current,{now,current:broken});
  assert.equal(report.passed,false);assert.equal(report.problems['bones changed'],4);
+});
+test('a device copy kept beside the pre-update copy is not mistaken for it',async t=>{
+ const pool=await copy(t);
+ for(const i of [0,2])await pool.query("INSERT INTO pb_save_history(user_id,revision,save_data,archive_kind,device_id,archive_id) VALUES($1,$2,$3::jsonb,$4,$5,$6) ON CONFLICT(user_id,revision,archive_kind,device_id) DO NOTHING",['u'+i,1,JSON.stringify(released(7)),'device','phone','a'.repeat(32)]);
+ const report=await rehearse(pool,current,{now});
+ assert.equal(report.passed,true,JSON.stringify(report));assert.equal(report.deviceCopiesBeside,2);
+});
+test('a copy that was already upgraded goes back first and is then tested again',async t=>{
+ const pool=await copy(t);
+ for(const i of [0,1,2,3]){const row=(await pool.query('SELECT save_data,revision,updated_at FROM pb_saves WHERE user_id=$1',['u'+i])).rows[0];
+  await persistCloudSave(pool,'u'+i,row.revision,current.encodeSave(current.restore(typeof row.save_data==='string'?JSON.parse(row.save_data):row.save_data,now)));}
+ const report=await rehearse(pool,current,{now});
+ assert.equal(report.passed,true,JSON.stringify(report));assert.deepEqual([report.wentBackFirst,report.formats],[4,{37:4}]);
 });

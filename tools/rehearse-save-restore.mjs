@@ -11,10 +11,11 @@ import path from 'node:path';
 import {isDeepStrictEqual} from 'node:util';
 import {pathToFileURL} from 'node:url';
 import {persistCloudSave,restoreArchivedCloudSave} from '../server/cloud-save-store.mjs';
-import {listCloudHistory} from '../server/cloud-history.mjs';
+import {listCloudHistory,selectArchivedSave} from '../server/cloud-history.mjs';
 import {validateCloudSave,MAX_SAVE_BYTES} from '../server/account-core.mjs';
 import * as game from '../web/src/game.js';
 import * as encoding from '../web/src/saveEncoding.js';
+import {SAVE_FORMAT_VERSION} from '../web/src/saveVersion.js';
 
 /** The live player database. The rehearsal writes, so it must never be pointed here. */
 export const LIVE_DATABASE_ID='dpg-dc4h9nmc6qcc73djgdjg';
@@ -32,14 +33,24 @@ export function assertRestoredCopy(url){
 }
 
 export async function rehearse(pool,released,{now=Date.now(),current={...game,...encoding}}={}){
- const report={rows:{},saves:0,formats:{},upgraded:0,wentBack:0,largestBytes:0,limitBytes:MAX_SAVE_BYTES,changedParts:{},problems:{}};
+ const report={rows:{},saves:0,formats:{},upgraded:0,wentBack:0,wentBackFirst:0,deviceCopiesBeside:0,largestBytes:0,limitBytes:MAX_SAVE_BYTES,changedParts:{},problems:{}};
  const problem=kind=>{report.problems[kind]=(report.problems[kind]||0)+1;};
  for(const table of TABLES)report.rows[table]=Number((await pool.query(`SELECT count(*) AS n FROM ${table}`)).rows[0].n);
  const players=(await pool.query('SELECT user_id FROM pb_saves')).rows.map(row=>row.user_id);
  for(const id of players){
   report.saves++;
   try{
-   const row=(await pool.query('SELECT save_data,revision,updated_at FROM pb_saves WHERE user_id=$1',[id])).rows[0];
+   const read=async()=>(await pool.query('SELECT save_data,revision,updated_at FROM pb_saves WHERE user_id=$1',[id])).rows[0];
+   let row=await read();
+   // An earlier run may have left this copy upgraded. Go back to the kept pre-update copy, then test again.
+   if(plain(row.save_data).version===SAVE_FORMAT_VERSION){
+    const older=(await listCloudHistory(pool,id)).rows.find(x=>x.archive_kind==='checkpoint'&&Number(x.version)<SAVE_FORMAT_VERSION);
+    const kept=older&&(await selectArchivedSave(pool,id,older.revision,'checkpoint')).rows[0];
+    if(!kept){problem('no copy from before the update');continue;}
+    if(older.revision!==row.revision-1)problem('the kept copy is not the last one before the update');
+    if(!await restoreArchivedCloudSave(pool,id,row.revision,plain(kept.save_data))){problem('going back was refused');continue;}
+    report.wentBackFirst++;row=await read();
+   }
    const original=plain(row.save_data),format=String(original.version??'none');
    report.formats[format]=(report.formats[format]||0)+1;
    const before=atMoment(now,()=>released.restore(released.decodeSave(structuredClone(original)),now));
@@ -62,8 +73,11 @@ export async function rehearse(pool,released,{now=Date.now(),current={...game,..
    const stored=await persistCloudSave(pool,id,row.revision,packed);
    if(!stored||stored.blocked){problem('upgrade not stored');continue;}
    report.upgraded++;
-   const kept=(await listCloudHistory(pool,id)).rows.find(x=>x.revision===row.revision&&x.archive_kind==='checkpoint');
-   const copy=kept&&(await pool.query('SELECT save_data FROM pb_save_history WHERE user_id=$1 AND revision=$2',[id,row.revision])).rows[0];
+   const list=(await listCloudHistory(pool,id)).rows;
+   // Device copies can share the number, so ask for the checkpoint the way the game does.
+   if(list.some(x=>x.archive_kind==='device'))report.deviceCopiesBeside++;
+   const kept=list.find(x=>x.revision===row.revision&&x.archive_kind==='checkpoint');
+   const copy=kept&&(await selectArchivedSave(pool,id,row.revision,'checkpoint')).rows[0];
    if(!copy||!same(plain(copy.save_data),original)){problem('no exact copy from before the update');continue;}
    const back=await restoreArchivedCloudSave(pool,id,stored.revision,plain(copy.save_data));
    const now2=plain((await pool.query('SELECT save_data,revision,updated_at FROM pb_saves WHERE user_id=$1',[id])).rows[0].save_data);

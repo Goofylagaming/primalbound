@@ -2,21 +2,21 @@
 .stone-wild-sanctuary,.sw-companion-dossier{
  --sw-forest:var(--stone-bg,#1e150d);--sw-panel:var(--stone-panel,#31281f);--sw-deep:var(--stone-deep,#251c15);
  --sw-bone:var(--stone-text,#eee8d8);--sw-parchment:var(--stone-paper,#d8c9a7);--sw-amber:var(--stone-amber,#dbb66e);
- --sw-teal:var(--stone-teal,#68c9bb);--sw-line:var(--stone-line,#615038);--sw-muted:var(--stone-muted,#c5b9a3);
+ --sw-teal:var(--stone-teal,#e6bd66);--sw-line:var(--stone-line,#615038);--sw-muted:var(--stone-muted,#c5b9a3);
  color:var(--sw-bone);font-family:"Trebuchet MS",Arial,sans-serif;
 }
 .stone-wild-sanctuary .page-title h1,
 .stone-wild-sanctuary .sc-list-heading h2,
 .stone-wild-sanctuary .dino-head h3,
 .sw-companion-dossier h2,.sw-companion-dossier h3{
- font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.025em;color:var(--sw-bone);
+ font-family:Cinzel, Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.025em;color:var(--sw-bone);
 }
 .stone-wild-sanctuary .page-title h1{font-size:clamp(30px,3.4vw,44px);line-height:1.16}
 .stone-wild-sanctuary .page-title>span,.stone-wild-sanctuary .op-kicker{color:var(--sw-amber);letter-spacing:.16em}
 .stone-wild-sanctuary .page-title p{font-size:14px;line-height:1.75;color:var(--sw-muted);max-width:680px}
 .stone-wild-sanctuary>.stats{gap:12px;margin:10px 0 24px}
 .stone-wild-sanctuary>.stats>div{background:var(--sw-panel);border:1px solid var(--sw-line);border-radius:2px;padding:18px 20px;box-shadow:0 4px 0 #160f09}
-.stone-wild-sanctuary>.stats b{font:400 30px/1 Georgia,serif;color:var(--sw-parchment)}
+.stone-wild-sanctuary>.stats b{font:400 30px/1 Cinzel, Georgia,serif;color:var(--sw-parchment)}
 .stone-wild-sanctuary>.stats small{color:var(--sw-muted);font-size:10px;line-height:1.5;letter-spacing:.1em}
 .stone-wild-sanctuary .sw-workspaces{gap:8px;padding-bottom:17px;border-bottom:1px solid var(--sw-line)}
 .stone-wild-sanctuary .sw-workspaces>button{background:var(--sw-deep);border-color:var(--sw-line);border-radius:2px;color:var(--sw-parchment);font:13px "Trebuchet MS",Arial,sans-serif}
@@ -46,7 +46,7 @@
 .stone-wild-sanctuary .sw-thumbnail .portrait img{object-fit:contain;animation:none}
 .stone-wild-sanctuary .sw-gallery-status{position:absolute;top:9px;left:9px;max-width:calc(100% - 18px);padding:4px 6px;border:1px solid #836a4688;background:#1e150ddf;color:var(--sw-parchment);font-size:9px;line-height:1.4;letter-spacing:.04em}
 .stone-wild-sanctuary .sw-creature-gallery .sw-gallery-copy{display:block;padding:13px 11px 15px;border-top:1px solid #5f4d34;min-width:0}
-.stone-wild-sanctuary .sw-gallery-copy strong{font:400 20px/1.2 Georgia,serif;color:var(--sw-bone)}
+.stone-wild-sanctuary .sw-gallery-copy strong{font:400 20px/1.2 Cinzel, Georgia,serif;color:var(--sw-bone)}
 .stone-wild-sanctuary .sw-gallery-copy small{font:11px/1.5 "Trebuchet MS",Arial,sans-serif;color:var(--sw-muted);margin:6px 0 0;overflow-wrap:anywhere}
 .stone-wild-sanctuary .sw-gallery-traits{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap;margin-top:12px;color:var(--sw-amber);font-size:10px;line-height:1.5}
 .stone-wild-sanctuary .sw-thumbnail .prime-ribbon{font-size:8px;padding:4px 6px;right:6px;bottom:6px;background:var(--sw-amber);color:var(--sw-forest)}
@@ -97,22 +97,22 @@
 .sw-companion-dossier .cp-dossier-stage>.portrait{position:relative;height:310px;width:100%;background:transparent;border-radius:0}
 .sw-companion-dossier .cp-dossier-stage>.portrait img{object-fit:contain;animation:none}
 .sw-companion-dossier .cp-portrait-caption{position:relative;padding:17px 20px;background:#271c13dc;border-top:1px solid var(--sw-line)}
-.sw-companion-dossier .cp-portrait-caption strong{display:block;font:400 27px/1.2 Georgia,serif;color:var(--sw-bone)}
+.sw-companion-dossier .cp-portrait-caption strong{display:block;font:400 27px/1.2 Cinzel, Georgia,serif;color:var(--sw-bone)}
 .sw-companion-dossier .cp-portrait-caption span{display:block;font-size:12px;line-height:1.6;color:var(--sw-parchment);margin-top:7px}
 .sw-companion-dossier .cp-dossier-care{min-width:0;background:var(--sw-deep);border:1px solid var(--sw-line);padding:20px}
-.sw-companion-dossier .cp-dossier-label{font:400 25px/1.2 Georgia,serif;color:var(--sw-parchment);margin-bottom:13px}
+.sw-companion-dossier .cp-dossier-label{font:400 25px/1.2 Cinzel, Georgia,serif;color:var(--sw-parchment);margin-bottom:13px}
 .sw-companion-dossier .cp-dossier-traits{display:flex;flex-wrap:wrap;gap:6px}
 .sw-companion-dossier .cp-dossier-traits>span{padding:5px 7px;border:1px solid var(--sw-line);font-size:10px;line-height:1.4;color:var(--sw-muted)}
 .sw-companion-dossier .cp-growth-reading{padding:15px 0 17px;border-bottom:1px solid var(--sw-line);margin-bottom:15px}
 .sw-companion-dossier .cp-growth-reading p{margin:0 0 10px;font-size:12px}
-.sw-companion-dossier .cp-growth-reading strong{font:400 30px Georgia,serif;color:var(--sw-amber)}
+.sw-companion-dossier .cp-growth-reading strong{font:400 30px Cinzel, Georgia,serif;color:var(--sw-amber)}
 .sw-companion-dossier .cp-growth-reading progress{display:block;width:100%;height:7px;border:0;border-radius:1px;background:var(--sw-forest);accent-color:var(--sw-amber)}
 .sw-companion-dossier .cp-growth-reading progress::-webkit-progress-bar{background:var(--sw-forest);border-radius:1px}
 .sw-companion-dossier .cp-growth-reading progress::-webkit-progress-value{background:var(--sw-amber);border-radius:1px}
 .sw-companion-dossier .cp-growth-reading progress::-moz-progress-bar{background:var(--sw-amber)}
 .sw-companion-dossier .cp-dossier-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 15px}
 .sw-companion-dossier .cp-dossier-stats p{display:grid;gap:5px;margin:0;padding:13px;border:1px solid #534030;background:#31261c}
-.sw-companion-dossier .cp-dossier-stats strong{font:400 25px/1.1 Georgia,serif;color:var(--sw-bone)}
+.sw-companion-dossier .cp-dossier-stats strong{font:400 25px/1.1 Cinzel, Georgia,serif;color:var(--sw-bone)}
 .sw-companion-dossier .cp-dossier-stats span{color:var(--sw-muted);font-size:11px;letter-spacing:.04em}
 .sw-companion-dossier .cp-individual-id{display:block;color:var(--sw-muted);font-size:10px;line-height:1.6;overflow-wrap:anywhere}
 .sw-companion-dossier .cp-identity form{gap:10px;margin:20px 0 15px}
@@ -126,7 +126,7 @@
 .sw-companion-dossier [aria-label="Sanctuary training project"]>button{margin:5px 8px 5px 0}
 .sw-companion-dossier .cp-note{background:var(--sw-deep);border-color:#927449;font-size:12px;padding:15px}
 .sw-companion-dossier .cp-summary>div{background:var(--sw-deep);border:1px solid var(--sw-line);border-radius:2px}
-.sw-companion-dossier .cp-summary b{font-family:Georgia,serif;color:var(--sw-parchment);font-weight:400}
+.sw-companion-dossier .cp-summary b{font-family:Cinzel, Georgia,serif;color:var(--sw-parchment);font-weight:400}
 .sw-companion-dossier .cp-summary span,.sw-companion-dossier .cp-history time{color:var(--sw-muted)}
 .sw-companion-dossier .cp-accolades article{border-color:var(--sw-line);border-radius:2px;color:var(--sw-muted)}
 .sw-companion-dossier .cp-accolades article.earned{background:#423325;border-color:#aa9566;color:var(--sw-parchment)}

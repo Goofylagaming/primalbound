@@ -4,7 +4,9 @@
     "Primalbound Web has a new look to match Primalbound World: dark wood, brass frames and painted icons on every screen.",
     "Five hubs replace the long menu: World, Quests, Pack, Town & Home, and Challenges. Each one shows its places as tabs across the top.",
     "Everything is still in the full menu, including community, your profile and saves. Open it from the button at the top left.",
-    "63 dinosaurs have World's painted portraits on their cards. Battles keep the full-body dinosaurs.",
+    "New story guide: while you follow the story, a card shows your next step and why. A gold mark shows which menu, tab, place or button to press.",
+    "When a new place opens, the guide takes you there and says what to do first. If a stage beats your pack, it points you to the Sanctuary to grow stronger.",
+    "63 dinosaurs have World's painted portraits on their cards, including the Outpost, Growth, Armoury, Hatchery and Codex. Battles keep the full-body dinosaurs.",
     "The Pack hub opens on your active pack. Tap a dinosaur to see its details.",
     "Boss fights have World's brass boss health bar.",
     "The gathering bar is now in Town & Home and the pinned goal is in Quests. On phones, Controller settings appear when a controller is connected.",
@@ -31,5 +33,5 @@
     "Faster loading: older dinosaur portraits and region backgrounds are much smaller downloads, and pictures are kept on your device for longer.",
     "Existing games keep every place open and can read the journal pages for stages already cleared. Combat, rewards and saves work as before."
   ],
-  "gameplay_manifest_sha256": "8eeac6cbf282c5bec49282e4241523df79a89c6c50e0093256bee3672dead353"
+  "gameplay_manifest_sha256": "3a3fdf682210086d6d27d7c1c08dec54be12f31d2c4895e2028415f22fc68b4e"
 }

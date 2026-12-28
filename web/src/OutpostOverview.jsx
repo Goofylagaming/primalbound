@@ -18,7 +18,7 @@ import {Meter} from './OutpostUI.jsx';
 function CreatureImage({dino}) {
  const id=dino.speciesId||dino.id, s=speciesForDino(dino);
  const [failed,setFailed]=useState(false);
- return <div className="op-creature-image">{creatureArtworkSources(id,art)&&!failed?<SpeciesArtwork id={id} name={s?.species||'Dinosaur'} onError={()=>setFailed(true)}/>:<PawPrint size={38} aria-label={s?.species||'Dinosaur'}/>}</div>;
+ return <div className="op-creature-image">{creatureArtworkSources(id,art)&&!failed?<SpeciesArtwork portrait id={id} name={s?.species||'Dinosaur'} onError={()=>setFailed(true)}/>:<PawPrint size={38} aria-label={s?.species||'Dinosaur'}/>}</div>;
 }
 const CraftingGoalSummary=lazy(loadWorkshopGoalSummary);
 const JourneySummary=lazy(()=>import("./OutpostSummaries.jsx").then(module=>({default:module.JourneySummary})));

@@ -19,7 +19,7 @@
 
 /* World portraits already carry their own painted frame. */
 .outpost-shell .portrait.is-world { padding: 0; overflow: hidden; background: #150d07; }
-.outpost-shell .portrait.is-world > img { width: 100%; height: 100%; padding: 0; object-fit: cover; object-position: 50% 40%; filter: none; }
+.outpost-shell .portrait.is-world > img { width: 100%; height: 100%; margin: 0; padding: 0; object-fit: cover; object-position: 50% 40%; filter: none; }
 
 /* The five hubs. */
 .sw-primary-rail { width: 104px; flex-basis: 104px; padding: 12px 7px; background: linear-gradient(90deg, #22160d, #170e08); border-right: 2px solid var(--wl-brass-dim); }
@@ -52,3 +52,34 @@
 }
 
 .sw-operations.is-season .ow-layout { grid-template-columns: minmax(0, 1fr); }
+
+/* Small portraits on the other pages fill their frame too. */
+.outpost-shell img.is-world-art { width: 100%; height: 100%; max-width: none; margin: 0; padding: 0; object-fit: cover; object-position: 50% 40%; filter: none; transform: none; }
+
+/* One heading style on every page. */
+.outpost-shell .main :is(h1, h2, h3):not(.os-scene *) { font-family: Cinzel, Georgia, serif !important; letter-spacing: normal; }
+.outpost-shell .main h1 { font-weight: 500; }
+.outpost-shell .main :is(.sw-paper-tab, .op-panel-title h2, .gear-auto-head h2, .gear-bag-head h2) { width: auto; max-width: none; margin-left: 0; padding: 0 0 6px; clip-path: none; transform: none; background: none; box-shadow: none; color: var(--wl-gold); font-size: 16px; font-weight: 600; text-align: left; border-bottom: 1px solid var(--wl-brass-dim); }
+.outpost-shell .main .sw-paper-tab { margin: 14px 16px 10px; }
+.outpost-shell .main :is(.fw-button.fw-primary, .tg-button.primary):not(:disabled) { background: linear-gradient(#f0c66b, #b9812f); color: #24150a; border: 1px solid #ffe3a0; border-bottom: 3px solid #6b4517; font-weight: 700; }
+.outpost-shell .tg-mode-switch > button { background: #27190f; color: #dccba8; border-color: #5b4526; }
+.outpost-shell .tg-mode-switch > button[aria-pressed="true"], .outpost-shell .tg-mode-switch > button:is(.selected, .active) { background: linear-gradient(#5a3d20, #35220f); color: var(--wl-gold); border-color: var(--wl-brass); }
+
+/* Wide picture boxes show the whole painting, not a slice of it. */
+.outpost-shell :is(.encounter-art, .codex-art, .dino-art) .portrait.is-world { position: relative; background: radial-gradient(#3a2817, #150d07); }
+.outpost-shell :is(.encounter-art, .codex-art, .dino-art) .portrait.is-world > img { position: absolute; inset: 0; object-fit: contain; object-position: 50% 50%; transform: none; }
+
+/* Pages that were plain text on a bare panel. */
+.outpost-shell .main > .panel { padding: clamp(16px, 2.4vw, 28px); }
+.outpost-shell .main > .panel :is(p, li) { line-height: 1.5; }
+.outpost-shell .main > .panel button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--wl-brass-dim); border-radius: 5px; background: #2c1d12; color: var(--wl-parchment); }
+.outpost-shell .main > .panel button:disabled { color: #b8a684; }
+.outpost-shell .main > .panel > .panel { margin: 14px 0; padding: 14px 16px; }
+.outpost-shell .main > .panel fieldset { margin: 12px 0; padding: 10px 14px; border: 1px solid var(--wl-brass-dim); border-radius: 5px; }
+.outpost-shell .main > .panel fieldset label { margin-right: 16px; }
+.outpost-shell .nursery-thumb { position: relative; }
+.outpost-shell .nursery-thumb > img.is-world-art { position: absolute; inset: 0; object-fit: contain; object-position: 50% 50%; }
+.outpost-shell .nursery-parent > .nursery-thumb { height: 190px; background: radial-gradient(#3a2817, #150d07); }
+.outpost-shell :is(.resource-guide-bones-tip, .forge-banner) { background: linear-gradient(100deg, #4b321a, #2a1a0e); border-color: var(--wl-brass-dim); }
+.outpost-shell .main .pb-tab-strip:not(:has(> :not(button))) { display: grid; grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+.outpost-shell .main .op-panel-title h2 { margin-top: 10px; }

@@ -1,0 +1,31 @@
+/* The story's next step: one short card, and a gold mark on the thing to press. */
+.sg { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 13px; margin: 0 0 14px; padding: 9px 12px 9px 15px; border: 1px solid var(--wl-brass); border-radius: 6px; background: var(--wl-wood); box-shadow: 0 3px 10px #0007; }
+.sg > i { width: 13px; height: 13px; transform: rotate(45deg); border: 2px solid var(--wl-gold); background: #7a5420; }
+.sg p { margin: 0; line-height: 1.35; }
+.sg small { display: block; color: #d8c49c; font-size: 12px; }
+.sg strong { display: block; color: var(--wl-gold); font: 600 16px/1.3 Cinzel, Georgia, serif; }
+.sg p span { color: var(--wl-parchment); font-size: 14px; }
+.outpost-shell .sg button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 8px 16px; border: 1px solid #ffe3a0; border-bottom: 3px solid #6b4517; border-radius: 5px; background: linear-gradient(#f0c66b, #b9812f); color: #24150a; font: 700 14px "Trebuchet MS", Arial, sans-serif; }
+.sg button:hover { filter: brightness(1.08); }
+.sg button:disabled { opacity: .6; }
+
+.outpost-shell .main:has(.sg[data-next="fight"]) .tm-fight-button,
+.main:has(.sg[data-next="outpost"]) .tm-outpost .tm-plate,
+.main:has(.sg[data-next="roster"]) .tm-sanctuary .tm-plate,
+.outpost-shell .wl-tabs button.is-next,
+.sw-primary-rail button.is-next { outline: 2px solid var(--wl-gold); outline-offset: 2px; animation: sg-pulse 1.8s ease-in-out infinite; }
+.sw-primary-rail button.is-next { outline-offset: -3px; }
+.outpost-shell .wl-tabs button.is-next { outline-offset: -2px; }
+.sw-primary-rail button.is-next::before { content: ""; position: absolute; top: 5px; left: 9px; width: 9px; height: 9px; transform: rotate(45deg); background: var(--wl-gold); box-shadow: 0 0 0 2px #2a1a0e; }
+@keyframes sg-pulse { 50% { box-shadow: 0 0 14px 3px #fbd26a8c; } }
+@media (prefers-reduced-motion: reduce) { .outpost-shell .main:has(.sg) *, .outpost-shell .wl-tabs button.is-next, .sw-primary-rail button.is-next { animation: none; } }
+@media (max-width: 760px) {
+  .sg { gap: 4px 10px; margin-bottom: 7px; padding: 6px 9px 6px 12px; }
+  .sg small { display: none; }
+  .sg strong { font-size: 14px; }
+  .sg p span { display: block; font-size: 12.5px; line-height: 1.3; }
+  .outpost-shell .sg button { padding: 6px 12px; }
+}
+@media (max-width: 760px) { .sg ~ .tm-page .tm-heading { margin: 2px 0 5px; } .sg ~ .tm-page .tm-map .tm-frame { width: 82%; } }
+/* Two lines of goal still leave room for the Fight button on a phone. */
+@media (max-width: 760px) { .sg[data-next="fight"] ~ .tm-page .tm-map .tm-frame { width: 78%; } }

@@ -90,7 +90,7 @@ export default function App(){
  const [trainingStage,setTrainingStage]=useState(Math.min(encounters.length,save.stage));
  const [trainingTrialId,setTrainingTrialId]=useState(null);
  const [trainingDungeonId,setTrainingDungeonId]=useState(null);
- const [menuOpen,setMenuOpen]=useState(false),[gate,setGate]=useState(null);
+ const [menuOpen,setMenuOpen]=useState(false),[gate,setGate]=useState(null),[guide,setGuide]=useState(null);
  const closeMenu=useCallback(()=>setMenuOpen(false),[]);
  const [biome,setBiome]=useState(Math.min(biomes.length-1,campaignPosition(save.stage).biome));
  const [group,setGroup]=useState(campaignPosition(save.stage).group);
@@ -521,16 +521,16 @@ export default function App(){
  const page=pageOnShow(tab,journalTarget?.view,gate);
  return <div className="shell outpost-shell">
   <a className="op-skip" href="#outpost-content">Skip to game content</a>
-  <OutpostSidebar page={page} save={save} now={tick} open={navigationOpen} onOpen={()=>setMenuOpen(true)} onClose={closeMenu} onNavigate={changeTab} gate={gate}/>
+  <OutpostSidebar page={page} save={save} now={tick} open={navigationOpen} onOpen={()=>setMenuOpen(true)} onClose={closeMenu} onNavigate={changeTab} gate={gate} guide={guide}/>
   <main className="main" id="outpost-content" tabIndex={-1} inert={navigationOpen}>
   <OutpostHeader page={page} save={save} now={tick} cloud={cloud} open={navigationOpen} onMenu={()=>setMenuOpen(v=>!v)} onNavigate={changeTab} onExport={exportSave}/>
-  <HubTabs page={page} save={save} now={tick} gate={gate} onNavigate={changeTab}/>
+  <HubTabs page={page} save={save} now={tick} gate={gate} guide={guide} onNavigate={changeTab}/>
   <React.Suspense fallback={null}><ControllerAccess/></React.Suspense>
   <React.Suspense fallback={null}><FieldShell gate={gate} hub={hubFor(page)?.id} save={save} now={tick} onCollect={claimIdle} onCollectAway={manageOfflineJourney} onNavigate={changeTab}/></React.Suspense>
   {import.meta.env.VITE_PB_DEMO==="1"&&DemoMode&&<React.Suspense fallback={null}><DemoMode save={save} onBegin={()=>{chooseStage(Math.min(encounters.length,save.stage));changeTab("world");}}/></React.Suspense>}
     {deviceSaveRecovery&&<React.Suspense fallback={<div className="device-save-recovery" role="alert">Protecting saved progress…</div>}><DeviceSaveRecoveryNotice recovery={deviceSaveRecovery} onDownload={exportUnreadableSave} onContinue={()=>setDeviceSaveRecovery(null)}/></React.Suspense>}
 
-   <React.Suspense fallback={null}><OutpostStory save={save} tab={tab} owner={cloud.campaignOwner} quiet={cloud.open||battlePreparing} combat={combat} onGate={setGate} onHold={()=>setCombat(x=>x&&{...x,autoNext:null,blockChain:false})} onFight={startBattle} onNavigate={changeTab}/></React.Suspense>
+   <React.Suspense fallback={null}><OutpostStory save={save} tab={tab} page={page} packPower={packPower} onGuide={setGuide} owner={cloud.campaignOwner} quiet={cloud.open||battlePreparing} combat={combat} onGate={setGate} onHold={()=>setCombat(x=>x&&{...x,autoNext:null,blockChain:false})} onFight={startBattle} onNavigate={changeTab}/></React.Suspense>
    <ActivityBoundary key={page} label={pageTitle(page)} onHome={()=>changeTab("overview")} onExport={exportSave}>
    {tab==="rift"&&<AncientRiftPage save={save} now={tick} blocked={Boolean(combat)||battlePreparing} onAction={manageRift}/>}
    {tab==="community"&&<CommunityPage cloud={cloud}/> }

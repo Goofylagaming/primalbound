@@ -1,9 +1,9 @@
 .tm-page { max-width: 1440px; margin: 0 auto; }
 .tm-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 14px 0 12px; }
 .tm-heading h1 { margin: 0; color: var(--stone-amber); font: 400 11px/1.4 "Trebuchet MS", Arial, sans-serif; letter-spacing: .13em; text-transform: uppercase; }
-.tm-heading h2 { margin: 2px 0 0; color: #f0e5cb; font: 400 clamp(25px, 2.6vw, 36px)/1.15 Georgia, "Times New Roman", serif; }
+.tm-heading h2 { margin: 2px 0 0; color: #f0e5cb; font: 400 clamp(25px, 2.6vw, 36px)/1.15 Cinzel, Georgia, "Times New Roman", serif; }
 .tm-heading p { margin: 0; text-align: right; white-space: nowrap; }
-.tm-heading p strong { display: block; color: #f3e7c8; font: 400 19px/1.2 Georgia, serif; }
+.tm-heading p strong { display: block; color: #f3e7c8; font: 400 19px/1.2 Cinzel, Georgia, serif; }
 .tm-heading p span { color: var(--stone-muted); font-size: 12px; }
 .tm-board { position: relative; }
 .tm-map { position: relative; display: flex; justify-content: center; overflow: hidden; border: 1px solid #81643c; background: #31241a; box-shadow: 0 4px 0 #150f09; }
@@ -36,20 +36,20 @@
 .tm-place { position: absolute; z-index: 2; display: flex; flex-direction: column; align-items: center; min-width: 88px; padding: 0; border: 0; background: none; color: #f6ecd0; transform: translate(-50%, -50%); }
 .tm-plate, .tm-next { border: 1px solid #a48d58; background: #271c13ed; text-align: center; }
 .tm-plate { display: block; margin-top: -2px; padding: 4px 10px 5px; }
-.tm-plate strong { display: block; font: 400 15px/1.2 Georgia, serif; }
+.tm-plate strong { display: block; font: 400 15px/1.2 Cinzel, Georgia, serif; }
 button.tm-place:hover .tm-plate { background: #4b3623; border-color: #f0c56a; }
 .tm-plate small, .tm-next span { display: inline-flex; align-items: center; gap: 4px; color: #e5cf9b; font-size: 12px; line-height: 1.35; }
 .tm-ready { position: absolute; top: 0; right: 8px; min-width: 21px; padding: 2px 5px; border-radius: 11px; background: #e0863f; color: #1d1206; font: 700 12px/17px Arial, sans-serif; }
 .tm-place.is-locked strong { opacity: .7; }
 .tm-next { position: absolute; z-index: 2; width: max-content; max-width: 168px; padding: 5px 9px 6px; transform: translate(-50%, -50%); }
 .tm-next small { display: block; color: #cebd9c; font-size: 11px; line-height: 1.3; }
-.tm-next strong { display: block; color: #f3e7c8; font: 400 15px/1.2 Georgia, serif; }
+.tm-next strong { display: block; color: #f3e7c8; font: 400 15px/1.2 Cinzel, Georgia, serif; }
 .tm-fight { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 8px 12px; margin-top: 10px; padding: 10px 12px 12px; border: 1px solid #81643c; background: #2b2017f2; }
 .tm-foe { width: 58px; height: 58px; overflow: hidden; border: 1px solid #7b6a43; background: #402f20; }
 .tm-fight-copy { min-width: 0; }
 .tm-fight-copy small { display: flex; flex-wrap: wrap; gap: 2px 10px; color: var(--stone-amber); font-size: 12px; }
 .tm-fight-copy em { display: inline-flex; align-items: center; gap: 4px; color: #f0a56a; font-style: normal; }
-.tm-fight-copy strong { display: block; color: #f3e7c8; font: 400 19px/1.2 Georgia, serif; overflow-wrap: anywhere; }
+.tm-fight-copy strong { display: block; color: #f3e7c8; font: 400 19px/1.2 Cinzel, Georgia, serif; overflow-wrap: anywhere; }
 .tm-fight-copy span { color: #d7cbb1; font-size: 12px; }
 .outpost-shell .tm-fight-button { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; border: 1px solid #ffe3a0; border-bottom: 3px solid #6b4517; border-radius: 5px; background: linear-gradient(#f0c66b, #b9812f); color: #24150a; font: 700 17px "Trebuchet MS", Arial, sans-serif; }
 .outpost-shell .tm-fight-button:hover:not(:disabled) { background: linear-gradient(#ffd984, #cb9340); }
@@ -70,10 +70,7 @@ button.tm-place:hover .tm-plate { background: #4b3623; border-color: #f0c56a; }
 @media (min-width: 1100px) {
   .tm-fight { position: absolute; z-index: 4; right: 22px; bottom: 22px; width: 290px; margin: 0; }
 }
-.tm-repair { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 10px; color: #ebe0c8; font-size: 14px; line-height: 1.4; }
-.tm-repair svg { flex: none; margin-top: 2px; color: var(--stone-amber); }
 /* Make room for the repair line so the Fight button still fits a phone screen. */
-@media (max-width: 760px) { .tm-page:has(.tm-repair) .tm-frame { width: 92%; } .tm-repair { margin-bottom: 7px; } }
 
 /* World's wood, brass and pictures on the map. */
 .tm-map { border: 0; border-radius: 6px; background: #22170e; box-shadow: 0 3px 12px #0009; }
@@ -92,9 +89,9 @@ button.tm-place:hover .tm-plate { background: #4d341c; border-color: var(--wl-go
 @media (max-width: 760px) {
   .tm-heading h1 { display: none; }
   .tm-heading { align-items: center; margin: 4px 0 6px; }
-  .tm-heading h2 { font-size: 22px; }
+  .tm-heading h2 { font-size: clamp(16px, 4.9vw, 22px); }
   .tm-heading p strong, .tm-heading p span { display: inline; margin-left: 5px; }
   .tm-frame { width: 96%; }
-  .tm-page:has(.tm-repair) .tm-frame { width: 90%; }
+  .sg ~ .tm-page .tm-frame { width: 90%; }
   .outpost-shell:has(.tm-page) .wl-tabs { margin-bottom: 4px; }
 }

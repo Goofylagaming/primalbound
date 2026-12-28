@@ -23,12 +23,24 @@ export function storySeen(storage, owner = GUEST) {
   const value = Object.hasOwn(read(storage), owner) ? read(storage)[owner] : null;
   return Number.isSafeInteger(value) && value >= 0 ? value : null;
 }
-export function markStory(storage, owner, seen = 0) { return write(storage, {...read(storage), [owner || GUEST]: seen}); }
+export function markStory(storage, owner, seen = 0) {
+  const value = {...read(storage), [owner || GUEST]: seen};
+  if (!seen) delete value[followKey(owner)];
+  return write(storage, value);
+}
+const followKey = owner => 'guide:' + (owner || GUEST);
+/** The last scene whose place this campaign has visited. Only the next-step card uses it. */
+export function storyFollowed(storage, owner) {
+  const value = read(storage)[followKey(owner)];
+  return Number.isSafeInteger(value) && value >= 0 ? value : 0;
+}
+export function markFollowed(storage, owner, count) { return write(storage, {...read(storage), [followKey(owner)]: count}); }
 /** Call whenever another campaign takes this slot, so progress from elsewhere is never locked. */
 export function forgetStory(storage, owner) {
   const value = read(storage);
   if (!Object.hasOwn(value, owner || GUEST)) return;
   delete value[owner || GUEST];
+  delete value[followKey(owner)];
   // If the mark cannot be rewritten, remove it: open is always the safe answer.
   if (!write(storage, value)) try { storage.removeItem(STORY_KEY); } catch { /* Nothing more can be done. */ }
 }
@@ -36,7 +48,9 @@ export function forgetStory(storage, owner) {
 export function carryStory(storage, from, to) {
   if ((from || GUEST) === to) return;
   const seen = storySeen(storage, from || GUEST);
-  if (seen === null) forgetStory(storage, to); else markStory(storage, to, seen);
+  if (seen === null) { forgetStory(storage, to); return; }
+  markStory(storage, to, seen);
+  markFollowed(storage, to, storyFollowed(storage, from));
 }
 export function noteSeen(storage) { return !storage || read(storage).note === 1; }
 export function markNote(storage) { return write(storage, {...read(storage), note: 1}); }

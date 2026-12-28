@@ -4,10 +4,10 @@ import {art, species} from './game.js';
 import Portrait from './CreaturePortrait.jsx';
 import {CHAPTERS, SCENES, dueScenes, sceneOpens} from './outpostStory.js';
 import {storyLock} from './placeOpenings.js';
-import {GUEST, markNote, markStory, noteSeen, storySeen, storyStorage} from './storyMarker.js';
+import {guideStep, joinNames, lostHere} from './storyGuide.js';
+import {GUEST, markFollowed, markNote, markStory, noteSeen, storyFollowed, storySeen, storyStorage} from './storyMarker.js';
 import './outpostStory.css';
-
-const list = names => names.length < 2 ? names.join('') : names.slice(0, -1).join(', ') + ' and ' + names.at(-1);
+import './storyGuide.css';
 
 export function JournalPage({page}) {
   return <blockquote className="os-page"><cite>Day {page.day}</cite><p>{page.text}</p></blockquote>;
@@ -26,7 +26,7 @@ export function StoryScene({scene, remaining = 0, onDone, onSkip, onAction}) {
       <h2 id="os-title">{scene.title}</h2>
       {scene.text.map(line => <p key={line}>{line}</p>)}
       {scene.page && <JournalPage page={scene.page}/>}
-      {scene.repair && <p className="os-repair"><Hammer size={17}/><span>{scene.repair}: repaired. <strong>{list(opens)} {opens.length > 1 ? 'are' : 'is'} now open.</strong></span></p>}
+      {scene.repair && <p className="os-repair"><Hammer size={17}/><span>{scene.repair}: repaired. <strong>{joinNames(opens)} {opens.length > 1 ? 'are' : 'is'} now open.</strong></span></p>}
       {scene.tip && <p className="os-tip">{scene.tip}</p>}
     </div>
     <div className="os-actions">
@@ -37,7 +37,18 @@ export function StoryScene({scene, remaining = 0, onDone, onSkip, onAction}) {
   </dialog>;
 }
 
-export default function OutpostStory({save, tab, owner, quiet, combat, onGate, onHold, onFight, onNavigate}) {
+/** One card for the next step. On the map the Fight button itself is marked, so the card has no second one. */
+export function NextStep({step, page, busy, onGo, onDone}) {
+  const here = step.kind !== 'fight' && page === step.page, onMap = step.kind === 'fight' && page === 'overview';
+  return <aside className="sg" data-next={step.kind === 'fight' ? 'fight' : step.page} aria-label="Next step in the story">
+    <i aria-hidden="true"/>
+    <p><small>Next in the story</small><strong>{here ? step.label.replace(/^Go to (.)/, (all, first) => first.toUpperCase()) : step.label}</strong><span>{here ? step.todo : step.why}</span></p>
+    {here ? <button type="button" onClick={onDone}>Done</button> : !onMap && <button type="button" disabled={busy} onClick={onGo}>{step.kind === 'fight' ? 'Fight' : 'Go'}<ArrowRight size={16}/></button>}
+  </aside>;
+}
+
+const NIBBLE = 410;
+export default function OutpostStory({save, tab, page = tab, packPower = 0, onGuide = () => {}, owner, quiet, combat, onGate, onHold, onFight, onNavigate}) {
   const [, refresh] = useReducer(count => count + 1, 0);
   const storage = storyStorage(), id = owner || GUEST, {stage} = save;
   const seen = storySeen(storage, id), started = seen !== null;
@@ -52,11 +63,27 @@ export default function OutpostStory({save, tab, owner, quiet, combat, onGate, o
   useLayoutEffect(() => { onGate(() => started ? key => storyLock(key, stage) : null); }, [started, stage, onGate]);
   const holding = due.length > 0 && Boolean(combat?.ended && combat.autoNext);
   useEffect(() => { if (holding) onHold(); }, [holding]);
+  // A defeat on the current stage points at the Sanctuary until the pack is stronger.
+  const loss = useRef(null);
+  if (lostHere(combat, stage)) loss.current = {id, stage, power: packPower};
+  const lost = loss.current?.id === id && loss.current.stage === stage && packPower <= loss.current.power;
+  const comps = seen === 2 && save.dinos?.find(dino => dino.id === 'comps');
+  const step = started && !due.length ? guideStep({seen, followed: storyFollowed(storage, id), stage, lost, waiting: !comps || (!comps.owned && save.bones >= NIBBLE)}) : null;
+  const follow = () => { if (step.kind === 'place') markFollowed(storage, id, seen); else loss.current = null; refresh(); };
+  const target = step?.page || null;
+  useEffect(() => { onGuide(target); }, [target, onGuide]);
+  // Looking at a new place and leaving again counts as done.
+  const visited = useRef(null);
+  useEffect(() => {
+    if (step?.kind === 'place' && page === step.page) visited.current = {id, seen};
+    else if (visited.current) { const visit = visited.current; visited.current = null; if (visit.id === id && visit.seen === seen && step?.kind === 'place') follow(); }
+  });
   const finish = count => { markStory(storage, id, count); refresh(); };
   const scene = due[0];
   if (scene && !combat && !quiet) return <StoryScene key={scene.index} scene={scene} remaining={due.length - 1}
     onDone={() => finish(scene.index + 1)} onSkip={() => finish(due.at(-1).index + 1)}
     onAction={action => { finish(scene.index + 1); if (action.fight) onFight(action.fight); else onNavigate(action.tab); }}/>;
+  if (step) return <NextStep step={step} page={page} busy={quiet || Boolean(combat)} onDone={follow} onGo={() => step.kind === 'fight' ? onFight(stage) : onNavigate(step.tab)}/>;
   if (started || stage < 2 || tab !== 'overview' || noteSeen(storage)) return null;
   const close = () => { markNote(storage); refresh(); };
   return <aside className="os-note" aria-label="New story">

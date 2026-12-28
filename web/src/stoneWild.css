@@ -10,7 +10,7 @@
   --stone-amber: #dbb66e;
   --stone-paper: #d8c9a7;
   --stone-ink: #2e241a;
-  --stone-teal: #68c9bb;
+  --stone-teal: #e6bd66;
   --op-bg: var(--stone-bg);
   --op-panel: var(--stone-panel);
   --op-line: var(--stone-line);
@@ -34,7 +34,7 @@
   padding-bottom: 32px;
 }
 .outpost-shell :where(.page-title, .op-page-heading, .op-frontier, .section-title, .panel, .op-panel) :is(h1, h2, h3, h4) {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: Cinzel, Georgia, "Times New Roman", serif;
   font-weight: 400;
   letter-spacing: .01em;
   color: #f0e5cb;
@@ -44,7 +44,7 @@
   line-height: 1.15;
 }
 .outpost-shell .op-page-heading h1, .outpost-shell .op-frontier h2 {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: Cinzel, Georgia, "Times New Roman", serif;
   font-weight: 400;
 }
 .outpost-shell :is(.page-title, .op-page-heading) p { color: var(--stone-muted); line-height: 1.6; }
@@ -57,7 +57,7 @@
 .op-top-line { border-color: #5b4a31; min-height: 60px; }
 .op-breadcrumb > span {
   color: var(--stone-paper);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: Cinzel, Georgia, "Times New Roman", serif;
   font-weight: 700;
   letter-spacing: .08em;
 }
@@ -124,7 +124,7 @@
 .op-portrait-wrap { height: 168px; background: radial-gradient(ellipse, #5d432d, #2c2015 75%); }
 .op-creature-image img { object-fit: contain; padding: 12px 6px 4px; filter: none; }
 .op-pack-copy { border-top: 1px solid #6e5636; }
-.op-pack-copy > strong { font: 400 20px/1.2 Georgia, serif; color: #f0dfb9; }
+.op-pack-copy > strong { font: 400 20px/1.2 Cinzel, Georgia, serif; color: #f0dfb9; }
 .op-pack-copy > small { color: var(--stone-muted); font-size: 11px; }
 .op-role-tag { border-radius: 0; color: var(--stone-paper); background: #2b1f14db; letter-spacing: .06em; }
 .op-pack-footer { border-color: var(--stone-line); color: var(--stone-muted); flex-wrap: wrap; }

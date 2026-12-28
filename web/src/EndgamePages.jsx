@@ -12,7 +12,7 @@ import "./researchWorkspace.css";
 
 function MiniPortrait({id,name}){
  const [missing,setMissing]=useState(false);
- return <div className="mutation-portrait">{creatureArtworkSources(id,art)&&!missing?<SpeciesArtwork id={id} name={name} onError={()=>setMissing(true)}/>:<span aria-label={name}>🦖</span>}</div>;
+ return <div className="mutation-portrait">{creatureArtworkSources(id,art)&&!missing?<SpeciesArtwork portrait id={id} name={name} onError={()=>setMissing(true)}/>:<span aria-label={name}>🦖</span>}</div>;
 }
 
 export function MutationsPage({save,onMutate}){

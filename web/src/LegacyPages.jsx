@@ -16,7 +16,7 @@ import "./huntWorkspaces.css";
 
 function DinosaurThumbnail({id,name}){
  const [fallback,setFallback]=useState(false);
- return <span className="legacy-portrait">{creatureArtworkSources(id,art)&&!fallback?<SpeciesArtwork id={id} name={name} onError={()=>setFallback(true)}/>:<span>🦖</span>}</span>;
+ return <span className="legacy-portrait">{creatureArtworkSources(id,art)&&!fallback?<SpeciesArtwork portrait id={id} name={name} onError={()=>setFallback(true)}/>:<span>🦖</span>}</span>;
 }
 export function TalentPage({save,onTalent,onBuildAction,battleActive=false,initialId=null}){
  const owned=save.dinos.filter(d=>d.owned);

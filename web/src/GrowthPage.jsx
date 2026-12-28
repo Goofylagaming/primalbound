@@ -16,7 +16,7 @@ const PrimeGrowthPanel=lazy(()=>import("./PrimeGrowthPanel.jsx"));
 
 function GrowthPortrait({id,name,prime}){
  const [failed,setFailed]=useState(false);
- return <div className="growth-portrait">{creatureArtworkSources(id,art)&&!failed?<SpeciesArtwork id={id} name={name} onError={()=>setFailed(true)}/>:<span>🦖</span>}{prime&&<b>✦ PRIME</b>}</div>;
+ return <div className="growth-portrait">{creatureArtworkSources(id,art)&&!failed?<SpeciesArtwork portrait id={id} name={name} onError={()=>setFailed(true)}/>:<span>🦖</span>}{prime&&<b>✦ PRIME</b>}</div>;
 }
 // Repeated upgrades are dispatched through a functional save updater in App.
 // Holding starts after 350ms; releasing/cancelling immediately stops the timer.

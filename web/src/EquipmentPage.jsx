@@ -22,7 +22,7 @@ import {workspacePage} from "./workspacePage.js";
 import "./creatureWorkspaces.css";
 import "./stoneWildEquipment.css";
 
-function DinoArt({id,name}){const [broken,setBroken]=useState(false);const image=creatureArtworkSources(id,art);return <div className="gear-dino-portrait">{image&&!broken?<SpeciesArtwork id={id} name={name} decoding="async" onError={()=>setBroken(true)}/>:<span role="img" aria-label={name+" portrait unavailable"}>🦖</span>}</div>}
+function DinoArt({id,name}){const [broken,setBroken]=useState(false);const image=creatureArtworkSources(id,art);return <div className="gear-dino-portrait">{image&&!broken?<SpeciesArtwork portrait id={id} name={name} decoding="async" onError={()=>setBroken(true)}/>:<span role="img" aria-label={name+" portrait unavailable"}>🦖</span>}</div>}
 const armouryWorkspaces={
  inventory:{title:"The outfitting bench",description:"Choose an individual companion, browse your collection, then compare an exact item before equipping it."},
  sets:{title:"The set field guide",description:"Trace each set to its real encounter sources and check the bonuses on your selected companion."},

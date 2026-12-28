@@ -1,12 +1,12 @@
 /* Stone & Wild research and encounter presentation. Loaded only with these pages. */
-:is(.sw-research,.sw-expedition){--sw-forest:#1e150d;--sw-panel:#31281f;--sw-deep:#251c15;--sw-bone:#eee8d8;--sw-paper:#d8c9a7;--sw-amber:#dbb66e;--sw-teal:#68c9bb;--sw-muted:#c5b9a3;--sw-line:#615038;font-family:"Trebuchet MS",Arial,sans-serif;color:var(--sw-bone)}
+:is(.sw-research,.sw-expedition){--sw-forest:#1e150d;--sw-panel:#31281f;--sw-deep:#251c15;--sw-bone:#eee8d8;--sw-paper:#d8c9a7;--sw-amber:#dbb66e;--sw-teal:#e6bd66;--sw-muted:#c5b9a3;--sw-line:#615038;font-family:"Trebuchet MS",Arial,sans-serif;color:var(--sw-bone)}
 :is(.sw-research,.sw-expedition) [hidden]{display:none!important}
 :is(.sw-research,.sw-expedition) .sw-paper-kicker{display:block;font-size:10px;letter-spacing:.12em;line-height:1.6;text-transform:uppercase;color:var(--sw-amber)}
-:is(.sw-research,.sw-expedition) .sw-paper-tab{display:table;position:relative;z-index:1;width:max-content;max-width:calc(100% - 20px);margin:0 auto 18px;padding:7px 15px 6px;background:var(--sw-paper);color:#2e241a;font:700 13px/1.25 Georgia,serif;text-align:center;clip-path:polygon(2% 0,99% 0,97% 21%,100% 77%,98% 100%,0 96%,2% 65%,0 15%)}
+:is(.sw-research,.sw-expedition) .sw-paper-tab{display:table;position:relative;z-index:1;width:max-content;max-width:calc(100% - 20px);margin:0 auto 18px;padding:7px 15px 6px;background:var(--sw-paper);color:#2e241a;font:700 13px/1.25 Cinzel, Georgia,serif;text-align:center;clip-path:polygon(2% 0,99% 0,97% 21%,100% 77%,98% 100%,0 96%,2% 65%,0 15%)}
 :is(.sw-research,.sw-expedition) button:focus-visible,:is(.sw-research,.sw-expedition) a:focus-visible,:is(.sw-research,.sw-expedition) input:focus-visible,:is(.sw-research,.sw-expedition) select:focus-visible{outline:2px solid var(--sw-amber);outline-offset:3px}
 .sw-research .page-title.sw-research-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:4px 0 22px}
 .sw-research .sw-research-heading>div{min-width:0;max-width:760px}
-.sw-research .sw-research-heading h1{font:400 clamp(25px,2.5vw,36px)/1.14 Georgia,serif;color:var(--sw-bone);letter-spacing:0;margin:9px 0}
+.sw-research .sw-research-heading h1{font:400 clamp(25px,2.5vw,36px)/1.14 Cinzel, Georgia,serif;color:var(--sw-bone);letter-spacing:0;margin:9px 0}
 .sw-research .sw-research-heading>div>span{font-size:10px;letter-spacing:.13em;color:var(--sw-amber)}
 .sw-research .sw-research-heading p{font-size:13px;line-height:1.7;color:var(--sw-muted);margin:0}
 .sw-research .sw-archive-mark{display:flex;align-items:center;gap:7px;flex-shrink:0;font-size:11px;white-space:nowrap;letter-spacing:.03em;color:var(--sw-amber);border-bottom:1px solid #7a603b;padding-bottom:8px}
@@ -44,7 +44,7 @@
 .sw-research .sw-hybrid-stage .gene-portrait>.pb-species-art{height:100%}
 .sw-research .gene-hybrid-title{padding:17px 20px;background:#2e2116;border-top:1px solid #715734;gap:12px;flex-wrap:wrap}
 .sw-research .gene-hybrid-title>span:first-child{min-width:0}
-.sw-research .gene-hybrid-title h3{font:400 clamp(26px,2.4vw,34px)/1.2 Georgia,serif;color:#f2e5c5;margin:0 0 7px;overflow-wrap:anywhere}
+.sw-research .gene-hybrid-title h3{font:400 clamp(26px,2.4vw,34px)/1.2 Cinzel, Georgia,serif;color:#f2e5c5;margin:0 0 7px;overflow-wrap:anywhere}
 .sw-research .gene-hybrid-title small{font-size:12px;line-height:1.6;letter-spacing:0;color:#d1c4a9}
 .sw-research .gene-hybrid-title>.sw-record-status{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;border:1px solid #826740;padding:5px 7px;font-size:10px;color:var(--sw-teal)}
 .sw-research .sw-dossier-copy{padding:18px 20px 0}
@@ -53,9 +53,9 @@
 .sw-research .sw-base-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
 .sw-research .sw-base-stats>div{padding:11px 13px;background:#271e16;border-left:2px solid #9f7a45}
 .sw-research .sw-base-stats dt{color:var(--sw-muted);font-size:11px;line-height:1.6}
-.sw-research .sw-base-stats dd{font:400 24px/1.3 Georgia,serif;margin:4px 0 0;color:var(--sw-paper)}
+.sw-research .sw-base-stats dd{font:400 24px/1.3 Cinzel, Georgia,serif;margin:4px 0 0;color:var(--sw-paper)}
 .sw-research .sw-signature{margin:20px 0;padding:15px;background:#302215;border-top:1px solid #9c7e53}
-.sw-research .sw-signature h4{display:flex;align-items:center;gap:9px;color:#ead8ad;font:400 22px/1.25 Georgia,serif;margin:9px 0}
+.sw-research .sw-signature h4{display:flex;align-items:center;gap:9px;color:#ead8ad;font:400 22px/1.25 Cinzel, Georgia,serif;margin:9px 0}
 .sw-research .sw-signature svg{flex:none;color:var(--sw-teal)}
 .sw-research .sw-signature p{text-transform:capitalize;font-size:12px}
 .sw-research button.sw-view-art{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#31261c;border:1px solid #806540;color:#ddd8bd;font-size:12px;font-weight:500;min-width:150px;width:100%}
@@ -65,7 +65,7 @@
 .sw-research .sw-parent svg{flex:none;color:var(--sw-amber)}
 .sw-research .sw-unlock-status{padding:14px 0;border-block:1px solid var(--sw-line);display:grid;gap:5px;margin-bottom:18px}
 .sw-research .sw-unlock-status>span{display:flex;gap:6px;align-items:center;font-size:11px;color:var(--sw-muted)}
-.sw-research .sw-unlock-status strong{font:400 22px/1.3 Georgia,serif;color:var(--sw-paper)}
+.sw-research .sw-unlock-status strong{font:400 22px/1.3 Cinzel, Georgia,serif;color:var(--sw-paper)}
 .sw-research .sw-unlock-status small{font-size:11px;color:var(--sw-muted)}
 .sw-research .sw-dna-progress{margin-bottom:15px}
 .sw-research .sw-dna-progress>div{display:flex;justify-content:space-between;gap:8px;font-size:11px;line-height:1.5;margin-bottom:8px;color:var(--sw-muted)}
@@ -95,13 +95,13 @@
 .sw-research .sw-artwork-dialog::backdrop{background:#100a06e8;backdrop-filter:blur(5px)}
 .sw-research .sw-artwork-content{padding:20px}
 .sw-research .sw-artwork-content header{display:flex;justify-content:space-between;align-items:start;gap:14px;margin-bottom:15px}
-.sw-research .sw-artwork-content h2{font:400 30px/1.2 Georgia,serif;margin:5px 0 0;color:var(--sw-bone)}
+.sw-research .sw-artwork-content h2{font:400 30px/1.2 Cinzel, Georgia,serif;margin:5px 0 0;color:var(--sw-bone)}
 .sw-research .sw-artwork-content header button{flex:none;display:grid;place-items:center;min-width:44px;min-height:44px;background:#3d2e21;color:var(--sw-bone);border:1px solid #806540;border-radius:0}
 .sw-research .sw-artwork-stage{height:min(460px,55vh);position:relative;background:radial-gradient(ellipse,#5b4430,#2f2216 75%)}
 .sw-research .sw-artwork-stage>img,.sw-research .sw-artwork-stage>.pb-species-art{width:100%;height:100%;object-fit:contain;display:block}
 .sw-research .sw-artwork-content>p{margin:14px 0 0;color:var(--sw-muted);font-size:12px;line-height:1.7}
 /* The route selector and encounter keep their existing controls and behaviour. */
-.sw-expedition .hero h1,.sw-expedition .section-title h2,.sw-expedition .ew-biomes h2{font-family:Georgia,serif;font-weight:400}
+.sw-expedition .hero h1,.sw-expedition .section-title h2,.sw-expedition .ew-biomes h2{font-family:Cinzel, Georgia,serif;font-weight:400}
 .sw-expedition .ew-route-grid{grid-template-columns:190px minmax(0,1fr);gap:18px}
 .sw-expedition .ew-trail .world-grid{grid-template-columns:minmax(0,1fr);gap:20px}
 .sw-expedition .ew-biomes{padding:15px;background:#31281f;border-radius:0;border-color:var(--sw-line)}
@@ -117,7 +117,7 @@
 .sw-expedition .sw-encounter-layout{display:grid;grid-template-columns:minmax(0,1fr) 255px;align-items:start}
 .sw-expedition .sw-encounter-stage{min-width:0;background:radial-gradient(ellipse at 50% 45%,#59432f,#372516 55%,#2b1e12);height:100%}
 .sw-expedition .sw-field-heading{padding:22px 22px 0}
-.sw-expedition .sw-field-heading h3{font:400 clamp(23px,2.3vw,32px)/1.22 Georgia,serif;letter-spacing:0;color:#e8dbbb;text-align:left;margin:10px 0 12px;overflow-wrap:anywhere}
+.sw-expedition .sw-field-heading h3{font:400 clamp(23px,2.3vw,32px)/1.22 Cinzel, Georgia,serif;letter-spacing:0;color:#e8dbbb;text-align:left;margin:10px 0 12px;overflow-wrap:anywhere}
 .sw-expedition .sw-field-heading .boss-label{justify-content:flex-start;margin:0;font-size:10px;letter-spacing:.04em;color:var(--sw-amber)}
 .sw-expedition .sw-encounter-record .encounter-art{height:330px;padding:16px 12px 6px;margin:0;background:none}
 .sw-expedition .sw-encounter-record .encounter-art .portrait{width:100%;height:100%;margin:0;background:none;border:0}
@@ -125,7 +125,7 @@
 .sw-expedition .sw-encounter-record .encounter-art .portrait>.pb-species-art{height:100%;width:100%}
 .sw-expedition .sw-encounter-caption{padding:16px 20px;background:#2a1c10bf;border-top:1px solid #715937}
 .sw-expedition .sw-encounter-caption>small{display:block;font-size:9px;letter-spacing:.12em;color:var(--sw-muted);margin:0 0 7px}
-.sw-expedition .sw-encounter-caption .enemy-title{font:400 20px/1.4 Georgia,serif;display:flex;align-items:center;gap:10px;color:#e9dbb7;justify-content:flex-start;margin:0;overflow-wrap:anywhere}
+.sw-expedition .sw-encounter-caption .enemy-title{font:400 20px/1.4 Cinzel, Georgia,serif;display:flex;align-items:center;gap:10px;color:#e9dbb7;justify-content:flex-start;margin:0;overflow-wrap:anywhere}
 .sw-expedition .sw-encounter-caption .enemy-title svg{flex:none;color:var(--sw-amber)}
 .sw-expedition .sw-field-rewards{padding:20px;background:#2c2016;border-top:1px solid #604c30}
 .sw-expedition .sw-field-rewards .loot{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-start;margin:12px 0 0}
@@ -142,7 +142,7 @@
 .sw-expedition .sw-encounter-inspector .pb-encounter-mutation span,.sw-expedition .sw-encounter-inspector .pb-encounter-mechanic span{font-size:12px;line-height:1.6;color:#d8cdb4}
 .sw-expedition .sw-encounter-inspector .pb-encounter-mutation small,.sw-expedition .sw-encounter-inspector .pb-encounter-mechanic small{font-size:10px;line-height:1.6;color:var(--sw-muted)}
 .sw-expedition .sw-field-pack{margin:20px 0;border-top:1px solid var(--sw-line);padding-top:16px}
-.sw-expedition .sw-field-pack h4{font:400 20px Georgia,serif;color:var(--sw-paper);margin:0 0 6px}
+.sw-expedition .sw-field-pack h4{font:400 20px Cinzel, Georgia,serif;color:var(--sw-paper);margin:0 0 6px}
 .sw-expedition .sw-field-companion{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #614c2f;min-width:0}
 .sw-expedition .sw-field-companion>.portrait{height:60px;width:65px;flex:0 0 65px;min-width:0;border:0;background:radial-gradient(ellipse,#563e28,#2c2015);margin:0;overflow:hidden}
 .sw-expedition .sw-field-companion .portrait>img{width:100%;height:100%;object-fit:contain}

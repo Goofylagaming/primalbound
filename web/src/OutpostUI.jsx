@@ -26,7 +26,7 @@ function useReady(save,now){
 }
 
 /** The places inside the hub on show, as World shows them. */
-export function HubTabs({page,save,now,gate,onNavigate}){
+export function HubTabs({page,save,now,gate,guide,onNavigate}){
  const hub=hubFor(page),ready=useReady(save,now),strip=useRef(null);
  useEffect(()=>{
   const row=strip.current,on=row?.querySelector('[aria-current]');
@@ -34,8 +34,8 @@ export function HubTabs({page,save,now,gate,onNavigate}){
  },[page]);
  if(!hub)return null;
  return <nav ref={strip} className="wl-tabs" aria-label={hub.label}>{hub.items.map(([id,label])=>{
-  const lock=gate?.(id),mark=!lock&&ready?.places[id];
-  return <button type="button" key={id} className={lock?'is-locked':undefined} aria-current={page===id?'page':undefined} aria-label={lock?label+', locked. '+lock.short:mark?label+', '+mark+' ready':undefined} title={lock?.message} onClick={()=>onNavigate(id)}>{lock&&<Lock size={13}/>}{label}{mark&&<b aria-hidden="true">{mark}</b>}</button>;
+  const lock=gate?.(id),mark=!lock&&ready?.places[id],next=!lock&&guide===id&&page!==id;
+  return <button type="button" key={id} className={lock?'is-locked':next?'is-next':undefined} aria-current={page===id?'page':undefined} aria-label={lock?label+', locked. '+lock.short:mark||next?label+(mark?', '+mark+' ready':'')+(next?', next step':''):undefined} title={lock?.message} onClick={()=>onNavigate(id)}>{lock&&<Lock size={13}/>}{label}{mark&&<b aria-hidden="true">{mark}</b>}</button>;
  })}</nav>;
 }
 
@@ -43,7 +43,7 @@ export function Meter({value,label}) {
  const safe=Math.max(0,Math.min(100,value||0));
  return <div className="op-meter" role="progressbar" aria-label={label} aria-valuenow={Math.round(safe)} aria-valuemin={0} aria-valuemax={100}><span style={{width:safe+'%'}}/></div>;
 }
-export function OutpostSidebar({page,save,now,open,onOpen,onClose,onNavigate,gate}) {
+export function OutpostSidebar({page,save,now,open,onOpen,onClose,onNavigate,gate,guide}) {
  const panel=useRef(null),opener=useRef(null);
  const [Drawer,setDrawer]=useState(null),[failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0);
  const ready=useReady(save,now),currentHub=hubFor(page);
@@ -63,8 +63,8 @@ export function OutpostSidebar({page,save,now,open,onOpen,onClose,onNavigate,gat
  return <>
   <aside className={'sw-primary-rail'+(open?' is-covered':'')} aria-label="Primary activities" aria-hidden={open||undefined} inert={open}>
    <nav className="sw-primary-nav" aria-label="Primary game activities">{HUBS.map(hub=>{
-    const {lock,target}=hubEntry(hub,gate),mark=lock?'':ready?.hubs[hub.id];
-    return <button type="button" key={hub.id} className={lock?'is-locked':undefined} aria-label={hub.label+(lock?', locked. '+lock.short:mark?', '+mark+' ready':'')} title={lock?.short||hub.label} aria-current={currentHub===hub?'page':undefined} onClick={()=>onNavigate(target)}><img src={hubIcons[hub.id]} alt="" width="44" height="44"/><span>{hub.label}</span>{mark&&<span className="sw-ready-badge" aria-hidden="true">{mark}</span>}</button>;
+    const {lock,target}=hubEntry(hub,gate),mark=lock?'':ready?.hubs[hub.id],next=!lock&&currentHub!==hub&&hubFor(guide)===hub;
+    return <button type="button" key={hub.id} className={lock?'is-locked':next?'is-next':undefined} aria-label={hub.label+(lock?', locked. '+lock.short:mark?', '+mark+' ready':'')+(next?', next step':'')} title={lock?.short||hub.label} aria-current={currentHub===hub?'page':undefined} onClick={()=>onNavigate(target)}><img src={hubIcons[hub.id]} alt="" width="44" height="44"/><span>{hub.label}</span>{mark&&<span className="sw-ready-badge" aria-hidden="true">{mark}</span>}</button>;
    })}</nav>
    <button type="button" className="sw-browse-activities" aria-label="Browse all activities" title="Browse all activities" aria-expanded={open} aria-controls="outpost-navigation" onClick={event=>{opener.current=event.currentTarget;onOpen();}}><Menu size={23}/><span>Browse all</span></button>
    <span className="sw-rail-wordmark" aria-hidden="true">HOLLOW VALLEY</span>

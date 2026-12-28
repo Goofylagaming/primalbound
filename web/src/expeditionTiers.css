@@ -1,13 +1,13 @@
 /* Ten expedition tiers × 1,000 levels = 10,000 stages. */
 .expedition-tiers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
 .expedition-tiers button{position:relative;border:1px solid #786140;border-radius:12px;min-height:112px;background:linear-gradient(145deg,#382515,#24180d);color:#ebe0c7;padding:13px 11px;display:flex;align-items:flex-start;gap:10px;text-align:left}
-.expedition-tiers button:hover{border-color:#a3d088}
+.expedition-tiers button:hover{border-color:#e6bd66}
 .expedition-tiers button.selected{background:linear-gradient(140deg,#694e29,#402a18);border-color:#e8d19f;box-shadow:0 0 21px #95cc7344,inset 0 0 0 1px #e4c98d60}
 .expedition-tiers .tier-index{display:grid;place-items:center;width:28px;height:31px;flex:none;font:800 18px Cinzel,serif;color:#ecd8ae;border:1px solid #ba9d68;background:#503620;border-radius:7px}
 .expedition-tiers button>span:nth-child(2){flex:1;min-width:0}
 .expedition-tiers strong{font-size:10px;letter-spacing:.5px;line-height:1.25;display:block;margin:3px 0 8px}
 .expedition-tiers small{display:block;font-size:9px;line-height:1.4;color:#cfc0a2;margin:3px 0}
-.expedition-tiers button>svg{position:absolute;right:8px;bottom:9px;color:#add292}
+.expedition-tiers button>svg{position:absolute;right:8px;bottom:9px;color:#e6bd66}
 .expedition-tiers button.locked{opacity:.73}
 .expedition-tiers button.locked>svg{color:#adac99}
 .expedition-tiers button:nth-child(2){background-image:linear-gradient(135deg,#423225,#312112)}
@@ -48,7 +48,7 @@
 .tier-reward-actions button:disabled{opacity:.62;cursor:default}
 .tier-reward-list{display:grid;gap:6px;padding:0 10px 10px}
 .tier-reward-row{display:grid;grid-template-columns:minmax(145px,1.2fr) repeat(3,minmax(112px,1fr)) minmax(112px,.9fr) auto;align-items:center;gap:10px;padding:8px 10px;border:1px solid #533c29;border-radius:8px;background:#342213;font-size:10px}
-.tier-reward-row.selected{border-color:#c3d894;background:#47311d}
+.tier-reward-row.selected{border-color:#e6bd66;background:#47311d}
 .tier-reward-name{display:grid;gap:3px}.tier-reward-name strong{color:#eddda9}.tier-reward-name small{color:#ccc0a7;font-size:9px}
 .tier-reward-row>span{display:inline-flex;align-items:center;gap:5px;color:#e8d39a;white-space:nowrap}
 .tier-reward-status{font-size:9px;font-weight:850;color:#ccc3b0;white-space:nowrap}.tier-reward-status.ready{color:#c8e79e}.tier-reward-status.claimed{color:#d7c7a5}
@@ -74,4 +74,4 @@
 .auto-modes{padding:13px 16px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:13px;border:1px solid #806237}
 .auto-modes>div:first-child{flex:1 1 280px;display:grid;gap:5px}.auto-modes strong{font-size:12px;color:#e1d4a5}.auto-modes small{font-size:10px;color:#d7cdb8;line-height:1.45}
 .auto-modes>div:last-child{display:flex;gap:7px}.auto-modes button{border:1px solid #977950;border-radius:8px;background:#3f2a19;color:#dccfb4;font-weight:850;font-size:10px;padding:10px 11px;cursor:pointer}
-.auto-modes button.selected{color:#fff4c5;background:#795a2f;border-color:#add48c}
+.auto-modes button.selected{color:#fff4c5;background:#795a2f;border-color:#e6bd66}

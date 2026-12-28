@@ -6,14 +6,14 @@
   --sw-bone: var(--stone-text, #eee8d8);
   --sw-paper: var(--stone-paper, #d8c9a7);
   --sw-amber: var(--stone-amber, #dbb66e);
-  --sw-teal: var(--stone-teal, #68c9bb);
+  --sw-teal: var(--stone-teal, #e6bd66);
   --sw-line: var(--stone-line, #615038);
   --sw-muted: var(--stone-muted, #c5b9a3);
   color: var(--sw-bone);
   gap: 22px;
   min-width: 0;
 }
-.sw-operations :is(h1, h2, h3) { font-family: Georgia, "Times New Roman", serif; font-weight: 400; color: var(--sw-bone); }
+.sw-operations :is(h1, h2, h3) { font-family: Cinzel, Georgia, "Times New Roman", serif; font-weight: 400; color: var(--sw-bone); }
 .sw-operations :is(p, small) { line-height: 1.6; }
 .sw-operations :is(button, input, select, a, summary):focus-visible { outline: 3px solid var(--sw-amber); outline-offset: 3px; }
 .sw-operations .eyebrow, .sw-operations .sw-field-label { color: var(--sw-amber); font: 10px/1.5 "Trebuchet MS", Arial, sans-serif; letter-spacing: .14em; }
@@ -33,7 +33,7 @@
 .sw-operations .sw-field-motto { display: flex; align-items: center; gap: 10px; padding-top: 21px; color: var(--sw-paper); font-size: 12px; line-height: 1.7; }
 .sw-operations .sw-field-motto svg { flex: none; color: var(--sw-amber); }
 .sw-operations .sw-field-status { min-width: 0; padding: 21px; border: 1px solid #886c45; background: #251b12; box-shadow: 5px 5px 0 #1d150d; }
-.sw-operations .sw-field-status > strong { display: block; margin: 10px 0 7px; color: var(--sw-paper); font: 400 25px/1.25 Georgia, serif; overflow-wrap: anywhere; }
+.sw-operations .sw-field-status > strong { display: block; margin: 10px 0 7px; color: var(--sw-paper); font: 400 25px/1.25 Cinzel, Georgia, serif; overflow-wrap: anywhere; }
 .sw-operations .sw-field-status p { font-size: 12px; margin: 0 0 12px; line-height: 1.65; }
 .sw-operations .sw-field-status > small { display: block; color: var(--sw-muted); font-size: 11px; }
 .sw-operations .sw-field-status button { margin-top: 16px; min-height: 44px; padding: 11px 13px; width: 100%; border: 1px solid #8c6e43; border-radius: 2px; background: #483525; color: var(--sw-paper); font-size: 12px; }
@@ -42,7 +42,7 @@
 .sw-operations .sw-field-ledger { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; }
 .sw-operations .sw-field-ledger > div { display: grid; grid-template-columns: 23px minmax(0, 1fr); column-gap: 13px; min-width: 0; padding: 17px 20px; text-align: left; border: 1px solid var(--sw-line); border-radius: 2px; background: var(--sw-deep); }
 .sw-operations .sw-field-ledger svg { grid-row: 1 / 3; align-self: center; color: var(--sw-amber); }
-.sw-operations .sw-field-ledger b { color: var(--sw-paper); font: 400 29px/1 Georgia, serif; }
+.sw-operations .sw-field-ledger b { color: var(--sw-paper); font: 400 29px/1 Cinzel, Georgia, serif; }
 .sw-operations .sw-field-ledger small { margin-top: 7px; color: var(--sw-muted); font-size: 9px; letter-spacing: .07em; }
 .sw-operations .ow-layout { grid-template-columns: 184px minmax(0, 1fr); gap: 22px; }
 .sw-operations .ow-categories { background: var(--sw-deep); padding: 19px 13px; }
@@ -82,7 +82,7 @@
 .sw-operations .sw-crew-portrait img { object-fit: contain; animation: none; padding: 6px; }
 .sw-operations .sw-crew-portrait .prime-ribbon { font-size: 8px; right: 5px; bottom: 5px; padding: 4px 5px; background: var(--sw-amber); color: var(--sw-forest); }
 .sw-operations .crew-cards .sw-crew-copy { display: grid; gap: 6px; min-width: 0; padding: 12px 10px 14px; border-top: 1px solid var(--sw-line); }
-.sw-operations .sw-crew-copy b { color: var(--sw-bone); font: 400 21px/1.2 Georgia, serif; overflow-wrap: anywhere; }
+.sw-operations .sw-crew-copy b { color: var(--sw-bone); font: 400 21px/1.2 Cinzel, Georgia, serif; overflow-wrap: anywhere; }
 .sw-operations .crew-cards .sw-crew-copy small { color: var(--sw-muted); font: 11px/1.5 "Trebuchet MS", Arial, sans-serif; }
 .sw-operations .crew-cards .sw-crew-state { margin-top: 4px; color: var(--sw-amber); font: 10px/1.5 "Trebuchet MS", Arial, sans-serif; letter-spacing: .06em; }
 .sw-operations .ops-formation { grid-template-columns: minmax(0, 1fr); gap: 9px; margin-top: 18px; }
@@ -103,7 +103,7 @@
 .sw-operations .op-review { align-items: stretch; padding: 18px; border-radius: 2px; border-color: #886a3f; background: var(--sw-panel); gap: 20px; }
 .sw-operations .ow-content .op-review > div { flex: 1 1 0; min-width: 0; }
 .sw-operations .ow-content .op-review > button { flex: 0 0 200px; width: auto; min-width: 0; max-width: 100%; margin: 0; align-self: center; }
-.sw-operations .op-review strong { color: var(--sw-bone); font: 400 20px/1.4 Georgia, serif; }
+.sw-operations .op-review strong { color: var(--sw-bone); font: 400 20px/1.4 Cinzel, Georgia, serif; }
 .sw-operations .op-review small { color: var(--sw-muted); font-size: 12px; line-height: 1.7; }
 .sw-operations .op-review .sw-dispatch-blocked { color: var(--sw-amber); }
 .sw-operations :is(.op-review button, .op-actions button, .research-card button) { min-height: 48px; border-radius: 2px; border-color: #997542; padding: 13px 15px; font: 12px/1.5 "Trebuchet MS", Arial, sans-serif; }
@@ -122,26 +122,26 @@
 .sw-operations .sw-deployed-cards article > div { border-top: 1px solid var(--sw-line); padding: 12px; }
 .sw-operations .sw-deployed-cards article > div > :is(small, strong, span) { display: block; }
 .sw-operations .sw-deployed-cards small { color: var(--sw-amber); font-size: 9px; letter-spacing: .08em; }
-.sw-operations .sw-deployed-cards strong { color: var(--sw-bone); font: 400 22px/1.25 Georgia, serif; margin: 7px 0; overflow-wrap: anywhere; }
+.sw-operations .sw-deployed-cards strong { color: var(--sw-bone); font: 400 22px/1.25 Cinzel, Georgia, serif; margin: 7px 0; overflow-wrap: anywhere; }
 .sw-operations .sw-deployed-cards article > div > span { color: var(--sw-muted); font-size: 11px; line-height: 1.6; }
 .sw-operations .sw-route-heading { margin: 28px 0 17px; }
 .sw-operations .op-route { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
 .sw-operations .op-node { border-radius: 2px; background: var(--sw-deep); border-color: var(--sw-line); padding: 15px 13px; gap: 9px; }
 .sw-operations .op-node > b { color: var(--sw-muted); font: 9px/1.5 "Trebuchet MS", Arial, sans-serif; letter-spacing: .05em; padding-right: 10px; }
-.sw-operations .op-node > span { font: 400 20px/1.3 Georgia, serif; color: var(--sw-paper); overflow-wrap: anywhere; }
+.sw-operations .op-node > span { font: 400 20px/1.3 Cinzel, Georgia, serif; color: var(--sw-paper); overflow-wrap: anywhere; }
 .sw-operations .op-node > small { color: var(--sw-muted); font-size: 11px; }
 .sw-operations .op-node.done { background: #3c2919; border-color: #9b7948; }
 .sw-operations .op-node.done > b, .sw-operations .op-node.done svg { color: var(--sw-teal); }
 .sw-operations .op-node.current { border-color: #bca16c; box-shadow: inset 0 3px var(--sw-amber); }
 .sw-operations .op-cargo { margin-top: 22px; padding: 19px; border: 1px solid #94774d; border-radius: 2px; background: #302113; gap: 9px; }
 .sw-operations .op-cargo strong { color: var(--sw-teal); font-size: 10px; letter-spacing: .08em; }
-.sw-operations .op-cargo > span { color: var(--sw-paper); font: 400 23px/1.35 Georgia, serif; }
+.sw-operations .op-cargo > span { color: var(--sw-paper); font: 400 23px/1.35 Cinzel, Georgia, serif; }
 .sw-operations .op-cargo small { color: var(--sw-muted); font-size: 12px; }
 .sw-operations .op-notice { border: 1px solid #92805b; border-radius: 2px; background: #3c3425; padding: 15px; font-size: 12px; line-height: 1.7; }
 .sw-operations .op-actions { margin-top: 20px; gap: 10px; }
 .sw-operations :is(.fossil-card, .research-card, .archive-milestones > div) { border-color: var(--sw-line); border-radius: 2px; background: var(--sw-deep); }
 .sw-operations .archive-milestones > div { padding: 15px 10px; }
-.sw-operations .archive-milestones b { font: 400 29px Georgia, serif; color: var(--sw-paper); }
+.sw-operations .archive-milestones b { font: 400 29px Cinzel, Georgia, serif; color: var(--sw-paper); }
 .sw-operations .archive-milestones > .reached { background: #433325; border-color: #a28d60; }
 .sw-operations .fossil-card { padding: 20px; }
 .sw-operations .fossil-card h3 { font-size: 28px; }

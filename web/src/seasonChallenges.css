@@ -9,7 +9,7 @@
 .season-challenge-count strong{font-size:1.15rem;font-variant-numeric:tabular-nums}
 .season-challenge-state{font-size:.8rem;padding:3px 8px;border:1px solid #a68250;border-radius:20px;color:#ebe0c9;background:#3c2919}
 .season-challenge-state.is-ready{color:#ecf7bf;border-color:#bdd78e;background:#563920}
-.season-challenge-card progress{display:block;width:100%;height:12px;accent-color:#bdd78e;border:0;border-radius:8px;overflow:hidden;background:#24180d}
+.season-challenge-card progress{display:block;width:100%;height:12px;accent-color:#e6bd66;border:0;border-radius:8px;overflow:hidden;background:#24180d}
 .season-challenge-card progress::-webkit-progress-bar{background:#24180d}
 .season-challenge-card progress::-webkit-progress-value{background:#e6bd66}
 .season-challenge-card progress::-moz-progress-bar{background:#e6bd66}

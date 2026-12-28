@@ -8,7 +8,7 @@ export const HUBS = [
  {id:'challenges',label:'Challenges', items:[['dungeons','Dungeons'],['hunts','Titan Hunts'],['training','Training Grounds'],['rift','Ancient Rift']]}
 ];
 export const OUTPOST_NAV = [...HUBS,
- {id:'account',label:'Account & records', items:[['community','Community'],['profile','Expedition Profile'],['legacy','Legacy & Saves']]}
+ {id:'account',label:'Help & account', items:[['help','Help'],['community','Community'],['profile','Expedition Profile'],['legacy','Legacy & Saves']]}
 ];
 export const pageTitle=page=>page==='events'?'Event controls':OUTPOST_NAV.flatMap(group=>group.items).find(item=>item[0]===page)?.[1]||'Trail Map';
 /** Season Zero is a view of the operations screen, so the page on show can carry either name. */

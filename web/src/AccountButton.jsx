@@ -32,3 +32,6 @@ export function AccountButton({cloud,onExportDevice}){
   {cloud.user?<><UserRound size={15}/> {cloud.user.username} <small>{status.badge}</small>{recoveryWarning&&<><AlertTriangle size={14}/><small className="account-backup-warning">{warningBadge}</small></>}</>:<><Cloud size={16}/> PLAYER ACCOUNT{recoveryWarning&&<><AlertTriangle size={14}/><small className="account-backup-warning">{warningBadge}</small></>}</>}
  </button></>;
 }
+
+// The header loads both of its buttons together.
+export {default as HelpButton} from './HelpButton.jsx';

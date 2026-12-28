@@ -47,7 +47,7 @@ export default function DungeonPracticePage({save,initialDungeonId,onNavigate}){
    <div className="tg-opponent"><div><small>TIER {dungeon.tier} · FIVE-FLOOR REHEARSAL</small><h3>{dungeon.name}</h3><p>{dungeon.subtitle}</p><p>Real entry: {dungeon.stamina} stamina · unlocks at stage {money(dungeon.minStage)}</p></div></div>
    {preview.ok&&<ol className="dp-route">{preview.packs[0].run.encounters.map((e,i)=><li key={i}><span>FLOOR {i+1}</span><strong>{e.enemy}</strong><small>{i===4?'Guardian':i===2?'Elite sentinel':'Wild encounter'}</small></li>)}</ol>}
    {preview.ok&&<div className="tg-mechanics"><h3>Know the Guardian</h3>{trainingMechanics(preview.packs[0].run.encounters[4]).map(text=><p key={text}>{text}</p>)}</div>}
-   <p className="tg-note">Locked routes are previews. Practice uses your current expedition ascension and does not unlock a dungeon.</p>
+   <p className="tg-note">You can practise locked dungeons too, but that doesn’t unlock them.</p>
    <button className="tg-button wide" onClick={()=>onNavigate('dungeons')}>Return to Dungeons<ArrowUpRight size={15}/></button>
   </section><section className="tg-panel" aria-label="Dungeon practice pack">
    <div className="tg-panel-heading"><h2><Users size={18}/>Choose your formation</h2><button className="tg-link" onClick={()=>onNavigate('roster')}>Saved packs<ArrowUpRight size={14}/></button></div>

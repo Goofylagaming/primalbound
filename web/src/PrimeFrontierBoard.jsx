@@ -28,6 +28,6 @@ export default function PrimeFrontierBoard({save,stamina,now=Date.now(),onStart,
     <button type="button" className="pf-fight" disabled={!canStart} onClick={()=>onStart(hunt.id)}>{!hunt.unlocked?"LOCKED · COMPLETE THE PROOF":stamina.value<hunt.stamina?"NEED "+hunt.stamina+" STAMINA":hunt.cleared?"REPLAY · NO REWARD":"ENTER PRIME HUNT"}<ChevronRight size={16}/></button>
    </article>;
   })}</div>
-  <p className="pf-footnote">Hunts use your active team and cost stamina. First clears award fixed Bones, Prime Essence and Mutation Shards only. Prime Frontier never grants duplicate DNA or set gear.</p>
+  <p className="pf-footnote">Hunts use your current pack and cost stamina. You get Bones, Prime Essence and Shards the first time you win each one. They don’t give DNA or gear sets.</p>
  </section>;
 }

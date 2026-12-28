@@ -49,6 +49,7 @@ const HuntsPage=lazy(()=>import("./LegacyPages.jsx").then(module=>({default:modu
 const SanctuaryPage=lazy(()=>import("./SanctuaryPage.jsx"));
 const CreatureCodex=lazy(()=>import("./CreatureCodex.jsx"));
 const ResourceGuidePage=lazy(()=>import("./ResourceGuidePage.jsx"));
+const HelpPage=lazy(()=>import("./HelpPage.jsx"));
 const LegacySavePage=lazy(()=>import("./LegacySavePage.jsx"));
 const OperationsPage=lazy(()=>import("./OperationsPage.jsx"));
 const DeviceRecoveryCopies=lazy(()=>import("./DeviceRecoveryCopies.jsx"));
@@ -297,21 +298,21 @@ export default function App(){
   const outcome=gear.equipGear(save,dinoId,uid);
   if(!outcome.ok){showMessage(outcome.reason);return;}
   setSave(previous=>{const latest=gear.equipGear(previous,dinoId,uid);return latest.ok?latest.save:previous;});
-  showMessage("Equipment successfully fitted!");
+  showMessage("Gear put on.");
  }
  async function autoEquip(dinoIds){
   const gear=await loadActionModule("equipment");if(!gear)return;
   const result=gear.autoEquipBest(save,dinoIds);
   if(!result.ok){showMessage(result.reason);return;}
   setSave(prev=>{const latest=gear.autoEquipBest(prev,dinoIds);return latest.ok?latest.save:prev;});
-  showMessage("AUTO EQUIP: "+result.equipped+" equipment slot"+(result.equipped===1?"":"s")+" improved!");
+  showMessage("Better gear put on: "+result.equipped);
  }
  async function removeFromDino(dinoId,slot){
   const gear=await loadActionModule("equipment");if(!gear)return;
   const outcome=gear.unequipGear(save,dinoId,slot);
   if(!outcome.ok){showMessage(outcome.reason);return;}
   setSave(previous=>{const latest=gear.unequipGear(previous,dinoId,slot);return latest.ok?latest.save:previous;});
-  showMessage("Item returned to inventory.");
+  showMessage("Gear taken off.");
  }
  async function upgradeSetDuplicate(target,donor,level){
   const gear=await loadActionModule("equipment");if(!gear)return;
@@ -324,14 +325,14 @@ export default function App(){
   const outcome=gear.upgradeGear(save,uid);
   if(!outcome.ok){showMessage(outcome.reason);return;}
   setSave(previous=>{const latest=gear.upgradeGear(previous,uid);return latest.ok?latest.save:previous;});
-  showMessage("Item upgraded! +18% to base equipment stats per additional level.");
+  showMessage("Gear upgraded.");
  }
  async function lockItem(uid,locked){
   const gear=await loadActionModule("equipment");if(!gear)return;
   const outcome=gear.setGearLocked(save,uid,locked);
   if(!outcome.ok){showMessage(outcome.reason);return;}
   setSave(previous=>{const next=gear.setGearLocked(previous,uid,locked);return next.ok?next.save:previous;});
-  showMessage(locked?"Item locked — protected from breakdown.":"Item unlocked.");
+  showMessage(locked?"Gear locked.":"Gear unlocked.");
  }
  async function salvageItem(uid){
   const gear=await loadActionModule("equipment");if(!gear)return;
@@ -535,9 +536,10 @@ export default function App(){
   {import.meta.env.VITE_PB_DEMO==="1"&&DemoMode&&<React.Suspense fallback={null}><DemoMode save={save} onBegin={()=>{chooseStage(Math.min(encounters.length,save.stage));changeTab("world");}}/></React.Suspense>}
     {deviceSaveRecovery&&<React.Suspense fallback={<div className="device-save-recovery" role="alert">Protecting saved progress…</div>}><DeviceSaveRecoveryNotice recovery={deviceSaveRecovery} onDownload={exportUnreadableSave} onContinue={()=>setDeviceSaveRecovery(null)}/></React.Suspense>}
 
-   <React.Suspense fallback={null}><WorldStory save={save} tab={tab} page={page} packPower={packPower} onGuide={setGuide} owner={cloud.campaignOwner} quiet={cloud.open||battlePreparing} combat={combat} onGate={setGate} onHold={()=>setCombat(x=>x&&{...x,autoNext:null,blockChain:false})} onFight={startBattle} onNavigate={changeTab}/></React.Suspense>
+   <React.Suspense fallback={null}><WorldStory save={save} now={tick} tab={tab} page={page} packPower={packPower} onGuide={setGuide} owner={cloud.campaignOwner} quiet={cloud.open||battlePreparing} combat={combat} onGate={setGate} onHold={()=>setCombat(x=>x&&{...x,autoNext:null,blockChain:false})} onFight={startBattle} onNavigate={changeTab}/></React.Suspense>
    <ActivityBoundary key={page} label={pageTitle(page)} onHome={()=>changeTab("overview")} onExport={exportSave}>
    {tab==="rift"&&<AncientRiftPage save={save} now={tick} blocked={Boolean(combat)||battlePreparing} onAction={manageRift}/>}
+   {tab==="help"&&<HelpPage gate={gate} onNavigate={changeTab}/>}
    {tab==="community"&&<CommunityPage cloud={cloud}/> }
    {tab==="events"&&<EventAdminPage cloud={cloud} onBack={()=>changeTab("overview")}/>}
    {tab==="profile"&&<ExpeditionProfile save={save} blocked={Boolean(combat)||battlePreparing} onApplyFormation={applyPackShare} onApplyTitle={applySeasonTitle}/> }

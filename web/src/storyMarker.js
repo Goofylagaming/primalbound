@@ -61,5 +61,12 @@ export function islandKnown(storage, owner) {
   return Number.isSafeInteger(value) && value >= 0 ? value : null;
 }
 export function markIsland(storage, owner, tier) { return write(storage, {...read(storage), [seaKey(owner)]: tier}); }
+/** The next-step card shows unless the player turned it off on the Help page. */
+export function stepsHidden(storage) { return read(storage).hideSteps === 1; }
+export function hideSteps(storage, hide) {
+  const value = read(storage);
+  if (hide) value.hideSteps = 1; else delete value.hideSteps;
+  return write(storage, value);
+}
 export function noteSeen(storage) { return !storage || read(storage).note === 1; }
 export function markNote(storage) { return write(storage, {...read(storage), note: 1}); }

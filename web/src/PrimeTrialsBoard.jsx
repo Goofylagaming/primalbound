@@ -36,7 +36,7 @@ export default function PrimeTrialsBoard({save,stamina,now=Date.now(),onStart,on
    const Icon=item.id==='ward'||item.id==='triple-guard'?Shield:item.id==='mender'?Heart:item.id==='riposte'?Swords:Zap;
    return <button type="button" key={item.id} className={'pt-mastery-option'+(active?' is-active':'')} disabled={!unlocked||battleActive} aria-pressed={active} onClick={()=>onSelectMastery(active?null:item.id)}><Icon size={17}/><span><strong>{item.name}</strong><small>{unlocked?item.description:'Clear Prime Trial '+item.rank+' to unlock.'}</small></span>{active&&<CheckCircle2 size={16}/>}</button>;
   })}</div></section></div>
-  <p className="pt-footnote">Prime Trial first clears award fixed Bones, Prime Essence and Mutation Shards. Ranks I–IV each unlock 25% Prime Growth after natural Growth reaches 100%; Rank V remains the final challenge. Repeat rewards are capped per rank each week and reset Monday at 00:00 AEST.</p>
+  <p className="pt-footnote">You get Bones, Prime Essence and Shards the first time you beat each rank. Ranks I–IV also let fully grown dinosaurs grow another 25% each. Rank V is the final challenge. Repeat rewards are limited each week and reset on Monday at 00:00 AEST.</p>
   {includeFrontier&&<PrimeFrontierBoard save={save} stamina={stamina} now={now} onStart={onStartFrontier} battleActive={battleActive}/>}
  </section>;
 }

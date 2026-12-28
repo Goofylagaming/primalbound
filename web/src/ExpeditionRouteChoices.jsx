@@ -20,7 +20,7 @@ function Itineraries({save,setup,now,battleActive,selected,onPrepare}){
    </>:<p className="erc-locked">{row.reason}</p>}
    <button type="button" disabled={!row.ok||battleActive} aria-pressed={selected.typeId===row.typeId&&selected.modifierId===row.modifierId} onClick={()=>prepare(row.id)}>Prepare {row.name}</button>
   </article>)}</div>
-  <p className="erc-note">These are live previews, not reserved rewards. Changing the crew, region, supplies or progression may change the generated route. Dispatch freezes the reviewed encounters; only cleared cargo can be extracted.</p></>;
+  <p className="erc-note">These are previews, and they can change if you change the crew, region or supplies. The route is set when you send the crew, and you bring home only what you win.</p></>;
 }
 export default function ExpeditionRouteChoices(props){
  const [open,setOpen]=useState(false);

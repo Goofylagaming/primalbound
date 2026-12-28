@@ -12,7 +12,7 @@ export default function BreedingAdviser({save,now,onNavigate}){
   const target=targets.some(s=>s.id===speciesId)?speciesId:speciesIdOf(parent);
   const advice=useMemo(()=>breedingPartnerAdvice(save,parent?.id,{speciesId:target,geneId,copies,recessiveId},species,now),[save,parent?.id,target,geneId,copies,recessiveId,now]);
   return <section aria-label="Breeding target adviser"><h3>Find a partner for your breeding target</h3>
-    <p>Choose one parent, then compare up to six partners. Ready pairs come first, followed by the highest target chance. This uses the current gene and recessive inheritance rules. Sequencing can reveal carrier alleles; unsequenced parents count as dominant.</p>
+    <p>Choose one parent, then compare up to six partners. Ready pairs come first, followed by the highest target chance. Testing a parent’s genes can show hidden traits. Parents you haven’t tested count as having none.</p>
     <div className="ph-controls">
       <label>First parent<select aria-label="Adviser first parent" value={parent?.id||''} onChange={e=>{const d=owned.find(d=>d.id===e.target.value);setSelected(e.target.value);setSpeciesId(speciesIdOf(d));}}>{owned.map(d=><option key={d.id} value={d.id}>{d.name||species.find(s=>s.id===speciesIdOf(d))?.name||d.id} · {species.find(s=>s.id===speciesIdOf(d))?.species} · {d.id}</option>)}</select></label>
       <label>Target offspring species<select aria-label="Target offspring species" value={target||''} onChange={e=>setSpeciesId(e.target.value)}>{targets.map(s=><option key={s.id} value={s.id}>{s.species}</option>)}</select></label>

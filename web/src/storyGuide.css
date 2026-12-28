@@ -29,3 +29,7 @@
 @media (max-width: 760px) { .sg ~ .tm-page .tm-heading { margin: 2px 0 5px; } .sg ~ .tm-page .tm-map .tm-frame { width: 82%; } }
 /* Two lines of goal still leave room for the Fight button on a phone. */
 @media (max-width: 760px) { .sg[data-next="fight"] ~ .tm-page .tm-map .tm-frame { width: 78%; } }
+.sg:has(.sg-skip) { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+.outpost-shell .sg .sg-skip { grid-column: 4; border: 1px solid var(--wl-brass-dim); background: none; color: var(--wl-parchment); font-weight: 400; }
+.sg-skip svg { display: none; }
+@media (max-width: 760px) { .outpost-shell .sg .sg-skip { width: 44px; padding: 0; } .sg-skip span { display: none; } .sg-skip svg { display: block; } }

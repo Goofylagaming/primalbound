@@ -1,5 +1,5 @@
-import React, {useEffect, useLayoutEffect, useReducer, useRef} from 'react';
-import {ArrowRight, BookOpen, LockOpen, Swords} from 'lucide-react';
+import React, {useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState} from 'react';
+import {ArrowRight, BookOpen, LockOpen, Swords, X} from 'lucide-react';
 import {art, campaignPosition} from './game.js';
 import {CHAPTERS, SPEAKERS, dueScenes, sceneOpens, turns} from './worldStory.js';
 import {storyArt} from './storyFoes.js';
@@ -7,7 +7,8 @@ import {boatScene, sailsNow} from './seaChart.js';
 import {placeArt} from './worldTowns.js';
 import {storyLock} from './placeOpenings.js';
 import {guideStep, joinNames, lostHere} from './storyGuide.js';
-import {GUEST, islandKnown, markFollowed, markIsland, markNote, markStory, noteSeen, storyFollowed, storySeen, storyStorage} from './storyMarker.js';
+import {nextStep} from './nextStep.js';
+import {GUEST, islandKnown, markFollowed, markIsland, markNote, markStory, noteSeen, stepsHidden, storyFollowed, storySeen, storyStorage} from './storyMarker.js';
 import './worldStory.css';
 import './storyGuide.css';
 import './worldPlaces.css';
@@ -62,17 +63,18 @@ export function BoatScene({tier, onDone}) {
 }
 
 /** One card for the next step. On the map the Fight button itself is marked, so the card has no second one. */
-export function NextStep({step, page, busy, onGo, onDone}) {
+export function NextStep({step, page, busy, onGo, onDone, onSkip}) {
   const here = step.kind !== 'fight' && page === step.page, onMap = step.kind === 'fight' && page === 'overview';
-  return <aside className="sg" data-next={step.kind === 'fight' ? 'fight' : step.page} aria-label="Next step in the story">
+  return <aside className="sg" data-next={step.kind === 'fight' ? 'fight' : step.page} aria-label={step.kind === 'tip' || onSkip ? 'What to do next' : 'Next step in the story'}>
     <i aria-hidden="true"/>
-    <p><small>Next in the story</small><strong>{here ? step.label.replace(/^Go to (.)/, (all, first) => first.toUpperCase()) : step.label}</strong><span>{here ? step.todo : step.why}</span></p>
-    {here ? <button type="button" onClick={onDone}>Done</button> : !onMap && <button type="button" disabled={busy} onClick={onGo}>{step.kind === 'fight' ? 'Fight' : 'Go'}<ArrowRight size={16}/></button>}
+    <p><small>{onSkip ? 'What to do next' : 'Next in the story'}</small><strong>{here ? step.label.replace(/^Go to (.)/, (all, first) => first.toUpperCase()) : step.label}</strong><span>{here ? step.todo : step.why}</span></p>
+    {here ? !onSkip && <button type="button" onClick={onDone}>Done</button> : !onMap && <button type="button" disabled={busy} onClick={onGo}>{step.kind === 'fight' ? 'Fight' : 'Go'}<ArrowRight size={16}/></button>}
+    {onSkip && step.kind === 'tip' && <button type="button" className="sg-skip" aria-label="Not now" onClick={onSkip}><span>Not now</span><X size={18}/></button>}
   </aside>;
 }
 
 const NIBBLE = 410;
-export default function WorldStory({save, tab, page = tab, packPower = 0, onGuide = () => {}, owner, quiet, combat, onGate, onHold, onFight, onNavigate}) {
+export default function WorldStory({save, now = Date.now(), tab, page = tab, packPower = 0, onGuide = () => {}, owner, quiet, combat, onGate, onHold, onFight, onNavigate}) {
   const [, refresh] = useReducer(count => count + 1, 0);
   const storage = storyStorage(), id = owner || GUEST, {stage} = save;
   const seen = storySeen(storage, id), started = seen !== null;
@@ -95,10 +97,20 @@ export default function WorldStory({save, tab, page = tab, packPower = 0, onGuid
   if (lostHere(combat, stage)) loss.current = {id, stage, power: packPower};
   const lost = loss.current?.id === id && loss.current.stage === stage && packPower <= loss.current.power;
   const comps = seen === 2 && save.dinos?.find(dino => dino.id === 'comps');
-  const step = started && !due.length ? guideStep({seen, followed: storyFollowed(storage, id), stage, lost, waiting: !comps || (!comps.owned && save.bones >= NIBBLE)}) : null;
+  const story = started && !due.length ? guideStep({seen, followed: storyFollowed(storage, id), stage, lost, waiting: !comps || (!comps.owned && save.bones >= NIBBLE)}) : null;
+  // Older campaigns, and any that has finished the story, get a step worked out from the save.
+  const [skips, setSkips] = useState({stage: 0, ids: []});
+  const skipped = skips.stage === stage ? skips.ids : [];
+  const minute = Math.floor(now / 60000), hidden = stepsHidden(storage);
+  const tip = useMemo(() => {
+    if (story || due.length || hidden || combat) return null;
+    try { return nextStep(save, minute * 60000, {lost, skipped}); } catch { return null; }
+  }, [save, minute, lost, skips, stage, hidden, Boolean(story), due.length, Boolean(combat)]);
+  const step = hidden ? null : story || tip;
   const follow = () => { if (step.kind === 'place') markFollowed(storage, id, seen); else loss.current = null; refresh(); };
   const target = step?.page || null;
   useEffect(() => { onGuide(target); }, [target, onGuide]);
+  useEffect(() => { window.addEventListener('pb-steps', refresh); return () => window.removeEventListener('pb-steps', refresh); }, []);
   // Looking at a new place and leaving again counts as done.
   const visited = useRef(null);
   useEffect(() => {
@@ -111,11 +123,12 @@ export default function WorldStory({save, tab, page = tab, packPower = 0, onGuid
     onDone={() => finish(scene.index + 1)} onSkip={() => finish(due.at(-1).index + 1)}
     onAction={action => { finish(scene.index + 1); onNavigate(action.tab); }} onFight={number => { finish(scene.index + 1); onFight(number); }}/>;
   if (sailing && !combat && !quiet) return <BoatScene key={tier} tier={tier} onDone={() => { markIsland(storage, id, tier); refresh(); }}/>;
-  if (step) return <NextStep step={step} page={page} busy={quiet || Boolean(combat)} onDone={follow} onGo={() => step.kind === 'fight' ? onFight(stage) : onNavigate(step.tab)}/>;
-  if (started || stage < 2 || tab !== 'overview' || noteSeen(storage)) return null;
+  const card = step && <NextStep step={step} page={page} busy={quiet || Boolean(combat)} onDone={follow} onGo={() => step.kind === 'fight' ? onFight(stage) : onNavigate(step.tab)}
+    onSkip={story ? undefined : () => setSkips({stage, ids: [...skipped, step.id]})}/>;
+  if (started || stage < 2 || tab !== 'overview' || noteSeen(storage)) return card || null;
   const close = () => { markNote(storage); refresh(); };
-  return <aside className="os-note" aria-label="New story">
+  return <>{card}<aside className="os-note" aria-label="New story">
     <BookOpen size={20}/><p><strong>New story: {CHAPTERS[0]}.</strong> Read the first {CHAPTERS.length} chapters from Primalbound World, up to the stage you’ve reached. Everything stays open for you.</p>
     <div><button type="button" onClick={() => { close(); onNavigate('story'); }}>Read the story</button><button type="button" onClick={close}>Dismiss</button></div>
-  </aside>;
+  </aside></>;
 }

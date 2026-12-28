@@ -1,12 +1,12 @@
 import React from 'react';
-import {Lock,MapPin,LayoutDashboard,Compass,Pickaxe,Castle,Swords,PawPrint,Sprout,Shield,Egg,Star,Dna,FlaskConical,Flame,BookOpen,Trophy,CalendarDays,Target} from 'lucide-react';
+import {CircleHelp,Lock,MapPin,LayoutDashboard,Compass,Pickaxe,Castle,Swords,PawPrint,Sprout,Shield,Egg,Star,Dna,FlaskConical,Flame,BookOpen,Trophy,CalendarDays,Target} from 'lucide-react';
 import {OUTPOST_NAV,outpostView} from './outpostView.js';
 import {missionSummary} from './missionState.js';
 import {journeyStateView} from './journeyState.js';
 import {weeklyReadyCount} from './weeklyContractCore.js';
 import {Meter} from './OutpostUI.jsx';
 import {outpostReadiness} from './outpostReadiness.js';
-const icons={overview:MapPin,world:Compass,codex:BookOpen,resources:BookOpen,journal:BookOpen,quests:Star,contracts:CalendarDays,season:CalendarDays,roster:PawPrint,growth:Sprout,equipment:Shield,talents:Star,hatchery:Egg,genetics:FlaskConical,mutations:Dna,forge:Flame,outpost:LayoutDashboard,camp:Pickaxe,operations:Compass,dungeons:Castle,hunts:Swords,training:Target,rift:Flame,community:Trophy,profile:Trophy,legacy:BookOpen};
+const icons={overview:MapPin,world:Compass,codex:BookOpen,resources:BookOpen,journal:BookOpen,quests:Star,contracts:CalendarDays,season:CalendarDays,roster:PawPrint,growth:Sprout,equipment:Shield,talents:Star,hatchery:Egg,genetics:FlaskConical,mutations:Dna,forge:Flame,outpost:LayoutDashboard,camp:Pickaxe,operations:Compass,dungeons:Castle,hunts:Swords,training:Target,rift:Flame,help:CircleHelp,community:Trophy,profile:Trophy,legacy:BookOpen};
 
 export default function ActivityNavigationDrawer({page,save,now,onNavigate,gate}){
  const view=outpostView(save,now),badges={outpost:outpostReadiness(save,now,view).rewards,roster:missionSummary(save,now).ready.length,journal:journeyStateView(save).ready.length,contracts:weeklyReadyCount(save,now),hatchery:view.readyEggs,legacy:view.readyContracts};

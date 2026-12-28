@@ -20,7 +20,7 @@ export default function JourneyAutomationPanel({save,setSave,battleActive,battle
  const elapsedFights=held&&Number.isFinite(tick)&&Number.isFinite(save.offlineJourney.at)?Math.min(capFights,Math.max(0,Math.floor((tick-save.offlineJourney.at)/60000))):0;
  const savedMembers=save.journeyLoadout?.members?.length||0;
  return <section className="panel ja-panel sw-journey-controls" aria-label="Auto Journey profiles and rules">
-  <header className="sw-journey-control-heading"><div><span className="sw-journey-paper"><Compass size={14}/> Your expedition plan</span><h2>Auto Journey 2.0</h2><p>Choose a safety profile, then adjust its rules. These control campaign frontier progression—not repeat farming or Rift runs.</p></div><span className={'sw-journey-running'+(save.autoAdvance?' enabled':'')}>{save.autoAdvance?<Check size={16}/>:<Shield size={16}/>}Auto Advance {save.autoAdvance?'enabled':'off'}</span></header>
+  <header className="sw-journey-control-heading"><div><span className="sw-journey-paper"><Compass size={14}/> Your expedition plan</span><h2>Auto Journey 2.0</h2><p>Choose how careful to be, then change the rules if you want. This is for fighting new stages, not for repeating old ones or the Rift.</p></div><span className={'sw-journey-running'+(save.autoAdvance?' enabled':'')}>{save.autoAdvance?<Check size={16}/>:<Shield size={16}/>}Auto Advance {save.autoAdvance?'enabled':'off'}</span></header>
   <dl className="sw-journey-control-summary" aria-label="Current Journey settings"><div><dt>Current rules</dt><dd>{current?.name||'Custom'}</dd></div><div><dt>Target stage</dt><dd>{save.journeyStopStage>0?save.journeyStopStage.toLocaleString('en-AU'):'No target stop'}</dd></div><div><dt>Offline Journey</dt><dd>{held?'Prepared · rules locked':'Not prepared'}</dd></div></dl>
   <p className="sw-journey-message" role="status">{message}</p>
   <section className="ja-profiles" aria-label="Journey profile preview">
@@ -58,8 +58,8 @@ export default function JourneyAutomationPanel({save,setSave,battleActive,battle
     {save.journeyLoadout&&!loadout.ok&&<p className="sw-journey-lock-note">{loadout.reason}</p>}
    </section>
   </div>
-  <details className="sw-journey-optional"><summary>Optional equipment and Growth automation</summary><p>These existing opt-ins are separate from profiles. Auto Growth can spend Bones after a frontier victory, but never below the chosen reserve.</p><fieldset disabled={held} className="ja-rules">
-   {check('journeyEquip','Auto Equip after frontier victories')}
+  <details className="sw-journey-optional"><summary>Optional equipment and Growth automation</summary><p>These existing opt-ins are separate from profiles. Auto Growth can spend Bones after you win a new stage, but always keeps the amount you choose.</p><fieldset disabled={held} className="ja-rules">
+   {check('journeyEquip','Auto Equip after winning new stages')}
    {number('journeyGrowthReserve','Auto Growth Bones reserve',Number.MAX_SAFE_INTEGER,'0 = off. A profile never enables or changes this spending option.')}
   </fieldset></details>
  </section>;

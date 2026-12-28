@@ -87,7 +87,7 @@ export default function CampaignTrainingPage({save,initialStage,initialTrialId,i
    <label className="tg-pack-select">Shared pack code<textarea value={sharedCode} maxLength={2500} onChange={event=>setSharedCode(event.target.value)}/></label>
    <button className="tg-button" disabled={!!progress||!sharedCode.trim()} onClick={()=>start('shared')}>Compare current + shared pack</button>
    <p className="tg-note">Shared practice uses your matched companions’ growth and level-one copies of the shared gear templates.</p>
-   <p className="tg-note">Twenty repeatable samples per pack, using the real campaign battle engine and the same seed schedule. Results are not guaranteed live win odds. Fights stop after {TRAINING_ROUND_CAP} rounds; unfinished fights are not counted as wins.</p>
+   <p className="tg-note">Each pack fights 20 times under the real battle rules. It’s a good guide, not a promise. Fights stop after {TRAINING_ROUND_CAP} rounds; unfinished fights are not counted as wins.</p>
    <button className="tg-link" onClick={()=>onNavigate('equipment')}>Adjust equipment in the Armoury<ArrowUpRight size={14}/></button>
    {progress&&<div className="tg-progress" role="status"><strong>Testing {progress.pack} · {progress.done}/{progress.total}</strong><Meter value={progress.done/progress.total*100} label="Practice samples completed"/><button className="tg-button" onClick={cancel}><X size={14}/>Cancel practice</button></div>}
    {error&&<p className="tg-warning" role="alert">{error}</p>}
@@ -105,7 +105,7 @@ export default function CampaignTrainingPage({save,initialStage,initialTrialId,i
    <div className="tg-replay-controls"><button aria-label="Restart practice replay" onClick={()=>{setRound(0);setPlaying(false);}}><RotateCcw size={16}/></button><button aria-label="Previous practice round" disabled={!round} onClick={()=>{setPlaying(false);setRound(r=>r-1);}}><ChevronLeft size={17}/></button><button onClick={()=>{if(round===replay.length-1)setRound(0);setPlaying(p=>!p);}}>{playing?<Pause size={16}/>:<Play size={16}/>} {playing?'Pause':'Play replay'}</button><button aria-label="Next practice round" disabled={round>=replay.length-1} onClick={()=>{setPlaying(false);setRound(r=>r+1);}}><ChevronRight size={17}/></button><label>Round {round}/{replay.length-1}<input aria-label="Practice replay round" type="range" min="0" max={replay.length-1} value={round} onChange={e=>{setPlaying(false);setRound(Number(e.target.value));}}/></label></div>
    <div className="tg-log" aria-label={'Round '+round+' practice events'}>{currentFrame.events.map((line,i)=><p key={i}>{line}</p>)}</div></>}
    </section></div>}
-  {workspace==='setup'&&!result&&!progress&&<div className="tg-empty"><Target size={30}/><div><h2>Find the pack that fits the fight.</h2><p>Try a guardian, compare your saved teams, then adjust growth, gear or companions before the real encounter.</p></div></div>}
-  <footer className="tg-footer">Practice uses your current expedition ascension, even when previewing a higher tier. Reports clear when combat-relevant saved data changes, and are not stored in your cloud save. Choose Dungeon runs above to rehearse all five floors. Titan power checks are not simulated here.</footer>
+  {workspace==='setup'&&!result&&!progress&&<div className="tg-empty"><Target size={30}/><div><h2>Find the pack that fits the fight.</h2><p>Try a boss or compare your saved packs, then grow or gear up before the real fight.</p></div></div>}
+  <footer className="tg-footer">Practice uses the tier bonus you have now, even if you try a higher tier. The report clears when your pack or gear changes, and isn’t saved. To practise a dungeon, choose Dungeon runs above. You can’t practise Titans here.</footer>
  </div>;
 }

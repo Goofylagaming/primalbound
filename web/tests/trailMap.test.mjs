@@ -94,12 +94,12 @@ test('every region has its own colours for the shared map', () => {
   assert.ok(Object.values(REGION_COLOURS).flat().every(colour => /^#[0-9a-f]{6}$/.test(colour)));
 });
 
-test('every screen keeps a place in the menu, and five hubs hold all but the account pages', () => {
+test('every screen keeps a place in the menu, and five hubs hold all but help and the account pages', () => {
   const ids = OUTPOST_NAV.flatMap(group => group.items).map(item => item[0]);
   const before = ['world', 'operations', 'rift', 'training', 'camp', 'contracts', 'resources', 'dungeons', 'hunts', 'roster', 'codex', 'growth', 'equipment', 'hatchery', 'talents', 'community', 'profile', 'journal', 'mutations', 'genetics', 'forge', 'legacy'];
-  assert.deepEqual([...ids].sort(), ['overview', 'outpost', 'season', 'quests', ...before].sort());
+  assert.deepEqual([...ids].sort(), ['overview', 'outpost', 'season', 'quests', 'help', ...before].sort());
   assert.deepEqual(HUBS.map(hub => hub.label), ['World', 'Quests', 'Pack', 'Town & Home', 'Challenges']);
-  assert.deepEqual(ids.filter(id => !hubFor(id)), ['community', 'profile', 'legacy']);
+  assert.deepEqual(ids.filter(id => !hubFor(id)), ['help', 'community', 'profile', 'legacy']);
   const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
   for (const id of ids) if (id !== 'season') assert.ok(app.includes(`tab==="${id}"&&<`), id + ' has a screen');
 });

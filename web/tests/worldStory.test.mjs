@@ -181,7 +181,10 @@ test('scenes and the journal draw, and an existing save sees no locks', async ()
     const html = renderToStaticMarkup(React.createElement(StoryScene, {scene, onDone() {}, onSkip() {}, onAction() {}, onFight() {}}));
     assert.ok(html.includes(scene.title) && html.includes(scene.action?.label || scene.fight || 'Fight stage ' + (scene.clear + 1)), scene.title);
   }
-  assert.equal(renderToStaticMarkup(React.createElement(Story, {save: at(1), tab: 'overview', combat: null, onGate() {}})), '');
+  // An existing save has no story to follow. It gets a step worked out from the save, and nothing is locked.
+  const card = renderToStaticMarkup(React.createElement(Story, {save: at(1), tab: 'overview', combat: null, onGate() {}}));
+  assert.match(card, /What to do next/);
+  assert.doesNotMatch(card, /Next in the story|locked/i);
   const {default: Journal} = await load('../src/StoryLog.jsx');
   const html = renderToStaticMarkup(React.createElement(Journal, {save: at(11)}));
   assert.match(html, /4 of 23 scenes/);

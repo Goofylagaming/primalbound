@@ -83,3 +83,8 @@
 .outpost-shell :is(.resource-guide-bones-tip, .forge-banner) { background: linear-gradient(100deg, #4b321a, #2a1a0e); border-color: var(--wl-brass-dim); }
 .outpost-shell .main .pb-tab-strip:not(:has(> :not(button))) { display: grid; grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
 .outpost-shell .main .op-panel-title h2 { margin-top: 10px; }
+
+/* "What is this?" beside the screen name. */
+.outpost-shell .sh-open { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin-left: 6px; padding: 5px 11px; border: 1px solid #7d6133; border-radius: 5px; background: #2c1d12; color: #f7ebcc; font: 14px "Trebuchet MS", Arial, sans-serif; white-space: nowrap; }
+.sh-open:hover { border-color: #d8a94f; }
+@media (max-width: 760px) { .outpost-shell .sh-open { min-height: 40px; margin-left: 2px; padding: 5px 9px; font-size: 13px; } }

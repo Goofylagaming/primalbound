@@ -59,7 +59,7 @@ export default function SanctuaryHabitats({save,blocked,onAssign,onFamily}){
   {blocked&&<p className="sw-habitat-notice">Close the battle before changing habitats.</p>}
   <p className="sw-habitat-feedback" role="status" aria-live="polite">{message}</p>
   <div className="sw-habitat-residents" ref={residentList} tabIndex={-1} aria-label="Habitat residents" aria-busy={busy}>
-   {!listed.total&&<div className="sw-habitat-empty"><Icon size={30} aria-hidden="true"/><h3>{residents.length?'No residents match this search.':'No available companions in this group.'}</h3><p>{residents.length?'Try a companion name or species.':'Choose another group to move a reserve companion here. Deployed and retired companions keep their saved home.'}</p>{query&&<button type="button" onClick={()=>{setQuery('');setPage(1);}}>Clear resident search</button>}</div>}
+   {!listed.total&&<div className="sw-habitat-empty"><Icon size={30} aria-hidden="true"/><h3>{residents.length?'No residents match this search.':'No available companions in this group.'}</h3><p>{residents.length?'Try a companion name or species.':'Choose another group to move a reserve companion here. Dinosaurs in your pack and retired ones keep their home.'}</p>{query&&<button type="button" onClick={()=>{setQuery('');setPage(1);}}>Clear resident search</button>}</div>}
    {families.map(family=>{
     const shown=family.filter(dino=>visible.has(dino.id));if(!shown.length)return null;
     return <section key={family[0].id} className="habitat-family" aria-label={family.length>1?'Family group':'Individual resident'}>

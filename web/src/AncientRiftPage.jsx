@@ -26,11 +26,11 @@ export default function AncientRiftPage({save,now,onAction,blocked}){
  }
  return <div className="panel">
   <h1>Ancient Rift</h1>
-  <p>Carry your pack through branching routes. Every fifth depth ends in a Guardian fight.</p>
-  <p>This week’s deepest settled run: {state?.weekly?.week===weekStart(now)?money(state.weekly.depth):'0'}</p>
+  <p>See how deep your pack can go. You choose the path, and every fifth fight is a boss.</p>
+  <p>Your deepest finished run this week: {state?.weekly?.week===weekStart(now)?money(state.weekly.depth):'0'}</p>
   <p>All-time best depth: {money(state?.bestDepth??state?.weekly?.depth??0)}</p>
   <ul aria-label="Rift titles">{RIFT_TITLES.map(({depth,title})=><li key={depth}>{title} · Depth {depth} · {(state?.bestDepth??state?.weekly?.depth??0)>=depth?'Unlocked':'Locked'}</li>)}</ul>
-  {!run?<><p>{save.stage<=encounters.length?'Clear Stage 10,000 to enter.':'Enter with three available companions. Your formation and equipment are frozen for the run.'}</p>
+  {!run?<><p>{save.stage<=encounters.length?'Clear Stage 10,000 to enter.':'You need three dinosaurs that aren’t busy. You keep the same pack and gear for the whole run.'}</p>
    <button type="button" disabled={busy||blocked||save.stage<=encounters.length} onClick={()=>act('begin')}>Enter Ancient Rift</button></>:<>
    <h2>Depth {money(run.depth)} · {money(run.heldBones)} Bones held</h2>
    <ul>{run.snapshot.party.map((dino,index)=><li key={dino.id}>{dino.name||speciesForDino(dino)?.name} · {run.health?money(run.health[index])+' Health':'Full Health'}</li>)}</ul>
@@ -43,7 +43,7 @@ export default function AncientRiftPage({save,now,onAction,blocked}){
    {review?<section aria-label="Confirm banking"><p>End this run and bank {money(run.status==='defeated'?Math.floor(run.heldBones/2):run.heldBones)} Bones?</p>
     <button type="button" disabled={busy||blocked} onClick={()=>act('bank')}>Confirm banking</button>
     <button type="button" disabled={busy} onClick={()=>setReview(false)}>Keep run open</button>
-   </section>:<button type="button" disabled={busy||blocked} onClick={()=>setReview(true)}>{run.status==='defeated'?'Recover half the held Bones':'Bank rewards and leave'}</button>}
+   </section>:<button type="button" disabled={busy||blocked} onClick={()=>setReview(true)}>{run.status==='defeated'?'Keep half of your Bones':'Keep your Bones and leave'}</button>}
   </>}
   <p role="status">{message}</p>
  </div>;

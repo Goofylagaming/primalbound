@@ -57,6 +57,7 @@ async function check(address){
  classes.push('.sw-operations','.sw-field-status','.sw-crew-card','.sw-dispatch-terms','.sw-deployed-cards','.stone-wild-equipment','.sw-gear-dossier','.sw-armoury-jumps','.sw-journey','.sw-journey-controls','.sw-journey-offline-allowance','.sw-habitats','.sw-habitat-residents','.sw-habitat-portrait');
  // World look: trail map, town, story guide and hubs replaced the old home and Sanctuary headings.
  classes.push('.tm-map','.wp-head');
+ features.push('What is this?','Help for every screen','What each screen does','What to do next');
  const missingFeatures=features.filter(text=>!js.includes(text)),missingClasses=classes.filter(name=>!css.includes(name));
  if(missingFeatures.length||missingClasses.length)throw new Error('Expected feature assets are not deployed yet: '+JSON.stringify({features:missingFeatures,classes:missingClasses}));
  for(const portrait of ['comps','minmi','deinonychus','sucho','argent','styraco','alberto','deinocheirus','pachyrhino','protoceratops']){const svg=await getText(new URL('portraits/batch4/'+portrait+'.svg?release='+release,address));if(!svg.includes('<svg')||!svg.includes('PRIMALBOUND'))throw new Error('Portrait batch 4 missing '+portrait);}

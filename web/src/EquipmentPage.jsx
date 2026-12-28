@@ -25,7 +25,7 @@ import "./stoneWildEquipment.css";
 function DinoArt({id,name}){const [broken,setBroken]=useState(false);const image=creatureArtworkSources(id,art);return <div className="gear-dino-portrait">{image&&!broken?<SpeciesArtwork portrait id={id} name={name} decoding="async" onError={()=>setBroken(true)}/>:<span role="img" aria-label={name+" portrait unavailable"}>🦖</span>}</div>}
 const armouryWorkspaces={
  inventory:{title:"The outfitting bench",description:"Choose an individual companion, browse your collection, then compare an exact item before equipping it."},
- sets:{title:"The set field guide",description:"Trace each set to its real encounter sources and check the bonuses on your selected companion."},
+ sets:{title:"The set field guide",description:"See which bosses drop each set, and which set bonuses your dinosaur has now."},
  builds:{title:"Your saved equipment builds",description:"Keep exact items and crew order together. Review gear changes and battle-party changes before applying them."},
  forge:{title:"The forge",description:"Choose your materials and review the exact cost, protected items and result before committing."},
  breakdown:{title:"Recover your supplies",description:"Review unwanted equipment and recover materials while keeping protected and equipped items safe."}
@@ -78,7 +78,7 @@ export default function EquipmentPage({onForgeCommit,onForgeContext,onDuplicateU
  const browserRef=useRef(null);useEffect(()=>{browserRef.current?.scrollTo(0,0);},[browser.page,slot,sort,setFilter,query]);
  return <div className="equipment-page stone-wild-equipment">
   <header className="sw-armoury-hero panel">
-   <div className="page-title"><span><Swords size={15} aria-hidden="true"/> YOUR ARMOURY · COLLECTION</span><h1>EQUIPMENT & INVENTORY</h1><p>Prepare your pack for the next expedition. Match a companion with the right gear, keep treasured finds safe and make every upgrade count.</p></div>
+   <div className="page-title"><span><Swords size={15} aria-hidden="true"/> YOUR ARMOURY · COLLECTION</span><h1>EQUIPMENT & INVENTORY</h1><p>Give your dinosaurs weapons, armour and relics. Upgrade the best ones, and lock anything you want to keep.</p></div>
    <dl className="sw-armoury-wallet" aria-label="Armoury materials"><div><dt><Coins size={16} aria-hidden="true"/>Bones</dt><dd>{money(save.bones||0)}</dd></div><div><dt><Pickaxe size={16} aria-hidden="true"/>Stone</dt><dd>{money(save.idle?.stones||0)}</dd></div></dl>
   </header>
   <details className="gear-quick-guide"><summary><BookOpen size={17}/>How to get better gear<small>{GEAR_QUICK_GUIDE.length} quick steps</small></summary><div className="gear-quick-guide-grid">{GEAR_QUICK_GUIDE.map((step,index)=><article className="gear-quick-guide-step" key={step.id}><span>{index+1}</span><div><strong>{step.title}</strong><p>{step.text}</p></div></article>)}</div><div className="gear-quick-guide-actions"><button type="button" onClick={()=>onFindBoss?.(Math.min(save.stage,encounters.length))}><Swords size={14}/>FIGHT CURRENT STAGE</button><button type="button" onClick={()=>chooseWorkspace('sets')}><BookOpen size={14}/>OPEN SET FIELD GUIDE</button><button type="button" onClick={()=>onOpenWorkshop?.()}><Pickaxe size={14}/>OPEN WORKSHOP</button><button type="button" onClick={()=>chooseWorkspace('inventory')}><Backpack size={14}/>VIEW INVENTORY</button></div></details>
@@ -95,7 +95,7 @@ export default function EquipmentPage({onForgeCommit,onForgeContext,onDuplicateU
    <section className="panel gear-loadout" id="armoury-loadout" tabIndex={-1} aria-label="Companion equipment loadout">
     <div className="gear-auto-head"><h2>DINOSAUR LOADOUT</h2><span><Swords size={12}/> BEST AVAILABLE GEAR</span></div>
     <div className="gear-pack-toolbar">
-      <div><small>ARMOURY LOADOUT VIEW</small><strong>{loadout.selected.name}</strong><p>Show the three companions you are working on, then keep the rest of your Sanctuary compact below.</p></div>
+      <div><small>ARMOURY LOADOUT VIEW</small><strong>{loadout.selected.name}</strong><p>See three dinosaurs at a time. The rest are listed below.</p></div>
       <label>Loadout group<select aria-label="Choose Armoury loadout group" value={loadout.selected.id} onChange={e=>chooseLoadout(e.target.value)}>{loadout.options.map(option=><option key={option.id} value={option.id} disabled={!option.members.length}>{option.name}{option.current&&option.id!=="active"?" · active":""}{option.missing.length?" · missing companion":""}</option>)}</select></label>
     </div>
     {dino&&<section className="sw-gear-dossier" aria-label="Selected companion equipment" data-companion-id={dino.id}>

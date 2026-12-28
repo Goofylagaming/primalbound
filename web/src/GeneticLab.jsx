@@ -32,7 +32,7 @@ export default function GeneticLab({save,onRecover,onForge,initialHybridId=null,
  const matches=HYBRID_SPECIES.filter(h=>[h.name,h.species,MUTANT_BOSSES.find(b=>b.id===h.bossId)?.name].some(value=>value?.toLowerCase().includes(query.trim().toLowerCase()))),selected=matches.find(h=>h.id===selectedId)||matches[0];
  const artwork=HYBRID_SPECIES.find(h=>h.id===artworkId);
  return <div className="gene-lab sw-research">
-  <div className="page-title sw-research-heading"><div><span>RECOVERED DNA · EXTRAORDINARY CREATURES</span><h1>THE GENETIC LABORATORY</h1><p>Discover the creatures beyond the ordinary. Recover mutant guardian DNA and review the materials needed to evolve each hybrid.</p></div><span className="sw-archive-mark"><Dna size={17}/> {HYBRID_SPECIES.length} hybrid blueprints</span></div>
+  <div className="page-title sw-research-heading"><div><span>RECOVERED DNA · EXTRAORDINARY CREATURES</span><h1>THE GENETIC LABORATORY</h1><p>Make hybrid dinosaurs from the DNA of mutant bosses. Choose a hybrid to see what it needs.</p></div><span className="sw-archive-mark"><Dna size={17}/> {HYBRID_SPECIES.length} hybrid blueprints</span></div>
   <section className="panel gene-recovery"><div><strong><Dna size={19}/> RECOVER COMBAT DNA</strong><p>{pending} previously cleared mutant guardian{pending===1?'':'s'} with unclaimed DNA. Replays cannot duplicate these rewards.</p></div><button type="button" disabled={!pending} onClick={onRecover}>{pending?'RECOVER '+pending+' DNA CACHES':'NO UNCLAIMED DNA'}</button></section>
   <div className="rw-lab-layout sw-research-grid">
    <section className="panel rw-browser sw-research-picker"><h2 className="sw-paper-tab">Hybrid blueprints</h2><label>Search blueprints<input aria-label="Search hybrid blueprints" value={query} onChange={e=>setQuery(e.target.value)}/></label>
@@ -64,7 +64,7 @@ export default function GeneticLab({save,onRecover,onForge,initialHybridId=null,
       <span className="sw-paper-kicker">Hybrid lineage</span><div className="sw-lineage">{monster.parts.map((id,index)=>{
        const parent=species.find(s=>s.id===id);return <div className="sw-parent" key={id+'-'+index}><Dna size={16}/><span>{parent?.species||id}</span></div>;
       })}</div>
-      <div className="sw-unlock-status"><span>{save.stage>=h.unlock?<CheckCircle2 size={15}/>:<Lock size={15}/>} Campaign requirement</span><strong>Stage {money(h.unlock)}</strong><small>Your frontier: {money(save.stage)}</small></div>
+      <div className="sw-unlock-status"><span>{save.stage>=h.unlock?<CheckCircle2 size={15}/>:<Lock size={15}/>} Campaign requirement</span><strong>Stage {money(h.unlock)}</strong><small>You’ve reached: stage {money(save.stage)}</small></div>
       <div className="sw-dna-progress"><div><span>Matching guardian DNA</span><strong>{count}/{cost.dna}</strong></div><progress value={Math.min(count,cost.dna)} max={cost.dna} aria-label={h.name+' DNA: '+count+' of '+cost.dna}/></div>
       <div className="gene-costs sw-evolution-costs" aria-label="Evolution costs"><span className={count>=cost.dna?'is-funded':''}><Dna size={15}/><span>{count}/{cost.dna} DNA</span></span><span className={save.bones>=cost.bones?'is-funded':''}><Coins size={15}/><span>{money(cost.bones)} Bones<small>{money(save.bones)} available</small></span></span><span className={save.shards>=cost.shards?'is-funded':''}><Shield size={15}/><span>{cost.shards} Shards<small>{money(save.shards||0)} available</small></span></span></div>
       <button disabled={!enabled} onClick={()=>onForge(h.id)}>{owned?'✓ EVOLVED':save.stage<h.unlock?'REACH STAGE '+money(h.unlock):enabled?'EVOLVE HYBRID':'COLLECT GENETIC MATERIALS'}</button>
@@ -72,7 +72,7 @@ export default function GeneticLab({save,onRecover,onForge,initialHybridId=null,
       <DnaSourceGuide save={save} hybrid={h}/>
      </aside>
     </article>;
-   })}</div>{!selected&&<p className="sw-empty-record">Choose a matching blueprint to inspect its record.</p>}</section>
+   })}</div>{!selected&&<p className="sw-empty-record">Choose a hybrid to see what it needs.</p>}</section>
   </div>
   <p className="muted-note"><Crown size={13}/> Hybrids can grow, wear gear and join your battle pack. Older completed mutant stages can claim DNA retroactively.</p>
   {artwork&&!modalBlocked&&<HybridArtworkDialog key={artwork.id} hybrid={artwork} returnFocus={artworkTrigger.current} onClose={()=>setArtworkId(null)}/>}

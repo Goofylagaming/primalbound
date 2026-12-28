@@ -13,7 +13,7 @@ test("history backup rejects invalid revision values before requesting them",asy
  const errors=[];
  const result=await downloadCloudRevision(0,{user:{id:"p"},connected:true,request:async()=>assert.fail("must not request"),setError:value=>errors.push(value)});
  assert.equal(result,false);
- assert.match(errors[0],/revision is invalid/);
+ assert.match(errors[0],/Choose an earlier save/);
 });
 
 test("unauthorized cloud backup download clears the connected account",async()=>{

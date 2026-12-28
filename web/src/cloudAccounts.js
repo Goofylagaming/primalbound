@@ -18,7 +18,7 @@ export async function request(path,{method="GET",body}={}){
   method,credentials:"same-origin",cache:"no-store",headers,
   body:body===undefined?undefined:JSON.stringify(cloudWrite?{...body,data:encodeSave(body.data)}:body)
  });
- const json=await response.json().catch(()=>({error:"Invalid server response."}));
+ const json=await response.json().catch(()=>({error:"The server did not answer properly."}));
  if(!response.ok){
   const err=new Error(json.error||"Request failed ("+response.status+").");
   err.status=response.status;err.conflict=json.conflict===true;err.blocked=json.blocked===true;throw err;
@@ -26,8 +26,8 @@ export async function request(path,{method="GET",body}={}){
  return json;
 }
 const ACCOUNT_BACKUP=id=>"primalbound-cloud-local-"+id;
-const LOCAL_ACCOUNT_BACKUP_WARNING="Recovery copy was not confirmed.";
-const DEVICE_SAVE_WARNING="Device save was not confirmed.";
+const LOCAL_ACCOUNT_BACKUP_WARNING="Download a backup to be safe.";
+const DEVICE_SAVE_WARNING="Download a backup to be safe.";
 function browserStorage(){try{return globalThis.localStorage}catch{return null}}
 export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=null){
  const latestSave=useRef(save);latestSave.current=save;
@@ -138,7 +138,7 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
  },[guestSaveKey]);
  useEffect(()=>{
   if(deviceSaveRecovery){
-   setDeviceSaveWarning(typeof deviceSaveRecovery.raw==="string"?"Download the protected device save before continuing.":"Could not read the save. Autosave is paused.");
+   setDeviceSaveWarning(typeof deviceSaveRecovery.raw==="string"?"Download this device's save first.":"Your save could not be read. Saving is paused.");
    return;
   }
   if(campaignOwner.current){
@@ -166,9 +166,9 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
   try{return Boolean(user&&browserStorage()?.getItem(ACCOUNT_BACKUP(user.id)))}catch{return false;}
  }
  async function restoreLocalBackup(accountBackupKey,expectedAccountRaw=null,markOffline=false){
-  if(deviceSaveRecovery){setError("Download or recover the unreadable device save before restoring a local account backup.");return false;}
+  if(deviceSaveRecovery){setError("Download this device's damaged save first.");return false;}
   const storage=browserStorage();
-  if(!storage){setError("Browser storage is unavailable.");return false;}
+  if(!storage){setError("This browser will not let the game save.");return false;}
   try{
    const {restoreLocalAccountBackup}=await import("./localAccountRestore.js");
    const {prepareDeviceCampaignReplacement,deviceCampaignForReplacement}=await import("./accountCampaignRecovery.js");
@@ -177,12 +177,12 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
    if(!result)return false;
    const currentAccepted=saveGuard.acceptSave(result.restored);
    setDeviceSaveConflict(!currentAccepted);
-   if(!currentAccepted)setError("The backup was restored, but a newer device save appeared in another tab immediately afterward. Download this tab's progress or reload the latest campaign.");
+   if(!currentAccepted)setError("The backup loaded, but another tab then saved a newer game. Download this tab's progress or refresh the page.");
    campaignOwner.current=null;setSave(result.restored);setConnected(false);connectedRef.current=false;
    setSync("idle");setError("");if(markOffline)setOfflineCopyRestored(true);
    queue.current=null;lastPayload.current="";
    return true;
-  }catch(err){saveGuard.check();setDeviceSaveConflict(saveGuard.isConflicted());setError(err.message||"The local account backup could not be restored safely.");return false;}
+  }catch(err){saveGuard.check();setDeviceSaveConflict(saveGuard.isConflicted());setError(err.message||"The backup could not be loaded safely.");return false;}
  }
  async function loadDeviceBackup(){if(!user)return false;return restoreLocalBackup(ACCOUNT_BACKUP(user.id));}
  async function restoreOfflineAccountCopy(){if(!offlineAccountCopy)return false;return restoreLocalBackup(offlineAccountCopy.key,offlineAccountCopy.raw,true);}
@@ -239,8 +239,8 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
  async function recoverRevision(restoreRevision,archiveKind="checkpoint",archiveId=""){
   if(!user||!connected||restorePhase.current!=="idle")return false;
   const found=history.find(h=>h.revision===restoreRevision&&(h.archiveKind||"checkpoint")===archiveKind);
-  if(!found){setError("That cloud backup is no longer available.");return false;}
-  if(!window.confirm("Restore this revision? Device campaign is copied first; cloud history stays intact."))return false;
+  if(!found){setError("That earlier save is gone.");return false;}
+  if(!window.confirm("Go back to this save? The one you are playing now is kept as a copy."))return false;
   setError("");setSync("saving");restorePhase.current="preparing";
   try{
    const {performCloudRevisionRestore}=await import("./cloudRestoreCoordinator.js");
@@ -296,7 +296,7 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
   return signOutAccountCampaign({connected,syncNow,queue,connectedRef,campaignOwner,storeLocalAccountCopy,request,storage:browserStorage(),guestSaveKey,saveGuard,setError,setUser,currentUser,setConnected,setCloudRecord,setHistory,revision,lastPayload,setSave,setSync,setOpen,setLocalBackupWarning,setDeviceSaveWarning,setDeviceSaveConflict});
  }
  async function commitDeviceSaveImport(restored){
-  if(deviceSaveRecovery)throw new Error("Download or recover the unreadable device save before importing another save.");
+  if(deviceSaveRecovery)throw new Error("Download this device's damaged save first.");
   const {commitAccountDeviceImport}=await import("./accountCampaignRecovery.js");
   await commitAccountDeviceImport(browserStorage(),guestSaveKey,campaignOwner.current,latestSave.current,saveGuard,restored);
   if(!connectedRef.current)campaignOwner.current=null;
@@ -310,7 +310,7 @@ export function useCloudAccount(save,setSave,guestSaveKey,deviceSaveRecovery=nul
   holdCloudRecord({data:restored,revision:record.revision,updatedAt:record.updatedAt||null});setLastSynced(record.updatedAt||null);setSync("saved");connectedRef.current=true;setConnected(true);return true;
  }
  async function restorePreviousDeviceSave(expectedBackupRaw){
-  if(deviceSaveRecovery)throw new Error("Download or recover the unreadable device save before restoring another campaign.");
+  if(deviceSaveRecovery)throw new Error("Download this device's damaged save first.");
   const {restorePreviousCampaign}=await import("./accountCampaignRecovery.js");
   await restorePreviousCampaign(browserStorage(),guestSaveKey,campaignOwner.current,latestSave.current,saveGuard,expectedBackupRaw);
   campaignOwner.current=null;setDeviceSaveConflict(false);return true;

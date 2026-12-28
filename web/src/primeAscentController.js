@@ -4,7 +4,7 @@ import {readBoundAscentCheckpoint,prepareAscentAdvance,applyAscentAdvance} from 
 /** commit compares the complete expected save synchronously in the owning React update. */
 export async function requestAscentAction({action,readSave,readContext,commit,randomSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0]}){
  const blocked=()=>readContext().battleActive;
- if(blocked())return {ok:false,reason:'Close the current battle before managing Ascent.'};
+ if(blocked())return {ok:false,reason:'Close your current battle first.'};
  const save=readSave(),before=JSON.stringify(save),state=save.primeAscent||freshAscentSession();let result;
  if(action.type==='review')return prepareAscentStart(save,state,action.family,action.rank,randomSeed(),encounters);
  if(action.type==='review-exit')return prepareAscentExit(state);
@@ -20,6 +20,6 @@ export async function requestAscentAction({action,readSave,readContext,commit,ra
   result={ok:true,state:{...state,active:advanced.checkpoint}};
  }else return {ok:false,reason:'Unknown Ascent action.'};
  if(!result.ok)return result;
- if(blocked()||JSON.stringify(readSave())!==before||!commit(before,result.state))return {ok:false,reason:'Your save changed. Review the current Ascent state again.'};
- return {ok:true,message:action.type==='claim'?'Ascent trophy and records saved.':action.type==='exit'?'Encounter closed. Previous trophies kept.':''};
+ if(blocked()||JSON.stringify(readSave())!==before||!commit(before,result.state))return {ok:false,reason:'Your game changed while this was open. Check it and try again.'};
+ return {ok:true,message:action.type==='claim'?'Your trophy and record are saved.':action.type==='exit'?'You left the fight. You keep your earlier trophies.':''};
 }

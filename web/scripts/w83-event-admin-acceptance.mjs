@@ -56,7 +56,7 @@ async function openAccount(page){
 async function openEvents(page){
  const dialog=await openAccount(page);
  // Administrative access must not require loading or overwriting a cloud save.
- await dialog.getByRole('heading',{name:'Connect your game progress',exact:true}).waitFor();
+ await dialog.getByRole('heading',{name:'Choose your save',exact:true}).waitFor();
  await dialog.getByRole('button',{name:'Event controls',exact:true}).click();
  await eventPage(page).getByRole('heading',{name:'Event controls',exact:true}).waitFor();
  await eventPage(page).getByText('Event controls loaded. No schedule changes have been made.',{exact:true}).waitFor();

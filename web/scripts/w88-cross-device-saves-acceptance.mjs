@@ -151,7 +151,7 @@ async function signUp(page,username,password){
  await dialog.getByRole('button',{name:'CREATE ACCOUNT',exact:true}).click();
  await dialog.getByPlaceholder('ExplorerName',{exact:true}).fill(username);
  await dialog.getByLabel('PASSWORD',{exact:true}).fill(password);
- await dialog.getByRole('button',{name:'CREATE SECURE ACCOUNT',exact:true}).click();
+ await dialog.getByRole('button',{name:'CREATE MY ACCOUNT',exact:true}).click();
  return dialog;
 }
 async function signIn(page,username,password){
@@ -239,7 +239,7 @@ async function runDesktop(browser,server){
   await choice.getByText(WORLD_SAVE_NOTE,{exact:true}).waitFor();
   await layout(other,'desktop-chooser',viewport);
   await choice.getByRole('button',{name:'Keep both',exact:true}).click();
-  await chooser.getByText('Both saves are kept. The cloud save is unchanged, and this device\'s save is in recovery history.',{exact:true}).waitFor();
+  await chooser.getByText('Both saves are kept. This device\'s save is in Earlier saves.',{exact:true}).waitFor();
   const held=await server.pool.query("SELECT s.revision,s.save_data->>'stage' AS stage FROM pb_saves s JOIN pb_users u ON u.id=s.user_id WHERE u.username=$1",[username]);
   assert.equal(held.rows[0].revision,1);assert.equal(held.rows[0].stage,'41');
   const history=await server.pool.query("SELECT h.archive_kind FROM pb_save_history h JOIN pb_users u ON u.id=h.user_id WHERE u.username=$1",[username]);

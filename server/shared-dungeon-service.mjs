@@ -8,12 +8,12 @@ const putLodge=(tx,pack,l,now)=>{l.revision++;return tx.put('lodge',pack,l,'',pa
 const putExplorer=(tx,user,e,now)=>{e.revision++;return tx.put('expedition-explorer',user,e,user,'',now);};
 const putRun=(tx,r,now)=>tx.put('shared-dungeon',r.id,r,r.creator,r.packId,now);
 const running=r=>r&&['lobby','active'].includes(r.status);
-function spendPermission(m,l){if(m.role!=='owner'&&!l.stewards.includes(m.id))problem(403,'Only the owner or an explicitly appointed quartermaster may spend shared assets.');}
+function spendPermission(m,l){if(m.role!=='owner'&&!l.stewards.includes(m.id))problem(403,'Only the owner or a quartermaster can do that.');}
 async function audit(tx,pack,user,action,detail,now){await tx.put('lodge-ledger',id(),{at:now,action,detail},user,pack,now);}
 async function choices(tx,user){let s;try{s=decodeSave(await tx.saved(user));}catch{return [];}
  return (Array.isArray(s?.dinos)?s.dinos:[]).filter(d=>d?.owned===true&&!d.retired).flatMap(d=>{const def=species.find(s=>s.id===(d.speciesId||d.id));return def?[{id:d.id,name:typeof d.name==='string'?d.name.replace(/[<>\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/g,'').slice(0,40):def.name,species:def.species,role:def.role==='Tank'?'guardian':def.role==='Support'?'support':def.role==='Scout'?'scout':'striker'}]:[];}).slice(0,192);
 }
-async function unlocked(tx,e){if(e.active&&running(await tx.get('shared-dungeon',e.active)))problem(409,'Finish or leave the prepared shared dungeon before changing this companion or equipment.');}
+async function unlocked(tx,e){if(e.active&&running(await tx.get('shared-dungeon',e.active)))problem(409,'Finish or leave your dungeon before you change your dinosaur or gear.');}
 function runView(r,user,membership){if(!r)return null;return {id:r.id,revision:r.revision,status:r.status,route:r.route,room:Math.min(r.room+1,3),cleared:r.cleared,round:r.round,enemy:['Rootbound Hunter','Ironroot Sentinel','Heartwood Guardian'][Math.min(r.room,2)],enemyHp:r.enemyHp,nextAt:r.nextAt,expiresAt:r.expiresAt,stance:r.status==='active'?stance(r):null,log:r.log,settled:!!r.settled,leader:r.creator===user&&r.leaderMember===membership?.id,party:r.party.map(p=>({memberId:p.memberId,name:p.name,species:p.species,role:p.role,level:p.level,hp:p.hp,maxHp:p.maxHp,ready:p.ready,behaviour:p.behaviour,rations:p.supplies.rations,tonics:p.supplies.tonic,departed:p.departed,me:p.user===user,order:r.orders[p.memberId]||'auto'})),rewards:r.settled?r.reward:null};}
 export async function lodgeView(service,tx,user){
  const e=await explorer(tx,user),m=await tx.get('member',user),pack=m?await tx.get('pack',m.packId):null,l=pack&&!pack.closed?await lodge(tx,pack.id):null;
@@ -30,7 +30,7 @@ async function settle(tx,r,now){
  l.credits+=reward.clan.credits;l.earned+=reward.clan.credits;
  for(const key of ['ironroot','stone']){const n=reward.clan[key],candidate={...l.items,[key]:l.items[key]+n};if(stackCount(candidate)<=CAPACITY[l.storehouse])add(l.items,key,n);else add(l.overflow,key,n);}
  r.reward=reward;r.settled=true;r.finishedAt=now;await putLodge(tx,r.packId,l,now);await putRun(tx,r,now);
- await audit(tx,r.packId,r.creator,'dungeon.settled',`${r.id}: ${r.status}, ${r.cleared}/3 checkpoints; ${reward.clan.credits} Clan Credits. Personal rewards kept by every committed participant.`,now);
+ await audit(tx,r.packId,r.creator,'dungeon.settled',`${r.id}: ${r.status}, ${r.cleared}/3 checkpoints; ${reward.clan.credits} Pack Credits. Personal rewards kept by every committed participant.`,now);
 }
 async function catchUp(tx,r,now){
  if(r.status==='lobby'&&now>=r.expiresAt){r.status='cancelled';r.revision++;await putRun(tx,r,now);return r;}
@@ -45,17 +45,17 @@ export async function detachSharedMember(tx,user,packId,now){
  else{const p=r.party.find(p=>p.user===user);if(p)p.departed=true;}
  r.revision++;await putRun(tx,r,now);
 }
-export async function requireNoSharedRun(tx,packId,now){const l=await lodge(tx,packId);if(!l.active)return;let r=await tx.get('shared-dungeon',l.active);if(r)r=await catchUp(tx,r,now);if(running(r))problem(409,'Finish or explicitly cancel the shared dungeon before dissolving the pack.');}
+export async function requireNoSharedRun(tx,packId,now){const l=await lodge(tx,packId);if(!l.active)return;let r=await tx.get('shared-dungeon',l.active);if(r)r=await catchUp(tx,r,now);if(running(r))problem(409,'Finish or cancel the shared dungeon before you close the pack.');}
 export async function lodgeAction(service,tx,user,action,p,now){
  if(action==='lodge.companion'){
   shape(p,['revision','sourceId']);const e=await explorer(tx,user);revision(p.revision,e.revision);await unlocked(tx,e);
-  const c=(await choices(tx,user)).find(c=>c.id===p.sourceId);if(!c)problem(409,'Choose an owned, non-retired companion from your latest cloud save.');
-  e.companion=c;await putExplorer(tx,user,e,now);return {message:'Expedition companion registered. Name and species retained; co-op power comes only from server-earned progression.'};
+  const c=(await choices(tx,user)).find(c=>c.id===p.sourceId);if(!c)problem(409,'Choose a dinosaur you own in your latest cloud save.');
+  e.companion=c;await putExplorer(tx,user,e,now);return {message:'This dinosaur will now fight for you in shared dungeons.'};
  }
  if(action==='dungeon.sync'){
   shape(p,['id']);let r=await tx.get('shared-dungeon',opaque(p.id));if(!r)problem(404,'Shared dungeon not found.');const m=await tx.get('member',user);
   if(!r.party.some(x=>x.user===user)&&m?.packId!==r.packId)problem(403,'This shared dungeon is private to its participants and pack.');
-  r=await catchUp(tx,r,now);return {message:running(r)?'Elapsed shared rounds resolved.':'Shared dungeon settled; rewards cannot repeat.',status:r.status};
+  r=await catchUp(tx,r,now);return {message:running(r)?'The dungeon is up to date.':'The dungeon is over.',status:r.status};
  }
  const {m,pack}=await service.member(tx,user),l=await lodge(tx,pack.id),e=await explorer(tx,user);
  if(action==='lodge.transfer'){
@@ -65,63 +65,63 @@ export async function lodgeAction(service,tx,user,action,p,now){
   if(p.direction==='withdraw'){
    if(!['rations','tonic'].includes(p.item))spendPermission(m,l);
    else if(m.role!=='owner'&&!l.stewards.includes(m.id)){
-    const key=pack.id+':'+user+':'+Math.floor(now/DAY),used=await tx.get('lodge-withdrawal',key)||{count:0};if(used.count+n>4)problem(409,'Members can withdraw four common supplies per UTC day.');used.count+=n;await tx.put('lodge-withdrawal',key,used,user,pack.id,now);
+    const key=pack.id+':'+user+':'+Math.floor(now/DAY),used=await tx.get('lodge-withdrawal',key)||{count:0};if(used.count+n>4)problem(409,'You can take four supplies a day.');used.count+=n;await tx.put('lodge-withdrawal',key,used,user,pack.id,now);
    }
   }
-  if(source[p.item]<n)problem(409,'Not enough verified items. No transfer occurred.');
+  if(source[p.item]<n)problem(409,'There are not enough of that item. Nothing was moved.');
   if(p.direction==='deposit'&&stackCount({...l.items,[p.item]:l.items[p.item]+n})>CAPACITY[l.storehouse])problem(409,'Vault is full. Keep your items or expand the Storehouse.');
-  add(source,p.item,-n);add(target,p.item,n);await putExplorer(tx,user,e,now);await putLodge(tx,pack.id,l,now);await audit(tx,pack.id,user,'vault.'+p.direction,`${n} ${ITEMS[p.item]}`,now);return {message:'Verified items transferred once. Solo inventory and imported backups were not changed.'};
+  add(source,p.item,-n);add(target,p.item,n);await putExplorer(tx,user,e,now);await putLodge(tx,pack.id,l,now);await audit(tx,pack.id,user,'vault.'+p.direction,`${n} ${ITEMS[p.item]}`,now);return {message:'Items moved.'};
  }
  if(action==='lodge.upgrade'){
   shape(p,['revision','facility']);revision(p.revision,l.revision);spendPermission(m,l);if(!Object.hasOwn(UPGRADE_COSTS,p.facility))problem(400,'Unknown lodge facility.');
-  const cost=UPGRADE_COSTS[p.facility][l[p.facility]];if(!cost)problem(409,'This facility is fully upgraded.');if(l.credits<cost.credits||l.items.ironroot<cost.ironroot)problem(409,'The treasury or vault cannot cover this upgrade.');
-  l.credits-=cost.credits;add(l.items,'ironroot',-cost.ironroot);l[p.facility]++;await putLodge(tx,pack.id,l,now);await audit(tx,pack.id,user,'lodge.upgrade',`${p.facility} level ${l[p.facility]}: ${cost.credits} Credits, ${cost.ironroot} timber.`,now);return {message:'Lodge upgraded. Earned reputation and weekly scores were not spent.'};
+  const cost=UPGRADE_COSTS[p.facility][l[p.facility]];if(!cost)problem(409,'This is fully upgraded.');if(l.credits<cost.credits||l.items.ironroot<cost.ironroot)problem(409,'Your pack does not have enough Pack Credits or timber.');
+  l.credits-=cost.credits;add(l.items,'ironroot',-cost.ironroot);l[p.facility]++;await putLodge(tx,pack.id,l,now);await audit(tx,pack.id,user,'lodge.upgrade',`${p.facility} level ${l[p.facility]}: ${cost.credits} Credits, ${cost.ironroot} timber.`,now);return {message:'Lodge upgraded.'};
  }
  if(action==='lodge.quartermaster'){
-  shape(p,['revision','memberId','enabled']);revision(p.revision,l.revision);if(m.role!=='owner')problem(403,'Only the owner can appoint a quartermaster.');if(typeof p.enabled!=='boolean')problem(400,'Permission must be explicit.');
+  shape(p,['revision','memberId','enabled']);revision(p.revision,l.revision);if(m.role!=='owner')problem(403,'Only the owner can choose a quartermaster.');if(typeof p.enabled!=='boolean')problem(400,'Permission must be explicit.');
   const target=(await tx.list('member',{group:pack.id,limit:25})).find(x=>x.id===opaque(p.memberId));if(!target)problem(404,'Member not found.');
-  l.stewards=l.stewards.filter(x=>x!==target.id);if(p.enabled)l.stewards.push(target.id);await putLodge(tx,pack.id,l,now);await audit(tx,pack.id,user,'lodge.permission',`Quartermaster ${p.enabled?'granted':'revoked'} for membership ${target.id.slice(0,6)}.`,now);return {message:'Shared spending permission updated. Invitation rank alone does not grant treasury access.'};
+  l.stewards=l.stewards.filter(x=>x!==target.id);if(p.enabled)l.stewards.push(target.id);await putLodge(tx,pack.id,l,now);await audit(tx,pack.id,user,'lodge.permission',`Quartermaster ${p.enabled?'granted':'revoked'} for membership ${target.id.slice(0,6)}.`,now);return {message:'Changed who can spend.'};
  }
  if(action==='lodge.overflow'){
-  shape(p,['revision','item']);revision(p.revision,l.revision);if(!Object.hasOwn(ITEMS,p.item))problem(400,'Unknown item.');const n=l.overflow[p.item];if(!n)problem(409,'No overflow waiting.');
-  if(stackCount({...l.items,[p.item]:l.items[p.item]+n})>CAPACITY[l.storehouse])problem(409,'Make enough space before collecting overflow.');
-  add(l.items,p.item,n);l.overflow[p.item]=0;await putLodge(tx,pack.id,l,now);await audit(tx,pack.id,user,'vault.overflow',`${n} ${ITEMS[p.item]} recovered.`,now);return {message:'Protected overflow moved into the vault without loss.'};
+  shape(p,['revision','item']);revision(p.revision,l.revision);if(!Object.hasOwn(ITEMS,p.item))problem(400,'Unknown item.');const n=l.overflow[p.item];if(!n)problem(409,'Nothing is waiting.');
+  if(stackCount({...l.items,[p.item]:l.items[p.item]+n})>CAPACITY[l.storehouse])problem(409,'Make more room in the vault first.');
+  add(l.items,p.item,n);l.overflow[p.item]=0;await putLodge(tx,pack.id,l,now);await audit(tx,pack.id,user,'vault.overflow',`${n} ${ITEMS[p.item]} recovered.`,now);return {message:'Moved into the vault.'};
  }
  if(action==='lodge.craft'){
   shape(p,['revision','explorerRevision','recipe','shared']);revision(p.revision,l.revision);revision(p.explorerRevision,e.revision);if(typeof p.shared!=='boolean'||!Object.hasOwn(RECIPES,p.recipe))problem(400,'Choose a supported recipe and ownership.');
-  const recipe=RECIPES[p.recipe];if(!l.workshop)problem(409,'Build the Workshop first.');if(recipe.gear){if(p.shared)problem(400,'Equipment is personal and account-bound.');await unlocked(tx,e);if(e.gear[recipe.gear])problem(409,'You already own this equipment.');}
+  const recipe=RECIPES[p.recipe];if(!l.workshop)problem(409,'Build the Workshop first.');if(recipe.gear){if(p.shared)problem(400,'Equipment is personal and account-bound.');await unlocked(tx,e);if(e.gear[recipe.gear])problem(409,'You already have this.');}
   if(p.shared)spendPermission(m,l);const stock=p.shared?l.items:e.items;for(const [k,n] of Object.entries(recipe.cost))if(stock[k]<n)problem(409,'Not enough materials.');
   for(const [k,n] of Object.entries(recipe.cost))add(stock,k,-n);if(recipe.gear)e.gear[recipe.gear]=true;else for(const [k,n] of Object.entries(recipe.output))add(stock,k,n);
-  if(p.shared&&stackCount(l.items)>CAPACITY[l.storehouse])problem(409,'Crafting would exceed vault capacity.');await putExplorer(tx,user,e,now);await putLodge(tx,pack.id,l,now);await audit(tx,pack.id,user,'workshop.craft',`${recipe.name} for ${p.shared?'the pack':'personal ownership'}.`,now);return {message:'Recipe crafted once with the reviewed owner. No solo resources were used.'};
+  if(p.shared&&stackCount(l.items)>CAPACITY[l.storehouse])problem(409,'There is not enough room in the vault.');await putExplorer(tx,user,e,now);await putLodge(tx,pack.id,l,now);await audit(tx,pack.id,user,'workshop.craft',`${recipe.name} for ${p.shared?'the pack':'personal ownership'}.`,now);return {message:'Crafted.'};
  }
  if(action==='dungeon.create'){
-  shape(p,['route']);if(!['safe','dangerous'].includes(p.route))problem(400,'Choose a route.');await unlocked(tx,e);if(!e.companion)problem(409,'Register your expedition companion first.');
-  if(l.active){const old=await tx.get('shared-dungeon',l.active);if(running(old))problem(409,'A shared dungeon is already prepared.');}
+  shape(p,['route']);if(!['safe','dangerous'].includes(p.route))problem(400,'Choose a route.');await unlocked(tx,e);if(!e.companion)problem(409,'Choose your dungeon dinosaur first.');
+  if(l.active){const old=await tx.get('shared-dungeon',l.active);if(running(old))problem(409,'Your pack already has a dungeon.');}
   await service.quota(tx,'lodge:'+pack.id,'shared-dungeon',6);const run={version:1,id:id(),packId:pack.id,creator:user,leaderMember:m.id,route:p.route,seed:id(),revision:1,status:'lobby',party:[],room:0,cleared:0,round:0,enemyHp:0,orders:{},log:[],nextAt:0,expiresAt:now+30*60000,createdAt:now,settled:false};
-  run.party.push(participant(user,m,e));e.active=run.id;l.active=run.id;await putExplorer(tx,user,e,now);await putLodge(tx,pack.id,l,now);await putRun(tx,run,now);return {message:'Shared dungeon prepared. Two or three members must join and approve their own supplies.',runId:run.id};
+  run.party.push(participant(user,m,e));e.active=run.id;l.active=run.id;await putExplorer(tx,user,e,now);await putLodge(tx,pack.id,l,now);await putRun(tx,run,now);return {message:'The dungeon is set up. It needs two or three players who have all pressed I am ready.',runId:run.id};
  }
  if(action.startsWith('dungeon.')){
   const fields={join:['id','revision'],ready:['id','revision','behaviour','rations','tonic'],start:['id','revision'],order:['id','revision','order'],cancel:['id','revision'],leave:['id','revision']}[action.slice(8)];if(!fields)problem(404,'Unknown dungeon action.');shape(p,fields);
   const r=await tx.get('shared-dungeon',opaque(p.id));if(!r||r.packId!==pack.id)problem(404,'Shared dungeon not found.');revision(p.revision,r.revision);
   const mine=r.party.find(x=>x.user===user&&x.memberId===m.id&&!x.departed);
   if(action==='dungeon.join'){
-   if(r.status!=='lobby'||now>=r.expiresAt||r.party.length>=3||r.party.some(x=>x.user===user))problem(409,'This party cannot accept another companion.');await unlocked(tx,e);if(!e.companion)problem(409,'Register a companion first.');r.party.push(participant(user,m,e));e.active=r.id;await putExplorer(tx,user,e,now);
+   if(r.status!=='lobby'||now>=r.expiresAt||r.party.length>=3||r.party.some(x=>x.user===user))problem(409,'You cannot join this party.');await unlocked(tx,e);if(!e.companion)problem(409,'Choose your dungeon dinosaur first.');r.party.push(participant(user,m,e));e.active=r.id;await putExplorer(tx,user,e,now);
   }else if(action==='dungeon.ready'){
-   if(!mine||r.status!=='lobby'||now>=r.expiresAt)problem(409,'Join the active lobby first.');if(!['balanced','guardian','scout','support'].includes(p.behaviour))problem(400,'Choose a supported automatic behaviour.');integer(p.rations,0,2);integer(p.tonic,0,2);
-   if(e.items.rations<p.rations||e.items.tonic<p.tonic)problem(409,'You do not have the selected personal provisions.');mine.behaviour=p.behaviour;mine.supplies={rations:p.rations,tonic:p.tonic};mine.ready=true;
+   if(!mine||r.status!=='lobby'||now>=r.expiresAt)problem(409,'Join the party first.');if(!['balanced','guardian','scout','support'].includes(p.behaviour))problem(400,'Choose a supported automatic behaviour.');integer(p.rations,0,2);integer(p.tonic,0,2);
+   if(e.items.rations<p.rations||e.items.tonic<p.tonic)problem(409,'You do not have that many rations or tonics.');mine.behaviour=p.behaviour;mine.supplies={rations:p.rations,tonic:p.tonic};mine.ready=true;
   }else if(action==='dungeon.start'){
    if(!(r.creator===user&&r.leaderMember===m.id)&&m.role!=='owner'&&m.role!=='officer')problem(403,'The party leader or a pack officer must start.');
-   if(r.status!=='lobby'||now>=r.expiresAt||r.party.length<2||r.party.some(x=>!x.ready))problem(409,'Two or three joined companions must explicitly be ready.');
-   for(const x of r.party){const current=await tx.get('member',x.user);if(current?.packId!==pack.id||current.id!==x.memberId)problem(409,'Party membership changed.');const owned=await explorer(tx,x.user);if(owned.active!==r.id)problem(409,'Companion reservation changed.');for(const [k,n] of Object.entries(x.supplies)){if(owned.items[k]<n)problem(409,'A player no longer has the approved supplies. Nobody was charged.');add(owned.items,k,-n);}await putExplorer(tx,x.user,owned,now);x.maxHp+=x.supplies.rations*15;x.hp=x.maxHp;x.tonics=x.supplies.tonic;}
+   if(r.status!=='lobby'||now>=r.expiresAt||r.party.length<2||r.party.some(x=>!x.ready))problem(409,'Two or three players must join, and everyone must be ready.');
+   for(const x of r.party){const current=await tx.get('member',x.user);if(current?.packId!==pack.id||current.id!==x.memberId)problem(409,'Party membership changed.');const owned=await explorer(tx,x.user);if(owned.active!==r.id)problem(409,'A player’s dinosaur changed. Refresh and try again.');for(const [k,n] of Object.entries(x.supplies)){if(owned.items[k]<n)problem(409,'A player no longer has their supplies. Nobody used any.');add(owned.items,k,-n);}await putExplorer(tx,x.user,owned,now);x.maxHp+=x.supplies.rations*15;x.hp=x.maxHp;x.tonics=x.supplies.tonic;}
    r.status='active';r.startedAt=now;r.nextAt=now+ROUND_MS;r.expiresAt=now+MAX_ROUNDS*ROUND_MS;r.enemyHp=enemyHp(r);
   }else if(action==='dungeon.order'){
-   if(!mine||r.status!=='active'||now>=r.nextAt)problem(409,'This round closed or your participation changed. Refresh the elapsed rounds.');if(!ORDERS.includes(p.order))problem(400,'Unknown tactical order.');r.orders[m.id]=p.order;
+   if(!mine||r.status!=='active'||now>=r.nextAt)problem(409,'That round has ended. Refresh and try again.');if(!ORDERS.includes(p.order))problem(400,'Unknown tactical order.');r.orders[m.id]=p.order;
   }else if(action==='dungeon.leave'){
-   if(!mine||r.status!=='lobby')problem(409,'After departure, the committed companion continues with approved offline behaviour.');r.party=r.party.filter(x=>x.user!==user);e.active=null;await putExplorer(tx,user,e,now);if(!r.party.length)r.status='cancelled';
+   if(!mine||r.status!=='lobby')problem(409,'You cannot leave after the dungeon starts. Your dinosaur keeps fighting for you.');r.party=r.party.filter(x=>x.user!==user);e.active=null;await putExplorer(tx,user,e,now);if(!r.party.length)r.status='cancelled';
   }else{
-   if(!(r.creator===user&&r.leaderMember===m.id)&&m.role!=='owner')problem(403,'Only the party leader or owner may cancel.');if(!running(r))problem(409,'This run already ended.');if(r.status==='active')problem(409,'A dispatched run cannot be cancelled by someone else. Approved offline orders finish it automatically.');r.status='cancelled';
+   if(!(r.creator===user&&r.leaderMember===m.id)&&m.role!=='owner')problem(403,'Only the party leader or owner may cancel.');if(!running(r))problem(409,'This dungeon is over.');if(r.status==='active')problem(409,'A dungeon cannot be cancelled after it starts.');r.status='cancelled';
   }
-  r.revision++;await putRun(tx,r,now);return {message:r.status==='active'?'Shared dungeon updated. Offline orders apply at the server deadline.':'Party preparation updated; supplies are spent only when all ready members depart.'};
+  r.revision++;await putRun(tx,r,now);return {message:r.status==='active'?'Dungeon updated.':'Party updated. No supplies are used until the dungeon starts.'};
  }
  problem(404,'Unknown lodge action.');
 }

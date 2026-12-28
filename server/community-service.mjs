@@ -20,7 +20,7 @@ export class CommunityService {
  async publicProfile(tx,p,viewer){
   if(!p||p.visibility==='private'||p.hidden||await this.blocked(tx,viewer,p.user))return null;
   const honours=(await tx.get('honours',p.user))?.items||[];
-  return {id:p.shareId,displayName:p.fields.includes('displayName')?p.displayName:'Explorer '+p.shareId.slice(0,6),bio:p.bio,snapshot:p.snapshot,soloStats:'Player-save showcase; not verified competitive progress',honours:p.fields.includes('milestones')?honours.map(h=>({title:h.title,key:h.key})):[]};
+  return {id:p.shareId,displayName:p.fields.includes('displayName')?p.displayName:'Explorer '+p.shareId.slice(0,6),bio:p.bio,snapshot:p.snapshot,soloStats:'These details come from the player’s own save.',honours:p.fields.includes('milestones')?honours.map(h=>({title:h.title,key:h.key})):[]};
  }
  packSummary(p){return {id:p.id,name:p.name,tag:p.tag,description:p.description,listed:p.listed,members:p.members,restricted:!!p.restricted};}
  async packView(tx,user){
@@ -90,7 +90,7 @@ export class CommunityService {
  }
  async quota(tx,user,category,max,period=DAY){
   const now=this.now(),key=digest(user+':'+category+':'+Math.floor(now/period)),q=await tx.get('quota',key)||{count:0};
-  if(q.count>=max)problem(429,'This activity limit has been reached. Try again after the server window resets.');
+  if(q.count>=max)problem(429,'You have done this as many times as you can for now. Try again later.');
   await tx.put('quota',key,{count:q.count+1},user,category,now);
  }
  async mutate(user,envelope){
@@ -123,7 +123,7 @@ export class CommunityService {
    if(p.allowInvites!==undefined&&typeof p.allowInvites!=='boolean')problem(400,'Invitation choice must be explicit.');
    if(!['private','unlisted','public'].includes(p.visibility)||!Array.isArray(p.fields)||p.fields.length>4||p.fields.some(f=>!FIELDS.includes(f))||new Set(p.fields).size!==p.fields.length)problem(400,'Choose valid profile visibility and fields.');
    const old=await tx.get('profile',user)||privateProfile();revision(p.revision,old.revision);
-   if(old.hidden&&p.visibility!=='private')problem(403,'This profile is hidden by moderation.');
+   if(old.hidden&&p.visibility!=='private')problem(403,'A moderator has hidden this profile.');
    const displayName=text(p.displayName,p.visibility==='private'?0:2,40,'Display name'),bio=text(p.bio,0,240,'Biography');
    const fields=p.visibility==='private'?[]:p.fields;
    let shareId=old.shareId;
@@ -138,29 +138,29 @@ export class CommunityService {
    const inviteEpoch=(old.inviteEpoch||0)+(allowInvites?0:1);
    const next={user,shareId,inviteCode,allowInvites,inviteEpoch,revision:old.revision+1,visibility:p.visibility,fields,displayName,bio,snapshot:profileSnapshot(await tx.saved(user),fields),hidden:old.hidden};
    await tx.put('profile',user,next,user,p.visibility,now);
-   return {message:p.visibility==='private'?'Profile hidden and old sharing link revoked.':'Profile settings saved. Only the reviewed fields are shared.',profileId:shareId};
+   return {message:p.visibility==='private'?'Your profile is hidden, and your old link no longer works.':'Your profile is saved.',profileId:shareId};
   }
   if(action==='pack.create'){
    shape(p,['name','tag','description','listed']);if(await tx.get('member',user))problem(409,'Leave your existing pack before creating another.');
    const name=text(p.name,3,40,'Pack name'),tag=text(p.tag,2,6,'Pack tag').toUpperCase(),description=text(p.description,0,240,'Description');
-   if(!/^[A-Z0-9]{2,6}$/.test(tag)||typeof p.listed!=='boolean')problem(400,'Use a 2–6 character alphanumeric tag and explicit listing choice.');
+   if(!/^[A-Z0-9]{2,6}$/.test(tag)||typeof p.listed!=='boolean')problem(400,'The tag must be 2 to 6 letters or numbers.');
    if(await tx.get('tag',tag))problem(409,'That pack tag is already in use.');await this.quota(tx,user,'pack-create',2,WEEK);
    const pack={id:id(),name,tag,description,listed:p.listed,creator:user,members:1,revision:1,createdAt:now,closed:false,badges:[]};
    await tx.put('tag',tag,{packId:pack.id},user,'',now);await tx.put('pack',pack.id,pack,user,p.listed?'public':'private',now);
    await tx.put('member',user,{id:id(),user,packId:pack.id,role:'owner',joinedAt:now},user,pack.id,now);
-   return {message:'Pack created. Invite another explorer to begin cooperative expeditions.',packId:pack.id};
+   return {message:'Your pack is ready. Invite another player to start co-op expeditions.',packId:pack.id};
   }
   if(action==='pack.edit'){
    shape(p,['revision','name','description','listed']);const {m,pack}=await this.member(tx,user,true);revision(p.revision,pack.revision);
    if(m.role!=='owner')problem(403,'Only the owner may change pack visibility.');if(typeof p.listed!=='boolean')problem(400,'Listing choice must be explicit.');
-   pack.name=text(p.name,3,40,'Pack name');pack.description=text(p.description,0,240,'Description');pack.listed=p.listed;await this.bumpPack(tx,pack,now);return {message:'Pack settings updated.'};
+   pack.name=text(p.name,3,40,'Pack name');pack.description=text(p.description,0,240,'Description');pack.listed=p.listed;await this.bumpPack(tx,pack,now);return {message:'Pack changes saved.'};
   }
   if(action==='pack.invite'){
    shape(p,['revision','profileId']);const {pack}=await this.member(tx,user,true);revision(p.revision,pack.revision);
    const code=await tx.get('invite-code',opaque(p.profileId));
    const target=code?await tx.get('profile',code.user):await this.profileByLink(tx,p.profileId);
-   if(!target||!invitationsAllowed(target)||await this.blocked(tx,user,target.user))problem(404,'Explorer is not available for an invitation.');
-   if(target.user===user||await tx.get('member',target.user))problem(409,'That explorer already belongs to a pack.');
+   if(!target||!invitationsAllowed(target)||await this.blocked(tx,user,target.user))problem(404,'That player cannot be invited.');
+   if(target.user===user||await tx.get('member',target.user))problem(409,'That player is already in a pack.');
    if(pack.members>=24)problem(409,'This pack is full.');
    const pending=[];for(const i of await tx.list('invite',{group:pack.id,limit:500}))if(i.status==='pending'&&i.expiresAt>now&&await this.invitationCurrent(tx,i))pending.push(i);
    if(pending.some(i=>i.target===target.user))problem(409,'An invitation is already waiting.');if(pending.length>=24)problem(409,'Resolve pending invitations first.');
@@ -181,7 +181,7 @@ export class CommunityService {
   }
   if(action==='invite.revoke'){
    shape(p,['id']);const {pack}=await this.member(tx,user,true),i=await tx.get('invite',opaque(p.id));if(!i||i.packId!==pack.id)problem(404,'Invitation not found.');
-   i.status='revoked';await tx.put('invite',i.id,i,i.target,pack.id,now);return {message:'Invitation revoked.'};
+   i.status='revoked';await tx.put('invite',i.id,i,i.target,pack.id,now);return {message:'Invitation cancelled.'};
   }
   if(action==='pack.member'){
    shape(p,['revision','memberId','operation']);const {m,pack}=await this.member(tx,user,true);revision(p.revision,pack.revision);
@@ -189,61 +189,61 @@ export class CommunityService {
    if(!['promote','demote','remove','transfer'].includes(p.operation))problem(400,'Unknown member action.');
    if(target.user===user)problem(400,'Use Leave Pack rather than changing your own role.');
    if(m.role!=='owner'&&(p.operation!=='remove'||target.role!=='member'))problem(403,'Only the owner can manage officers or transfer ownership.');
-   if(target.role==='owner')problem(403,'The owner must transfer ownership first.');
+   if(target.role==='owner')problem(403,'Make someone else the owner first.');
    if(p.operation==='remove'){await this.cancelAssignments(tx,target.user,pack.id,now);await tx.remove('member',target.user);pack.members--;}
    else {
     target.role=p.operation==='transfer'?'owner':p.operation==='promote'?'officer':'member';
     await tx.put('member',target.user,target,target.user,pack.id,now);
     if(p.operation==='transfer'){m.role='member';await tx.put('member',user,m,user,pack.id,now);}
    }
-   await this.bumpPack(tx,pack,now);return {message:'Pack membership updated. Existing earned contribution credit is retained.'};
+   await this.bumpPack(tx,pack,now);return {message:'Pack member updated. The pack keeps the points they earned.'};
   }
   if(action==='pack.leave'||action==='pack.dissolve'){
    shape(p,['revision'],action==='pack.dissolve'?['confirmName']:[]);const {m,pack}=await this.member(tx,user);revision(p.revision,pack.revision);
    if(action==='pack.leave'){
-    if(m.role==='owner')problem(409,'Transfer ownership or explicitly dissolve the pack first.');await this.cancelAssignments(tx,user,pack.id,now);await tx.remove('member',user);pack.members--;await this.bumpPack(tx,pack,now);return {message:'You left the pack. Earned pack credit stays with the pack; unfinished assignments cannot continue.'};
+    if(m.role==='owner')problem(409,'Make someone else the owner, or close the pack for good.');await this.cancelAssignments(tx,user,pack.id,now);await tx.remove('member',user);pack.members--;await this.bumpPack(tx,pack,now);return {message:'You left the pack. It keeps the points you earned.'};
    }
-   if(m.role!=='owner')problem(403,'Only the owner may dissolve a pack.');
-   if(p.confirmName!==pack.name)problem(400,'Type the exact current pack name to dissolve it.');
+   if(m.role!=='owner')problem(403,'Only the owner can close the pack for good.');
+   if(p.confirmName!==pack.name)problem(400,'Type the pack name exactly to close it.');
    await requireNoSharedRun(tx,pack.id,now);
    for(const member of await tx.list('member',{group:pack.id,limit:25})){await this.cancelAssignments(tx,member.user,pack.id,now);await tx.remove('member',member.user);}
    for(const r of await tx.list('run',{group:pack.id,limit:100}))if(r.status==='active'){r.status='cancelled';await tx.put('run',r.id,r,r.creator,pack.id,now);}
-   pack.closed=true;pack.members=0;pack.listed=false;await tx.remove('tag',pack.tag);await this.bumpPack(tx,pack,now);return {message:'Pack dissolved. Personal co-op honours are retained.'};
+   pack.closed=true;pack.members=0;pack.listed=false;await tx.remove('tag',pack.tag);await this.bumpPack(tx,pack,now);return {message:'The pack is closed. Everyone keeps their own co-op awards.'};
   }
   if(action==='run.create'){
    shape(p,['revision','mission']);const {pack}=await this.member(tx,user,true);revision(p.revision,pack.revision);
-   if(!MISSIONS.some(m=>m.id===p.mission))problem(400,'Choose a supported expedition.');
+   if(!MISSIONS.some(m=>m.id===p.mission))problem(400,'Choose an expedition.');
    if(pack.members<2)problem(409,'At least two pack members are required.');
-   if((await tx.list('run',{group:pack.id,limit:20})).some(r=>r.status==='active'&&r.expiresAt>now))problem(409,'Finish or cancel your active pack expedition first.');
+   if((await tx.list('run',{group:pack.id,limit:20})).some(r=>r.status==='active'&&r.expiresAt>now))problem(409,'Finish or cancel your pack’s current expedition first.');
    await this.quota(tx,'pack:'+pack.id,'run-create',1);
    const frozen=await tx.list('member',{group:pack.id,limit:25}),roster=frozen.map(m=>m.user),memberIds=Object.fromEntries(frozen.map(m=>[m.user,m.id]));
    const run={id:id(),packId:pack.id,mission:p.mission,creator:user,roster,memberIds,counts:{},revision:1,status:'active',createdAt:now,expiresAt:now+DAY,week:weekAt(now)};
-   await tx.put('run',run.id,run,user,pack.id,now);return {message:'Co-op expedition launched: four successful assignments from at least two frozen-roster members.',runId:run.id};
+   await tx.put('run',run.id,run,user,pack.id,now);return {message:'Expedition started. Your pack needs four winning runs from at least two players.',runId:run.id};
   }
   if(action==='run.cancel'){
    shape(p,['id','revision']);const {pack}=await this.member(tx,user,true),r=await tx.get('run',opaque(p.id));if(!r||r.packId!==pack.id)problem(404,'Expedition not found.');revision(p.revision,r.revision);
-   if(r.status!=='active')problem(409,'This expedition has ended.');r.status='cancelled';r.revision++;for(const a of await tx.list('attempt',{group:r.id,limit:200}))if(a.status==='active'){a.status='cancelled';a.revision++;await tx.put('attempt',a.id,a,a.user,r.id,now);}await tx.put('run',r.id,r,r.creator,pack.id,now);return {message:'Expedition cancelled. Earned contribution credit is retained; no solo resources were spent.'};
+   if(r.status!=='active')problem(409,'This expedition has ended.');r.status='cancelled';r.revision++;for(const a of await tx.list('attempt',{group:r.id,limit:200}))if(a.status==='active'){a.status='cancelled';a.revision++;await tx.put('attempt',a.id,a,a.user,r.id,now);}await tx.put('run',r.id,r,r.creator,pack.id,now);return {message:'Expedition cancelled. The pack keeps the points it earned.'};
   }
   if(action==='attempt.start'){
    shape(p,['runId','formation']);const {m,pack}=await this.member(tx,user),r=await tx.get('run',opaque(p.runId));
-   if(!r||r.packId!==pack.id||(!r.roster.includes(user)||r.memberIds[user]!==m.id))problem(403,'Only the frozen expedition roster may participate.');
-   if(r.status!=='active'||now>=r.expiresAt)problem(409,'This expedition is no longer accepting assignments.');
-   if((r.counts[user]||0)>=2)problem(409,'You have earned both of your contributions for this expedition.');
+   if(!r||r.packId!==pack.id||(!r.roster.includes(user)||r.memberIds[user]!==m.id))problem(403,'Only players who were in the pack when it started can take part.');
+   if(r.status!=='active'||now>=r.expiresAt)problem(409,'This expedition is closed to new runs.');
+   if((r.counts[user]||0)>=2)problem(409,'You already have two wins on this expedition.');
    const attempts=await tx.list('attempt',{owner:user,limit:100});
-   if(attempts.some(a=>a.status==='active'&&a.expiresAt>now))problem(409,'Finish or abandon your active assignment first.');
-   const same=attempts.filter(a=>a.runId===r.id);if(same.length>=6)problem(409,'Six attempts per member and expedition have been used.');
-   const a=newAttempt(r,user,p.formation,now);await tx.put('attempt',a.id,a,user,r.id,now);return {message:'Assignment started. Your solo dinosaurs and currency are unchanged.',attemptId:a.id};
+   if(attempts.some(a=>a.status==='active'&&a.expiresAt>now))problem(409,'Finish or give up your current run first.');
+   const same=attempts.filter(a=>a.runId===r.id);if(same.length>=6)problem(409,'You have used all six tries on this expedition.');
+   const a=newAttempt(r,user,p.formation,now);await tx.put('attempt',a.id,a,user,r.id,now);return {message:'Your run has started. Look at what the enemy is doing, then pick an order.',attemptId:a.id};
   }
   if(action==='attempt.order'||action==='attempt.abandon'){
    shape(p,action==='attempt.order'?['id','revision','order']:['id','revision']);
-   const {m,pack}=await this.member(tx,user),a=await tx.get('attempt',opaque(p.id));if(!a||a.user!==user||a.packId!==pack.id)problem(404,'Assignment not found.');revision(p.revision,a.revision);
-   const r=await tx.get('run',a.runId);if(!r||r.status==='cancelled'||!r.roster.includes(user)||r.memberIds[user]!==m.id)problem(409,'This assignment is no longer available.');
-   if(a.status!=='active')problem(409,'This assignment has already ended.');
+   const {m,pack}=await this.member(tx,user),a=await tx.get('attempt',opaque(p.id));if(!a||a.user!==user||a.packId!==pack.id)problem(404,'Run not found.');revision(p.revision,a.revision);
+   const r=await tx.get('run',a.runId);if(!r||r.status==='cancelled'||!r.roster.includes(user)||r.memberIds[user]!==m.id)problem(409,'This run is not available any more.');
+   if(a.status!=='active')problem(409,'This run is over.');
    let next;
    if(action==='attempt.abandon')next={...a,revision:a.revision+1,status:'abandoned'};else next=resolveTurn(a,p.order,now);
    await tx.put('attempt',a.id,next,user,r.id,now);
    if(next.status==='won'){
-    if((r.counts[user]||0)>=2)problem(409,'Contribution cap reached.');r.counts[user]=(r.counts[user]||0)+1;r.revision++;
+    if((r.counts[user]||0)>=2)problem(409,'You already have two wins on this expedition.');r.counts[user]=(r.counts[user]||0)+1;r.revision++;
     const weekId=r.packId+':'+r.week,w=await tx.get('week',weekId)||{week:r.week,packId:r.packId,assignments:0,expeditions:0,people:[],score:0,claims:[]};
     w.assignments++;w.score+=10;if(!w.people.includes(user))w.people.push(user);
     const total=Object.values(r.counts).reduce((a,b)=>a+b,0);
@@ -251,33 +251,33 @@ export class CommunityService {
     if(r.status==='completed')for(const contributor of Object.keys(r.counts))await this.honour(tx,contributor,'mission:'+r.mission,MISSIONS.find(m=>m.id===r.mission).name+' Pathfinder',now);
     await tx.put('week',weekId,w,String(r.week),r.packId,now);await tx.put('run',r.id,r,r.creator,r.packId,now);
    }
-   return {message:next.status==='won'?'Assignment won. Your contribution was recorded once.':next.status==='lost'?'Assignment lost. No solo resources were consumed.':next.status==='abandoned'?'Assignment abandoned.':'Server turn resolved.',attempt:attemptView(next,r)};
+   return {message:next.status==='won'?'You won! Your win counts for the pack.':next.status==='lost'?'You lost this run. You can try again if you have tries left.':next.status==='abandoned'?'You gave up this run.':'Turn finished.',attempt:attemptView(next,r)};
   }
   if(action==='objective.claim'){
    shape(p,['week','index']);const {pack}=await this.member(tx,user,true);integer(p.week,0,100000,'Week');integer(p.index,0,2,'Objective');
    const key=pack.id+':'+p.week,w=await tx.get('week',key),goal=OBJECTIVES[p.index];if(!w)problem(404,'Objective record not found.');
-   if(w.claims.includes(p.index))problem(409,'This objective has already been claimed.');const value=goal.metric==='explorers'?w.people.length:w[goal.metric];if(value<goal.target)problem(409,'Objective not completed yet.');
+   if(w.claims.includes(p.index))problem(409,'Your pack already claimed this goal.');const value=goal.metric==='explorers'?w.people.length:w[goal.metric];if(value<goal.target)problem(409,'Your pack has not finished this goal yet.');
    w.claims.push(p.index);w.score+=goal.score;await tx.put('week',key,w,String(w.week),pack.id,now);
-   pack.badges=[...pack.badges,{week:w.week,title:goal.name}].slice(-60);await this.bumpPack(tx,pack,now);return {message:'Pack objective claimed once. The permanent weekly record and server score were updated.'};
+   pack.badges=[...pack.badges,{week:w.week,title:goal.name}].slice(-60);await this.bumpPack(tx,pack,now);return {message:'Goal claimed. Your pack earned a badge and 30 points.'};
   }
   if(action==='post.create'){
-   shape(p,['kind','key','title','caption']);const profile=await tx.get('profile',user);if(!profile||profile.visibility!=='public'||profile.hidden)problem(403,'Choose a public profile before posting to the community feed.');
+   shape(p,['kind','key','title','caption']);const profile=await tx.get('profile',user);if(!profile||profile.visibility!=='public'||profile.hidden)problem(403,'Make your profile Public before you post.');
    await this.quota(tx,user,'post',5);
-   const choices=showcaseOptions(await tx.saved(user),(await tx.get('honours',user))?.items||[]),card=choices.find(c=>c.kind===p.kind&&c.key===p.key);if(!card)problem(409,'That showcase item is not in your latest cloud save or verified honours.');
+   const choices=showcaseOptions(await tx.saved(user),(await tx.get('honours',user))?.items||[]),card=choices.find(c=>c.kind===p.kind&&c.key===p.key);if(!card)problem(409,'That is not in your latest cloud save or co-op awards.');
    const post={id:id(),user,revision:1,kind:card.kind,title:text(p.title,2,80,'Post title'),caption:text(p.caption,0,400,'Caption'),card:{title:card.title,detail:card.detail,verified:card.verified},hidden:false,deleted:false,createdAt:now};
-   await tx.put('post',post.id,post,user,'visible',now);return {message:'Showcase published. Solo-save cards are labelled separately from verified co-op achievements.',postId:post.id};
+   await tx.put('post',post.id,post,user,'visible',now);return {message:'Your post is live.',postId:post.id};
   }
   if(action==='post.delete'){
    shape(p,['id','revision']);const post=await tx.get('post',opaque(p.id));if(!post||post.user!==user)problem(404,'Post not found.');revision(p.revision,post.revision);
    post.deleted=true;post.caption='';post.card={};post.revision++;await tx.put('post',post.id,post,user,'deleted',now);return {message:'Your post was removed.'};
   }
   if(action==='block.add'){
-   shape(p,['profileId']);const target=await this.profileByLink(tx,p.profileId);if(!target||target.visibility==='private'||target.user===user)problem(404,'Explorer not found.');
+   shape(p,['profileId']);const target=await this.profileByLink(tx,p.profileId);if(!target||target.visibility==='private'||target.user===user)problem(404,'Player not found.');
    const key=memberKey(user,target.user);if((await tx.list('block',{owner:user,limit:100})).length>=100&&!await tx.get('block',key))problem(409,'Block list is full.');
-   await tx.put('block',key,{id:key,target:target.user,name:await this.label(tx,target.user)},user,'',now);return {message:'Explorer blocked from your signed-in feed, directory and invitations.'};
+   await tx.put('block',key,{id:key,target:target.user,name:await this.label(tx,target.user)},user,'',now);return {message:'Player blocked.'};
   }
   if(action==='block.remove'){
-   shape(p,['id']);if(typeof p.id!=='string'||!/^[a-f0-9]{64}$/.test(p.id))problem(400,'Invalid block record.');const block=(await tx.list('block',{owner:user,limit:100})).find(b=>b.id===p.id);if(!block)problem(404,'Block record not found.');await tx.remove('block',p.id);return {message:'Explorer unblocked.'};
+   shape(p,['id']);if(typeof p.id!=='string'||!/^[a-f0-9]{64}$/.test(p.id))problem(400,'Invalid block record.');const block=(await tx.list('block',{owner:user,limit:100})).find(b=>b.id===p.id);if(!block)problem(404,'Block record not found.');await tx.remove('block',p.id);return {message:'Player unblocked.'};
   }
   if(action==='report.create'){
    shape(p,['kind','id','reason','note']);if(!['profile','post','pack'].includes(p.kind)||!['spam','harassment','inappropriate','cheating','other'].includes(p.reason))problem(400,'Choose a supported report reason.');
@@ -300,7 +300,7 @@ export class CommunityService {
    const report={id:key,revision:(old?(old.revision||1):0)+1,targetKind:p.kind,targetId:p.id,targetUser,reason:p.reason,note:text(p.note,0,400,'Report note'),snapshot,snapshotHash:fingerprint,createdAt:old?.createdAt||now,updatedAt:now,status:'open'};
    // Each accepted report keeps immutable report-time evidence, including after edits or deletion.
    await tx.put('report-event',id(),{snapshot,reason:report.reason,note:report.note,at:now},user,key,now);
-   await tx.put('report',key,report,user,'open',now);return {message:'Report sent to the moderation queue. Reporting does not automatically delete content.'};
+   await tx.put('report',key,report,user,'open',now);return {message:'Report sent. A moderator will look at it.'};
   }
 
   if(action==='moderate'){

@@ -4,18 +4,18 @@ const deviceId=ctx=>ensureDeviceId(ctx.storage());
 /** Loaded only when a player links, adopts, loads or chooses a save. */
 export async function loadCloudOnDevice(ctx){
  if(ctx.restorePhase.current!=="idle")return false;
- if(ctx.recovery){ctx.setError("Download the unreadable device save and continue before switching to cloud progress.");return false;}
+ if(ctx.recovery){ctx.setError("Download this device's damaged save first.");return false;}
  if(ctx.syncChoice()==="choose"){ctx.setError("Choose which save to keep. Nothing was changed.");ctx.setOpen(true);return false;}
  if(ctx.syncChoice()==="adopt"){try{return await adoptMatchingCloud(ctx);}catch(err){ctx.setError(err.message);if(err.conflict)await ctx.refreshRecord().catch(()=>{});return false;}}
- if(!ctx.cloudRecord?.data){ctx.setError("No cloud save exists yet. Link this device's save instead.");return false;}
+ if(!ctx.cloudRecord?.data){ctx.setError("You have no cloud save yet. Use this device's save instead.");return false;}
  let loaded;
  try{
   const {inspectSaveImport}=await import("./saveTransfer.js");
   loaded=inspectSaveImport(ctx.cloudRecord.data).restored;
  }catch(err){ctx.setError(err.message);return false;}
- if(ctx.needsConfirmation(ctx.save,ctx.cloudRecord.data)&&!window.confirm("Load the cloud save on this device? Your current device save will stay saved separately in this browser. The saves will not be merged, and this choice will not upload or change the cloud save. You can return to the device save by signing out. Continue?"))return false;
+ if(ctx.needsConfirmation(ctx.save,ctx.cloudRecord.data)&&!window.confirm("Load your cloud save on this device? The save on this device is kept as a separate copy. Sign out to go back to it."))return false;
  try{const {keepCampaignBeforeCloudSwitch}=await import("./accountCampaignRecovery.js");await keepCampaignBeforeCloudSwitch(ctx.storage(),ctx.campaignOwner.current,ctx.latestSave(),ctx.saveGuard,ctx.user.id);}
- catch(err){ctx.setError(err.message||"The current device save could not be kept before switching.");return false;}
+ catch(err){ctx.setError(err.message||"We could not keep a copy of this device's save, so nothing changed.");return false;}
  ctx.rememberBase(ctx.user.id,ctx.cloudRecord.revision);
  ctx.lastPayload.current=JSON.stringify(loaded);
  ctx.queue.current=null;ctx.connectedRef.current=true;ctx.campaignOwner.current=ctx.user.id;
@@ -37,7 +37,7 @@ export async function adoptMatchingCloud(ctx){
  return true;
 }
 export async function uploadCurrentDevice(ctx){
- if(ctx.recovery){ctx.setError("Download the unreadable device save before continuing.");return false;}
+ if(ctx.recovery){ctx.setError("Download this device's damaged save first.");return false;}
  if(ctx.restorePhase.current!=="idle")return false;
  if(!ctx.user)return false;
  const choice=ctx.syncChoice();
@@ -60,7 +60,7 @@ export async function uploadCurrentDevice(ctx){
  }catch(err){ctx.setSync("error");ctx.setError(err.message);if(err.conflict||err.status===409){ctx.connectedRef.current=false;ctx.setConnected(false);ctx.setOpen(true);await ctx.refreshRecord().catch(()=>{});}return false;}
 }
 export async function applyConflictChoice(choice,ctx){
- if(ctx.recovery){ctx.setError("Download the unreadable device save before continuing.");return false;}
+ if(ctx.recovery){ctx.setError("Download this device's damaged save first.");return false;}
  if(!ctx.user||!ctx.cloudRecord?.revision||ctx.restorePhase.current!=="idle")return false;
  ctx.setError("");ctx.setSync("saving");
  try{
@@ -68,7 +68,7 @@ export async function applyConflictChoice(choice,ctx){
   const result=await ctx.request("/api/cloud-save/resolve",{method:"POST",body:{choice,expectedRevision:ctx.cloudRecord.revision,data:ctx.latestSave(),deviceId:deviceId(ctx),deviceLabel:ctx.label()}});
   if(choice==="both"){
    ctx.connectedRef.current=false;ctx.setConnected(false);ctx.queue.current=null;ctx.setSync("idle");
-   ctx.setChoiceNotice("Both saves are kept. The cloud save is unchanged, and this device's save is in recovery history.");
+   ctx.setChoiceNotice("Both saves are kept. This device's save is in Earlier saves.");
    await ctx.refreshRecord();await ctx.refreshHistory().catch(()=>{});
    return true;
   }

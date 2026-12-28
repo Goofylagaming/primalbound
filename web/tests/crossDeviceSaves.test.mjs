@@ -39,7 +39,7 @@ test('a conflict summary counts creatures and compact gear and uses AEST',()=>{
  assert.equal(summary.creatures,countCreatures(save));
  assert.equal(summary.gear,947);assert.equal(countGear(save),947);
  assert.match(summary.playedAt,/AEST$/);
- assert.equal(formatPlayedAest(null),'Not recorded');
+ assert.equal(formatPlayedAest(null),'Not known');
  assert.equal(summary.deviceLabel,'Kitchen tablet');
  const shown=publicDeviceList([{device_id:'field-tent-device1',label:'Field tent',last_revision:2,last_synced_at:'2026-11-26T10:04:00.000Z',sync_state:'separate'}],'field-tent-device1');
  assert.equal(shown[0].thisDevice,true);assert.equal(shown[0].separate,true);
@@ -185,9 +185,9 @@ test('keep both still shows the archived copies for review and download while di
  const save=newSave(1793133000000);
  const cloud={availability:'available',open:true,user:{id:'account-1',username:'Dino'},connected:false,history:[{revision:3,archiveKind:'device',stage:12,bones:100,wins:0,version:37,savedAt:'2026-11-26T01:00:00.000Z'}],cloudRecord:null,decision:'link',devices:[],deviceLabel:'Field tent',error:'',temporary:false,localBackupWarning:'',deviceSaveConflict:false,deviceSaveWarning:'',recoveryWindowDays:null,choiceNotice:'',sync:'idle',lastSynced:null,setOpen(){},setError(){},setDeviceLabel(){},hasLocalAccountBackup(){return false;},refreshHistory(){},recoverRevision(){},downloadRevisionBackup(){},downloadCloudBackup(){},logout(){}};
  const html=renderToStaticMarkup(React.createElement(module.exports.default,{cloud,save,onExportDevice(){return 'device.json';}}));
- assert.match(html,/Recovery history/);
+ assert.match(html,/Earlier saves/);
  assert.match(html,/Kept from a device/);
- assert.match(html,/Download revision 3/);
+ assert.match(html,/Download save 3/);
  assert.match(html,/Last played[\s\S]*AEST/);
  assert.equal(storage.getItem(PLAYED_AT_KEY),'2026-11-26T01:00:00.000Z');
  assert.match(html,/disabled=""[^>]*>RESTORE|RESTORE/);

@@ -1,5 +1,5 @@
 /** Player-facing comparison for a Web save. Device metadata stays out of the save. */
-export const WORLD_SAVE_NOTE="Primalbound World saves stay in that game. This account never reads or merges them.";
+export const WORLD_SAVE_NOTE="Your Primalbound World saves are separate. This account does not touch them.";
 export const DEVICE_ID_KEY="primalbound-device-id";
 export const DEVICE_LABEL_KEY="primalbound-device-label";
 export const PLAYED_AT_KEY="primalbound-device-played-at";
@@ -25,16 +25,16 @@ export function countGear(save){
  return items.length;
 }
 export function formatPlayedAest(value){
- if(value==null||value==="")return "Not recorded";
+ if(value==null||value==="")return "Not known";
  const date=value instanceof Date?value:new Date(value);
- if(Number.isNaN(date.getTime()))return "Not recorded";
+ if(Number.isNaN(date.getTime()))return "Not known";
  return new Intl.DateTimeFormat("en-AU",{timeZone:"Australia/Brisbane",dateStyle:"medium",timeStyle:"short",hourCycle:"h23"}).format(date)+" AEST";
 }
 export function saveConflictSummary(save,{playedAt=null,deviceLabel="This browser"}={}){
  const stage=Number.isSafeInteger(save?.stage)?Math.max(1,save.stage-1):null;
  return {
   stage,
-  stageLabel:stage==null?"Unknown stage":"Stage "+stage,
+  stageLabel:stage==null?"Stage not known":"Stage "+stage,
   playedAt:formatPlayedAest(playedAt),
   creatures:countCreatures(save),
   gear:countGear(save),

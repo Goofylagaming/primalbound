@@ -74,7 +74,7 @@ try{
    await check(browser,label,viewport,'boss-briefing',{...newSave(Date.now()),stage:1000,autoAdvance:false},async page=>{
     await expedition(page,false);const before=protectedFields(await read(page));
     const panel=page.locator('details[aria-label="Boss tactics"]');await panel.locator('summary').click();
-    assert.match(await panel.innerText(),/60% enemy Health/);assert.match(await panel.innerText(),/25% enemy Health/);assert.match(await panel.innerText(),/every 4 rounds/);
+    assert.match(await panel.innerText(),/60% enemy Health down/);assert.match(await panel.innerText(),/25% enemy Health down/);assert.match(await panel.innerText(),/every 4 rounds/);
     const box=await panel.boundingBox();assert.ok(box.x>=-1&&box.x+box.width<=viewport.width+1,'Boss briefing overflows viewport');
     await panel.screenshot({path:new URL(label+'-boss-tactics.png',evidence).pathname});assert.deepEqual(protectedFields(await read(page)),before);
    });

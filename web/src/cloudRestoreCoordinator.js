@@ -11,7 +11,7 @@ export async function performCloudRevisionRestore({phase,clearAutosave,getLatest
    if(!await flush())break;
    if(JSON.stringify(getLatestSave())===lastPayload.current){synced=true;break;}
   }
-  if(!synced)return {ok:false,reason:"unsynced",message:"The latest device save could not be confirmed. The earlier revision was not restored."};
+  if(!synced)return {ok:false,reason:"unsynced",message:"Your latest save could not be confirmed, so nothing was changed."};
   phase.current="restoring";
   const snapshot=JSON.parse(JSON.stringify(getLatestSave()));
   const copies=backupCloudBeforeRestore?null:await import("./cloudRestoreCopies.js");
@@ -20,7 +20,7 @@ export async function performCloudRevisionRestore({phase,clearAutosave,getLatest
   const current=getLatestSave();
   if(JSON.stringify(current)!==JSON.stringify(snapshot)){
    const preserve=preserveAdditionalProgress||copies?.createCloudRestoreCopy;
-   if(!preserve?.(storage,userId,current))return {ok:false,reason:"late-copy-failed",value:result,message:"The selected revision is now in cloud history, but this device kept its current campaign because new progress could not be copied."};
+   if(!preserve?.(storage,userId,current))return {ok:false,reason:"late-copy-failed",value:result,message:"This device kept its current save, because we could not make a copy of your newest progress first. The earlier save is now in the cloud."};
    try{if(typeof window!=="undefined")window.dispatchEvent(new Event("primalbound:cloud-recovery-copy-saved"));}catch{}
   }
   forgetStory(storage,userId); // The older revision may be a different campaign.

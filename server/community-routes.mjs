@@ -9,7 +9,7 @@ export function communityRoutes({service,authenticate,enabled=false,healthy=()=>
   if(!pathname.startsWith('/api/community/'))return false;
   try {
    if(pathname==='/api/community/status'&&req.method==='GET'){send(res,200,{enabled:enabled&&healthy(),requiresAccount:true});return true;}
-   if(!enabled||!healthy())problem(503,'Community is not enabled or its account storage is temporarily protected. Solo progress is unchanged.');
+   if(!enabled||!healthy())problem(503,'Community is not available right now. Your own game is safe.');
    if(!['GET','POST'].includes(req.method))problem(405,'Method not allowed.');
    if(req.method==='POST'){
     if((req.headers['content-type']||'').toLowerCase().split(';')[0]!=='application/json')problem(415,'JSON content type required.');
@@ -17,11 +17,11 @@ export function communityRoutes({service,authenticate,enabled=false,healthy=()=>
    }
    const actor=await authenticate(req);
    const key=actor?.id||req.socket.remoteAddress||'anonymous';
-   if((req.method==='POST'?writes:reads)(key))problem(429,'Too many community requests. Try again shortly.');
+   if((req.method==='POST'?writes:reads)(key))problem(429,'That was a lot of clicks. Wait a moment and try again.');
    if(req.method==='POST'){
     if(pathname!=='/api/community/action')problem(404,'Community route not found.');
     if(!actor)problem(401,'Sign in to your Primalbound account first.');
-    if(req.headers['x-primalbound-account']!==actor.id)problem(409,'The signed-in account changed. Refresh before confirming.');
+    if(req.headers['x-primalbound-account']!==actor.id)problem(409,'The signed-in account changed. Refresh and try again.');
     send(res,200,await service.mutate(actor,await body(req)));return true;
    }
    const match=pathname.match(/^\/api\/community\/(state|lodge|profiles|packs|feed|leaderboard|moderation)$/);

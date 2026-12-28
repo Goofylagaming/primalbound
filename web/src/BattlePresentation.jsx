@@ -1,3 +1,4 @@
+import {plainMechanic} from './bossTactics.js';
 import BossTacticsPanel from './BossTacticsPanel.jsx';
 import {battleResultView} from './battleResultView.js';
 import EnemyCombatEffects from './EnemyCombatEffects.jsx';
@@ -115,7 +116,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
         <div className="pb-enemy-hud">
           <div className="pb-hud-kicker">{encounter.boss?<Crown size={13}/>:<Skull size={13}/>} {encounter.primeTrial?"PRIME TRIAL RANK "+encounter.primeTrial.rank:encounter.primeFrontier?"PRIME FRONTIER HUNT "+encounter.primeFrontier.rank:encounter.boss?encounter.milestone.label.toUpperCase():"ENEMY"} <strong>LV {encounter.level}</strong></div>
           <h3>{name}</h3>
-          {combat.mechanic&&<div className="pb-rank-mechanic" title={combat.mechanic.description}>✦ {combat.mechanic.name} · HP ×{combat.difficulty?.healthMultiplier?.toFixed(2)} · ATK ×{combat.difficulty?.attackMultiplier?.toFixed(2)}</div>}
+          {combat.mechanic&&<div className="pb-rank-mechanic" title={plainMechanic(combat.mechanic)}>✦ {combat.mechanic.name} · HP ×{combat.difficulty?.healthMultiplier?.toFixed(2)} · ATK ×{combat.difficulty?.attackMultiplier?.toFixed(2)}</div>}
           {encounter.mutation&&<div className="pb-mutant-warning">☣ {encounter.mutation.kind} · {encounter.mutation.attackName} <strong>{combat.mutationPhase||"GUARDING"}</strong></div>}
           <HealthBar enemy value={combat.enemyHP} max={combat.enemyMax}/>
           <EnemyCombatEffects combat={combat} encounter={encounter}/>

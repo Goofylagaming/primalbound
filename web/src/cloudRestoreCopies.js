@@ -49,7 +49,7 @@ export function listCloudRestoreCopies(storage){
     const {restored,summary,warning}=inspectSaveImport(JSON.parse(raw));
     copies.push({key,savedAtKey,raw,savedAtRaw,savedAt,valid:true,restored,summary,warning});
    }catch(error){
-    copies.push({key,savedAtKey,raw,savedAtRaw,savedAt,valid:false,error:error instanceof SyntaxError?"The recovery copy is not valid JSON.":error.message||"The recovery copy is not a recognizable Primalbound save."});
+    copies.push({key,savedAtKey,raw,savedAtRaw,savedAt,valid:false,error:error instanceof SyntaxError?"This copy is damaged.":error.message||"This does not look like a Primalbound save."});
    }
   }
   return copies.sort((left,right)=>(right.savedAt||0)-(left.savedAt||0)||left.key.localeCompare(right.key));
@@ -80,9 +80,9 @@ export function removeCloudRestoreCopy(storage,copy){
 }
 
 export async function backupCloudCampaignBeforeRevisionRestore(storage,accountId,save,restoreCloud,onSaved=()=>{}){
- if(typeof restoreCloud!=="function")throw new Error("Cloud recovery is unavailable.");
+ if(typeof restoreCloud!=="function")throw new Error("Earlier saves are not available right now.");
  const copy=createCloudRestoreCopy(storage,accountId,save);
- if(!copy)throw new Error("This browser could not confirm a recovery copy of your current campaign in Legacy & Saves. The cloud restore was not started.");
+ if(!copy)throw new Error("We could not keep a copy of the save you are playing, so nothing was changed.");
  try{if(typeof window!=="undefined")window.dispatchEvent(new Event("primalbound:cloud-recovery-copy-saved"));}catch{}
  onSaved(copy);
  const result=await restoreCloud();

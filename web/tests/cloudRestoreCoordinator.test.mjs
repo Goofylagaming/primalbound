@@ -70,7 +70,7 @@ test("history restore does not replace local progress if its in-flight recovery 
  assert.equal(outcome.ok,false);
  assert.equal(outcome.reason,"late-copy-failed");
  assert.deepEqual(outcome.value,{data:{stage:3}});
- assert.match(outcome.message,/kept its current campaign/);
+ assert.match(outcome.message,/kept its current save/);
  assert.equal(state.latestSave.stage,8);
  assert.equal(state.phase.current,"idle");
 });

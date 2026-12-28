@@ -8,36 +8,36 @@ async function downloadSaveAs(data,revision){
 }
 
 export async function downloadCloudRevision(revision,{user,connected,archiveKind="checkpoint",archiveId="",request,downloadSaveBackup=downloadSaveAs,onUnauthorized,setError}){
- if(!user){setError("Sign in before downloading a cloud backup.");return false;}
- if(!Number.isSafeInteger(revision)||revision<1){setError("That cloud backup revision is invalid.");return false;}
+ if(!user){setError("Sign in to download your cloud save.");return false;}
+ if(!Number.isSafeInteger(revision)||revision<1){setError("Choose an earlier save first.");return false;}
  try{
   const params=new URLSearchParams();
   if(archiveKind==="device")params.set("kind","device");
   if(archiveId)params.set("id",archiveId);
   const query=params.toString();
   const record=await request("/api/cloud-save/history/"+revision+(query?"?"+query:""));
-  if(!record?.data||record.revision!==revision)throw new Error("That cloud backup is no longer available.");
+  if(!record?.data||record.revision!==revision)throw new Error("That earlier save is gone.");
   const backup=await downloadSaveBackup(record.data,record.revision);
   setError("");
   return {revision:backup.revision};
  }catch(err){
   if(err.status===401)onUnauthorized();
-  setError(err.message||"The cloud backup could not be downloaded.");
+  setError(err.message||"That save could not be downloaded.");
   return false;
  }
 }
 
 export async function downloadCloudSave({user,request,downloadSaveBackup=downloadSaveAs,onUnauthorized,setError}){
- if(!user){setError("Sign in before downloading a cloud backup.");return false;}
+ if(!user){setError("Sign in to download your cloud save.");return false;}
  try{
   const record=await request("/api/cloud-save");
-  if(!record?.data)throw new Error("This account does not have a saved cloud copy yet.");
+  if(!record?.data)throw new Error("You have no cloud save yet.");
   const backup=await downloadSaveBackup(record.data,record.revision);
   setError("");
   return {revision:backup.revision,updatedAt:record.updatedAt||null};
  }catch(err){
   if(err.status===401)onUnauthorized();
-  setError(err.message||"The saved cloud copy could not be downloaded.");
+  setError(err.message||"Your cloud save could not be downloaded.");
   return false;
  }
 }

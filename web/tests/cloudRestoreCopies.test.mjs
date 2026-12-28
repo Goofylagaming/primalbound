@@ -31,7 +31,7 @@ test("failed or silently dropped recovery copy prevents the cloud restore reques
  const save={...newSave(),stage:83,bones:3100};
  const storage={length:0,key:()=>null,getItem:()=>null,setItem:()=>{},removeItem:()=>{}};
  let called=false;
- await assert.rejects(()=>backupCloudCampaignBeforeRevisionRestore(storage,"account-123",save,async()=>{called=true;}),/cloud restore was not started/i);
+ await assert.rejects(()=>backupCloudCampaignBeforeRevisionRestore(storage,"account-123",save,async()=>{called=true;}),/nothing was changed/i);
  assert.equal(called,false);
 });
 

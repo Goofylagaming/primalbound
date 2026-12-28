@@ -1,3 +1,4 @@
+import {plainMechanic} from './bossTactics.js';
 import BossTacticsPanel from './BossTacticsPanel.jsx';
 import JourneyAutomationPanel from './JourneyAutomationPanel.jsx';
 import React,{useState} from 'react';
@@ -88,7 +89,7 @@ export default function WorldExpeditionPage({onDifficultyBattle,onOfflineJourney
       <aside className="sw-encounter-inspector" aria-label="Encounter field notes"><h2 className="sw-paper-tab">Field notes</h2>
        <div className="meter-caption"><span>Enemy threat</span><b>{money(current.power)} PWR</b></div><div className="meter"><div style={{width:Math.min(100,current.power/20)+"%"}}/></div>
        {current.mutation&&<div className="pb-encounter-mutation"><strong>☣ GENETIC ANOMALY · {current.mutation.kind}</strong><span>{current.mutation.description}</span><small>Special attack: {current.mutation.attackName} · Enhanced Guardian rewards</small></div>}
-       {current.boss&&<div className="pb-encounter-mechanic"><strong>✦ {current.milestone.mechanic.name}</strong><span>{current.milestone.mechanic.description}</span><small>Enemy Health ×{currentBossDifficulty.healthMultiplier.toFixed(2)} · attack ×{currentBossDifficulty.attackMultiplier.toFixed(2)}{currentBossDifficulty.rewardMultiplier>1?" · boss rewards ×"+currentBossDifficulty.rewardMultiplier.toFixed(2):""}</small></div>}
+       {current.boss&&<div className="pb-encounter-mechanic"><strong>✦ {current.milestone.mechanic.name}</strong><span>{plainMechanic(current.milestone.mechanic)}</span><small>Enemy Health ×{currentBossDifficulty.healthMultiplier.toFixed(2)} · attack ×{currentBossDifficulty.attackMultiplier.toFixed(2)}{currentBossDifficulty.rewardMultiplier>1?" · boss rewards ×"+currentBossDifficulty.rewardMultiplier.toFixed(2):""}</small></div>}
        <BossTacticsPanel encounter={current}/><EncounterSetLoot encounter={current}/>
        <section className="sw-field-pack" aria-label="Your active pack"><h4>Your pack</h4>{inspectedPack.map(d=>{const definition=speciesForDino(d);return <div className="sw-field-companion" key={d.id} data-companion-id={d.id}><Portrait id={d.speciesId||d.id} name={definition?.species||d.name||d.id}/><div><strong>{d.name||definition?.name||d.id}</strong><small>{definition?.role} · Level {d.level}</small></div></div>;})}{!inspectedPack.length&&<p>No owned companions are selected.</p>}</section>
        <button type="button" className="practice-encounter-link" onClick={()=>openTraining(current.global)}><Shield size={15}/>PRACTISE THIS ENCOUNTER · NO COST</button>

@@ -6,7 +6,7 @@ export const DAY=86400000, WEEK=7*DAY;
 export const COMMUNITY_LIMITS=Object.freeze({members:24,feed:30,postsPerDay:5,runHours:24,attemptMinutes:20,contributions:4,perMember:2,turnMs:1000,bodyBytes:12000});
 export const OBJECTIVES=Object.freeze([
  {id:0,name:'First expedition',target:1,metric:'expeditions',score:30},
- {id:1,name:'Six field assignments',target:6,metric:'assignments',score:30},
+ {id:1,name:'Six winning runs',target:6,metric:'assignments',score:30},
  {id:2,name:'Three explorers',target:3,metric:'explorers',score:30}
 ]);
 export const MISSIONS=Object.freeze([
@@ -34,7 +34,7 @@ export function text(value,min,max,label='Text'){
  return clean;
 }
 export function opaque(value){if(typeof value!=='string'||!/^[A-Za-z0-9_-]{24}$/.test(value))problem(404,'Record not found.');return value;}
-export function revision(value,current){integer(value,0,100000000,'Revision');if(value!==(current||0))problem(409,'This record changed. Refresh and review it again.');}
+export function revision(value,current){integer(value,0,100000000,'Revision');if(value!==(current||0))problem(409,'This changed while you were looking. Refresh and try again.');}
 const safe=(v,max=80)=>typeof v==='string'?v.normalize('NFC').replace(/[<>\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/gu,'').slice(0,max):'';
 const count=(n,max=1000000)=>Number.isSafeInteger(n)&&n>=0&&n<=max?n:0;
 function plainSave(raw){try{return decodeSave(raw)||{};}catch{return {};}}
@@ -47,7 +47,7 @@ export function showcaseOptions(raw,honours=[]){
  }
  for(const b of (save.equipmentBuilds?.builds||[]).slice(0,5))out.push({kind:'build',key:String(b.slot),title:safe(b.name)||'Saved build',detail:(b.crew||[]).map(i=>{const d=save.dinos?.find(d=>d.id===i);return species.find(s=>s.id===(d?.speciesId||i))?.species||'Companion';}).join(' / ').slice(0,180),verified:false});
  for(let i=0;i<RELIC_HUNTS.length;i++)if((save.operations?.exploration?.relics||0)&(1<<i))out.push({kind:'discovery',key:String(i),title:RELIC_HUNTS[i].name,detail:'Relic collection record',verified:false});
- for(const h of honours.slice(-50))out.push({kind:'achievement',key:h.key,title:h.title,detail:'Earned in server-resolved co-op expeditions',verified:true});
+ for(const h of honours.slice(-50))out.push({kind:'achievement',key:h.key,title:h.title,detail:'Earned in co-op expeditions',verified:true});
  return out;
 }
 export function profileSnapshot(raw,fields){
@@ -58,7 +58,7 @@ export function profileSnapshot(raw,fields){
  return result;
 }
 export function newAttempt(run,user,formation,now){
- if(!['balanced','guardian','scout'].includes(formation))problem(400,'Choose a supported expedition formation.');
+ if(!['balanced','guardian','scout'].includes(formation))problem(400,'Choose a crew.');
  return {id:id(),runId:run.id,packId:run.packId,user,formation,revision:1,status:'active',stage:0,turn:0,hp:formation==='guardian'?140:120,enemyHp:60,startedAt:now,nextAt:now+1000,expiresAt:now+20*60000,seed:id(),log:[]};
 }
 export function threat(attempt){
@@ -67,9 +67,9 @@ export function threat(attempt){
 }
 export const counter=stance=>({charge:'guard',ambush:'scout',exposed:'assault'})[stance];
 export function resolveTurn(attempt,order,now){
- if(attempt.status!=='active')problem(409,'This assignment has already ended.');
- if(now>=attempt.expiresAt)problem(409,'This assignment expired. Start another eligible assignment.');
- if(now<attempt.nextAt)problem(429,'Wait for the next server turn.');
+ if(attempt.status!=='active')problem(409,'This run is over.');
+ if(now>=attempt.expiresAt)problem(409,'You ran out of time. Start another run.');
+ if(now<attempt.nextAt)problem(429,'Wait a moment for the next turn.');
  if(!ORDERS.includes(order))problem(400,'Choose assault, guard or scout.');
  const next=structuredClone(attempt),match=counter(threat(attempt))===order;
  const dealt=match?32+(attempt.formation==='scout'&&order==='scout'?4:0):12;

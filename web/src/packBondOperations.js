@@ -9,7 +9,7 @@ export function sealOperationBond(op,bond){return {...bond,pair:[...bond.pair],s
 export function validateOperationBond(op){
  const b=op.packBond,marked=typeof op.token==='string'&&op.token.includes('bond-v1-');
  if(!b&&!marked)return {ok:true};
- const fail={ok:false,reason:'This operation’s frozen Pack Bond terms changed. Cargo remains held.'};
+ const fail={ok:false,reason:'This trip’s Pack Bond details changed, so it cannot continue. Your cargo is still held.'};
  if(!b||!marked||b.version!==1||!Array.isArray(b.pair)||!Array.isArray(op.crew)||b.pair.length!==2||b.pair[0]===b.pair[1]||b.pair.some(id=>!op.crew.includes(id))||!Number.isSafeInteger(b.ventures)||b.ventures<3||b.ventures>63||b.rank!==bondRank(b.ventures).rank||b.rareBonus!==b.rank/100||op.challengeId||op.modifierId==='prime-territory'||!Number.isFinite(op.rareChance)||op.rareChance<0||op.rareChance>.42||!Array.isArray(op.nodes)||!Array.isArray(op.cargo)||!Number.isSafeInteger(op.cleared)||op.cleared<0||op.cleared>op.nodes.length||op.cargo.length!==op.cleared)return fail;
  if(op.cargo.some((c,i)=>!c||c.bones!==op.nodes[i]?.bones||c.fossil?.speciesId!==op.nodes[i]?.fossil?.speciesId||c.fossil?.piece!==op.nodes[i]?.fossil?.piece))return fail;
  const {signature:held,...bond}=b;

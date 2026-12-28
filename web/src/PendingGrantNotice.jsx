@@ -45,7 +45,7 @@ export default function PendingGrantNotice({cloud,client=grantAdminClient}){
    if(next.pending?.length)setMessage('Claimed. More gifts are still waiting.');
    else{clearClaimRequestId(accountId,storage,grantIds);setMessage('Gift claimed.');}
   }catch(error){
-   setMessage(error.slotsNeeded?'The bag needs '+error.slotsNeeded+' more slots. The gift is still waiting.':error.needsSave?'Upload a cloud save first. The gift is still waiting.':error.message||'The gift is still waiting.');
+   setMessage(error.slotsNeeded?'Your bag needs '+error.slotsNeeded+' more free spaces. The gift is still waiting.':error.needsSave?'Save your game to the cloud first. The gift is still waiting.':error.message||'The gift is still waiting.');
   }finally{setBusy(false);}
  }
  return <PendingGrantNoticeView pending={pending} busy={busy} message={message} onClaim={onClaim} canClaim={canClaim} hold={hold}/>;

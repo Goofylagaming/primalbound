@@ -5,7 +5,7 @@ import {cloudStatus,cloudRecoveryNotice} from "../src/cloudStatus.js";
 test("validation failures are not described as offline or successfully connected",()=>{
  const status=cloudStatus({connected:true,sync:"error",error:"Invalid campaign stage."});
  assert.equal(status.badge,"SAVE FAILED");
- assert.equal(status.heading,"CLOUD SAVE NOT CONFIRMED");
+ assert.equal(status.heading,"NOT SAVED TO THE CLOUD");
  assert.equal(status.detail,"Invalid campaign stage.");
 });
 test("only acknowledged saves show the cloud success badge",()=>{

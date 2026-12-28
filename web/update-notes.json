@@ -1,15 +1,15 @@
 {
-  "title": "Plain help on every screen, a Help page, and a card that says what to do next",
+  "title": "Plainer words for bosses, Prime Ascent, pack bonds, Community and your account",
   "notes": [
-    "Every screen has a \"What is this?\" button beside its name. It says what the screen is for, what to do first and when to use it.",
-    "New Help page in the full menu: how to play in five steps, what every screen does, and what the game’s common words mean.",
-    "The card that says what to do next now works for every player, including older saves and anyone who has finished the story.",
-    "It points out waiting rewards, empty places in your pack, unused talent points, better gear, and ways to get past a hard stage.",
-    "Press Not now to skip a suggestion. You can turn the card off, or back on, from the Help page.",
-    "If a stage beats your pack, or looks too strong, the card suggests something you can afford to do about it.",
-    "Plainer wording across dungeons, the Rift, talents, breeding, the DNA Lab, gear, missions, Expedition Operations and practice fights.",
-    "The Help page links to the full player guide on the website.",
+    "Boss tactics now say what the special move does, when it comes, and what to do about it.",
+    "Prime Ascent explains what it is, what you win, and what each boss does.",
+    "Pack Bonds explain how two dinosaurs earn points together and what the bonus is at 3, 10 and 25 points.",
+    "Community has clearer names and steps for profiles, packs, expeditions, weekly goals and posts.",
+    "Pack expeditions tell you which order beats each enemy move: Guard for a charge, Scout for an ambush, Assault when it is exposed.",
+    "Shared dungeons and the pack lodge say what you win, what supplies do, and who can spend from the vault.",
+    "The Account screen explains your saves in everyday words, including which one to keep if you have two.",
+    "Messages about saving, backups and earlier saves now say what happened and what to do next.",
     "Battles, rewards, costs and saves have not changed."
   ],
-  "gameplay_manifest_sha256": "3e96d7e177171515910354992c204e0cd1f8fbd4499fd8dc853e5d41778772a7"
+  "gameplay_manifest_sha256": "9c5e2fc18f51a4dd0b5269196cd30fbb1a6119d006b1856848807d484a50c64a"
 }

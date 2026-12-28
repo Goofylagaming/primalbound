@@ -1,3 +1,4 @@
+import {plainMechanic} from './bossTactics.js';
 import './researchWorkspace.css';
 import React,{useState} from 'react';
 import {CheckCircle2,ChevronRight,Coins,Crown,Dna,Flame,Heart,Lock,Shield,Swords,Target,Zap} from 'lucide-react';
@@ -24,7 +25,7 @@ export default function PrimeTrialsBoard({save,stamina,now=Date.now(),onStart,on
    return <article className={'pt-trial-card'+(trial.unlocked?'':' is-locked')+(trial.firstCleared?' is-cleared':'')} key={trial.id}>
     <header><span className="pt-rank">{trial.icon}<small>RANK {trial.rank}</small></span><div><span className="pt-status">{trial.unlocked?<CheckCircle2 size={13}/>:<Lock size={13}/>} {status}</span><h3>{trial.name}</h3><p>{trial.subtitle}</p></div></header>
     <div className="pt-encounter"><Swords size={16}/><span>{trial.enemy}</span><small>Tier 10 · Stage {money(trial.sourceStage)}</small></div>
-    <div className="pt-mechanic"><Target size={16}/><div><strong>{trial.mechanic.name}</strong><p>{trial.mechanic.description}</p><small>Telegraph: {trial.mechanic.warning} · every {trial.mechanic.period} rounds</small><small>Prime pressure: Health ×{trial.healthMultiplier} · Attack ×{trial.attackMultiplier.toFixed(2)} on top of stage scaling.</small></div></div>
+    <div className="pt-mechanic"><Target size={16}/><div><strong>{trial.mechanic.name}</strong><p>{plainMechanic(trial.mechanic)}</p><small>Warning: {trial.mechanic.warning} · every {trial.mechanic.period} rounds</small><small>On top of its stage strength: Health ×{trial.healthMultiplier} · Attack ×{trial.attackMultiplier.toFixed(2)}.</small></div></div>
     {trial.mutation&&<div className="pt-mutation"><Flame size={15}/><span>{trial.mutation.name}: {trial.mutation.attackName}</span></div>}
     <div className="pt-payout"><b>{trial.firstCleared?'FIRST CLEAR REWARD':'FIRST CLEAR'}</b><Reward reward={trial.firstReward}/></div>
     <div className="pt-payout pt-repeat"><b>REPEAT · UP TO {PRIME_TRIAL_REPEAT_REWARD_LIMIT} REWARDED CLEARS / WEEK</b><Reward reward={trial.repeatReward}/></div>

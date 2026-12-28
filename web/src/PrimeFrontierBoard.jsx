@@ -1,3 +1,4 @@
+import {plainMechanic} from './bossTactics.js';
 import './researchWorkspace.css';
 import React,{useState} from "react";
 import {CheckCircle2,ChevronRight,Coins,Crown,Dna,Flame,Lock,Map,Shield,Swords,Target,Zap} from "lucide-react";
@@ -23,7 +24,7 @@ export default function PrimeFrontierBoard({save,stamina,now=Date.now(),onStart,
     <header><span className="pf-rank">{hunt.icon}<small>HUNT {hunt.rank}</small></span><div><span className="pf-status"><Icon size={13}/>{status}</span><h3>{hunt.name}</h3><p>{hunt.subtitle}</p></div></header>
     <div className="pf-encounter"><Swords size={16}/><span>{hunt.enemy}</span><small>Tier 10 · Stage {money(hunt.sourceStage)}</small></div>
     <div className="pf-proof"><Target size={16}/><div><strong>Frontier proof</strong><p>{hunt.proofLabel}</p>{hunt.reason&&!hunt.cleared&&<small>{hunt.reason}</small>}</div></div>
-    <div className="pf-mechanic"><Flame size={15}/><div><strong>{hunt.mechanic.name}</strong><p>{hunt.mechanic.description}</p><small>{hunt.mechanic.warning} · every {hunt.mechanic.period} rounds · Health ×{hunt.healthMultiplier} · Attack ×{hunt.attackMultiplier.toFixed(2)}</small></div></div>
+    <div className="pf-mechanic"><Flame size={15}/><div><strong>{hunt.mechanic.name}</strong><p>{plainMechanic(hunt.mechanic)}</p><small>{hunt.mechanic.warning} · every {hunt.mechanic.period} rounds · Health ×{hunt.healthMultiplier} · Attack ×{hunt.attackMultiplier.toFixed(2)}</small></div></div>
     <div className="pf-payout"><b>{hunt.cleared?"FIRST CLEAR CLAIMED":"ONE-TIME TROPHY REWARD"}</b><FrontierReward reward={hunt.firstReward}/></div>
     <button type="button" className="pf-fight" disabled={!canStart} onClick={()=>onStart(hunt.id)}>{!hunt.unlocked?"LOCKED · COMPLETE THE PROOF":stamina.value<hunt.stamina?"NEED "+hunt.stamina+" STAMINA":hunt.cleared?"REPLAY · NO REWARD":"ENTER PRIME HUNT"}<ChevronRight size={16}/></button>
    </article>;

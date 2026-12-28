@@ -1,3 +1,4 @@
+import {plainMechanic} from './bossTactics.js';
 import {trophyCatalog,TROPHY_CATEGORIES} from "./trophyCatalog.js";
 /** Read-only index over existing records. Opening the Journal never settles jobs or grants rewards. */
 import {species,biomes,encounters,speciesForDino} from './game.js';
@@ -50,7 +51,7 @@ export function expeditionJournal(save,now=Date.now()){
   add('guardians','campaign-'+encounter.global,encounter.enemy,`Stage ${encounter.global} · ${encounter.milestone.label}`,cleared>=encounter.global?'recorded':save.stage>=encounter.global?'available':'locked',
    {tab:'world',stage:encounter.global},[biomes[encounter.biome]?.name||'Wilderness',`Tier ${encounter.tier}`],encounter.tier);
  }
- for(const trial of primeTrialBoard(save,clock)){const count=integer(save.primeTrials?.clears?.[trial.id]);add('guardians',trial.id,trial.name,'Prime Trial · rank '+trial.rank,count?'recorded':trial.unlocked?'available':'locked',{tab:'forge'},[`${count} recorded clears`,trial.mechanic.description],10);}
+ for(const trial of primeTrialBoard(save,clock)){const count=integer(save.primeTrials?.clears?.[trial.id]);add('guardians',trial.id,trial.name,'Prime Trial · rank '+trial.rank,count?'recorded':trial.unlocked?'available':'locked',{tab:'forge'},[`${count} recorded clears`,plainMechanic(trial.mechanic)],10);}
  for(const [index,hunt] of primeFrontierBoard(save,encounters,clock).hunts.entries()){const won=Boolean(integer(save.primeFrontier)&(1<<index));add('guardians',hunt.id,hunt.name,'Prime Frontier · rank '+hunt.rank,won?'recorded':hunt.unlocked?'available':'locked',{tab:'forge'},[won?'First clear recorded':hunt.proofLabel],10);}
  for(const [id,parts] of Object.entries(save.researchArchive?.fossils||{})){
   const found=pieces.filter(piece=>integer(parts?.[piece])>0);if(!found.length)continue;

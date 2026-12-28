@@ -23,7 +23,7 @@ test("local account restore previews the target, preserves the device campaign, 
   assert.match(prompt,/Stage 89/);
   assert.match(prompt,/2,400 Bones/);
   assert.match(prompt,/Stage 23/);
-  assert.match(prompt,/will not change or upload cloud progress/i);
+  assert.match(prompt,/cloud save will not change/i);
   assert.equal(restore(JSON.parse(storage.getItem(saveKey))).stage,90);
   assert.equal(restore(JSON.parse(storage.getItem(saveKey))).bones,2400);
   const previous=JSON.parse(storage.getItem(saveKey+"-backup-before-import"));

@@ -1,4 +1,5 @@
 /** Isolated campaign rehearsals. No economy, save, clock, or live combat writes. */
+import {plainMechanic} from './bossTactics.js';
 import {encounters,speciesForDino} from './game.js';
 import {createBattle,advanceBattle} from './combatV2.js';
 import {bossDifficultyFor,bossMechanicFor} from './encounterMilestones.js';
@@ -153,7 +154,7 @@ export function trainingMechanics(encounter){
  if(encounter?.boss){
   const mechanic=encounter?.primeTrial?.mechanic||bossMechanicFor(encounter),difficulty=bossDifficultyFor(encounter);
   if(encounter?.primeTrial)hints.push('PRIME TRIAL RANK '+encounter.primeTrial.rank+' · '+encounter.name+'. Practice is free and does not award trial rewards.');
-  if(mechanic)hints.push((encounter?.primeTrial?'Prime Trial mechanic — ':'Boss rank mechanic — ')+mechanic.name+': '+mechanic.description+' Warning: '+mechanic.warning+'.');
+  if(mechanic)hints.push((encounter?.primeTrial?'Prime Trial special move — ':'Boss special move — ')+mechanic.name+': '+plainMechanic(mechanic)+' Warning: '+mechanic.warning+'.');
   hints.push('Rank pressure: enemy Health ×'+(difficulty.healthMultiplier*(encounter?.primeTrial?.healthMultiplier||1)).toFixed(2)+' and attack ×'+(difficulty.attackMultiplier*(encounter?.primeTrial?.attackMultiplier||1)).toFixed(2)+(difficulty.rewardMultiplier>1&&!encounter?.primeTrial&&!encounter?.dungeon?' · boss rewards ×'+difficulty.rewardMultiplier.toFixed(2):'')+'.');
   hints.push(encounter.milestone?.id==='tier-apex'?'Apex phases: Ascended below 60% enemy Health; Enraged below 25%. Stuns can cancel a signature strike.':'Enrage: boss attacks strengthen at 40% enemy Health or below. Stuns can cancel a signature strike.');
  }

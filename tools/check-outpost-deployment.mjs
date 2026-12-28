@@ -4,7 +4,9 @@ import {createHash} from 'node:crypto';
 import {reviewedWebManifest,reviewedWebRelease} from './lib/reviewed-web-manifest.mjs';
 const notes=JSON.parse(await readFile(new URL('../web/update-notes.json',import.meta.url),'utf8'));
 const portraitManifest=JSON.parse(await readFile(new URL('../web/public/art/stone-wild/roster-manifest.json',import.meta.url),'utf8'));
-const addresses=['https://primalbound-web-preview.onrender.com/','https://primalbound-cloud-preview.onrender.com/','https://hollowvalleyisle.com/primalbound/','https://primalboundgame.com/web/'];
+const addresses=['https://primalbound-web-preview.onrender.com/','https://primalbound-cloud-preview.onrender.com/','https://primalboundgame.com/web/'];
+// The old address is no longer a copy of the game. It must keep sending players to the main one.
+const mainAddress='https://primalboundgame.com/web/',oldAddress='https://hollowvalleyisle.com/primalbound/';
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const release=process.env.GITHUB_SHA||String(Date.now());
 async function getText(url){
@@ -79,4 +81,7 @@ for(const address of addresses.slice(1)){
  if(result.accounts!==true||result.cloudSaves!==true)throw new Error('Account/cloud-save capabilities unavailable at '+address);
  console.log('ACCOUNT CAPABILITIES',JSON.stringify({address,accounts:true,cloudSaves:true}));
 }
+const moved=await fetch(oldAddress,{redirect:'manual',signal:AbortSignal.timeout(15000)});
+if(![301,308].includes(moved.status)||moved.headers.get('location')!==mainAddress)throw new Error('The old address does not send players to the main one: HTTP '+moved.status+' '+moved.headers.get('location'));
+console.log('OLD ADDRESS REDIRECTS',JSON.stringify({from:oldAddress,to:mainAddress}));
 console.log('Reviewed release, all 180 creature portraits, all activity assets, prior features and account capabilities verified on all game addresses.');

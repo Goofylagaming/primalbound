@@ -12,7 +12,7 @@ import {inspectPortraitImage,sha256} from '../scripts/lib/portrait-image.mjs';
 test('every canonical creature resolves one distinct local raster portrait',()=>{
  const catalog={creature:{...art.creature}},roster=new Set(species.map(row=>row.id));
  applySpeciesPortraits(catalog);
- assert.equal(roster.size,172);
+ assert.equal(roster.size,180);
  for(const id of Object.keys(SPECIES_PORTRAITS))assert.ok(roster.has(id),'Unknown portrait species: '+id);
  const urls=species.map(creature=>{
   const sources=creatureArtworkSources(creature.id,catalog);
@@ -26,7 +26,7 @@ test('every canonical creature resolves one distinct local raster portrait',()=>
 
 test('actual image bytes cover the whole roster and match the public receipts and startup revision',()=>{
  const manifest=requireCompletePortraitAssets();
- assert.equal(manifest.catalogSize,172);assert.equal(manifest.retainedCount,53);assert.equal(manifest.completedCount,119);
+ assert.equal(manifest.catalogSize,180);assert.equal(manifest.retainedCount,53);assert.equal(manifest.completedCount,127);
  assert.equal(readFileSync(PORTRAIT_MANIFEST_URL,'utf8'),JSON.stringify(manifest,null,2)+'\n','Regenerate the complete, reviewed portrait manifest');
  assert.equal(readFileSync(PORTRAIT_MODULE_URL,'utf8'),renderPortraitModule(manifest),'Startup mapping/revision must describe the exact image bytes');
  assert.equal(ROSTER_ART_REVISION,manifest.revision);
@@ -40,7 +40,7 @@ test('the active generation ledger has no duplicated or unknown species',()=>{
  const ledger=Object.values(PORTRAIT_BATCHES).flat();
  assert.equal(new Set(ledger).size,ledger.length);
  assert.deepEqual([...ledger].sort(),Object.keys(SPECIES_PORTRAITS).sort());
- assert.equal(PORTRAIT_BATCHES.rosterCompletion.length,119);
+ assert.equal(PORTRAIT_BATCHES.rosterCompletion.length,127);
  assert.ok(!Object.values(SPECIES_PORTRAITS).some(url=>url.includes('.svg')),'Field-guide drawings must not remain on healthy portrait paths');
 });
 

@@ -4,6 +4,7 @@ import {planBreedingPairAction,pairToken} from '../../src/breedingPairs.js';
 import {breedingPairs} from '../../src/breedingPairState.js';
 import {speciesForDino} from '../../src/game.js';
 import {EQUIPMENT} from '../../src/equipmentCatalog.js';
+import {SAVE_FORMAT_VERSION} from '../../src/saveVersion.js';
 import {encodeSave} from '../../src/saveEncoding.js';
 export const GEAR_CLOUD_LIMIT=250000;
 export const GEAR_HEADROOM_BYTES=10*1000;
@@ -57,23 +58,23 @@ export function gearCapacityReport(base=denseGearBase()){
  const rows=sizes.map(count=>{
   const save=withGearCount(base,count);
   const current=encodedGearBytes(save,35);
-  const next=encodedGearBytes(save,36);
+  const next=encodedGearBytes(save,SAVE_FORMAT_VERSION);
   return {count,current:current.bytes,next:next.bytes,currentEncoding:current.encoding,nextEncoding:next.encoding};
  });
- let low=0,high=8000,best=0,bestBytes=encodedGearBytes(withGearCount(base,0),36).bytes;
+ let low=0,high=8000,best=0,bestBytes=encodedGearBytes(withGearCount(base,0),SAVE_FORMAT_VERSION).bytes;
  while(low<=high){
   const mid=Math.floor((low+high)/2);
-  const bytes=encodedGearBytes(withGearCount(base,mid),36).bytes;
+  const bytes=encodedGearBytes(withGearCount(base,mid),SAVE_FORMAT_VERSION).bytes;
   if(bytes<=GEAR_CLOUD_LIMIT-GEAR_HEADROOM_BYTES){best=mid;bestBytes=bytes;low=mid+1;}
   else high=mid-1;
  }
- const empty=encodedGearBytes(withGearCount(base,0),36).bytes;
- const one=encodedGearBytes(withGearCount(base,1),36).bytes;
+ const empty=encodedGearBytes(withGearCount(base,0),SAVE_FORMAT_VERSION).bytes;
+ const one=encodedGearBytes(withGearCount(base,1),SAVE_FORMAT_VERSION).bytes;
  const currentOne=encodedGearBytes(withGearCount(base,1),35).bytes;
  const currentEmpty=encodedGearBytes(withGearCount(base,0),35).bytes;
  const pastRoster=base.dinos.length+1;
  return {rows,maxWithHeadroom:best,maxBytes:bestBytes,limit:GEAR_CLOUD_LIMIT,headroom:GEAR_HEADROOM_BYTES,roster:base.dinos.length,
   perEquippedItem:{current:currentOne-currentEmpty,next:one-empty},
   perStoredItem:{current:encodedGearBytes(withGearCount(base,pastRoster+1),35).bytes-encodedGearBytes(withGearCount(base,pastRoster),35).bytes,
-   next:encodedGearBytes(withGearCount(base,pastRoster+1),36).bytes-encodedGearBytes(withGearCount(base,pastRoster),36).bytes}};
+   next:encodedGearBytes(withGearCount(base,pastRoster+1),SAVE_FORMAT_VERSION).bytes-encodedGearBytes(withGearCount(base,pastRoster),SAVE_FORMAT_VERSION).bytes}};
 }

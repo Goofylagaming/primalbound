@@ -34,8 +34,8 @@ const node=(s,victory=true)=>{const run=s.operations.active,r=startOperationNode
 const ready=s=>{for(let n=0;n<3;n++)s=node(s);return s;};
 const collect=s=>{const r=extractOperation(s,s.operations.active.id);assert.equal(r.ok,true,r.reason);return r;};
 
-test('all 166 natural species have stage-gated targets; hybrids, offspring and unknown IDs are excluded',()=>{
- assert.equal(FOSSIL_RECOVERY_SPECIES.length,166);assert.equal(new Set(FOSSIL_RECOVERY_SPECIES.map(s=>s.id)).size,166);
+test('all 174 natural species have stage-gated targets; hybrids, offspring and unknown IDs are excluded',()=>{
+ assert.equal(FOSSIL_RECOVERY_SPECIES.length,174);assert.equal(new Set(FOSSIL_RECOVERY_SPECIES.map(s=>s.id)).size,174);
  for(const target of FOSSIL_RECOVERY_SPECIES){const s=prepared();s.stage=target.unlock;assert.equal(reviewFossilRecovery(s,target.id,region).ok,false);s.stage=target.unlock+1;const r=plan(s,{fossilSpeciesId:target.id});assert.equal(r.ok,true,r.reason);assert.ok(r.review.nodes.every(n=>n.fossil.speciesId===target.id));assert.equal(r.review.type.id,'recover');}
  for(const id of ['hybrid-twin-rex','bred-123','__proto__','unknown'])assert.equal(plan(prepared(),{fossilSpeciesId:id}).ok,false);
 });

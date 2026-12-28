@@ -1,5 +1,8 @@
 import {createHash} from 'node:crypto';
 import {inventoryCapacity} from '../../src/facilityState.js';
+import {recipeNote} from '../../src/recipeNotes.js';
+/** Recipe text now loads with the recipe book; put it back to compare every captured word. */
+const withNote=(key,value)=>key==='recipe'&&typeof value==='object'&&value?{...value,description:recipeNote(value)}:value;
 export const WORKSHOP_PARITY_NOW=1793105000000;
 /** Complete outputs, including recipe text, queue scheduling and review tokens. */
 export function workshopParityMatrix({newSave,state,crafting,skills}){
@@ -29,7 +32,7 @@ export function workshopParityMatrix({newSave,state,crafting,skills}){
     results.push({recipe:recipe.id,quantity,offset,normalized:state.normalizeWorkshop(s.workshop),queue:state.workshopQueueView(s,now),quote,review:state.craftingReviewKey(quote,s.workshop.serial)});
    }
   }
-  hashes[scenario]=createHash('sha256').update(JSON.stringify(results)).digest('hex');
+  hashes[scenario]=createHash('sha256').update(JSON.stringify(results,withNote)).digest('hex');
  }
  return {recipes:state.RECIPES.length,quantities:state.CRAFT_QUANTITIES,clockOffsets:[0,1000000],hashes};
 }

@@ -1,5 +1,5 @@
 {
-  "title": "World's look, story, quests and town jobs, with a trail map and a sea chart",
+  "title": "World's look, story, quests, town jobs and eight new dinosaurs, with a trail map and a sea chart",
   "notes": [
     "Primalbound Web has a new look to match Primalbound World: dark wood, brass frames and painted icons on every screen.",
     "Five hubs replace the long menu: World, Quests, Pack, Town & Home, and Challenges. Each one shows its places as tabs across the top.",
@@ -7,7 +7,7 @@
     "New story guide: while you follow the story, a card shows your next step and why. A gold mark shows which menu, tab, place or button to press.",
     "When a new place opens, the guide takes you there and says what to do first. If a stage beats your pack, it points you to the Sanctuary to grow stronger.",
     "The map now rates your pack and the enemy on the same scale, counting growth, gear and team bonuses, so the stronger side usually wins. Battles are unchanged.",
-    "63 dinosaurs have World's painted portraits on their cards, including your town, Growth, Armoury, Hatchery and Codex. Battles keep the full-body dinosaurs.",
+    "71 creatures have World's painted portraits on their cards, including your town, Growth, Armoury, Hatchery and Codex. Battles keep the full-body dinosaurs.",
     "The Pack hub opens on your active pack. Tap a dinosaur to see its details.",
     "Boss fights have World's brass boss health bar.",
     "The gathering bar is now in Town & Home and the pinned goal is in Quests. On phones, Controller settings appear when a controller is connected.",
@@ -44,11 +44,14 @@
     "The board also has 112 region and landmark quests, with titles and banners to show in your town.",
     "The 20 townspeople now have 92 jobs between them, one at a time each. Some want goods, some want help, and some have a message to send.",
     "Win battles in a region to be Known, Trusted and then a Friend in its town. Trust opens more jobs, and some jobs give you a keepsake.",
+    "Eight new creatures from Primalbound World join the Sanctuary, making 180 species. Each can be recruited once you reach its home region.",
+    "They are Euoplocephalus (stage 51), Lambeosaurus (101), Edmontosaurus (351) and Corythosaurus (451).",
+    "Further on are Dreadnoughtus (701), Mamenchisaurus (751), Sauropelta (801) and Rhamphorhynchus (901).",
     "New Skill Works in the Homestead: a second crew can train Fishing, Woodcraft, Cooking, Firekeeping, Fletching and Smithing.",
     "New Tracking and Beastcraft skills grow as you win battles and raise your dinosaurs.",
     "Three dungeons have World's names: Rootbound Catacombs, The Embervault and The Sunken Archive. Your clears and their rewards are unchanged.",
     "Saves move to a new format. Your device and cloud account each keep a copy of your save from before the update. Older versions can't open the new format.",
     "Existing games keep every place open and can read the story up to the stage they've reached. Your progress carries over."
   ],
-  "gameplay_manifest_sha256": "7d295300ff0d4254920697fb566e173957ffb95fa1988c2daa466ae2647bc399"
+  "gameplay_manifest_sha256": "1ca57c86906085b79635e8ea8969d5f9abaa4672e05c7619223bae4fd99c8ad0"
 }

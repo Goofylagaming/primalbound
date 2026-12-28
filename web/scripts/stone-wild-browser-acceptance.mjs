@@ -117,7 +117,7 @@ function checkFixtures(){
  checkFieldworkFixtures();
  const encounter=encounters[restore(encounterSave()).stage-1];
  assert.equal(encounter.mutation.id,'apex-chimera');assert.ok(encounter.mutation.parts.length);
- console.log('PASS Stone & Wild fixtures: 172 exact raster assets, six real evolution transactions, stable offspring IDs, eight creature groups, 24-card pages and mutant encounters');
+ console.log('PASS Stone & Wild fixtures: 180 exact raster assets, six real evolution transactions, stable offspring IDs, eight creature groups, 24-card pages and mutant encounters');
 }
 
 async function startServer(){
@@ -407,14 +407,14 @@ async function allArtworkCase({page},label,server){
   }
   await Promise.all(Array.from({length:6},worker));return decoded.sort((a,b)=>a.id.localeCompare(b.id));
  },{manifest:portraitManifest,base:server.base});
- assert.equal(decoded.length,172);assert.equal(decoded.filter(row=>row.alpha).length,119);
+ assert.equal(decoded.length,180);assert.equal(decoded.filter(row=>row.alpha).length,127);
  fs.writeFileSync(new URL('roster-image-receipts-'+label+'.json',out),JSON.stringify({revision:portraitManifest.revision,decoded},null,2));
 }
 
 async function rosterArtworkCase({page,requests,observed},label,viewport,server){
  const before=protect(await read(page));
  const startupPictures=new Set(requests.filter(url=>new URL(url).pathname.includes('/art/stone-wild/roster/')));
- assert.ok(startupPictures.size<=24,'Startup must not eagerly request the full 119-image completion batch');
+ assert.ok(startupPictures.size<=24,'Startup must not eagerly request the full 127-image completion batch');
  await navigate(page,'roster');
  assert.equal(await page.locator('[data-gallery-companion-id]').count(),24);
  assert.equal(await page.locator('[data-gallery-companion-id] img').evaluateAll(images=>images.length>0&&images.every(image=>image.loading==='lazy')),true,'Gallery portraits must remain lazy');
@@ -792,7 +792,7 @@ async function main(){
     await runCase(browser,label,viewport,'sanctuary-identity-pagination',server,sanctuarySave(),context=>sanctuaryCase(context,label,viewport,server));
     await runCase(browser,label,viewport,'complete-roster-portraits',server,rosterArtSave(),context=>rosterArtworkCase(context,label,viewport,server));
     await runCase(browser,label,viewport,'roster-image-failure-recovery',server,rosterArtSave(),context=>rosterArtworkFailureCase(context,viewport,server),{failPortrait:'/art/stone-wild/roster/ark-direwolf.webp'});
-    if(label!=='webkit-mobile320')await runCase(browser,label,viewport,'all-172-raster-decodes',server,baseSave(),context=>allArtworkCase(context,label,server));
+    if(label!=='webkit-mobile320')await runCase(browser,label,viewport,'all-180-raster-decodes',server,baseSave(),context=>allArtworkCase(context,label,server));
     await runCase(browser,label,viewport,'selected-mutant-and-battle',server,encounterSave(),context=>encounterCase(context,label,viewport,server));
     for(const id of ['void-stalker','frosthowl'])await runCase(browser,label,viewport,id+'-dedicated-battle',server,encounterSave(id),context=>encounterCase(context,label,viewport,server));
     await runCase(browser,label,viewport,'drawer-download-failure',server,baseSave(),async({page})=>{

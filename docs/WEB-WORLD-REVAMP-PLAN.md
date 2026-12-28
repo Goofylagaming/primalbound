@@ -176,7 +176,7 @@ These are the dates already on your 2027 roadmap.
 
 ### 4b. Creatures (12 April to 9 May)
 
-Web has 172 species and World's guide has 64. Only eight are missing from Web:
+Web had 172 species and World's guide has 64. Only eight were missing from Web. They are built on the private branch (28 December 2026), which makes 180:
 
 | Creature | Opens when the player reaches |
 | --- | --- |
@@ -189,7 +189,7 @@ Web has 172 species and World's guide has 64. Only eight are missing from Web:
 | Sauropelta | Ironroot Jungle, stage 801 |
 | Rhamphorhynchus | Lunar Basin, stage 901 |
 
-These are World's home regions for them. Stats and recruit costs will be tested before release so they do not upset the balance. No Web species are removed.
+These are World's home regions for them. None of the eight is stronger than the best creature a player could already recruit by that stage, and they use Web's normal recruit cost. No region or campaign fight changes, and no Web species are removed.
 
 ---
 

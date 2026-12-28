@@ -10,7 +10,7 @@ const manifest=requireCompletePortraitAssets(),json=JSON.stringify(manifest,null
 if(arguments_.includes('--check')){
  assert.equal(readFileSync(PORTRAIT_MANIFEST_URL,'utf8'),json,'Public portrait receipts are stale; rebuild and review the manifest.');
  assert.equal(readFileSync(PORTRAIT_MODULE_URL,'utf8'),module,'Runtime portrait revision is stale; rebuild and review the manifest.');
- console.log('PASS 172 individual raster portraits: 53 retained, 119 completed; bytes and runtime revision match.');
+ console.log('PASS 180 individual raster portraits: 53 retained, 127 completed; bytes and runtime revision match.');
 }else{
  writeFileSync(PORTRAIT_MANIFEST_URL,json);
  writeFileSync(PORTRAIT_MODULE_URL,module);

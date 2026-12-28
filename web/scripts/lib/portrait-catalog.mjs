@@ -31,11 +31,11 @@ export function renderPortraitModule(manifest){
 export function auditPortraitAssets({publicRoot=PUBLIC_ROOT}={}){
  const errors=[],portraits=[],missing=[],retainedById=new Map(RETAINED_PORTRAITS.map(row=>[row.id,row]));
  const catalogIds=new Set(species.map(row=>row.id));
- if(species.length!==172||catalogIds.size!==172)errors.push('The canonical roster must contain 172 distinct species.');
+ if(species.length!==180||catalogIds.size!==180)errors.push('The canonical roster must contain 180 distinct species.');
  if(RETAINED_PORTRAITS.length!==53||retainedById.size!==53)errors.push('Expected 53 distinct retained portrait receipts.');
  for(const id of retainedById.keys())if(!catalogIds.has(id))errors.push('Retained receipt has unknown species: '+id);
  const expectedFiles=new Set(completionSpecies().map(row=>row.id+'.webp'));
- if(expectedFiles.size!==119)errors.push('Expected 119 individual completion portraits.');
+ if(expectedFiles.size!==127)errors.push('Expected 127 individual completion portraits.');
  let actualFiles=[];
  try{actualFiles=readdirSync(new URL(ROSTER_DIRECTORY,publicRoot),{withFileTypes:true});}
  catch(error){if(error.code!=='ENOENT')errors.push(error.message);}

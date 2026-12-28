@@ -2,6 +2,8 @@
 
 ## Complete catalog contract
 
+On 28 December 2026 the eight creatures shared with Primalbound World were added, which makes **180 creatures** and **127 cut-outs**. Their cut-outs are renders of World's own 3D models, not generated paintings. The counts below describe the original Stone & Wild batch; the scripts now check 180 and 127.
+
 The Stone & Wild creature artwork batch completes individual raster portrait coverage for all **172 canonical creatures**. It adds **119 painted transparent WebP portraits**: 97 previously unpictured creatures, 20 replacements for the basic batch 4/5 SVG drawings, and dedicated single-creature portraits for Nightfall and Frostbane. The 46 existing individual PNG portraits and original seven Stone & Wild paintings are retained byte for byte.
 
 | Catalog group | Retained portraits | New portraits | Total |

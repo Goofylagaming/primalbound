@@ -1,5 +1,6 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {Hammer,Lock,FlaskConical,Shield,Swords,Star,Search,Pin,Leaf,Coins,Mountain,Clock3,Check,ArrowRight,ArrowUpRight,Info} from 'lucide-react';
+import {recipeNote} from './recipeNotes.js';
 import {RECIPES,CRAFT_QUANTITIES,craftingReviewKey,normalizeWorkshop,workshopQueueSlots} from './craftingState.js';
 import {RECIPE_CATEGORIES,recipeBook,craftingPlan} from './workshopPlanner.js';
 import {formatWait} from './outpostView.js';
@@ -37,7 +38,7 @@ export default function WorkshopRecipeBook({save,now,recipeId,quantity,onRecipe,
    {next&&<div className="wp-next"><Star size={15}/><span>Next locked recipe: <b>{next.recipe.name}</b> · Crafting {next.recipe.level}, {next.gear?'Clear stage ':'Stage '}{next.recipe.stage}</span><button type="button" onClick={()=>{setFamily('all');selectRecipe(next.recipe.id);}}>Preview</button></div>}
   </section>
   <section ref={detailRef} tabIndex={-1} className="cs-panel cs-recipe-detail wp-detail" aria-label="Crafting recipe details">
-   <div className="cs-recipe-title"><div><span className="op-kicker">{gear?`${gear.rarity.toUpperCase()} ${RECIPE_CATEGORIES.find(c=>c.id===gear.slot)?.label.toUpperCase()}`:recipe.output==='tonic'?'CONSUMABLE':'CAMP UPGRADE'}</span><h3>{recipe.name}</h3></div><span>Crafting {recipe.level} · {gear?'Clear stage ':'Stage '}{recipe.stage}</span></div><p>{recipe.description}</p>
+   <div className="cs-recipe-title"><div><span className="op-kicker">{gear?`${gear.rarity.toUpperCase()} ${RECIPE_CATEGORIES.find(c=>c.id===gear.slot)?.label.toUpperCase()}`:recipe.output==='tonic'?'CONSUMABLE':'CAMP UPGRADE'}</span><h3>{recipe.name}</h3></div><span>Crafting {recipe.level} · {gear?'Clear stage ':'Stage '}{recipe.stage}</span></div><p>{recipeNote(recipe)}</p>
    {gear&&<div className="wp-gear-stats"><span><Swords size={16}/><b>{stats.attack}</b> Attack</span><span><Shield size={16}/><b>{stats.hp}</b> Health</span><small>Level 1 output · no equipment is replaced automatically</small></div>}
    <div className="wp-batch"><label>Batch size<select aria-label="Crafting batch size" value={quantity} onChange={e=>{onQuantity(Number(e.target.value));setReview(null);}}>{CRAFT_QUANTITIES.map(n=><option value={n} key={n}>{n} × items</option>)}</select></label><button type="button" className="op-button" disabled={!plan.largest} onClick={()=>{onQuantity(plan.largest);setReview(null);}}>Largest ready batch{plan.largest?` · ${plan.largest}×`:''}</button></div>
    <section className="wp-materials" aria-label="Materials planner"><div className="wp-materials-title"><h4>Materials planner</h4><span>{plan.materialReady?'Supplies covered':'Build up your supplies'}</span></div>

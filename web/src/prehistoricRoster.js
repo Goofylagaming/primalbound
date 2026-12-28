@@ -23,6 +23,13 @@ Megalania|Carnivore|Ambusher|venom|365|Epic|290|49
 Carbonemys|Herbivore|Tank|guard|28|Common|300|12
 Sarcosuchus|Carnivore|Tank|execute|110|Rare|350|29
 Kaprosuchus|Carnivore|Ambusher|ambush|150|Rare|215|33
+Euoplocephalus|Herbivore|Tank|stun|51|Rare|275|16
+Lambeosaurus|Herbivore|Support|rally|101|Rare|240|19
+Edmontosaurus|Herbivore|Support|haste|351|Rare|340|31
+Corythosaurus|Herbivore|Scout|dodge|451|Epic|285|34
+Dreadnoughtus|Herbivore|Guardian|guard|701|Legendary|890|46
+Mamenchisaurus|Herbivore|Support|regen|751|Epic|720|34
+Sauropelta|Herbivore|Defender|thorns|801|Epic|470|42
 `,
  "Fliers":`
 Argentavis|Carnivore|Scout|haste|90|Epic|215|35
@@ -40,6 +47,7 @@ Frostwing Hunter|Carnivore|Scout|dodge|2500|Epic|160|39
 Sinomacrops|Carnivore|Support|rally|1400|Rare|120|25
 Phoenix|Carnivore|Striker|burst|3400|Legendary|420|102
 Griffin|Carnivore|Hunter|crit|2300|Legendary|390|81
+Rhamphorhynchus|Carnivore|Striker|ambush|901|Epic|250|56
 `,
  "Oceans":`
 Anglerfish|Carnivore|Debuffer|venom|58|Common|165|21

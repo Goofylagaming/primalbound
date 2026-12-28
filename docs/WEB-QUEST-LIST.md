@@ -17,7 +17,7 @@ World's names, givers and order between quests are kept. The Web steps, opening 
 3. **Riding stays out.** Web has no riding, so the three saddle quests become carrying harnesses for a companion. Their names stay.
 4. **Rewards.** The amounts below are settled. They still get tested against normal play before release, and any change is asked about first.
 
-The save format change (37 to 38) was approved separately on 28 December 2026, for the private branch. The largest possible save is now within about 350 bytes of the 250,000-byte cloud limit, so anything that adds to the save, such as the creatures in Part 4b, needs room made first.
+The save format change (37 to 38) was approved separately on 28 December 2026, for the private branch. Creatures are now stored in a shorter form, so the largest possible save has several thousand bytes spare under the 250,000-byte cloud limit, with the eight creatures in Part 4b included.
 
 ## How quests work in Web
 

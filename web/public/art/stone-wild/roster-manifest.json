@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "revision": "1bbbcb4c78f484feacee9223bd53fa58d4a54075723b9296b4c1b7229a56be6b",
-  "catalogSize": 172,
+  "revision": "96db52875e4b7c8692327a3a8a0123cf4157e00e7973ccfb49b597b923182eaa",
+  "catalogSize": 180,
   "retainedCount": 53,
-  "completedCount": 119,
+  "completedCount": 127,
   "portraits": [
     {
       "id": "achillo",
@@ -398,6 +398,20 @@
       "alpha": true
     },
     {
+      "id": "ark-corythosaurus",
+      "name": "Corythosaurus",
+      "species": "Corythosaurus",
+      "group": "Dinosaurs",
+      "src": "./art/stone-wild/roster/ark-corythosaurus.webp",
+      "batch": "roster-completion",
+      "bytes": 25710,
+      "sha256": "4ec0c48127b24ccb876c8a7bee0c2813da41aca2ad44f98588a03b5edcbfaad7",
+      "format": "webp",
+      "width": 840,
+      "height": 560,
+      "alpha": true
+    },
+    {
       "id": "ark-daeodon",
       "name": "Daeodon",
       "species": "Daeodon",
@@ -552,6 +566,20 @@
       "alpha": true
     },
     {
+      "id": "ark-dreadnoughtus",
+      "name": "Dreadnoughtus",
+      "species": "Dreadnoughtus",
+      "group": "Dinosaurs",
+      "src": "./art/stone-wild/roster/ark-dreadnoughtus.webp",
+      "batch": "roster-completion",
+      "bytes": 20896,
+      "sha256": "81e15905f78ab26bb7852048d920bd32d3fbbc695524e7a54d710395221bdeb8",
+      "format": "webp",
+      "width": 840,
+      "height": 560,
+      "alpha": true
+    },
+    {
       "id": "ark-duneback-ceratops",
       "name": "Duneback Ceratops",
       "species": "Duneback Ceratops",
@@ -594,6 +622,20 @@
       "alpha": true
     },
     {
+      "id": "ark-edmontosaurus",
+      "name": "Edmontosaurus",
+      "species": "Edmontosaurus",
+      "group": "Dinosaurs",
+      "src": "./art/stone-wild/roster/ark-edmontosaurus.webp",
+      "batch": "roster-completion",
+      "bytes": 24970,
+      "sha256": "2143c228f50333cc3acdf14b72b6a546fea76ca6d39464d00a69d9f45d6899c8",
+      "format": "webp",
+      "width": 840,
+      "height": 560,
+      "alpha": true
+    },
+    {
       "id": "ark-electrophorus",
       "name": "Electrophorus",
       "species": "Electrophorus",
@@ -616,6 +658,20 @@
       "batch": "roster-completion",
       "bytes": 34028,
       "sha256": "cd637d77dd3dfdb6d71cbd190d6d9e34bcab3a7cdd7033cfceaedcf117bf6ae1",
+      "format": "webp",
+      "width": 840,
+      "height": 560,
+      "alpha": true
+    },
+    {
+      "id": "ark-euoplocephalus",
+      "name": "Euoplocephalus",
+      "species": "Euoplocephalus",
+      "group": "Dinosaurs",
+      "src": "./art/stone-wild/roster/ark-euoplocephalus.webp",
+      "batch": "roster-completion",
+      "bytes": 24582,
+      "sha256": "7b671355e0faa0ccd4ef949762fa76a1eb784fe86feb1353d72f0b48df1d3fa0",
       "format": "webp",
       "width": 840,
       "height": 560,
@@ -860,6 +916,20 @@
       "alpha": true
     },
     {
+      "id": "ark-lambeosaurus",
+      "name": "Lambeosaurus",
+      "species": "Lambeosaurus",
+      "group": "Dinosaurs",
+      "src": "./art/stone-wild/roster/ark-lambeosaurus.webp",
+      "batch": "roster-completion",
+      "bytes": 26374,
+      "sha256": "1b67065cd09d6e8772819c88a14b430bb74bf977d1debbaf1b99e672654cc46c",
+      "format": "webp",
+      "width": 840,
+      "height": 560,
+      "alpha": true
+    },
+    {
       "id": "ark-leedsichthys",
       "name": "Leedsichthys",
       "species": "Leedsichthys",
@@ -938,6 +1008,20 @@
       "batch": "roster-completion",
       "bytes": 78858,
       "sha256": "5be50d9bd93f652c5f69a65555f4d0cdfdb64b97c087ea02dbb43cdcdd6d82aa",
+      "format": "webp",
+      "width": 840,
+      "height": 560,
+      "alpha": true
+    },
+    {
+      "id": "ark-mamenchisaurus",
+      "name": "Mamenchisaurus",
+      "species": "Mamenchisaurus",
+      "group": "Dinosaurs",
+      "src": "./art/stone-wild/roster/ark-mamenchisaurus.webp",
+      "batch": "roster-completion",
+      "bytes": 19194,
+      "sha256": "7287c5c4e18874f2d246cbbfe58b30b75168f174ee76093a8af09122dcb7cd3a",
       "format": "webp",
       "width": 840,
       "height": 560,
@@ -1364,6 +1448,20 @@
       "alpha": true
     },
     {
+      "id": "ark-rhamphorhynchus",
+      "name": "Rhamphorhynchus",
+      "species": "Rhamphorhynchus",
+      "group": "Fliers",
+      "src": "./art/stone-wild/roster/ark-rhamphorhynchus.webp",
+      "batch": "roster-completion",
+      "bytes": 24502,
+      "sha256": "e79abd1e03219301611397930305728a7382f851c6f3f34ccaf9e1b0b955e8d5",
+      "format": "webp",
+      "width": 840,
+      "height": 560,
+      "alpha": true
+    },
+    {
       "id": "ark-rhyniognatha",
       "name": "Rhyniognatha",
       "species": "Rhyniognatha",
@@ -1470,6 +1568,20 @@
       "batch": "roster-completion",
       "bytes": 32024,
       "sha256": "d99b14c22945331967d922e924711d361d8ab3468a2917195a9538f6cf8f2414",
+      "format": "webp",
+      "width": 840,
+      "height": 560,
+      "alpha": true
+    },
+    {
+      "id": "ark-sauropelta",
+      "name": "Sauropelta",
+      "species": "Sauropelta",
+      "group": "Dinosaurs",
+      "src": "./art/stone-wild/roster/ark-sauropelta.webp",
+      "batch": "roster-completion",
+      "bytes": 30936,
+      "sha256": "7fcc673b61435a6833af1c96f9008e6bf306c4d6490393fa005a37059d5678c1",
       "format": "webp",
       "width": 840,
       "height": 560,

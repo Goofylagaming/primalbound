@@ -1,6 +1,7 @@
 // Stable member indices are independent of roster and formation order.
 export const BOND_ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
-export const BOND_MEMBER_LIMIT=192;
+/** Every species and a full nursery: 180 + 20. */
+export const BOND_MEMBER_LIMIT=200;
 export const freshPackBonds=()=>({version:1,members:[],pairs:''});
 const index=(a,b)=>Math.max(a,b)*(Math.max(a,b)-1)/2+Math.min(a,b);
 const invalid=()=>{throw Object.assign(new Error('Invalid Pack Bonds data. The original save was kept.'),{code:'INVALID_PACK_BONDS'});};

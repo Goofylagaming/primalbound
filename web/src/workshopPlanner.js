@@ -1,4 +1,5 @@
 /** Read-only workshop planning. No timers, reward grants or automatic orders. */
+import {recipeNote} from './recipeNotes.js';
 import {RECIPES,CRAFT_QUANTITIES,craftingQuote,normalizeWorkshop} from './craftingState.js';
 import {ACTIVITIES,OFFLINE_CAP_MS,normalizeCampSkills,skillProgress,masteryProgress} from './campSkills.js';
 import {gatheringPreview} from './campSkills.js';
@@ -29,7 +30,7 @@ export function recipeBook(save,{search='',category='all',status='all'}={},now=D
   return {recipe,gear,kind,unlocked,craftable:work.queue.length===0&&craftingQuote(save,recipe.id,1,now).ok,index};
  }).filter(row=>(category==='all'||row.kind===category)&&
   (status==='all'||status==='unlocked'&&row.unlocked||status==='ready'&&row.craftable)&&
-  `${row.recipe.name} ${row.recipe.description} ${row.gear?.rarity||''}`.toLowerCase().includes(query))
+  `${row.recipe.name} ${recipeNote(row.recipe)} ${row.gear?.rarity||''}`.toLowerCase().includes(query))
   .sort((a,b)=>a.recipe.level-b.recipe.level||a.recipe.stage-b.recipe.stage||a.index-b.index);
 }
 /** Exact completed cycles at this location, including mastery crossings and carried tenths.

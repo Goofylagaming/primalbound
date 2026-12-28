@@ -12,7 +12,7 @@ import {gearDefinition} from "./equipmentCatalog.js";
 import {battleAppearance,battleHeadline,healthPercent} from "./battleView.js";
 import SpeciesArtwork from "./SpeciesArtwork.jsx";
 import {creatureArtworkSources,encounterArtworkId} from "./creatureArtwork.js";
-import {hasPaintedBackground,groundOffset} from "./battleArtwork.js";
+import {hasPaintedBackground,groundOffset,facesLeft} from "./battleArtwork.js";
 import "./battlePresentation.css";
 import "./combatV2.css";
 import "./battleWorld.css";
@@ -25,7 +25,7 @@ function DinoActor({id,name,prime=false,enemy=false,index=0,lead=false,hp,mutati
   useEffect(()=>setFailed(false),[id]);
   const image=creatureArtworkSources(id,art);
   const single=image?.length===1&&!failed?image[0]:null;
-  return <div className={["pb-actor",enemy?"pb-actor-enemy":"pb-actor-hero",prime?"is-prime":"",lead?"is-lead":"",hp===0?"is-fallen":"",picture||single&&hasPaintedBackground(single)?"is-painted":"",picture?"faces-pack":""].filter(Boolean).join(" ")}
+  return <div className={["pb-actor",enemy?"pb-actor-enemy":"pb-actor-hero",prime?"is-prime":"",lead?"is-lead":"",hp===0?"is-fallen":"",picture||single&&hasPaintedBackground(single)?"is-painted":"",picture||single&&facesLeft(id)?"faces-left":""].filter(Boolean).join(" ")}
     style={{"--actor-index":index,"--ground":(picture?9:single?groundOffset(single):0)+"%"}} aria-label={name} title={name}>
     <div className="pb-actor-glow" aria-hidden="true"/>
     <div className="pb-actor-shadow" aria-hidden="true"/>

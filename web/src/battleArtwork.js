@@ -9,6 +9,11 @@ const fileOf=src=>String(src||"").split("?")[0].split("/").pop();
 /** Older portraits are square paintings with their own scenery; the stone-wild set are cut-outs. */
 export function hasPaintedBackground(src){return /\/art\/(?:floot|ancients)\//.test(String(src||""));}
 
+/** Creatures whose picture is drawn looking left. Battles expect right-facing pictures (the enemy side is
+ * mirrored as a whole), so these are turned round. Checked by eye; add a row when new left-facing art ships. */
+const LEFT=new Set("achillo acro alberto argent austro ava bary bei brachio carno cerato comps deinocheirus deinonychus diablo dryo giga herra hypsi iguanodon kentro minmi monolopho oviraptor pachyrhino para protoceratops quetr shantu styraco tenonto troodon utah ark-amargasaurus ark-anglerfish ark-archaeopteryx ark-basilosaurus ark-brontosaurus ark-carbonemys ark-carcharodontosaurus ark-castoroides ark-chalicotherium ark-coelacanth ark-daeodon ark-dimetrodon ark-dimorphodon ark-diplodocus ark-dire-bear ark-dodo ark-doedicurus ark-duneback-ceratops ark-dunkleosteus ark-electrophorus ark-equus ark-eurypterid ark-feral-morph ark-frostwing-hunter ark-griffin ark-hyaenodon ark-ichthyosaurus ark-kaprosuchus ark-leedsichthys ark-liopleurodon ark-lystrosaurus ark-manta ark-megachelon ark-megalania ark-megaloceros ark-megalodon ark-megalosaurus ark-megatherium ark-microraptor ark-mosasaurus ark-moschops ark-nebular-titan ark-otter ark-paraceratherium ark-pegomastax ark-pelagornis ark-phiomia ark-piranha ark-plesiosaurus ark-procoptodon ark-purlovia ark-sabertooth-salmon ark-sarcosuchus ark-starwake-leviathan ark-tapejara ark-thylacoleo ark-titanoboa ark-titanosaur ark-trilobite ark-tusoteuthis ark-woolly-rhino ark-yutyrannus".split(" "));
+export function facesLeft(id){return LEFT.has(id);}
+
 /** Percentage of its own height to lower a picture so its feet meet the ground. */
 export function groundOffset(src){
  if(hasPaintedBackground(src))return 9;

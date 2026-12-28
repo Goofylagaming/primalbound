@@ -33,7 +33,7 @@
     "A short boat scene plays when you reach a new island. It costs nothing and never interrupts automatic battles.",
     "Battles have a new illustrated layout, with your pack listed beside the arena on wide screens and above it on phones and tablets.",
     "The pack panel shows each dinosaur's portrait, position and health, so health is no longer repeated under every dinosaur.",
-    "Your pack lines up across the arena in rear, centre and frontline order, facing the enemy.",
+    "Your pack lines up across the arena in rear, centre and frontline order, and both sides now face each other.",
     "Dinosaurs stand on their shadows, and older square portraits blend into the scenery.",
     "On phones, all three dinosaurs, the enemy card and boss warnings each have their own space.",
     "Boss warnings and the enraged badge sit in the open sky, clear of the fight.",
@@ -53,5 +53,5 @@
     "Saves move to a new format. Your device and cloud account each keep a copy of your save from before the update. Older versions can't open the new format.",
     "Existing games keep every place open and can read the story up to the stage they've reached. Your progress carries over."
   ],
-  "gameplay_manifest_sha256": "1ca57c86906085b79635e8ea8969d5f9abaa4672e05c7619223bae4fd99c8ad0"
+  "gameplay_manifest_sha256": "66941b0874f6d65a6fea0f3313a501b3226c70275741361c3e506f590495f41a"
 }

@@ -160,9 +160,9 @@ These are the dates already on your 2027 roadmap.
 
 **Then add World's quests:** World has 83, nearly all in the first three regions. The 15 main quests for those regions are already covered by the story in Part 2. Two more belong to the first island crossing. That leaves 66 side quests.
 
-- 24 suit an idle game almost as they are: gather, craft, win battles, raise a dinosaur.
-- The other 42 include something done by hand in World, such as placing a lantern or finding a hidden spot, so each is rewritten to suit Web. None are left out.
-- The exact list comes to you before any are built.
+- 15 suit an idle game almost as they are: gather, craft, win battles, raise a dinosaur.
+- The other 51 include something done by hand in World, such as placing a lantern or finding a hidden spot, so each is rewritten to suit Web. None are left out.
+- The exact list comes to you before any are built: [WEB-QUEST-LIST.md](WEB-QUEST-LIST.md).
 
 | Quests | Open when |
 | --- | --- |

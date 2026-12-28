@@ -1,5 +1,5 @@
 {
-  "title": "World's look, five hubs, The Lost Outpost story and trail map",
+  "title": "World's look, five hubs, World's story and trail map",
   "notes": [
     "Primalbound Web has a new look to match Primalbound World: dark wood, brass frames and painted icons on every screen.",
     "Five hubs replace the long menu: World, Quests, Pack, Town & Home, and Challenges. Each one shows its places as tabs across the top.",
@@ -11,15 +11,18 @@
     "The Pack hub opens on your active pack. Tap a dinosaur to see its details.",
     "Boss fights have World's brass boss health bar.",
     "The gathering bar is now in Town & Home and the pinned goal is in Quests. On phones, Controller settings appear when a controller is connected.",
-    "New story: The Lost Outpost. New games begin at an empty ranger outpost and rebuild it as you clear stages, over five short chapters.",
-    "Rebuilding the outpost opens places one at a time, from the Sanctuary at stage 1 to the DNA Lab at stage 100. Repairs are free.",
+    "New story: the first three chapters from Primalbound World, told in 23 short scenes over stages 1 to 120.",
+    "The chapters are The Hollow Crown, The Burning Half and The Drowned Count. Most scenes come from World, with a few written for Web.",
+    "Meet Warden Maren, Pell Harrow, Sunleaf, Nightquill, Emberjaw and Razorcrest along the way.",
+    "Skarn, the Hollow-Crowned, now waits at stage 45 and Cindra, the Ember-Crowned, at stage 95. Strength and rewards on those stages are unchanged.",
+    "In a new game, the story opens places one at a time, from the Sanctuary at stage 1 to the DNA Lab at stage 100.",
     "Locked places show the stage that opens them on the map, side bar and full menu.",
     "Your first new dinosaur, Nibble, can be recruited straight after stage 1.",
-    "Nine pages of the ranger's journal can be found along the trail. Read them again any time in Journey, under The ranger's journal.",
+    "Read the scenes you've reached again any time in Journey, under The story so far.",
     "Every story scene can be skipped. If battles are set to continue automatically, they stop when a scene is ready.",
     "Season Zero, community, accounts and saves are open from the start of a new game.",
     "The game now opens on a trail map of your current region, with all 50 stages along the trail and your lead dinosaur marking where you are up to.",
-    "One Fight button on the map starts your next stage straight away. It shows the enemy, its power and your pack power.",
+    "One Fight button on the map starts your next stage straight away. It shows the enemy, and how strong your pack and the enemy are.",
     "The Outpost and Sanctuary are places on the map. Tap one to go in. A number shows when something there is ready.",
     "The map names the next region and the stage that opens it.",
     "Each of the 20 regions has its own map colours.",
@@ -32,7 +35,7 @@
     "Boss warnings and the enraged badge sit in the open sky, clear of the fight.",
     "Victory and defeat results appear on a card over the region you fought in. Battle details still shows the arena and the log.",
     "Faster loading: older dinosaur portraits and region backgrounds are much smaller downloads, and pictures are kept on your device for longer.",
-    "Existing games keep every place open and can read the journal pages for stages already cleared. Combat, rewards and saves work as before."
+    "Existing games keep every place open and can read the story up to the stage they've reached. Combat, rewards and saves work as before."
   ],
-  "gameplay_manifest_sha256": "834b3675f37d7005329b546e2712678a3ce646d05e012a9415e05c6badd1bfe9"
+  "gameplay_manifest_sha256": "065c991c5f792f4b1e2fd9313496abeeeda9ff9e06d67226fde64c9dec2d6631"
 }

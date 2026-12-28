@@ -2,7 +2,7 @@
  * When each place opens, and the words that say so.
  *
  * A region passes in its own first stage, the same rule the expedition screen uses.
- * STORY_OPENINGS only applies to campaigns that began with The Lost Outpost: the number is
+ * STORY_OPENINGS only applies to campaigns that began with the story: the number is
  * the stage a player must clear. Everything not listed is open from the start.
  */
 export const PLACE_OPENINGS = {
@@ -23,7 +23,7 @@ export const STORY_OPENINGS = {
   genetics: ['DNA Lab', 100], mutations: ['Gene Traits', 100],
 };
 /** Links that lead to a screen under another name. */
-const ALIASES = {facilities: 'camp', milestones: 'journal', ranger: 'journal'};
+const ALIASES = {facilities: 'camp', milestones: 'journal', story: 'journal'};
 
 /** Null when open. `key` may carry a detail, such as growth:rex. */
 export function storyLock(key, stage) {

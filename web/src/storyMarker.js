@@ -1,5 +1,5 @@
 /**
- * Remembers, on this device only, which campaigns started with The Lost Outpost and how many
+ * Remembers, on this device only, which campaigns started with the story and how many
  * scenes they have seen. It is not part of the save. No mark means every place is open.
  * App start-up writes the first mark itself (deviceSaveRecovery.js) so this file can load later.
  */

@@ -24,7 +24,7 @@ export function loadDeviceSave(storage,saveKey,now=Date.now()){
  let raw;
  try{raw=storage.getItem(saveKey)??null}catch{return {save:newSave(now),recovery:{raw:null,backupKey:null,archived:false,downloaded:false,reason:"storage"}};}
  if(raw===null){
-  // A brand-new game starts The Lost Outpost. storyMarker.js reads this mark; without it, everything is open.
+  // A brand-new game starts the story. storyMarker.js reads this mark; without it, everything is open.
   try{storage.setItem("primalbound-outpost-story",'{"guest":0}')}catch{}
   return {save:newSave(now),recovery:null};
  }

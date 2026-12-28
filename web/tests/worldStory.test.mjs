@@ -9,7 +9,8 @@ import {build} from 'esbuild';
 import {art, encounters, newSave, recruitCost, species} from '../src/game.js';
 import {OUTPOST_NAV} from '../src/outpostNavigation.js';
 import {STORY_OPENINGS, storyLock} from '../src/placeOpenings.js';
-import {CHAPTERS, SCENES, dueScenes, foundPages, nextRepair, sceneOpens} from '../src/outpostStory.js';
+import {CHAPTERS, SCENES, SPEAKERS, dueScenes, readScenes, sceneOpens, turns} from '../src/worldStory.js';
+import {foeLine, storyArt, storyFoe} from '../src/storyFoes.js';
 import {STORY_KEY, carryStory, forgetStory, markNote, markStory, noteSeen, storySeen} from '../src/storyMarker.js';
 import {loadDeviceSave} from '../src/deviceSaveRecovery.js';
 import {commitGuestImport} from '../src/saveTransfer.js';
@@ -52,27 +53,52 @@ test('places open at the approved stages and nothing else is locked', () => {
 });
 
 test('links to part of a screen follow the lock on that screen', () => {
-  for (const [key, id] of [['growth:rex', 'growth'], ['genetics:x', 'genetics'], ['roster:missions', 'roster'], ['facilities', 'camp'], ['milestones', 'journal'], ['ranger', 'journal']])
+  for (const [key, id] of [['growth:rex', 'growth'], ['genetics:x', 'genetics'], ['roster:missions', 'roster'], ['facilities', 'camp'], ['milestones', 'journal'], ['story', 'journal']])
     assert.equal(storyLock(key, 1).clear, STORY_OPENINGS[id][1]);
   assert.match(storyLock('growth', 5).message, /Sanctuary/);
 });
 
-test('every scene is in order, has art that exists, and opens what the rules say', () => {
-  assert.deepEqual([...new Set(SCENES.map(scene => scene.chapter))], [1, 2, 3, 4, 5]);
-  assert.equal(CHAPTERS.length, 5);
-  const known = new Set(species.map(entry => entry.id));
-  for (const [index, scene] of SCENES.entries()) {
-    if (index) assert.ok(scene.clear > SCENES[index - 1].clear);
+const picture = name => assert.ok(existsSync(new URL('../public/' + storyArt(name).slice(2), import.meta.url)), name);
+
+test('the scenes arrive at the approved stages, with known speakers and art that exists', () => {
+  assert.deepEqual(SCENES.map(scene => scene.clear), [0, 1, 5, 10, 15, 18, 25, 30, 35, 44, 45, 50, 60, 65, 75, 85, 94, 95, 100, 105, 110, 115, 120]);
+  assert.deepEqual([...new Set(SCENES.map(scene => scene.chapter))], [1, 2, 3]);
+  assert.equal(CHAPTERS.length, 3);
+  for (const scene of SCENES) {
     assert.ok(existsSync(new URL('../public/' + art.biome[scene.biome].slice(2), import.meta.url)));
-    assert.ok(scene.cast.every(id => known.has(id)));
-    assert.equal(Boolean(scene.repair), sceneOpens(scene).length > 0);
-    if (scene.action.tab) assert.equal(storyLock(scene.action.tab, scene.clear + 1), null, scene.title);
+    if (scene.clear) assert.equal(encounters[scene.clear - 1].biome, scene.biome === 0 || scene.clear % 50 ? scene.biome : scene.biome - 1, scene.title);
+    for (const [who, words] of scene.lines) { assert.ok(!who || SPEAKERS[who], who); assert.ok(words.trim()); }
+    if (scene.foe) picture(scene.foe);
+    // A scene that opens a place leads to one, and every other scene names a goal and leads to the next fight.
+    assert.equal(Boolean(scene.action), sceneOpens(scene).length > 0, scene.title);
+    if (scene.action) assert.equal(storyLock(scene.action.tab, scene.clear + 1), null, scene.title);
+    else if (scene.clear) assert.ok(scene.goal, scene.title);
   }
-  const opened = SCENES.flatMap(sceneOpens);
-  assert.deepEqual(opened.sort(), Object.values(STORY_OPENINGS).map(([name]) => name).sort());
-  // The bosses the story names are the ones on those stages.
-  for (const [stage, name] of [[10, 'alpha carnotaurus'], [20, 'grove guardian'], [50, 'prime giganotosaurus'], [100, 'ember tyrant rex'], [150, 'abyssal deinosuchus']])
-    assert.equal(encounters[stage - 1].enemy.toLowerCase(), name);
+  for (const speaker of Object.values(SPEAKERS)) if (speaker.art) picture(speaker.art);
+  assert.deepEqual(SCENES.flatMap(sceneOpens).sort(), Object.values(STORY_OPENINGS).map(([name]) => name).sort());
+});
+
+test('nothing in the story mentions what Web does not have', () => {
+  const words = JSON.stringify(SCENES);
+  assert.doesNotMatch(words, /sword|\bblade|Hollowbane|Cinderbane|arena|\bpress\b|red lane|dodge|duel with|Side Quests/i);
+});
+
+test('story guardians change the name and picture only', () => {
+  for (const [stage, name] of [[45, 'Skarn, the Hollow-Crowned'], [95, 'Cindra, the Ember-Crowned'], [120, 'Deepwater Spinosaurus']]) {
+    const source = encounters[stage - 1], foe = storyFoe(source);
+    assert.equal(foe.enemy, name);
+    picture(foe.portrait);
+    const {enemy, creature, short, portrait, ...rest} = foe, {enemy: e, creature: c, ...same} = source;
+    assert.deepEqual(rest, same);
+    // Trials, ladders and operations build their own copy, and keep the ordinary name.
+    assert.equal(storyFoe({...source}).enemy, source.enemy);
+  }
+  // Saved expeditions and field opportunities check these names, so the source must not change.
+  assert.equal(encounters[44].enemy, 'Wild Compys');
+  assert.equal(encounters[94].enemy, 'Searing Raptor');
+  assert.equal(storyFoe(encounters[0]), encounters[0]);
+  assert.equal(foeLine('Wild Compys attacked Rex for 5', encounters[44], storyFoe(encounters[44])), 'Skarn attacked Rex for 5');
+  assert.equal(foeLine('Rex waits', encounters[0], storyFoe(encounters[0])), 'Rex waits');
 });
 
 test('scenes arrive after the stage is cleared, once each', () => {
@@ -81,11 +107,8 @@ test('scenes arrive after the stage is cleared, once each', () => {
   assert.deepEqual(dueScenes(1, 2).map(scene => scene.clear), [1]);
   assert.deepEqual(dueScenes(2, 11).map(scene => scene.clear), [5, 10]);
   assert.deepEqual(dueScenes(SCENES.length, 10001), []);
-  assert.equal(foundPages(5).length, 0);
-  assert.equal(foundPages(6).length, 1);
-  assert.equal(foundPages(151).length, 9);
-  assert.deepEqual(nextRepair(3), {clear: 5, repair: 'The main cabin', opens: ['Outpost', 'Journey']});
-  assert.equal(nextRepair(101), null);
+  assert.deepEqual([1, 5, 6, 121, 10001].map(stage => readScenes(stage).length), [1, 2, 3, 23, 23]);
+  assert.deepEqual(turns([['A', '1'], ['A', '2'], ['', '3'], ['A', '4']]).map(turn => turn.words.length), [2, 1, 1]);
 });
 
 test('only a brand-new game is marked, and its save is unchanged by the story', () => {
@@ -153,23 +176,23 @@ test('the map shows locks only when a story campaign passes them', () => {
 });
 
 test('scenes and the journal draw, and an existing save sees no locks', async () => {
-  const {default: Story, StoryScene} = await load('../src/OutpostStory.jsx');
+  const {default: Story, StoryScene} = await load('../src/WorldStory.jsx');
   for (const scene of SCENES) {
-    const html = renderToStaticMarkup(React.createElement(StoryScene, {scene, onDone() {}, onSkip() {}, onAction() {}}));
-    assert.ok(html.includes(scene.title) && html.includes(scene.action.label));
+    const html = renderToStaticMarkup(React.createElement(StoryScene, {scene, onDone() {}, onSkip() {}, onAction() {}, onFight() {}}));
+    assert.ok(html.includes(scene.title) && html.includes(scene.action?.label || scene.fight || 'Fight stage ' + (scene.clear + 1)), scene.title);
   }
   assert.equal(renderToStaticMarkup(React.createElement(Story, {save: at(1), tab: 'overview', combat: null, onGate() {}})), '');
-  const {default: Journal} = await load('../src/RangerJournal.jsx');
+  const {default: Journal} = await load('../src/StoryLog.jsx');
   const html = renderToStaticMarkup(React.createElement(Journal, {save: at(11)}));
-  assert.match(html, /2 of 9 pages found/);
-  assert.match(html, /Clear stage 18/);
+  assert.match(html, /4 of 23 scenes/);
+  assert.match(html, /Clear stage 15/);
 });
 
 test('start-up code writes the same mark the story reads', () => {
   const source = readFileSync(new URL('../src/deviceSaveRecovery.js', import.meta.url), 'utf8');
   assert.ok(source.includes(`"${STORY_KEY}"`));
   const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
-  assert.doesNotMatch(app, /import .* from ["']\.\/(outpostStory|storyMarker|placeOpenings)/);
+  assert.doesNotMatch(app, /import .* from ["']\.\/(worldStory|storyFoes|storyMarker|placeOpenings)/);
 });
 
 test('a new player can recruit after stage 1 and reach stage 101 using only what is open', () => {

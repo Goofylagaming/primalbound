@@ -1,0 +1,47 @@
+.os-scene { width: min(600px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0; overflow: auto; border: 1px solid #8d7f4f; background: #251b12; color: #eee8d8; }
+.os-scene::backdrop { background: #120c07dd; }
+.os-copy > p { margin: 0 0 11px; font-size: 16px; line-height: 1.5; }
+.os-copy .os-tip { padding-left: 11px; border-left: 3px solid #dbb66e; color: #e2d7c0; font-size: 15px; }
+.os-actions { position: sticky; bottom: 0; border-top: 1px solid #503c2b; display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 20px 16px; background: #251b12; }
+.os-actions button, .os-note button { min-height: 46px; padding: 8px 16px; border: 1px solid #886a3f; border-radius: 2px; background: #37291c; color: #ead6ac; font: 600 15px "Trebuchet MS", Arial, sans-serif; }
+.os-actions button { display: inline-flex; flex: 1 1 130px; align-items: center; justify-content: center; gap: 8px; }
+.os-actions .is-main { border-color: #bfa069; background: linear-gradient(#916b36, #6e5129); color: #fff6da; }
+.os-actions button:hover, .os-note button:hover { filter: brightness(1.12); }
+.os-actions button:focus-visible, .os-note button:focus-visible { outline: 2px solid #f2d48a; outline-offset: 2px; }
+.os-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 12px 0 0; padding: 10px 14px; border: 1px solid #7b7a52; background: #2b2017; color: #eee8d8; }
+.os-note > svg { flex: none; color: #dbb66e; }
+.os-note p { flex: 1 1 280px; margin: 0; font-size: 14px; line-height: 1.45; }
+.os-note div { display: flex; gap: 8px; }
+.os-journal { max-width: 720px; }
+.os-journal h3 { margin: 20px 0 0; color: #f0e5cb; font: 400 20px Cinzel, Georgia, serif; }
+.os-picture { position: relative; display: flex; align-items: flex-end; min-height: clamp(92px, 16dvh, 150px); padding: 12px 20px; background-position: center; background-size: cover; }
+.os-picture.has-foe { min-height: clamp(150px, 27dvh, 250px); }
+.os-picture > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+.os-picture > div { position: relative; text-shadow: 0 1px 4px #000, 0 0 12px #000; }
+.os-picture small { color: #ecc983; font-size: 13px; }
+.os-picture h2 { margin: 2px 0 0; color: #f3e7c8; font: 400 27px/1.2 Cinzel, Georgia, "Times New Roman", serif; }
+.os-copy { padding: 14px 20px 6px; }
+.ws-turn { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; margin: 0 0 16px; }
+.ws-turn.is-plain { grid-template-columns: minmax(0, 1fr); padding-left: 87px; border: 0; }
+.ws-turn > img { width: 76px; height: 76px; border: 1px solid var(--speaker); border-radius: 4px; object-fit: cover; }
+.ws-turn strong { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 9px; color: var(--speaker); font: 600 16px/1.3 Cinzel, Georgia, serif; }
+.ws-turn small { color: #c9bda2; font: 400 13px "Trebuchet MS", Arial, sans-serif; }
+.ws-turn p, .ws-narration p { margin: 4px 0 0; color: #eee8d8; font-size: 16px; line-height: 1.5; }
+.ws-narration { margin: 0 0 16px; }
+.ws-narration p { color: #dccfb2; font: italic 400 17px/1.5 Georgia, "Times New Roman", serif; }
+.os-copy .os-opens { display: flex; gap: 9px; align-items: flex-start; color: #f3e7c8; }
+.os-opens svg { flex: none; margin-top: 3px; color: #dbb66e; }
+.os-copy .os-ends { color: #dbb66e; font: 400 17px/1.4 Cinzel, Georgia, serif; }
+.os-journal details { border-bottom: 1px solid #5a4530; }
+.os-journal summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; color: #eee8d8; font-size: 16px; cursor: pointer; }
+.os-journal summary::after { content: "+"; order: 3; color: #dbb66e; font-size: 20px; }
+.os-journal details[open] summary::after { content: "−"; }
+.os-journal summary small { margin-left: auto; color: #c9bda2; font-size: 13px; }
+.os-journal summary:focus-visible { outline: 2px solid #f2d48a; outline-offset: 2px; }
+.os-journal details > div:first-of-type { margin-top: 8px; }
+@media (max-width: 480px) {
+  .ws-turn { grid-template-columns: 56px minmax(0, 1fr); gap: 11px; }
+  .ws-turn > img { width: 56px; height: 56px; }
+  .ws-turn.is-plain { padding-left: 67px; }
+  .os-copy { padding-inline: 15px; }
+}

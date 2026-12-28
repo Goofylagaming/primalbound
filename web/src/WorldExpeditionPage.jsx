@@ -3,7 +3,8 @@ import JourneyAutomationPanel from './JourneyAutomationPanel.jsx';
 import React,{useState} from 'react';
 import './expeditionWorkspace.css';
 import './stoneWildResearch.css';
-import {encounterArtworkId} from './creatureArtwork.js';
+import {storyFoe} from './storyFoes.js';
+import FoePortrait from './FoePortrait.jsx';
 import {art,biomes,encounters,species,EXPEDITION_TIERS,money,STAGES_PER_TIER,STAGES_PER_BIOME,expeditionAscension,speciesForDino} from "./game.js";
 import {Map,Flame,Star,Lock,CheckCircle2,ChevronRight,Crown,Coins,Zap,Dna,Swords,Shield} from "lucide-react";
 import {STAMINA_REGEN_MS,SWEEP_COUNTS,todayKey} from "./progressionState.js";
@@ -74,14 +75,14 @@ export default function WorldExpeditionPage({onDifficultyBattle,onOfflineJourney
     }}>LV {i*10+1}–{(i+1)*10}</button>)}</div>
     <div className="stages" role="group" aria-label="Expedition encounters">{Array.from({length:10},(_,i)=>{
       const n=expeditionTierIndex*STAGES_PER_TIER+biome*STAGES_PER_BIOME+group*10+i+1,e=encounters[n-1];
-      return <button type="button" key={n} aria-label={'Stage '+n+' · '+e.enemy} aria-pressed={stage===n} onClick={()=>setStage(n)} title={e.milestone.label} className={(stage===n?"picked ":"")+(e.boss?"boss":"")}><span>{n>save.stage?"🔒":e.milestone.icon}</span><b>LV {e.level}</b><small>{n<save.stage?"CLEARED":n===save.stage?"READY":"LOCKED"}</small></button>;
+      return <button type="button" key={n} aria-label={'Stage '+n+' · '+storyFoe(e).enemy} aria-pressed={stage===n} onClick={()=>setStage(n)} title={e.milestone.label} className={(stage===n?"picked ":"")+(e.boss?"boss":"")}><span>{n>save.stage?"🔒":e.milestone.icon}</span><b>LV {e.level}</b><small>{n<save.stage?"CLEARED":n===save.stage?"READY":"LOCKED"}</small></button>;
     })}</div><div className="panel-footer">Each tier has 1,000 stages · Elite every 10 · Mini-boss every 50 · Major Boss every 100 · Biome Guardian at 500 · Tier Apex at 1,000</div></section>
     <section className="panel encounter sw-encounter-record" id="expedition-encounter" aria-label="Selected expedition encounter" data-stage={stage}>
      <div className="panel-heading"><span>ENCOUNTER {String(current.level).padStart(2,"0")}/50 · GLOBAL STAGE {money(current.global)}</span><small>{stage<save.stage?"✓ CLEARED":stage===save.stage?"● READY":"🔒 LOCKED"}</small></div>
      <div className="sw-encounter-layout">
       <div className="sw-encounter-stage"><div className="sw-field-heading"><span className="sw-paper-kicker">INTO THE WILDS · {biomes[biome].name}</span><h3>{current.name}</h3>{current.boss&&<div className="boss-label"><Crown size={13}/> {current.milestone.label.toUpperCase()}</div>}</div>
-       <div className="encounter-art"><Portrait id={encounterArtworkId(current)} name={current.enemy} prime={current.boss}/></div>
-       <div className="sw-encounter-caption"><small>HOSTILE CREATURE</small><div className="enemy-title"><Swords size={18}/>{current.enemy}</div></div>
+       <div className="encounter-art"><FoePortrait foe={storyFoe(current)} prime={current.boss}/></div>
+       <div className="sw-encounter-caption"><small>HOSTILE CREATURE</small><div className="enemy-title"><Swords size={18}/>{storyFoe(current).enemy}</div></div>
        <div className="sw-field-rewards"><span className="sw-paper-kicker">Victory supplies</span><div className="loot"><span><Coins size={15}/> +{money(current.reward)} Bones</span><span><Zap size={15}/> +{current.essence} Prime</span>{current.boss&&<span><Dna size={15}/> +{current.shards} repeat Shards</span>}</div>{current.boss&&stage>=save.stage&&<div className="first-clear-reward"><Crown size={15}/> FIRST CLEAR BONUS <b>+{money(current.firstClear.bones)} Bones · +{current.firstClear.essence} Prime · +{current.firstClear.shards} Shards</b></div>}</div>
       </div>
       <aside className="sw-encounter-inspector" aria-label="Encounter field notes"><h2 className="sw-paper-tab">Field notes</h2>

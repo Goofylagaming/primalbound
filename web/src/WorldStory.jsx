@@ -1,38 +1,48 @@
 import React, {useEffect, useLayoutEffect, useReducer, useRef} from 'react';
-import {ArrowRight, BookOpen, Hammer} from 'lucide-react';
-import {art, species} from './game.js';
-import Portrait from './CreaturePortrait.jsx';
-import {CHAPTERS, SCENES, dueScenes, sceneOpens} from './outpostStory.js';
+import {ArrowRight, BookOpen, LockOpen, Swords} from 'lucide-react';
+import {art} from './game.js';
+import {CHAPTERS, SPEAKERS, dueScenes, sceneOpens, turns} from './worldStory.js';
+import {storyArt} from './storyFoes.js';
 import {storyLock} from './placeOpenings.js';
 import {guideStep, joinNames, lostHere} from './storyGuide.js';
 import {GUEST, markFollowed, markNote, markStory, noteSeen, storyFollowed, storySeen, storyStorage} from './storyMarker.js';
-import './outpostStory.css';
+import './worldStory.css';
 import './storyGuide.css';
 
-export function JournalPage({page}) {
-  return <blockquote className="os-page"><cite>Day {page.day}</cite><p>{page.text}</p></blockquote>;
+/** The conversation, one block for each turn. Narration has no speaker. */
+export function StoryLines({lines}) {
+  return turns(lines).map(({who, words}, index) => {
+    const speaker = SPEAKERS[who];
+    if (!speaker) return <div key={index} className="ws-narration">{words.map(line => <p key={line}>{line}</p>)}</div>;
+    return <div key={index} className={'ws-turn' + (speaker.art ? '' : ' is-plain')} style={{'--speaker': speaker.color}}>
+      {speaker.art && <img src={storyArt(speaker.art)} alt="" width="256" height="256"/>}
+      <div><strong>{who}<small>{speaker.role}</small></strong>{words.map(line => <p key={line}>{line}</p>)}</div>
+    </div>;
+  });
 }
 
-export function StoryScene({scene, remaining = 0, onDone, onSkip, onAction}) {
+export function StoryScene({scene, stage = scene.clear + 1, remaining = 0, onDone, onSkip, onAction, onFight}) {
   const dialog = useRef(null);
   useEffect(() => { const node = dialog.current; if (node && !node.open) node.showModal(); }, []);
   const opens = sceneOpens(scene);
   return <dialog ref={dialog} className="os-scene" aria-labelledby="os-title" onCancel={event => { event.preventDefault(); onSkip(); }}>
-    <div className="os-picture" style={{backgroundImage: `linear-gradient(transparent 45%, #22170f), url("${art.biome[scene.biome]}")`}}>
-      {scene.cast.map(id => <Portrait cutout key={id} id={id} name={species.find(entry => entry.id === id)?.species || 'Dinosaur'}/>)}
+    <div className={'os-picture' + (scene.foe ? ' has-foe' : '')} style={{backgroundImage: `linear-gradient(transparent 20%, #22170f), url("${art.biome[scene.biome]}")`}}>
+      {scene.foe && <img src={storyArt(scene.foe)} alt=""/>}
+      <div><small>Chapter {scene.chapter}: {CHAPTERS[scene.chapter - 1]}</small><h2 id="os-title">{scene.title}</h2></div>
     </div>
     <div className="os-copy">
-      <small>Chapter {scene.chapter}: {CHAPTERS[scene.chapter - 1]}</small>
-      <h2 id="os-title">{scene.title}</h2>
-      {scene.text.map(line => <p key={line}>{line}</p>)}
-      {scene.page && <JournalPage page={scene.page}/>}
-      {scene.repair && <p className="os-repair"><Hammer size={17}/><span>{scene.repair}: repaired. <strong>{joinNames(opens)} {opens.length > 1 ? 'are' : 'is'} now open.</strong></span></p>}
+      <StoryLines lines={scene.lines}/>
+      {opens.length > 0 && <p className="os-opens"><LockOpen size={17}/><strong>{joinNames(opens)} {opens.length > 1 ? 'are' : 'is'} now open.</strong></p>}
       {scene.tip && <p className="os-tip">{scene.tip}</p>}
+      {scene.ends && <p className="os-ends">{scene.ends}</p>}
     </div>
     <div className="os-actions">
       {remaining > 0
         ? <><button type="button" className="is-main" autoFocus onClick={onDone}>Next<ArrowRight size={17}/></button><button type="button" onClick={onSkip}>Skip {remaining} more</button></>
-        : <><button type="button" className="is-main" autoFocus onClick={() => onAction(scene.action)}>{scene.action.label}<ArrowRight size={17}/></button><button type="button" onClick={onDone}>{scene.later || 'Keep exploring'}</button></>}
+        : <>{scene.action
+          ? <button type="button" className="is-main" autoFocus onClick={() => onAction(scene.action)}>{scene.action.label}<ArrowRight size={17}/></button>
+          : <button type="button" className="is-main" autoFocus onClick={() => onFight(stage)}><Swords size={17}/>{scene.fight && stage === scene.clear + 1 ? scene.fight : `Fight stage ${stage}`}</button>}
+          <button type="button" onClick={onDone}>Not yet</button></>}
     </div>
   </dialog>;
 }
@@ -48,7 +58,7 @@ export function NextStep({step, page, busy, onGo, onDone}) {
 }
 
 const NIBBLE = 410;
-export default function OutpostStory({save, tab, page = tab, packPower = 0, onGuide = () => {}, owner, quiet, combat, onGate, onHold, onFight, onNavigate}) {
+export default function WorldStory({save, tab, page = tab, packPower = 0, onGuide = () => {}, owner, quiet, combat, onGate, onHold, onFight, onNavigate}) {
   const [, refresh] = useReducer(count => count + 1, 0);
   const storage = storyStorage(), id = owner || GUEST, {stage} = save;
   const seen = storySeen(storage, id), started = seen !== null;
@@ -80,14 +90,14 @@ export default function OutpostStory({save, tab, page = tab, packPower = 0, onGu
   });
   const finish = count => { markStory(storage, id, count); refresh(); };
   const scene = due[0];
-  if (scene && !combat && !quiet) return <StoryScene key={scene.index} scene={scene} remaining={due.length - 1}
+  if (scene && !combat && !quiet) return <StoryScene key={scene.index} scene={scene} stage={stage} remaining={due.length - 1}
     onDone={() => finish(scene.index + 1)} onSkip={() => finish(due.at(-1).index + 1)}
-    onAction={action => { finish(scene.index + 1); if (action.fight) onFight(action.fight); else onNavigate(action.tab); }}/>;
+    onAction={action => { finish(scene.index + 1); onNavigate(action.tab); }} onFight={number => { finish(scene.index + 1); onFight(number); }}/>;
   if (step) return <NextStep step={step} page={page} busy={quiet || Boolean(combat)} onDone={follow} onGo={() => step.kind === 'fight' ? onFight(stage) : onNavigate(step.tab)}/>;
   if (started || stage < 2 || tab !== 'overview' || noteSeen(storage)) return null;
   const close = () => { markNote(storage); refresh(); };
   return <aside className="os-note" aria-label="New story">
-    <BookOpen size={20}/><p><strong>New story: The Lost Outpost.</strong> New games now rebuild the outpost one place at a time. Everything stays open for you, and you can read the ranger’s journal for the stages you’ve cleared.</p>
-    <div><button type="button" onClick={() => { close(); onNavigate('ranger'); }}>Read the journal</button><button type="button" onClick={close}>Dismiss</button></div>
+    <BookOpen size={20}/><p><strong>New story: {CHAPTERS[0]}.</strong> Read the first {CHAPTERS.length} chapters from Primalbound World, up to the stage you’ve reached. Everything stays open for you.</p>
+    <div><button type="button" onClick={() => { close(); onNavigate('story'); }}>Read the story</button><button type="button" onClick={close}>Dismiss</button></div>
   </aside>;
 }

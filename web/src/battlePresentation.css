@@ -203,6 +203,8 @@
 /* Older portraits are square paintings: melt their scenery into the arena instead of showing a box. */
 .pb-actor.is-painted,.pb-actor.is-painted .pb-actor-model{filter:none}
 .pb-actor.is-painted .pb-actor-model>img{filter:contrast(1.06) saturate(1.05) brightness(1.06);mask-image:radial-gradient(ellipse 50% 50% at center,#000 46%,#0008 70%,transparent 94%);-webkit-mask-image:radial-gradient(ellipse 50% 50% at center,#000 46%,#0008 70%,transparent 94%)}
+/* Story guardians are painted facing the pack, so the mirrored enemy is turned back. */
+.pb-actor.faces-pack .pb-actor-model>img{transform:scaleX(-1)}
 .pb-actor-name{font-size:12px}.pb-actor-position{font-size:9px;bottom:-9px}
 /* Boss warnings stack in the open sky, clear of the creatures and the enemy card. */
 .pb-arena-alerts{position:absolute;z-index:12;top:16px;left:16px;max-width:calc(100% - 316px);display:flex;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none}

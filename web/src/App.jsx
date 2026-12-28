@@ -55,7 +55,7 @@ const PrimeForgePage=lazy(()=>import("./PrimeForgePage.jsx"));
 const demoBuild=import.meta.env.VITE_PB_DEMO==="1";
 const DemoMode=demoBuild?lazy(()=>import("./demo/DemoMode.jsx")):null;
 const FieldShell=lazy(()=>import("./fieldShell.jsx"));
-const OutpostStory=lazy(()=>import("./OutpostStory.jsx").catch(()=>({default:()=>null})));
+const WorldStory=lazy(()=>import("./WorldStory.jsx").catch(()=>({default:()=>null})));
 
 const SAVE_KEY="primalbound-independent-v2";
 let combatEnginePromise=null;
@@ -140,7 +140,7 @@ export default function App(){
  const [resourceView,setResourceView]=useState("bones"),[hybridView,setHybridView]=useState(null),[growthView,setGrowthView]=useState(null);
  const [campView,setCampView]=useState("skills");
  const [journalView,setJournalView]=useState("overview"),[journalFilters,setJournalFilters]=useState({}),[journalTarget,setJournalTarget]=useState(null);
- function changeTab(key){const shut=gate?.(key);if(shut){showMessage(shut.message);return;}if(key.startsWith("growth:")){const id=key.slice(7);setGrowthView(save.dinos.some(d=>d.owned&&d.id===id)?id:null);key="growth";}else if(key==="growth")setGrowthView(null);if(key.startsWith("genetics:")){const id=key.slice(9);setHybridView(HYBRID_SPECIES.some(h=>h.id===id)?id:null);key="genetics";}else if(key==="genetics")setHybridView(null);const focus=key.startsWith("roster:")&&key.slice(7);if(focus)key="roster";if(key.startsWith("resources:")){setResourceView(key.slice(10));key="resources";}if(key==="milestones"||key==="ranger"){setJournalView(key);key="journal";}setJournalTarget(focus?{focus}:key==="season"?{view:key}:null);if(key==="season")key="operations";setCampView(key==="facilities"?"facilities":"skills");setTab(key==="facilities"?"camp":key);setMenuOpen(false);window.scrollTo({top:0,behavior:"instant"});}
+ function changeTab(key){const shut=gate?.(key);if(shut){showMessage(shut.message);return;}if(key.startsWith("growth:")){const id=key.slice(7);setGrowthView(save.dinos.some(d=>d.owned&&d.id===id)?id:null);key="growth";}else if(key==="growth")setGrowthView(null);if(key.startsWith("genetics:")){const id=key.slice(9);setHybridView(HYBRID_SPECIES.some(h=>h.id===id)?id:null);key="genetics";}else if(key==="genetics")setHybridView(null);const focus=key.startsWith("roster:")&&key.slice(7);if(focus)key="roster";if(key.startsWith("resources:")){setResourceView(key.slice(10));key="resources";}if(key==="milestones"||key==="story"){setJournalView(key);key="journal";}setJournalTarget(focus?{focus}:key==="season"?{view:key}:null);if(key==="season")key="operations";setCampView(key==="facilities"?"facilities":"skills");setTab(key==="facilities"?"camp":key);setMenuOpen(false);window.scrollTo({top:0,behavior:"instant"});}
  async function openJournalRecord(target){try{const api=await import("./expeditionJournal.js"),destination=api.resolveJournalDestination(dungeonSaveRef.current,target);if(!destination){showMessage("This record changed. Review the current Journal before continuing.");return;}changeTab(destination.tab);setJournalTarget(destination);if(destination.stage)chooseStage(destination.stage);if(destination.tab==="camp"&&destination.view)setCampView(destination.view);}catch(error){showMessage(error.message||"Unable to open this Journal record. Please try again.");}}
  function openMapActivity(biomeId,view,target){changeTab("operations");setJournalTarget({biomeId,view,...target});}
  function openDungeonPractice(id){setTrainingDungeonId(id);setTrainingTrialId(null);changeTab("training");}
@@ -530,7 +530,7 @@ export default function App(){
   {import.meta.env.VITE_PB_DEMO==="1"&&DemoMode&&<React.Suspense fallback={null}><DemoMode save={save} onBegin={()=>{chooseStage(Math.min(encounters.length,save.stage));changeTab("world");}}/></React.Suspense>}
     {deviceSaveRecovery&&<React.Suspense fallback={<div className="device-save-recovery" role="alert">Protecting saved progress…</div>}><DeviceSaveRecoveryNotice recovery={deviceSaveRecovery} onDownload={exportUnreadableSave} onContinue={()=>setDeviceSaveRecovery(null)}/></React.Suspense>}
 
-   <React.Suspense fallback={null}><OutpostStory save={save} tab={tab} page={page} packPower={packPower} onGuide={setGuide} owner={cloud.campaignOwner} quiet={cloud.open||battlePreparing} combat={combat} onGate={setGate} onHold={()=>setCombat(x=>x&&{...x,autoNext:null,blockChain:false})} onFight={startBattle} onNavigate={changeTab}/></React.Suspense>
+   <React.Suspense fallback={null}><WorldStory save={save} tab={tab} page={page} packPower={packPower} onGuide={setGuide} owner={cloud.campaignOwner} quiet={cloud.open||battlePreparing} combat={combat} onGate={setGate} onHold={()=>setCombat(x=>x&&{...x,autoNext:null,blockChain:false})} onFight={startBattle} onNavigate={changeTab}/></React.Suspense>
    <ActivityBoundary key={page} label={pageTitle(page)} onHome={()=>changeTab("overview")} onExport={exportSave}>
    {tab==="rift"&&<AncientRiftPage save={save} now={tick} blocked={Boolean(combat)||battlePreparing} onAction={manageRift}/>}
    {tab==="community"&&<CommunityPage cloud={cloud}/> }

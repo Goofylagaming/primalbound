@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SCENES} from '../src/outpostStory.js';
+import {SCENES} from '../src/worldStory.js';
 import {guideStep, lostHere, pageOf} from '../src/storyGuide.js';
 import {storyLock} from '../src/placeOpenings.js';
 import {hubFor} from '../src/outpostNavigation.js';
@@ -13,27 +13,31 @@ const memory = () => { const map = new Map(); return {getItem: key => map.get(ke
 test('campaigns without the story, and a finished story, have no next step', () => {
   assert.equal(guideStep({seen: null, stage: 40}), null);
   assert.equal(guideStep({seen: 0, stage: 1}), null);
-  assert.equal(guideStep({seen: SCENES.length, followed: SCENES.length, stage: 151}), null);
+  assert.equal(guideStep({seen: SCENES.length, followed: SCENES.length, stage: 121}), null);
 });
 
-test('every scene leads to an open place, says what to do there, then points at the next fight', () => {
+test('a scene that opens a place leads there first, and every scene leads on to the next fight', () => {
   SCENES.forEach((scene, index) => {
-    if (!scene.action.tab) return;
     const seen = index + 1, stage = scene.clear + 1, step = guideStep({seen, stage});
-    assert.equal(step.kind, 'place');
-    assert.equal(step.tab, scene.action.tab);
-    assert.ok(step.todo && step.why && hubFor(step.page), scene.title);
-    assert.equal(storyLock(step.tab, stage), null);
-    const after = guideStep({seen, followed: seen, stage});
-    if (index === SCENES.length - 1) assert.equal(after, null);
-    else assert.deepEqual([after.kind, after.stage], ['fight', stage]);
+    if (scene.action) {
+      assert.equal(step.kind, 'place');
+      assert.equal(step.tab, scene.action.tab);
+      assert.ok(step.todo && step.why && hubFor(step.page), scene.title);
+      assert.equal(storyLock(step.tab, stage), null);
+    }
+    const after = guideStep({seen, followed: seen, stage}), next = SCENES[index + 1];
+    if (!next) { assert.equal(after, null); return; }
+    assert.deepEqual([after.kind, after.stage], ['fight', stage]);
+    assert.ok(after.why.startsWith(`Clear stage ${next.clear} to `) && !after.why.includes('undefined'), after.why);
   });
   assert.equal(pageOf('roster:comps'), 'roster');
 });
 
 test('the fight step names the goal, and a defeat points at the Sanctuary', () => {
   assert.equal(guideStep({seen: 2, followed: 2, stage: 3}).why, 'Clear stage 5 to open Outpost and Journey.');
-  assert.equal(guideStep({seen: 10, followed: 10, stage: 120}).why, 'Clear stage 150 to find the last page of the journal.');
+  assert.equal(guideStep({seen: 4, followed: 4, stage: 12}).why, 'Clear stage 15 to reach the old grove.');
+  assert.deepEqual([guideStep({seen: 10, stage: 45}).label, guideStep({seen: 10, stage: 45}).why], ['Face Skarn', 'Clear stage 45 to break Skarn’s crown.']);
+  assert.equal(guideStep({seen: 17, stage: 95}).label, 'Face Cindra');
   assert.equal(guideStep({seen: 2, followed: 2, stage: 3, lost: true}).page, 'roster');
   assert.equal(guideStep({seen: 1, stage: 1, lost: true}).kind, 'fight');
   assert.equal(guideStep({seen: 2, stage: 2, waiting: false}).kind, 'fight');
@@ -62,5 +66,5 @@ test('a real campaign battle record is recognised as a defeat', () => {
   assert.equal(lostHere({...battle, ended: true}, 21), false);
   assert.equal(lostHere({...battle, ended: true, victory: true}, 20), false);
   assert.equal(lostHere({...battle, ended: true, primeTrialId: 'x'}, 20), false);
-  assert.equal(guideStep({seen: 5, followed: 5, stage: 20}).why, 'Clear stage 25 to open Growth, Talents and Training Grounds.');
+  assert.equal(guideStep({seen: 6, followed: 6, stage: 20}).why, 'Clear stage 25 to open Growth, Talents and Training Grounds.');
 });

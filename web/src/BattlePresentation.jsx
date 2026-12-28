@@ -17,19 +17,20 @@ import "./battlePresentation.css";
 import "./combatV2.css";
 import "./battleWorld.css";
 import CreaturePortrait from "./CreaturePortrait.jsx";
+import {foeLine,storyArt,storyFoe} from "./storyFoes.js";
 
 const fallback={rex:"🦖",tri:"🦕",stego:"🦕",deino:"🐊",ptera:"🪽",anky:"🦕",giga:"🦖"};
-function DinoActor({id,name,prime=false,enemy=false,index=0,lead=false,hp,mutation=null,position=null,positionBonus=null,behaviour=null}){
+function DinoActor({id,name,prime=false,enemy=false,index=0,lead=false,hp,mutation=null,position=null,positionBonus=null,behaviour=null,picture=null}){
   const [failed,setFailed]=useState(false);
   useEffect(()=>setFailed(false),[id]);
   const image=creatureArtworkSources(id,art);
   const single=image?.length===1&&!failed?image[0]:null;
-  return <div className={["pb-actor",enemy?"pb-actor-enemy":"pb-actor-hero",prime?"is-prime":"",lead?"is-lead":"",hp===0?"is-fallen":"",single&&hasPaintedBackground(single)?"is-painted":""].filter(Boolean).join(" ")}
-    style={{"--actor-index":index,"--ground":(single?groundOffset(single):0)+"%"}} aria-label={name} title={name}>
+  return <div className={["pb-actor",enemy?"pb-actor-enemy":"pb-actor-hero",prime?"is-prime":"",lead?"is-lead":"",hp===0?"is-fallen":"",picture||single&&hasPaintedBackground(single)?"is-painted":"",picture?"faces-pack":""].filter(Boolean).join(" ")}
+    style={{"--actor-index":index,"--ground":(picture?9:single?groundOffset(single):0)+"%"}} aria-label={name} title={name}>
     <div className="pb-actor-glow" aria-hidden="true"/>
     <div className="pb-actor-shadow" aria-hidden="true"/>
     <div className="pb-actor-model">
-      {mutation?.parts?.length&&enemy&&image?.length!==1?<div className={"pb-mutant-portrait "+mutation.id} aria-label={mutation.kind}>
+      {picture?<img src={picture} alt={name} draggable="false"/>:mutation?.parts?.length&&enemy&&image?.length!==1?<div className={"pb-mutant-portrait "+mutation.id} aria-label={mutation.kind}>
         {mutation.parts.map((part,i)=>art.creature[part]?<img key={part+"-"+i} src={art.creature[part]} alt="" draggable="false"/>:<span key={part+"-"+i} aria-hidden="true">🦖</span>)}
         <b className="pb-mutant-symbol" aria-hidden="true">☣</b>
        </div>:image&&!failed?<SpeciesArtwork id={id} name={name} draggable="false" onError={()=>setFailed(true)}/>:<span role="img" aria-label={name}>{fallback[id]||({"Oceans":"🐋","Fliers":"🦅","Mammals":"🐾","Deepwilds":"👾","Mythic Beasts":"🐉"}[speciesForDino({id})?.group])||"🦖"}</span>}
@@ -57,7 +58,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
   const biome=biomes[encounter.biome];
   const event=combat.last||null;
   const tickKey=String(combat.index)+"-"+String(combat.turn);
-  const name=encounter.enemy;
+  const foe=storyFoe(encounter),name=foe.enemy;
   const lead=event?.lead||party[0]?.id;
   const leadDino=party.find(d=>d.id===lead);
   const skill=leadDino&&speciesForDino(leadDino)?.ability;
@@ -125,7 +126,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
             {units.map((u,i)=><DinoActor key={u.id} id={u.speciesId} name={u.name} prime={u.prime} index={i} lead={u.id===lead} hp={u.hp} position={u.position} positionBonus={u.positionBonus} behaviour={u.behaviour}/>)}
           </div>
           <div className="pb-battle-sigil" aria-hidden="true"><Swords size={23}/></div>
-          <div className="pb-enemy-formation"><DinoActor id={encounterArtworkId(encounter)} name={name} enemy prime={encounter.boss} mutation={encounter.mutation}/></div>
+          <div className="pb-enemy-formation"><DinoActor id={encounterArtworkId(encounter)} picture={foe.short&&storyArt(foe.portrait)} name={name} enemy prime={encounter.boss} mutation={encounter.mutation}/></div>
         </div>
 
         {combat.turn>0&&<div className="pb-hit-effects" key={tickKey} aria-hidden="true">
@@ -164,7 +165,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
           </div>}
           {event?.stunned&&<p className="pb-synergy-bar">Stunned: the enemy skipped its attack this round.</p>}
           <div className="pb-chronicle-title"><Zap size={13}/> LIVE COMBAT LOG <span>ROUND {displayRound}</span></div>
-          <div className="pb-chronicle-messages" role="log" aria-live="off">{combat.feed.slice(-4).map((line,i)=><p key={i}>{line}</p>)}</div>
+          <div className="pb-chronicle-messages" role="log" aria-live="off">{combat.feed.slice(-4).map((line,i)=><p key={i}>{foeLine(line,encounter,foe)}</p>)}</div>
         </div>
         <div className="pb-battle-status" ref={resultRef} tabIndex={-1}>
           {combat.blockChain?<>
@@ -177,7 +178,7 @@ export default function BattlePresentation({combat,encounter,party,paused,speed,
             {result.reward&&<p>{money(result.reward.bones)} Bones · {result.reward.essence} Prime Essence{result.showShards?' · '+result.reward.shards+' Shards':''}{result.loot.length?' · '+result.loot.map(item=>gearDefinition(item.baseId)?.name).filter(Boolean).join(' · '):''}</p>}</>}
             <p>{combat.victory
               ? <>{units.filter(unit=>unit.hp>0).length} of {units.length} companions still standing after {combat.turn} {combat.turn===1?"round":"rounds"}.</>
-              : <>Your pack fell after {combat.turn} {combat.turn===1?"round":"rounds"}. {encounter.enemy} had {money(combat.enemyHP)} health remaining.</>}</p>
+              : <>Your pack fell after {combat.turn} {combat.turn===1?"round":"rounds"}. {foe.short||name} had {money(combat.enemyHP)} health remaining.</>}</p>
             {result.heldCargo&&<p>{money(result.heldCargo.bones)} Bones · {result.heldCargo.fossils} fossil find</p>}{result.note&&<p>{result.note}</p>}
             {combat.autoStopReason&&<p role="status" className="journey-stop-reason">Auto Journey: {combat.autoStopReason}</p>}
             <button className="pb-continue" onClick={onContinue}>{combat.campaignSummary?.campaignComplete?"RETURN TO EXPEDITION":combat.ladder?"RETURN TO DIFFICULTY LADDER":combat.ancientRunId?"RETURN TO ANCIENT HUNTS":combat.dungeonRunId?"RETURN TO DUNGEON":combat.operationId?"RETURN TO OPERATION":combat.primeTrialId||combat.primeFrontierId?"RETURN TO PRIME FORGE":combat.autoNext?"AUTO-ADVANCE STARTING…":combat.victory?"CONTINUE JOURNEY":"RETURN TO EXPEDITION"} <ChevronRight size={16}/></button>

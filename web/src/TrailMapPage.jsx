@@ -1,10 +1,11 @@
 import React from 'react';
 import {ArrowRight, Compass, Crown, Lock, PawPrint, Swords} from 'lucide-react';
 import {money, speciesForDino} from './game.js';
-import {encounterArtworkId} from './creatureArtwork.js';
+import {storyFoe} from './storyFoes.js';
 import {missionSummary} from './missionState.js';
 import {outpostReadiness} from './outpostReadiness.js';
 import Portrait from './CreaturePortrait.jsx';
+import FoePortrait from './FoePortrait.jsx';
 import TrailMapScene from './TrailMapScene.jsx';
 import {battleStrength} from './battleStrength.js';
 import {MAP_HEIGHT, MAP_WIDTH, trailMapView} from './trailMap.js';
@@ -23,6 +24,7 @@ function Place({place, x, y, ready, art, onOpen}) {
 
 export default function TrailMapPage({gate, save, now, party, preparing, onFight, onNavigate}) {
   const view = trailMapView(save, gate), {region, encounter, next} = view;
+  const foe = storyFoe(encounter);
   const readiness = outpostReadiness(save, now);
   const here = view.stages[Math.min(region.cleared, view.stages.length - 1)];
   // Hang the pack marker under the trail wherever a place label sits just above it.
@@ -51,10 +53,10 @@ export default function TrailMapPage({gate, save, now, party, preparing, onFight
         </div>
       </div>
       <section className="tm-fight" aria-label="Next fight">
-        <div className="tm-foe"><Portrait id={encounterArtworkId(encounter)} name={encounter.enemy}/></div>
+        <div className="tm-foe"><FoePortrait foe={foe}/></div>
         <div className="tm-fight-copy">
           <small>{view.complete ? 'Every stage cleared' : `Stage ${money(view.stage)}`}{encounter.boss && !view.complete && <em><Crown size={12}/>{encounter.milestone.label}</em>}</small>
-          <strong>{encounter.enemy}</strong>
+          <strong>{foe.enemy}</strong>
           {strength && <span>Your strength {money(strength.pack)} · Enemy {money(strength.enemy)}</span>}
         </div>
         {view.complete

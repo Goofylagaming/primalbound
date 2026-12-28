@@ -53,5 +53,5 @@
     "Saves move to a new format. Your device and cloud account each keep a copy of your save from before the update. Older versions can't open the new format.",
     "Existing games keep every place open and can read the story up to the stage they've reached. Your progress carries over."
   ],
-  "gameplay_manifest_sha256": "66941b0874f6d65a6fea0f3313a501b3226c70275741361c3e506f590495f41a"
+  "gameplay_manifest_sha256": "09ba2619d9ed2ad7c5ae06589c4a2adcafb3fb6d3730558ba2f699c6e3499d95"
 }

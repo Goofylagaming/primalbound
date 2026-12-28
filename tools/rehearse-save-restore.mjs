@@ -82,6 +82,6 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const {createRequire}=await import('node:module'),{Pool}=createRequire(new URL('../server/package.json',import.meta.url))('pg');
  const pool=new Pool({connectionString:url,max:2,ssl:{rejectUnauthorized:true}});
  try{const report=await rehearse(pool,released);console.log(JSON.stringify(report,null,1));if(!report.passed)process.exitCode=1;}
- catch(error){console.error('Rehearsal stopped: '+(error.code||error.name));process.exitCode=1;}
+ catch(error){console.error('Rehearsal stopped: '+(error.code||error.name)+' '+String(error.message).replaceAll(url,'[address]'));process.exitCode=1;}
  finally{await pool.end();}
 }

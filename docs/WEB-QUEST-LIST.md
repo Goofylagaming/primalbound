@@ -1,6 +1,6 @@
 # Web quest list: World's quests and townspeople's jobs
 
-This is the list for Part 4a of the [revamp plan](WEB-WORLD-REVAMP-PLAN.md). **Nothing here is built.** It needs your approval first.
+This is the list for Part 4a of the [revamp plan](WEB-WORLD-REVAMP-PLAN.md). **Approved on 28 December 2026.** Nothing here is built yet.
 
 | What | How many |
 |---|---|
@@ -8,16 +8,16 @@ This is the list for Part 4a of the [revamp plan](WEB-WORLD-REVAMP-PLAN.md). **N
 | Townspeople's jobs | 92, from 20 people |
 | Quests already finished on `main`, brought in first | 112 |
 
-World's names, givers and order between quests are kept. The Web steps, opening stages, Bones and XP are my proposals.
+World's names, givers and order between quests are kept. The Web steps, opening stages, Bones and XP are written for Web.
 
-## Decisions for you
+## What was decided
 
-1. **Rename three dungeons.** World's quests are set in the Rootbound Catacombs, the Embervault and The Sunken Archive. I suggest giving those names to Web's first three dungeons: Fangwood Depths (stage 10), Sunken Catacombs (stage 55) and Obsidian Trials (stage 120). Only names and descriptions change. Clears and rewards stay. The list below assumes yes. If you say no, those quests use Web's present names.
-2. **Swap 19 animals in the jobs.** Web's trail doesn't have every animal World's townspeople ask for. [The swaps are listed below](#animals-that-change). The person's line changes to match.
+1. **Rename three dungeons.** World's quests are set in the Rootbound Catacombs, the Embervault and The Sunken Archive. Web's first three dungeons take those names, in that order: Fangwood Depths (stage 10), Sunken Catacombs (stage 55) and Obsidian Trials (stage 120). Only names and descriptions change. Clears and rewards stay.
+2. **Swap 19 animals in the jobs.** Web's trail doesn't have every animal World's townspeople ask for. [The swaps are listed below](#animals-that-change). The person's line changes to match. The side quests have a few similar swaps.
 3. **Riding stays out.** Web has no riding, so the three saddle quests become carrying harnesses for a companion. Their names stay.
-4. **Rewards.** The amounts are first numbers. I would test them against normal play before anything ships.
+4. **Rewards.** The amounts below are settled. They still get tested against normal play before release, and any change is asked about first.
 
-The save format change (37 to 38 or later) is not part of this approval. I will ask for that separately.
+The save format change (37 to 38 or later) is not part of this approval. It is asked separately.
 
 ## How quests work in Web
 

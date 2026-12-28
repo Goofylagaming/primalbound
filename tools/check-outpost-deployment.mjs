@@ -17,7 +17,7 @@ async function getText(url){
 async function checkPortraits(address,js){
  const published=JSON.parse(await getText(new URL('art/stone-wild/roster-manifest.json?release='+release,address)));
  if(JSON.stringify(published)!==JSON.stringify(portraitManifest))throw new Error('The published creature portrait manifest does not match the reviewed source.');
- if(published.catalogSize!==172||published.completedCount!==119||published.retainedCount!==53||published.portraits.length!==172)throw new Error('The complete 172-creature portrait set is missing.');
+ if(published.catalogSize!==180||published.completedCount!==127||published.retainedCount!==53||published.portraits.length!==180)throw new Error('The complete 180-creature portrait set is missing.');
  if(!js.includes(published.revision))throw new Error('Runtime assets do not reference the reviewed artwork revision.');
  // Read every actual image in bounded batches. HTML fallbacks, stale cached bytes,
  // and images missing from either deploy are caught by exact byte/hash receipts.
@@ -77,4 +77,4 @@ for(const address of addresses.slice(1)){
  if(result.accounts!==true||result.cloudSaves!==true)throw new Error('Account/cloud-save capabilities unavailable at '+address);
  console.log('ACCOUNT CAPABILITIES',JSON.stringify({address,accounts:true,cloudSaves:true}));
 }
-console.log('Reviewed release, all 172 creature portraits, all activity assets, prior features and account capabilities verified on all game addresses.');
+console.log('Reviewed release, all 180 creature portraits, all activity assets, prior features and account capabilities verified on all game addresses.');

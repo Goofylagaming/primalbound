@@ -34,7 +34,7 @@ test('a scene that opens a place leads there first, and every scene leads on to 
 });
 
 test('the fight step names the goal, and a defeat points at the Sanctuary', () => {
-  assert.equal(guideStep({seen: 2, followed: 2, stage: 3}).why, 'Clear stage 5 to open Outpost and Journey.');
+  assert.equal(guideStep({seen: 2, followed: 2, stage: 3}).why, 'Clear stage 5 to open Mosswatch and Journey.');
   assert.equal(guideStep({seen: 4, followed: 4, stage: 12}).why, 'Clear stage 15 to reach the old grove.');
   assert.deepEqual([guideStep({seen: 10, stage: 45}).label, guideStep({seen: 10, stage: 45}).why], ['Face Skarn', 'Clear stage 45 to break Skarn’s crown.']);
   assert.equal(guideStep({seen: 17, stage: 95}).label, 'Face Cindra');

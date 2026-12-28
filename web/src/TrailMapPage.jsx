@@ -1,5 +1,5 @@
-import React from 'react';
-import {ArrowRight, Compass, Crown, Lock, PawPrint, Swords} from 'lucide-react';
+import React, {Suspense, lazy, useState} from 'react';
+import {ArrowRight, Compass, Crown, Lock, PawPrint, Swords, X} from 'lucide-react';
 import {money, speciesForDino} from './game.js';
 import {storyFoe} from './storyFoes.js';
 import {missionSummary} from './missionState.js';
@@ -11,7 +11,11 @@ import {battleStrength} from './battleStrength.js';
 import {MAP_HEIGHT, MAP_WIDTH, trailMapView} from './trailMap.js';
 import townArt from './assets/world/hub_town_home.webp';
 import sanctuaryArt from './assets/world/hub_pack.webp';
+import {placeArt} from './worldTowns.js';
 import './trailMap.css';
+import './worldPlaces.css';
+
+const SeaChart = lazy(() => import('./SeaChart.jsx'));
 
 const at = (x, y) => ({left: `${x / MAP_WIDTH * 100}%`, top: `${y / MAP_HEIGHT * 100}%`});
 
@@ -22,7 +26,8 @@ function Place({place, x, y, ready, art, onOpen}) {
     aria-label={place.name + (ready ? `, ${ready} ready` : '')}>{body}{ready > 0 && <b className="tm-ready" aria-hidden="true">{ready > 9 ? '9+' : ready}</b>}</button>;
 }
 
-export default function TrailMapPage({gate, save, now, party, preparing, onFight, onNavigate}) {
+export default function TrailMapPage({gate, save, now, party, preparing, onFight, onNavigate, onExplore}) {
+  const [chart, setChart] = useState(false), [about, setAbout] = useState(false);
   const view = trailMapView(save, gate), {region, encounter, next} = view;
   const foe = storyFoe(encounter);
   const readiness = outpostReadiness(save, now);
@@ -33,7 +38,7 @@ export default function TrailMapPage({gate, save, now, party, preparing, onFight
   const strength = battleStrength(party, encounter, save);
   return <div className="tm-page">
     <header className="tm-heading">
-      <div><h1>Trail map</h1><h2>{region.biome.name}</h2></div>
+      <div><h1>{view.tierName}</h1><h2>{region.biome.name}</h2></div>
       <p><strong>{region.cleared} / {view.stages.length}</strong><span>stages cleared</span></p>
     </header>
     <div className="tm-board">
@@ -47,9 +52,12 @@ export default function TrailMapPage({gate, save, now, party, preparing, onFight
             </g>)}
           </svg>
           <div className={'tm-here' + (below ? ' is-below' : '')} style={at(here.x, here.y)} aria-hidden="true"><i/><span>{leader ? <Portrait id={leader.speciesId || leader.id} name={leaderSpecies?.species || 'Dinosaur'}/> : <PawPrint size={20}/>}</span></div>
-          <Place place={view.outpost} x={66} y={view.outpost.open ? 292 : 272} ready={readiness.rewards} art={townArt} onOpen={() => onNavigate('outpost')}/>
+          <Place place={view.outpost} x={73} y={view.outpost.open ? 284 : 270} ready={readiness.rewards} art={townArt} onOpen={() => onNavigate('outpost')}/>
           <Place place={view.sanctuary} x={176} y={188} ready={missionSummary(save, now).ready.length} art={sanctuaryArt} onOpen={() => onNavigate('roster')}/>
-          {next && <div className={'tm-next' + (next.open ? '' : ' is-locked')} style={at(272, 40)}><small>Next region</small><strong>{next.name}</strong><span><Lock size={11}/>{next.note}</span></div>}
+          <Place place={{id: 'special', name: view.town.special, open: true}} x={84} y={112} art={placeArt(region.index)} onOpen={() => setAbout(!about)}/>
+          <Place place={{id: 'chart', name: 'Sea chart', open: true}} x={300} y={326} art={placeArt('boat')} onOpen={() => setChart(true)}/>
+          {about && <div className="tm-about" role="status"><p><strong>{view.town.special}</strong>{view.town.about}</p><button type="button" aria-label="Close" onClick={() => setAbout(false)}><X size={18}/></button></div>}
+          {next && <div className={'tm-next' + (next.open ? '' : ' is-locked')}><small>{view.nextIsland ? 'Next island' : 'Next region'}</small><strong>{next.name}</strong><span><Lock size={11}/>{next.note}</span></div>}
         </div>
       </div>
       <section className="tm-fight" aria-label="Next fight">
@@ -64,5 +72,6 @@ export default function TrailMapPage({gate, save, now, party, preparing, onFight
           : <button type="button" className="tm-fight-button" disabled={preparing} onClick={() => onFight(view.stage)}><Swords size={19}/>{preparing ? 'Preparing…' : `Fight stage ${money(view.stage)}`}</button>}
       </section>
     </div>
+    {chart && <Suspense fallback={null}><SeaChart stage={save.stage} onClose={() => setChart(false)} onExplore={tier => { setChart(false); onExplore(tier); }}/></Suspense>}
   </div>;
 }

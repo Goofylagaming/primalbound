@@ -4,7 +4,7 @@ export const HUBS = [
  {id:'world',label:'World', items:[['overview','Trail Map'],['world','Expedition'],['codex','Creature Codex'],['resources','Resource Guide']]},
  {id:'quests',label:'Quests', items:[['journal','Expedition Journal'],['contracts','Field Contracts'],['season','Season Zero']]},
  {id:'pack',label:'Pack', items:[['roster','Sanctuary'],['growth','Growth'],['equipment','Armoury'],['talents','Talents'],['hatchery','Hatchery'],['genetics','DNA Lab'],['mutations','Gene Traits'],['forge','Prime Forge']]},
- {id:'town',label:'Town & Home', items:[['outpost','Outpost'],['camp','Homestead'],['operations','Expedition Operations']]},
+ {id:'town',label:'Town & Home', items:[['outpost','Town'],['camp','Homestead'],['operations','Expedition Operations']]},
  {id:'challenges',label:'Challenges', items:[['dungeons','Dungeons'],['hunts','Titan Hunts'],['training','Training Grounds'],['rift','Ancient Rift']]}
 ];
 export const OUTPOST_NAV = [...HUBS,

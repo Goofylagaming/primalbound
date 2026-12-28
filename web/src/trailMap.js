@@ -2,6 +2,7 @@
 import {biomes, campaignPosition, encounters, EXPEDITION_TIERS, STAGES_PER_BIOME} from './game.js';
 import {expeditionMapRegions} from './expeditionWorldMap.js';
 import {placeOpening} from './placeOpenings.js';
+import {TOWNS} from './worldTowns.js';
 
 export const MAP_WIDTH = 360;
 export const MAP_HEIGHT = 400;
@@ -67,8 +68,9 @@ export function trailMapView(save, gate) {
   const stage = Math.min(save.stage, encounters.length);
   const following = region.last < encounters.length ? region.last + 1 : null;
   const nextPosition = following && campaignPosition(following);
+  const town = TOWNS[biome];
   return {
-    complete, region, stage, tierIndex,
+    complete, region, stage, tierIndex, town,
     encounter: encounters[stage - 1],
     tierName: EXPEDITION_TIERS[tierIndex].title,
     stages: TRAIL_POINTS.map((point, index) => {
@@ -79,8 +81,9 @@ export function trailMapView(save, gate) {
         state: number < save.stage ? 'cleared' : number === save.stage ? 'current' : 'ahead',
       };
     }),
-    outpost: withStory(placeOpening('outpost', save), gate?.('outpost')),
+    outpost: withStory(placeOpening('outpost', save, {name: town.town}), gate?.('outpost')),
     sanctuary: withStory(placeOpening('sanctuary', save), gate?.('roster')),
-    next: following && placeOpening('region', save, {name: biomes[nextPosition.biome].name, stage: following}),
+    nextIsland: Boolean(following) && nextPosition.tierIndex !== tierIndex,
+    next: following && placeOpening('region', save, {name: nextPosition.tierIndex === tierIndex ? biomes[nextPosition.biome].name : EXPEDITION_TIERS[nextPosition.tierIndex].title, stage: following}),
   };
 }

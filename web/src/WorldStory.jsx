@@ -1,13 +1,16 @@
 import React, {useEffect, useLayoutEffect, useReducer, useRef} from 'react';
 import {ArrowRight, BookOpen, LockOpen, Swords} from 'lucide-react';
-import {art} from './game.js';
+import {art, campaignPosition} from './game.js';
 import {CHAPTERS, SPEAKERS, dueScenes, sceneOpens, turns} from './worldStory.js';
 import {storyArt} from './storyFoes.js';
+import {boatScene, sailsNow} from './seaChart.js';
+import {placeArt} from './worldTowns.js';
 import {storyLock} from './placeOpenings.js';
 import {guideStep, joinNames, lostHere} from './storyGuide.js';
-import {GUEST, markFollowed, markNote, markStory, noteSeen, storyFollowed, storySeen, storyStorage} from './storyMarker.js';
+import {GUEST, islandKnown, markFollowed, markIsland, markNote, markStory, noteSeen, storyFollowed, storySeen, storyStorage} from './storyMarker.js';
 import './worldStory.css';
 import './storyGuide.css';
+import './worldPlaces.css';
 
 /** The conversation, one block for each turn. Narration has no speaker. */
 export function StoryLines({lines}) {
@@ -47,6 +50,17 @@ export function StoryScene({scene, stage = scene.clear + 1, remaining = 0, onDon
   </dialog>;
 }
 
+/** A short crossing to the next tier. The tier is already open; this only marks the moment. */
+export function BoatScene({tier, onDone}) {
+  const dialog = useRef(null), scene = boatScene(tier);
+  useEffect(() => { const node = dialog.current; if (node && !node.open) node.showModal(); }, []);
+  return <dialog ref={dialog} className="os-scene" aria-labelledby="boat-title" onCancel={event => { event.preventDefault(); onDone(); }}>
+    <div className="os-picture is-sea"><img src={placeArt('boat')} alt=""/><div><small>The island of Tier {scene.number}</small><h2 id="boat-title">{scene.title}</h2></div></div>
+    <div className="os-copy"><StoryLines lines={scene.lines}/></div>
+    <div className="os-actions"><button type="button" className="is-main" autoFocus onClick={onDone}>Step ashore<ArrowRight size={17}/></button></div>
+  </dialog>;
+}
+
 /** One card for the next step. On the map the Fight button itself is marked, so the card has no second one. */
 export function NextStep({step, page, busy, onGo, onDone}) {
   const here = step.kind !== 'fight' && page === step.page, onMap = step.kind === 'fight' && page === 'overview';
@@ -71,6 +85,9 @@ export default function WorldStory({save, tab, page = tab, packPower = 0, onGuid
     if (before.id === id && before.stage > 1 && stage === 1 && !save.wins) { markStory(storage, id); refresh(); }
   }, [id, stage, save.wins]);
   useLayoutEffect(() => { onGate(() => started ? key => storyLock(key, stage) : null); }, [started, stage, onGate]);
+  const tier = campaignPosition(stage).tierIndex, known = islandKnown(storage, id), sailing = sailsNow(known, stage);
+  useEffect(() => { if (known !== tier && !sailing) markIsland(storage, id, tier); }, [known, tier, sailing, id]);
+  // The boat never stops an automatic run. It waits until the battle screen closes.
   const holding = due.length > 0 && Boolean(combat?.ended && combat.autoNext);
   useEffect(() => { if (holding) onHold(); }, [holding]);
   // A defeat on the current stage points at the Sanctuary until the pack is stronger.
@@ -93,6 +110,7 @@ export default function WorldStory({save, tab, page = tab, packPower = 0, onGuid
   if (scene && !combat && !quiet) return <StoryScene key={scene.index} scene={scene} stage={stage} remaining={due.length - 1}
     onDone={() => finish(scene.index + 1)} onSkip={() => finish(due.at(-1).index + 1)}
     onAction={action => { finish(scene.index + 1); onNavigate(action.tab); }} onFight={number => { finish(scene.index + 1); onFight(number); }}/>;
+  if (sailing && !combat && !quiet) return <BoatScene key={tier} tier={tier} onDone={() => { markIsland(storage, id, tier); refresh(); }}/>;
   if (step) return <NextStep step={step} page={page} busy={quiet || Boolean(combat)} onDone={follow} onGo={() => step.kind === 'fight' ? onFight(stage) : onNavigate(step.tab)}/>;
   if (started || stage < 2 || tab !== 'overview' || noteSeen(storage)) return null;
   const close = () => { markNote(storage); refresh(); };

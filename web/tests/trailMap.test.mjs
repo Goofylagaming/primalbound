@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {build} from 'esbuild';
-import {biomes, encounters, newSave} from '../src/game.js';
+import {EXPEDITION_TIERS, biomes, encounters, newSave} from '../src/game.js';
 import {HUBS, OUTPOST_NAV, hubEntry, hubFor, pageOnShow} from '../src/outpostNavigation.js';
 import {hubReady, readyMarks} from '../src/railReady.js';
 import {storyLock} from '../src/placeOpenings.js';
@@ -37,11 +37,11 @@ const render = save => renderToStaticMarkup(React.createElement(page, {
   save, now, party: save.dinos.filter(dino => dino.owned).slice(0, 3), preparing: false, onFight() {}, onNavigate() {},
 }));
 
-test('the map screen offers three actions at every point in the campaign', () => {
+test('the map screen offers a fight and four places at every point in the campaign', () => {
   for (const stage of [1, 38, 50, 51, 1000, 1001, 4512, 10000, 10001]) {
     const html = render(at(stage));
     const buttons = html.match(/<button/g);
-    assert.equal(buttons.length, 3, 'stage ' + stage);
+    assert.equal(buttons.length, 5, 'stage ' + stage);
     assert.doesNotMatch(html, /<(a|input|select|summary) /);
     assert.match(html, stage > encounters.length ? /Revisit the trail/ : /Fight stage/);
   }
@@ -64,7 +64,8 @@ test('the next region uses the same opening stage as the expedition screen', () 
     const tier = Math.floor((opens - 1) / 1000), index = Math.floor(((opens - 1) % 1000) / 50);
     assert.equal(expeditionMapRegions(at(opens - 1), tier)[index].unlocked, false);
     assert.equal(expeditionMapRegions(at(opens), tier)[index].unlocked, true);
-    assert.equal(view.next.name, biomes[index].name);
+    assert.equal(view.next.name, index ? biomes[index].name : EXPEDITION_TIERS[tier].title);
+    assert.equal(view.nextIsland, index === 0);
   }
   assert.equal(trailMapView(at(9951)).next, null);
 });

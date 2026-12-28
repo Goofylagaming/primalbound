@@ -13,7 +13,7 @@ export const PLACE_OPENINGS = {
 
 export const STORY_OPENINGS = {
   roster: ['Sanctuary', 1],
-  outpost: ['Outpost', 5], journal: ['Journey', 5],
+  outpost: ['Mosswatch', 5], journal: ['Journey', 5],
   camp: ['Homestead', 10], dungeons: ['Dungeons', 10],
   equipment: ['Armoury', 18],
   growth: ['Growth', 25], talents: ['Talents', 25], training: ['Training Grounds', 25],

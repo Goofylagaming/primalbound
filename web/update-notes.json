@@ -1,5 +1,5 @@
 {
-  "title": "World's look, five hubs, World's story and trail map",
+  "title": "World's look and story, 20 towns, a trail map and a sea chart",
   "notes": [
     "Primalbound Web has a new look to match Primalbound World: dark wood, brass frames and painted icons on every screen.",
     "Five hubs replace the long menu: World, Quests, Pack, Town & Home, and Challenges. Each one shows its places as tabs across the top.",
@@ -7,7 +7,7 @@
     "New story guide: while you follow the story, a card shows your next step and why. A gold mark shows which menu, tab, place or button to press.",
     "When a new place opens, the guide takes you there and says what to do first. If a stage beats your pack, it points you to the Sanctuary to grow stronger.",
     "The map now rates your pack and the enemy on the same scale, counting growth, gear and team bonuses, so the stronger side usually wins. Battles are unchanged.",
-    "63 dinosaurs have World's painted portraits on their cards, including the Outpost, Growth, Armoury, Hatchery and Codex. Battles keep the full-body dinosaurs.",
+    "63 dinosaurs have World's painted portraits on their cards, including your town, Growth, Armoury, Hatchery and Codex. Battles keep the full-body dinosaurs.",
     "The Pack hub opens on your active pack. Tap a dinosaur to see its details.",
     "Boss fights have World's brass boss health bar.",
     "The gathering bar is now in Town & Home and the pinned goal is in Quests. On phones, Controller settings appear when a controller is connected.",
@@ -23,10 +23,14 @@
     "Season Zero, community, accounts and saves are open from the start of a new game.",
     "The game now opens on a trail map of your current region, with all 50 stages along the trail and your lead dinosaur marking where you are up to.",
     "One Fight button on the map starts your next stage straight away. It shows the enemy, and how strong your pack and the enemy are.",
-    "The Outpost and Sanctuary are places on the map. Tap one to go in. A number shows when something there is ready.",
-    "The map names the next region and the stage that opens it.",
+    "Your town and the Sanctuary are places on the map. Tap one to go in. A number shows when something there is ready.",
+    "The map names the next region or island and the stage that opens it.",
     "Each of the 20 regions has its own map colours.",
-    "The old home screen is now the Outpost, with your pack, supplies, rewards and services.",
+    "The old home screen is now your town, with your pack, supplies, rewards and services. Each region has its own, from Mosswatch to Firstlight.",
+    "Each of the 20 towns has someone to talk to. They have something new to say once their region's guardian falls. Visit any town you've reached.",
+    "Each region has a special place on its map, from Sanctuary Grove to the First Egg Monument. Tap it to read about it.",
+    "The 10 tiers are now islands on a sea chart. Open it from the boat on the map. Each island opens at the same stage as before.",
+    "A short boat scene plays when you reach a new island. It costs nothing and never interrupts automatic battles.",
     "Battles have a new illustrated layout, with your pack listed beside the arena on wide screens and above it on phones and tablets.",
     "The pack panel shows each dinosaur's portrait, position and health, so health is no longer repeated under every dinosaur.",
     "Your pack lines up across the arena in rear, centre and frontline order, facing the enemy.",
@@ -37,5 +41,5 @@
     "Faster loading: older dinosaur portraits and region backgrounds are much smaller downloads, and pictures are kept on your device for longer.",
     "Existing games keep every place open and can read the story up to the stage they've reached. Combat, rewards and saves work as before."
   ],
-  "gameplay_manifest_sha256": "065c991c5f792f4b1e2fd9313496abeeeda9ff9e06d67226fde64c9dec2d6631"
+  "gameplay_manifest_sha256": "193295820ce0a3867b8c03dced3e620f1c9e04f5c77858ac4cd01a52300fee85"
 }

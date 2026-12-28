@@ -14,6 +14,7 @@ export const SPEAKERS = {
   Nightquill: {role: 'Grove scout', color: '#b9a2ea', art: 'nightquill'},
   Emberjaw: {role: 'Flameblade of the Badlands', color: '#ee8a50', art: 'emberjaw'},
   Razorcrest: {role: 'Twin Fang of the Delta', color: '#55bfa9', art: 'razorcrest'},
+  'Thessaly Roe': {role: 'Harbourmaster of Windharbour', color: '#9fc4d8'},
   You: {role: 'Explorer', color: '#e8e2d0'},
 };
 
@@ -52,7 +53,7 @@ export const SCENES = [
       [M, 'Black ichor... My grandmother told a story about that. A crown of bone, and a beast that wore it.'],
       [M, 'Stories don’t leave tracks. Follow them past stage 15. If the old grove still stands, its keeper will know more than I do.'],
     ],
-    action: {tab: 'outpost', label: 'Go to the Outpost'}, todo: 'Collect any supplies and rewards that are ready.',
+    action: {tab: 'outpost', label: 'Go to Mosswatch'}, todo: 'Collect any supplies and rewards that are ready.',
   },
   {
     clear: 10, chapter: 1, biome: 0, note: true, title: 'In the Book',

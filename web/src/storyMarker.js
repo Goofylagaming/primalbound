@@ -29,6 +29,7 @@ export function markStory(storage, owner, seen = 0) {
   return write(storage, value);
 }
 const followKey = owner => 'guide:' + (owner || GUEST);
+const seaKey = owner => 'sea:' + (owner || GUEST);
 /** The last scene whose place this campaign has visited. Only the next-step card uses it. */
 export function storyFollowed(storage, owner) {
   const value = read(storage)[followKey(owner)];
@@ -38,9 +39,8 @@ export function markFollowed(storage, owner, count) { return write(storage, {...
 /** Call whenever another campaign takes this slot, so progress from elsewhere is never locked. */
 export function forgetStory(storage, owner) {
   const value = read(storage);
-  if (!Object.hasOwn(value, owner || GUEST)) return;
-  delete value[owner || GUEST];
-  delete value[followKey(owner)];
+  if (!Object.hasOwn(value, owner || GUEST) && !Object.hasOwn(value, seaKey(owner))) return;
+  for (const key of [owner || GUEST, followKey(owner), seaKey(owner)]) delete value[key];
   // If the mark cannot be rewritten, remove it: open is always the safe answer.
   if (!write(storage, value)) try { storage.removeItem(STORY_KEY); } catch { /* Nothing more can be done. */ }
 }
@@ -48,9 +48,18 @@ export function forgetStory(storage, owner) {
 export function carryStory(storage, from, to) {
   if ((from || GUEST) === to) return;
   const seen = storySeen(storage, from || GUEST);
-  if (seen === null) { forgetStory(storage, to); return; }
+  const island = islandKnown(storage, from);
+  if (seen === null) forgetStory(storage, to);
+  if (island !== null) markIsland(storage, to, island);
+  if (seen === null) return;
   markStory(storage, to, seen);
   markFollowed(storage, to, storyFollowed(storage, from));
 }
+/** The last island this campaign was known to be on. It only decides whether to show the boat scene. */
+export function islandKnown(storage, owner) {
+  const value = read(storage)[seaKey(owner)];
+  return Number.isSafeInteger(value) && value >= 0 ? value : null;
+}
+export function markIsland(storage, owner, tier) { return write(storage, {...read(storage), [seaKey(owner)]: tier}); }
 export function noteSeen(storage) { return !storage || read(storage).note === 1; }
 export function markNote(storage) { return write(storage, {...read(storage), note: 1}); }
